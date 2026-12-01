@@ -61,22 +61,30 @@ fn check_lens<T: Float>(c1: T, c2: T, thickness: T, n: T, n0: T) -> Result<(), E
 /// The vertex matrix `[[1-t P1/n, t n0/n], [-P/n0, 1-t P2/n]]`, where
 /// `P1=(n-n0)c1`, `P2=(n0-n)c2`, and `P=P1+P2-t P1 P2/n`.
 ///
-/// Curvatures have inverse length units and are positive when the centre lies after the
-/// surface. Thickness uses the same length unit; indices are dimensionless. Curvatures
-/// must be finite, thickness finite and nonnegative, and both indices finite and positive.
-/// The matrix uses height and slope in the medium, from the first vertex to the second.
+/// # Usage
+/// Build a vertex-to-vertex matrix for tracing; use [`thick_lens_focal_length`]
+/// when only the effective focal length is needed.
+/// Curvatures are finite inverse lengths, positive when the centre is after the
+/// surface (zero is flat); `thickness` is finite and nonnegative in that length unit.
+/// Dimensionless `lens_index` and `medium_index` must be finite and positive.
+/// The matrix acts on height and slope in the medium, not reduced slope.
+/// Do not pass surface radii in place of curvatures; zero power is allowed here.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for nonfinite `curvature_1` or `curvature_2`, nonfinite
+/// or negative `thickness`, or nonfinite or nonpositive `lens_index` or `medium_index`.
+/// [`Error::NoValue`] for a nonfinite matrix element.
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means
-/// a matrix element is not finite in the chosen type.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// let m = ricemath_paraxial::lens::thick_lens_matrix(0.0_f64, 0.0, 0.75, 1.5, 1.0).unwrap();
-/// assert!((m.b - 0.5).abs() <= f64::EPSILON); // A plane slab of reduced thickness 0.5.
+/// use ricemath_paraxial::thick_lens_matrix;
+/// let m = thick_lens_matrix(0.0_f64, 0.0, 0.75, 1.5, 1.0).unwrap(); // slab, centimetres
+/// assert_eq!(m.b.to_bits(), 0.5_f64.to_bits());
 /// ```
+///
+/// # See also
+/// [`thick_lens_focal_length`] gives focal length; [`crate::cardinal_points`] gives focal planes;
+/// [`crate::thin_lens`] builds a matrix without thickness.
 pub fn thick_lens_matrix<T: Float>(
     curvature_1: T,
     curvature_2: T,
@@ -105,22 +113,30 @@ pub fn thick_lens_matrix<T: Float>(
 /// The effective focal length `n0/P`, where `P=P1+P2-t P1 P2/n`,
 /// `P1=(n-n0)c1`, and `P2=(n0-n)c2`.
 ///
-/// Curvatures have inverse length units, thickness and the result have length units,
-/// and indices are dimensionless. Curvatures must be finite, thickness finite and
-/// nonnegative, and both indices finite and positive. Curvature signs follow the module
-/// convention; negative focal lengths describe diverging lenses.
+/// # Usage
+/// Find effective focal length; use [`thick_lens_matrix`] for tracing or
+/// [`crate::cardinal_points`] for focal coordinates relative to the vertices.
+/// Curvatures are finite inverse lengths, positive when the centre is after the
+/// surface (zero is flat); `thickness` is finite and nonnegative in that length unit.
+/// Dimensionless `lens_index` and `medium_index` must be finite and positive.
+/// The result is a length, negative for a diverging lens; it is not the back focal
+/// distance of a thick lens. An afocal lens has no finite focal length.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for nonfinite `curvature_1` or `curvature_2`, nonfinite
+/// or negative `thickness`, or nonfinite or nonpositive `lens_index` or `medium_index`.
+/// [`Error::NoValue`] for zero power (`P = 0`) or a nonfinite focal length.
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means
-/// the lens is afocal (`P=0`) or the result is not finite in the chosen type.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// let f = ricemath_paraxial::lens::thick_lens_focal_length(1.0_f64, -1.0, 0.0, 1.5, 1.0).unwrap();
-/// assert!((f - 1.0).abs() <= f64::EPSILON);
+/// use ricemath_paraxial::thick_lens_focal_length;
+/// let f = thick_lens_focal_length(1.0_f64, -1.0, 0.0, 1.5, 1.0).unwrap(); // metres
+/// assert_eq!(f.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+/// [`thick_lens_matrix`] gives the vertex matrix; [`crate::cardinal_points`] locates focal points;
+/// [`thin_lens_image`] computes an image with a known focal length.
 pub fn thick_lens_focal_length<T: Float>(
     curvature_1: T,
     curvature_2: T,
@@ -144,22 +160,29 @@ pub fn thick_lens_focal_length<T: Float>(
 /// The thin lens image `s'=s f/(s-f)` and magnification `m=f/(f-s)`.
 /// The distance uses a ratio form to avoid overflowing the product `s f`.
 ///
-/// Focal length and object and image distances use one length unit; magnification is
-/// dimensionless. The focal length must be finite and nonzero; object distance must be
-/// finite. A real object before the lens has `s>0`; a real image behind it has `s'>0`.
+/// # Usage
+/// Find image distance and magnification for a thin lens; use [`thick_lens_matrix`]
+/// for a lens with thickness. `focal_length` must be finite and nonzero;
+/// `object_distance` finite. All distances share one length unit; magnification has none.
+/// A real object before the lens has positive object distance; a real image behind
+/// it has positive image distance. At `object_distance = focal_length` the image is
+/// at infinity. The ratio form avoids product overflow in `f32`; `f64` offers more range.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for nonfinite or zero `focal_length`, or nonfinite
+/// `object_distance`. [`Error::NoValue`] for an image at infinity (`s = f`)
+/// or a nonfinite image distance or magnification.
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means
-/// `s=f` (image at infinity) or either result field is not finite in the chosen type.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// let image = ricemath_paraxial::lens::thin_lens_image(0.5_f64, 1.0).unwrap();
-/// assert!((image.distance - 1.0).abs() <= f64::EPSILON);
-/// assert!((image.magnification + 1.0).abs() <= f64::EPSILON);
+/// use ricemath_paraxial::thin_lens_image;
+/// let image = thin_lens_image(0.5_f64, 1.0).unwrap(); // metres, object at twice f
+/// assert_eq!(image.distance.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(image.magnification.to_bits(), (-1.0_f64).to_bits());
 /// ```
+///
+/// # See also
+/// [`crate::thin_lens`] builds a lens matrix; [`thick_lens_focal_length`] computes focal length.
 pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<Image<T>, Error> {
     check_non_zero("focal_length", focal_length)?;
     check_finite("object_distance", object_distance)?;
