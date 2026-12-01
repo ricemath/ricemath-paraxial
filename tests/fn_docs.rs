@@ -32,7 +32,11 @@ assert check(docs + 'pub async fn ok() {}\npub fn missing() {}', 'sample.rs') ==
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("run documentation lint checks");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 #[test]
@@ -43,5 +47,9 @@ fn crate_public_function_docs_pass() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("run documentation lint");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
 }

@@ -273,6 +273,8 @@ pub fn gouy_phase_one_pass<T: Float>(
 }
 
 /// The half trace `(A + D) / 2` of a stable round-trip matrix.
+///
+/// # Usage
 /// Caller supplies determinant one in the same medium; stability requires `|half trace| < 1`.
 /// # Errors
 /// Nonfinite elements give [`Error::InvalidInput`]; instability or `B = 0` gives [`Error::NoValue`].
@@ -281,6 +283,9 @@ pub fn gouy_phase_one_pass<T: Float>(
 /// assert!(ricemath_paraxial::cavity::round_trip_stability(
 ///     ricemath_paraxial::RayMatrix::new(0.0_f64, 1.0, -1.0, 0.0)).unwrap().abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`round_trip_q`] computes the stable mode; [`round_trip_gouy`] gives its phase.
 pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     crate::error::check_matrix("m", m)?;
     let trace = m.a * T::HALF + m.d * T::HALF;
@@ -291,6 +296,8 @@ pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
 }
 
 /// The self-consistent beam parameter `q` with `Im(1/q) < 0`.
+///
+/// # Usage
 /// For a determinant-one matrix, `1/q = (D-A)/(2B) - i sqrt(1-t²)/|B|`, where `t = (A+D)/2`. The root uses `(1-t)(1+t)`. A scaled reciprocal using `hypot` avoids squaring large or small quantities. The reference plane is the start of the caller's round trip; `q` uses the caller's length unit.
 /// # Errors
 /// Nonfinite inputs give [`Error::InvalidInput`]. Instability, `B = 0`, or a mode
@@ -301,6 +308,9 @@ pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
 /// let q = round_trip_q(RayMatrix::new(0.0_f64, 2.0, -0.5, 0.0)).unwrap();
 /// assert!((q.im - 2.0).abs() < 1e-14);
 /// ```
+///
+/// # See also
+/// [`round_trip_stability`] checks stability; [`crate::transform_q`] propagates the mode.
 pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
     let t = round_trip_stability(m)?;
     let s = ((T::ONE - t) * (T::ONE + t)).sqrt();
@@ -318,6 +328,8 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
 }
 
 /// The round-trip Gouy phase in radians, in `[0, 2 pi)`.
+///
+/// # Usage
 /// For a determinant-one matrix, `theta = atan2(sqrt((1-t)(1+t)), t)`, `t = (A+D)/2`. Return `theta` for positive `B`, `2 pi - theta` for negative `B`. This branch equals twice the two-mirror one-pass phase.
 /// # Errors
 /// Nonfinite elements give [`Error::InvalidInput`]; instability or `B = 0` gives [`Error::NoValue`].
@@ -327,6 +339,9 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
 /// let phase = round_trip_gouy(RayMatrix::new(0.0_f64, 1.0, -1.0, 0.0)).unwrap();
 /// assert!((phase - core::f64::consts::FRAC_PI_2).abs() < 1e-14);
 /// ```
+///
+/// # See also
+/// [`round_trip_q`] gives the mode; [`gouy_phase_one_pass`] gives the two-mirror one-pass phase.
 pub fn round_trip_gouy<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     let t = round_trip_stability(m)?;
     let phase = ((T::ONE - t) * (T::ONE + t)).sqrt().atan2(t);
