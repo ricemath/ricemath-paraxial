@@ -8,11 +8,10 @@ two-mirror resonator; thick and thin lenses; the cardinal points of a system; an
 spherical surface. `no_std`, no allocation, no unsafe code, results bit-identical on every platform (all
 transcendental math through `libm`).
 
-## Status: started, nothing published
+## Status: 0.1.0 ready for the owner's publish
 
-The repository is seeded: the shared API, the matrix functions, the oracle fixtures of every planned
-function and the gate. The SkyBuild factory writes the other functions row by row (`PLAN.md`). Nothing
-is on crates.io; the crate has `publish = false`.
+All 25 functions are written and checked against the oracle fixtures. Nothing is on crates.io; the crate
+has `publish = false` until the owner publishes (`docs/release-checklist-0.1.md`).
 
 Every function is checked against an mpmath oracle at 60 digits (two independent calculations that must
 agree, one of them an exact ray trace for the spherical aberration), against numpy in float64, and by
@@ -45,7 +44,38 @@ The results are not a substitute for an exact ray trace or for the judgement of 
 
 ## Functions
 
-The release row fills this table (function, what it gives, stated range, measured agreement).
+The bound is `|y - o| <= k eps scale` with `k = 16` (`eps = 2^-52` for f64, `2^-23` for f32; `scale` as in
+`PLAN.md` C8). The error columns give the largest measured error over the fixture rows of
+`docs/validation-report.json` as a fraction of that bound (below 1 passes). Ranges are from `spec/*.yaml`;
+outside them a function returns `InvalidInput` or `NoValue`.
+
+| Function | Gives | Stated range | f64: worst error / bound | f32: worst error / bound |
+|---|---|---|---|---|
+| `matrix::propagation` | matrix of free propagation | distance finite | 0.000 (16 eps scale) | 0.000 (16 eps scale) |
+| `matrix::thin_lens` | matrix of a thin lens | focal length finite, not 0 | 0.000 (16 eps scale) | 0.199 (16 eps scale) |
+| `matrix::curved_mirror` | matrix of an unfolded curved mirror | curvature finite | 0.000 (16 eps scale) | 0.000 (16 eps scale) |
+| `matrix::curved_interface` | matrix of a refracting surface | curvature finite; indices finite, > 0 | 0.000 (16 eps scale) | 0.116 (16 eps scale) |
+| `matrix::compose` | product of two matrices | elements finite | 0.239 (16 eps scale) | 0.152 (16 eps scale) |
+| `matrix::system_matrix` | product of a slice of matrices | elements finite | 0.188 (16 eps scale) | 0.197 (16 eps scale) |
+| `matrix::trace_ray` | ray (height, slope) after a matrix | elements, height, slope finite | 0.291 (16 eps scale) | 0.158 (16 eps scale) |
+| `matrix::determinant` | determinant `a d - b c` | elements finite | 0.167 (16 eps scale) | 0.125 (16 eps scale) |
+| `gaussian::rayleigh_range` | Rayleigh range | waist radius, wavelength, index finite, > 0 | 0.173 (16 eps scale) | 0.205 (16 eps scale) |
+| `gaussian::beam_radius` | beam radius at `z` | waist radius, Rayleigh range finite, > 0; z finite | 0.488 (16 eps scale) | 0.148 (16 eps scale) |
+| `gaussian::wavefront_curvature` | wavefront curvature `1/R` at `z` | Rayleigh range finite, > 0; z finite | 0.500 (16 eps scale) | 0.551 (16 eps scale) |
+| `gaussian::gouy_phase` | Gouy phase at `z` | Rayleigh range finite, > 0; z finite | 0.199 (16 eps scale) | 0.403 (16 eps scale) |
+| `gaussian::divergence_half_angle` | far-field half-angle | waist radius, wavelength, index finite, > 0 | 0.222 (16 eps scale) | 0.200 (16 eps scale) |
+| `gaussian::waist_from_beam` | waist and its position from radius and curvature at a plane | radius, wavelength, index finite, > 0; curvature finite | 0.750 (16 eps scale) | 0.503 (16 eps scale) |
+| `beam::transform_q` | q law `(A q + B)/(C q + D)` | elements finite; Im q > 0; NoValue for C q + D = 0 | 0.409 (16 eps scale) | 0.218 (16 eps scale) |
+| `beam::waist_after_system` | waist after a system | waist radius, wavelength, indices finite, > 0; NoValue for Im q2 <= 0 | 0.303 (16 eps scale) | 0.770 (16 eps scale) |
+| `cavity::g_parameter` | cavity g parameter `1 - L c` | length > 0, curvature finite | 0.125 (16 eps scale) | 0.353 (16 eps scale) |
+| `cavity::cavity_waist` | mode waist and position of a two-mirror cavity | length, wavelength > 0; curvatures finite; stable cavity only (NoValue at the edges) | 0.420 (16 eps scale) | 0.468 (16 eps scale) |
+| `cavity::mirror_spot_radii` | spot radii on the two mirrors | as `cavity_waist` | 0.309 (16 eps scale) | 0.344 (16 eps scale) |
+| `cavity::gouy_phase_one_pass` | Gouy phase of one pass | length > 0; curvatures finite; stable cavity only | 0.477 (16 eps scale) | 0.158 (16 eps scale) |
+| `lens::thick_lens_matrix` | vertex matrix of a thick lens | curvatures finite; thickness >= 0; indices > 0 | 0.125 (16 eps scale) | 0.291 (16 eps scale) |
+| `lens::thick_lens_focal_length` | focal length of a thick lens | as `thick_lens_matrix`; NoValue for power 0 | 0.111 (16 eps scale) | 0.111 (16 eps scale) |
+| `lens::thin_lens_image` | image distance and magnification | focal length finite, not 0; object distance finite; NoValue for s = f | 0.927 (16 eps scale) | 0.479 (16 eps scale) |
+| `cardinal::cardinal_points` | power, focal, principal, nodal points | elements finite; indices > 0; NoValue for C = 0 | 0.083 (16 eps scale) | 0.144 (16 eps scale) |
+| `seidel::surface_seidel` | five Seidel sums of one surface | curvature, rays finite; indices > 0 | 0.445 (16 eps scale) | 0.271 (16 eps scale) |
 
 ## Related crates
 
