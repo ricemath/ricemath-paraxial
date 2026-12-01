@@ -285,12 +285,9 @@ pub fn gouy_phase_one_pass<T: Float>(
 }
 
 /// The half trace `(A + D) / 2` of a stable round-trip matrix.
-///
 /// The caller supplies a matrix of determinant one, in the same medium at both ends. Strict stability requires `|half trace| < 1` and nonzero `B`.
 /// # Errors
-///
-/// [`Error::InvalidInput`] names `"m"` for any nonfinite element.
-/// [`Error::NoValue`] for an unstable matrix or `B = 0`.
+/// Nonfinite elements give [`Error::InvalidInput`]; instability or `B = 0` gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_paraxial::{cavity::round_trip_stability, RayMatrix};
@@ -306,13 +303,10 @@ pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
 }
 
 /// The self-consistent beam parameter `q` with `Im(1/q) < 0`.
-///
 /// For a determinant-one matrix, `1/q = (D-A)/(2B) - i sqrt(1-t²)/|B|`, where `t = (A+D)/2`. The root uses `(1-t)(1+t)`. A scaled reciprocal using `hypot` avoids squaring large or small quantities. The reference plane is the start of the caller's round trip; `q` uses the caller's length unit.
 /// # Errors
-///
-/// [`Error::InvalidInput`] names `"m"` for any nonfinite element.
-/// [`Error::NoValue`] for instability, `B = 0`, nonfinite output or a
-/// positive imaginary part that cannot be represented.
+/// Nonfinite inputs give [`Error::InvalidInput`]. Instability, `B = 0`, or a mode
+/// without finite components and positive imaginary part gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_paraxial::{cavity::round_trip_q, RayMatrix};
@@ -336,12 +330,9 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
 }
 
 /// The round-trip Gouy phase in radians, in `[0, 2 pi)`.
-///
 /// For a determinant-one matrix, `theta = atan2(sqrt((1-t)(1+t)), t)`, `t = (A+D)/2`. Return `theta` for positive `B`, `2 pi - theta` for negative `B`. This branch equals twice the two-mirror one-pass phase.
 /// # Errors
-///
-/// [`Error::InvalidInput`] names `"m"` for any nonfinite element.
-/// [`Error::NoValue`] for an unstable matrix or `B = 0`.
+/// Nonfinite elements give [`Error::InvalidInput`]; instability or `B = 0` gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_paraxial::{cavity::round_trip_gouy, RayMatrix};
