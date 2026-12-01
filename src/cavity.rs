@@ -286,8 +286,7 @@ pub fn gouy_phase_one_pass<T: Float>(
 
 /// The half trace `(A + D) / 2` of a stable round-trip matrix.
 ///
-/// The caller supplies a matrix of determinant one, in the same medium at both
-/// ends. Strict stability requires `|half trace| < 1` and nonzero `B`.
+/// The caller supplies a matrix of determinant one, in the same medium at both ends. Strict stability requires `|half trace| < 1` and nonzero `B`.
 ///
 /// # Errors
 ///
@@ -311,10 +310,7 @@ pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
 
 /// The self-consistent beam parameter `q` with `Im(1/q) < 0`.
 ///
-/// For a determinant-one matrix, `1/q = (D-A)/(2B) - i sqrt(1-t²)/|B|`,
-/// where `t = (A+D)/2`. The root uses `(1-t)(1+t)`. A scaled reciprocal
-/// using `hypot` avoids squaring large or small quantities. The reference plane
-/// is the start of the caller's round trip; `q` uses the caller's length unit.
+/// For a determinant-one matrix, `1/q = (D-A)/(2B) - i sqrt(1-t²)/|B|`, where `t = (A+D)/2`. The root uses `(1-t)(1+t)`. A scaled reciprocal using `hypot` avoids squaring large or small quantities. The reference plane is the start of the caller's round trip; `q` uses the caller's length unit.
 ///
 /// # Errors
 ///
@@ -347,9 +343,7 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
 
 /// The round-trip Gouy phase in radians, in `[0, 2 pi)`.
 ///
-/// For a determinant-one matrix, `theta = atan2(sqrt((1-t)(1+t)), t)`,
-/// `t = (A+D)/2`. Return `theta` for positive `B`, `2 pi - theta` for negative
-/// `B`. This branch equals twice the two-mirror one-pass phase.
+/// For a determinant-one matrix, `theta = atan2(sqrt((1-t)(1+t)), t)`, `t = (A+D)/2`. Return `theta` for positive `B`, `2 pi - theta` for negative `B`. This branch equals twice the two-mirror one-pass phase.
 ///
 /// # Errors
 ///

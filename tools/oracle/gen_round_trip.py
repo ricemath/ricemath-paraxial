@@ -12,7 +12,6 @@ import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FUNCTIONS = ("round_trip_stability", "round_trip_q", "round_trip_gouy")
 
-
 def cases() -> Iterator[tuple[str, mp.matrix]]:
     """Yield determinant-one two-mirror, ring, guide, marginal and scaled matrices."""
     def p(length: float) -> mp.matrix:
@@ -36,7 +35,6 @@ def cases() -> Iterator[tuple[str, mp.matrix]]:
                                 [[.5, 0], [0, 2]], [[0, 0], [0, 0]]]):
         yield f"error{i}", mp.matrix(matrix)
 
-
 def oracle(a: list[mp.mpf]) -> list[mp.mpf]:
     """Route O: closed forms at 60 digits, independent of Rust."""
     A, B, _, D = a
@@ -45,7 +43,6 @@ def oracle(a: list[mp.mpf]) -> list[mp.mpf]:
     q = 1 / ((D - A) / (2 * B) - mp.j * s / abs(B))
     phase = mp.acos(t)
     return [t, q.real, q.imag, phase if B > 0 else 2 * mp.pi - phase]
-
 
 def independent(a: list[mp.mpf], expected: list[mp.mpf]) -> None:
     """Route S: solve the complex fixed-point equation at 150 digits."""
@@ -56,7 +53,6 @@ def independent(a: list[mp.mpf], expected: list[mp.mpf]) -> None:
                         (guess * mp.mpc(.9, .1), guess * mp.mpc(1.1, -.1)),
                         tol=mp.mpf("1e-130"), maxsteps=100)
         assert abs(q - guess) <= mp.mpf("1e-50") * max(abs(q), 1)
-
 
 def mirror(a: list[mp.mpf], dtype: type) -> list:
     """Float mirror of the stable method, used only to measure k."""
@@ -69,6 +65,10 @@ def mirror(a: list[mp.mpf], dtype: type) -> list:
     return [t, (B / norm) * (h / norm), (abs(B) / norm) * (s / norm),
             phase if B > 0 else dtype(2) * dtype(np.pi) - phase]
 
+def component(a: list[mp.mpf], i: int) -> mp.mpf | mp.mpc:
+    """Treat q as complex so both fields share the C8 condition scale."""
+    o = oracle(a)
+    return mp.mpc(o[1], o[2]) if i in (1, 2) else o[i]
 
 def row_data(name: str, matrix: mp.matrix, dtype: type) -> list[str]:
     """Return rows with C9 columns and C8 derivative scales and measured bounds."""
@@ -87,15 +87,14 @@ def row_data(name: str, matrix: mp.matrix, dtype: type) -> list[str]:
     rows = []
     for i, (function, field) in enumerate([(FUNCTIONS[0], ""), (FUNCTIONS[1], ".re"),
                                            (FUNCTIONS[1], ".im"), (FUNCTIONS[2], "")]):
-        scale = abs(o[i]) + sum(abs(v * mp.diff(lambda z, j=j, i=i: oracle(
-            [z if n == j else w for n, w in enumerate(a)])[i], v)) for j, v in enumerate(a))
+        scale = abs(component(a, i)) + sum(abs(v * mp.diff(lambda z, j=j, i=i: component(
+            [z if n == j else w for n, w in enumerate(a)], i), v)) for j, v in enumerate(a))
         scale = max(scale, mp.mpf("1e-100"))
         units = abs(mp.mpf(float(y[i])) - o[i]) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
         k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
         rows.append("\t".join([function, name + field, args, "-", repr(float(o[i])),
                                mp.nstr(o[i], 60), repr(float(scale)), str(k), repr(float(x[i]))]))
     return rows
-
 
 def main() -> None:
     """Write both types; no existing fixture or manifest is changed."""
