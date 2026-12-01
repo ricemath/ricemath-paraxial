@@ -3,14 +3,26 @@ module: cavity
 status: implemented
 row: ROUND-TRIP-MATRIX-ANALYSIS
 functions: [round_trip_stability, round_trip_q, round_trip_gouy]
+signatures: |
+  pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error>
+  pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error>
+  pub fn round_trip_gouy<T: Float>(m: RayMatrix<T>) -> Result<T, Error>
 summary: "Stable eigenmode, half trace and Gouy phase of a caller's determinant-one round trip"
 fixture: ../data/round_trip.tsv round_trip_q
 formula: "t=(A+D)/2; 1/q=(D-A)/(2B)-i sqrt((1-t)(1+t))/abs(B); theta=atan2(sqrt((1-t)(1+t)),t); Gouy=theta for B>0, otherwise 2 pi-theta"
 range_note: "All elements finite, caller supplies determinant one; NoValue when abs(t)>=1 or B=0; q must be finite with positive imaginary part. No special confocal limit for a general matrix."
 citations:
-  - {source: "Paraxial fixed-point and eigenvalue relations", locator: missing, read: none}
+  - source: "Paraxial fixed-point and eigenvalue relations; no source text read"
+    locator: missing
+    read: none
 validation:
-  - {route: O, what: "60-digit closed forms and 150-digit independent fixed-point root", test: tests/round_trip.rs}
-  - {route: X, what: "numpy float64 textbook forms against both type-specific oracles", test: tests/round_trip.rs}
-  - {route: P, what: "Fixed point; two-mirror waist and twice one-pass Gouy in both types", test: tests/round_trip.rs}
+  - route: O
+    what: "60-digit mpmath forms; independent 150-digit findroot on the unrounded physical matrices; C8 bounds on type-rounded inputs"
+    test: tests/round_trip.rs
+  - route: X
+    what: "numpy float64 textbook forms, replayed beside both type-specific oracles"
+    test: tests/round_trip.rs
+  - route: P
+    what: "Every stable replay is a transform_q fixed point; two-mirror q matches cavity_waist at mirror 1 and Gouy equals twice the one-pass value in both types"
+    test: tests/round_trip.rs
 types: [f32, f64]
