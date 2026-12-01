@@ -50,17 +50,33 @@ pub(crate) fn product<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Ra
 /// The matrix of free propagation over the distance `distance` (in any medium):
 /// `[[1, distance], [0, 1]]`. A negative distance propagates back.
 ///
+/// # Usage
+///
+/// Use it for the free space between elements, in any medium; for a refracting surface use
+/// [`curved_interface`]. `distance` is a length in the one unit of the caller, any finite value
+/// in `f32` or `f64`; a negative value propagates back.
+/// Common mistake: a distance in a unit other than that of the focal lengths and radii.
+/// Do not divide the distance by the index: the slope of a ray is not the reduced slope `n u`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"distance"` when the distance is not finite.
+/// [`Error::InvalidInput`] `"distance"` when the distance is NaN or infinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_paraxial::matrix::propagation;
-/// let m = propagation(0.25_f64).unwrap();
+/// use ricemath_paraxial::propagation;
+/// // A quarter of a length unit of free space.
+/// let m = propagation(0.25_f64)?;
 /// assert_eq!((m.a, m.b, m.c, m.d), (1.0, 0.25, 0.0, 1.0));
+/// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`thin_lens`]: changes the slope, not the height.
+/// - [`system_matrix`]: puts the distances and the other elements in sequence.
+/// - [`trace_ray`]: applies the matrix to a ray.
 pub fn propagation<T: Float>(distance: T) -> Result<RayMatrix<T>, Error> {
     check_finite("distance", distance)?;
     Ok(RayMatrix::new(T::ONE, distance, T::ZERO, T::ONE))
@@ -69,18 +85,35 @@ pub fn propagation<T: Float>(distance: T) -> Result<RayMatrix<T>, Error> {
 /// The matrix of a thin lens of focal length `focal_length` (negative for a diverging lens):
 /// `[[1, 0], [-1/f, 1]]`.
 ///
+/// # Usage
+///
+/// Use it for a lens of negligible thickness with the same medium on both sides; for a thick lens
+/// use [`thick_lens_matrix`](crate::thick_lens_matrix). `focal_length` is a length in the unit of
+/// the caller, finite and not 0; negative for a diverging lens.
+/// In `f32` a very small focal length (for example `1e-40`) has no finite `1/f`.
+/// Common mistakes: passing the power `1/f` or a radius of curvature as the focal length; 0 for
+/// "no lens" (use [`RayMatrix::identity`]).
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"focal_length"` when it is not finite or is 0;
-/// [`Error::NoValue`] when `1/f` is not finite in the type.
+/// - [`Error::InvalidInput`] `"focal_length"` when it is NaN, infinite or 0.
+/// - [`Error::NoValue`] when `1/f` is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_paraxial::matrix::thin_lens;
-/// let m = thin_lens(0.5_f64).unwrap();
-/// assert_eq!(m.c, -2.0);
+/// use ricemath_paraxial::thin_lens;
+/// // A converging lens of focal length 0.5.
+/// let m = thin_lens(0.5_f64)?;
+/// assert_eq!((m.a, m.b, m.c, m.d), (1.0, 0.0, -2.0, 1.0));
+/// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`curved_mirror`]: the same form of matrix, from the curvature of a mirror.
+/// - [`thick_lens_matrix`](crate::thick_lens_matrix): a lens with a thickness and two surfaces.
+/// - [`thin_lens_image`](crate::thin_lens_image): the image distance and magnification.
 pub fn thin_lens<T: Float>(focal_length: T) -> Result<RayMatrix<T>, Error> {
     check_non_zero("focal_length", focal_length)?;
     matrix_value(RayMatrix::new(
@@ -95,19 +128,34 @@ pub fn thin_lens<T: Float>(focal_length: T) -> Result<RayMatrix<T>, Error> {
 /// reflected ray continues in the direction of increasing `z`: `[[1, 0], [-2 c, 1]]`.
 /// The curvature is positive for a concave (focusing) mirror; 0 is a flat mirror.
 ///
+/// # Usage
+///
+/// Use it for a mirror, unfolded; for a refracting surface use [`curved_interface`].
+/// `curvature` is `1 / R` in the inverse of the length unit of the caller, any finite value:
+/// positive for a concave mirror, negative for a convex one, 0 for a flat one.
+/// Common mistakes: passing the radius `R` or the focal length `R / 2` as the curvature; a flat
+/// mirror is curvature 0, not an infinite radius.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"curvature"` when it is not finite; [`Error::NoValue`] when
-/// `2 c` is not finite in the type.
+/// - [`Error::InvalidInput`] `"curvature"` when it is NaN or infinite.
+/// - [`Error::NoValue`] when `2 c` is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_paraxial::matrix::curved_mirror;
+/// use ricemath_paraxial::curved_mirror;
 /// // A concave mirror of radius 2 has the focal length 1.
-/// let m = curved_mirror(0.5_f64).unwrap();
-/// assert_eq!(m.c, -1.0);
+/// let m = curved_mirror(0.5_f64)?;
+/// assert_eq!((m.a, m.b, m.c, m.d), (1.0, 0.0, -1.0, 1.0));
+/// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`thin_lens`]: the same form of matrix, from a focal length.
+/// - [`curved_interface`]: refraction at a curved surface, not reflection.
+/// - [`g_parameter`](crate::g_parameter): the stability parameter of a mirror in a cavity.
 pub fn curved_mirror<T: Float>(curvature: T) -> Result<RayMatrix<T>, Error> {
     check_finite("curvature", curvature)?;
     matrix_value(RayMatrix::new(
@@ -123,20 +171,38 @@ pub fn curved_mirror<T: Float>(curvature: T) -> Result<RayMatrix<T>, Error> {
 /// `[[1, 0], [(n1 - n2) c / n2, n1 / n2]]`. The curvature is positive when the centre of
 /// curvature lies after the surface.
 ///
+/// # Usage
+///
+/// Use it for one refracting surface; for a whole lens use
+/// [`thick_lens_matrix`](crate::thick_lens_matrix), for a mirror [`curved_mirror`].
+/// `curvature` is `1 / R` (inverse length, finite; 0 is flat; positive when the centre lies after
+/// the surface). The indices are dimensionless, finite and greater than 0.
+/// Common mistakes: swapping `index_before` and `index_after`; passing the radius for the
+/// curvature; using the result with reduced slopes `n u` (the slopes here are `u`).
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"curvature"` (not finite), `"index_before"` or `"index_after"`
-/// (not finite and greater than 0); [`Error::NoValue`] when an element is not finite.
+/// - [`Error::InvalidInput`] `"curvature"` when it is NaN or infinite.
+/// - [`Error::InvalidInput`] `"index_before"` or `"index_after"` when it is not finite and
+///   greater than 0.
+/// - [`Error::NoValue`] when an element of the matrix is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_paraxial::matrix::curved_interface;
+/// use ricemath_paraxial::curved_interface;
 /// // Air to glass at a surface of radius 50: the power is (1.5 - 1) / 50 = 0.01.
-/// let m = curved_interface(0.02_f64, 1.0, 1.5).unwrap();
+/// let m = curved_interface(0.02_f64, 1.0, 1.5)?;
 /// assert!((m.c * 1.5 + 0.01).abs() < 1e-16);
 /// assert!((m.d - 1.0 / 1.5).abs() < 1e-16);
+/// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`thick_lens_matrix`](crate::thick_lens_matrix): two surfaces and the glass between them.
+/// - [`curved_mirror`]: reflection at a curved surface.
+/// - [`surface_seidel`](crate::surface_seidel): the third-order aberrations of this surface.
 pub fn curved_interface<T: Float>(
     curvature: T,
     index_before: T,
@@ -156,19 +222,34 @@ pub fn curved_interface<T: Float>(
 /// The matrix of two systems in sequence: `second * first`, where the ray meets `first`
 /// first.
 ///
+/// # Usage
+///
+/// Use it to join two systems; for three or more elements use [`system_matrix`].
+/// The ray meets `first` first, so the argument order is `(second, first)`.
+/// Each element of both matrices must be finite (`b` is a length, `c` an inverse length, `a` and
+/// `d` are ratios); use one length unit and one float type for both.
+/// Common mistake: passing the matrices in the order that the light meets them.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"second"` or `"first"` when an element is not finite;
-/// [`Error::NoValue`] when an element of the product is not finite.
+/// - [`Error::InvalidInput`] `"second"` or `"first"` when an element of that matrix is not finite.
+/// - [`Error::NoValue`] when an element of the product is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_paraxial::matrix::{compose, propagation, thin_lens};
+/// use ricemath_paraxial::{compose, propagation, thin_lens};
 /// // A lens of focal length 2, then 2 units of free space: a parallel ray meets the axis.
-/// let m = compose(propagation(2.0_f64).unwrap(), thin_lens(2.0).unwrap()).unwrap();
+/// let m = compose(propagation(2.0_f64)?, thin_lens(2.0)?)?;
 /// assert_eq!(m.a, 0.0);
+/// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`system_matrix`]: a slice of elements, in the order that the light meets them.
+/// - [`trace_ray`]: applies a matrix to a ray, not to a matrix.
+/// - [`determinant`]: a check of the product.
 pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<RayMatrix<T>, Error> {
     check_matrix("second", second)?;
     check_matrix("first", first)?;
@@ -178,21 +259,37 @@ pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<Ra
 /// The matrix of a sequence of elements, `elements[0]` met first:
 /// `elements[k-1] * ... * elements[0]`; the identity for an empty slice.
 ///
+/// # Usage
+///
+/// Use it for a sequence of elements, `elements[0]` met first; for two matrices [`compose`] does
+/// the same with the arguments in the order `(second, first)`.
+/// Each element of each matrix must be finite; use one length unit and one float type.
+/// An empty slice gives the identity, not an error.
+/// Common mistakes: listing the elements in the order of the written matrix product (last
+/// first); leaving out the free space between two elements.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"elements"` when an element of a matrix is not finite;
-/// [`Error::NoValue`] when an element of the product is not finite.
+/// - [`Error::InvalidInput`] `"elements"` when an element of a matrix is not finite.
+/// - [`Error::NoValue`] when an element of the product is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_paraxial::matrix::{propagation, system_matrix, thin_lens};
-/// // 2f imaging: free space f, a lens f, free space f gives the Fourier matrix.
+/// use ricemath_paraxial::{propagation, system_matrix, thin_lens};
+/// // Free space f, a lens f, free space f gives the Fourier transform matrix.
 /// let f = 0.5_f64;
-/// let m = system_matrix(&[propagation(f).unwrap(), thin_lens(f).unwrap(), propagation(f).unwrap()])
-///     .unwrap();
+/// let m = system_matrix(&[propagation(f)?, thin_lens(f)?, propagation(f)?])?;
 /// assert_eq!((m.a, m.b, m.c, m.d), (0.0, 0.5, -2.0, 0.0));
+/// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`compose`]: the product of exactly two matrices.
+/// - [`trace_ray`]: the output ray of the system.
+/// - [`cardinal_points`](crate::cardinal_points): focal, principal and nodal points of the system.
+/// - [`waist_after_system`](crate::waist_after_system): a Gaussian beam through the system.
 pub fn system_matrix<T: Float>(elements: &[RayMatrix<T>]) -> Result<RayMatrix<T>, Error> {
     for e in elements {
         check_matrix("elements", *e)?;
@@ -207,19 +304,36 @@ pub fn system_matrix<T: Float>(elements: &[RayMatrix<T>]) -> Result<RayMatrix<T>
 /// The ray at the output plane of the system `m` for the ray `ray` at its input plane:
 /// `(a y + b u, c y + d u)`.
 ///
+/// # Usage
+///
+/// Use it to send one paraxial ray through a matrix; for a Gaussian beam use
+/// [`transform_q`](crate::transform_q).
+/// `ray` is the height (a length in the unit of the matrix) and the slope `u = dy/dz` (radians in
+/// the paraxial sense) at the input plane; both finite, as is each element of `m`.
+/// Common mistakes: a slope in degrees or the reduced slope `n u`; swapping height and slope in
+/// `Ray::new(height, slope)`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"m"` (an element not finite) or `"ray"` (the height or the slope
-/// not finite); [`Error::NoValue`] when the height or the slope of the result is not finite.
+/// - [`Error::InvalidInput`] `"m"` when an element of the matrix is not finite.
+/// - [`Error::InvalidInput`] `"ray"` when the height or the slope is not finite.
+/// - [`Error::NoValue`] when the height or the slope of the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_paraxial::matrix::{thin_lens, trace_ray};
-/// use ricemath_paraxial::Ray;
-/// let r = trace_ray(thin_lens(0.25_f64).unwrap(), Ray::new(1.0, 0.0)).unwrap();
+/// use ricemath_paraxial::{Ray, thin_lens, trace_ray};
+/// // A ray parallel to the axis at height 1 through a lens of focal length 0.25.
+/// let r = trace_ray(thin_lens(0.25_f64)?, Ray::new(1.0, 0.0))?;
 /// assert_eq!((r.height, r.slope), (1.0, -4.0));
+/// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`system_matrix`]: builds the matrix of a whole system first.
+/// - [`transform_q`](crate::transform_q): the beam parameter `q` through the same matrix.
+/// - [`surface_seidel`](crate::surface_seidel): takes the marginal and chief rays at a surface.
 pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error> {
     check_matrix("m", m)?;
     check_ray("ray", ray)?;
@@ -232,18 +346,35 @@ pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error
 /// The determinant `a d - b c` of the matrix `m`. For the matrix of a system from a medium of
 /// index `n1` to a medium of index `n2` it is `n1 / n2` (1 in one medium).
 ///
+/// # Usage
+///
+/// Use it to check a matrix: the result is `n1 / n2` from index `n1` to index `n2`, 1 in one
+/// medium. To get the output of the system use [`trace_ray`].
+/// Each element of `m` must be finite; the result is a ratio with no unit.
+/// `a d - b c` subtracts two products, so compare it with a tolerance, not with exact equality;
+/// `f64` keeps more digits than `f32`.
+/// Common mistake: to expect 1 for a system that starts and ends in different media.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"m"` when an element is not finite; [`Error::NoValue`] when the
-/// result is not finite.
+/// - [`Error::InvalidInput`] `"m"` when an element is not finite.
+/// - [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_paraxial::matrix::{curved_interface, determinant};
-/// let d = determinant(curved_interface(0.02_f64, 1.0, 1.5).unwrap()).unwrap();
+/// use ricemath_paraxial::{curved_interface, determinant};
+/// // Air to glass: the determinant is n1 / n2.
+/// let d = determinant(curved_interface(0.02_f64, 1.0, 1.5)?)?;
 /// assert!((d - 1.0 / 1.5).abs() < 1e-16);
+/// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`curved_interface`]: an element with a determinant other than 1.
+/// - [`compose`]: the determinant of a product is the product of the determinants.
+/// - [`system_matrix`]: the matrix of a whole system to check.
 pub fn determinant<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     check_matrix("m", m)?;
     value(m.a * m.d - m.b * m.c)
