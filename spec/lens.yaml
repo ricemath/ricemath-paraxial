@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: lens
+module: lens
+status: planned
+row: THICK-AND-THIN-LENS
+functions: [thick_lens_matrix, thick_lens_focal_length, thin_lens_image]
+signatures: |
+  pub fn thick_lens_matrix<T: Float>(curvature_1: T, curvature_2: T, thickness: T, lens_index: T, medium_index: T) -> Result<RayMatrix<T>, Error>
+  pub fn thick_lens_focal_length<T: Float>(curvature_1: T, curvature_2: T, thickness: T, lens_index: T, medium_index: T) -> Result<T, Error>
+  pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<Image<T>, Error>
+summary: "the vertex-to-vertex matrix and the effective focal length of a thick lens, and the image distance and magnification of a thin lens"
+fixture: values.tsv thick_lens_matrix
+formula: "P1 = (n - n0) c1, P2 = (n0 - n) c2, P = P1 + P2 - t P1 P2 / n; [[1 - t P1/n, t n0/n], [-P/n0, 1 - t P2/n]]; f = n0 / P; 1/s + 1/s' = 1/f, s' = s f/(s - f), m = f/(f - s)"
+range_note: "curvatures and object distance finite; thickness finite and >= 0; indices finite and > 0; focal length finite and not 0 (else InvalidInput with the name); NoValue for P = 0, for s = f, or a result that is not finite"
+citations:
+  - source: "The lensmaker relation of a thick lens and the Gaussian lens equation (textbook relations, as in M. Born and E. Wolf, Principles of Optics (book); no source text was read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S is the mpmath product of the two surface matrices and the propagation, f = -1/C of that product, Newton's form s' = f + f^2/(s - f) and the A element of the imaging matrix), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/lens.rs
+  - route: X
+    what: "numpy 2.5.5 float64 matrix products and the textbook lens equation; check as in the fixture header"
+    test: tests/lens.rs
+  - route: P
+    what: "zero thickness gives the thin lens of power (n - n0)(c1 - c2); det of the thick lens matrix is 1; the image of the image is the object; s = 2f gives s = 2f and m = -1; f32 agrees with f64"
+    test: tests/lens.rs
+types: [f32, f64]

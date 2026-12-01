@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: cavity
+module: cavity
+status: planned
+row: TWO-MIRROR-CAVITY
+functions: [g_parameter, cavity_waist, mirror_spot_radii, gouy_phase_one_pass]
+signatures: |
+  pub fn g_parameter<T: Float>(length: T, curvature: T) -> Result<T, Error>
+  pub fn cavity_waist<T: Float>(length: T, curvature_1: T, curvature_2: T, wavelength: T) -> Result<Waist<T>, Error>
+  pub fn mirror_spot_radii<T: Float>(length: T, curvature_1: T, curvature_2: T, wavelength: T) -> Result<(T, T), Error>
+  pub fn gouy_phase_one_pass<T: Float>(length: T, curvature_1: T, curvature_2: T) -> Result<T, Error>
+summary: "the two-mirror resonator: g parameter, waist of the fundamental mode and its position, spot radii on the mirrors, Gouy phase of one pass"
+fixture: values.tsv cavity_waist
+formula: "g = 1 - L c; stable when 0 < g1 g2 < 1, or g1 = g2 = 0 (confocal, the limit along g1 = g2); w0^4 = (lambda L/pi)^2 g1 g2 (1 - g1 g2)/(g1 + g2 - 2 g1 g2)^2; z1 = L g2 (1 - g1)/(g1 + g2 - 2 g1 g2); w1^4 = (lambda L/pi)^2 g2/(g1 (1 - g1 g2)); acos(sign(g1) sqrt(g1 g2)); 1 - g1 g2 = L c1 + L c2 - L^2 c1 c2"
+range_note: "length and wavelength finite and > 0; curvatures finite (else InvalidInput with the name); NoValue for a cavity that is not stable (the edges included) or a result that is not finite"
+citations:
+  - source: "The stability and the fundamental mode of a two-mirror resonator (textbook relations, as in A. E. Siegman, Lasers (book), and H. Kogelnik and T. Li, Laser beams and resonators (paper); no source text was read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S takes the self-consistent q of the round-trip matrix at mirror 1 at 150 digits (for the confocal cavity at g1 = g2 = 1e-40), q + L at mirror 2, and the Gouy phase from (A + D)/2 = cos(2 theta)), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/cavity.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook g-parameter forms (dropped where they cancel); check as in the fixture header"
+    test: tests/cavity.rs
+  - route: P
+    what: "a symmetric cavity has its waist at L/2 and equal spot radii; the confocal symmetric cavity (c = 1/L) has w0 = sqrt(lambda L/(2 pi)) and a Gouy phase of pi/2; exchanging the mirrors exchanges the spots and moves the waist to L - z1; flat-flat and concentric limits give NoValue; f32 agrees with f64"
+    test: tests/cavity.rs
+types: [f32, f64]

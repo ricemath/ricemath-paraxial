@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: cardinal
+module: cardinal
+status: planned
+row: CARDINAL-POINTS
+functions: [cardinal_points]
+signatures: |
+  pub fn cardinal_points<T: Float>(m: RayMatrix<T>, index_in: T, index_out: T) -> Result<CardinalPoints<T>, Error>
+summary: "the power and the focal, principal and nodal points of a system from its ray transfer matrix"
+fixture: values.tsv cardinal_points
+formula: "P = -n2 C; F = D/C; F' = -A/C; H = (D - n1/n2)/C; H' = (1 - A)/C; N = (D - 1)/C; N' = (n1/n2 - A)/C; front points from the input plane, back points from the output plane"
+range_note: "matrix elements finite; indices finite and > 0 (else InvalidInput with the name); NoValue for C = 0 (afocal) or a field that is not finite"
+citations:
+  - source: "The cardinal points of a paraxial system from its matrix (textbook relations, as in M. Born and E. Wolf, Principles of Optics (book); no source text was read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S takes the focal points from traced rays and an mpmath linear solve, and the principal and nodal points a focal length from them), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/cardinal.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the closed forms; check as in the fixture header"
+    test: tests/cardinal.rs
+  - route: P
+    what: "a thin lens has H = H' = 0 and F = -f, F' = f; a ray from F leaves parallel to the axis; the nodal points equal the principal points in one medium; shifting the input plane by d shifts the front points by -d; f32 agrees with f64"
+    test: tests/cardinal.rs
+types: [f32, f64]

@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: beam
+module: beam
+status: planned
+row: Q-PARAMETER-LAW
+functions: [transform_q, waist_after_system]
+signatures: |
+  pub fn transform_q<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn waist_after_system<T: Float>(m: RayMatrix<T>, waist: Waist<T>, wavelength: T, index_in: T, index_out: T) -> Result<Waist<T>, Error>
+summary: "the q law of a Gaussian beam through a ray transfer matrix, and the waist after a system"
+fixture: values.tsv transform_q
+formula: "q' = (A q + B) / (C q + D) (Smith's division); q1 = -position + i pi n_in w0^2 / lambda0; w0' = sqrt(lambda0 Im q2 / (pi n_out)), position' = -Re q2"
+range_note: "matrix elements finite; q finite with Im q > 0; waist radius > 0 and position finite; wavelength and indices finite and > 0 (else InvalidInput with the name); NoValue for C q + D = 0, for Im q2 <= 0, or a part that is not finite"
+citations:
+  - source: "The Gaussian beam and the q law of paraxial optics (textbook relations, as in A. E. Siegman, Lasers (book), and H. Kogelnik and T. Li, Laser beams and resonators (paper); no source text was read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S uses mpmath complex arithmetic, and the output waist from the beam radius and curvature at the output plane), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/beam.rs
+  - route: X
+    what: "numpy 2.5.5 float64 complex arithmetic of the textbook form; check as in the fixture header"
+    test: tests/beam.rs
+  - route: P
+    what: "the identity keeps q; free space d adds d to q; transform_q of a product equals two transforms in sequence; a thin lens at the waist with f = zR gives the waist at f/2 behind the lens; the q law agrees with gaussian relations; f32 agrees with f64"
+    test: tests/beam.rs
+types: [f32, f64]

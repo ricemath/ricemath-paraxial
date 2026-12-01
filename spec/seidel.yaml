@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: seidel
+module: seidel
+status: planned
+row: SEIDEL-SURFACE-SUMS
+functions: [surface_seidel]
+signatures: |
+  pub fn surface_seidel<T: Float>(curvature: T, index_before: T, index_after: T, marginal: Ray<T>, chief: Ray<T>) -> Result<SeidelSums<T>, Error>
+summary: "the five Seidel sums (spherical aberration, coma, astigmatism, Petzval curvature, distortion) of one spherical refracting surface from the paraxial marginal and chief rays"
+fixture: values.tsv surface_seidel
+formula: "A = n (h c + u), Abar = n (hbar c + ubar), H = h Abar - hbar A, d(u/n) = A d(1/n^2) - h c d(1/n); S_I = -A^2 h d(u/n), S_II = -A Abar h d(u/n), S_III = -Abar^2 h d(u/n), S_IV = -H^2 c d(1/n), S_V = Abar hbar c (2 h Abar - hbar A) d(1/n) - Abar^3 h d(1/n^2)"
+range_note: "curvature finite; indices finite and > 0; ray heights and slopes finite (else InvalidInput with the name); NoValue for a field that is not finite"
+citations:
+  - source: "The Seidel surface sums of third-order aberration theory (textbook relations, as in W. T. Welford, Aberrations of Optical Systems (book); no source text was read in the seed session; S_V was derived without the division by A in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S takes S_I from the cubic term of an exact (real) ray trace through the sphere at 150 digits (transverse aberration = S_I / (2 n' u')), and S_II, S_III, S_V from the stop-shift relations with E = Abar/A), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/seidel.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook forms with S_V = (Abar/A)(S_III + S_IV) (dropped where A = 0); check as in the fixture header"
+    test: tests/seidel.rs
+  - route: P
+    what: "a surface between equal indices gives all sums 0; a flat surface has S_IV = 0; a chief ray through the centre of curvature gives S_II = S_III = S_V = 0; the stop-shift relations S_II = E S_I and S_III = E^2 S_I hold; f32 agrees with f64"
+    test: tests/seidel.rs
+types: [f32, f64]

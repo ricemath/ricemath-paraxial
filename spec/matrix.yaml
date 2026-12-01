@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: matrix
+module: matrix
+status: implemented
+row: seed
+functions: [propagation, thin_lens, curved_mirror, curved_interface, compose, system_matrix, trace_ray, determinant]
+signatures: |
+  pub fn propagation<T: Float>(distance: T) -> Result<RayMatrix<T>, Error>
+  pub fn thin_lens<T: Float>(focal_length: T) -> Result<RayMatrix<T>, Error>
+  pub fn curved_mirror<T: Float>(curvature: T) -> Result<RayMatrix<T>, Error>
+  pub fn curved_interface<T: Float>(curvature: T, index_before: T, index_after: T) -> Result<RayMatrix<T>, Error>
+  pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<RayMatrix<T>, Error>
+  pub fn system_matrix<T: Float>(elements: &[RayMatrix<T>]) -> Result<RayMatrix<T>, Error>
+  pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error>
+  pub fn determinant<T: Float>(m: RayMatrix<T>) -> Result<T, Error>
+summary: "ray transfer (ABCD) matrices of free propagation, a thin lens, a curved mirror and a refracting surface; the product of two matrices and of a sequence; the trace of a ray; the determinant"
+fixture: values.tsv compose
+formula: "[[1, d], [0, 1]]; [[1, 0], [-1/f, 1]]; [[1, 0], [-2c, 1]]; [[1, 0], [(n1 - n2) c / n2, n1 / n2]]; second * first; e[k-1] ... e[0]; (a y + b u, c y + d u); a d - b c; ray (height, slope in the medium), curvature 1/R"
+range_note: "distance, curvature, matrix elements, ray height and slope finite; focal length finite and not 0; indices finite and > 0 (else InvalidInput with the name); NoValue for a result with an element that is not finite"
+citations:
+  - source: "Ray transfer matrices of paraxial optics (textbook relations, as in A. E. Siegman, Lasers (book), and H. Kogelnik and T. Li, Laser beams and resonators (paper); no source text was read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S traces the two unit rays through each element, builds the thin lens from two refracting surfaces and the mirror from a thin lens, and uses mpmath matrix products and mpmath det), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/matrix.rs
+  - route: X
+    what: "numpy 2.5.5 float64 matrix products and numpy.linalg.det for compose, system_matrix, trace_ray and determinant; check as in the fixture header"
+    test: tests/matrix.rs
+  - route: P
+    what: "propagation lengths add; a lens followed by its focal length sends a parallel ray to the axis; det of a product is the product of the dets, n1/n2 for a surface, 1 otherwise; a mirror of curvature c is a thin lens of focal length 1/(2c); the product is associative within rounding; f32 agrees with f64"
+    test: tests/matrix.rs
+types: [f32, f64]

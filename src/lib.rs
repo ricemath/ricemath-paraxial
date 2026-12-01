@@ -1,0 +1,69 @@
+//! Paraxial optics for `f32` and `f64`: ray transfer (ABCD) matrices, Gaussian beams and the
+//! q law, two-mirror resonators, thick and thin lenses, cardinal points and the Seidel
+//! aberration sums of a surface.
+//!
+//! The ray transfer matrices of free propagation, a thin lens, a curved mirror and a refracting
+//! surface, their products and the trace of a ray; the Rayleigh range, beam radius, wavefront
+//! curvature, Gouy phase and far-field angle of a Gaussian beam, and its waist from the beam at a
+//! plane; the transform of the beam parameter `q` by a matrix and the waist after a system; the
+//! stability, mode waist, mirror spot radii and Gouy phase of a two-mirror cavity; the matrix and
+//! focal length of a thick lens and the image of a thin lens; the power, focal, principal and
+//! nodal points of a system; and the five Seidel sums of a spherical surface. Every function
+//! returns a value or an [`Error`]. The functions are generic over the sealed trait [`Float`].
+//!
+//! Conventions: light travels in the direction of increasing `z`; a ray is its height and its
+//! slope in the medium (not the reduced slope), so a matrix from index `n1` to index `n2` has the
+//! determinant `n1 / n2`; a curvature is `1 / R` (0 for a flat surface); lengths are in one unit
+//! of the caller; a wavelength is the vacuum wavelength in the same unit.
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
+//! Today the module [`matrix`] is written. Each other function module holds the description of
+//! the functions that a row writes; functions are called by their module path, for example
+//! `ricemath_paraxial::matrix::thin_lens`.
+//!
+//! The crate is `no_std` without the default feature `std`. It allocates nothing. All
+//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//!
+//! ```
+//! use ricemath_paraxial::{Ray, propagation, system_matrix, thin_lens, trace_ray};
+//! // A ray parallel to the axis through a lens of focal length 0.1 meets the axis 0.1 after it.
+//! let m = system_matrix(&[thin_lens(0.1_f64).unwrap(), propagation(0.1).unwrap()]).unwrap();
+//! let out = trace_ray(m, Ray::new(0.002, 0.0)).unwrap();
+//! assert!(out.height.abs() < 1e-18);
+//! ```
+#![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
+
+mod error;
+mod float;
+mod types;
+
+pub mod beam;
+pub mod cardinal;
+pub mod cavity;
+pub mod gaussian;
+pub mod lens;
+pub mod matrix;
+pub mod seidel;
+
+pub use error::Error;
+pub use float::Float;
+pub use types::{CardinalPoints, Complex, Image, Ray, RayMatrix, SeidelSums, Waist};
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use matrix::{
+    compose, curved_interface, curved_mirror, determinant, propagation, system_matrix, thin_lens,
+    trace_ray,
+};
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert!(super::VERSION.contains('.'));
+    }
+}
