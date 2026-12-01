@@ -4,7 +4,7 @@ Compute paraxial optics in Rust for engineers and scientists: ABCD ray transfer 
 
 ## What you can compute
 
-These guide paths are reserved for the next documentation rows; the pages are not present yet.
+Use the [guide index and question-to-function map](docs/guide/index.md) to choose a function.
 
 - [Trace rays through ABCD matrices](docs/guide/trace-rays-through-abcd-matrices.md): propagation, lenses, mirrors, and refracting surfaces.
 - [Compute Gaussian beam radius and curvature](docs/guide/gaussian-beam-radius-and-curvature.md): Rayleigh range, Gouy phase, divergence, and waist recovery.
