@@ -22,7 +22,9 @@ fn replay<T: Float>(data: &str, expected: (usize, usize)) {
             .unwrap();
         let m = RayMatrix::new(a, b, c, d);
         let result = match *function {
-            "round_trip_q" if variant.ends_with(".re") => round_trip_q(m).map(|q| q.re),
+            "round_trip_q" if variant.rsplit('.').next() == Some("re") => {
+                round_trip_q(m).map(|q| q.re)
+            }
             "round_trip_q" => round_trip_q(m).map(|q| q.im),
             "round_trip_gouy" => round_trip_gouy(m),
             "round_trip_stability" => round_trip_stability(m),
