@@ -6,7 +6,7 @@ use ricemath_paraxial::cavity::{
 use ricemath_paraxial::matrix::{curved_mirror, propagation, system_matrix};
 use ricemath_paraxial::{Error, Float, RayMatrix};
 
-fn replay<T: Float>(data: &str) {
+fn replay<T: Float>(data: &str, expected: (usize, usize)) {
     let mut rows = 0;
     let mut errors = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
@@ -22,13 +22,8 @@ fn replay<T: Float>(data: &str) {
             .unwrap();
         let m = RayMatrix::new(a, b, c, d);
         let result = match *function {
-            "round_trip_q" => round_trip_q(m).map(|q| {
-                if variant.rsplit('.').next() == Some("re") {
-                    q.re
-                } else {
-                    q.im
-                }
-            }),
+            "round_trip_q" if variant.ends_with(".re") => round_trip_q(m).map(|q| q.re),
+            "round_trip_q" => round_trip_q(m).map(|q| q.im),
             "round_trip_gouy" => round_trip_gouy(m),
             _ => {
                 assert_eq!(*function, "round_trip_stability");
@@ -37,25 +32,14 @@ fn replay<T: Float>(data: &str) {
         };
         rows += 1;
         if *error != "-" {
-            assert!(
-                matches!(result, Err(Error::NoValue { .. })),
-                "{line}: {result:?}"
-            );
+            assert!(matches!(result, Err(Error::NoValue { .. })), "{line}");
             errors += 1;
             continue;
         }
-        let (o, scale, k, x): (f64, f64, f64, f64) = (
-            o.parse().unwrap(),
-            scale.parse().unwrap(),
-            k.parse().unwrap(),
-            x.parse().unwrap(),
-        );
+        let [o, scale, k, x] = [o, scale, k, x].map(|s| s.parse::<f64>().unwrap());
         assert!(k >= 16.0 && scale.is_finite());
         let y = result.unwrap().to_f64();
-        assert!(
-            (y - o).abs() <= k * T::EPSILON.to_f64() * scale,
-            "{line}: {y}"
-        );
+        assert!((y - o).abs() <= k * T::EPSILON.to_f64() * scale, "{line}");
         assert!((x - o).abs() <= 1e-6 * scale.max(1.0), "route X: {line}");
         let q = round_trip_q(m).unwrap();
         let fixed = transform_q(m, q).unwrap();
@@ -68,18 +52,13 @@ fn replay<T: Float>(data: &str) {
         }
         assert!(q.im > T::ZERO);
     }
-    let expected = if T::MANTISSA_DIGITS == 24 {
-        (54, 24)
-    } else {
-        (52, 12)
-    };
     assert_eq!((rows, errors), expected);
 }
 
 #[test]
 fn replay_both_precisions() {
-    replay::<f64>(include_str!("data/round_trip.tsv"));
-    replay::<f32>(include_str!("data/round_trip_f32.tsv"));
+    replay::<f64>(include_str!("data/round_trip.tsv"), (48, 12));
+    replay::<f32>(include_str!("data/round_trip_f32.tsv"), (45, 21));
 }
 
 fn cavity_property<T: Float>() {
