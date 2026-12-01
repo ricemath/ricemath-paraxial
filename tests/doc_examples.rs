@@ -219,3 +219,40 @@ fn package_and_repository_search_metadata() {
     }
     assert!((10..=20).contains(&list_values(&metadata, "search_phrases").len()));
 }
+
+/// Given README and guide links, when followed, then each target exists in the repository.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    pages.extend(
+        std::fs::read_dir(root.join("docs/guide"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path()),
+    );
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            let target = target.split('#').next().unwrap();
+            let resolved = page.parent().unwrap().join(target);
+            assert!(resolved.exists(), "{}: {target}", page.display());
+            assert!(resolved.canonicalize().unwrap().starts_with(root));
+        }
+    }
+}
+
+/// Given the README task groups, when consulting the index, then every group has a guide entry.
+#[test]
+fn guide_index_covers_readme_tasks_and_questions() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    assert!(index.contains("## Which function do I need?"));
+    let readme = include_str!("../README.md");
+    for link in readme.split("](docs/guide/").skip(1) {
+        let target = link.split(')').next().unwrap();
+        if target != "index.md" {
+            assert!(index.contains(&format!("]({target})")), "{target}");
+        }
+    }
+}
