@@ -108,8 +108,8 @@ fn gaussian_beam_radius_and_curvature_block_1() -> Result<(), ricemath_paraxial:
 /// Runs the first Rust block of `docs/guide/gaussian-beam-through-optical-system.md`.
 #[test]
 fn gaussian_beam_through_optical_system_block_1() -> Result<(), ricemath_paraxial::Error> {
-    use ricemath_paraxial::{Complex, Waist, rayleigh_range, thin_lens, transform_q};
     use ricemath_paraxial::waist_after_system;
+    use ricemath_paraxial::{Complex, Waist, rayleigh_range, thin_lens, transform_q};
     let (w0, wavelength) = (0.001_f64, 1e-6); // m, vacuum m
     let lens = thin_lens(0.1)?; // focal length, m
     let input = Waist::new(w0, 0.0); // waist at the lens
@@ -141,6 +141,39 @@ fn two_mirror_laser_cavity_modes_block_1() -> Result<(), ricemath_paraxial::Erro
     assert!((waist.position - length / 2.0).abs() < 1e-12);
     assert!((w1 - w2).abs() < 1e-12 && w1 > waist.radius);
     Ok(())
+}
+
+/// Given each guide page, when its Rust blocks are read, then each one equals its test body.
+#[test]
+fn guide_blocks_match_their_tests() {
+    let source = include_str!("doc_examples.rs");
+    let trimmed = |text: &str| text.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+    for (page, text) in [
+        (
+            "trace_rays_through_abcd_matrices",
+            include_str!("../docs/guide/trace-rays-through-abcd-matrices.md"),
+        ),
+        (
+            "gaussian_beam_radius_and_curvature",
+            include_str!("../docs/guide/gaussian-beam-radius-and-curvature.md"),
+        ),
+        (
+            "gaussian_beam_through_optical_system",
+            include_str!("../docs/guide/gaussian-beam-through-optical-system.md"),
+        ),
+        (
+            "two_mirror_laser_cavity_modes",
+            include_str!("../docs/guide/two-mirror-laser-cavity-modes.md"),
+        ),
+    ] {
+        for (index, block) in text.split("```rust\n").skip(1).enumerate() {
+            let name = format!("fn {page}_block_{}()", index + 1);
+            let body = source.split_once(&name).unwrap().1;
+            let body = body.split_once('{').unwrap().1.split("\n}").next().unwrap();
+            let block = block.split("```").next().unwrap();
+            assert_eq!(trimmed(block.trim()), trimmed(body).trim(), "{name}");
+        }
+    }
 }
 
 fn string_value<'a>(text: &'a str, key: &str) -> &'a str {

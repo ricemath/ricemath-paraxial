@@ -7,8 +7,8 @@ Call `waist_after_system` for a waist, or `transform_q` for `q = z + i zR`.
 ## Compute the waist after a lens
 
 ```rust
-use ricemath_paraxial::{Complex, Waist, rayleigh_range, thin_lens, transform_q};
 use ricemath_paraxial::waist_after_system;
+use ricemath_paraxial::{Complex, Waist, rayleigh_range, thin_lens, transform_q};
 let (w0, wavelength) = (0.001_f64, 1e-6); // m, vacuum m
 let lens = thin_lens(0.1)?; // focal length, m
 let input = Waist::new(w0, 0.0); // waist at the lens
