@@ -285,13 +285,13 @@ pub fn gouy_phase_one_pass<T: Float>(
 }
 
 /// The half trace `(A + D) / 2` of a stable round-trip matrix.
-/// The caller supplies a matrix of determinant one, in the same medium at both ends. Strict stability requires `|half trace| < 1` and nonzero `B`.
+/// Caller supplies determinant one in the same medium; stability requires `|half trace| < 1`.
 /// # Errors
 /// Nonfinite elements give [`Error::InvalidInput`]; instability or `B = 0` gives [`Error::NoValue`].
 /// # Examples
 /// ```
-/// use ricemath_paraxial::{cavity::round_trip_stability, RayMatrix};
-/// assert!(round_trip_stability(RayMatrix::new(0.0_f64, 1.0, -1.0, 0.0)).unwrap().abs() < 1e-15);
+/// assert!(ricemath_paraxial::cavity::round_trip_stability(
+///     ricemath_paraxial::RayMatrix::new(0.0_f64, 1.0, -1.0, 0.0)).unwrap().abs() < 1e-15);
 /// ```
 pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     crate::error::check_matrix("m", m)?;

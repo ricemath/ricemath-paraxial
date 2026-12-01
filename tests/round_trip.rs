@@ -25,10 +25,8 @@ fn replay<T: Float>(data: &str, expected: (usize, usize)) {
             "round_trip_q" if variant.ends_with(".re") => round_trip_q(m).map(|q| q.re),
             "round_trip_q" => round_trip_q(m).map(|q| q.im),
             "round_trip_gouy" => round_trip_gouy(m),
-            _ => {
-                assert_eq!(*function, "round_trip_stability");
-                round_trip_stability(m)
-            }
+            "round_trip_stability" => round_trip_stability(m),
+            _ => panic!("unknown function: {function}"),
         };
         rows += 1;
         if *error != "-" {
@@ -37,7 +35,6 @@ fn replay<T: Float>(data: &str, expected: (usize, usize)) {
             continue;
         }
         let [o, scale, k, x] = [o, scale, k, x].map(|s| s.parse::<f64>().unwrap());
-        assert!(k >= 16.0 && scale.is_finite());
         let y = result.unwrap().to_f64();
         assert!((y - o).abs() <= k * T::EPSILON.to_f64() * scale, "{line}");
         assert!((x - o).abs() <= 1e-6 * scale.max(1.0), "route X: {line}");
@@ -50,7 +47,7 @@ fn replay<T: Float>(data: &str, expected: (usize, usize)) {
         for residual in [fixed.re - q.re, fixed.im - q.im] {
             assert!(residual.abs().to_f64() <= tolerance, "fixed point: {line}");
         }
-        assert!(q.im > T::ZERO);
+        assert!(q.im > T::ZERO && k >= 16.0 && scale.is_finite());
     }
     assert_eq!((rows, errors), expected);
 }
