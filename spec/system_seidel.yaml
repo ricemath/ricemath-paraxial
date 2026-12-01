@@ -1,0 +1,27 @@
+name: system_seidel
+module: seidel
+status: implemented
+row: SYSTEM-SEIDEL-AND-STOP-SHIFT
+functions: [system_seidel, stop_shift_seidel]
+signatures: |
+  pub fn system_seidel<T: Float>(curvatures: &[T], indices: &[T], gaps: &[T], marginal: Ray<T>, chief: Ray<T>) -> Result<SeidelSums<T>, Error>
+  pub fn stop_shift_seidel<T: Float>(sums: SeidelSums<T>, e: T) -> Result<SeidelSums<T>, Error>
+summary: "Ordered surface Seidel sums and polynomial stop-shift relations"
+fixture: ../data/system_seidel.tsv system_seidel
+formula: "System: sum surface_seidel at rays traced through each interface and gap. Stop shift: I'=I; II'=II+e I; III'=III+2e II+e^2 I; IV'=IV; V'=V+e(3III+IV)+3e^2 II+e^3 I."
+range_note: "s surfaces, s+1 positive finite indices, max(s-1,0) finite signed gaps; finite curvatures and rays; empty system returns zeros. Check arguments in order before computation. InvalidInput names the slice or ray. Nonfinite input sums or computed sums give NoValue; nonfinite e gives InvalidInput after checking sums."
+citations:
+  - source: "Paraxial refraction and Seidel stop-shift relations; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath surface sums; route S traces chief+e marginal and checks the polynomial stop shift; mirror-derived k >=16 with sensitivity scale"
+    test: tests/system_seidel.rs
+  - route: X
+    what: "Independent numpy float64 direct surface forms replayed for both types"
+    test: tests/system_seidel.rs
+  - route: P
+    what: "single_surface_and_inverse_shift: one surface equals surface_seidel and E then -E restores sums; replay_f64 and replay_f32 cover all rows, errors, slice lengths and empty system"
+    test: tests/system_seidel.rs
+types: [f32, f64]
