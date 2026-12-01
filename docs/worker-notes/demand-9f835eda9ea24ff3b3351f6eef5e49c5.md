@@ -9,3 +9,4 @@ Edit only `src/cavity.rs`, `tests/cavity.rs`, and `spec/cavity.yaml`.
 - 2026-12-01T09:13:40Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: docs/worker-notes/demand-9f835eda9ea24ff3b3351f6eef5e49c5.md.
 - 2026-12-01T09:14:40Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: docs/worker-notes/demand-9f835eda9ea24ff3b3351f6eef5e49c5.md.
 - 2026-12-01T09:15:41Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: docs/worker-notes/demand-9f835eda9ea24ff3b3351f6eef5e49c5.md.
+- 2026-12-01T09:16:41Z launcher: no commit for 60 s; 691 s elapsed. Files changed so far: docs/worker-notes/demand-9f835eda9ea24ff3b3351f6eef5e49c5.md.
