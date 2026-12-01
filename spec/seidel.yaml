@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: seidel
 module: seidel
-status: planned
+status: implemented
 row: SEIDEL-SURFACE-SUMS
 functions: [surface_seidel]
 signatures: |
