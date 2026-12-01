@@ -78,9 +78,8 @@ fn check_lens<T: Float>(c1: T, c2: T, thickness: T, n: T, n0: T) -> Result<(), E
 /// # Examples
 /// ```
 /// use ricemath_paraxial::thick_lens_matrix;
-/// let m = thick_lens_matrix(0.0_f64, 0.0, 0.003, 1.5, 1.0).unwrap(); // slab, metres
-/// let expected = 0.003 / 1.5;
-/// assert!((m.b - expected).abs() <= 16.0 * f64::EPSILON * expected);
+/// let m = thick_lens_matrix(0.0_f64, 0.0, 0.75, 1.5, 1.0).unwrap(); // slab, centimetres
+/// assert_eq!(m.b.to_bits(), 0.5_f64.to_bits());
 /// ```
 ///
 /// # See also
