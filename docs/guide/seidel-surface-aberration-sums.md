@@ -15,14 +15,20 @@ let marginal = Ray::new(0.002_f64, 0.0); // height m, slope dy/dz
 let chief = Ray::new(0.0, 0.01); // height m, slope dy/dz
 let sums = surface_seidel(10.0, 1.0, 1.5, marginal, chief)?; // 1/m, indices
 println!("spherical = {} m, coma = {} m", sums.spherical, sums.coma);
-println!("astigmatism = {} m, Petzval = {} m", sums.astigmatism, sums.petzval);
+println!(
+    "astigmatism = {} m, Petzval = {} m",
+    sums.astigmatism, sums.petzval
+);
 println!("distortion = {} m", sums.distortion);
 // An interface with equal indices contributes no aberration.
 let equal = surface_seidel(10.0, 1.0, 1.0, marginal, chief)?;
 assert!(equal.spherical.abs() <= 0.0 && equal.coma.abs() <= 0.0);
 assert!(equal.astigmatism.abs() <= 0.0 && equal.petzval.abs() <= 0.0);
 assert!(equal.distortion.abs() <= 0.0);
-assert!(matches!(surface_seidel(10.0, 0.0, 1.5, marginal, chief), Err(Error::InvalidInput { .. })));
+assert!(matches!(
+    surface_seidel(10.0, 0.0, 1.5, marginal, chief),
+    Err(Error::InvalidInput { .. })
+));
 Ok(())
 ```
 
