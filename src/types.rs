@@ -28,6 +28,21 @@ pub struct RayMatrix<T> {
 
 impl<T> RayMatrix<T> {
     /// The matrix `[[a, b], [c, d]]`.
+    ///
+    /// # Usage
+    /// Supply ABCD elements in the height/slope convention. `b` has units of length,
+    /// `c` inverse length; `a` and `d` are dimensionless. No validation is performed.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_paraxial::RayMatrix;
+    /// let m = RayMatrix::new(1.0_f64, 0.5, 0.0, 1.0);
+    /// assert!((m.b - 0.5).abs() < 1e-15);
+    /// ```
+    ///
+    /// # See also
+    /// [`RayMatrix::identity`] constructs a system of zero length;
+    /// [`crate::compose`] multiplies matrices.
     #[must_use]
     pub const fn new(a: T, b: T, c: T, d: T) -> Self {
         Self { a, b, c, d }
@@ -77,6 +92,21 @@ pub struct Ray<T> {
 
 impl<T> Ray<T> {
     /// The ray with this height and slope.
+    ///
+    /// # Usage
+    /// Supply height in the system's length unit and slope `dy/dz` in the medium.
+    /// The slope is dimensionless and should be small for paraxial optics.
+    /// No validation is performed.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_paraxial::Ray;
+    /// let ray = Ray::new(0.002_f64, 0.01);
+    /// assert!((ray.height - 0.002).abs() < 1e-15);
+    /// ```
+    ///
+    /// # See also
+    /// [`crate::trace_ray`] propagates a ray through a matrix.
     #[must_use]
     pub const fn new(height: T, slope: T) -> Self {
         Self { height, slope }
@@ -94,6 +124,21 @@ pub struct Complex<T> {
 
 impl<T> Complex<T> {
     /// The complex number `re + i im`.
+    ///
+    /// # Usage
+    /// Supply real and imaginary components. For a beam parameter `q`, both have
+    /// length units and the imaginary component must be positive.
+    /// This constructor performs no validation.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_paraxial::Complex;
+    /// let q = Complex::new(0.0_f64, 0.5);
+    /// assert!((q.im - 0.5).abs() < 1e-15);
+    /// ```
+    ///
+    /// # See also
+    /// [`crate::transform_q`] propagates a beam parameter through a matrix.
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
@@ -112,6 +157,21 @@ pub struct Waist<T> {
 
 impl<T> Waist<T> {
     /// The waist with this radius and position.
+    ///
+    /// # Usage
+    /// Supply the positive `1/e^2` intensity radius and signed position relative
+    /// to the reference plane, in the same length unit. Negative positions lie
+    /// before the plane. This constructor performs no validation.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_paraxial::Waist;
+    /// let waist = Waist::new(0.001_f64, -0.5);
+    /// assert!((waist.position + 0.5).abs() < 1e-15);
+    /// ```
+    ///
+    /// # See also
+    /// [`crate::waist_after_system`] propagates a waist through an optical system.
     #[must_use]
     pub const fn new(radius: T, position: T) -> Self {
         Self { radius, position }
