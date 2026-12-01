@@ -1,15 +1,20 @@
 """Generate system Seidel references from independent high precision and float routes."""
 
 import argparse
+import importlib
 import math
 import pathlib
 import platform
+import sys
 
 import mpmath as mp
 import numpy as np
 
 FIELDS = ["spherical", "coma", "astigmatism", "petzval", "distortion"]
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+FORMULAS = importlib.import_module("formulas")
+MIRROR = importlib.import_module("mirror")
 
 
 def shift(s: list, e: object) -> list:
@@ -28,19 +33,10 @@ def system(groups: list, *, stable: bool = False) -> list:
     sums = [zero] * 5
     for j, c in enumerate(cs):
         n, n2 = ns[j:j+2]
-        a, ab = n*(h*c + u), n*(hb*c + ub)
         up, ubp = ((n-n2)*c/n2)*h + (n/n2)*u, ((n-n2)*c/n2)*hb + (n/n2)*ub
-        if stable:
-            nn = n*n2
-            dn = (n-n2)/nn
-            dn2 = ((n-n2)*(n+n2))/(nn*nn)
-            du = a*dn2 - (h*c)*dn
-        else:
-            dn, dn2 = 1/n2 - 1/n, 1/(n2*n2) - 1/(n*n)
-            du = up/n2 - u/n
-        lag, hab = ab*h - a*hb, h*ab
-        surface = [-(a*a*h*du), -(a*ab*h*du), -(ab*ab*h*du), -(lag*lag*c*dn),
-                   ab*hb*c*((hab+hab)-hb*a)*dn - ab*ab*ab*h*dn2]
+        args = [c, n, n2, h, u, hb, ub]
+        surface = ([type(h)(MIRROR.mirror("surface_seidel", type(h), f, args)) for f in FIELDS]
+                   if stable else list(FORMULAS.seidel_o(args).values()))
         sums = [x+y for x, y in zip(sums, surface, strict=True)]
         if j < len(gs):
             h, u, hb, ub = h+gs[j]*up, up, hb+gs[j]*ubp, ubp
