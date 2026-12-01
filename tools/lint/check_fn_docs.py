@@ -35,8 +35,7 @@ def code_only(source: str) -> str:
                     break
             else:
                 end = len(source)
-        parts.append(source[offset:match.start()])
-        parts.append(re.sub(r"[^\n]", " ", source[match.start():end]))
+        parts.extend((source[offset:match.start()], re.sub(r"[^\n]", " ", source[match.start():end])))
         offset = end
     parts.append(source[offset:])
     return "".join(parts)
