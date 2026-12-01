@@ -31,6 +31,24 @@
 //! let out = trace_ray(m, Ray::new(0.002, 0.0)).unwrap();
 //! assert!(out.height.abs() < 1e-18);
 //! ```
+//! Root exports cover every function module:
+//!
+//! ```
+//! use ricemath_paraxial::{self as optics, Complex, Ray};
+//! # fn main() -> Result<(), optics::Error> {
+//! let lens = optics::thin_lens(0.1_f64)?;
+//! assert!(optics::rayleigh_range(0.001, 1e-6, 1.0)? > 0.0);
+//! assert!(optics::transform_q(lens, Complex::new(0.0, 1.0))?.im > 0.0);
+//! assert!(optics::g_parameter(1.0_f64, 0.5)? > 0.0);
+//! assert!(optics::thin_lens_image(0.1_f64, 0.2)?.distance > 0.0);
+//! assert!(optics::cardinal_points(lens, 1.0, 1.0)?.power > 0.0);
+//! let sums = optics::surface_seidel(
+//!     0.0_f64, 1.0, 1.5, Ray::new(0.01, 0.02), Ray::new(0.02, 0.01),
+//! )?;
+//! assert!(sums.petzval.abs() <= f64::EPSILON);
+//! # Ok(())
+//! # }
+//! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
