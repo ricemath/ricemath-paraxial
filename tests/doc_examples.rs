@@ -104,11 +104,9 @@ fn package_and_repository_search_metadata() {
     for category in list_values(cargo, "categories") {
         assert!(["science", "mathematics", "no-std"].contains(&category));
     }
-    let metadata = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/docs/metadata.toml"
-    ))
-    .unwrap();
+    let metadata =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/metadata.toml"))
+            .unwrap();
     assert!(string_value(&metadata, "description").len() <= 350);
     let topics = list_values(&metadata, "topics");
     assert!((1..=20).contains(&topics.len()));
