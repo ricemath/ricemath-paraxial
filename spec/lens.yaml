@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: lens
 module: lens
-status: planned
+status: implemented
 row: THICK-AND-THIN-LENS
 functions: [thick_lens_matrix, thick_lens_focal_length, thin_lens_image]
 signatures: |
