@@ -1,10 +1,10 @@
 """Generate round-trip fixtures: python -I tools/oracle/gen_round_trip.py --date YYYY-MM-DD."""
 
 import argparse
-import runpy
 import math
 import pathlib
 import platform
+import runpy
 from collections.abc import Iterator
 from types import SimpleNamespace
 
@@ -17,20 +17,19 @@ FUNCTIONS = ("round_trip_stability", "round_trip_q", "round_trip_gouy")
 
 def cases() -> Iterator[tuple[str, list]]:
     """Yield determinant-one two-mirror, ring, guide, marginal and scaled matrices."""
-    for i, (length, c1, c2) in enumerate([(1, .5, .5), (1, 1e-9, 1e-9), (1, 1.9, 1.9)]):
-        propagation = list(F.propagation_o([mp.mpf(length)]).values())
-        mirror_1 = list(F.curved_mirror_o([mp.mpf(c1)]).values())
-        mirror_2 = list(F.curved_mirror_o([mp.mpf(c2)]).values())
+    for i, c in enumerate([.5, 1e-9, 1.9]):
+        propagation = list(F.propagation_o([mp.mpf(1)]).values())
+        mirror = list(F.curved_mirror_o([mp.mpf(c)]).values())
         yield f"mirrors{i}", list(F.system_s(
-            [*propagation, *mirror_2, *propagation, *mirror_1]).values())
+            [*propagation, *mirror, *propagation, *mirror]).values())
     elements = []
     for curvature, length in ((.4, .5), (.3, .4), (.2, .3)):
         elements.extend(F.propagation_o([mp.mpf(length)]).values())
         elements.extend(F.curved_mirror_o([mp.mpf(curvature)]).values())
     yield "ring", list(F.system_s(elements).values())
     propagation = list(F.propagation_o([mp.mpf(.5)]).values())
-    mirror = list(F.curved_mirror_o([mp.mpf(.5)]).values())
-    yield "guide", list(F.system_s([*propagation, *mirror, *propagation]).values())
+    lens = list(F.thin_lens_o([mp.mpf(1)]).values())
+    yield "guide", list(F.system_s([*propagation, *lens, *propagation]).values())
     for sign in (-1, 1):
         t = sign * (1 - mp.mpf(2) ** -30)
         yield f"edge{sign}", [t, mp.mpf(1), t * t - 1, t]

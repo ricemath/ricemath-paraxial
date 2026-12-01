@@ -10,13 +10,7 @@ range_note: "All elements finite, caller supplies determinant one; NoValue when 
 citations:
   - {source: "Paraxial fixed-point and eigenvalue relations", locator: missing, read: none}
 validation:
-  - route: O
-    what: "60-digit mpmath forms; independent 150-digit findroot on the unrounded physical matrices; C8 bounds on type-rounded inputs"
-    test: tests/round_trip.rs
-  - route: X
-    what: "numpy float64 textbook forms, replayed beside both type-specific oracles"
-    test: tests/round_trip.rs
-  - route: P
-    what: "Every stable replay is a transform_q fixed point; two-mirror q matches cavity_waist at mirror 1 and Gouy equals twice the one-pass value in both types"
-    test: tests/round_trip.rs
+  - {route: O, what: "60-digit closed forms and 150-digit independent fixed-point root", test: tests/round_trip.rs}
+  - {route: X, what: "numpy float64 textbook forms against both type-specific oracles", test: tests/round_trip.rs}
+  - {route: P, what: "Fixed point; two-mirror waist and twice one-pass Gouy in both types", test: tests/round_trip.rs}
 types: [f32, f64]
