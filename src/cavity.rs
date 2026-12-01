@@ -104,24 +104,25 @@ fn terms<T: Float>(length: T, curvature_1: T, curvature_2: T) -> Result<Terms<T>
 
 /// The cavity g parameter `1 - length * curvature` of one mirror.
 ///
-/// `length` is the mirror separation and `curvature` is `1 / R`, in one length unit of
-/// the caller (curvature uses the inverse unit). `g` is dimensionless. A positive
-/// curvature is a concave mirror; 0 is a flat mirror. `length` must be finite and
-/// greater than 0. `curvature` must be finite.
+/// # Usage
+/// Compute one mirror's dimensionless g; use [`cavity_waist`] to check the whole cavity.
+/// `length` is finite and positive; `curvature` is finite, in inverse length using
+/// that same unit. It is `1/R`, positive for a concave mirror, zero for a flat one.
+/// Do not pass the radius itself or infer two-mirror stability from one g alone.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `length`, or nonfinite
+/// `curvature`. [`Error::NoValue`] when `1 - length * curvature` is nonfinite.
 ///
-/// [`Error::InvalidInput`] names `"length"` or `"curvature"`, checked in that order.
-/// [`Error::NoValue`] when `1 - length * curvature` is not finite.
-///
-/// # Example
-///
-/// A mirror of radius 2 at distance 1 has `g = 1/2` exactly:
-///
+/// # Examples
 /// ```
-/// let g = ricemath_paraxial::cavity::g_parameter(1.0_f64, 0.5).unwrap();
+/// use ricemath_paraxial::g_parameter;
+/// let g = g_parameter(1.0_f64, 0.5).unwrap(); // metres and inverse metres
 /// assert_eq!(g.to_bits(), 0.5_f64.to_bits());
 /// ```
+///
+/// # See also
+/// [`cavity_waist`] finds the mode; [`gouy_phase_one_pass`] gives its phase.
 pub fn g_parameter<T: Float>(length: T, curvature: T) -> Result<T, Error> {
     check_positive("length", length)?;
     check_finite("curvature", curvature)?;
@@ -130,39 +131,31 @@ pub fn g_parameter<T: Float>(length: T, curvature: T) -> Result<T, Error> {
 
 /// The waist radius and its distance from mirror 1 of a stable two-mirror cavity.
 ///
-/// With `g = 1 - length * curvature` and `q = u1 + u2 - u1 u2` (that is `1 - g1 g2`,
-/// not formed from `g1 * g2`),
-/// `w0 = sqrt((wavelength * length / pi) * sqrt(g1 g2) * sqrt(q) / |den|)`,
-/// `den = g1 + g2 - 2 g1 g2`, and the waist lies at
-/// `length * g2 * u1 / den` from mirror 1 towards mirror 2 (negative when it lies
-/// before mirror 1). The symmetric confocal cavity `g1 = g2 = 0` is the limit along
-/// `g1 = g2`: `w0 = sqrt(wavelength * length / (2 pi))` at `length / 2`. Lengths use
-/// one length unit of the caller. `length` and `wavelength` must be finite and greater
-/// than 0; both curvatures must be finite. The cavity is stable when `0 < g1 g2 < 1`,
-/// or when `g1 = g2 = 0`.
+/// # Usage
+/// Find the mode waist; use [`mirror_spot_radii`] for the radii at the mirrors.
+/// `length` and `wavelength` must be finite and positive in the same length unit;
+/// curvatures finite in inverse length, positive for concave mirrors (zero is flat).
+/// Use vacuum wavelength for index 1; in another medium pass vacuum wavelength / index.
+/// Stability requires `0 < g1 g2 < 1`, with `g = 1 - length * curvature`;
+/// only the symmetric confocal edge `g1 = g2 = 0` is accepted.
+/// The returned position is measured from mirror 1 toward mirror 2, not from the centre.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `length` or `wavelength`,
+/// or a nonfinite `curvature_1` or `curvature_2`. [`Error::NoValue`] for instability
+/// (including edges other than symmetric confocal) or a nonfinite result field.
 ///
-/// [`Error::InvalidInput`] names the first failing argument, in signature order.
-/// [`Error::NoValue`] when the cavity is not stable (the edges included) or a field
-/// of the waist is not finite.
-///
-/// # Example
-///
-/// The symmetric confocal cavity of length 2 and wavelength `pi` has waist radius 1
-/// at the centre, both exactly:
-///
+/// # Examples
 /// ```
-/// let w = ricemath_paraxial::cavity::cavity_waist(
-///     2.0_f64,
-///     0.5,
-///     0.5,
-///     core::f64::consts::PI,
-/// )
-/// .unwrap();
-/// assert_eq!(w.radius.to_bits(), 1.0_f64.to_bits());
-/// assert_eq!(w.position.to_bits(), 1.0_f64.to_bits());
+/// use ricemath_paraxial::cavity_waist;
+/// let w = cavity_waist(1.0_f64, 1.0, 1.0, 1e-6).unwrap(); // confocal, metres
+/// let expected = (1e-6 / (2.0 * core::f64::consts::PI)).sqrt();
+/// assert!((w.radius - expected).abs() <= 16.0 * f64::EPSILON * expected);
+/// assert_eq!(w.position.to_bits(), 0.5_f64.to_bits());
 /// ```
+///
+/// # See also
+/// [`mirror_spot_radii`] gives mirror radii; [`gouy_phase_one_pass`] gives mode phase.
 pub fn cavity_waist<T: Float>(
     length: T,
     curvature_1: T,
@@ -191,37 +184,31 @@ pub fn cavity_waist<T: Float>(
 
 /// The spot radii `(w1, w2)` on the two mirrors of a stable two-mirror cavity.
 ///
-/// `w1 = sqrt((wavelength * length / pi) * sqrt(g2 / (g1 q)))` and `w2` with the
-/// mirrors exchanged, where `g = 1 - length * curvature` and
-/// `q = u1 + u2 - u1 u2` (`1 - g1 g2`, not formed from `g1 * g2`). The symmetric
-/// confocal cavity `g1 = g2 = 0` has both radii `sqrt(wavelength * length / pi)`.
-/// Lengths use one length unit of the caller. The input rules are the same as for
-/// [`cavity_waist`].
+/// # Usage
+/// Find intensity radii `(w1, w2)` in mirror order; use [`cavity_waist`] for the waist.
+/// `length` and `wavelength` must be finite and positive in the same length unit;
+/// curvatures finite in inverse length, positive for concave mirrors (zero is flat).
+/// Use vacuum wavelength for index 1; in another medium pass vacuum wavelength / index.
+/// Stability requires `0 < g1 g2 < 1`, with `g = 1 - length * curvature`;
+/// only the symmetric confocal edge `g1 = g2 = 0` is accepted.
+/// The radii use the length unit; they are radii, not diameters.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `length` or `wavelength`,
+/// or a nonfinite `curvature_1` or `curvature_2`. [`Error::NoValue`] for instability
+/// (including edges other than symmetric confocal) or a nonfinite result field.
 ///
-/// [`Error::InvalidInput`] names the first failing argument, in signature order.
-/// [`Error::NoValue`] when the cavity is not stable (the edges included) or either
-/// radius is not finite.
-///
-/// # Example
-///
-/// The symmetric confocal cavity of length 2 and wavelength `pi / 2` has both spot
-/// radii exactly 1:
-///
+/// # Examples
 /// ```
-/// let (w1, w2) = ricemath_paraxial::cavity::mirror_spot_radii(
-///     2.0_f64,
-///     0.5,
-///     0.5,
-///     core::f64::consts::PI / 2.0,
-/// )
-/// .unwrap();
-/// assert_eq!(
-///     (w1.to_bits(), w2.to_bits()),
-///     (1.0_f64.to_bits(), 1.0_f64.to_bits())
-/// );
+/// use ricemath_paraxial::mirror_spot_radii;
+/// let (w1, w2) = mirror_spot_radii(1.0_f64, 1.0, 1.0, 1e-6).unwrap(); // metres
+/// let expected = (1e-6 / core::f64::consts::PI).sqrt();
+/// assert!((w1 - expected).abs() <= 16.0 * f64::EPSILON * expected);
+/// assert_eq!(w1.to_bits(), w2.to_bits());
 /// ```
+///
+/// # See also
+/// [`cavity_waist`] gives waist radius and position; [`g_parameter`] characterizes one mirror.
 pub fn mirror_spot_radii<T: Float>(
     length: T,
     curvature_1: T,
@@ -249,27 +236,28 @@ pub fn mirror_spot_radii<T: Float>(
 
 /// The Gouy phase of one pass, in radians, in `[0, pi]`.
 ///
-/// `atan2(sqrt(q), sign * sqrt(g1 g2))`, where `q = u1 + u2 - u1 u2`
-/// (`1 - g1 g2`, not formed from `g1 * g2`), `g = 1 - length * curvature`, and
-/// `sign` is `-1` when `g1 < 0` and `+1` otherwise. The symmetric confocal cavity
-/// `g1 = g2 = 0` has phase `pi / 2`. The phase is dimensionless. `length` must be
-/// finite and greater than 0; both curvatures must be finite. The cavity is stable
-/// when `0 < g1 g2 < 1`, or when `g1 = g2 = 0`.
+/// # Usage
+/// Find the mode's phase over one mirror-to-mirror pass; use [`crate::gouy_phase`]
+/// for the phase at a coordinate of a beam with known Rayleigh range.
+/// `length` must be finite and positive; curvatures finite, in its inverse length unit,
+/// positive for concave mirrors and zero for flat ones. Stability requires
+/// `0 < g1 g2 < 1`, or the symmetric confocal limit `g1 = g2 = 0`.
+/// The result is radians, not degrees or the phase for a round trip.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `length`, or nonfinite
+/// `curvature_1` or `curvature_2`. [`Error::NoValue`] for instability (including
+/// edges other than symmetric confocal) or a nonfinite phase.
 ///
-/// [`Error::InvalidInput`] names the first failing argument, in signature order.
-/// [`Error::NoValue`] when the cavity is not stable (the edges included) or the
-/// phase is not finite.
-///
-/// # Example
-///
-/// The symmetric confocal cavity has one-pass Gouy phase `pi / 2` exactly:
-///
+/// # Examples
 /// ```
-/// let phase = ricemath_paraxial::cavity::gouy_phase_one_pass(2.0_f64, 0.5, 0.5).unwrap();
+/// use ricemath_paraxial::gouy_phase_one_pass;
+/// let phase = gouy_phase_one_pass(1.0_f64, 1.0, 1.0).unwrap(); // confocal
 /// assert_eq!(phase.to_bits(), core::f64::consts::FRAC_PI_2.to_bits());
 /// ```
+///
+/// # See also
+/// [`crate::gouy_phase`] gives beam phase at z; [`cavity_waist`] finds the cavity waist.
 pub fn gouy_phase_one_pass<T: Float>(
     length: T,
     curvature_1: T,

@@ -38,33 +38,31 @@ use crate::types::{CardinalPoints, RayMatrix};
 
 /// The power and six cardinal points of a non-reduced system matrix.
 ///
-/// With `r = index_in / index_out` and `m = [[A, B], [C, D]]`, the power is
-/// `P = -index_out C`, the focal points are `F = D/C`, `F' = -A/C`, the principal
-/// points are `H = (D-r)/C`, `H' = (1-A)/C`, and the nodal points are
-/// `N = (D-1)/C`, `N' = (r-A)/C`.
-///
-/// Points use the caller's length unit, front points relative to the input plane and
-/// back points relative to the output plane, positive along propagation. Power uses
-/// the inverse length unit. All matrix elements must be finite; indices must be
-/// finite and positive. The determinant is assumed to be `r` and is not checked.
+/// # Usage
+/// Find focal, principal, and nodal points of a system; use
+/// [`crate::thick_lens_focal_length`] for just one lens's effective focal length.
+/// Matrix elements must be finite and indices finite and positive (dimensionless).
+/// Use non-reduced slopes with determinant `index_in / index_out`; this is not checked.
+/// `A, D` are dimensionless, `B` length, `C` inverse length. Points use that length
+/// unit, front points from the input plane and back points from the output plane,
+/// positive along light travel. Power is inverse length. Afocal systems have no finite points.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for a nonfinite `m` element or a nonfinite or nonpositive
+/// `index_in` or `index_out`. [`Error::NoValue`] for `C = 0` or a nonfinite result field.
 ///
-/// [`Error::InvalidInput`] names `"m"` for a nonfinite element, or `"index_in"` or
-/// `"index_out"` for a nonfinite or nonpositive index, checked in argument order.
-/// [`Error::NoValue`] means `C = 0` (an afocal system) or a nonfinite result field.
-///
-/// # Example
-///
-/// A thin lens with focal length 0.5 has these exact focal coordinates and power:
-///
+/// # Examples
 /// ```
-/// let m = ricemath_paraxial::matrix::thin_lens(0.5_f64).unwrap();
-/// let c = ricemath_paraxial::cardinal::cardinal_points(m, 1.0, 1.0).unwrap();
+/// use ricemath_paraxial::{cardinal_points, thin_lens};
+/// let c = cardinal_points(thin_lens(0.5_f64).unwrap(), 1.0, 1.0).unwrap(); // metres
 /// assert_eq!(c.power.to_bits(), 2.0_f64.to_bits());
 /// assert_eq!(c.front_focal_point.to_bits(), (-0.5_f64).to_bits());
 /// assert_eq!(c.back_focal_point.to_bits(), 0.5_f64.to_bits());
 /// ```
+///
+/// # See also
+/// [`crate::thick_lens_focal_length`] gives effective focal length;
+/// [`crate::system_matrix`] combines elements; [`crate::trace_ray`] traces a ray.
 pub fn cardinal_points<T: Float>(
     m: RayMatrix<T>,
     index_in: T,

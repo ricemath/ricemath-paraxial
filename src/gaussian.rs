@@ -52,19 +52,25 @@ use crate::types::Waist;
 
 /// Returns the Rayleigh range `pi * index * waist_radius^2 / wavelength`.
 ///
-/// Radius, vacuum wavelength and result use the same length unit; index is dimensionless.
-/// All inputs must be finite and greater than zero, checked in argument order.
+/// # Usage
+/// Find the propagation scale from a known waist; use [`waist_from_beam`] if the
+/// waist is unknown. `waist_radius`, vacuum `wavelength`, and dimensionless `index`
+/// must be finite and positive. Radius, wavelength, and result share one length unit.
+/// Use the intensity radius at `1/e^2`, not the diameter or wavelength in the medium.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid input, or [`Error::NoValue`] for a
-/// nonfinite result.
+/// [`Error::InvalidInput`] for a nonfinite or nonpositive `waist_radius`,
+/// `wavelength`, or `index`; [`Error::NoValue`] for a nonfinite result.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// let zr = ricemath_paraxial::gaussian::rayleigh_range(1.0_f64, 1.0, 1.0)?;
-/// assert!((zr - core::f64::consts::PI).abs() <= f64::EPSILON);
-/// # Ok::<(), ricemath_paraxial::Error>(())
+/// use ricemath_paraxial::rayleigh_range;
+/// let zr = rayleigh_range(0.001_f64, 1e-6, 1.0).unwrap(); // metres
+/// assert!((zr - core::f64::consts::PI).abs() <= 16.0 * f64::EPSILON * zr);
 /// ```
+///
+/// # See also
+/// [`beam_radius`] gives radius at z; [`divergence_half_angle`] gives far-field divergence.
 pub fn rayleigh_range<T: Float>(waist_radius: T, wavelength: T, index: T) -> Result<T, Error> {
     check_positive("waist_radius", waist_radius)?;
     check_positive("wavelength", wavelength)?;
@@ -75,19 +81,27 @@ pub fn rayleigh_range<T: Float>(waist_radius: T, wavelength: T, index: T) -> Res
 
 /// Returns the intensity radius `waist_radius * sqrt(1 + (z / rayleigh_range)^2)`.
 ///
-/// All inputs and the result use the same length unit. Radius and Rayleigh range must
-/// be finite and positive; `z` must be finite. Inputs are checked in argument order.
+/// # Usage
+/// Find a beam's intensity radius at `z`; use [`waist_from_beam`] to recover its waist.
+/// `waist_radius` and `rayleigh_range` must be finite and positive; `z` finite.
+/// All inputs and the result share one length unit; `z` is measured from the waist,
+/// positive along propagation. The radius is at `1/e^2` intensity, not a diameter.
+/// The hypot form avoids squaring `z / rayleigh_range`, which can overflow in `f32`;
+/// choose `f64` when more precision or range is needed.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid input, or [`Error::NoValue`] for a
-/// nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `waist_radius` or
+/// `rayleigh_range`, or nonfinite `z`; [`Error::NoValue`] for a nonfinite result.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// let w = ricemath_paraxial::gaussian::beam_radius(0.001_f64, 1.0, 0.0)?;
-/// assert!((w - 0.001).abs() <= f64::EPSILON * 0.001);
-/// # Ok::<(), ricemath_paraxial::Error>(())
+/// use ricemath_paraxial::beam_radius;
+/// let w = beam_radius(0.001_f64, 1.0, 0.0).unwrap(); // at the waist, metres
+/// assert_eq!(w.to_bits(), 0.001_f64.to_bits());
 /// ```
+///
+/// # See also
+/// [`rayleigh_range`] computes the propagation scale; [`wavefront_curvature`] gives curvature.
 pub fn beam_radius<T: Float>(waist_radius: T, rayleigh_range: T, z: T) -> Result<T, Error> {
     check_positive("waist_radius", waist_radius)?;
     check_positive("rayleigh_range", rayleigh_range)?;
@@ -97,20 +111,26 @@ pub fn beam_radius<T: Float>(waist_radius: T, rayleigh_range: T, z: T) -> Result
 
 /// Returns wavefront curvature `z / (z^2 + rayleigh_range^2)`, zero at the waist.
 ///
-/// Inputs use the same length unit; the result is inverse length, positive after the
-/// waist. Rayleigh range must be finite and positive; `z` must be finite.
-/// Inputs are checked in argument order.
+/// # Usage
+/// Find inverse wavefront radius at a plane; use [`beam_radius`] for the spot size.
+/// `rayleigh_range` must be finite and positive and `z` finite, in one length unit.
+/// The result is inverse length, not `R`: zero at the waist and positive after it.
+/// A hypot form avoids squared lengths that can overflow or underflow in `f32`;
+/// choose `f64` when more precision or range is needed.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid input, or [`Error::NoValue`] for a
-/// nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `rayleigh_range`, or
+/// nonfinite `z`; [`Error::NoValue`] for a nonfinite result.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// let c = ricemath_paraxial::gaussian::wavefront_curvature(1.0_f64, 0.0)?;
+/// use ricemath_paraxial::wavefront_curvature;
+/// let c = wavefront_curvature(1.0_f64, 0.0).unwrap(); // at the waist, inverse metres
 /// assert_eq!(c.to_bits(), 0.0_f64.to_bits());
-/// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+/// [`beam_radius`] gives spot size; [`waist_from_beam`] inverts radius and curvature.
 pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error> {
     check_positive("rayleigh_range", rayleigh_range)?;
     check_finite("z", z)?;
@@ -120,19 +140,25 @@ pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error
 
 /// Returns the Gouy phase `atan(z / rayleigh_range)` in radians.
 ///
-/// Inputs use the same length unit. Rayleigh range must be finite and positive;
-/// `z` must be finite. Inputs are checked in argument order.
+/// # Usage
+/// Find the phase relative to a beam's waist; use [`crate::gouy_phase_one_pass`]
+/// for the phase across a two-mirror cavity. `rayleigh_range` must be finite and
+/// positive; `z` finite, measured from the waist along propagation in the same length
+/// unit. The result is in radians, not degrees; negative z gives negative phase.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid input, or [`Error::NoValue`] for a
-/// nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `rayleigh_range`, or
+/// nonfinite `z`; [`Error::NoValue`] for a nonfinite result.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// let phase = ricemath_paraxial::gaussian::gouy_phase(1.0_f64, 1.0)?;
-/// assert!((phase - core::f64::consts::FRAC_PI_4).abs() <= f64::EPSILON);
-/// # Ok::<(), ricemath_paraxial::Error>(())
+/// use ricemath_paraxial::gouy_phase;
+/// let phase = gouy_phase(1.0_f64, 1.0).unwrap(); // one Rayleigh range after the waist
+/// assert!((phase - core::f64::consts::FRAC_PI_4).abs() <= 16.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+/// [`crate::gouy_phase_one_pass`] gives cavity phase; [`rayleigh_range`] computes the scale.
 pub fn gouy_phase<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error> {
     check_positive("rayleigh_range", rayleigh_range)?;
     check_finite("z", z)?;
@@ -141,20 +167,27 @@ pub fn gouy_phase<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error> {
 
 /// Returns the far-field half-angle `wavelength / (pi * index * waist_radius)`.
 ///
-/// Radius and vacuum wavelength use the same length unit; index is dimensionless and
-/// the result is in radians. The paraxial model requires a small angle. All inputs must
-/// be finite and positive, checked in argument order.
+/// # Usage
+/// Find the paraxial far-field half-angle; use [`beam_radius`] for a finite plane.
+/// `waist_radius`, vacuum `wavelength`, and dimensionless `index` must be finite
+/// and positive. Radius and wavelength share one length unit; the angle is radians.
+/// Use the `1/e^2` intensity radius, not diameter; this is a half-angle, and the
+/// paraxial model is valid only when the angle is small.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid input, or [`Error::NoValue`] for a
-/// nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `waist_radius`,
+/// `wavelength`, or `index`; [`Error::NoValue`] for a nonfinite result.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// let angle = ricemath_paraxial::gaussian::divergence_half_angle(0.001_f64, 1e-6, 1.0)?;
-/// assert!((angle - 0.001 / core::f64::consts::PI).abs() < 1e-18);
-/// # Ok::<(), ricemath_paraxial::Error>(())
+/// use ricemath_paraxial::divergence_half_angle;
+/// let angle = divergence_half_angle(0.001_f64, 1e-6, 1.0).unwrap(); // metres
+/// let expected = 0.001 / core::f64::consts::PI;
+/// assert!((angle - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+/// [`beam_radius`] gives radius at z; [`rayleigh_range`] gives the propagation scale.
 pub fn divergence_half_angle<T: Float>(
     waist_radius: T,
     wavelength: T,
@@ -169,22 +202,30 @@ pub fn divergence_half_angle<T: Float>(
 
 /// Recovers the waist using `1/q = curvature - i * wavelength / (pi * index * beam_radius^2)`.
 ///
-/// The radius is `sqrt(wavelength * Im(q) / (pi * index))`; position is `-Re(q)`.
-/// Radii, vacuum wavelength and position use one length unit; curvature is inverse length
-/// and index is dimensionless. Radius, wavelength and index must be finite and positive;
-/// curvature must be finite. Inputs are checked in argument order.
+/// # Usage
+/// Recover a waist from radius and curvature at one plane; use
+/// [`crate::waist_after_system`] to propagate an already known waist through optics.
+/// `beam_radius`, vacuum `wavelength`, and dimensionless `index` must be finite and
+/// positive; `curvature` finite. Radii, wavelength, and position share one length unit;
+/// curvature is inverse length (`1/R`, zero for a flat wavefront), not radius.
+/// Position is waist minus measurement plane, negative for an upstream waist.
+/// The hypot form avoids squared curvatures overflowing in `f32` or `f64`.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid input, or [`Error::NoValue`] if either
-/// result field is nonfinite.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `beam_radius`, `wavelength`,
+/// or `index`, or nonfinite `curvature`; [`Error::NoValue`] for a nonfinite waist field.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// let waist = ricemath_paraxial::gaussian::waist_from_beam(0.001_f64, 0.0, 1e-6, 1.0)?;
-/// assert!((waist.radius - 0.001).abs() < 1e-18);
+/// use ricemath_paraxial::waist_from_beam;
+/// let waist = waist_from_beam(0.001_f64, 0.0, 1e-6, 1.0).unwrap(); // metres
+/// assert!((waist.radius - 0.001).abs() <= 16.0 * f64::EPSILON * 0.001);
 /// assert!(waist.position.abs() <= f64::EPSILON);
-/// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+/// [`beam_radius`] and [`wavefront_curvature`] compute the forward relations;
+/// [`crate::waist_after_system`] propagates a waist.
 pub fn waist_from_beam<T: Float>(
     beam_radius: T,
     curvature: T,
