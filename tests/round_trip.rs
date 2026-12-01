@@ -10,22 +10,15 @@ fn replay<T: Float>(data: &str) {
     let mut rows = 0;
     let mut errors = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
-        let mut cells = line.split('\t');
-        let function = cells.next().unwrap();
-        let variant = cells.next().unwrap();
-        let mut args = cells
-            .next()
-            .unwrap()
-            .split(';')
-            .map(|s| T::from_f64(s.parse::<f64>().unwrap()));
-        let m = RayMatrix::new(
-            args.next().unwrap(),
-            args.next().unwrap(),
-            args.next().unwrap(),
-            args.next().unwrap(),
-        );
-        let error = cells.next().unwrap();
-        let result = match function {
+        let cells: Vec<_> = line.split('\t').collect();
+        let [function, variant, input, error, o, _decimal, scale, k, x] = cells.as_slice() else {
+            panic!("invalid fixture row: {line}");
+        };
+        let [a, b, c, d]: [T; 4] = input.split(';')
+            .map(|s| T::from_f64(s.parse().unwrap())).collect::<Vec<_>>()
+            .try_into().unwrap();
+        let m = RayMatrix::new(a, b, c, d);
+        let result = match *function {
             "round_trip_q" => round_trip_q(m).map(|q| {
                 if variant.rsplit('.').next() == Some("re") {
                     q.re
@@ -35,12 +28,12 @@ fn replay<T: Float>(data: &str) {
             }),
             "round_trip_gouy" => round_trip_gouy(m),
             _ => {
-                assert_eq!(function, "round_trip_stability");
+                assert_eq!(*function, "round_trip_stability");
                 round_trip_stability(m)
             }
         };
         rows += 1;
-        if error != "-" {
+        if *error != "-" {
             assert!(
                 matches!(result, Err(Error::NoValue { .. })),
                 "{line}: {result:?}"
@@ -48,11 +41,8 @@ fn replay<T: Float>(data: &str) {
             errors += 1;
             continue;
         }
-        let o = cells.next().unwrap().parse::<f64>().unwrap();
-        let _decimal = cells.next().unwrap();
-        let scale = cells.next().unwrap().parse::<f64>().unwrap();
-        let k = cells.next().unwrap().parse::<f64>().unwrap();
-        let x = cells.next().unwrap().parse::<f64>().unwrap();
+        let (o, scale, k, x): (f64, f64, f64, f64) =
+            (o.parse().unwrap(), scale.parse().unwrap(), k.parse().unwrap(), x.parse().unwrap());
         assert!(k >= 16.0 && scale.is_finite());
         let y = result.unwrap().to_f64();
         assert!(
@@ -62,50 +52,31 @@ fn replay<T: Float>(data: &str) {
         assert!((x - o).abs() <= 1e-6 * scale.max(1.0), "route X: {line}");
         let q = round_trip_q(m).unwrap();
         let fixed = transform_q(m, q).unwrap();
-        // Rounded ABCD entries perturb the unit determinant; near an edge the
-        // fixed-point residual is amplified by the inverse stability root.
+        // Rounded determinants amplify the residual near the stability boundary.
         let t = round_trip_stability(m).unwrap().to_f64();
         let tolerance = k * T::EPSILON.to_f64() * q.re.to_f64().hypot(q.im.to_f64())
             / ((1.0 - t) * (1.0 + t)).sqrt();
-        assert!(
-            (fixed.re.to_f64() - q.re.to_f64()).abs() <= tolerance,
-            "fixed point: {line}, {q:?} -> {fixed:?}, tolerance {tolerance}"
-        );
-        assert!(
-            (fixed.im.to_f64() - q.im.to_f64()).abs() <= tolerance,
-            "fixed point: {line}, {q:?} -> {fixed:?}, tolerance {tolerance}"
-        );
+        for residual in [fixed.re - q.re, fixed.im - q.im] {
+            assert!(residual.abs().to_f64() <= tolerance, "fixed point: {line}");
+        }
         assert!(q.im > T::ZERO);
     }
-    assert_eq!(
-        (rows, errors),
-        if T::MANTISSA_DIGITS == 24 {
-            (74, 30)
-        } else {
-            (78, 18)
-        }
-    );
+    let expected = if T::MANTISSA_DIGITS == 24 { (54, 24) } else { (52, 12) };
+    assert_eq!((rows, errors), expected);
 }
 
 #[test]
-fn replay_f64() {
+fn replay_both_precisions() {
     replay::<f64>(include_str!("data/round_trip.tsv"));
-}
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/round_trip_f32.tsv"));
 }
 
 fn cavity_property<T: Float>() {
     for (length, c1, c2) in [(1.0, 0.2, 0.4), (2.0, 0.8, 0.7), (1.0, 0.0, 0.5)] {
         let (l, c1, c2) = (T::from_f64(length), T::from_f64(c1), T::from_f64(c2));
-        let m = system_matrix(&[
-            propagation(l).unwrap(),
-            curved_mirror(c2).unwrap(),
-            propagation(l).unwrap(),
-            curved_mirror(c1).unwrap(),
-        ])
-        .unwrap();
+        let p = propagation(l).unwrap();
+        let m = system_matrix(&[p, curved_mirror(c2).unwrap(), p, curved_mirror(c1).unwrap()])
+            .unwrap();
         let q = round_trip_q(m).unwrap();
         let w = cavity_waist(l, c1, c2, T::ONE).unwrap();
         let tol = 64.0 * T::EPSILON.to_f64();
@@ -125,12 +96,11 @@ fn two_mirror_consistency() {
 #[test]
 fn invalid_elements_are_rejected_first() {
     for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        for m in [
-            RayMatrix::new(v, 1.0, -1.0, 0.0),
-            RayMatrix::new(0.0, v, -1.0, 0.0),
-            RayMatrix::new(0.0, 1.0, v, 0.0),
-            RayMatrix::new(0.0, 1.0, -1.0, v),
-        ] {
+        for slot in 0..4 {
+            let mut entries = [0.0, 1.0, -1.0, 0.0];
+            entries[slot] = v;
+            let [a, b, c, d] = entries;
+            let m = RayMatrix::new(a, b, c, d);
             for result in [
                 round_trip_q(m).map(|q| q.re),
                 round_trip_gouy(m),

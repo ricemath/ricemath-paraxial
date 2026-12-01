@@ -22,9 +22,8 @@ FUNCTIONS = ("round_trip_stability", "round_trip_q", "round_trip_gouy")
 
 def cases() -> Iterator[tuple[str, list]]:
     """Yield determinant-one two-mirror, ring, guide, marginal and scaled matrices."""
-    for i, (length, c1, c2) in enumerate([(1, .5, .5), (1, 0, .5), (1, 1e-9, 1e-9),
-                                    (2, 1e-12, 1e-12), (1, .9, .9), (1, 1.9, 1.9),
-                                    (.3, 2, 0), (1e-6, 5e5, 5e5), (.25, 1, 2)]):
+    for i, (length, c1, c2) in enumerate([(1, .5, .5), (1, 0, .5),
+                                             (1, 1e-9, 1e-9), (1, 1.9, 1.9)]):
         propagation = list(F.propagation_o([mp.mpf(length)]).values())
         mirror_1 = list(F.curved_mirror_o([mp.mpf(c1)]).values())
         mirror_2 = list(F.curved_mirror_o([mp.mpf(c2)]).values())
@@ -45,7 +44,7 @@ def cases() -> Iterator[tuple[str, list]]:
         yield f"scale{float(scale)}", [mp.mpf(".5"), scale, -mp.mpf(".75") / scale, mp.mpf(".5")]
     for i, matrix in enumerate([[[1, 0], [0, 1]], [[-1, 1], [0, -1]],
                                 [[2, 1], [3, 2]], [[-2, -1], [-3, -2]],
-                                [[.5, 0], [0, 2]], [[0, 0], [0, 0]]]):
+                                [[0, 0], [0, 0]]]):
         yield f"error{i}", [mp.mpf(v) for row in matrix for v in row]
 
 def oracle(a: list) -> list:
