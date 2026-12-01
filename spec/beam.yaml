@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: beam
 module: beam
-status: planned
+status: implemented
 row: Q-PARAMETER-LAW
 functions: [transform_q, waist_after_system]
 signatures: |
