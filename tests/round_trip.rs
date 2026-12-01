@@ -6,10 +6,6 @@ use ricemath_paraxial::cavity::{
 use ricemath_paraxial::matrix::{curved_mirror, propagation, system_matrix};
 use ricemath_paraxial::{Error, Float, RayMatrix};
 
-fn number(s: &str) -> f64 {
-    s.parse().unwrap()
-}
-
 fn replay<T: Float>(data: &str) {
     let mut rows = 0;
     let mut errors = 0;
@@ -21,7 +17,7 @@ fn replay<T: Float>(data: &str) {
             .next()
             .unwrap()
             .split(';')
-            .map(|s| T::from_f64(number(s)));
+            .map(|s| T::from_f64(s.parse::<f64>().unwrap()));
         let m = RayMatrix::new(
             args.next().unwrap(),
             args.next().unwrap(),
@@ -52,11 +48,11 @@ fn replay<T: Float>(data: &str) {
             errors += 1;
             continue;
         }
-        let o = number(cells.next().unwrap());
+        let o = cells.next().unwrap().parse::<f64>().unwrap();
         let _decimal = cells.next().unwrap();
-        let scale = number(cells.next().unwrap());
-        let k = number(cells.next().unwrap());
-        let x = number(cells.next().unwrap());
+        let scale = cells.next().unwrap().parse::<f64>().unwrap();
+        let k = cells.next().unwrap().parse::<f64>().unwrap();
+        let x = cells.next().unwrap().parse::<f64>().unwrap();
         assert!(k >= 16.0 && scale.is_finite());
         let y = result.unwrap().to_f64();
         assert!(
