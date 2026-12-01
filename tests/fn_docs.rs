@@ -8,7 +8,7 @@ use std::process::Command;
 #[test]
 fn public_function_docs_require_sections() {
     // Given source snippets; when checked, then each diagnostic names only missing sections.
-    let program = r#"
+    let program = r####"
 import runpy
 check = runpy.run_path('tools/lint/check_fn_docs.py')['check_source']
 docs = '/// # Usage\n/// # Examples\n/// # See also\n'
@@ -26,7 +26,7 @@ assert check('/// ```\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\n'
     'sample.rs:6: missing: missing # Usage, # Examples, # See also']
 assert check(docs + 'pub async fn ok() {}\npub fn missing() {}', 'sample.rs') == [
     'sample.rs:5: missing: missing # Usage, # Examples, # See also']
-"#;
+"####;
     let output = Command::new("python3")
         .args(["-I", "-c", program])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
