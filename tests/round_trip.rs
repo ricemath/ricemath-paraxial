@@ -1,0 +1,83 @@
+//! Round-trip oracle replay (O, S, X), fixed points and two-mirror consistency (P).
+use ricemath_paraxial::beam::transform_q;
+use ricemath_paraxial::cavity::{
+    cavity_waist, gouy_phase_one_pass, round_trip_gouy, round_trip_q, round_trip_stability,
+};
+use ricemath_paraxial::matrix::{curved_mirror, propagation, system_matrix};
+use ricemath_paraxial::{Error, Float, RayMatrix};
+
+fn replay<T: Float>(data: &str, expected: (usize, usize)) {
+    let mut rows = 0;
+    let mut errors = 0;
+    for line in data.lines().filter(|s| !s.starts_with('#')) {
+        let cells: Vec<_> = line.split('\t').collect();
+        let [function, variant, input, error, o, _decimal, scale, k, x] = cells.as_slice() else {
+            panic!("invalid fixture row: {line}");
+        };
+        let [a, b, c, d]: [T; 4] = input
+            .split(';')
+            .map(|s| T::from_f64(s.parse().unwrap()))
+            .collect::<Vec<_>>()
+            .try_into()
+            .unwrap();
+        let m = RayMatrix::new(a, b, c, d);
+        let result = match *function {
+            "round_trip_q" if variant.rsplit('.').next() == Some("re") => {
+                round_trip_q(m).map(|q| q.re)
+            }
+            "round_trip_q" => round_trip_q(m).map(|q| q.im),
+            "round_trip_gouy" => round_trip_gouy(m),
+            "round_trip_stability" => round_trip_stability(m),
+            _ => panic!("unknown function: {function}"),
+        };
+        rows += 1;
+        if *error != "-" {
+            assert!(matches!(result, Err(Error::NoValue { .. })), "{line}");
+            errors += 1;
+            continue;
+        }
+        let [o, scale, k, x] = [o, scale, k, x].map(|s| s.parse::<f64>().unwrap());
+        let y = result.unwrap().to_f64();
+        assert!((y - o).abs() <= k * T::EPSILON.to_f64() * scale, "{line}");
+        assert!((x - o).abs() <= 1e-6 * scale.max(1.0), "route X: {line}");
+        let q = round_trip_q(m).unwrap();
+        let fixed = transform_q(m, q).unwrap();
+        // Rounded determinants amplify the residual near the stability boundary.
+        let t = round_trip_stability(m).unwrap().to_f64();
+        let tolerance = k * T::EPSILON.to_f64() * q.re.to_f64().hypot(q.im.to_f64())
+            / ((1.0 - t) * (1.0 + t)).sqrt();
+        for residual in [fixed.re - q.re, fixed.im - q.im] {
+            assert!(residual.abs().to_f64() <= tolerance, "fixed point: {line}");
+        }
+        assert!(q.im > T::ZERO && k >= 16.0 && scale.is_finite());
+    }
+    assert_eq!((rows, errors), expected);
+}
+
+#[test]
+fn replay_both_precisions() {
+    replay::<f64>(include_str!("data/round_trip.tsv"), (48, 12));
+    replay::<f32>(include_str!("data/round_trip_f32.tsv"), (45, 21));
+}
+
+fn cavity_property<T: Float>() {
+    for (length, c1, c2) in [(1.0, 0.2, 0.4), (2.0, 0.8, 0.7), (1.0, 0.0, 0.5)] {
+        let (l, c1, c2) = (T::from_f64(length), T::from_f64(c1), T::from_f64(c2));
+        let p = propagation(l).unwrap();
+        let m =
+            system_matrix(&[p, curved_mirror(c2).unwrap(), p, curved_mirror(c1).unwrap()]).unwrap();
+        let q = round_trip_q(m).unwrap();
+        let w = cavity_waist(l, c1, c2, T::ONE).unwrap();
+        let tol = 64.0 * T::EPSILON.to_f64();
+        assert!((q.re + w.position).abs().to_f64() <= tol * length);
+        assert!((q.im - T::PI * w.radius * w.radius).abs().to_f64() <= tol * length);
+        let phase = round_trip_gouy(m).unwrap();
+        let expected = T::TWO * gouy_phase_one_pass(l, c1, c2).unwrap();
+        assert!((phase - expected).abs().to_f64() <= tol);
+    }
+}
+#[test]
+fn two_mirror_consistency() {
+    cavity_property::<f64>();
+    cavity_property::<f32>();
+}
