@@ -7,7 +7,6 @@ import math
 import pathlib
 import platform
 from collections.abc import Iterator
-from typing import Any
 
 import numpy as np
 
@@ -22,30 +21,33 @@ F = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(F)
 FUNCTIONS = ("round_trip_stability", "round_trip_q", "round_trip_gouy")
 
-def cases() -> Iterator[tuple[str, Any]]:
+def cases() -> Iterator[tuple[str, list]]:
     """Yield determinant-one two-mirror, ring, guide, marginal and scaled matrices."""
     for i, (length, c1, c2) in enumerate([(1, .5, .5), (1, 0, .5), (1, 1e-9, 1e-9),
                                     (2, 1e-12, 1e-12), (1, .9, .9), (1, 1.9, 1.9),
                                     (.3, 2, 0), (1e-6, 5e5, 5e5), (.25, 1, 2)]):
-        propagation = F._mat(list(F.propagation_o([mp.mpf(length)]).values()))
-        yield f"mirrors{i}", (F._mat(list(F.curved_mirror_o([mp.mpf(c1)]).values())) * propagation
-            * F._mat(list(F.curved_mirror_o([mp.mpf(c2)]).values())) * propagation)
-    ring = mp.eye(2)
-    for curvature, length in ((.2, .3), (.3, .4), (.4, .5)):
-        ring *= (F._mat(list(F.curved_mirror_o([mp.mpf(curvature)]).values()))
-                 * F._mat(list(F.propagation_o([mp.mpf(length)]).values())))
-    yield "ring", ring
-    propagation = F._mat(list(F.propagation_o([mp.mpf(.5)]).values()))
-    yield "guide", propagation * F._mat(list(F.curved_mirror_o([mp.mpf(.5)]).values())) * propagation
+        propagation = list(F.propagation_o([mp.mpf(length)]).values())
+        mirror_1 = list(F.curved_mirror_o([mp.mpf(c1)]).values())
+        mirror_2 = list(F.curved_mirror_o([mp.mpf(c2)]).values())
+        yield f"mirrors{i}", list(F.system_s(
+            [*propagation, *mirror_2, *propagation, *mirror_1]).values())
+    elements = []
+    for curvature, length in ((.4, .5), (.3, .4), (.2, .3)):
+        elements.extend(F.propagation_o([mp.mpf(length)]).values())
+        elements.extend(F.curved_mirror_o([mp.mpf(curvature)]).values())
+    yield "ring", list(F.system_s(elements).values())
+    propagation = list(F.propagation_o([mp.mpf(.5)]).values())
+    mirror = list(F.curved_mirror_o([mp.mpf(.5)]).values())
+    yield "guide", list(F.system_s([*propagation, *mirror, *propagation]).values())
     for sign in (-1, 1):
         t = sign * (1 - mp.mpf(2) ** -30)
-        yield f"edge{sign}", mp.matrix([[t, 1], [t * t - 1, t]])
+        yield f"edge{sign}", [t, mp.mpf(1), t * t - 1, t]
     for scale in (mp.mpf("1e-12"), mp.mpf("1e12")):
-        yield f"scale{scale}", mp.matrix([[.5, scale], [-mp.mpf(".75") / scale, .5]])
+        yield f"scale{scale}", [mp.mpf(".5"), scale, -mp.mpf(".75") / scale, mp.mpf(".5")]
     for i, matrix in enumerate([[[1, 0], [0, 1]], [[-1, 1], [0, -1]],
                                 [[2, 1], [3, 2]], [[-2, -1], [-3, -2]],
                                 [[.5, 0], [0, 2]], [[0, 0], [0, 0]]]):
-        yield f"error{i}", mp.matrix(matrix)
+        yield f"error{i}", [mp.mpf(v) for row in matrix for v in row]
 
 def oracle(a: list) -> list:
     """Route O: closed forms at 60 digits, independent of Rust."""
@@ -109,13 +111,13 @@ if __name__ == "__main__":
     with mp.workdps(60):
         for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
             header = (f"# gen_round_trip.py 1.0; Python {platform.python_version()}; "
-                      f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; O 60/S 150 digits\n"
+                      f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                      f"{date}; O 60/S 150 digits\n"
                       "# |y-o| <= k eps scale; scale=|o|+sum|a do/da|; k power of two >=16, "
                       "4x float-mirror error; X numpy float64; S fixed-point root\n"
                       "# function\tvariant\targs\terror\to\to_dec\tscale\tk\tx\n")
             rows = []
             for name, matrix in cases():
-                exact = [matrix[i, j] for i, j in ((0, 0), (0, 1), (1, 0), (1, 1))]
-                rows.extend(row_data(name, exact, dtype))
+                rows.extend(row_data(name, matrix, dtype))
             (ROOT / "tests" / "data" / f"round_trip{suffix}.tsv").write_text(
                 header + "\n".join(rows) + "\n", encoding="utf-8")
