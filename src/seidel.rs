@@ -64,8 +64,8 @@ use crate::types::{Ray, SeidelSums};
 ///
 /// Use it for the third-order aberrations of one spherical surface; for a system, call it per
 /// surface and add the fields. For first-order ray data only, use [`trace_ray`](crate::trace_ray).
-/// Arguments: the curvature `1 / R`, the index before and after, then the marginal and the chief
-/// ray, with the units and ranges above. It accepts `f32` and `f64`.
+/// `curvature` is `1 / R` (inverse length, finite); the indices are dimensionless, finite and
+/// greater than 0; `marginal` and `chief` are finite heights (length) and slopes (no unit).
 /// Common mistakes: giving the rays after refraction; swapping the marginal and the chief ray;
 /// passing the radius `R` as the curvature or the reduced slope `n u` as the slope.
 ///
