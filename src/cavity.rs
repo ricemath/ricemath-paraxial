@@ -1,10 +1,6 @@
 //! The two-mirror resonator: the g parameter, the waist of the fundamental mode and its
 //! position, the spot radii on the mirrors, and the Gouy phase of one pass.
 //!
-//! Status: planned. Row `TWO-MIRROR-CAVITY` writes this module and its test file
-//! `tests/cavity.rs`, and sets `status: implemented` in `spec/cavity.yaml`. Nothing else is in
-//! this file yet.
-//!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
 //!
