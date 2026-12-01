@@ -4,6 +4,7 @@ import argparse
 import math
 import pathlib
 import platform
+from collections.abc import Iterator
 
 import mpmath as mp
 import numpy as np
@@ -12,14 +13,17 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 FUNCTIONS = ("round_trip_stability", "round_trip_q", "round_trip_gouy")
 
 
-def cases():
+def cases() -> Iterator[tuple[str, mp.matrix]]:
     """Yield determinant-one two-mirror, ring, guide, marginal and scaled matrices."""
-    p = lambda l: mp.matrix([[1, l], [0, 1]])
-    r = lambda c: mp.matrix([[1, 0], [-2 * c, 1]])
-    for i, (l, c1, c2) in enumerate([(1, .5, .5), (1, 0, .5), (1, 1e-9, 1e-9),
+    def p(length: float) -> mp.matrix:
+        return mp.matrix([[1, length], [0, 1]])
+
+    def r(c: float) -> mp.matrix:
+        return mp.matrix([[1, 0], [-2 * mp.mpf(c), 1]])
+    for i, (length, c1, c2) in enumerate([(1, .5, .5), (1, 0, .5), (1, 1e-9, 1e-9),
                                     (2, 1e-12, 1e-12), (1, .9, .9), (1, 1.9, 1.9),
                                     (.3, 2, 0), (1e-6, 5e5, 5e5), (.25, 1, 2)]):
-        yield f"mirrors{i}", r(c1) * p(l) * r(c2) * p(l)
+        yield f"mirrors{i}", r(c1) * p(length) * r(c2) * p(length)
     yield "ring", r(.2) * p(.3) * r(.3) * p(.4) * r(.4) * p(.5)
     yield "guide", p(.5) * r(.5) * p(.5)
     for sign in [-1, 1]:
@@ -33,7 +37,7 @@ def cases():
         yield f"error{i}", mp.matrix(matrix)
 
 
-def oracle(a):
+def oracle(a: list[mp.mpf]) -> list[mp.mpf]:
     """Route O: closed forms at 60 digits, independent of Rust."""
     A, B, _, D = a
     t = (A + D) / 2
@@ -43,7 +47,7 @@ def oracle(a):
     return [t, q.real, q.imag, phase if B > 0 else 2 * mp.pi - phase]
 
 
-def independent(a, expected):
+def independent(a: list[mp.mpf], expected: list[mp.mpf]) -> None:
     """Route S: solve the complex fixed-point equation at 150 digits."""
     with mp.workdps(150):
         A, B, C, D = a
@@ -51,11 +55,10 @@ def independent(a, expected):
         q = mp.findroot(lambda z: (A * z + B) / (C * z + D) - z,
                         (guess * mp.mpc(.9, .1), guess * mp.mpc(1.1, -.1)),
                         tol=mp.mpf("1e-130"), maxsteps=100)
-        # Rounded matrices can have a determinant slightly different from one.
         assert abs(q - guess) <= mp.mpf("1e-50") * max(abs(q), 1)
 
 
-def mirror(a, dtype):
+def mirror(a: list[mp.mpf], dtype: type) -> list:
     """Float mirror of the stable method, used only to measure k."""
     A, B, _, D = map(dtype, a)
     t = A * dtype(.5) + D * dtype(.5)
@@ -67,7 +70,7 @@ def mirror(a, dtype):
             phase if B > 0 else dtype(2) * dtype(np.pi) - phase]
 
 
-def row_data(name, matrix, dtype):
+def row_data(name: str, matrix: mp.matrix, dtype: type) -> list[str]:
     """Return rows with C9 columns and C8 derivative scales and measured bounds."""
     a = [mp.mpf(float(dtype(matrix[i, j]))) for i, j in [(0, 0), (0, 1), (1, 0), (1, 1)]]
     args = ";".join(repr(float(v)) for v in a)
@@ -84,7 +87,7 @@ def row_data(name, matrix, dtype):
     rows = []
     for i, (function, field) in enumerate([(FUNCTIONS[0], ""), (FUNCTIONS[1], ".re"),
                                            (FUNCTIONS[1], ".im"), (FUNCTIONS[2], "")]):
-        scale = abs(o[i]) + sum(abs(v * mp.diff(lambda z: oracle(
+        scale = abs(o[i]) + sum(abs(v * mp.diff(lambda z, j=j, i=i: oracle(
             [z if n == j else w for n, w in enumerate(a)])[i], v)) for j, v in enumerate(a))
         scale = max(scale, mp.mpf("1e-100"))
         units = abs(mp.mpf(float(y[i])) - o[i]) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
@@ -94,7 +97,7 @@ def row_data(name, matrix, dtype):
     return rows
 
 
-def main():
+def main() -> None:
     """Write both types; no existing fixture or manifest is changed."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
