@@ -172,13 +172,33 @@ fn f32_agrees_with_f64() {
     let q32 = Complex::new(0.3_f32, 1.2);
     let lens64 = transform_q(thin_lens(2.0_f64).unwrap(), q64).unwrap();
     let lens32 = transform_q(thin_lens(2.0_f32).unwrap(), q32).unwrap();
-    assert!(bounded(lens32.re.to_f64(), lens64.re, lens64.re.abs(), 1e-5));
-    assert!(bounded(lens32.im.to_f64(), lens64.im, lens64.im.abs(), 1e-5));
+    assert!(bounded(
+        lens32.re.to_f64(),
+        lens64.re,
+        lens64.re.abs(),
+        1e-5
+    ));
+    assert!(bounded(
+        lens32.im.to_f64(),
+        lens64.im,
+        lens64.im.abs(),
+        1e-5
+    ));
 
     let space64 = transform_q(propagation(0.4_f64).unwrap(), q64).unwrap();
     let space32 = transform_q(propagation(0.4_f32).unwrap(), q32).unwrap();
-    assert!(bounded(space32.re.to_f64(), space64.re, space64.re.abs(), 1e-5));
-    assert!(bounded(space32.im.to_f64(), space64.im, space64.im.abs(), 1e-5));
+    assert!(bounded(
+        space32.re.to_f64(),
+        space64.re,
+        space64.re.abs(),
+        1e-5
+    ));
+    assert!(bounded(
+        space32.im.to_f64(),
+        space64.im,
+        space64.im.abs(),
+        1e-5
+    ));
 
     let waist64 = waist_after_system(
         thin_lens(0.1_f64).unwrap(),
