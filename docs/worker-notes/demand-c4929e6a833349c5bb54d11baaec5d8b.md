@@ -3,3 +3,4 @@ Read the repository rules and inspect the current implementation before editing.
 Reduce unnecessary helper functions, use existing oracle helpers where appropriate, and resolve dependency discovery without suppressions.
 Run focused Rust tests, generator checks, and the project gate; record outcomes here.
 The existing implementation and Rust replay tests are present. CodeGraph reports an empty current-checkout index, so inspection uses direct reads. The requested oracle interpreter is absent; dependency availability must be checked before regeneration.
+Focused Rust replay passes all four tests. Reduced the generator to three functions, replaced list membership loops with tuples, and replaced the global precision assignment with a workdps context. Pyright now passes without suppressions; finishing shared-oracle reuse and regeneration checks.
