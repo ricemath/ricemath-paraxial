@@ -60,25 +60,40 @@ use crate::types::{Ray, SeidelSums};
 /// before refraction. Curvature, heights and slopes must be finite; both
 /// indices must be finite and greater than zero.
 ///
+/// # Usage
+///
+/// Use it for the third-order aberrations of one spherical surface; for a system, call it per
+/// surface and add the fields. For first-order ray data only, use [`trace_ray`](crate::trace_ray).
+/// `curvature` is `1 / R` (inverse length, finite); the indices are dimensionless, finite and
+/// greater than 0; `marginal` and `chief` are finite heights (length) and slopes (no unit).
+/// Common mistakes: giving the rays after refraction; swapping the marginal and the chief ray;
+/// passing the radius `R` as the curvature or the reduced slope `n u` as the slope.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid argument in signature
-/// order. Returns [`Error::NoValue`] if any computed sum is not finite.
+/// - [`Error::InvalidInput`] for the first invalid argument in signature order: `"curvature"`
+///   (not finite), `"index_before"` or `"index_after"` (not finite and greater than 0),
+///   `"marginal"` or `"chief"` (height or slope not finite).
+/// - [`Error::NoValue`] when any of the five sums is not finite.
 ///
-/// # Example
-///
-/// Equal indices give exactly zero for all five sums at these inputs.
+/// # Examples
 ///
 /// ```
-/// use ricemath_paraxial::Ray;
-/// let s = ricemath_paraxial::seidel::surface_seidel(
-///     2.0_f64, 1.5, 1.5, Ray::new(0.02, -0.03), Ray::new(0.01, 0.04),
-/// )?;
-/// for v in [s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion] {
-///     assert!(v.abs() <= 0.0);
-/// }
+/// use ricemath_paraxial::{Ray, surface_seidel};
+/// // Air to glass at radius 50; the chief ray crosses the axis at the surface.
+/// let s = surface_seidel(0.02_f64, 1.0, 1.5, Ray::new(10.0, 0.0), Ray::new(0.0, 0.1))?;
+/// // The Lagrange invariant is 1, so S_IV = -c (1/n' - 1/n) = 0.02 / 3.
+/// assert!((s.petzval - 0.02 / 3.0).abs() < 1e-15);
+/// // Stop-shift relation: S_II = (Abar / A) S_I, and Abar / A is 0.5 here.
+/// assert!((s.coma - 0.5 * s.spherical).abs() < 1e-15);
 /// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`curved_interface`](crate::curved_interface): the first-order matrix of the same surface.
+/// - [`trace_ray`](crate::trace_ray): carries the two rays to the next surface.
+/// - [`SeidelSums`]: the result type with the five fields.
 pub fn surface_seidel<T: Float>(
     curvature: T,
     index_before: T,
