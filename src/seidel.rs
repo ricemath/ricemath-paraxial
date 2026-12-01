@@ -123,3 +123,115 @@ pub fn surface_seidel<T: Float>(
     ])?;
     Ok(sums)
 }
+
+/// Sums the five surface Seidel coefficients in traversal order.
+///
+/// For `s` surfaces, `indices` has `s + 1` elements and `gaps` has
+/// `s.saturating_sub(1)` elements. An empty system returns zero sums.
+/// Rays start immediately before the first surface. Each contribution uses
+/// [`surface_seidel`]; refraction and propagation use [`crate::matrix`].
+/// Negative and zero gaps are permitted. All curvatures, gaps and ray fields
+/// must be finite, and every index must be finite and positive.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid inputs in argument order,
+/// including slice lengths. Returns [`Error::NoValue`] for non-finite sums
+/// or intermediate matrix or ray results.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_paraxial::{Ray, seidel::system_seidel};
+/// let s = system_seidel(&[], &[1.0_f64], &[], Ray::new(1.0, 0.0), Ray::new(0.0, 0.1))?;
+/// assert!(s.spherical.abs() <= 0.0);
+/// # Ok::<(), ricemath_paraxial::Error>(())
+/// ```
+pub fn system_seidel<T: Float>(
+    curvatures: &[T],
+    indices: &[T],
+    gaps: &[T],
+    marginal: Ray<T>,
+    chief: Ray<T>,
+) -> Result<SeidelSums<T>, Error> {
+    use crate::error::invalid;
+    use crate::matrix::{curved_interface, propagation, trace_ray};
+    for &c in curvatures {
+        check_finite("curvatures", c)?;
+    }
+    if indices.len().checked_sub(1) != Some(curvatures.len()) {
+        return Err(invalid("indices", "must have one more element than curvatures"));
+    }
+    for &n in indices {
+        check_positive("indices", n)?;
+    }
+    if gaps.len() != curvatures.len().saturating_sub(1) {
+        return Err(invalid("gaps", "must have one element between consecutive surfaces"));
+    }
+    for &g in gaps {
+        check_finite("gaps", g)?;
+    }
+    check_ray("marginal", marginal)?;
+    check_ray("chief", chief)?;
+    let mut total = SeidelSums {
+        spherical: T::ZERO, coma: T::ZERO, astigmatism: T::ZERO,
+        petzval: T::ZERO, distortion: T::ZERO,
+    };
+    let (mut marginal, mut chief) = (marginal, chief);
+    let mut gaps = gaps.iter();
+    for (&c, ns) in curvatures.iter().zip(indices.windows(2)) {
+        let (&n, &n2) = ns.first().zip(ns.last()).ok_or_else(|| invalid("indices", "missing index"))?;
+        let s = surface_seidel(c, n, n2, marginal, chief)?;
+        total.spherical = total.spherical + s.spherical;
+        total.coma = total.coma + s.coma;
+        total.astigmatism = total.astigmatism + s.astigmatism;
+        total.petzval = total.petzval + s.petzval;
+        total.distortion = total.distortion + s.distortion;
+        fields(&[total.spherical, total.coma, total.astigmatism, total.petzval, total.distortion])?;
+        if let Some(&gap) = gaps.next() {
+            let interface = curved_interface(c, n, n2)?;
+            let space = propagation(gap)?;
+            marginal = trace_ray(space, trace_ray(interface, marginal)?)?;
+            chief = trace_ray(space, trace_ray(interface, chief)?)?;
+        }
+    }
+    Ok(total)
+}
+
+/// Applies the stop shift `chief' = chief + e marginal` to Seidel sums.
+///
+/// `S_I' = S_I`, `S_II' = S_II + e S_I`,
+/// `S_III' = S_III + 2 e S_II + e^2 S_I`, `S_IV' = S_IV`, and
+/// `S_V' = S_V + e (3 S_III + S_IV) + 3 e^2 S_II + e^3 S_I`.
+///
+/// # Errors
+///
+/// Returns [`Error::NoValue`] for non-finite input or output sums.
+/// Returns [`Error::InvalidInput`] for non-finite `e`, after checking the sums.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_paraxial::{SeidelSums, seidel::stop_shift_seidel};
+/// let s = SeidelSums { spherical: 1.0_f64, coma: 0.0, astigmatism: 0.0,
+///                      petzval: 0.0, distortion: 0.0 };
+/// assert!((stop_shift_seidel(s, 2.0)?.distortion - 8.0).abs() < 1e-14);
+/// # Ok::<(), ricemath_paraxial::Error>(())
+/// ```
+pub fn stop_shift_seidel<T: Float>(sums: SeidelSums<T>, e: T) -> Result<SeidelSums<T>, Error> {
+    let s = sums;
+    fields(&[s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion])?;
+    check_finite("e", e)?;
+    let three = T::TWO + T::ONE;
+    let e2 = e * e;
+    let shifted = SeidelSums {
+        spherical: s.spherical,
+        coma: s.coma + e * s.spherical,
+        astigmatism: s.astigmatism + T::TWO * e * s.coma + e2 * s.spherical,
+        petzval: s.petzval,
+        distortion: s.distortion + e * (three * s.astigmatism + s.petzval)
+            + three * e2 * s.coma + e2 * e * s.spherical,
+    };
+    fields(&[shifted.spherical, shifted.coma, shifted.astigmatism, shifted.petzval, shifted.distortion])?;
+    Ok(shifted)
+}
