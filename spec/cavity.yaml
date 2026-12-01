@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: cavity
 module: cavity
-status: planned
+status: implemented
 row: TWO-MIRROR-CAVITY
 functions: [g_parameter, cavity_waist, mirror_spot_radii, gouy_phase_one_pass]
 signatures: |
