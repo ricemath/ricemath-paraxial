@@ -10,22 +10,31 @@ nodal coordinates. Power has units of inverse length; magnification is dimension
 Run this block in a function returning `Result<(), ricemath_paraxial::Error>`.
 
 ```rust
-use ricemath_paraxial::{cardinal_points, thick_lens_focal_length, thick_lens_matrix};
 use ricemath_paraxial::{Error, thin_lens_image};
+use ricemath_paraxial::{cardinal_points, thick_lens_focal_length, thick_lens_matrix};
 let (c1, c2, thickness) = (10.0_f64, -10.0, 0.005); // 1/m, 1/m, m
 let (glass, medium) = (1.5, 1.0); // refractive indices
 let matrix = thick_lens_matrix(c1, c2, thickness, glass, medium)?;
 let focal = thick_lens_focal_length(c1, c2, thickness, glass, medium)?;
 let points = cardinal_points(matrix, medium, medium)?;
-println!("effective focal length = {focal} m, power = {} 1/m", points.power);
+println!(
+    "effective focal length = {focal} m, power = {} 1/m",
+    points.power
+);
 println!("back focal coordinate = {} m", points.back_focal_point);
 assert!((points.back_focal_point - points.back_principal_point - focal).abs() < 1e-12);
 // A separate thin lens: object distance is positive before the lens.
 let image = thin_lens_image(0.1_f64, 0.2)?;
-println!("image distance = {} m, magnification = {}", image.distance, image.magnification);
+println!(
+    "image distance = {} m, magnification = {}",
+    image.distance, image.magnification
+);
 assert!((image.distance - 0.2).abs() < 1e-12);
 assert!((image.magnification + 1.0).abs() < 1e-12);
-assert!(matches!(thin_lens_image(0.1_f64, 0.1), Err(Error::NoValue { .. })));
+assert!(matches!(
+    thin_lens_image(0.1_f64, 0.1),
+    Err(Error::NoValue { .. })
+));
 Ok(())
 ```
 
