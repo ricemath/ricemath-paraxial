@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-paraxial"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Paraxial optics for f32 and f64: ray transfer (ABCD) matrices, Gaussian beam propagation and the q law, two-mirror cavity stability and modes, thick and thin lenses, cardinal points and Seidel aberration sums."

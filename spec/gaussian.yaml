@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: gaussian
+module: gaussian
+status: planned
+row: GAUSSIAN-BEAM
+functions: [rayleigh_range, beam_radius, wavefront_curvature, gouy_phase, divergence_half_angle, waist_from_beam]
+signatures: |
+  pub fn rayleigh_range<T: Float>(waist_radius: T, wavelength: T, index: T) -> Result<T, Error>
+  pub fn beam_radius<T: Float>(waist_radius: T, rayleigh_range: T, z: T) -> Result<T, Error>
+  pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error>
+  pub fn gouy_phase<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error>
+  pub fn divergence_half_angle<T: Float>(waist_radius: T, wavelength: T, index: T) -> Result<T, Error>
+  pub fn waist_from_beam<T: Float>(beam_radius: T, curvature: T, wavelength: T, index: T) -> Result<Waist<T>, Error>
+summary: "the Gaussian beam of one waist: Rayleigh range, beam radius, wavefront curvature, Gouy phase, far-field half-angle, and the waist from the beam radius and curvature at a plane"
+fixture: values.tsv beam_radius
+formula: "zR = pi n w0^2 / lambda0; w = w0 sqrt(1 + (z/zR)^2); 1/R = z / (z^2 + zR^2); atan(z/zR); lambda0 / (pi n w0); 1/q = kappa - i lambda0/(pi n w^2), w0 = sqrt(lambda0 Im q/(pi n)), position = -Re q; lambda0 the vacuum wavelength, n the index, 1/e^2 radii"
+range_note: "waist radius, wavelength, index, Rayleigh range, beam radius finite and > 0; z and curvature finite (else InvalidInput with the name); NoValue for a result that is not finite"
+citations:
+  - source: "The Gaussian beam and the q law of paraxial optics (textbook relations, as in A. E. Siegman, Lasers (book), and H. Kogelnik and T. Li, Laser beams and resonators (paper); no source text was read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S uses the wavelength in the medium, -Im(1/q) and Re(1/q) of the complex q, asin(z/|q|), the far-field limit w0/zR and the complex inverse of 1/q), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/gaussian.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook forms; check as in the fixture header"
+    test: tests/gaussian.rs
+  - route: P
+    what: "w(zR) = sqrt(2) w0; the curvature is largest at z = zR (value 1/(2 zR)) and odd in z; the Gouy phase is pi/4 at zR and tends to pi/2; divergence times zR equals w0; waist_from_beam of the beam_radius and wavefront_curvature at z gives back w0 and -z; f32 agrees with f64"
+    test: tests/gaussian.rs
+types: [f32, f64]
