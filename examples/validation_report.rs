@@ -163,11 +163,6 @@ impl Report {
                 .map(|s| s.parse::<f64>().map(T::from_f64))
                 .collect::<Result<Vec<_>, _>>()?
         };
-        let k = k.parse::<f64>()?;
-        if !k.is_finite() || k <= 0.0 || (self.rows > 0 && k.to_bits() != self.k.to_bits()) {
-            return Err("invalid or inconsistent bound k".into());
-        }
-        self.k = k;
         self.rows += 1;
         let got = call(f, v, &args);
         if *error != "-" {
@@ -186,6 +181,11 @@ impl Report {
                 Err(format!("expected {error}, got {got:?}").into())
             };
         }
+        let k = k.parse::<f64>()?;
+        if !k.is_finite() || k <= 0.0 || (self.k > 0.0 && k.to_bits() != self.k.to_bits()) {
+            return Err("invalid or inconsistent bound k".into());
+        }
+        self.k = k;
         let y = got?.to_f64();
         let o = o.parse::<f64>()?;
         let scale = scale.parse::<f64>()?;
