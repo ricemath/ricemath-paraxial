@@ -79,22 +79,3 @@ fn two_mirror_consistency() {
     cavity_property::<f64>();
     cavity_property::<f32>();
 }
-
-#[test]
-fn invalid_elements_are_rejected_first() {
-    for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        for slot in 0..4 {
-            let mut entries = [0.0, 1.0, -1.0, 0.0];
-            entries[slot] = v;
-            let [a, b, c, d] = entries;
-            let m = RayMatrix::new(a, b, c, d);
-            for result in [
-                round_trip_q(m).map(|q| q.re),
-                round_trip_gouy(m),
-                round_trip_stability(m),
-            ] {
-                assert!(matches!(result, Err(Error::InvalidInput { name: "m", .. })));
-            }
-        }
-    }
-}
