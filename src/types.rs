@@ -36,6 +36,30 @@ impl<T> RayMatrix<T> {
 
 impl<T: Float> RayMatrix<T> {
     /// The identity matrix (a system of zero length).
+    ///
+    /// # Usage
+    ///
+    /// Use it for a system with no element, or as the start of a product built in a loop; for a given
+    /// set of elements use [`system_matrix`](crate::system_matrix), for free space
+    /// [`propagation`](crate::propagation). It takes no input, so it has no unit or range limit.
+    /// It works for `f32` and `f64`; name the type when nothing else fixes it.
+    /// Common mistake: an all-zero matrix as "no element".
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_paraxial::{Ray, RayMatrix, trace_ray};
+    /// // The identity leaves a ray as it is.
+    /// let r = trace_ray(RayMatrix::<f64>::identity(), Ray::new(0.002, -0.01))?;
+    /// assert_eq!((r.height, r.slope), (0.002, -0.01));
+    /// # Ok::<(), ricemath_paraxial::Error>(())
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`RayMatrix::new`]: a matrix from its four elements.
+    /// - [`system_matrix`](crate::system_matrix): gives the identity for an empty slice.
+    /// - [`compose`](crate::compose): the product of two matrices.
     #[must_use]
     pub fn identity() -> Self {
         Self::new(T::ONE, T::ZERO, T::ZERO, T::ONE)
