@@ -128,16 +128,14 @@ pub fn surface_seidel<T: Float>(
 ///
 /// For `s` surfaces, `indices` has `s + 1` elements and `gaps` has
 /// `s.saturating_sub(1)` elements. An empty system returns zero sums.
-/// Rays start immediately before the first surface. Each contribution uses
-/// [`surface_seidel`]; refraction and propagation use [`crate::matrix`].
-/// Negative and zero gaps are permitted. All curvatures, gaps and ray fields
-/// must be finite, and every index must be finite and positive.
+/// Rays start before surface 1. Sum [`surface_seidel`] in order, tracing
+/// with [`crate::matrix`]. Curvatures, signed gaps and rays must be finite;
+/// indices must be finite and positive.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid inputs in argument order,
-/// including slice lengths. Returns [`Error::NoValue`] for non-finite sums
-/// or intermediate matrix or ray results.
+/// [`Error::InvalidInput`] for invalid inputs or lengths, in argument order;
+/// [`Error::NoValue`] for non-finite sums, matrices or traced rays.
 ///
 /// # Examples
 ///
@@ -160,19 +158,13 @@ pub fn system_seidel<T: Float>(
         check_finite("curvatures", c)?;
     }
     if indices.len().checked_sub(1) != Some(curvatures.len()) {
-        return Err(invalid(
-            "indices",
-            "must have one more element than curvatures",
-        ));
+        return Err(invalid("indices", "expected s + 1 indices"));
     }
     for &n in indices {
         check_positive("indices", n)?;
     }
     if gaps.len() != curvatures.len().saturating_sub(1) {
-        return Err(invalid(
-            "gaps",
-            "must have one element between consecutive surfaces",
-        ));
+        return Err(invalid("gaps", "expected s - 1 gaps, or none for s = 0"));
     }
     for &g in gaps {
         check_finite("gaps", g)?;
@@ -188,11 +180,8 @@ pub fn system_seidel<T: Float>(
     };
     let (mut marginal, mut chief) = (marginal, chief);
     let mut gaps = gaps.iter();
-    for (&c, ns) in curvatures.iter().zip(indices.windows(2)) {
-        let (&n, &n2) = ns
-            .first()
-            .zip(ns.last())
-            .ok_or_else(|| invalid("indices", "missing index"))?;
+    let media = indices.iter().zip(indices.iter().skip(1));
+    for (&c, (&n, &n2)) in curvatures.iter().zip(media) {
         let s = surface_seidel(c, n, n2, marginal, chief)?;
         total.spherical = total.spherical + s.spherical;
         total.coma = total.coma + s.coma;
