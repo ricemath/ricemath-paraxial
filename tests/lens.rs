@@ -9,8 +9,7 @@ use ricemath_paraxial::{Error, Float};
 
 fn replay<T: Float>(image_counts: (usize, usize)) {
     let r = common::replay::<T, _>("thick_lens_matrix", |v, a| {
-        thick_lens_matrix(a[0], a[1], a[2], a[3], a[4])
-            .map(|m| common::field(v, &common::abcd(m)))
+        thick_lens_matrix(a[0], a[1], a[2], a[3], a[4]).map(|m| common::field(v, &common::abcd(m)))
     });
     assert_eq!((r.rows, r.error_rows), (48, 8));
     let r = common::replay::<T, _>("thick_lens_focal_length", |_, a| {
@@ -19,7 +18,10 @@ fn replay<T: Float>(image_counts: (usize, usize)) {
     assert_eq!((r.rows, r.error_rows), (18, 10));
     let r = common::replay::<T, _>("thin_lens_image", |v, a| {
         thin_lens_image(a[0], a[1]).map(|i| {
-            common::field(v, &[("distance", i.distance), ("magnification", i.magnification)])
+            common::field(
+                v,
+                &[("distance", i.distance), ("magnification", i.magnification)],
+            )
         })
     });
     assert_eq!((r.rows, r.error_rows), image_counts);
@@ -61,7 +63,10 @@ fn thick_lens_matches_surface_product() {
             curved_interface(c2, n, n0).unwrap(),
         ])
         .unwrap();
-        let scale = common::abcd(product).iter().map(|(_, v)| v.abs()).fold(0.0_f64, f64::max);
+        let scale = common::abcd(product)
+            .iter()
+            .map(|(_, v)| v.abs())
+            .fold(0.0_f64, f64::max);
         for ((_, actual), (_, expected)) in common::abcd(m).iter().zip(common::abcd(product)) {
             assert!((actual - expected).abs() <= 1e-14 * scale);
         }
@@ -91,11 +96,17 @@ fn symmetric_image_and_errors() {
     }
     assert!(matches!(
         thick_lens_matrix(0.2_f64, -0.1, -0.01, 1.5, 1.0),
-        Err(Error::InvalidInput { name: "thickness", .. })
+        Err(Error::InvalidInput {
+            name: "thickness",
+            ..
+        })
     ));
     assert!(matches!(
         thick_lens_focal_length(0.2_f64, -0.1, -0.01, 1.5, 1.0),
-        Err(Error::InvalidInput { name: "thickness", .. })
+        Err(Error::InvalidInput {
+            name: "thickness",
+            ..
+        })
     ));
     assert!(matches!(
         thick_lens_focal_length(0.0_f64, 0.0, 0.01, 1.5, 1.0),
@@ -116,7 +127,10 @@ fn f32_agrees_with_f64() {
     assert!((f64::from(f32) - f64).abs() <= 1e-5 * f64.abs());
     let i32 = thin_lens_image(0.5_f32, 1.5).unwrap();
     let i64 = thin_lens_image(0.5_f64, 1.5).unwrap();
-    for (actual, expected) in [(i32.distance, i64.distance), (i32.magnification, i64.magnification)] {
+    for (actual, expected) in [
+        (i32.distance, i64.distance),
+        (i32.magnification, i64.magnification),
+    ] {
         assert!((f64::from(actual) - expected).abs() <= 1e-5 * expected.abs());
     }
 }
