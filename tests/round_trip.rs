@@ -31,17 +31,13 @@ fn replay<T: Float>(data: &str) {
         let error = cells.next().unwrap();
         let result = match function {
             "round_trip_q" => round_trip_q(m).map(|q| {
-                if variant
-                    .rsplit_once('.')
-                    .is_some_and(|(_, field)| field == "re")
-                {
+                if variant.rsplit('.').next() == Some("re") {
                     q.re
                 } else {
                     q.im
                 }
             }),
             "round_trip_gouy" => round_trip_gouy(m),
-            "round_trip_stability" => round_trip_stability(m),
             _ => {
                 assert_eq!(function, "round_trip_stability");
                 round_trip_stability(m)
@@ -139,18 +135,13 @@ fn invalid_elements_are_rejected_first() {
             RayMatrix::new(0.0, 1.0, v, 0.0),
             RayMatrix::new(0.0, 1.0, -1.0, v),
         ] {
-            assert!(matches!(
-                round_trip_q(m),
-                Err(Error::InvalidInput { name: "m", .. })
-            ));
-            assert!(matches!(
+            for result in [
+                round_trip_q(m).map(|q| q.re),
                 round_trip_gouy(m),
-                Err(Error::InvalidInput { name: "m", .. })
-            ));
-            assert!(matches!(
                 round_trip_stability(m),
-                Err(Error::InvalidInput { name: "m", .. })
-            ));
+            ] {
+                assert!(matches!(result, Err(Error::InvalidInput { name: "m", .. })));
+            }
         }
     }
 }

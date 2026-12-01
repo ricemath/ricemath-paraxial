@@ -6,3 +6,4 @@ Read plan, existing cavity APIs and gate; CodeGraph reports the correct checkout
 Wrote replay and property tests before implementation. The specified oracle interpreter is absent and system Python lacks mpmath; checking locally cached packages without network access.
 Focused test failed with missing round-trip functions as expected. Added implementation and spec; locating Python 3.13 for cached numpy, then finishing generator lint and replay counts.
 Generated both datasets using local cached Python 3.13, mpmath and numpy; generator passes ruff. Replay exposes expected f32 marginal rounding and a fixed-point property tolerance needing input-conditioning scale; two-mirror properties pass.
+Full gate ended GATE GREEN, including clippy, all tests, docs, validation-report comparison and embedded no_std build. Rechecked base-without-row failure with generated data present; only missing APIs caused failure. Final cleanup keeps code under the row line budget.

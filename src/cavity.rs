@@ -52,7 +52,7 @@
 
 use crate::error::{Error, check_finite, check_positive, fields, no_value, value};
 use crate::float::Float;
-use crate::types::Waist;
+use crate::types::{Complex, RayMatrix, Waist};
 
 /// Shared terms of a two-mirror cavity, in the operation order of the module doc.
 struct Terms<T> {
@@ -300,7 +300,7 @@ pub fn gouy_phase_one_pass<T: Float>(
 /// use ricemath_paraxial::{cavity::round_trip_stability, RayMatrix};
 /// assert!(round_trip_stability(RayMatrix::new(0.0_f64, 1.0, -1.0, 0.0)).unwrap().abs() < 1e-15);
 /// ```
-pub fn round_trip_stability<T: Float>(m: crate::types::RayMatrix<T>) -> Result<T, Error> {
+pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     crate::error::check_matrix("m", m)?;
     let trace = m.a * T::HALF + m.d * T::HALF;
     if trace.abs() >= T::ONE || m.b.abs() <= T::ZERO {
@@ -329,9 +329,7 @@ pub fn round_trip_stability<T: Float>(m: crate::types::RayMatrix<T>) -> Result<T
 /// let q = round_trip_q(RayMatrix::new(0.0_f64, 2.0, -0.5, 0.0)).unwrap();
 /// assert!((q.im - 2.0).abs() < 1e-14);
 /// ```
-pub fn round_trip_q<T: Float>(
-    m: crate::types::RayMatrix<T>,
-) -> Result<crate::types::Complex<T>, Error> {
+pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
     let t = round_trip_stability(m)?;
     let s = ((T::ONE - t) * (T::ONE + t)).sqrt();
     let h = m.d * T::HALF - m.a * T::HALF;
@@ -344,7 +342,7 @@ pub fn round_trip_q<T: Float>(
             "the mode has no representable positive imaginary part",
         ));
     }
-    Ok(crate::types::Complex::new(re, im))
+    Ok(Complex::new(re, im))
 }
 
 /// The round-trip Gouy phase in radians, in `[0, 2 pi)`.
@@ -365,7 +363,7 @@ pub fn round_trip_q<T: Float>(
 /// let phase = round_trip_gouy(RayMatrix::new(0.0_f64, 1.0, -1.0, 0.0)).unwrap();
 /// assert!((phase - core::f64::consts::FRAC_PI_2).abs() < 1e-14);
 /// ```
-pub fn round_trip_gouy<T: Float>(m: crate::types::RayMatrix<T>) -> Result<T, Error> {
+pub fn round_trip_gouy<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     let t = round_trip_stability(m)?;
     let phase = ((T::ONE - t) * (T::ONE + t)).sqrt().atan2(t);
     Ok(if m.b > T::ZERO {
