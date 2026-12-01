@@ -74,7 +74,7 @@ fn replay_f32() {
 
 fn properties<T: Float>() {
     let t = T::from_f64;
-    let marginal = Ray::new(t(1.0), t(-0.02));
+    let marginal = Ray::new(t(1.0), t(0.01));
     let chief = Ray::new(t(0.4), t(-0.1));
     let s = system_seidel(&[t(0.02)], &[t(1.0), t(1.5)], &[], marginal, chief).unwrap();
     let surface = surface_seidel(t(0.02), t(1.0), t(1.5), marginal, chief).unwrap();

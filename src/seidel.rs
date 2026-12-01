@@ -187,13 +187,7 @@ pub fn system_seidel<T: Float>(
         total.astigmatism = total.astigmatism + s.astigmatism;
         total.petzval = total.petzval + s.petzval;
         total.distortion = total.distortion + s.distortion;
-        fields(&[
-            total.spherical,
-            total.coma,
-            total.astigmatism,
-            total.petzval,
-            total.distortion,
-        ])?;
+        fields(&seidel_fields(total))?;
         if let Some(&gap) = gaps.next() {
             let interface = curved_interface(c, n, n2)?;
             let space = propagation(gap)?;
@@ -226,7 +220,7 @@ pub fn system_seidel<T: Float>(
 /// ```
 pub fn stop_shift_seidel<T: Float>(sums: SeidelSums<T>, e: T) -> Result<SeidelSums<T>, Error> {
     let s = sums;
-    fields(&[s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion])?;
+    fields(&seidel_fields(s))?;
     check_finite("e", e)?;
     let three = T::TWO + T::ONE;
     let e2 = e * e;
@@ -240,12 +234,10 @@ pub fn stop_shift_seidel<T: Float>(sums: SeidelSums<T>, e: T) -> Result<SeidelSu
             + three * e2 * s.coma
             + e2 * e * s.spherical,
     };
-    fields(&[
-        shifted.spherical,
-        shifted.coma,
-        shifted.astigmatism,
-        shifted.petzval,
-        shifted.distortion,
-    ])?;
+    fields(&seidel_fields(shifted))?;
     Ok(shifted)
+}
+
+fn seidel_fields<T>(s: SeidelSums<T>) -> [T; 5] {
+    [s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion]
 }

@@ -1,6 +1,5 @@
 # gen_system_seidel.py version 1; date 2026-12-01; Python 3.14.4
-# mpmath 1.3.0; numpy 2.5.5
-# precision 60 digits; float64
+# mpmath 1.3.0; numpy 2.5.5; 60 digits; float64
 # bound: abs(y-o) <= k eps scale; scale=abs(o)+sum(abs(a do/da))
 # k=max(16,ceil(4 mirror_error/(eps scale))); eps=2^-52 or 2^-23
 # O: surface sums; S: chief+E marginal trace equals polynomial shift at 60 digits
