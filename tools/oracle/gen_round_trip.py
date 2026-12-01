@@ -1,16 +1,24 @@
 """Generate round-trip fixtures: python -I tools/oracle/gen_round_trip.py --date YYYY-MM-DD."""
 
 import argparse
+import importlib
 import importlib.util
 import math
 import pathlib
 import platform
 from collections.abc import Iterator
 
-import mpmath as mp
 import numpy as np
 
+# The optional oracle dependencies are required only when running this generator.
+mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
+if spec is None or spec.loader is None:
+    msg = "cannot load the shared oracle formulas"
+    raise SystemExit(msg)
+F = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(F)
 FUNCTIONS = ("round_trip_stability", "round_trip_q", "round_trip_gouy")
 
 def cases() -> Iterator[tuple[str, mp.matrix]]:
