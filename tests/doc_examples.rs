@@ -72,6 +72,77 @@ fn readme_has_sections_root_functions_and_matching_examples() {
     assert_eq!(body.trim().lines().count(), 10);
 }
 
+/// Runs the first Rust block of `docs/guide/trace-rays-through-abcd-matrices.md`.
+#[test]
+fn trace_rays_through_abcd_matrices_block_1() -> Result<(), ricemath_paraxial::Error> {
+    use ricemath_paraxial::{Ray, determinant, propagation, system_matrix, thin_lens, trace_ray};
+    let f = 0.1_f64; // focal length, m
+    let m = system_matrix(&[thin_lens(f)?, propagation(f)?])?;
+    let out = trace_ray(m, Ray::new(0.002, 0.0))?; // height m, slope rad
+    println!("height = {} m, slope = {} rad", out.height, out.slope);
+    println!("determinant = {}", determinant(m)?);
+    assert!(out.height.abs() < 1e-18);
+    Ok(())
+}
+
+/// Runs the first Rust block of `docs/guide/gaussian-beam-radius-and-curvature.md`.
+#[test]
+fn gaussian_beam_radius_and_curvature_block_1() -> Result<(), ricemath_paraxial::Error> {
+    use ricemath_paraxial::{beam_radius, divergence_half_angle, gouy_phase, rayleigh_range};
+    use ricemath_paraxial::{waist_from_beam, wavefront_curvature};
+    let (w0, wavelength, index) = (0.001_f64, 1e-6, 1.0); // m, vacuum m, none
+    let z = 2.0; // m from the waist
+    let zr = rayleigh_range(w0, wavelength, index)?;
+    let w = beam_radius(w0, zr, z)?;
+    let curvature = wavefront_curvature(zr, z)?;
+    println!("zR = {zr} m, w = {w} m, 1/R = {curvature} 1/m");
+    println!("Gouy phase = {} rad", gouy_phase(zr, z)?);
+    let angle = divergence_half_angle(w0, wavelength, index)?;
+    println!("half-angle = {angle} rad");
+    let waist = waist_from_beam(w, curvature, wavelength, index)?;
+    println!("waist radius = {} m at {} m", waist.radius, waist.position);
+    assert!((waist.radius - w0).abs() < 1e-12 && (waist.position + z).abs() < 1e-9);
+    Ok(())
+}
+
+/// Runs the first Rust block of `docs/guide/gaussian-beam-through-optical-system.md`.
+#[test]
+fn gaussian_beam_through_optical_system_block_1() -> Result<(), ricemath_paraxial::Error> {
+    use ricemath_paraxial::{Complex, Waist, rayleigh_range, thin_lens, transform_q};
+    use ricemath_paraxial::waist_after_system;
+    let (w0, wavelength) = (0.001_f64, 1e-6); // m, vacuum m
+    let lens = thin_lens(0.1)?; // focal length, m
+    let input = Waist::new(w0, 0.0); // waist at the lens
+    let out = waist_after_system(lens, input, wavelength, 1.0, 1.0)?;
+    println!("waist radius = {} m at {} m", out.radius, out.position);
+    let zr = rayleigh_range(w0, wavelength, 1.0)?;
+    let q = transform_q(lens, Complex::new(0.0, zr))?;
+    println!("q = {} + {}i m", q.re, q.im);
+    assert!(out.radius < w0 && out.position > 0.0);
+    assert!((q.re + out.position).abs() < 1e-12);
+    Ok(())
+}
+
+/// Runs the first Rust block of `docs/guide/two-mirror-laser-cavity-modes.md`.
+#[test]
+fn two_mirror_laser_cavity_modes_block_1() -> Result<(), ricemath_paraxial::Error> {
+    use ricemath_paraxial::{cavity_waist, g_parameter, gouy_phase_one_pass, mirror_spot_radii};
+    let (length, wavelength) = (0.5_f64, 1e-6); // m, m
+    let (c1, c2) = (1.0, 1.0); // 1/m (radius 1 m, concave)
+    let g1 = g_parameter(length, c1)?;
+    let g2 = g_parameter(length, c2)?;
+    println!("g1 = {g1}, g2 = {g2}");
+    let waist = cavity_waist(length, c1, c2, wavelength)?;
+    println!("waist = {} m at {} m", waist.radius, waist.position);
+    let (w1, w2) = mirror_spot_radii(length, c1, c2, wavelength)?;
+    println!("spot radii = {w1} m, {w2} m");
+    let phase = gouy_phase_one_pass(length, c1, c2)?;
+    println!("Gouy phase = {phase} rad");
+    assert!((waist.position - length / 2.0).abs() < 1e-12);
+    assert!((w1 - w2).abs() < 1e-12 && w1 > waist.radius);
+    Ok(())
+}
+
 fn string_value<'a>(text: &'a str, key: &str) -> &'a str {
     text.lines()
         .find_map(|line| line.strip_prefix(&format!("{key} = \"")))
