@@ -1,0 +1,30 @@
+name: m2_beam
+module: gaussian
+status: implemented
+row: M2-BEAMS-AND-MODE-GOUY-PHASE
+functions: [rayleigh_range_m2, divergence_half_angle_m2, gouy_phase_hermite_gauss, gouy_phase_laguerre_gauss]
+signatures: |
+  pub fn rayleigh_range_m2<T: Float>(waist_radius: T, wavelength: T, index: T, m2: T) -> Result<T, Error>
+  pub fn divergence_half_angle_m2<T: Float>(waist_radius: T, wavelength: T, index: T, m2: T) -> Result<T, Error>
+  pub fn gouy_phase_hermite_gauss<T: Float>(rayleigh_range: T, z: T, m: u32, n: u32) -> Result<T, Error>
+  pub fn gouy_phase_laguerre_gauss<T: Float>(rayleigh_range: T, z: T, p: u32, l: i32) -> Result<T, Error>
+summary: "Embedded Gaussian M2 beam parameters and Hermite-Gauss/Laguerre-Gauss mode Gouy phases"
+fixture: ../data/m2_beam.tsv rayleigh_range_m2
+formula: "zR=pi*n*w0^2/(m2*lambda); divergence=m2*lambda/(pi*n*w0), paraxial (small angle) form; HG=(m+n+1)*atan2(z,zR); LG=(2*p+abs(l)+1)*atan2(z,zR)"
+method: "Rayleigh: ((pi*n*w0)*(w0/lambda))/m2; divergence: (m2*lambda)/((pi*n)*w0). Orders summed exactly in f64 before conversion to T."
+range_note: "Lengths and index finite and positive, z finite, m2 finite and >=1; checked in argument order. Nonfinite result gives NoValue. All integer orders supported, including i32::MIN. No field profiles."
+citations:
+  - source: "Gaussian beam and mode phase relations; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath closed forms, C8 derivative bounds on type-rounded inputs; replay_both_precisions"
+    test: tests/m2_beam.rs
+  - route: X
+    what: "numpy float64 textbook forms independent of the mirror; replay_both_precisions"
+    test: tests/m2_beam.rs
+  - route: P
+    what: "m2=1 and zero orders give bit-identical fundamental functions; HG=LG at equal total order; signed zero and integer extremes; reductions_and_mode_equivalence"
+    test: tests/m2_beam.rs
+types: [f32, f64]
