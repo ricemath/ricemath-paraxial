@@ -71,26 +71,30 @@ fn q_law<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T>, Error> 
 
 /// The beam parameter after a ray transfer matrix: `q' = (A q + B) / (C q + D)`.
 ///
-/// `q = z + i zR` is a length. `z` is the coordinate of this plane relative to the waist and
-/// `zR` is the Rayleigh range in the medium at this plane. The matrix is the non-reduced
-/// matrix of the crate, so the same law holds when the index changes. Lengths are in one unit
-/// of the caller. The quotient is Smith's division, in the operation order of the module doc.
+/// # Usage
+/// Propagate a known `q = z + i zR`; use [`crate::waist_after_system`] for a known waist.
+/// Matrix elements must be finite; both parts of `q` must be finite with `q.im > 0`.
+/// Use the crate's non-reduced matrix: `A, D` are dimensionless, `B` is length,
+/// `C` inverse length, and `q` length, all in one unit. `z` is plane minus waist
+/// position, not the waist position. Smith's division avoids squared norms that
+/// can overflow in `f32`; use `f64` when more precision is needed.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for a nonfinite element of `m`, a nonfinite part of `q`,
+/// or `q.im <= 0`. [`Error::NoValue`] for `C q + D = 0` or a nonfinite output part.
+/// This function does not reject a finite output with nonpositive imaginary part.
 ///
-/// [`Error::InvalidInput`] `"m"` when an element is not finite, or `"q"` when a part is not
-/// finite or `q.im` is not greater than 0. [`Error::NoValue`] when `C q + D` is zero or a
-/// part of `q'` is not finite.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_paraxial::{Complex, RayMatrix};
-/// // The identity system leaves q unchanged (both parts exact).
-/// let q = Complex::new(0.25_f64, 1.0);
-/// let out = ricemath_paraxial::beam::transform_q(RayMatrix::identity(), q).unwrap();
-/// assert_eq!((out.re, out.im), (0.25, 1.0));
+/// use ricemath_paraxial::{transform_q, propagation, Complex};
+/// let q = Complex::new(0.25_f64, 1.0); // metres
+/// let out = transform_q(propagation(0.5).unwrap(), q).unwrap();
+/// assert_eq!(out.re.to_bits(), 0.75_f64.to_bits());
+/// assert_eq!(out.im.to_bits(), q.im.to_bits());
 /// ```
+///
+/// # See also
+/// [`crate::waist_after_system`] returns a waist; [`crate::system_matrix`] builds a system.
 pub fn transform_q<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     check_matrix("m", m)?;
     if !(q.re.is_finite() && q.im.is_finite()) {
@@ -104,40 +108,31 @@ pub fn transform_q<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T
 
 /// The waist after a system, from the input waist and the q law.
 ///
-/// `waist.position` is the input waist relative to the input plane, negative when the waist
-/// lies before that plane (a length, in the caller's unit). `wavelength` is the vacuum
-/// wavelength in that unit. `index_in` and `index_out` are refractive indices (no unit).
-/// The input parameter is `q1 = -position + i zR1` with
-/// `zR1 = pi * index_in * w0^2 / wavelength`, and the output waist, relative to the output
-/// plane, is `radius = sqrt(wavelength * Im(q2) / (pi * index_out))`, `position = -Re(q2)`.
+/// # Usage
+/// Find the output waist from an input waist; use [`transform_q`] for a known `q`.
+/// All matrix elements must be finite. `waist.radius`, vacuum `wavelength`,
+/// `index_in`, and `index_out` must be finite and positive; `waist.position` finite.
+/// Lengths share one unit; indices are dimensionless. Use non-reduced matrices.
+/// Input position is waist minus input plane (negative before it); output position
+/// is relative to the output plane. Do not substitute wavelength in the medium.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for a nonfinite `m` element, nonpositive or nonfinite
+/// waist radius, nonfinite position, or nonpositive or nonfinite wavelength or index.
+/// [`Error::NoValue`] for a zero q-law denominator, nonfinite transformed q,
+/// nonpositive output imaginary part, or a nonfinite output waist field.
 ///
-/// [`Error::InvalidInput`] `"m"` when an element is not finite; `"waist"` when the radius is
-/// not finite and greater than 0 or the position is not finite; `"wavelength"`, `"index_in"`
-/// or `"index_out"` when the value is not finite and greater than 0. [`Error::NoValue`] when
-/// `C q + D` is zero, `Im(q2)` is not greater than 0, or a field of the waist is not finite.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_paraxial::Waist;
-/// use ricemath_paraxial::matrix::thin_lens;
-/// // A waist with zR = f = 1 sits on a thin lens. The new waist is at f/2 and its radius
-/// // is w0 / sqrt(2), within 1e-12.
-/// let focal = 1.0_f64;
-/// let w0 = 1.0_f64;
-/// let out = ricemath_paraxial::beam::waist_after_system(
-///     thin_lens(focal).unwrap(),
-///     Waist::new(w0, 0.0),
-///     core::f64::consts::PI,
-///     1.0,
-///     1.0,
-/// )
-/// .unwrap();
-/// assert!((out.position - 0.5).abs() <= 1e-12);
-/// assert!((out.radius - 1.0 / 2.0_f64.sqrt()).abs() <= 1e-12);
+/// use ricemath_paraxial::{waist_after_system, propagation, Waist};
+/// let out = waist_after_system(propagation(0.5_f64).unwrap(),
+///     Waist::new(0.001, 0.0), 1e-6, 1.0, 1.0).unwrap(); // metres
+/// assert!((out.radius - 0.001).abs() <= 16.0 * f64::EPSILON * 0.001);
+/// assert_eq!(out.position.to_bits(), (-0.5_f64).to_bits());
 /// ```
+///
+/// # See also
+/// [`transform_q`] propagates q; [`crate::waist_from_beam`] recovers a waist at one plane.
 pub fn waist_after_system<T: Float>(
     m: RayMatrix<T>,
     waist: Waist<T>,
