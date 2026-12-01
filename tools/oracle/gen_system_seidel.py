@@ -71,18 +71,14 @@ def rows(groups: list, function: str, dtype: type) -> list[str]:
     lengths = [len(g) for g in am]
     flat = [x for g in am for x in g]
     oracle = evaluate(flat, lengths, function)
-    if function == "system_seidel":
-        mirror = system(typed, stable=True)
-        x = system([[np.float64(v) for v in g] for g in typed])
-    else:
-        mirror = shift(typed[0], typed[1][0])
-        x = shift([np.float64(v) for v in typed[0]], np.float64(typed[1][0]))
+    mirror = (system(typed, stable=True) if function == "system_seidel"
+              else shift(typed[0], typed[1][0]))
+    x = evaluate([np.float64(v) for g in typed for v in g], lengths, function)
     result = []
     for i, value in enumerate(oracle):
         def component(t: object, j: int, i: int = i) -> object:
-            aa = flat.copy()
-            aa[j] = t
-            return evaluate(aa, lengths, function)[i]
+            return evaluate([t if k == j else a for k, a in enumerate(flat)],
+                            lengths, function)[i]
         scale = abs(value) + sum(abs(a*mp.diff(lambda t, j=j: component(t, j), a))
                                  for j, a in enumerate(flat) if a)
         error = abs(mp.mpf(float(mirror[i])) - value)
@@ -127,8 +123,7 @@ def errors(dtype: type) -> list[str]:
 def generate(date: str, dtype: type, suffix: str) -> None:
     """Write a deterministic fixture pair with precision and provenance headers."""
     output = [f"# gen_system_seidel.py version 1; date {date}; Python {platform.python_version()}",
-              f"# mpmath {mp.__version__}; numpy {np.__version__}",
-              f"# precision 60 digits; {dtype.__name__}",
+              f"# mpmath {mp.__version__}; numpy {np.__version__}; 60 digits; {dtype.__name__}",
               "# bound: abs(y-o) <= k eps scale; scale=abs(o)+sum(abs(a do/da))",
               "# k=max(16,ceil(4 mirror_error/(eps scale))); eps=2^-52 or 2^-23",
               "# O: surface sums; S: chief+E marginal trace equals polynomial shift at 60 digits",
@@ -150,15 +145,10 @@ def generate(date: str, dtype: type, suffix: str) -> None:
         "\n".join(output)+"\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Generate both formats for the explicitly supplied date."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     mp.mp.dps = 60
     generate(args.date, np.float64, "")
     generate(args.date, np.float32, "_f32")
-
-
-if __name__ == "__main__":
-    main()

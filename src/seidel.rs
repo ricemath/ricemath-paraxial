@@ -16,7 +16,7 @@
 //! slope `u' = A / n' - h c`. Then `S_I = -A^2 h d(u/n)`, `S_II = -A Abar h d(u/n)`,
 //! `S_III = -Abar^2 h d(u/n)`, `S_IV = -H^2 c d(1/n)`, and, with no division by `A`,
 //! `S_V = Abar hbar c (2 h Abar - hbar A) d(1/n) - Abar^3 h d(1/n^2)`. The sums of a system are
-//! the sums over its surfaces (a caller adds the fields). With this sign rule the transverse
+//! the sums over its surfaces (see [`system_seidel`]). With this sign rule the transverse
 //! spherical aberration of the marginal ray in the paraxial image plane is
 //! `S_I / (2 n' u')` (checked by the exact ray trace of the oracle).
 //!
@@ -126,11 +126,10 @@ pub fn surface_seidel<T: Float>(
 
 /// Sums the five surface Seidel coefficients in traversal order.
 ///
-/// For `s` surfaces, `indices` has `s + 1` elements and `gaps` has
-/// `s.saturating_sub(1)` elements. An empty system returns zero sums.
-/// Rays start before surface 1. Sum [`surface_seidel`] in order, tracing
-/// with [`crate::matrix`]. Curvatures, signed gaps and rays must be finite;
-/// indices must be finite and positive.
+/// For `s` surfaces, use `s + 1` indices and `s.saturating_sub(1)` gaps.
+/// An empty system returns zeros. Rays start before surface 1; sum
+/// [`surface_seidel`] in order, tracing with [`crate::matrix`]. Curvatures,
+/// signed gaps and rays must be finite; indices must be finite and positive.
 ///
 /// # Errors
 ///
@@ -207,8 +206,8 @@ pub fn system_seidel<T: Float>(
 
 /// Applies the stop shift `chief' = chief + e marginal` to Seidel sums.
 ///
-/// `S_I' = S_I`, `S_II' = S_II + e S_I`,
-/// `S_III' = S_III + 2 e S_II + e^2 S_I`, `S_IV' = S_IV`, and
+/// `S_I' = S_I`, `S_II' = S_II + e S_I`, `S_IV' = S_IV`,
+/// `S_III' = S_III + 2 e S_II + e^2 S_I`, and
 /// `S_V' = S_V + e (3 S_III + S_IV) + 3 e^2 S_II + e^3 S_I`.
 ///
 /// # Errors
