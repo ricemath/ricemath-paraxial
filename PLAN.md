@@ -1,7 +1,7 @@
 # PLAN: ricemath-paraxial
 
-Status 2026-12-01: repository seeded (shared API, `matrix` with tests, oracle and fixtures of every
-planned function, stubs and specs, lint standard v1, gate). The rows below are drafted for the SkyBuild
+Status 2026-12-01: 0.1.0 ready for the owner's publish (all 25 functions, report and release checklist
+written; nothing is published). The rows below are drafted for the SkyBuild
 project of this repository; a row key is written here by its tail (the service adds the project prefix
 `PARAXIAL-`). Nothing is published. Plan source: the owner's `ricemathplan` directory
 (domains/wave-acoustics-optics.md row WAVE-5; 08-owner-decisions.md decision D13; 10-catalog-strategy.md;
@@ -111,17 +111,17 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `matrix`, oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| GAUSSIAN-BEAM | `gaussian`: 6 functions | - |
-| Q-PARAMETER-LAW | `beam`: 2 functions | - |
-| TWO-MIRROR-CAVITY | `cavity`: 4 functions | - |
-| THICK-AND-THIN-LENS | `lens`: 3 functions | - |
-| CARDINAL-POINTS | `cardinal`: 1 function | - |
-| SEIDEL-SURFACE-SUMS | `seidel`: 1 function | - |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `matrix`, oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| GAUSSIAN-BEAM | `gaussian`: 6 functions | - | done |
+| Q-PARAMETER-LAW | `beam`: 2 functions | - | done |
+| TWO-MIRROR-CAVITY | `cavity`: 4 functions | - | done |
+| THICK-AND-THIN-LENS | `lens`: 3 functions | - | done |
+| CARDINAL-POINTS | `cardinal`: 1 function | - | done |
+| SEIDEL-SURFACE-SUMS | `seidel`: 1 function | - | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 six rows without a dependency run in parallel and touch disjoint files.
