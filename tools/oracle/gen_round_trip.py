@@ -1,7 +1,6 @@
 """Generate round-trip fixtures: python -I tools/oracle/gen_round_trip.py --date YYYY-MM-DD."""
 
 import argparse
-import importlib
 import importlib.util
 import math
 import pathlib
@@ -10,8 +9,6 @@ from collections.abc import Iterator
 
 import numpy as np
 
-# The optional oracle dependencies are required only when running this generator.
-mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
 if spec is None or spec.loader is None:
@@ -19,6 +16,8 @@ if spec is None or spec.loader is None:
     raise SystemExit(msg)
 F = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(F)
+# Reuse the shared oracle dependency and support isolated (-I) execution.
+mp = F.mp
 FUNCTIONS = ("round_trip_stability", "round_trip_q", "round_trip_gouy")
 
 def cases() -> Iterator[tuple[str, list]]:
@@ -43,7 +42,7 @@ def cases() -> Iterator[tuple[str, list]]:
         t = sign * (1 - mp.mpf(2) ** -30)
         yield f"edge{sign}", [t, mp.mpf(1), t * t - 1, t]
     for scale in (mp.mpf("1e-12"), mp.mpf("1e12")):
-        yield f"scale{scale}", [mp.mpf(".5"), scale, -mp.mpf(".75") / scale, mp.mpf(".5")]
+        yield f"scale{float(scale)}", [mp.mpf(".5"), scale, -mp.mpf(".75") / scale, mp.mpf(".5")]
     for i, matrix in enumerate([[[1, 0], [0, 1]], [[-1, 1], [0, -1]],
                                 [[2, 1], [3, 2]], [[-2, -1], [-3, -2]],
                                 [[.5, 0], [0, 2]], [[0, 0], [0, 0]]]):
@@ -58,10 +57,9 @@ def oracle(a: list) -> list:
     phase = mp.acos(t)
     return [t, q, q, phase if B > 0 else 2 * mp.pi - phase]
 
-def row_data(name: str, matrix: list, dtype: type) -> list[str]:
+def row_data(name: str, exact: list, dtype: type) -> list[str]:
     """Return rows with C9 columns and C8 derivative scales and measured bounds."""
     # Route S uses the original physical matrix, before type rounding.
-    exact = matrix
     if abs((exact[0] + exact[3]) / 2) < 1 and exact[1]:
         expected = oracle(exact)
         with mp.workdps(150):
