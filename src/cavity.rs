@@ -328,7 +328,9 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
     let im = (m.b.abs() / norm) * (s / norm);
     fields(&[re, im])?;
     if im <= T::ZERO {
-        return Err(no_value("the mode has no representable positive imaginary part"));
+        return Err(no_value(
+            "the mode has no representable positive imaginary part",
+        ));
     }
     Ok(Complex::new(re, im))
 }

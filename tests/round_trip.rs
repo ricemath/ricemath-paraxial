@@ -14,9 +14,12 @@ fn replay<T: Float>(data: &str) {
         let [function, variant, input, error, o, _decimal, scale, k, x] = cells.as_slice() else {
             panic!("invalid fixture row: {line}");
         };
-        let [a, b, c, d]: [T; 4] = input.split(';')
-            .map(|s| T::from_f64(s.parse().unwrap())).collect::<Vec<_>>()
-            .try_into().unwrap();
+        let [a, b, c, d]: [T; 4] = input
+            .split(';')
+            .map(|s| T::from_f64(s.parse().unwrap()))
+            .collect::<Vec<_>>()
+            .try_into()
+            .unwrap();
         let m = RayMatrix::new(a, b, c, d);
         let result = match *function {
             "round_trip_q" => round_trip_q(m).map(|q| {
@@ -41,8 +44,12 @@ fn replay<T: Float>(data: &str) {
             errors += 1;
             continue;
         }
-        let (o, scale, k, x): (f64, f64, f64, f64) =
-            (o.parse().unwrap(), scale.parse().unwrap(), k.parse().unwrap(), x.parse().unwrap());
+        let (o, scale, k, x): (f64, f64, f64, f64) = (
+            o.parse().unwrap(),
+            scale.parse().unwrap(),
+            k.parse().unwrap(),
+            x.parse().unwrap(),
+        );
         assert!(k >= 16.0 && scale.is_finite());
         let y = result.unwrap().to_f64();
         assert!(
@@ -61,7 +68,11 @@ fn replay<T: Float>(data: &str) {
         }
         assert!(q.im > T::ZERO);
     }
-    let expected = if T::MANTISSA_DIGITS == 24 { (54, 24) } else { (52, 12) };
+    let expected = if T::MANTISSA_DIGITS == 24 {
+        (54, 24)
+    } else {
+        (52, 12)
+    };
     assert_eq!((rows, errors), expected);
 }
 
@@ -75,8 +86,8 @@ fn cavity_property<T: Float>() {
     for (length, c1, c2) in [(1.0, 0.2, 0.4), (2.0, 0.8, 0.7), (1.0, 0.0, 0.5)] {
         let (l, c1, c2) = (T::from_f64(length), T::from_f64(c1), T::from_f64(c2));
         let p = propagation(l).unwrap();
-        let m = system_matrix(&[p, curved_mirror(c2).unwrap(), p, curved_mirror(c1).unwrap()])
-            .unwrap();
+        let m =
+            system_matrix(&[p, curved_mirror(c2).unwrap(), p, curved_mirror(c1).unwrap()]).unwrap();
         let q = round_trip_q(m).unwrap();
         let w = cavity_waist(l, c1, c2, T::ONE).unwrap();
         let tol = 64.0 * T::EPSILON.to_f64();
