@@ -57,7 +57,7 @@ fn confocal_limit_matches_closed_forms() {
     let length = 2.0_f64;
     let curvature = 0.5_f64;
     let wavelength = 1.0e-6_f64;
-    let pi = std::f64::consts::PI;
+    let pi = core::f64::consts::PI;
     let waist = cavity_waist(length, curvature, curvature, wavelength).unwrap();
     let w0 = (wavelength * length / (2.0 * pi)).sqrt();
     let spot = (wavelength * length / pi).sqrt();
