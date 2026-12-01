@@ -165,6 +165,14 @@ fn guide_blocks_match_their_tests() {
             "two_mirror_laser_cavity_modes",
             include_str!("../docs/guide/two-mirror-laser-cavity-modes.md"),
         ),
+        (
+            "lens_images_and_cardinal_points",
+            include_str!("../docs/guide/lens-images-and-cardinal-points.md"),
+        ),
+        (
+            "seidel_surface_aberration_sums",
+            include_str!("../docs/guide/seidel-surface-aberration-sums.md"),
+        ),
     ] {
         for (index, block) in text.split("```rust\n").skip(1).enumerate() {
             let name = format!("fn {page}_block_{}()", index + 1);
@@ -255,4 +263,60 @@ fn guide_index_covers_readme_tasks_and_questions() {
             assert!(index.contains(&format!("]({target})")), "{target}");
         }
     }
+}
+
+/// Runs the first Rust block of `docs/guide/lens-images-and-cardinal-points.md`.
+#[test]
+fn lens_images_and_cardinal_points_block_1() -> Result<(), ricemath_paraxial::Error> {
+    use ricemath_paraxial::{Error, thin_lens_image};
+    use ricemath_paraxial::{cardinal_points, thick_lens_focal_length, thick_lens_matrix};
+    let (c1, c2, thickness) = (10.0_f64, -10.0, 0.005); // 1/m, 1/m, m
+    let (glass, medium) = (1.5, 1.0); // refractive indices
+    let matrix = thick_lens_matrix(c1, c2, thickness, glass, medium)?;
+    let focal = thick_lens_focal_length(c1, c2, thickness, glass, medium)?;
+    let points = cardinal_points(matrix, medium, medium)?;
+    println!(
+        "effective focal length = {focal} m, power = {} 1/m",
+        points.power
+    );
+    println!("back focal coordinate = {} m", points.back_focal_point);
+    assert!((points.back_focal_point - points.back_principal_point - focal).abs() < 1e-12);
+    // A separate thin lens: object distance is positive before the lens.
+    let image = thin_lens_image(0.1_f64, 0.2)?;
+    println!(
+        "image distance = {} m, magnification = {}",
+        image.distance, image.magnification
+    );
+    assert!((image.distance - 0.2).abs() < 1e-12);
+    assert!((image.magnification + 1.0).abs() < 1e-12);
+    assert!(matches!(
+        thin_lens_image(0.1_f64, 0.1),
+        Err(Error::NoValue { .. })
+    ));
+    Ok(())
+}
+
+/// Runs the first Rust block of `docs/guide/seidel-surface-aberration-sums.md`.
+#[test]
+fn seidel_surface_aberration_sums_block_1() -> Result<(), ricemath_paraxial::Error> {
+    use ricemath_paraxial::{Error, Ray, surface_seidel};
+    let marginal = Ray::new(0.002_f64, 0.0); // height m, slope dy/dz
+    let chief = Ray::new(0.0, 0.01); // height m, slope dy/dz
+    let sums = surface_seidel(10.0, 1.0, 1.5, marginal, chief)?; // 1/m, indices
+    println!("spherical = {} m, coma = {} m", sums.spherical, sums.coma);
+    println!(
+        "astigmatism = {} m, Petzval = {} m",
+        sums.astigmatism, sums.petzval
+    );
+    println!("distortion = {} m", sums.distortion);
+    // An interface with equal indices contributes no aberration.
+    let equal = surface_seidel(10.0, 1.0, 1.0, marginal, chief)?;
+    assert!(equal.spherical.abs() <= 0.0 && equal.coma.abs() <= 0.0);
+    assert!(equal.astigmatism.abs() <= 0.0 && equal.petzval.abs() <= 0.0);
+    assert!(equal.distortion.abs() <= 0.0);
+    assert!(matches!(
+        surface_seidel(10.0, 0.0, 1.5, marginal, chief),
+        Err(Error::InvalidInput { .. })
+    ));
+    Ok(())
 }
