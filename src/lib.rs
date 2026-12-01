@@ -16,10 +16,7 @@
 //! determinant `n1 / n2`; a curvature is `1 / R` (0 for a flat surface); lengths are in one unit
 //! of the caller; a wavelength is the vacuum wavelength in the same unit.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`matrix`] is written. Each other function module holds the description of
-//! the functions that a row writes; functions are called by their module path, for example
-//! `ricemath_paraxial::matrix::thin_lens`.
+//! All 25 functions are available at the crate root and through their function modules.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -30,6 +27,24 @@
 //! let m = system_matrix(&[thin_lens(0.1_f64).unwrap(), propagation(0.1).unwrap()]).unwrap();
 //! let out = trace_ray(m, Ray::new(0.002, 0.0)).unwrap();
 //! assert!(out.height.abs() < 1e-18);
+//! ```
+//! Root exports cover every function module:
+//!
+//! ```
+//! use ricemath_paraxial::{self as optics, Complex, Ray};
+//! # fn main() -> Result<(), optics::Error> {
+//! let lens = optics::thin_lens(0.1_f64)?;
+//! assert!(optics::rayleigh_range(0.001, 1e-6, 1.0)? > 0.0);
+//! assert!(optics::transform_q(lens, Complex::new(0.0, 1.0))?.im > 0.0);
+//! assert!(optics::g_parameter(1.0_f64, 0.5)? > 0.0);
+//! assert!(optics::thin_lens_image(0.1_f64, 0.2)?.distance > 0.0);
+//! assert!(optics::cardinal_points(lens, 1.0, 1.0)?.power > 0.0);
+//! let sums = optics::surface_seidel(
+//!     0.0_f64, 1.0, 1.5, Ray::new(0.01, 0.02), Ray::new(0.02, 0.01),
+//! )?;
+//! assert!(sums.petzval.abs() <= f64::EPSILON);
+//! # Ok(())
+//! # }
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -50,12 +65,21 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{CardinalPoints, Complex, Image, Ray, RayMatrix, SeidelSums, Waist};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of every function module.
+pub use beam::{transform_q, waist_after_system};
+pub use cardinal::cardinal_points;
+pub use cavity::{cavity_waist, g_parameter, gouy_phase_one_pass, mirror_spot_radii};
+pub use gaussian::{
+    beam_radius, divergence_half_angle, gouy_phase, rayleigh_range, waist_from_beam,
+    wavefront_curvature,
+};
+pub use lens::{thick_lens_focal_length, thick_lens_matrix, thin_lens_image};
 pub use matrix::{
     compose, curved_interface, curved_mirror, determinant, propagation, system_matrix, thin_lens,
     trace_ray,
 };
+
+pub use seidel::surface_seidel;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
