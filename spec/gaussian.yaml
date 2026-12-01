@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: gaussian
 module: gaussian
-status: planned
+status: implemented
 row: GAUSSIAN-BEAM
 functions: [rayleigh_range, beam_radius, wavefront_curvature, gouy_phase, divergence_half_angle, waist_from_beam]
 signatures: |

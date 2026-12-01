@@ -14,7 +14,9 @@ fn replay<T: Float>(counts: [(usize, usize); 6]) {
     assert_eq!((r.rows, r.error_rows), counts[0]);
     let r = common::replay::<T, _>("beam_radius", |_, a| beam_radius(a[0], a[1], a[2]));
     assert_eq!((r.rows, r.error_rows), counts[1]);
-    let r = common::replay::<T, _>("wavefront_curvature", |_, a| wavefront_curvature(a[0], a[1]));
+    let r = common::replay::<T, _>("wavefront_curvature", |_, a| {
+        wavefront_curvature(a[0], a[1])
+    });
     assert_eq!((r.rows, r.error_rows), counts[2]);
     let r = common::replay::<T, _>("gouy_phase", |_, a| gouy_phase(a[0], a[1]));
     assert_eq!((r.rows, r.error_rows), counts[3]);
@@ -99,7 +101,10 @@ fn recover_waist_from_propagated_beam() {
 fn zero_waist_is_invalid() {
     assert!(matches!(
         rayleigh_range(0.0_f64, 1e-6, 1.0),
-        Err(Error::InvalidInput { name: "waist_radius", .. })
+        Err(Error::InvalidInput {
+            name: "waist_radius",
+            ..
+        })
     ));
 }
 
@@ -110,18 +115,32 @@ fn f32_agrees_with_f64() {
     let a = waist_from_beam(small(w0), 0.25_f32, small(wavelength), small(index)).unwrap();
     let b = waist_from_beam(w0, 0.25, wavelength, index).unwrap();
     for (single, double) in [
-        (rayleigh_range(small(w0), small(wavelength), small(index)).unwrap(),
-         rayleigh_range(w0, wavelength, index).unwrap()),
-        (beam_radius(small(w0), small(zr), small(z)).unwrap(),
-         beam_radius(w0, zr, z).unwrap()),
-        (wavefront_curvature(small(zr), small(z)).unwrap(),
-         wavefront_curvature(zr, z).unwrap()),
-        (gouy_phase(small(zr), small(z)).unwrap(), gouy_phase(zr, z).unwrap()),
-        (divergence_half_angle(small(w0), small(wavelength), small(index)).unwrap(),
-         divergence_half_angle(w0, wavelength, index).unwrap()),
+        (
+            rayleigh_range(small(w0), small(wavelength), small(index)).unwrap(),
+            rayleigh_range(w0, wavelength, index).unwrap(),
+        ),
+        (
+            beam_radius(small(w0), small(zr), small(z)).unwrap(),
+            beam_radius(w0, zr, z).unwrap(),
+        ),
+        (
+            wavefront_curvature(small(zr), small(z)).unwrap(),
+            wavefront_curvature(zr, z).unwrap(),
+        ),
+        (
+            gouy_phase(small(zr), small(z)).unwrap(),
+            gouy_phase(zr, z).unwrap(),
+        ),
+        (
+            divergence_half_angle(small(w0), small(wavelength), small(index)).unwrap(),
+            divergence_half_angle(w0, wavelength, index).unwrap(),
+        ),
         (a.radius, b.radius),
         (a.position, b.position),
     ] {
-        assert!(common::within((f64::from(single) - double).abs(), 1e-5 * double.abs()));
+        assert!(common::within(
+            (f64::from(single) - double).abs(),
+            1e-5 * double.abs()
+        ));
     }
 }
