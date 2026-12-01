@@ -272,3 +272,25 @@ fn main() -> ExitCode {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Given a valid fixture, when its oracle changes, then replay rejects that row.
+    #[test]
+    fn changed_oracle_is_rejected() -> Result<(), Failure> {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/values.tsv");
+        let text = fs::read_to_string(path)?;
+        let row = text
+            .lines()
+            .find(|r| r.starts_with("propagation\ta\t"))
+            .ok_or("missing propagation fixture")?;
+        Report::default().check::<f64>(row)?;
+        let mut changed: Vec<_> = row.split('\t').map(str::to_owned).collect();
+        let oracle = changed.get_mut(4).ok_or("missing oracle column")?;
+        *oracle = (oracle.parse::<f64>()? + 1.0).to_string();
+        assert!(Report::default().check::<f64>(&changed.join("\t")).is_err());
+        Ok(())
+    }
+}
