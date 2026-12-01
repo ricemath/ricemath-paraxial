@@ -19,7 +19,7 @@ def shift(s: list, e: object) -> list:
             f + e*(3*c + d) + 3*e*e*b + e*e*e*a]
 
 
-def system(groups: list, stable: bool = False) -> list:
+def system(groups: list, *, stable: bool = False) -> list:
     """Sum surface forms and trace rays, with an optional typed float mirror."""
     cs, ns, gs, marginal, chief = groups
     h, u = marginal
@@ -83,7 +83,7 @@ def rows(groups: list, function: str, dtype: type) -> list[str]:
         x = shift([np.float64(v) for v in typed[0]], np.float64(typed[1][0]))
     result = []
     for i, value in enumerate(oracle):
-        def component(t: object, j: int) -> object:
+        def component(t: object, j: int, i: int = i) -> object:
             aa = flat.copy()
             aa[j] = t
             return evaluate(aa, lengths, function)[i]
@@ -94,7 +94,8 @@ def rows(groups: list, function: str, dtype: type) -> list[str]:
         k = max(16, math.ceil(4*error/(eps*scale))) if scale else 16
         assert abs(mp.mpf(float(x[i])) - value) <= mp.mpf("1e-6")*max(scale, 1)
         result.append("\t".join([function, FIELDS[i], args, "-", repr(float(value)),
-                                 mp.nstr(value, 30), repr(float(scale)), str(k), repr(float(x[i]))]))
+                                 mp.nstr(value, 30), repr(float(scale)), str(k),
+                                 repr(float(x[i]))]))
     return result
 
 
@@ -130,11 +131,13 @@ def errors(dtype: type) -> list[str]:
 def generate(date: str, dtype: type, suffix: str) -> None:
     """Write a deterministic fixture pair with precision and provenance headers."""
     output = [f"# gen_system_seidel.py version 1; date {date}; Python {platform.python_version()}",
-              f"# mpmath {mp.__version__}; numpy {np.__version__}; precision 60 digits; {dtype.__name__}",
-              "# bound: abs(y-o) <= k eps scale; scale=abs(o)+sum(abs(a do/da)); k=max(16,ceil(4 mirror_error/(eps scale)))",
+              f"# mpmath {mp.__version__}; numpy {np.__version__}",
+              f"# precision 60 digits; {dtype.__name__}",
+              "# bound: abs(y-o) <= k eps scale; scale=abs(o)+sum(abs(a do/da))",
+              "# k=max(16,ceil(4 mirror_error/(eps scale))); eps=2^-52 or 2^-23",
               "# O: surface sums; S: chief+E marginal trace equals polynomial shift at 60 digits",
               "# X: numpy float64 direct surface forms; P: single surface and inverse stop shift",
-              "# args: semicolon-separated signature groups, comma-separated scalars; empty slices empty",
+              "# args: semicolon-separated groups; comma-separated scalars; empty slices empty",
               "# function\tvariant\targs\terror\to\to_dec\tscale\tk\tx"]
     for gs in cases():
         typed = [[mp.mpf(float(dtype(v))) for v in g] for g in gs]
@@ -142,7 +145,7 @@ def generate(date: str, dtype: type, suffix: str) -> None:
         s = system(typed)
         for e in [-2, -0.5, 0, 0.3, 1]:
             ee = mp.mpf(float(dtype(e)))
-            shifted = typed[:4] + [[b+ee*a for a, b in zip(typed[3], typed[4], strict=True)]]
+            shifted = [*typed[:4], [b+ee*a for a, b in zip(typed[3], typed[4], strict=True)]]
             assert all(abs(a-b) <= mp.mpf("1e-55") for a, b in
                        zip(system(shifted), shift(s, ee), strict=True))
             output += rows([[float(v) for v in s], [e]], "stop_shift_seidel", dtype)
