@@ -141,6 +141,7 @@ pub fn surface_seidel<T: Float>(
 
 /// Sums the five surface Seidel coefficients in traversal order.
 ///
+/// # Usage
 /// For `s` surfaces, use `s + 1` indices and `s.saturating_sub(1)` gaps.
 /// An empty system returns zeros. Rays start before surface 1; sum
 /// [`surface_seidel`] in order, tracing with [`crate::matrix`]. Curvatures,
@@ -159,6 +160,9 @@ pub fn surface_seidel<T: Float>(
 /// assert!(s.spherical.abs() <= 0.0);
 /// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+/// [`surface_seidel`] computes one surface; [`stop_shift_seidel`] changes the chief ray.
 pub fn system_seidel<T: Float>(
     curvatures: &[T],
     indices: &[T],
@@ -215,6 +219,8 @@ pub fn system_seidel<T: Float>(
 
 /// Applies the stop shift `chief' = chief + e marginal` to Seidel sums.
 ///
+/// # Usage
+/// Use dimensionless `e` to add `e` times the marginal ray to the chief ray.
 /// `S_I' = S_I`, `S_II' = S_II + e S_I`, `S_IV' = S_IV`,
 /// `S_III' = S_III + 2 e S_II + e^2 S_I`, and
 /// `S_V' = S_V + e (3 S_III + S_IV) + 3 e^2 S_II + e^3 S_I`.
@@ -233,6 +239,9 @@ pub fn system_seidel<T: Float>(
 /// assert!((stop_shift_seidel(s, 2.0)?.distortion - 8.0).abs() < 1e-14);
 /// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+/// [`surface_seidel`] and [`system_seidel`] compute the original sums.
 pub fn stop_shift_seidel<T: Float>(sums: SeidelSums<T>, e: T) -> Result<SeidelSums<T>, Error> {
     let s = sums;
     fields(&seidel_fields(s))?;
