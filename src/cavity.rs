@@ -52,7 +52,7 @@
 
 use crate::error::{Error, check_finite, check_positive, fields, no_value, value};
 use crate::float::Float;
-use crate::types::Waist;
+use crate::types::{Complex, RayMatrix, Waist};
 
 /// Shared terms of a two-mirror cavity, in the operation order of the module doc.
 struct Terms<T> {
@@ -282,4 +282,69 @@ pub fn gouy_phase_one_pass<T: Float>(
     let root = t.p.sqrt();
     let signed = if t.g1 < T::ZERO { -root } else { root };
     value(t.q.sqrt().atan2(signed))
+}
+
+/// The half trace `(A + D) / 2` of a stable round-trip matrix.
+/// Caller supplies determinant one in the same medium; stability requires `|half trace| < 1`.
+/// # Errors
+/// Nonfinite elements give [`Error::InvalidInput`]; instability or `B = 0` gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// assert!(ricemath_paraxial::cavity::round_trip_stability(
+///     ricemath_paraxial::RayMatrix::new(0.0_f64, 1.0, -1.0, 0.0)).unwrap().abs() < 1e-15);
+/// ```
+pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
+    crate::error::check_matrix("m", m)?;
+    let trace = m.a * T::HALF + m.d * T::HALF;
+    if trace.abs() >= T::ONE || m.b.abs() <= T::ZERO {
+        return Err(no_value("the round-trip matrix has no stable mode"));
+    }
+    Ok(trace)
+}
+
+/// The self-consistent beam parameter `q` with `Im(1/q) < 0`.
+/// For a determinant-one matrix, `1/q = (D-A)/(2B) - i sqrt(1-t²)/|B|`, where `t = (A+D)/2`. The root uses `(1-t)(1+t)`. A scaled reciprocal using `hypot` avoids squaring large or small quantities. The reference plane is the start of the caller's round trip; `q` uses the caller's length unit.
+/// # Errors
+/// Nonfinite inputs give [`Error::InvalidInput`]. Instability, `B = 0`, or a mode
+/// without finite components and positive imaginary part gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_paraxial::{cavity::round_trip_q, RayMatrix};
+/// let q = round_trip_q(RayMatrix::new(0.0_f64, 2.0, -0.5, 0.0)).unwrap();
+/// assert!((q.im - 2.0).abs() < 1e-14);
+/// ```
+pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
+    let t = round_trip_stability(m)?;
+    let s = ((T::ONE - t) * (T::ONE + t)).sqrt();
+    let h = m.d * T::HALF - m.a * T::HALF;
+    let norm = h.hypot(s);
+    let re = (m.b / norm) * (h / norm);
+    let im = (m.b.abs() / norm) * (s / norm);
+    fields(&[re, im])?;
+    if im <= T::ZERO {
+        return Err(no_value(
+            "the mode has no representable positive imaginary part",
+        ));
+    }
+    Ok(Complex::new(re, im))
+}
+
+/// The round-trip Gouy phase in radians, in `[0, 2 pi)`.
+/// For a determinant-one matrix, `theta = atan2(sqrt((1-t)(1+t)), t)`, `t = (A+D)/2`. Return `theta` for positive `B`, `2 pi - theta` for negative `B`. This branch equals twice the two-mirror one-pass phase.
+/// # Errors
+/// Nonfinite elements give [`Error::InvalidInput`]; instability or `B = 0` gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_paraxial::{cavity::round_trip_gouy, RayMatrix};
+/// let phase = round_trip_gouy(RayMatrix::new(0.0_f64, 1.0, -1.0, 0.0)).unwrap();
+/// assert!((phase - core::f64::consts::FRAC_PI_2).abs() < 1e-14);
+/// ```
+pub fn round_trip_gouy<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
+    let t = round_trip_stability(m)?;
+    let phase = ((T::ONE - t) * (T::ONE + t)).sqrt().atan2(t);
+    Ok(if m.b > T::ZERO {
+        phase
+    } else {
+        T::TWO * T::PI - phase
+    })
 }
