@@ -1,87 +1,133 @@
 # ricemath-paraxial
 
-Paraxial optics in Rust for `f32` and `f64`: ray transfer (ABCD) matrices of free propagation, thin
-lenses, curved mirrors and refracting surfaces, their products and the trace of a ray; the Gaussian beam
-(Rayleigh range, beam radius, wavefront curvature, Gouy phase, far-field angle, the waist from the beam at
-a plane); the q law through a system; the stability, mode waist, mirror spot radii and Gouy phase of a
-two-mirror resonator; thick and thin lenses; the cardinal points of a system; and the Seidel sums of a
-spherical surface. `no_std`, no allocation, no unsafe code, results bit-identical on every platform (all
-transcendental math through `libm`).
+Compute paraxial optics in Rust for engineers and scientists: ABCD ray transfer matrices, Gaussian beams and the q law, two-mirror laser resonators, lensmaker relations, cardinal points, and Seidel aberration sums.
 
-## Status: 0.1.0 ready for the owner's publish
+## What you can compute
 
-All 25 functions are written and checked against the oracle fixtures. Nothing is on crates.io; the crate
-has `publish = false` until the owner publishes (`docs/release-checklist-0.1.md`).
+These guide paths are reserved for the next documentation rows; the pages are not present yet.
 
-Every function is checked against an mpmath oracle at 60 digits (two independent calculations that must
-agree, one of them an exact ray trace for the spherical aberration), against numpy in float64, and by
-properties. Each tolerance is measured for the stated method and is tight enough that the textbook forms
-fail where they overflow or cancel (nearly flat cavity mirrors, a beam far from a short waist, a large
-beam parameter, a distant object, a marginal ray through the centre of curvature).
+- [Trace rays through ABCD matrices](docs/guide/trace-rays-through-abcd-matrices.md): propagation, lenses, mirrors, and refracting surfaces.
+- [Compute Gaussian beam radius and curvature](docs/guide/gaussian-beam-radius-and-curvature.md): Rayleigh range, Gouy phase, divergence, and waist recovery.
+- [Propagate a Gaussian beam through an optical system](docs/guide/gaussian-beam-through-optical-system.md): complex q parameter and output waist.
+- [Compute two-mirror laser cavity modes](docs/guide/two-mirror-laser-cavity-modes.md): stability, waist, mirror spots, and one-pass Gouy phase.
+- [Compute lens images and cardinal points](docs/guide/lens-images-and-cardinal-points.md): thick lens matrices and focal lengths, thin lens images, and system reference points.
+- [Compute Seidel surface aberration sums](docs/guide/seidel-surface-aberration-sums.md): spherical aberration, coma, astigmatism, Petzval curvature, and distortion.
+
+## Install and trace a ray
+
+Version 0.1.0 is ready for the owner's publish but is not published. Use a local checkout for now:
+
+```toml
+[dependencies]
+ricemath-paraxial = { path = "../ricemath-paraxial-rust" }
+```
+
+Adjust the path to the checkout. This example traces a parallel ray through a thin lens to its focal plane.
+Run it in a function returning `Result<(), ricemath_paraxial::Error>`; the complete test is
+[`readme_block_1`](tests/doc_examples.rs).
 
 ```rust
 use ricemath_paraxial::{Ray, propagation, system_matrix, thin_lens, trace_ray};
-
-// A ray at height 2 mm, parallel to the axis, through a lens of focal length 100 mm and 100 mm of air.
-let m = system_matrix(&[thin_lens(0.1_f64).unwrap(), propagation(0.1).unwrap()]).unwrap();
-let out = trace_ray(m, Ray::new(0.002, 0.0)).unwrap(); // height about 0 at the focus
+// Use metres throughout; the ray starts 2 mm above the axis.
+let focal_length = 0.1_f64;
+let lens = thin_lens(focal_length)?;
+let space = propagation(focal_length)?;
+// Elements appear in the order encountered by light.
+let system = system_matrix(&[lens, space])?;
+let image_ray = trace_ray(system, Ray::new(0.002, 0.0))?;
+assert!(image_ray.height.abs() < 1e-18);
+Ok(())
 ```
 
-## Conventions
+## Function index
 
-Light travels in the direction of increasing `z`. A ray is its height and its slope in the medium (not
-the reduced slope `n u`), so the matrix of a system from index `n1` to index `n2` has the determinant
-`n1 / n2`. A curvature is `1 / R` (0 for a flat surface): positive when the centre of curvature lies
-after a refracting surface, positive for a concave mirror; mirrors are unfolded. Lengths are in any one
-unit of the caller, wavelengths are vacuum wavelengths in that unit, angles are in radians. The crate is
-unit-neutral.
+All functions below are re-exported at the crate root in [`src/lib.rs`](src/lib.rs).
+Each returns `Result<value, Error>` and accepts either `f32` or `f64` through the sealed `Float` trait.
 
-## Paraxial: where it stops
+Units: choose one length unit, written **L** below (for example metres). Use it for every length and wavelength.
+Curvature is inverse length, **1/L**; refractive indices and magnifications are dimensionless.
+Angles are radians; ray slope is `dy/dz`, a dimensionless ratio equal to the paraxial angle.
+For every ABCD matrix, A and D are dimensionless, B has units L, and C has units 1/L.
+Beam radii are `1/e²` intensity radii. Wavelengths are vacuum wavelengths except for the cavity convention below.
 
-These are first-order (paraxial) relations, with the Seidel sums as third-order terms. They hold for
-small angles and heights; the far-field half-angle `lambda / (pi n w0)` is only valid when it is small.
-The results are not a substitute for an exact ray trace or for the judgement of an optical engineer.
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `propagation` | ABCD matrix | distance (L) | Free propagation; signed distance. |
+| `thin_lens` | ABCD matrix | focal length (L) | Focal length must be nonzero. |
+| `curved_mirror` | ABCD matrix | curvature (1/L) | Unfolded mirror; positive curvature is concave. |
+| `curved_interface` | ABCD matrix | curvature (1/L), indices before/after | Zero curvature gives a flat interface. |
+| `compose` | ABCD matrix | second matrix, first matrix | Returns second × first. |
+| `system_matrix` | ABCD matrix | slice of matrices | Elements in light-travel order; empty slice gives identity. |
+| `trace_ray` | height (L), slope (ratio) | matrix, ray height (L) and slope (ratio) | Slopes are in the medium, not reduced slopes. |
+| `determinant` | determinant (dimensionless) | matrix | A physical system from n1 to n2 has determinant n1/n2. |
+| `rayleigh_range` | Rayleigh range (L) | waist radius (L), wavelength (L), index | Gaussian beam relation π n w0²/λ0. |
+| `beam_radius` | beam radius (L) | waist radius (L), Rayleigh range (L), z (L) | z is measured from the waist. |
+| `wavefront_curvature` | wavefront curvature (1/L) | Rayleigh range (L), z (L) | Returns 1/R, zero at the waist. |
+| `gouy_phase` | Gouy phase (rad) | Rayleigh range (L), z (L) | Signed phase atan(z/zR). |
+| `divergence_half_angle` | far-field half-angle (rad) | waist radius (L), wavelength (L), index | Paraxial relation λ0/(π n w0). |
+| `waist_from_beam` | waist radius and position (L) | beam radius (L), curvature (1/L), wavelength (L), index | Position relative to the supplied plane. |
+| `transform_q` | complex q (L) | matrix, complex q (L) | q' = (A q + B)/(C q + D); Im q must be positive. |
+| `waist_after_system` | waist radius and position (L) | matrix, waist (L), wavelength (L), input/output indices | Input and output positions refer to their respective planes. |
+| `g_parameter` | g (dimensionless) | cavity length (L), mirror curvature (1/L) | g = 1 − L c; does not itself test cavity stability. |
+| `cavity_waist` | waist radius and position (L) | length (L), two curvatures (1/L), wavelength (L) | Fundamental mode; position from mirror 1 toward mirror 2. |
+| `mirror_spot_radii` | two spot radii (L) | length (L), two curvatures (1/L), wavelength (L) | Tuple ordered mirror 1, mirror 2. |
+| `gouy_phase_one_pass` | one-pass Gouy phase (rad) | length (L), two curvatures (1/L) | Stable two-mirror cavity only. |
+| `thick_lens_matrix` | ABCD matrix | two curvatures (1/L), thickness (L), lens/medium indices | Vertex-to-vertex matrix; same medium on both sides. |
+| `thick_lens_focal_length` | effective focal length (L) | two curvatures (1/L), thickness (L), lens/medium indices | Thick lensmaker relation. |
+| `thin_lens_image` | image distance (L), magnification (dimensionless) | focal length (L), object distance (L) | Image distance negative for a virtual image. |
+| `cardinal_points` | power (1/L), focal/principal/nodal coordinates (L) | matrix, input/output indices | Front points from input plane, back points from output plane. |
+| `surface_seidel` | five Seidel sums (L) | curvature (1/L), indices before/after, marginal/chief rays (L, ratio) | One spherical refracting surface; sums depend on ray normalization. |
 
-## Functions
+## Errors and input rules
 
-The bound is `|y - o| <= k eps scale` with `k = 16` (`eps = 2^-52` for f64, `2^-23` for f32; `scale` as in
-`PLAN.md` C8). The error columns give the largest measured error over the fixture rows of
-`docs/validation-report.json` as a fraction of that bound (below 1 passes). Ranges are from `spec/*.yaml`;
-outside them a function returns `InvalidInput` or `NoValue`.
+Every function returns the non-exhaustive [`Error`](src/error.rs) type on failure.
+`Error::InvalidInput { name, reason }` identifies the first invalid argument in signature order.
+All numeric inputs must be finite. Radii, wavelengths, Rayleigh ranges, indices, and cavity lengths
+must be positive. Focal lengths must be nonzero; lens thickness must be nonnegative.
+`transform_q` requires finite q with positive imaginary part. Structured inputs use their argument name in errors.
 
-| Function | Gives | Stated range | f64: worst error / bound | f32: worst error / bound |
-|---|---|---|---|---|
-| `matrix::propagation` | matrix of free propagation | distance finite | 0.000 (16 eps scale) | 0.000 (16 eps scale) |
-| `matrix::thin_lens` | matrix of a thin lens | focal length finite, not 0 | 0.000 (16 eps scale) | 0.199 (16 eps scale) |
-| `matrix::curved_mirror` | matrix of an unfolded curved mirror | curvature finite | 0.000 (16 eps scale) | 0.000 (16 eps scale) |
-| `matrix::curved_interface` | matrix of a refracting surface | curvature finite; indices finite, > 0 | 0.000 (16 eps scale) | 0.116 (16 eps scale) |
-| `matrix::compose` | product of two matrices | elements finite | 0.239 (16 eps scale) | 0.152 (16 eps scale) |
-| `matrix::system_matrix` | product of a slice of matrices | elements finite | 0.188 (16 eps scale) | 0.197 (16 eps scale) |
-| `matrix::trace_ray` | ray (height, slope) after a matrix | elements, height, slope finite | 0.291 (16 eps scale) | 0.158 (16 eps scale) |
-| `matrix::determinant` | determinant `a d - b c` | elements finite | 0.167 (16 eps scale) | 0.125 (16 eps scale) |
-| `gaussian::rayleigh_range` | Rayleigh range | waist radius, wavelength, index finite, > 0 | 0.173 (16 eps scale) | 0.205 (16 eps scale) |
-| `gaussian::beam_radius` | beam radius at `z` | waist radius, Rayleigh range finite, > 0; z finite | 0.488 (16 eps scale) | 0.148 (16 eps scale) |
-| `gaussian::wavefront_curvature` | wavefront curvature `1/R` at `z` | Rayleigh range finite, > 0; z finite | 0.500 (16 eps scale) | 0.551 (16 eps scale) |
-| `gaussian::gouy_phase` | Gouy phase at `z` | Rayleigh range finite, > 0; z finite | 0.199 (16 eps scale) | 0.403 (16 eps scale) |
-| `gaussian::divergence_half_angle` | far-field half-angle | waist radius, wavelength, index finite, > 0 | 0.222 (16 eps scale) | 0.200 (16 eps scale) |
-| `gaussian::waist_from_beam` | waist and its position from radius and curvature at a plane | radius, wavelength, index finite, > 0; curvature finite | 0.750 (16 eps scale) | 0.503 (16 eps scale) |
-| `beam::transform_q` | q law `(A q + B)/(C q + D)` | elements finite; Im q > 0; NoValue for C q + D = 0 | 0.409 (16 eps scale) | 0.218 (16 eps scale) |
-| `beam::waist_after_system` | waist after a system | waist radius, wavelength, indices finite, > 0; NoValue for Im q2 <= 0 | 0.303 (16 eps scale) | 0.770 (16 eps scale) |
-| `cavity::g_parameter` | cavity g parameter `1 - L c` | length > 0, curvature finite | 0.125 (16 eps scale) | 0.353 (16 eps scale) |
-| `cavity::cavity_waist` | mode waist and position of a two-mirror cavity | length, wavelength > 0; curvatures finite; stable cavity only (NoValue at the edges) | 0.420 (16 eps scale) | 0.468 (16 eps scale) |
-| `cavity::mirror_spot_radii` | spot radii on the two mirrors | as `cavity_waist` | 0.309 (16 eps scale) | 0.344 (16 eps scale) |
-| `cavity::gouy_phase_one_pass` | Gouy phase of one pass | length > 0; curvatures finite; stable cavity only | 0.477 (16 eps scale) | 0.158 (16 eps scale) |
-| `lens::thick_lens_matrix` | vertex matrix of a thick lens | curvatures finite; thickness >= 0; indices > 0 | 0.125 (16 eps scale) | 0.291 (16 eps scale) |
-| `lens::thick_lens_focal_length` | focal length of a thick lens | as `thick_lens_matrix`; NoValue for power 0 | 0.111 (16 eps scale) | 0.111 (16 eps scale) |
-| `lens::thin_lens_image` | image distance and magnification | focal length finite, not 0; object distance finite; NoValue for s = f | 0.927 (16 eps scale) | 0.479 (16 eps scale) |
-| `cardinal::cardinal_points` | power, focal, principal, nodal points | elements finite; indices > 0; NoValue for C = 0 | 0.083 (16 eps scale) | 0.144 (16 eps scale) |
-| `seidel::surface_seidel` | five Seidel sums of one surface | curvature, rays finite; indices > 0 | 0.445 (16 eps scale) | 0.271 (16 eps scale) |
+`Error::NoValue { reason }` means valid inputs have no finite result: an afocal focal length or cardinal
+points, an object in the focal plane, an unstable cavity, a zero q-law denominator, a nonpositive output
+Im q in `waist_after_system`, or a nonfinite computed result. See [`spec/`](spec/) for per-function rules.
+A cavity is stable for `0 < g1 g2 < 1`; other boundary cases return `NoValue`, except the symmetric
+confocal limit at exactly `g1 = g2 = 0`. Cavity functions assume index 1; supply λ0/n in another medium.
 
-## Related crates
+Light travels along increasing z. Surface curvature is positive when its centre lies after the surface;
+mirror curvature is positive for a concave mirror. Mirrors are unfolded. A negative `Waist.position`
+places the waist before its reference plane. The complex beam parameter is q = z + i zR.
+These are small-angle, first-order relations; Seidel sums add third-order terms for one surface.
+Large angles and a far-field divergence that is not small fall outside the paraxial model.
 
-`ricemath-thinfilm` (thin-film stacks) and `ricemath-materials-optical` (refractive index models) are
-planned sibling crates. The crates do not depend on each other.
+Select the numeric type with an input suffix such as `0.1_f32` or `0.1_f64`; there is no implicit type conversion.
+Disable the default `std` feature for `no_std`:
 
-## Licence
+```toml
+[dependencies]
+ricemath-paraxial = { path = "../ricemath-paraxial-rust", default-features = false }
+```
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+The crate allocates nothing. Transcendental operations use `libm` through `Float` in both modes.
+
+## Accuracy and validation
+
+The [validation report](docs/validation-report.json) covers all 25 functions: 1,335 f64 rows (199 error rows) and 1,324 f32 rows (204 error rows).
+Route O compares successful results with mpmath at 60 digits; independent route S calculations check the oracle relations, with higher precision for some cases.
+Route X supplies numpy float64 checks for 938 f64 rows and 934 f32 rows; unavailable or ill-conditioned reference values are excluded.
+Route P checks identities and physical properties in the Rust tests; the report does not count those checks.
+The bound is |y − o| ≤ 16 eps scale, with eps = 2⁻⁵² for f64 and 2⁻²³ for f32; scale includes input sensitivity as defined in [PLAN.md C8](PLAN.md#design-points).
+The largest reported fractions of that bound are 0.927 (f64) and 0.770 (f32); these are fixture results, not a uniform relative-error guarantee.
+
+## Citations and licence
+
+The [specifications](spec/) record these formula citations with `read: none` and `locator: missing`:
+
+- A. E. Siegman, *Lasers*, and H. Kogelnik and T. Li, *Laser beams and resonators*: ABCD matrices, Gaussian beams, q law, and resonators.
+- M. Born and E. Wolf, *Principles of Optics*: lensmaker relations and cardinal points.
+- W. T. Welford, *Aberrations of Optical Systems*: Seidel surface sums.
+
+No source text was read for the formulas. The specs also record mpmath 1.4.1 (BSD-3-Clause),
+`read: none`, locator “routes O and S of the generator; documentation only”.
+The validation descriptions name numpy 2.5.5 for route X; its licence is BSD-3-Clause.
+See [PROVENANCE.md](PROVENANCE.md) for source use and [NOTICE](NOTICE) for third-party notices.
+
+Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
