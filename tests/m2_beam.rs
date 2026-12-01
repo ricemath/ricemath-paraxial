@@ -105,9 +105,12 @@ fn properties<T: Float>() {
         }
     }
     let extreme = gouy_phase_hermite_gauss(T::ONE, T::ONE, u32::MAX, u32::MAX).unwrap();
-    same(extreme, T::from_f64(8589934591.0) * T::ONE.atan2(T::ONE));
+    same(extreme, T::from_f64(8_589_934_591.0) * T::ONE.atan2(T::ONE));
     let extreme = gouy_phase_laguerre_gauss(T::ONE, T::ONE, u32::MAX, i32::MIN).unwrap();
-    same(extreme, T::from_f64(10737418239.0) * T::ONE.atan2(T::ONE));
+    same(
+        extreme,
+        T::from_f64(10_737_418_239.0) * T::ONE.atan2(T::ONE),
+    );
     assert!(matches!(
         rayleigh_range_m2(T::ZERO, T::NAN, T::ZERO, T::ZERO),
         Err(Error::InvalidInput {

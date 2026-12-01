@@ -13,10 +13,10 @@ FUNCTIONS = ("rayleigh_range_m2", "divergence_half_angle_m2",
              "gouy_phase_hermite_gauss", "gouy_phase_laguerre_gauss")
 
 
-def cases(mode: bool) -> list:
+def cases(*, mode: bool) -> list:
     """Cover Gaussian hard ratios, M2 near one, orders 0..40 and integer limits."""
     if mode:
-        return [(r, z, i, 40 - i) for i in range(41)
+        return [(r, z, i, (40 - i) // 2) for i in range(41)
                 for r, z in [(1, 0), (1, -1), (1e-25, 1e-25), (1, 1e20)]] + [
                     (1, 1, 0, 0), (1, -0.0, 0, 0), (1, -1e25, 40, -40),
                     (1, 1, 4294967295, 2147483647),
@@ -26,7 +26,7 @@ def cases(mode: bool) -> list:
                               (1e-10, 1e10, 2), (1e10, 1e-10, 1), (1e-12, 1e-6, 1)]]
 
 
-def oracle(function: str, a: list):
+def oracle(function: str, a: list) -> mp.mpf:
     """Route O: closed forms at 60 digits; mode orders are discrete parameters."""
     w, lam, n, m2 = a
     if function == FUNCTIONS[0]:
@@ -37,7 +37,7 @@ def oracle(function: str, a: list):
     return order * mp.atan2(lam, w)
 
 
-def mirror(function: str, a: list, dtype: type):
+def mirror(function: str, a: list, dtype: type) -> np.floating:
     """Float mirror for k; numpy float64 textbook form is separate route X."""
     w, lam, n, m2 = map(dtype, a)
     k = dtype(np.pi) * n
@@ -58,13 +58,13 @@ def row(function: str, variant: str, inputs: tuple, dtype: type) -> str:
                     for i, v in enumerate(a))
     names = ("rayleigh_range", "z") if mode else ("waist_radius", "wavelength", "index", "m2")
     error = next((name for i, name in enumerate(names)
-                  if not mp.isfinite(a[i]) or (i != 1 or not mode) and a[i] <= 0
-                  or name == "m2" and a[i] < 1), None)
+                  if not mp.isfinite(a[i]) or ((i != 1 or not mode) and a[i] <= 0)
+                  or (name == "m2" and a[i] < 1)), None)
     if error:
         return f"{function}\t{variant}\t{args}\t{error}\t-\t-\t-\t-\t-"
     o = oracle(function, a)
     scale = abs(o) + sum(abs(a[j] * mp.diff(
-        lambda v: oracle(function, [v if i == j else x for i, x in enumerate(a)]), a[j]))
+        lambda v, j=j: oracle(function, [v if i == j else x for i, x in enumerate(a)]), a[j]))
         for j in range(2 if mode else 4))
     scale = max(scale, mp.mpf("1e-100"))
     y = mirror(function, a, dtype)
@@ -87,7 +87,7 @@ def generate(date: str) -> None:
             rows = []
             for function in FUNCTIONS:
                 mode = function in FUNCTIONS[2:]
-                valid = [a for a in cases(mode) if function != FUNCTIONS[2] or a[3] >= 0]
+                valid = [a for a in cases(mode=mode) if function != FUNCTIONS[2] or a[3] >= 0]
                 rows.extend(row(function, f"case{i}", a, dtype) for i, a in enumerate(valid))
                 for j in range(2 if mode else 4):
                     for bad in (0, -1, float("nan"), float("inf"), -float("inf")):
