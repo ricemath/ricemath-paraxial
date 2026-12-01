@@ -249,6 +249,9 @@ pub fn waist_from_beam<T: Float>(
 
 /// Returns the embedded Gaussian Rayleigh range `pi * index * waist_radius^2 / (m2 * wavelength)`.
 ///
+/// # Usage
+/// Find the propagation scale of an M² beam from its waist intensity radius at
+/// `1/e^2` and vacuum wavelength. Use [`rayleigh_range`] for a fundamental beam.
 /// Lengths use one unit; index and M² are dimensionless. The first three inputs must
 /// be finite and positive; `m2` must be finite and at least one, checked last.
 ///
@@ -262,6 +265,10 @@ pub fn waist_from_beam<T: Float>(
 /// assert!((zr - core::f64::consts::FRAC_PI_2).abs() <= f64::EPSILON);
 /// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+/// [`divergence_half_angle_m2`] gives the corresponding far-field divergence;
+/// [`beam_radius`] computes the radius using this propagation scale.
 pub fn rayleigh_range_m2<T: Float>(
     waist_radius: T,
     wavelength: T,
@@ -275,6 +282,9 @@ pub fn rayleigh_range_m2<T: Float>(
 
 /// Returns the paraxial half-angle `m2 * wavelength / (pi * index * waist_radius)`.
 ///
+/// # Usage
+/// Estimate far-field divergence from an M² beam's waist intensity radius at
+/// `1/e^2` and vacuum wavelength. Use this relation only when the angle is small.
 /// This small angle form gives radians; lengths use one unit. The first three inputs
 /// must be finite and positive; `m2` must be finite and at least one, checked last.
 ///
@@ -288,6 +298,10 @@ pub fn rayleigh_range_m2<T: Float>(
 /// assert!((angle - 2e-6 / core::f64::consts::PI).abs() < 1e-20);
 /// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+/// [`rayleigh_range_m2`] gives the propagation scale;
+/// [`divergence_half_angle`] handles a fundamental Gaussian beam.
 pub fn divergence_half_angle_m2<T: Float>(
     waist_radius: T,
     wavelength: T,
@@ -312,6 +326,9 @@ fn check_m2_inputs<T: Float>(waist_radius: T, wavelength: T, index: T, m2: T) ->
 
 /// Returns the Hermite-Gauss Gouy phase `(m + n + 1) * atan2(z, rayleigh_range)`.
 ///
+/// # Usage
+/// Find the Gouy phase for transverse mode orders `m` and `n`, with `z` measured
+/// from the waist and positive along propagation. Use [`gouy_phase`] for order zero.
 /// The phase is in radians. Lengths use one unit; Rayleigh range must be finite and
 /// positive, then `z` finite. Every `u32` order is supported without integer overflow.
 ///
@@ -325,6 +342,10 @@ fn check_m2_inputs<T: Float>(waist_radius: T, wavelength: T, index: T, m2: T) ->
 /// assert!((phase - core::f64::consts::FRAC_PI_2).abs() <= f64::EPSILON);
 /// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+/// [`gouy_phase_laguerre_gauss`] gives the phase for radial and azimuthal orders;
+/// [`rayleigh_range`] computes the fundamental beam's propagation scale.
 pub fn gouy_phase_hermite_gauss<T: Float>(
     rayleigh_range: T,
     z: T,
@@ -337,6 +358,10 @@ pub fn gouy_phase_hermite_gauss<T: Float>(
 
 /// Returns the Laguerre-Gauss Gouy phase `(2 * p + |l| + 1) * atan2(z, rayleigh_range)`.
 ///
+/// # Usage
+/// Find the Gouy phase for radial order `p` and signed azimuthal order `l`, with
+/// `z` measured from the waist and positive along propagation. The sign of `l`
+/// does not affect this phase. Use [`gouy_phase`] when both orders are zero.
 /// The phase is in radians. Lengths use one unit; Rayleigh range must be finite and
 /// positive, then `z` finite. Every order, including `l = i32::MIN`, is supported.
 ///
@@ -350,6 +375,10 @@ pub fn gouy_phase_hermite_gauss<T: Float>(
 /// assert!((phase - core::f64::consts::FRAC_PI_2).abs() <= f64::EPSILON);
 /// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+/// [`gouy_phase_hermite_gauss`] gives the phase for Cartesian transverse orders;
+/// [`rayleigh_range`] computes the fundamental beam's propagation scale.
 pub fn gouy_phase_laguerre_gauss<T: Float>(
     rayleigh_range: T,
     z: T,
