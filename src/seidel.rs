@@ -160,13 +160,19 @@ pub fn system_seidel<T: Float>(
         check_finite("curvatures", c)?;
     }
     if indices.len().checked_sub(1) != Some(curvatures.len()) {
-        return Err(invalid("indices", "must have one more element than curvatures"));
+        return Err(invalid(
+            "indices",
+            "must have one more element than curvatures",
+        ));
     }
     for &n in indices {
         check_positive("indices", n)?;
     }
     if gaps.len() != curvatures.len().saturating_sub(1) {
-        return Err(invalid("gaps", "must have one element between consecutive surfaces"));
+        return Err(invalid(
+            "gaps",
+            "must have one element between consecutive surfaces",
+        ));
     }
     for &g in gaps {
         check_finite("gaps", g)?;
@@ -174,20 +180,32 @@ pub fn system_seidel<T: Float>(
     check_ray("marginal", marginal)?;
     check_ray("chief", chief)?;
     let mut total = SeidelSums {
-        spherical: T::ZERO, coma: T::ZERO, astigmatism: T::ZERO,
-        petzval: T::ZERO, distortion: T::ZERO,
+        spherical: T::ZERO,
+        coma: T::ZERO,
+        astigmatism: T::ZERO,
+        petzval: T::ZERO,
+        distortion: T::ZERO,
     };
     let (mut marginal, mut chief) = (marginal, chief);
     let mut gaps = gaps.iter();
     for (&c, ns) in curvatures.iter().zip(indices.windows(2)) {
-        let (&n, &n2) = ns.first().zip(ns.last()).ok_or_else(|| invalid("indices", "missing index"))?;
+        let (&n, &n2) = ns
+            .first()
+            .zip(ns.last())
+            .ok_or_else(|| invalid("indices", "missing index"))?;
         let s = surface_seidel(c, n, n2, marginal, chief)?;
         total.spherical = total.spherical + s.spherical;
         total.coma = total.coma + s.coma;
         total.astigmatism = total.astigmatism + s.astigmatism;
         total.petzval = total.petzval + s.petzval;
         total.distortion = total.distortion + s.distortion;
-        fields(&[total.spherical, total.coma, total.astigmatism, total.petzval, total.distortion])?;
+        fields(&[
+            total.spherical,
+            total.coma,
+            total.astigmatism,
+            total.petzval,
+            total.distortion,
+        ])?;
         if let Some(&gap) = gaps.next() {
             let interface = curved_interface(c, n, n2)?;
             let space = propagation(gap)?;
@@ -229,9 +247,17 @@ pub fn stop_shift_seidel<T: Float>(sums: SeidelSums<T>, e: T) -> Result<SeidelSu
         coma: s.coma + e * s.spherical,
         astigmatism: s.astigmatism + T::TWO * e * s.coma + e2 * s.spherical,
         petzval: s.petzval,
-        distortion: s.distortion + e * (three * s.astigmatism + s.petzval)
-            + three * e2 * s.coma + e2 * e * s.spherical,
+        distortion: s.distortion
+            + e * (three * s.astigmatism + s.petzval)
+            + three * e2 * s.coma
+            + e2 * e * s.spherical,
     };
-    fields(&[shifted.spherical, shifted.coma, shifted.astigmatism, shifted.petzval, shifted.distortion])?;
+    fields(&[
+        shifted.spherical,
+        shifted.coma,
+        shifted.astigmatism,
+        shifted.petzval,
+        shifted.distortion,
+    ])?;
     Ok(shifted)
 }

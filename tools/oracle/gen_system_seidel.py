@@ -98,8 +98,9 @@ def rows(groups: list, function: str, dtype: type) -> list[str]:
     return result
 
 
-def errors() -> list[str]:
+def errors(dtype: type) -> list[str]:
     """Generate invalid shapes, domains, rays, precedence and overflow rows."""
+    huge = 1e200 if dtype is np.float64 else 1e30
     base = cases()[4]
     bad = []
     for group, replacement, error in [
@@ -107,7 +108,7 @@ def errors() -> list[str]:
         (1, [1], "indices"), (1, [1, 1.5, 1], "indices"),
         (1, [0, 1.5], "indices"), (1, [1, float("inf")], "indices"),
         (2, [0], "gaps"), (3, [float("nan"), 0], "marginal"),
-        (4, [0, float("inf")], "chief"), (0, [1e30], "NoValue"),
+        (4, [0, float("inf")], "chief"), (0, [huge], "NoValue"),
     ]:
         gs = base.copy()
         gs[group] = replacement
@@ -121,7 +122,7 @@ def errors() -> list[str]:
         s[i] = float("nan") if i % 2 else float("inf")
         bad.append(("stop_shift_seidel", [s, [0]], "NoValue"))
     bad += [("stop_shift_seidel", [[1]*5, [float("nan")]], "e"),
-            ("stop_shift_seidel", [[1]*5, [1e30]], "NoValue")]
+            ("stop_shift_seidel", [[1]*5, [huge]], "NoValue")]
     return ["\t".join([fn, "-", ";".join(",".join(str(v) for v in g) for g in gs),
                         err, "-", "-", "-", "-", "-"]) for fn, gs, err in bad]
 
@@ -145,7 +146,7 @@ def generate(date: str, dtype: type, suffix: str) -> None:
             assert all(abs(a-b) <= mp.mpf("1e-55") for a, b in
                        zip(system(shifted), shift(s, ee), strict=True))
             output += rows([[float(v) for v in s], [e]], "stop_shift_seidel", dtype)
-    output += errors()
+    output += errors(dtype)
     (ROOT / "tests" / "data" / f"system_seidel{suffix}.tsv").write_text(
         "\n".join(output)+"\n", encoding="utf-8")
 

@@ -194,7 +194,7 @@ system_seidel	-	0.02;1,inf;;1,-0.02;0.4,-0.1	indices	-	-	-	-	-
 system_seidel	-	0.02;1,1.5;0;1,-0.02;0.4,-0.1	gaps	-	-	-	-	-
 system_seidel	-	0.02;1,1.5;;nan,0;0.4,-0.1	marginal	-	-	-	-	-
 system_seidel	-	0.02;1,1.5;;1,-0.02;0,inf	chief	-	-	-	-	-
-system_seidel	-	1e+30;1,1.5;;1,-0.02;0.4,-0.1	NoValue	-	-	-	-	-
+system_seidel	-	1e+200;1,1.5;;1,-0.02;0.4,-0.1	NoValue	-	-	-	-	-
 system_seidel	-	0.02,-0.03;1,1.5,1;nan;1,0;0.1,0.05	gaps	-	-	-	-	-
 system_seidel	-	nan;;;nan,0;0,0	curvatures	-	-	-	-	-
 stop_shift_seidel	-	inf,1,1,1,1;0	NoValue	-	-	-	-	-
@@ -203,4 +203,4 @@ stop_shift_seidel	-	1,1,inf,1,1;0	NoValue	-	-	-	-	-
 stop_shift_seidel	-	1,1,1,nan,1;0	NoValue	-	-	-	-	-
 stop_shift_seidel	-	1,1,1,1,inf;0	NoValue	-	-	-	-	-
 stop_shift_seidel	-	1,1,1,1,1;nan	e	-	-	-	-	-
-stop_shift_seidel	-	1,1,1,1,1;1e+30	NoValue	-	-	-	-	-
+stop_shift_seidel	-	1,1,1,1,1;1e+200	NoValue	-	-	-	-	-
