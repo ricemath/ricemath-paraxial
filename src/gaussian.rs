@@ -246,3 +246,116 @@ pub fn waist_from_beam<T: Float>(
     fields(&[radius, position])?;
     Ok(Waist::new(radius, position))
 }
+
+/// Returns the embedded Gaussian Rayleigh range `pi * index * waist_radius^2 / (m2 * wavelength)`.
+///
+/// Lengths use one unit; index and M² are dimensionless. The first three inputs must
+/// be finite and positive; `m2` must be finite and at least one, checked last.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an invalid input, or [`Error::NoValue`] for a
+/// nonfinite result.
+///
+/// # Examples
+/// ```
+/// let zr = ricemath_paraxial::gaussian::rayleigh_range_m2(1.0_f64, 1.0, 1.0, 2.0)?;
+/// assert!((zr - core::f64::consts::FRAC_PI_2).abs() <= f64::EPSILON);
+/// # Ok::<(), ricemath_paraxial::Error>(())
+/// ```
+pub fn rayleigh_range_m2<T: Float>(
+    waist_radius: T,
+    wavelength: T,
+    index: T,
+    m2: T,
+) -> Result<T, Error> {
+    check_m2_inputs(waist_radius, wavelength, index, m2)?;
+    let k = T::PI * index;
+    value(((k * waist_radius) * (waist_radius / wavelength)) / m2)
+}
+
+/// Returns the paraxial half-angle `m2 * wavelength / (pi * index * waist_radius)`.
+///
+/// This small angle form gives radians; lengths use one unit. The first three inputs
+/// must be finite and positive; `m2` must be finite and at least one, checked last.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an invalid input, or [`Error::NoValue`] for a
+/// nonfinite result.
+///
+/// # Examples
+/// ```
+/// let angle = ricemath_paraxial::gaussian::divergence_half_angle_m2(1.0_f64, 1e-6, 1.0, 2.0)?;
+/// assert!((angle - 2e-6 / core::f64::consts::PI).abs() < 1e-20);
+/// # Ok::<(), ricemath_paraxial::Error>(())
+/// ```
+pub fn divergence_half_angle_m2<T: Float>(
+    waist_radius: T,
+    wavelength: T,
+    index: T,
+    m2: T,
+) -> Result<T, Error> {
+    check_m2_inputs(waist_radius, wavelength, index, m2)?;
+    let k = T::PI * index;
+    value((m2 * wavelength) / (k * waist_radius))
+}
+
+fn check_m2_inputs<T: Float>(waist_radius: T, wavelength: T, index: T, m2: T) -> Result<(), Error> {
+    check_positive("waist_radius", waist_radius)?;
+    check_positive("wavelength", wavelength)?;
+    check_positive("index", index)?;
+    check_finite("m2", m2)?;
+    if m2 < T::ONE {
+        return Err(crate::error::invalid("m2", "must be at least 1"));
+    }
+    Ok(())
+}
+
+/// Returns the Hermite-Gauss Gouy phase `(m + n + 1) * atan2(z, rayleigh_range)`.
+///
+/// The phase is in radians. Lengths use one unit; Rayleigh range must be finite and
+/// positive, then `z` finite. Every `u32` order is supported without integer overflow.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an invalid length, or [`Error::NoValue`] for a
+/// nonfinite result.
+///
+/// # Examples
+/// ```
+/// let phase = ricemath_paraxial::gaussian::gouy_phase_hermite_gauss(1.0_f64, 1.0, 1, 0)?;
+/// assert!((phase - core::f64::consts::FRAC_PI_2).abs() <= f64::EPSILON);
+/// # Ok::<(), ricemath_paraxial::Error>(())
+/// ```
+pub fn gouy_phase_hermite_gauss<T: Float>(
+    rayleigh_range: T,
+    z: T,
+    m: u32,
+    n: u32,
+) -> Result<T, Error> {
+    let phase = gouy_phase(rayleigh_range, z)?;
+    value(T::from_f64(f64::from(m) + f64::from(n) + 1.0) * phase)
+}
+
+/// Returns the Laguerre-Gauss Gouy phase `(2 * p + |l| + 1) * atan2(z, rayleigh_range)`.
+///
+/// The phase is in radians. Lengths use one unit; Rayleigh range must be finite and
+/// positive, then `z` finite. Every order, including `l = i32::MIN`, is supported.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an invalid length, or [`Error::NoValue`] for a
+/// nonfinite result.
+///
+/// # Examples
+/// ```
+/// let phase = ricemath_paraxial::gaussian::gouy_phase_laguerre_gauss(1.0_f64, 1.0, 0, -1)?;
+/// assert!((phase - core::f64::consts::FRAC_PI_2).abs() <= f64::EPSILON);
+/// # Ok::<(), ricemath_paraxial::Error>(())
+/// ```
+pub fn gouy_phase_laguerre_gauss<T: Float>(
+    rayleigh_range: T,
+    z: T,
+    p: u32,
+    l: i32,
+) -> Result<T, Error> {
+    let phase = gouy_phase(rayleigh_range, z)?;
+    value(T::from_f64(2.0 * f64::from(p) + f64::from(l.unsigned_abs()) + 1.0) * phase)
+}
