@@ -35,10 +35,9 @@ def cases() -> Iterator[tuple[str, list]]:
         yield f"edge{sign}", [t, mp.mpf(1), t * t - 1, t]
     for scale in (mp.mpf("1e-12"), mp.mpf("1e12")):
         yield f"scale{float(scale)}", [mp.mpf(".5"), scale, -mp.mpf(".75") / scale, mp.mpf(".5")]
-    for i, matrix in enumerate([[[1, 0], [0, 1]], [[-1, 1], [0, -1]],
-                                [[2, 1], [3, 2]],
-                                [[0, 0], [0, 0]]]):
-        yield f"error{i}", [mp.mpf(v) for row in matrix for v in row]
+    for i, matrix in enumerate([(1, 0, 0, 1), (-1, 1, 0, -1),
+                                (2, 1, 3, 2), (0, 0, 0, 0)]):
+        yield f"error{i}", list(map(mp.mpf, matrix))
 
 def oracle(a: list) -> list:
     """Route O: closed forms at 60 digits, independent of Rust."""
@@ -53,10 +52,9 @@ def row_data(name: str, exact: list, dtype: type) -> list[str]:
     """Return rows with C9 columns and C8 derivative scales and measured bounds."""
     # Route S uses the original physical matrix, before type rounding.
     if abs((exact[0] + exact[3]) / 2) < 1 and exact[1]:
-        expected = oracle(exact)
         with mp.workdps(150):
             A, B, C, D = exact
-            guess = expected[1]
+            guess = oracle(exact)[1]
             q = mp.findroot(lambda z: (A * z + B) / (C * z + D) - z,
                             (guess * mp.mpc(.9, .1), guess * mp.mpc(1.1, -.1)),
                             tol=mp.mpf("1e-130"), maxsteps=100)
@@ -100,14 +98,12 @@ if __name__ == "__main__":
     date = parser.parse_args().date
     with mp.workdps(60):
         for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-            header = (f"# gen_round_trip.py 1.0; Python {platform.python_version()}; "
+            header = (f"# gen_round_trip.py 1.1; Python {platform.python_version()}; "
                       f"mpmath {mp.__version__}; numpy {np.__version__}; "
                       f"{date}; O 60/S 150 digits\n"
                       "# |y-o| <= k eps scale; scale=|o|+sum|a do/da|; k power of two >=16, "
                       "4x float-mirror error; X numpy float64; S fixed-point root\n"
                       "# function\tvariant\targs\terror\to\to_dec\tscale\tk\tx\n")
-            rows = []
-            for name, matrix in cases():
-                rows.extend(row_data(name, matrix, dtype))
+            rows = [row for name, matrix in cases() for row in row_data(name, matrix, dtype)]
             (ROOT / "tests" / "data" / f"round_trip{suffix}.tsv").write_text(
                 header + "\n".join(rows) + "\n", encoding="utf-8")
