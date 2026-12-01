@@ -3,3 +3,4 @@ Generate independent high-precision and numpy oracle data, then prove new tests 
 Check f32/f64 replay, cavity and fixed-point properties, and the full project gate.
 Keep existing fixtures, shared modules, dependencies and plan unchanged.
 Read plan, existing cavity APIs and gate; CodeGraph reports the correct checkout but zero indexed files. Use direct reads. Gouy branch [0, 2 pi) preserves twice the existing one-pass phase.
+Wrote replay and property tests before implementation. The specified oracle interpreter is absent and system Python lacks mpmath; checking locally cached packages without network access.
