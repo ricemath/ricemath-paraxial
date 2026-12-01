@@ -5,3 +5,4 @@ Implement `g_parameter`, `cavity_waist`, `mirror_spot_radii`, and `gouy_phase_on
 Write `tests/cavity.rs` first (fixture replay counts plus route P), then the four functions on one private terms helper, set `spec/cavity.yaml` status to implemented, and run `tools/gate.sh`.
 
 Edit only `src/cavity.rs`, `tests/cavity.rs`, and `spec/cavity.yaml`.
+- 2026-12-01T09:12:40Z launcher: no commit for 60 s; 451 s elapsed. Files changed so far: docs/worker-notes/demand-9f835eda9ea24ff3b3351f6eef5e49c5.md.
