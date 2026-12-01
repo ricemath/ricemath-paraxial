@@ -49,3 +49,237 @@
 //!
 //! The textbook forms fail the fixture bounds: with `c1 = c2 = 1e-9` and `L = 1` the term
 //! `1 - g1 g2` loses half of the `f64` digits, and `acos(sqrt(g1 g2))` near 1 loses more.
+
+use crate::error::{Error, check_finite, check_positive, fields, no_value, value};
+use crate::float::Float;
+use crate::types::Waist;
+
+/// Shared terms of a two-mirror cavity, in the operation order of the module doc.
+struct Terms<T> {
+    /// `length * curvature_1`.
+    u1: T,
+    /// `1 - u1`.
+    g1: T,
+    /// `1 - u2`.
+    g2: T,
+    /// `g1 * g2`.
+    p: T,
+    /// `1 - g1 g2`, formed as `u1 + u2 - u1 u2`.
+    q: T,
+    /// `g1 + g2 - 2 g1 g2`, formed as `u1 + u2 - 2 u1 u2`.
+    den: T,
+    /// Exact `g1 == 0 && g2 == 0`: the symmetric confocal cavity.
+    confocal: bool,
+}
+
+/// `u1`, `u2`, `g1`, `g2`, `p`, `q`, `den`, the stability check, and the confocal flag.
+///
+/// `q` is never formed as `1 - g1 * g2`.
+fn terms<T: Float>(length: T, curvature_1: T, curvature_2: T) -> Result<Terms<T>, Error> {
+    let u1 = length * curvature_1;
+    let u2 = length * curvature_2;
+    let g1 = T::ONE - u1;
+    let g2 = T::ONE - u2;
+    let p = g1 * g2;
+    let s = u1 + u2;
+    let m = u1 * u2;
+    let q = s - m;
+    let den = s - (m + m);
+    // Exact zeros, both signs. `Float` has no equality operator.
+    let confocal = g1.abs() <= T::ZERO && g2.abs() <= T::ZERO;
+    if confocal || (p > T::ZERO && q > T::ZERO) {
+        Ok(Terms {
+            u1,
+            g1,
+            g2,
+            p,
+            q,
+            den,
+            confocal,
+        })
+    } else {
+        Err(no_value("the cavity is not stable"))
+    }
+}
+
+/// The cavity g parameter `1 - length * curvature` of one mirror.
+///
+/// `length` is the mirror separation and `curvature` is `1 / R`, in one length unit of
+/// the caller (curvature uses the inverse unit). `g` is dimensionless. A positive
+/// curvature is a concave mirror; 0 is a flat mirror. `length` must be finite and
+/// greater than 0. `curvature` must be finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"length"` or `"curvature"`, checked in that order.
+/// [`Error::NoValue`] when `1 - length * curvature` is not finite.
+///
+/// # Example
+///
+/// A mirror of radius 2 at distance 1 has `g = 1/2` exactly:
+///
+/// ```
+/// let g = ricemath_paraxial::cavity::g_parameter(1.0_f64, 0.5).unwrap();
+/// assert_eq!(g.to_bits(), 0.5_f64.to_bits());
+/// ```
+pub fn g_parameter<T: Float>(length: T, curvature: T) -> Result<T, Error> {
+    check_positive("length", length)?;
+    check_finite("curvature", curvature)?;
+    value(T::ONE - length * curvature)
+}
+
+/// The waist radius and its distance from mirror 1 of a stable two-mirror cavity.
+///
+/// With `g = 1 - length * curvature` and `q = u1 + u2 - u1 u2` (that is `1 - g1 g2`,
+/// not formed from `g1 * g2`),
+/// `w0 = sqrt((wavelength * length / pi) * sqrt(g1 g2) * sqrt(q) / |den|)`,
+/// `den = g1 + g2 - 2 g1 g2`, and the waist lies at
+/// `length * g2 * u1 / den` from mirror 1 towards mirror 2 (negative when it lies
+/// before mirror 1). The symmetric confocal cavity `g1 = g2 = 0` is the limit along
+/// `g1 = g2`: `w0 = sqrt(wavelength * length / (2 pi))` at `length / 2`. Lengths use
+/// one length unit of the caller. `length` and `wavelength` must be finite and greater
+/// than 0; both curvatures must be finite. The cavity is stable when `0 < g1 g2 < 1`,
+/// or when `g1 = g2 = 0`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first failing argument, in signature order.
+/// [`Error::NoValue`] when the cavity is not stable (the edges included) or a field
+/// of the waist is not finite.
+///
+/// # Example
+///
+/// The symmetric confocal cavity of length 2 and wavelength `pi` has waist radius 1
+/// at the centre, both exactly:
+///
+/// ```
+/// let w = ricemath_paraxial::cavity::cavity_waist(
+///     2.0_f64,
+///     0.5,
+///     0.5,
+///     core::f64::consts::PI,
+/// )
+/// .unwrap();
+/// assert_eq!(w.radius.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(w.position.to_bits(), 1.0_f64.to_bits());
+/// ```
+pub fn cavity_waist<T: Float>(
+    length: T,
+    curvature_1: T,
+    curvature_2: T,
+    wavelength: T,
+) -> Result<Waist<T>, Error> {
+    check_positive("length", length)?;
+    check_finite("curvature_1", curvature_1)?;
+    check_finite("curvature_2", curvature_2)?;
+    check_positive("wavelength", wavelength)?;
+    let t = terms(length, curvature_1, curvature_2)?;
+    let (radius, position) = if t.confocal {
+        (
+            (((wavelength * length) / T::PI) * T::HALF).sqrt(),
+            length * T::HALF,
+        )
+    } else {
+        (
+            (((wavelength * length) / T::PI) * ((t.p.sqrt() * t.q.sqrt()) / t.den.abs())).sqrt(),
+            (length * (t.g2 * t.u1)) / t.den,
+        )
+    };
+    fields(&[radius, position])?;
+    Ok(Waist::new(radius, position))
+}
+
+/// The spot radii `(w1, w2)` on the two mirrors of a stable two-mirror cavity.
+///
+/// `w1 = sqrt((wavelength * length / pi) * sqrt(g2 / (g1 q)))` and `w2` with the
+/// mirrors exchanged, where `g = 1 - length * curvature` and
+/// `q = u1 + u2 - u1 u2` (`1 - g1 g2`, not formed from `g1 * g2`). The symmetric
+/// confocal cavity `g1 = g2 = 0` has both radii `sqrt(wavelength * length / pi)`.
+/// Lengths use one length unit of the caller. The input rules are the same as for
+/// [`cavity_waist`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first failing argument, in signature order.
+/// [`Error::NoValue`] when the cavity is not stable (the edges included) or either
+/// radius is not finite.
+///
+/// # Example
+///
+/// The symmetric confocal cavity of length 2 and wavelength `pi / 2` has both spot
+/// radii exactly 1:
+///
+/// ```
+/// let (w1, w2) = ricemath_paraxial::cavity::mirror_spot_radii(
+///     2.0_f64,
+///     0.5,
+///     0.5,
+///     core::f64::consts::PI / 2.0,
+/// )
+/// .unwrap();
+/// assert_eq!(
+///     (w1.to_bits(), w2.to_bits()),
+///     (1.0_f64.to_bits(), 1.0_f64.to_bits())
+/// );
+/// ```
+pub fn mirror_spot_radii<T: Float>(
+    length: T,
+    curvature_1: T,
+    curvature_2: T,
+    wavelength: T,
+) -> Result<(T, T), Error> {
+    check_positive("length", length)?;
+    check_finite("curvature_1", curvature_1)?;
+    check_finite("curvature_2", curvature_2)?;
+    check_positive("wavelength", wavelength)?;
+    let t = terms(length, curvature_1, curvature_2)?;
+    let (spot_1, spot_2) = if t.confocal {
+        let spot = ((wavelength * length) / T::PI).sqrt();
+        (spot, spot)
+    } else {
+        let k = (wavelength * length) / T::PI;
+        (
+            (k * (t.g2 / (t.g1 * t.q)).sqrt()).sqrt(),
+            (k * (t.g1 / (t.g2 * t.q)).sqrt()).sqrt(),
+        )
+    };
+    fields(&[spot_1, spot_2])?;
+    Ok((spot_1, spot_2))
+}
+
+/// The Gouy phase of one pass, in radians, in `[0, pi]`.
+///
+/// `atan2(sqrt(q), sign * sqrt(g1 g2))`, where `q = u1 + u2 - u1 u2`
+/// (`1 - g1 g2`, not formed from `g1 * g2`), `g = 1 - length * curvature`, and
+/// `sign` is `-1` when `g1 < 0` and `+1` otherwise. The symmetric confocal cavity
+/// `g1 = g2 = 0` has phase `pi / 2`. The phase is dimensionless. `length` must be
+/// finite and greater than 0; both curvatures must be finite. The cavity is stable
+/// when `0 < g1 g2 < 1`, or when `g1 = g2 = 0`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first failing argument, in signature order.
+/// [`Error::NoValue`] when the cavity is not stable (the edges included) or the
+/// phase is not finite.
+///
+/// # Example
+///
+/// The symmetric confocal cavity has one-pass Gouy phase `pi / 2` exactly:
+///
+/// ```
+/// let phase = ricemath_paraxial::cavity::gouy_phase_one_pass(2.0_f64, 0.5, 0.5).unwrap();
+/// assert_eq!(phase.to_bits(), core::f64::consts::FRAC_PI_2.to_bits());
+/// ```
+pub fn gouy_phase_one_pass<T: Float>(
+    length: T,
+    curvature_1: T,
+    curvature_2: T,
+) -> Result<T, Error> {
+    check_positive("length", length)?;
+    check_finite("curvature_1", curvature_1)?;
+    check_finite("curvature_2", curvature_2)?;
+    let t = terms(length, curvature_1, curvature_2)?;
+    let root = t.p.sqrt();
+    let signed = if t.g1 < T::ZERO { -root } else { root };
+    value(t.q.sqrt().atan2(signed))
+}
