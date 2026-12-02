@@ -96,8 +96,7 @@ func MatrixPower[T Float](m RayMatrix[T], n uint32) (RayMatrix[T], error) {
 }
 
 // SystemMatrix returns elements[last]*...*elements[0] (empty: identity); A/D dimensionless, B length, C inverse length.
-// All inputs are checked before multiplication.
-// Nonfinite elements give ErrInvalidInput named elements; nonfinite output gives ErrNoValue.
+// Inputs are checked first: nonfinite elements give ErrInvalidInput named elements; nonfinite output gives ErrNoValue.
 func SystemMatrix[T Float](elements []RayMatrix[T]) (RayMatrix[T], error) {
 	for _, e := range elements {
 		if err := checkMatrix("elements", e); err != nil {
