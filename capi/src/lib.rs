@@ -172,8 +172,8 @@ unsafe fn system<T: Float>(
 /// Compose up to 64 elements; B is a length and C an inverse length.
 ///
 /// # Safety
-/// `elements` must be non-null, aligned and readable for `elements_len` initialized elements
-/// (at most 64); `out` must be aligned and writable. Input and output may overlap.
+/// `elements` must be non-null, aligned and readable for `elements_len` initialized elements;
+/// `out` must be aligned and writable. Input and output may overlap.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_paraxial_system_matrix(
     elements: *const RmParaxialRayMatrix<f64>,
@@ -197,13 +197,11 @@ pub unsafe extern "C" fn rm_paraxial_system_matrix_f32(
     unsafe { system(elements, elements_len, out) }
 }
 /// Extract the low-byte error kind from a status code.
-#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_paraxial_error_kind(code: i32) -> i32 {
     code & 255
 }
 /// Return the static NUL-terminated name of a status code's kind.
-#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_paraxial_error_kind_name(code: i32) -> *const c_char {
     match rm_paraxial_error_kind(code) {
@@ -218,7 +216,6 @@ pub extern "C" fn rm_paraxial_error_kind_name(code: i32) -> *const c_char {
     .as_ptr()
 }
 /// Return the core version as a static NUL-terminated string.
-#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_paraxial_version() -> *const c_char {
     static VERSION: [u8; ricemath_paraxial::VERSION.len() + 1] = const {
@@ -308,7 +305,6 @@ mod tests {
                 #[test]
                 fn invalid_inputs() {
                     let first = RmParaxialRayMatrix::from(RayMatrix::<$t>::identity());
-                    let second = first;
                     let marker = first;
                     let mut out = marker;
                     let mut det: $t = 17.0;
@@ -318,7 +314,7 @@ mod tests {
                     check!($interface(0.02, 1.0, -1.0, &raw mut out) => 769);
                     bits(out, marker.into());
                     let bad = RayMatrix::new(<$t>::NAN, 0.0, 0.0, 1.0).into();
-                    check!($compose(&raw const second, &raw const bad, &raw mut out) => 513);
+                    check!($compose(&raw const first, &raw const bad, &raw mut out) => 513);
                     bits(out, marker.into());
                     check!($det(ptr::null(), &raw mut det) => 259);
                     check!($prop(0.25, ptr::null_mut()) => 515);
@@ -361,25 +357,34 @@ mod tests {
     }
     #[test]
     fn layouts() {
-        macro_rules! layout {
-            ($t:ty, $unit:expr) => {
-                for (actual, expected) in [
-                    (size_of::<RmParaxialRayMatrix<$t>>(), 4 * $unit),
-                    (size_of::<RmParaxialRay<$t>>(), 2 * $unit),
-                    (size_of::<RmParaxialComplex<$t>>(), 2 * $unit),
-                    (size_of::<RmParaxialWaist<$t>>(), 2 * $unit),
-                    (offset_of!(RmParaxialRayMatrix<$t>, b), $unit),
-                    (offset_of!(RmParaxialRayMatrix<$t>, c), 2 * $unit),
-                    (offset_of!(RmParaxialRayMatrix<$t>, d), 3 * $unit),
-                    (offset_of!(RmParaxialRay<$t>, slope), $unit),
-                    (offset_of!(RmParaxialComplex<$t>, im), $unit),
-                    (offset_of!(RmParaxialWaist<$t>, position), $unit),
-                ] {
-                    assert_eq!(actual, expected);
-                }
-            };
+        fn layout<T>(unit: usize) {
+            assert_eq!(size_of::<RmParaxialRayMatrix<T>>(), 4 * unit);
+            assert_eq!(
+                [
+                    offset_of!(RmParaxialRayMatrix<T>, b),
+                    offset_of!(RmParaxialRayMatrix<T>, c),
+                    offset_of!(RmParaxialRayMatrix<T>, d)
+                ],
+                [unit, 2 * unit, 3 * unit]
+            );
+            for pair in [
+                (
+                    size_of::<RmParaxialRay<T>>(),
+                    offset_of!(RmParaxialRay<T>, slope),
+                ),
+                (
+                    size_of::<RmParaxialComplex<T>>(),
+                    offset_of!(RmParaxialComplex<T>, im),
+                ),
+                (
+                    size_of::<RmParaxialWaist<T>>(),
+                    offset_of!(RmParaxialWaist<T>, position),
+                ),
+            ] {
+                assert_eq!(pair, (2 * unit, unit));
+            }
         }
-        layout!(f64, 8);
-        layout!(f32, 4);
+        layout::<f64>(8);
+        layout::<f32>(4);
     }
 }
