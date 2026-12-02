@@ -72,7 +72,7 @@ func GrinMedium[T Float](length T, gradient T) (RayMatrix[T], error) {
 	return matrixValue(NewRayMatrix(c, length*sinc, -gradient*s, c))
 }
 
-// MatrixPower returns m^n by binary exponentiation (identity for n=0, exactly m for n=1); A/D/n dimensionless, B length, C inverse length.
+// MatrixPower returns m^n by binary exponentiation (identity n=0, exactly m for n=1); A/D/n dimensionless, B length, C inverse length.
 // Nonfinite m gives ErrInvalidInput even for n=0; intermediate overflow gives ErrNoValue.
 func MatrixPower[T Float](m RayMatrix[T], n uint32) (RayMatrix[T], error) {
 	if e := checkMatrix("m", m); e != nil {
@@ -110,8 +110,7 @@ func SystemMatrix[T Float](elements []RayMatrix[T]) (RayMatrix[T], error) {
 	return matrixValue(m)
 }
 
-// TraceRay returns (A*y+B*u,C*y+D*u), height in length units, slope dimensionless.
-// Nonfinite m or ray gives ErrInvalidInput in that order; nonfinite output gives ErrNoValue.
+// TraceRay returns (A*y+B*u,C*y+D*u), height in length units, slope dimensionless; nonfinite m/ray gives ErrInvalidInput in order, output ErrNoValue.
 func TraceRay[T Float](m RayMatrix[T], ray Ray[T]) (Ray[T], error) {
 	return rayValue(NewRay(T(m.A*ray.Height)+T(m.B*ray.Slope), T(m.C*ray.Height)+T(m.D*ray.Slope)), checkMatrix("m", m), checkRay("ray", ray))
 }
@@ -151,8 +150,7 @@ func RealRefract[T Float](curvature T, indexBefore T, indexAfter T, ray Ray[T]) 
 	return rayValue(NewRay(py-T(pz*slope), slope))
 }
 
-// RealTransfer returns (y+distance*slope,slope) for slope tan(U), distance/height in length units.
-// Nonfinite distance/ray gives ErrInvalidInput in argument order; nonfinite output gives ErrNoValue.
+// RealTransfer returns (y+distance*slope,slope), slope tan(U), distance/height in length units; nonfinite distance/ray gives ErrInvalidInput in order, output ErrNoValue.
 func RealTransfer[T Float](distance T, ray Ray[T]) (Ray[T], error) {
 	return rayValue(NewRay(ray.Height+T(distance*ray.Slope), ray.Slope), checkFinite("distance", distance), checkRay("ray", ray))
 }
