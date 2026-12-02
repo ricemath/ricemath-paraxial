@@ -41,6 +41,7 @@ func cavityReplay[T Float](t *testing.T) {
 	}
 	supplementalReplay[T](t, "data/round_trip", rows, errs)
 }
+
 func TestGParameterCavityWaistReplay(t *testing.T) {
 	cavityReplay[float64](t)
 	cavityReplay[float32](t)
@@ -88,6 +89,7 @@ func supplementalReplay[T Float](t *testing.T, file string, expected, errors int
 	check(t, report.Rows == expected && report.ErrorRows == errors, file, report)
 	t.Logf("%s: %+v", file, report)
 }
+
 func roundTripFixedPoint[T Float](t *testing.T, m RayMatrix[T], k float64) {
 	q := must(RoundTripQ(m))
 	fixed := must(TransformQ(m, q))
@@ -122,6 +124,7 @@ func cavityProperties[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestCavityWaistProperties(t *testing.T) {
 	cavityProperties[float64](t)
 	cavityProperties[float32](t)
@@ -155,10 +158,12 @@ func twoMirrorConsistency[T Float](t *testing.T) {
 		assertValues(t, []T{must(RoundTripGouy(m))}, []T{2 * must(GouyPhaseOnePass(l, c1, c2))}, 0, 64*eps[T]())
 	}
 }
+
 func TestRoundTripTwoMirrorConsistency(t *testing.T) {
 	twoMirrorConsistency[float64](t)
 	twoMirrorConsistency[float32](t)
 }
+
 func TestGParameterCavityWaistF32AgreesWithF64(t *testing.T) {
 	for _, s := range []string{"1;0.3;0.3;1e-6", "2;0.5;0.5;1e-6", "1.5;0.2;0.4;1e-6", "1;-0.2;0.6;1e-6"} {
 		for _, name := range []string{"g_parameter", "cavity_waist", "mirror_spot_radii", "gouy_phase_one_pass"} {
