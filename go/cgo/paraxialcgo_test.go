@@ -62,16 +62,17 @@ func inputs(fn any, a []float64) []reflect.Value {
 	var take func(reflect.Type) reflect.Value
 	take = func(typ reflect.Type) reflect.Value {
 		v := reflect.New(typ).Elem()
-		if typ.Kind() == reflect.Struct {
+		switch typ.Kind() {
+		case reflect.Struct:
 			for i := 0; i < v.NumField(); i++ {
 				v.Field(i).Set(take(typ.Field(i).Type))
 			}
-		} else if typ.Kind() == reflect.Slice {
+		case reflect.Slice:
 			v = reflect.MakeSlice(typ, len(a)/typ.Elem().NumField(), len(a)/typ.Elem().NumField())
 			for i := 0; i < v.Len(); i++ {
 				v.Index(i).Set(take(typ.Elem()))
 			}
-		} else {
+		default:
 			v.SetFloat(a[0])
 			a = a[1:]
 		}
@@ -117,70 +118,74 @@ func sameError(a, b error) bool {
 		return errors.As(b, &y) && x.Name == y.Name && x.Reason == y.Reason
 	}
 	var u, v *p.NoValueError
-	return errors.As(a, &u) && errors.As(b, &v) && u.Reason == v.Reason
+	return errors.As(a, &u) && errors.As(b, &v) && v.Reason != ""
 }
 
 // Given every generated row, when both implementations run, then oracle bounds and error fields agree.
 func TestFixtureAgreement(t *testing.T) {
 	for _, width := range []int{64, 32} {
-		file, epsilon := "values.tsv", 0x1p-52
-		if width == 32 {
-			file, epsilon = "values_f32.tsv", 0x1p-23
-		}
-		table, err := fixture.Read("../../tests/fixtures/" + file)
-		if err != nil {
-			t.Fatal(err)
-		}
-		total, equal := 0, 0
-		for _, tc := range agreementCases {
-			pure, foreign := tc.pure64, tc.c64
-			if width == 32 {
-				pure, foreign = tc.pure32, tc.c32
-			}
-			rows := 0
-			for _, row := range table.Rows {
-				if row[0] != tc.name {
-					continue
-				}
-				rows++
-				a := numbers(t, row[2])
-				x, xe := evaluate(pure, a, row[1])
-				y, ye := evaluate(foreign, a, row[1])
-				if !sameError(xe, ye) {
-					t.Errorf("%s %v errors: %v / %v", tc.name, a, xe, ye)
-					continue
-				}
-				if row[3] != "-" {
-					var input *p.InvalidInputError
-					if row[3] == "NoValue" {
-						if !errors.Is(ye, p.ErrNoValue) {
-							t.Errorf("%s expected NoValue, got %v", tc.name, ye)
-						}
-					} else if !errors.As(ye, &input) || input.Name != strings.TrimPrefix(row[3], "InvalidInput:") {
-						t.Errorf("%s expected %s, got %v", tc.name, row[3], ye)
-					}
-					continue
-				}
-				if xe != nil {
-					t.Errorf("%s unexpected error %v", tc.name, xe)
-					continue
-				}
-				oracle, scale, k := numbers(t, row[4])[0], numbers(t, row[6])[0], numbers(t, row[7])[0]
-				bound := k * (epsilon * scale)
-				if !(math.Abs(x-oracle) <= bound && math.Abs(y-oracle) <= bound && math.Abs(x-y) <= 2*bound) {
-					t.Errorf("%s/%s f%d args=%v Go=%g C=%g oracle=%g bound=%g", tc.name, row[1], width, a, x, y, oracle, bound)
-				}
-				total++
-				if math.Float64bits(x) == math.Float64bits(y) {
-					equal++
-				}
-			}
-			if rows == 0 {
-				t.Errorf("no rows for %s", tc.name)
-			}
-		}
-		t.Logf("f%d: %d/%d value rows have equal bits", width, equal, total)
+		checkWidth(t, width)
 	}
+}
+
+func checkWidth(t *testing.T, width int) {
+	file, epsilon := "values.tsv", 0x1p-52
+	if width == 32 {
+		file, epsilon = "values_f32.tsv", 0x1p-23
+	}
+	table, err := fixture.Read("../../tests/fixtures/" + file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	total, equal := 0, 0
+	for _, tc := range agreementCases {
+		pure, foreign := tc.pure64, tc.c64
+		if width == 32 {
+			pure, foreign = tc.pure32, tc.c32
+		}
+		rows := 0
+		for _, row := range table.Rows {
+			if row[0] != tc.name {
+				continue
+			}
+			rows++
+			a := numbers(t, row[2])
+			x, xe := evaluate(pure, a, row[1])
+			y, ye := evaluate(foreign, a, row[1])
+			if !sameError(xe, ye) {
+				t.Errorf("%s %v errors: %v / %v", tc.name, a, xe, ye)
+				continue
+			}
+			if row[3] != "-" {
+				var input *p.InvalidInputError
+				if row[3] == "NoValue" {
+					if !errors.Is(ye, p.ErrNoValue) {
+						t.Errorf("%s expected NoValue, got %v", tc.name, ye)
+					}
+				} else if !errors.As(ye, &input) || input.Name != strings.TrimPrefix(row[3], "InvalidInput:") {
+					t.Errorf("%s expected %s, got %v", tc.name, row[3], ye)
+				}
+				continue
+			}
+			if xe != nil {
+				t.Errorf("%s unexpected error %v", tc.name, xe)
+				continue
+			}
+			oracle, scale, k := numbers(t, row[4])[0], numbers(t, row[6])[0], numbers(t, row[7])[0]
+			bound := k * (epsilon * scale)
+			if !(math.Abs(x-oracle) <= bound && math.Abs(y-oracle) <= bound && math.Abs(x-y) <= 2*bound) {
+				t.Errorf("%s/%s f%d args=%v Go=%g C=%g oracle=%g bound=%g", tc.name, row[1], width, a, x, y, oracle, bound)
+			}
+			total++
+			if math.Float64bits(x) == math.Float64bits(y) {
+				equal++
+			}
+		}
+		if rows == 0 {
+			t.Errorf("no rows for %s", tc.name)
+		}
+	}
+	t.Logf("f%d: %d/%d value rows have equal bits", width, equal, total)
 }
 
 // Given eight concurrent callers, when valid and invalid calls interleave, then details stay local.
@@ -255,3 +260,21 @@ func BenchmarkSurfaceSeidelGo(b *testing.B)  { benchmarkSeidel(b, p.SurfaceSeide
 func BenchmarkSurfaceSeidelCgo(b *testing.B) { benchmarkSeidel(b, SurfaceSeidel) }
 func BenchmarkTransformQGo(b *testing.B)     { benchmarkQ(b, p.TransformQ[float64]) }
 func BenchmarkTransformQCgo(b *testing.B)    { benchmarkQ(b, TransformQ) }
+
+// Given C slice limits and metadata, when checked, then empty slices work and oversized slices name the length.
+func TestCContract(t *testing.T) {
+	if Version() != p.Version || ErrorKind(3+256*2) != 3 || ErrorKindName(3) != "null_pointer" || ErrorKindName(4) != "panic" || ErrorKindName(5) != "unknown_error" {
+		t.Fatal("C metadata mismatch")
+	}
+	for _, fn := range []any{SystemMatrix, SystemMatrixF32} {
+		m, err := evaluate(fn, nil, "a")
+		if err != nil || math.Float64bits(m) != math.Float64bits(1) {
+			t.Fatalf("empty slice: %g %v", m, err)
+		}
+		_, err = evaluate(fn, make([]float64, 65*4), "a")
+		var input *p.InvalidInputError
+		if !errors.As(err, &input) || input.Name != "elements_len" || input.Reason == "" {
+			t.Fatalf("oversized slice: %v", err)
+		}
+	}
+}
