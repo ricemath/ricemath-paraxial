@@ -21,6 +21,7 @@ func cavityFactors[T Float](length, c1, c2 T) (cavityTerms[T], error) {
 	}
 	return cavityTerms[T]{}, &NoValueError{Reason: "the cavity is not stable"}
 }
+
 func checkCavity[T Float](length, c1, c2 T) error {
 	return cmp.Or(checkPositive("length", length), checkFinite("curvature_1", c1), checkFinite("curvature_2", c2))
 }
@@ -34,6 +35,7 @@ func GParameter[T Float](length T, curvature T) (T, error) {
 	}
 	return cavityValue(T(1) - T(length*curvature))
 }
+
 func cavityValue[T Float](v T) (T, error) {
 	if !isFinite(v) {
 		return 0, &NoValueError{Reason: "the result is not finite"}

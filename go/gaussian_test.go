@@ -29,6 +29,7 @@ func gaussianCall[T Float](name string, a []T) ([]T, error) {
 		return []T{w.Radius, w.Position}, e
 	}
 }
+
 func modeCall[T Float](name, input string) ([]T, error) {
 	a := args[T](input)
 	var v T
@@ -49,6 +50,7 @@ func modeCall[T Float](name, input string) ([]T, error) {
 	}
 	return []T{v}, e
 }
+
 func gaussianReplay[T Float](t *testing.T) {
 	rows, errs := []int{38, 28, 29, 29, 38, 138}, []int{12, 10, 6, 6, 12, 14}
 	if is32[T]() {
@@ -57,6 +59,7 @@ func gaussianReplay[T Float](t *testing.T) {
 	replayModule(t, gaussianCall[T], "rayleigh_range beam_radius wavefront_curvature gouy_phase divergence_half_angle waist_from_beam", "- - - - - radius,position", rows, errs)
 	supplementalReplay[T](t, "data/m2_beam", 442, 58)
 }
+
 func TestBeamRadiusGouyPhaseReplay(t *testing.T) {
 	gaussianReplay[float64](t)
 	gaussianReplay[float32](t)
@@ -84,15 +87,18 @@ func gaussianProperties[T Float](t *testing.T) {
 	_, e := RayleighRange(T(0), lam, n)
 	check(t, errorMatches(e, "waist_radius"), e)
 }
+
 func TestBeamRadiusGouyPhaseProperties(t *testing.T) {
 	gaussianProperties[float64](t)
 	gaussianProperties[float32](t)
 }
+
 func TestBeamRadiusF32AgreesWithF64(t *testing.T) {
 	for _, tc := range [][2]string{{"rayleigh_range", "0.001;1e-6;1.5"}, {"beam_radius", "0.001;2;0.5"}, {"wavefront_curvature", "2;0.5"}, {"gouy_phase", "2;0.5"}, {"divergence_half_angle", "0.001;1e-6;1.5"}, {"waist_from_beam", "0.001;0.25;1e-6;1.5"}} {
 		assertWidths(t, tc[0], tc[1], gaussianCall[float64], gaussianCall[float32])
 	}
 }
+
 func modeProperties[T Float](t *testing.T) {
 	for _, a := range [][3]T{{1e-3, 1e-6, 1}, {1e-20, 1e-20, 1.5}, {1e10, 1e-10, 2}} {
 		r := must(RayleighRangeM2(a[0], a[1], a[2], T(1)))
@@ -105,10 +111,19 @@ func modeProperties[T Float](t *testing.T) {
 		for _, v := range []T{must(GouyPhaseHermiteGauss(T(1), z, 0, 0)), must(GouyPhaseLaguerreGauss(T(1), z, 0, 0))} {
 			check(t, math.Float64bits(float64(v)) == math.Float64bits(float64(phase)), "mode reduction", z)
 		}
-		a := must(GouyPhaseHermiteGauss(T(1), z, 3, 4))
-		b := must(GouyPhaseLaguerreGauss(T(1), z, 2, -3))
-		check(t, near(a, b, 0), "mode equivalence", z)
+		for p := uint32(0); p <= 20; p++ {
+			for l := int32(-20); l <= 20; l++ {
+				a := must(GouyPhaseHermiteGauss(T(1), z, 2*p, uint32(math.Abs(float64(l)))))
+				b := must(GouyPhaseLaguerreGauss(T(1), z, p, l))
+				check(t, math.Float64bits(float64(a)) == math.Float64bits(float64(b)), "mode equivalence", z, p, l)
+			}
+		}
 	}
+	phase := atan2(T(1), T(1))
+	hg := must(GouyPhaseHermiteGauss(T(1), T(1), math.MaxUint32, math.MaxUint32))
+	lg := must(GouyPhaseLaguerreGauss(T(1), T(1), math.MaxUint32, math.MinInt32))
+	check(t, near(hg, fromF64[T](8589934591)*phase, 0), "extreme Hermite orders")
+	check(t, near(lg, fromF64[T](10737418239)*phase, 0), "extreme Laguerre orders")
 	_, e := RayleighRangeM2(T(0), T(math.NaN()), T(0), T(0))
 	check(t, errorMatches(e, "waist_radius"), e)
 	maxValue := T(math.MaxFloat32)
@@ -120,6 +135,7 @@ func modeProperties[T Float](t *testing.T) {
 	_, e = DivergenceHalfAngleM2(T(1), maxValue, T(1), T(2))
 	check(t, errorMatches(e, "NoValue"), e)
 }
+
 func TestDivergenceHalfAngleM2GouyPhaseModeReductions(t *testing.T) {
 	modeProperties[float64](t)
 	modeProperties[float32](t)
