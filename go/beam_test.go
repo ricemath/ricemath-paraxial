@@ -29,7 +29,7 @@ func beamReplay[T Float](t *testing.T) {
 		}},
 	} {
 		r := replay(t, c.name, c.f)
-		check(t, !(r.Rows != c.rows || r.ErrorRows != c.errors), "%s: %+v", c.name, r)
+		check(t, !(r.Rows != c.rows || r.ErrorRows != c.errors), "replay counts", c.name, r)
 	}
 	for _, name := range []string{"mode_overlap", "mode_matching_distances"} {
 		r := replayData(t, "mode_matching", name, func(a []T) ([]T, error) {
@@ -40,7 +40,7 @@ func beamReplay[T Float](t *testing.T) {
 			x, y, e := ModeMatchingDistances(a[0], a[1], a[2], a[3], a[4])
 			return []T{x, y}, e
 		})
-		check(t, !(r.Rows != 20), "%s: %+v", name, r)
+		check(t, !(r.Rows != 20), "replay counts", name, r)
 	}
 }
 func TestBeamReplay(t *testing.T) { beamReplay[float64](t); beamReplay[float32](t) }
@@ -61,7 +61,7 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 			}
 			return field(v, map[string]float64{"re": z.Re, "im": z.Im}) * factor, nil
 		})
-		check(t, !(len(c.failures) != 1 || !strings.HasPrefix(c.failures[0], "failed rows")), "perturbation escaped: %v", c.failures)
+		check(t, !(len(c.failures) != 1 || !strings.HasPrefix(c.failures[0], "failed rows")), "perturbation escaped", c.failures)
 	}
 	c := &capturedReplay{}
 	replay(c, "missing_function", func(string, []float64) (float64, error) { return 0, nil })

@@ -23,7 +23,7 @@ func cardinalReplay[T Float](t *testing.T) {
 		}
 		panic(v)
 	})
-	check(t, !(r.Rows != 79 || r.ErrorRows != 9), "%+v", r)
+	check(t, !(r.Rows != 79 || r.ErrorRows != 9), "replay counts", r)
 	for _, name := range []string{"system_image", "matrix_from_cardinal"} {
 		r := replayData(t, "system_image", name, func(a []T) ([]T, error) {
 			if name == "system_image" {
@@ -33,7 +33,7 @@ func cardinalReplay[T Float](t *testing.T) {
 			m, e := MatrixFromCardinal(a[0], a[1], a[2], a[3], a[4])
 			return []T{m.A, m.B, m.C, m.D}, e
 		})
-		check(t, !(r.Rows < 20), "%s: %+v", name, r)
+		check(t, !(r.Rows < 20), "replay counts", name, r)
 	}
 }
 func TestCardinalReplay(t *testing.T) { cardinalReplay[float64](t); cardinalReplay[float32](t) }
