@@ -10,7 +10,7 @@ import (
 )
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := readGoDoc(t)
 	source := string(must(os.ReadFile("example_test.go")))
 	file := must(parser.ParseFile(token.NewFileSet(), "example_test.go", source, 0))
 	var output []string
@@ -69,7 +69,20 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := readGoDoc(t)
+	for _, section := range []string{"Status", "Use", "API", "Errors", "Results and bits", "Tests", "Example"} {
+		if !strings.Contains(doc, "## "+section+"\n") {
+			t.Errorf("missing section %s", section)
+		}
+	}
+	for _, text := range []string{"within each fixture row's tolerance", "not bit-identical", "T(x*y) + z", "FMA"} {
+		if !strings.Contains(doc, text) {
+			t.Errorf("missing numerical contract %q", text)
+		}
+	}
+	if strings.Contains(doc, "TODO") {
+		t.Error("unfinished document")
+	}
 	// Read the existing coverage map so the document follows the same API list.
 	file := must(parser.ParseFile(token.NewFileSet(), "seidel_test.go", nil, 0))
 	names := map[string]bool{}
@@ -99,4 +112,13 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			t.Errorf("docs/go.md missing function %s", name)
 		}
 	}
+}
+
+func readGoDoc(t *testing.T) string {
+	t.Helper()
+	data, err := os.ReadFile("../docs/go.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
 }

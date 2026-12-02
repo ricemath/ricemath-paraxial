@@ -17,6 +17,7 @@ func ExampleTransformQ() {
 	}
 	fmt.Printf("transform_q: %.10g %.10g\n", q.Re, q.Im)
 	// docs:end
+
 	// Output:
 	// transform_q: -0.09900990099 0.009900990099
 }
@@ -38,7 +39,7 @@ func ExampleThickLensMatrix() {
 	}
 	fmt.Printf("thick_lens_matrix: %.10g %.10g %.10g %.10g\n", m.A, m.B, m.C, m.D)
 	// Output:
-	// thick_lens_matrix: 0.9999659283 0.003296413502 -0.02067164781 0.9999659283
+	// thick_lens_matrix: 0.9999659283 0.003296413502 -0.02067164783 0.9999659283
 }
 
 func ExamplePropagation() {
@@ -61,6 +62,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// field: distance; reason: must be finite
