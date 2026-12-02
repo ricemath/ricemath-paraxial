@@ -4,7 +4,6 @@ import argparse
 import math
 import pathlib
 import platform
-import random
 import runpy
 from types import SimpleNamespace
 
@@ -16,31 +15,31 @@ mp = F.mp
 NAMES = ("height", "slope")
 
 
-def route_o(a: list):
+def route_o(a: list) -> list | None:
     """Route O: vector geometry and the vector Snell law; None when no value."""
     c, n1, n2, y, t = a
     m = 1 / mp.sqrt(1 + t * t)
-    l = t * m
-    b = m - c * y * l
+    lam = t * m
+    b = m - c * y * lam
     disc = b * b - (c * y) ** 2
     if disc < 0 or b <= 0:
         return None
     s = (b - mp.sqrt(disc)) / c if c else mp.mpf(0)
-    py, pz = y + s * l, s * m
+    py, pz = y + s * lam, s * m
     n = (-c * py, 1 - c * pz)
-    cos_i = l * n[0] + m * n[1]
+    cos_i = lam * n[0] + m * n[1]
     mu = n1 / n2
     k = 1 - mu * mu * (1 - cos_i * cos_i)
     if cos_i <= 0 or k < 0:
         return None
     g = mp.sqrt(k) - mu * cos_i
-    dy, dz = mu * l + g * n[0], mu * m + g * n[1]
+    dy, dz = mu * lam + g * n[0], mu * m + g * n[1]
     if dz <= 0:
         return None
     return [py - pz * dy / dz, dy / dz]
 
 
-def route_s(a: list):
+def route_s(a: list) -> list | None:
     """Route S: angle form, sin I from the ray and the centre, U' = U - I + I'."""
     c, n1, n2, y, t = a
     u = mp.atan(t)
@@ -62,21 +61,21 @@ def route_s(a: list):
     return [py - pz * mp.tan(u2), mp.tan(u2)]
 
 
-def mirror(dtype, a: list):
+def mirror(dtype: type, a: list) -> list:
     """Float mirror of the Rust method in dtype, used only to measure k."""
     c, n1, n2, y, t = (dtype(v) for v in a)
     one = dtype(1)
     m = one / np.sqrt(one + t * t)
-    l = t * m
-    b = m - c * y * l
+    lam = t * m
+    b = m - c * y * lam
     s = c * y * y / (b + np.sqrt(b * b - c * y * (c * y)))
-    py, pz = y + s * l, s * m
+    py, pz = y + s * lam, s * m
     ny, nz = dtype(0) - c * py, one - c * pz
-    cos_i, sin_i = l * ny + m * nz, l * nz - m * ny
+    cos_i, sin_i = lam * ny + m * nz, lam * nz - m * ny
     mu = n1 / n2
     cos_r = np.sqrt(one - mu * mu * (sin_i * sin_i))
     g = ((n2 - n1) * (n2 + n1) / (n2 * n2)) / (cos_r + mu * cos_i)
-    dy, dz = mu * l + g * ny, mu * m + g * nz
+    dy, dz = mu * lam + g * ny, mu * m + g * nz
     return [py - pz * (dy / dz), dy / dz]
 
 
@@ -94,16 +93,16 @@ def route_x(a: list) -> list:
 
 def cases() -> list:
     """Return (name, [c, n, n', y, tan U]) with error cases last."""
-    rnd = random.Random(7)
+    rnd = np.random.default_rng(7)
     out = []
     pairs = [(1, 1.5), (1.5, 1), (1, 2), (2, 1), (1.33, 1)]
     curves = [1, -1, .25, -.25, .05, 0]
     for i in range(120):
-        c = rnd.choice(curves)
-        f = rnd.choice([0, .3, -.5, .6, .9, -.9, .1])
-        y = f / abs(c) if c else rnd.choice([.3, -.7, 2])
-        t = rnd.choice([-.5, 0, .2, .5, -.1, .05])
-        n1, n2 = rnd.choice(pairs)
+        c = float(rnd.choice(curves))
+        f = float(rnd.choice([0, .3, -.5, .6, .9, -.9, .1]))
+        y = f / abs(c) if c else float(rnd.choice([.3, -.7, 2]))
+        t = float(rnd.choice([-.5, 0, .2, .5, -.1, .05]))
+        n1, n2 = pairs[int(rnd.integers(len(pairs)))]
         si = (t + c * y) / math.sqrt(1 + t * t)
         if any(.97 < abs(v) < 1.03 for v in (si, si * n1 / n2)):
             continue
@@ -136,9 +135,10 @@ def row_data(name: str, exact: list, dtype: type) -> list[str]:
     y = mirror(dtype, a)
     rows = []
     for i, w in enumerate(NAMES):
-        def f(z, j, i=i):
+        def f(z: object, j: int, i: int = i) -> object:
             return route_o([z if n == j else v for n, v in enumerate(a)])[i]
-        scale = abs(o[i]) + sum(abs(v * mp.diff(lambda z, j=j: f(z, j), v)) for j, v in enumerate(a))
+        scale = abs(o[i]) + sum(abs(v * mp.diff(lambda z, j=j: f(z, j), v))
+                                for j, v in enumerate(a))
         scale = max(scale, mp.mpf("1e-100"))
         units = abs(mp.mpf(float(y[i])) - o[i]) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
         k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
@@ -149,10 +149,10 @@ def row_data(name: str, exact: list, dtype: type) -> list[str]:
 
 def transfer_rows(dtype: type) -> list[str]:
     """Rows of real_transfer (d;y;tanU): O is y + d t, S is y + d sin U / cos U, X numpy."""
-    rnd = random.Random(11)
+    rnd = np.random.default_rng(11)
     rows = []
     for i in range(20):
-        a = [mp.mpf(float(dtype(rnd.choice([-3, -.5, 0, 1.25, 7]) + rnd.random()))),
+        a = [mp.mpf(float(dtype(float(rnd.choice([-3, -.5, 0, 1.25, 7])) + float(rnd.random())))),
              mp.mpf(float(dtype(rnd.uniform(-2, 2)))), mp.mpf(float(dtype(rnd.uniform(-2, 2))))]
         d, y, t = a
         o = y + d * t

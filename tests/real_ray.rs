@@ -61,8 +61,8 @@ fn replay<T: Float>(data: &str, expected: (usize, usize)) {
 
 #[test]
 fn replay_both_precisions() {
-    replay::<f64>(include_str!("data/real_ray.tsv"), (278, 58));
-    replay::<f32>(include_str!("data/real_ray_f32.tsv"), (278, 58));
+    replay::<f64>(include_str!("data/real_ray.tsv"), (272, 62));
+    replay::<f32>(include_str!("data/real_ray_f32.tsv"), (272, 62));
 }
 
 #[test]
