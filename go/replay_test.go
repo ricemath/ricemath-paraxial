@@ -62,12 +62,6 @@ type replayFailures []string
 
 func (f *replayFailures) Errorf(format string, a ...any) { *f = append(*f, fmt.Sprintf(format, a...)) }
 func (*replayFailures) Logf(string, ...any)              {}
-func (f *replayFailures) require(ok bool, format string, a ...any) {
-	if !ok {
-		f.Errorf(format, a...)
-	}
-}
-
 func finish(t replaySink, f replayFailures) {
 	if len(f) > 0 {
 		t.Errorf("failed rows:\n%s", strings.Join(f, "\n"))
@@ -104,15 +98,16 @@ func replay[T Float](t replaySink, file, name, variants string, f func([]T) ([]T
 		at := fmt.Sprintf("%s %s variant=%s args=%s", file, name, c[0], c[1])
 		if c[2] != "-" {
 			r.ErrorRows++
-			failures.require(errorMatches(e, c[2]), "%s expected %s got %v", at, c[2], e)
+			check(&failures, errorMatches(e, c[2]), "%s expected %s got %v", at, c[2], e)
 		} else if e != nil {
-			failures.require(false, "%s unexpected error %v", at, e)
+			check(&failures, false, "%s unexpected error %v", at, e)
 		} else {
 			if variants != "" {
 				y = []T{y[slices.Index(strings.Split(variants, ","), c[0])]}
 			}
 			o, s, k, x := args[float64](c[3]), args[float64](c[4]), args[float64](c[5]), args[float64](c[6])
-			for i, v := range y {
+			if len(y) != len(o) { check(&failures, false, "bad field count", at); continue }
+ for i, v := range y {
 				unit, delta := eps[T]()*s[i], math.Abs(float64(v)-o[i])
 				if unit > 0 {
 					r.Worst = math.Max(r.Worst, delta/unit)
@@ -123,12 +118,11 @@ func replay[T Float](t replaySink, file, name, variants string, f func([]T) ([]T
 					r.XRows++
 					ok = replayX(file, name, c[1], x, o, s, i, float64(v), bound) && ok
 				}
-				failures.require(ok, "%s field %d got %g oracle %g bound %g (O/X)", at, i, v, o[i], bound)
+				check(&failures, ok, "%s field %d got %g oracle %g bound %g (O/X)", at, i, v, o[i], bound)
 			}
-			failures.require(len(y) == len(o), "%s bad field count", at)
 		}
 	}
-	failures.require(r.Rows > 0, "no rows of %s", name)
+	check(&failures, r.Rows > 0, "no rows of %s", name)
 	finish(t, failures)
 	t.Logf("%s %s: %+v", file, name, r)
 	return r
@@ -155,13 +149,9 @@ func must[T any](v T, e error) T {
 	return v
 }
 
-func check(t *testing.T, ok bool, detail ...any) {
-	t.Helper()
-	if !ok {
-		t.Fatal(detail...)
-	}
+func check(t replaySink, ok bool, detail ...any) {
+ if !ok { t.Errorf("%v", detail) }
 }
-
 func replayModule[T Float](t *testing.T, call func(string, []T) ([]T, error), names, variants string, rows, errors []int) {
 	for i, name := range strings.Fields(names) {
 		file, fields := "fixtures/values", strings.Fields(variants)[i]
