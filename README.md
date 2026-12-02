@@ -117,6 +117,12 @@ Route P checks identities and physical properties in the Rust tests; the report 
 The bound is |y − o| ≤ 16 eps scale, with eps = 2⁻⁵² for f64 and 2⁻²³ for f32; scale includes input sensitivity as defined in [PLAN.md C8](PLAN.md#design-points).
 The largest reported fractions of that bound are 0.927 (f64) and 0.770 (f32); these are fixture results, not a uniform relative-error guarantee.
 
+## C library
+
+The C library `capi/` exposes every function in f64 and f32 with the bits of the Rust result, also without `std` for microcontrollers.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and calling it.
+
 ## Citations and licence
 
 The [specifications](spec/) record these formula citations with `read: none` and `locator: missing`:
