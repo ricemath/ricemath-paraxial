@@ -79,13 +79,20 @@ static void detail_layout(void)
     check(RM_PARAXIAL_DETAIL_FOUND_VALUE == 16, "found value bit");
 }
 
+/* The success contract covers every byte, including the floating representations. */
+static int detail_is_zero(const rm_paraxial_error_detail *detail)
+{
+    rm_paraxial_error_detail zero;
+    (void)memset(&zero, 0, sizeof zero);
+    return memcmp((const unsigned char *)detail, (const unsigned char *)&zero, sizeof zero) == 0;
+}
+
 /* Given dirty details, errors populate them and a later success clears every byte. */
-#define DETAIL_ERRORS(S, T) do { \
-    rm_paraxial_error_detail d, zero; \
+#define DETAIL_ERRORS(S, T) static void detail_errors##S(void) { \
+    rm_paraxial_error_detail d; \
     rm_paraxial_ray_matrix##S out = {17, 19, 23, 29}; \
     rm_paraxial_ray_matrix##S elements[65] = {{1, 0, 0, 1}}; \
     rm_paraxial_waist##S w = {17, 19}; \
-    (void)memset(&zero, 0, sizeof zero); \
     (void)memset(&d, 0x5a, sizeof d); \
     check(rm_paraxial_thin_lens##S(0, &out, &d) == 257, "detail lens code" #S); \
     check(d.code == 257 && d.set == 0, "detail lens status" #S); \
@@ -94,7 +101,7 @@ static void detail_layout(void)
     check(out.a == 17 && out.b == 19 && out.c == 23 && out.d == 29, \
           "detail lens preserves output" #S); \
     check(rm_paraxial_propagation##S(0, &out, &d) == 0, "clear error code" #S); \
-    check(memcmp(&d, &zero, sizeof d) == 0, "clear earlier error" #S); \
+    check(detail_is_zero(&d), "clear earlier error" #S); \
     (void)memset(&d, 0x5a, sizeof d); \
     check(rm_paraxial_system_matrix##S(elements, 65, &out, &d) == 513, \
           "detail length code" #S); \
@@ -117,29 +124,34 @@ static void detail_layout(void)
     check(rm_paraxial_cavity_waist##S(2, 1, 1, (T)633e-9, &w, NULL) == 2, \
           "no detail cavity" #S); \
     check(rm_paraxial_propagation##S(0, NULL, NULL) == 515, "no detail null" #S); \
-} while (0)
+}
 
-#define VALID_CALL(CALL, FINITE) do { \
+#define VALID_CALL(CALL, FINITE) { \
     (void)memset(&d, 0x5a, sizeof d); \
     check((CALL) == 0, #CALL " status"); \
     check((FINITE), #CALL " finite output"); \
-    check(memcmp(&d, &zero, sizeof d) == 0, #CALL " zero detail"); \
-} while (0)
+    check(detail_is_zero(&d), #CALL " zero detail"); \
+}
 #define FINITE_W(W) (isfinite((W).radius) && isfinite((W).position))
 #define FINITE_M(M) (isfinite((M).a) && isfinite((M).b) && isfinite((M).c) && isfinite((M).d))
 
 /* When each part 2 function succeeds, all outputs are finite and details are zero. */
-#define VALID_OPTICS(S, T) do { \
-    rm_paraxial_error_detail d, zero; \
-    rm_paraxial_ray_matrix##S propagation = {1, 1, 0, 1}, lens = {1, 0, -2, 1}, m; \
-    rm_paraxial_complex##S q = {(T)0.5, 2}, transformed; \
-    rm_paraxial_waist##S waist = {(T)1e-3, -1}, w; \
+#define VALID_OPTICS(S, T) static void valid_optics##S(void) { \
+    rm_paraxial_error_detail d; \
+    rm_paraxial_ray_matrix##S propagation = {1, 1, 0, 1}; \
+    rm_paraxial_ray_matrix##S lens = {1, 0, -2, 1}; \
+    rm_paraxial_ray_matrix##S m; \
+    rm_paraxial_complex##S q = {(T)0.5, 2}; \
+    rm_paraxial_complex##S transformed; \
+    rm_paraxial_waist##S waist = {(T)1e-3, -1}; \
+    rm_paraxial_waist##S w; \
     rm_paraxial_image##S image; \
     rm_paraxial_cardinal_points_result##S points; \
-    rm_paraxial_ray##S marginal = {(T)1e-3, 0}, chief = {0, (T)0.01}; \
+    rm_paraxial_ray##S marginal = {(T)1e-3, 0}; \
+    rm_paraxial_ray##S chief = {0, (T)0.01}; \
     rm_paraxial_seidel_sums##S sums; \
-    T scalar = 0, second = 0; \
-    (void)memset(&zero, 0, sizeof zero); \
+    T scalar = 0; \
+    T second = 0; \
     VALID_CALL(rm_paraxial_rayleigh_range##S((T)1e-3, (T)633e-9, 1, &scalar, &d), isfinite(scalar)); \
     VALID_CALL(rm_paraxial_beam_radius##S((T)1e-3, (T)4.96, 1, &scalar, &d), isfinite(scalar)); \
     VALID_CALL(rm_paraxial_wavefront_curvature##S((T)4.96, 1, &scalar, &d), isfinite(scalar)); \
@@ -167,7 +179,12 @@ static void detail_layout(void)
     VALID_CALL(rm_paraxial_surface_seidel##S((T)0.02, 1, (T)1.5, &marginal, &chief, &sums, &d), \
                isfinite(sums.spherical) && isfinite(sums.coma) && isfinite(sums.astigmatism) && \
                isfinite(sums.petzval) && isfinite(sums.distortion)); \
-} while (0)
+}
+
+DETAIL_ERRORS(, double)
+DETAIL_ERRORS(_f32, float)
+VALID_OPTICS(, double)
+VALID_OPTICS(_f32, float)
 
 int main(void)
 {
@@ -176,10 +193,10 @@ int main(void)
     };
     int32_t code;
     detail_layout();
-    DETAIL_ERRORS(, double);
-    DETAIL_ERRORS(_f32, float);
-    VALID_OPTICS(, double);
-    VALID_OPTICS(_f32, float);
+    detail_errors();
+    detail_errors_f32();
+    valid_optics();
+    valid_optics_f32();
     PRECISION(, double);
     PRECISION(_f32, float);
     check(rm_paraxial_error_kind(257) == 1, "positioned kind");
