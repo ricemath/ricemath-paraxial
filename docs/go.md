@@ -219,10 +219,10 @@ One run of the four benchmarks above, CPU model `Intel(R) Xeon(R) CPU @ 2.80GHz`
 
 | Benchmark | ns/op |
 |---|---:|
-| BenchmarkSurfaceSeidelGo | 10202 |
-| BenchmarkSurfaceSeidelCgo | 18816 |
-| BenchmarkTransformQGo | 2731 |
-| BenchmarkTransformQCgo | 7657 |
+| BenchmarkSurfaceSeidelGo | 7912 |
+| BenchmarkSurfaceSeidelCgo | 12448 |
+| BenchmarkTransformQGo | 1847 |
+| BenchmarkTransformQCgo | 4659 |
 
 These are single-iteration measurements, including cold-call costs, rather than
 steady-state throughput estimates. Both implementations receive the first good
