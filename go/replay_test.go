@@ -5,21 +5,14 @@ import (
 	"fmt"
 	"math"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-paraxial-rust/go/internal/fixture"
 )
 
-func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
-func opt(s string) (float64, bool) {
-	if s == "-" {
-		return 0, false
-	}
-	return num(s), true
-}
-
+func opt(s string) (float64, bool) { v, ok, e := fixture.Float(s); return must(v, e), ok }
+func num(s string) float64         { v, _ := opt(s); return v }
 func args[T Float](s string) []T {
 	v := must(fixture.Floats(s, ";"))
 	a := make([]T, len(v))
@@ -183,19 +176,18 @@ func check(t *testing.T, ok bool, detail ...any) {
 	}
 }
 
-func replayModule[T Float](t *testing.T, call func(string, []T) ([]T, error), names []string, variants [][]string, rows, errors []int) {
-	for i, name := range names {
+func replayModule[T Float](t *testing.T, call func(string, []T) ([]T, error), names, variants string, rows, errors []int) {
+	for i, name := range strings.Fields(names) {
 		r := replay(t, name, func(v string, a []T) (T, error) {
 			y, e := call(name, a)
 			if e != nil {
 				return 0, e
 			}
-			return y[slices.Index(variants[i], v)], nil
+			return y[slices.Index(strings.Split(strings.Fields(variants)[i], ","), v)], nil
 		})
 		check(t, r.Rows == rows[i] && r.ErrorRows == errors[i], name, r)
 	}
 }
-
 func assertValues[T Float](t *testing.T, got, want []T, relative, absolute float64) {
 	t.Helper()
 	check(t, len(got) == len(want), "field count")
@@ -208,12 +200,6 @@ func assertWidths(t *testing.T, name, input string, f64 func(string, []float64) 
 	a, b := must(f64(name, args[float64](input))), must(f32(name, args[float32](input)))
 	for i, v := range b {
 		assertValues(t, []float64{float64(v)}, a[i:i+1], 1e-5, 0)
-	}
-}
-
-func each[T any](values []T, f func(T)) {
-	for _, v := range values {
-		f(v)
 	}
 }
 
