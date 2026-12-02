@@ -65,32 +65,26 @@ func dataMatrixReplay[T Float](t *testing.T, name string) {
 		report.Rows++
 		var y []T
 		var e error
-		var oracle, scale, k, cross []float64
+		columns := []int{4, 6, 7, 8}
 		if name == "grin_power" {
+			columns = []int{4, 5, 6, 7}
 			a := args[T](row[1])
 			var m RayMatrix[T]
 			if row[0] == "grin_medium" {
 				m, e = GrinMedium(a[0], a[1])
 			} else {
-				n, err := strconv.ParseUint(row[2], 10, 32)
-				if err != nil {
-					t.Fatal(err)
-				}
-				m, e = MatrixPower(matrix(a), uint32(n))
+				m, e = MatrixPower(matrix(a), uint32(must(strconv.ParseUint(row[2], 10, 32))))
 			}
 			y = matrixEntries(m)
-			oracle, scale, k, cross = args[float64](row[4]), args[float64](row[5]), args[float64](row[6]), args[float64](row[7])
 		} else {
 			y, e = matrixCall(row[0], args[T](row[2]))
 			if row[0] == "real_transfer" {
 				check(t, e != nil || math.Float64bits(float64(y[1])) == math.Float64bits(float64(args[T](row[2])[2])), "transfer slope unchanged")
 			}
-			i := 0
 			if strings.HasSuffix(row[1], ".slope") {
-				i = 1
+				y = y[1:]
 			}
-			y = []T{y[i]}
-			oracle, scale, k, cross = args[float64](row[4]), args[float64](row[6]), args[float64](row[7]), args[float64](row[8])
+			y = y[:1]
 		}
 		if row[3] != "-" {
 			report.ErrorRows++
@@ -101,6 +95,7 @@ func dataMatrixReplay[T Float](t *testing.T, name string) {
 			t.Errorf("%s %v: %v", file, row, e)
 			continue
 		}
+		oracle, scale, k, cross := args[float64](row[columns[0]]), args[float64](row[columns[1]]), args[float64](row[columns[2]]), args[float64](row[columns[3]])
 		for i, v := range y {
 			s := scale[i%len(scale)]
 			bound := k[i%len(k)] * eps[T]() * s
@@ -204,25 +199,20 @@ func TestComposeProductOrder(t *testing.T) {
 
 // Given invalid inputs, the first failing argument retains the Rust error kind and name.
 func TestPropagationComposeErrorsNameTheArgument(t *testing.T) {
-	bad, good := NewRayMatrix(1.0, 0.0, math.NaN(), 1.0), RayMatrixIdentity[float64]()
-	tests := []struct {
-		name string
-		run  func() error
-	}{
-		{"distance", func() error { _, e := Propagation(math.NaN()); return e }},
-		{"distance", func() error { _, e := Propagation(math.Inf(1)); return e }},
-		{"distance", func() error { _, e := Propagation(math.Inf(-1)); return e }},
-		{"first", func() error { _, e := Compose(good, bad); return e }},
-		{"second", func() error { _, e := Compose(bad, bad); return e }},
-		{"ray", func() error { _, e := TraceRay(good, NewRay(math.Inf(1), 0.0)); return e }},
-		{"index_after", func() error { _, e := CurvedInterface(float32(0.1), 1, 0); return e }},
-		{"focal_length", func() error { _, e := ThinLens(0.0); return e }},
-		{"elements", func() error { _, e := SystemMatrix([]RayMatrix[float64]{good, bad}); return e }},
-	}
-	for _, tt := range tests {
+	for _, tt := range []struct{ function, input, name string }{
+		{"propagation", "nan", "distance"},
+		{"propagation", "inf", "distance"},
+		{"propagation", "-inf", "distance"},
+		{"trace_ray", "1;0;0;1;inf;0", "ray"},
+		{"curved_interface", "0.1;1;0", "index_after"},
+		{"thin_lens", "0", "focal_length"},
+		{"system_matrix", "1;0;0;1;1;0;nan;1", "elements"},
+		{"compose", "1;0;0;1;1;0;nan;1", "first"},
+		{"compose", "1;0;nan;1;1;0;nan;1", "second"},
+	} {
+		_, e := matrixCall(tt.function, args[float64](tt.input))
 		var input *InvalidInputError
-		e := tt.run()
-		check(t, errors.As(e, &input) && input.Name == tt.name, tt.name, e)
+		check(t, errors.As(e, &input) && input.Name == tt.name, tt, e)
 	}
 	_, e := ThinLens(float32(1e-40))
 	check(t, errors.Is(e, ErrNoValue), e)
