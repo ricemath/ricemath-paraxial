@@ -348,7 +348,7 @@ pub fn best_form_shape<T: Float>(lens_index: T, position: T) -> Result<T, Error>
     check_lens_index(lens_index)?;
     check_finite("position", position)?;
     let n = lens_index;
-    crate::error::value(-T::TWO * ((n - T::ONE) * ((n + T::ONE) / (n + T::TWO))) * position)
+    crate::error::value(-((n - T::ONE) * ((n + T::ONE) / (n + T::TWO)) * position) * T::TWO)
 }
 
 fn check_lens_index<T: Float>(n: T) -> Result<(), Error> {
