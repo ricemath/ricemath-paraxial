@@ -109,8 +109,8 @@ def cases() -> list:
         out.append((f"g{i}", [mp.mpf(c), mp.mpf(n1), mp.mpf(n2), mp.mpf(y), mp.mpf(t)]))
     for i, c in enumerate([1, -.5, .2]):
         y = mp.mpf(.4) / abs(c)
-        out.append((f"centre{i}", [mp.mpf(c), mp.mpf(1), mp.mpf(1.5), y, -c * y]))
-        out.append((f"centreR{i}", [mp.mpf(c), mp.mpf(2), mp.mpf(1.2), y, -c * y]))
+        out.extend([(f"centre{i}", [mp.mpf(c), mp.mpf(1), mp.mpf(1.5), y, -c * y]),
+                    (f"centreR{i}", [mp.mpf(c), mp.mpf(2), mp.mpf(1.2), y, -c * y])])
     for i, (c, n1, n2, y, t) in enumerate([(1, 1, 1.5, 1.5, 0), (-1, 1, 1.5, 2, 0),
                                            (.5, 1, 1.5, 4, .1), (1, 1.5, 1, .8, 0),
                                            (0, 1.5, 1, 0, 1), (0, 2, 1, .2, .9),
@@ -127,7 +127,7 @@ def row_data(name: str, exact: list, dtype: type) -> list[str]:
     with mp.workdps(120):
         s = route_s(a)
     assert (o is None) == (s is None), (name, o, s)
-    if o is None:
+    if o is None or s is None:
         return [f"real_refract\t{name}.{w}\t{args}\tNoValue\t-\t-\t-\t-\t-" for w in NAMES]
     for p, q in zip(o, s, strict=True):
         assert abs(p - q) <= mp.mpf("1e-45") * max(1, abs(p)), (name, p, q)
@@ -135,10 +135,12 @@ def row_data(name: str, exact: list, dtype: type) -> list[str]:
     y = mirror(dtype, a)
     rows = []
     for i, w in enumerate(NAMES):
-        def f(z: object, j: int, i: int = i) -> object:
-            return route_o([z if n == j else v for n, v in enumerate(a)])[i]
-        scale = abs(o[i]) + sum(abs(v * mp.diff(lambda z, j=j: f(z, j), v))
-                                for j, v in enumerate(a))
+        scale = abs(o[i])
+        for j, v in enumerate(a):
+            h = mp.mpf("1e-20") * max(1, abs(v))
+            lo, hi = (route_o([v + d if n == j else u for n, u in enumerate(a)]) for d in (-h, h))
+            assert lo is not None and hi is not None, (name, j)
+            scale += abs(v * (hi[i] - lo[i]) / (2 * h))
         scale = max(scale, mp.mpf("1e-100"))
         units = abs(mp.mpf(float(y[i])) - o[i]) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
         k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
