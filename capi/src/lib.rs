@@ -43,9 +43,8 @@ structure!(RmParaxialRay, Ray, "C paraxial ray.", height: "Height (length).", sl
 structure!(RmParaxialComplex, Complex, "C complex number.", re: "Real component.", im: "Imaginary component.");
 structure!(RmParaxialWaist, Waist, "C beam waist.", radius: "Waist radius (length).", position: "Signed position relative to the reference plane (length).");
 fn positioned(kind: i32, name: &str, inputs: &[&str]) -> i32 {
-    inputs
-        .iter()
-        .position(|input| *input == name)
+    let position = inputs.iter().position(|input| *input == name);
+    position
         .and_then(|k| i32::try_from(k + 1).ok())
         .and_then(|k| k.checked_mul(256))
         .and_then(|offset| kind.checked_add(offset))
@@ -145,12 +144,9 @@ unsafe fn system<T: Float>(
     elements_len: usize,
     out: *mut RmParaxialRayMatrix<T>,
 ) -> i32 {
-    if elements.is_null() {
-        return RM_PARAXIAL_NULL_POINTER + 256;
-    }
-    if out.is_null() {
-        return RM_PARAXIAL_NULL_POINTER + 768;
-    }
+    let names = &["elements", "elements_len", "out"];
+    check_pointer!(RayMatrix, elements, names);
+    check_pointer!(RayMatrix, out, names);
     if elements_len > RM_PARAXIAL_MAX_ELEMENTS {
         return RM_PARAXIAL_INVALID_INPUT + 512;
     }
@@ -165,7 +161,7 @@ unsafe fn system<T: Float>(
     };
     // SAFETY: output was checked; input elements have been copied before any output write.
     unsafe {
-        invoke(out, &["elements", "elements_len", "out"], || {
+        invoke(out, names, || {
             ricemath_paraxial::matrix::system_matrix(slice)
         })
     }
@@ -237,11 +233,8 @@ pub extern "C" fn rm_paraxial_version() -> *const c_char {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::{
-        ffi::CStr,
-        mem::{offset_of, size_of},
-        ptr,
-    };
+    use core::mem::{offset_of, size_of};
+    use core::{ffi::CStr, ptr};
     use ricemath_paraxial::matrix;
     macro_rules! check {
         ($function:ident($($arg:expr),*) => $status:expr) => {{
@@ -362,14 +355,9 @@ mod tests {
         };
         fn layout<T>(unit: usize) {
             assert_eq!(size_of::<M<T>>(), 4 * unit);
-            assert_eq!(
-                [
-                    offset_of!(M<T>, b),
-                    offset_of!(M<T>, c),
-                    offset_of!(M<T>, d)
-                ],
-                [unit, 2 * unit, 3 * unit]
-            );
+            assert_eq!(offset_of!(M<T>, b), unit);
+            assert_eq!(offset_of!(M<T>, c), 2 * unit);
+            assert_eq!(offset_of!(M<T>, d), 3 * unit);
             for pair in [
                 (size_of::<R<T>>(), offset_of!(R<T>, slope)),
                 (size_of::<C<T>>(), offset_of!(C<T>, im)),
