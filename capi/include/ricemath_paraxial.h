@@ -6,20 +6,15 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Codes: 0 success; otherwise kind + 256 * (position + 1), with zero-based
- * argument position, or kind alone when no argument position applies.
- * Kinds: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
- * rm_paraxial_error_kind and rm_paraxial_error_kind_name decode these codes.
- * Outputs are written only on code 0. Null pointers give kind 3, including
- * the elements pointer for a slice of length 0. RM_PARAXIAL_MAX_ELEMENTS caps slices.
- * Lengths use any consistent unit; wavelengths are vacuum wavelengths; angles
- * are radians; curvature is 1 / R. Light travels along increasing z. Ray slopes
- * are in the medium, not reduced slopes; a matrix determinant is n1 / n2.
+/* Codes: 0 success; otherwise kind + 256 * (position + 1), for zero-based argument
+ * position, or kind alone. Kinds: 1 invalid_input, 2 no_value, 3 null_pointer,
+ * 4 panic, 5 unknown_error. rm_paraxial_error_kind / rm_paraxial_error_kind_name decode codes.
+ * Outputs are written only on code 0. Null pointers give kind 3, even for empty slices; RM_PARAXIAL_MAX_ELEMENTS caps slices.
+ * Lengths share units; wavelengths are vacuum; angles are radians; curvature is 1 / R.
+ * Light travels along increasing z; slopes are in the medium, not reduced; determinant is n1 / n2.
  * Mirrors are unfolded; waist positions are signed relative to the reference plane.
- * Calls have no stored state and may run concurrently on any thread.
- * Returned strings are static and must not be freed.
- * A null detail is allowed. On every outcome a non-null detail is written once,
- * all zero on success. Use one disjoint detail struct for each call in progress.
+ * Calls have no stored state and may run concurrently on any thread. Returned strings are static; do not free them.
+ * Null detail is allowed; otherwise written once on every outcome, all zero on success; use one disjoint struct per call in progress.
  */
 #define RM_PARAXIAL_OK 0
 #define RM_PARAXIAL_INVALID_INPUT 1
@@ -28,27 +23,20 @@ extern "C" {
 #define RM_PARAXIAL_PANIC 4
 #define RM_PARAXIAL_UNKNOWN_ERROR 5
 #define RM_PARAXIAL_MAX_ELEMENTS 64
-/* C ray transfer matrix. */
-typedef struct rm_paraxial_ray_matrix { double a; /* Height per height. */ double b; /* Height per slope (length). */ double c; /* Slope per height (inverse length). */ double d; /* Slope per slope. */ } rm_paraxial_ray_matrix;
-typedef struct rm_paraxial_ray_matrix_f32 { float a; /* Height per height. */ float b; /* Height per slope (length). */ float c; /* Slope per height (inverse length). */ float d; /* Slope per slope. */ } rm_paraxial_ray_matrix_f32;
-/* C paraxial ray. */
-typedef struct rm_paraxial_ray { double height; /* Height (length). */ double slope; /* Slope in the medium (dimensionless). */ } rm_paraxial_ray;
-typedef struct rm_paraxial_ray_f32 { float height; /* Height (length). */ float slope; /* Slope in the medium (dimensionless). */ } rm_paraxial_ray_f32;
-/* C complex number. */
-typedef struct rm_paraxial_complex { double re; /* Real component. */ double im; /* Imaginary component. */ } rm_paraxial_complex;
-typedef struct rm_paraxial_complex_f32 { float re; /* Real component. */ float im; /* Imaginary component. */ } rm_paraxial_complex_f32;
-/* C beam waist. */
-typedef struct rm_paraxial_waist { double radius; /* Waist radius (length). */ double position; /* Signed position relative to the reference plane (length). */ } rm_paraxial_waist;
-typedef struct rm_paraxial_waist_f32 { float radius; /* Waist radius (length). */ float position; /* Signed position relative to the reference plane (length). */ } rm_paraxial_waist_f32;
-/* C lens image. */
-typedef struct rm_paraxial_image { double distance; /* Image distance (length), negative for a virtual image. */ double magnification; /* Transverse magnification (dimensionless). */ } rm_paraxial_image;
-typedef struct rm_paraxial_image_f32 { float distance; /* Image distance (length), negative for a virtual image. */ float magnification; /* Transverse magnification (dimensionless). */ } rm_paraxial_image_f32;
-/* C cardinal points, positive along light travel from the input or output plane. */
-typedef struct rm_paraxial_cardinal_points { double power; /* Power (inverse length). */ double front_focal_point; /* Front focal point from the input plane (length). */ double back_focal_point; /* Back focal point from the output plane (length). */ double front_principal_point; /* Front principal point from the input plane (length). */ double back_principal_point; /* Back principal point from the output plane (length). */ double front_nodal_point; /* Front nodal point from the input plane (length). */ double back_nodal_point; /* Back nodal point from the output plane (length). */ } rm_paraxial_cardinal_points;
-typedef struct rm_paraxial_cardinal_points_f32 { float power; /* Power (inverse length). */ float front_focal_point; /* Front focal point from the input plane (length). */ float back_focal_point; /* Back focal point from the output plane (length). */ float front_principal_point; /* Front principal point from the input plane (length). */ float back_principal_point; /* Back principal point from the output plane (length). */ float front_nodal_point; /* Front nodal point from the input plane (length). */ float back_nodal_point; /* Back nodal point from the output plane (length). */ } rm_paraxial_cardinal_points_f32;
-/* C surface Seidel sums, each in length units. */
-typedef struct rm_paraxial_seidel_sums { double spherical; /* Spherical aberration. */ double coma; /* Coma. */ double astigmatism; /* Astigmatism. */ double petzval; /* Petzval curvature of field. */ double distortion; /* Distortion. */ } rm_paraxial_seidel_sums;
-typedef struct rm_paraxial_seidel_sums_f32 { float spherical; /* Spherical aberration. */ float coma; /* Coma. */ float astigmatism; /* Astigmatism. */ float petzval; /* Petzval curvature of field. */ float distortion; /* Distortion. */ } rm_paraxial_seidel_sums_f32;
+/* C ray transfer matrix. */ typedef struct rm_paraxial_ray_matrix { double a; /* Height per height. */ double b; /* Height per slope (length). */ double c; /* Slope per height (inverse length). */ double d; /* Slope per slope. */ } rm_paraxial_ray_matrix;
+/* C ray transfer matrix. */ typedef struct rm_paraxial_ray_matrix_f32 { float a; /* Height per height. */ float b; /* Height per slope (length). */ float c; /* Slope per height (inverse length). */ float d; /* Slope per slope. */ } rm_paraxial_ray_matrix_f32;
+/* C paraxial ray. */ typedef struct rm_paraxial_ray { double height; /* Height (length). */ double slope; /* Slope in the medium (dimensionless). */ } rm_paraxial_ray;
+/* C paraxial ray. */ typedef struct rm_paraxial_ray_f32 { float height; /* Height (length). */ float slope; /* Slope in the medium (dimensionless). */ } rm_paraxial_ray_f32;
+/* C complex number. */ typedef struct rm_paraxial_complex { double re; /* Real component. */ double im; /* Imaginary component. */ } rm_paraxial_complex;
+/* C complex number. */ typedef struct rm_paraxial_complex_f32 { float re; /* Real component. */ float im; /* Imaginary component. */ } rm_paraxial_complex_f32;
+/* C beam waist. */ typedef struct rm_paraxial_waist { double radius; /* Waist radius (length). */ double position; /* Signed position relative to the reference plane (length). */ } rm_paraxial_waist;
+/* C beam waist. */ typedef struct rm_paraxial_waist_f32 { float radius; /* Waist radius (length). */ float position; /* Signed position relative to the reference plane (length). */ } rm_paraxial_waist_f32;
+/* C lens image. */ typedef struct rm_paraxial_image { double distance; /* Image distance (length), negative for a virtual image. */ double magnification; /* Transverse magnification (dimensionless). */ } rm_paraxial_image;
+/* C lens image. */ typedef struct rm_paraxial_image_f32 { float distance; /* Image distance (length), negative for a virtual image. */ float magnification; /* Transverse magnification (dimensionless). */ } rm_paraxial_image_f32;
+/* C cardinal points, positive along light travel from the input or output plane. */ typedef struct rm_paraxial_cardinal_points { double power; /* Power (inverse length). */ double front_focal_point; /* Front focal point from the input plane (length). */ double back_focal_point; /* Back focal point from the output plane (length). */ double front_principal_point; /* Front principal point from the input plane (length). */ double back_principal_point; /* Back principal point from the output plane (length). */ double front_nodal_point; /* Front nodal point from the input plane (length). */ double back_nodal_point; /* Back nodal point from the output plane (length). */ } rm_paraxial_cardinal_points;
+/* C cardinal points, positive along light travel from the input or output plane. */ typedef struct rm_paraxial_cardinal_points_f32 { float power; /* Power (inverse length). */ float front_focal_point; /* Front focal point from the input plane (length). */ float back_focal_point; /* Back focal point from the output plane (length). */ float front_principal_point; /* Front principal point from the input plane (length). */ float back_principal_point; /* Back principal point from the output plane (length). */ float front_nodal_point; /* Front nodal point from the input plane (length). */ float back_nodal_point; /* Back nodal point from the output plane (length). */ } rm_paraxial_cardinal_points_f32;
+/* C surface Seidel sums, each in length units. */ typedef struct rm_paraxial_seidel_sums { double spherical; /* Spherical aberration. */ double coma; /* Coma. */ double astigmatism; /* Astigmatism. */ double petzval; /* Petzval curvature of field. */ double distortion; /* Distortion. */ } rm_paraxial_seidel_sums;
+/* C surface Seidel sums, each in length units. */ typedef struct rm_paraxial_seidel_sums_f32 { float spherical; /* Spherical aberration. */ float coma; /* Coma. */ float astigmatism; /* Astigmatism. */ float petzval; /* Petzval curvature of field. */ float distortion; /* Distortion. */ } rm_paraxial_seidel_sums_f32;
 #define RM_PARAXIAL_DETAIL_EXPECTED 1
 #define RM_PARAXIAL_DETAIL_FOUND 2
 #define RM_PARAXIAL_DETAIL_INDEX 4
