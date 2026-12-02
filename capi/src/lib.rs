@@ -58,11 +58,8 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
         _ => RM_PARAXIAL_UNKNOWN_ERROR,
     }
 }
-unsafe fn invoke<R, C: From<R>>(
-    p: *mut C,
-    n: &[&str],
-    f: impl FnOnce() -> Result<R, Error>,
-) -> i32 {
+type Call<T> = Result<T, Error>;
+unsafe fn invoke<R, C: From<R>>(p: *mut C, n: &[&str], f: impl FnOnce() -> Call<R>) -> i32 {
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
         return RM_PARAXIAL_PANIC;
