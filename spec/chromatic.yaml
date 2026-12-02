@@ -1,0 +1,30 @@
+name: chromatic
+module: lens
+status: implemented
+row: CHROMATIC-THIN-LENS-AND-ACHROMAT
+functions: [abbe_number, partial_dispersion, axial_colour, achromat_powers, secondary_spectrum]
+signatures: |
+  pub fn abbe_number<T: Float>(index_d: T, index_f: T, index_c: T) -> Result<T, Error>
+  pub fn partial_dispersion<T: Float>(index_short: T, index_long: T, index_f: T, index_c: T) -> Result<T, Error>
+  pub fn axial_colour<T: Float>(focal_length: T, abbe: T) -> Result<T, Error>
+  pub fn achromat_powers<T: Float>(power: T, abbe_1: T, abbe_2: T) -> Result<(T, T), Error>
+  pub fn secondary_spectrum<T: Float>(focal_length: T, partial_1: T, abbe_1: T, partial_2: T, abbe_2: T) -> Result<T, Error>
+summary: "Caller-index dispersion and first-order chromatic thin lenses in contact"
+fixture: ../data/chromatic.tsv achromat_powers
+formula: "V=(nd-1)/(nF-nC); partial=(ns-nl)/(nF-nC); colour=f/V; powers=(P*V1/(V1-V2),-P*V2/(V1-V2)); secondary=f*(partial1-partial2)/(V1-V2)"
+range_note: "Inputs checked in argument order: indices positive finite; focal_length, power and Abbe numbers finite nonzero; partial dispersions finite. Equal F/C indices give InvalidInput index_c; equal Abbe numbers give InvalidInput abbe_2. Nonfinite results give NoValue. Signed inputs allowed except indices."
+citations:
+  - source: "Thin-lens chromatic relations; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated synthetic indices, when replay_both_precisions runs, then all O bounds and error rows pass. Generator S differentiates exact f_C-f_F at zero dispersion and solves doublet equations independently at 60 digits."
+    test: tests/chromatic.rs
+  - route: X
+    what: "Given both precision tables, when replay_both_precisions runs, then independent numpy float64 results meet the coarse bound."
+    test: tests/chromatic.rs
+  - route: P
+    what: "Given signed powers and Abbe numbers 20..95, when replay_both_precisions runs, then powers sum, first-order colour cancels, equal partial dispersions give zero, colour times V gives f, and Abbe/partial dispersion identities hold."
+    test: tests/chromatic.rs
+types: [f32, f64]
