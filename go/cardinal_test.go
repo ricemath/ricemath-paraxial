@@ -1,0 +1,59 @@
+package paraxial
+
+import (
+	"math"
+	"testing"
+)
+
+func cardinalValues[T Float](c CardinalPoints[T]) []T {
+	return []T{c.Power, c.FrontFocalPoint, c.BackFocalPoint, c.FrontPrincipalPoint, c.BackPrincipalPoint, c.FrontNodalPoint, c.BackNodalPoint}
+}
+
+func cardinalCall[T Float](name string, a []T) ([]T, error) {
+	switch name {
+	case "cardinal_points":
+		c, e := NewCardinalPoints(matrix(a), a[4], a[5])
+		return cardinalValues(c), e
+	case "system_image":
+		v, e := SystemImage(matrix(a), a[4])
+		return []T{v.Distance, v.Magnification}, e
+	default:
+		m, e := MatrixFromCardinal(a[0], a[1], a[2], a[3], a[4])
+		return []T{m.A, m.B, m.C, m.D}, e
+	}
+}
+
+func cardinalReplay[T Float](t *testing.T) {
+	replayModule(t, cardinalCall[T], "cardinal_points system_image matrix_from_cardinal", "power,front_focal_point,back_focal_point,front_principal_point,back_principal_point,front_nodal_point,back_nodal_point data/system_image data/system_image", []int{79, 20, 20}, []int{9, 8, 8})
+}
+func TestCardinalReplay(t *testing.T) { cardinalReplay[float64](t); cardinalReplay[float32](t) }
+func TestNewCardinalPointsProperties(t *testing.T) {
+	each([]float64{0.125, 0.3, 2, -0.5}, func(f float64) {
+		c := must(NewCardinalPoints(NewRayMatrix(1.0, 0, -1/f, 1), 1, 1))
+		assertValues(t, cardinalValues(c), []float64{1 / f, -f, f, 0, 0, 0, 0}, 4*eps[float64](), 0)
+	})
+	m := NewRayMatrix(1-0.07/0.3, 0.02+0.07*(1-0.02/0.3), -1/0.3, 1-0.02/0.3)
+	c := must(NewCardinalPoints(m, 1, 1))
+	check(t, within(math.Abs(-m.C*c.FrontFocalPoint+m.D), 1e-14), "front focus")
+	assertValues(t, []float64{c.FrontNodalPoint, c.BackNodalPoint}, []float64{c.FrontPrincipalPoint, c.BackPrincipalPoint}, 0, 0)
+	m = NewRayMatrix(1+0.2*(-0.5/1.5/0.02), 0.2/1.5, -0.5/1.5/0.02, 1/1.5)
+	c = must(NewCardinalPoints(m, 1, 1.5))
+	each([]float64{-0.25, 0.125}, func(d float64) {
+		shift := must(NewCardinalPoints(NewRayMatrix(m.A, m.B-m.A*d, m.C, m.D-m.C*d), 1, 1.5))
+		want := []float64{c.Power, c.FrontFocalPoint - d, c.BackFocalPoint, c.FrontPrincipalPoint - d, c.BackPrincipalPoint, c.FrontNodalPoint - d, c.BackNodalPoint}
+		assertValues(t, cardinalValues(shift), want, 16*eps[float64](), 16*eps[float64]()/math.Abs(m.C))
+	})
+	c = must(NewCardinalPoints(NewRayMatrix(1.0, 0, -0.5/1.5/0.02, 1/1.5), 1, 1.5))
+	assertValues(t, []float64{c.BackFocalPoint - c.BackPrincipalPoint, c.FrontPrincipalPoint - c.FrontFocalPoint}, []float64{1.5 / c.Power, 1 / c.Power}, 4*eps[float64](), 0)
+	each([]float64{0, math.Copysign(0, -1), 0x1p-1022}, func(v float64) {
+		_, e := NewCardinalPoints(NewRayMatrix(4.0, 0, v, 1), 1, 1)
+		check(t, errorMatches(e, "NoValue"), e)
+	})
+	_, e := NewCardinalPoints(NewRayMatrix(1.0, 0, -2, 1), 1, math.MaxFloat64)
+	check(t, errorMatches(e, "NoValue"), e)
+	for i, a := range []string{"1;nan;0;1;0;0", "1;0;0;1;0;0", "1;0;0;1;1;inf"} {
+		_, e := cardinalCall("cardinal_points", args[float64](a))
+		check(t, errorMatches(e, "InvalidInput:"+[]string{"m", "index_in", "index_out"}[i]), e)
+	}
+	assertWidths(t, "cardinal_points", "0.75;0.125;-2;0.5;1;1.5", cardinalCall[float64], cardinalCall[float32])
+}
