@@ -5,7 +5,7 @@ import pathlib
 import platform
 from collections.abc import Iterable
 from importlib import import_module
-from typing import Any, SupportsFloat
+from typing import SupportsFloat
 
 import numpy as np
 
@@ -14,7 +14,7 @@ mp = import_module("mpmath")
 expm = import_module("scipy.linalg").expm
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
-def _closed(a: list) -> Any:
+def _closed(a: list) -> object:
     length, g = a
     x = length * g
     return mp.matrix([[mp.cos(x), length * mp.sinc(x)], [-g * mp.sin(x), mp.cos(x)]])
@@ -76,9 +76,9 @@ def _encode(values: Iterable[SupportsFloat]) -> str:
 
 
 def _conditioned(a: list, n: int) -> tuple:
-    def formula(*b: object) -> Any:
+    def formula(*b: object) -> object:
         return _closed(list(b)) if len(b) == 2 else mp.matrix([b[:2], b[2:]]) ** n
-    o = formula(*a)
+    o = mp.matrix(formula(*a))
     derivatives = [mp.diff(formula, a, tuple(int(k == j) for k in range(len(a))))
                    for j in range(len(a))]
     scale = max(abs(v) + sum(abs(a[j] * d[divmod(i, 2)])
