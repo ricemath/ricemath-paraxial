@@ -46,8 +46,7 @@ fn positioned(kind: i32, name: &str, inputs: &[&str]) -> i32 {
     let position = inputs.iter().position(|input| *input == name);
     position
         .and_then(|k| i32::try_from(k + 1).ok())
-        .and_then(|k| k.checked_mul(256))
-        .and_then(|offset| kind.checked_add(offset))
+        .and_then(|k| k.checked_mul(256)?.checked_add(kind))
         .unwrap_or(kind)
 }
 /// Encode the error kind and the one-based argument position, when its name is known.
@@ -59,8 +58,11 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
         _ => RM_PARAXIAL_UNKNOWN_ERROR,
     }
 }
-type Outcome<R> = Result<R, Error>;
-unsafe fn invoke<R, C: From<R>>(p: *mut C, n: &[&str], f: impl FnOnce() -> Outcome<R>) -> i32 {
+unsafe fn invoke<R, C: From<R>>(
+    p: *mut C,
+    n: &[&str],
+    f: impl FnOnce() -> Result<R, Error>,
+) -> i32 {
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
         return RM_PARAXIAL_PANIC;
@@ -70,9 +72,7 @@ unsafe fn invoke<R, C: From<R>>(p: *mut C, n: &[&str], f: impl FnOnce() -> Outco
     match result {
         Ok(value) => {
             // SAFETY: the caller provides a valid writable output; inputs have already been read.
-            unsafe {
-                p.write(value.into());
-            }
+            unsafe { p.write(value.into()) };
             RM_PARAXIAL_OK
         }
         Err(e) => error_code(&e, n),
