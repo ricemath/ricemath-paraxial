@@ -22,6 +22,6 @@ validation:
     what: "numpy float64 closed forms, every generated row replayed for f32 and f64"
     test: tests/thin_lens_seidel.rs
   - route: P
-    what: "replay_f64 and replay_f32 compare two zero-gap surfaces; prescribed_shape_is_stationary_for_either_power_sign checks the derivative and symmetric perturbations"
+    what: "replay_f64 and replay_f32 compare two zero-gap surfaces with generated p_scale=scale+abs(surface1)+abs(surface2); prescribed_shape_is_stationary_for_either_power_sign checks the derivative and symmetric perturbations"
     test: tests/thin_lens_seidel.rs
 types: [f32, f64]

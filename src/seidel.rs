@@ -287,6 +287,9 @@ fn seidel_fields<T>(s: SeidelSums<T>) -> [T; 5] {
 /// assert!((s.petzval - 2.0 / 3.0).abs() < 1e-15);
 /// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+/// [`system_seidel`] traces surfaces; [`best_form_shape`] gives the stationary shape.
 pub fn thin_lens_seidel<T: Float>(
     power: T,
     lens_index: T,
@@ -344,6 +347,9 @@ pub fn thin_lens_seidel<T: Float>(
 /// assert!((best_form_shape(1.5_f64, 1.0)? + 5.0 / 7.0).abs() < 1e-15);
 /// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
+///
+/// # See also
+/// [`thin_lens_seidel`] evaluates the five sums at this shape.
 pub fn best_form_shape<T: Float>(lens_index: T, position: T) -> Result<T, Error> {
     check_lens_index(lens_index)?;
     check_finite("position", position)?;
