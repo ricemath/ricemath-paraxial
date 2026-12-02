@@ -113,8 +113,9 @@ if __name__ == "__main__":
                 if not math.isfinite(float(dtype(float(o)))) or not np.isfinite(y):
                     rows.append("\t".join([*prefix, "NoValue", *(["-"] * 5)]))
                     continue
-                scale = abs(o) + sum(abs(v * mp.diff(lambda t, j=j: form(
-                    i, [t if k == j else x for k, x in enumerate(a)], component), v))
+                scale = abs(o) + sum(abs(v * mp.diff(
+                    lambda t, j=j, i=i, a=a, component=component: form(
+                        i, [t if k == j else x for k, x in enumerate(a)], component), v))
                     for j, v in enumerate(a))
                 scale = max(scale, mp.mpf("1e-100"))
                 units = abs(mp.mpf(float(y)) - o) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
@@ -132,7 +133,7 @@ if __name__ == "__main__":
                     x = (b[0] * ((b[1] - b[3]) * np.reciprocal(b[2] - b[4])) if i == 4 else
                          numerator * np.reciprocal(denominator))
                 rows.append("\t".join([*prefix, "-", repr(float(o)), mp.nstr(o, 60),
-                                        repr(float(scale)), str(k), repr(float(x))]))
+                                      repr(float(scale)), str(k), repr(float(x))]))
             header = (f"# gen_chromatic.py 1.0; Python {platform.python_version()}; "
                       f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; O/S 60 digits\n"
                       "# |y-o| <= k eps scale; scale=|o|+sum|a do/da|; floor 1e-100; "
