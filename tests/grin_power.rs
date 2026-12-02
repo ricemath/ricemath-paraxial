@@ -55,56 +55,36 @@ fn replay<T: Float>(data: &str) {
     }
     assert!(counts.iter().all(|&n| n >= 20));
 }
-fn properties<T: Float>() {
-    let near = |a: T, b: T| {
+fn compare<T: Float>(p: RayMatrix<T>, q: RayMatrix<T>, k: f64) {
+    for (a, b) in entries(p).into_iter().zip(entries(q)) {
+        let scale = 1.0 + a.abs().to_f64() + b.abs().to_f64();
         assert!(common::within(
             (a - b).abs().to_f64(),
-            4096.0 * common::eps::<T>() * (1.0 + a.abs().to_f64() + b.abs().to_f64())
-        ))
-    };
+            k * common::eps::<T>() * scale
+        ));
+    }
+}
+fn properties<T: Float>() {
     for l in [-2.0, 0.0, 1e-9, 0.25, 3.0] {
         for g in [0.0, 1e-9, 0.5, 2.0] {
             let (l, g) = (T::from_f64(l), T::from_f64(g));
             let m = grin_medium(l, g).unwrap();
-            near(determinant(m).unwrap(), T::ONE);
+            assert!(common::close(determinant(m).unwrap(), T::ONE, 16.0));
             for n in [0, 1, 2, 7, 1000] {
-                let p = matrix_power(m, n).unwrap();
                 let q = grin_medium(l * T::from_f64(f64::from(n)), g).unwrap();
-                for (a, b) in entries(p).into_iter().zip(entries(q)) {
-                    near(a, b);
-                }
+                compare(matrix_power(m, n).unwrap(), q, 4096.0);
             }
+            compare(matrix_power(m, 1).unwrap(), m, 0.0);
+            let q = compose(matrix_power(m, 7).unwrap(), matrix_power(m, 11).unwrap()).unwrap();
+            compare(matrix_power(m, 18).unwrap(), q, 128.0);
         }
     }
-    for m in [
-        propagation(T::MAX).unwrap(),
-        RayMatrix::new(T::ONE, T::TWO, T::ZERO, T::HALF),
-    ] {
-        for (a, b) in entries(matrix_power(m, 1).unwrap())
-            .into_iter()
-            .zip(entries(m))
-        {
-            assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-        }
-    }
-    for m in [
-        RayMatrix::new(T::ONE, T::HALF, -T::HALF, T::ONE),
-        propagation(T::HALF).unwrap(),
-    ] {
-        for (a, b) in [(0, 3), (1, 2), (7, 11)] {
-            let p = matrix_power(m, a + b).unwrap();
-            let q = compose(matrix_power(m, a).unwrap(), matrix_power(m, b).unwrap()).unwrap();
-            for (a, b) in entries(p).into_iter().zip(entries(q)) {
-                near(a, b);
-            }
-        }
-    }
-    for (a, b) in entries(grin_medium(T::MAX, T::ZERO).unwrap())
-        .into_iter()
-        .zip(entries(propagation(T::MAX).unwrap()))
-    {
-        assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-    }
+    let m = propagation(T::MAX).unwrap();
+    compare(matrix_power(m, 1).unwrap(), m, 0.0);
+    compare(grin_medium(T::MAX, T::ZERO).unwrap(), m, 0.0);
+    let m = RayMatrix::new(T::ONE, T::HALF, T::ZERO, T::HALF);
+    let q = compose(matrix_power(m, 7).unwrap(), matrix_power(m, 11).unwrap()).unwrap();
+    compare(matrix_power(m, 18).unwrap(), q, 128.0);
 }
 #[test]
 fn replay_both_precisions() {
