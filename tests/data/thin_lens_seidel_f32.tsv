@@ -729,37 +729,37 @@ best_form_shape	-	3.4028234663852886e+38;0.0	-	0.0	0.0	0.0	16	-0.0	0.0
 best_form_shape	-	3.4028234663852886e+38;1.0000000031710769e-30	-	-680564695.4351807	-680564695.4351806640625	2041694086.305542	16	-680564695.4351807	2041694086.305542
 best_form_shape	-	1.0000001192092896;2.0	-	-3.1789144511801853e-07	-0.000000317891445118018511339286512562	2.666667726304815	16	-3.1789144511801853e-07	2.666667726304815
 best_form_shape	-	1.5;-0.0	-	0.0	0.0	0.0	16	0.0	0.0
-thin_lens_seidel	-	nan;1.5;0;0;1;1	power	-	-	-	-	-
-thin_lens_seidel	-	inf;1.5;0;0;1;1	power	-	-	-	-	-
-thin_lens_seidel	-	-inf;1.5;0;0;1;1	power	-	-	-	-	-
-thin_lens_seidel	-	1;nan;0;0;1;1	lens_index	-	-	-	-	-
-thin_lens_seidel	-	1;inf;0;0;1;1	lens_index	-	-	-	-	-
-thin_lens_seidel	-	1;-inf;0;0;1;1	lens_index	-	-	-	-	-
-thin_lens_seidel	-	1;1.5;nan;0;1;1	shape	-	-	-	-	-
-thin_lens_seidel	-	1;1.5;inf;0;1;1	shape	-	-	-	-	-
-thin_lens_seidel	-	1;1.5;-inf;0;1;1	shape	-	-	-	-	-
-thin_lens_seidel	-	1;1.5;0;nan;1;1	position	-	-	-	-	-
-thin_lens_seidel	-	1;1.5;0;inf;1;1	position	-	-	-	-	-
-thin_lens_seidel	-	1;1.5;0;-inf;1;1	position	-	-	-	-	-
-thin_lens_seidel	-	1;1.5;0;0;nan;1	height	-	-	-	-	-
-thin_lens_seidel	-	1;1.5;0;0;inf;1	height	-	-	-	-	-
-thin_lens_seidel	-	1;1.5;0;0;-inf;1	height	-	-	-	-	-
-thin_lens_seidel	-	1;1.5;0;0;1;nan	lagrange	-	-	-	-	-
-thin_lens_seidel	-	1;1.5;0;0;1;inf	lagrange	-	-	-	-	-
-thin_lens_seidel	-	1;1.5;0;0;1;-inf	lagrange	-	-	-	-	-
-thin_lens_seidel	-	0;1.5;0;0;1;1	power	-	-	-	-	-
-thin_lens_seidel	-	-0.0;1.5;0;0;1;1	power	-	-	-	-	-
-thin_lens_seidel	-	1;1;0;0;1;1	lens_index	-	-	-	-	-
-thin_lens_seidel	-	1;0;0;0;1;1	lens_index	-	-	-	-	-
-thin_lens_seidel	-	1;-1;0;0;1;1	lens_index	-	-	-	-	-
-thin_lens_seidel	-	3.4028234663852886e+38;1.5;0;0;1;1	NoValue	-	-	-	-	-
-best_form_shape	-	nan;nan	lens_index	-	-	-	-	-
-best_form_shape	-	inf;nan	lens_index	-	-	-	-	-
-best_form_shape	-	-inf;nan	lens_index	-	-	-	-	-
-best_form_shape	-	1;nan	lens_index	-	-	-	-	-
-best_form_shape	-	0;nan	lens_index	-	-	-	-	-
-best_form_shape	-	-1;nan	lens_index	-	-	-	-	-
-best_form_shape	-	1.5;nan	position	-	-	-	-	-
-best_form_shape	-	1.5;inf	position	-	-	-	-	-
-best_form_shape	-	1.5;-inf	position	-	-	-	-	-
-best_form_shape	-	3.4028234663852886e+38;3.4028234663852886e+38	NoValue	-	-	-	-	-
+thin_lens_seidel	-	nan;1.5;0;0;1;1	power	-	-	-	-	-	-
+thin_lens_seidel	-	inf;1.5;0;0;1;1	power	-	-	-	-	-	-
+thin_lens_seidel	-	-inf;1.5;0;0;1;1	power	-	-	-	-	-	-
+thin_lens_seidel	-	1;nan;0;0;1;1	lens_index	-	-	-	-	-	-
+thin_lens_seidel	-	1;inf;0;0;1;1	lens_index	-	-	-	-	-	-
+thin_lens_seidel	-	1;-inf;0;0;1;1	lens_index	-	-	-	-	-	-
+thin_lens_seidel	-	1;1.5;nan;0;1;1	shape	-	-	-	-	-	-
+thin_lens_seidel	-	1;1.5;inf;0;1;1	shape	-	-	-	-	-	-
+thin_lens_seidel	-	1;1.5;-inf;0;1;1	shape	-	-	-	-	-	-
+thin_lens_seidel	-	1;1.5;0;nan;1;1	position	-	-	-	-	-	-
+thin_lens_seidel	-	1;1.5;0;inf;1;1	position	-	-	-	-	-	-
+thin_lens_seidel	-	1;1.5;0;-inf;1;1	position	-	-	-	-	-	-
+thin_lens_seidel	-	1;1.5;0;0;nan;1	height	-	-	-	-	-	-
+thin_lens_seidel	-	1;1.5;0;0;inf;1	height	-	-	-	-	-	-
+thin_lens_seidel	-	1;1.5;0;0;-inf;1	height	-	-	-	-	-	-
+thin_lens_seidel	-	1;1.5;0;0;1;nan	lagrange	-	-	-	-	-	-
+thin_lens_seidel	-	1;1.5;0;0;1;inf	lagrange	-	-	-	-	-	-
+thin_lens_seidel	-	1;1.5;0;0;1;-inf	lagrange	-	-	-	-	-	-
+thin_lens_seidel	-	0;1.5;0;0;1;1	power	-	-	-	-	-	-
+thin_lens_seidel	-	-0.0;1.5;0;0;1;1	power	-	-	-	-	-	-
+thin_lens_seidel	-	1;1;0;0;1;1	lens_index	-	-	-	-	-	-
+thin_lens_seidel	-	1;0;0;0;1;1	lens_index	-	-	-	-	-	-
+thin_lens_seidel	-	1;-1;0;0;1;1	lens_index	-	-	-	-	-	-
+thin_lens_seidel	-	3.4028234663852886e+38;1.5;0;0;1;1	NoValue	-	-	-	-	-	-
+best_form_shape	-	nan;nan	lens_index	-	-	-	-	-	-
+best_form_shape	-	inf;nan	lens_index	-	-	-	-	-	-
+best_form_shape	-	-inf;nan	lens_index	-	-	-	-	-	-
+best_form_shape	-	1;nan	lens_index	-	-	-	-	-	-
+best_form_shape	-	0;nan	lens_index	-	-	-	-	-	-
+best_form_shape	-	-1;nan	lens_index	-	-	-	-	-	-
+best_form_shape	-	1.5;nan	position	-	-	-	-	-	-
+best_form_shape	-	1.5;inf	position	-	-	-	-	-	-
+best_form_shape	-	1.5;-inf	position	-	-	-	-	-	-
+best_form_shape	-	3.4028234663852886e+38;3.4028234663852886e+38	NoValue	-	-	-	-	-	-
