@@ -185,14 +185,21 @@ pub fn waist_after_system<T: Float>(
 pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error> {
     for (name, q) in [("q1", q1), ("q2", q2)] {
         if !q.re.is_finite() || !q.im.is_finite() || q.im <= T::ZERO {
-            return Err(invalid(name, "finite parts and positive imaginary part required"));
+            return Err(invalid(
+                name,
+                "finite parts and positive imaginary part required",
+            ));
         }
     }
     let difference = q1.re - q2.re;
     let (difference, im1, im2) = if difference.is_finite() {
         (difference, q1.im, q2.im)
     } else {
-        (q1.re * T::HALF - q2.re * T::HALF, q1.im * T::HALF, q2.im * T::HALF)
+        (
+            q1.re * T::HALF - q2.re * T::HALF,
+            q1.im * T::HALF,
+            q2.im * T::HALF,
+        )
     };
     let scale = difference.abs().max(im1).max(im2);
     let (x, a, b) = (difference / scale, im1 / scale, im2 / scale);
@@ -222,8 +229,20 @@ pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error
 /// ```
 /// # See also
 /// [`waist_after_system`], [`mode_overlap`].
-pub fn mode_matching_distances<T: Float>(waist_in: T, waist_out: T, focal_length: T, wavelength: T, index: T) -> Result<(T, T), Error> {
-    for (name, value) in [("waist_in", waist_in), ("waist_out", waist_out), ("focal_length", focal_length), ("wavelength", wavelength), ("index", index)] {
+pub fn mode_matching_distances<T: Float>(
+    waist_in: T,
+    waist_out: T,
+    focal_length: T,
+    wavelength: T,
+    index: T,
+) -> Result<(T, T), Error> {
+    for (name, value) in [
+        ("waist_in", waist_in),
+        ("waist_out", waist_out),
+        ("focal_length", focal_length),
+        ("wavelength", wavelength),
+        ("index", index),
+    ] {
         check_positive(name, value)?;
     }
     let f0 = ((T::PI * index) * waist_in) * (waist_out / wavelength);
@@ -232,7 +251,10 @@ pub fn mode_matching_distances<T: Float>(waist_in: T, waist_out: T, focal_length
         return Err(no_value("focal length is below the matching threshold"));
     }
     let x = (focal_length - f0).sqrt() * focal_length.sqrt() * (T::ONE + f0 / focal_length).sqrt();
-    let (d1, d2) = (focal_length + (waist_in / waist_out) * x, focal_length + (waist_out / waist_in) * x);
+    let (d1, d2) = (
+        focal_length + (waist_in / waist_out) * x,
+        focal_length + (waist_out / waist_in) * x,
+    );
     fields(&[d1, d2])?;
     Ok((d1, d2))
 }
