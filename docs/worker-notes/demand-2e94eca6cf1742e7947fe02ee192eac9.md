@@ -7,3 +7,4 @@ Confirmed tests fail on missing Go symbols. Implemented all seven types and floa
 Focused race tests pass, including 376 fixture-input rows. Gate has passed fixture integrity, Rust lint, std tests and C checks; continuing through no_std and Go checks.
 Gate passed Rust std/no_std tests, embedded builds, generated C header and 241 C smoke checks. Go build/vet/lint stages are now running; implementation remains 355 lines.
 Gate found revive package-comment placement in float.go; moved the helper comment below the package/import. Rerunning gate with a writable golangci-lint cache to avoid sandbox cache warnings.
+Rerun reports zero Go lint issues and all race tests pass. Only the three requested Go files and the mandated worker notes differ from the initial checkout; cross-build gate steps remain.
