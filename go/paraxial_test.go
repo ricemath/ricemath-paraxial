@@ -134,6 +134,9 @@ func TestFixtureNumbers(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestFixtureLists(t *testing.T) {
 	for _, sep := range []string{";", ","} {
 		values, err := fixture.Floats("1"+sep+"2", sep)
 		if err != nil || !reflect.DeepEqual(values, []float64{1, 2}) {
