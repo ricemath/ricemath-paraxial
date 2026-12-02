@@ -30,7 +30,7 @@ def best(a: list) -> list:
     return [-((n-1)*((n+1)/(n+2))*y)*2]
 
 
-def surfaces(a: list) -> list:
+def surfaces(a: list, *, condition: bool = False) -> list:
     """Route S: surface forms and paraxial refraction, without closed lens forms."""
     p, n, x, y, h, lag = a
     c1, c2 = (x+1)*p/(2*(n-1)), (x-1)*p/(2*(n-1))
@@ -38,7 +38,7 @@ def surfaces(a: list) -> list:
     first = FORMULAS.seidel_o([c1, mp.mpf(1), n, h, u, mp.mpf(0), ub])
     up = (u-h*c1*(n-1))/n
     second = FORMULAS.seidel_o([c2, n, mp.mpf(1), h, up, mp.mpf(0), ub/n])
-    return [first[f]+second[f] for f in FIELDS]
+    return [abs(first[f])+abs(second[f]) if condition else first[f]+second[f] for f in FIELDS]
 
 
 def rows(a: list, dtype: type, *, stationary: bool = False) -> list[str]:
@@ -51,6 +51,7 @@ def rows(a: list, dtype: type, *, stationary: bool = False) -> list[str]:
     if not stationary:
         assert all(abs(o-s) <= mp.mpf('1e-55')*max(1, abs(o))
                    for o, s in zip(oracle, surfaces(am), strict=True))
+    conditioning = [mp.mpf(0)] if stationary else surfaces(am, condition=True)
     result = []
     for i, value in enumerate(oracle):
         scale = abs(value) + sum(abs(v*mp.diff(
@@ -64,7 +65,7 @@ def rows(a: list, dtype: type, *, stationary: bool = False) -> list[str]:
             'best_form_shape' if stationary else 'thin_lens_seidel',
             '-' if stationary else FIELDS[i], ';'.join(repr(float(v)) for v in typed),
             '-', repr(float(value)), mp.nstr(value, 30), repr(float(scale)), str(k),
-            repr(float(cross[i]))]))
+            repr(float(cross[i])), repr(float(scale+conditioning[i]))]))
     return result
 
 
@@ -99,8 +100,8 @@ def generate(date: str, dtype: type, suffix: str) -> None:
               '# O: closed forms; S: two zero-gap surface sums at 60 digits; X: numpy float64',
               '# bound: abs(y-o)<=k eps scale; scale=abs(o)+sum(abs(a do/da))',
               '# k=max(16,ceil(4 mirror_error/(eps scale))); eps=2^-52 or 2^-23',
-              '# P: two-surface sums; zero distortion bound=32 eps abs(H^3/h^2 (1-1/n^2))',
-              '# function\tvariant\targs\terror\to\to_dec\tscale\tk\tx']
+              '# P: abs(surface_sum-o)<=k eps p_scale; p_scale=scale+abs(surface1)+abs(surface2)',
+              '# function\tvariant\targs\terror\to\to_dec\tscale\tk\tx\tp_scale']
     for i in range(120):
         a = [(-1 if i % 2 else 1)*0.125, 1.4+(i % 6)*0.1,
              -3+(i % 7), -2+(i // 7 % 5), (-1 if i % 4 else 1)*(0.5+(i % 3)*0.25),

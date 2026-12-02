@@ -66,15 +66,8 @@ fn replay<T: Float>(text: &str) {
                     ("distortion", s.distortion),
                 ],
             );
-            // The identically zero distortion cancels nonzero surface terms.
-            let surface_bound = if c[1] == "distortion" {
-                let cancellation = (lag * lag * lag / (h * h) * (T::ONE - T::ONE / (n * n)))
-                    .abs()
-                    .to_f64();
-                32.0 * common::eps::<T>() * cancellation
-            } else {
-                bound
-            };
+            // Independent surface magnitudes account for cancellation at zero sums.
+            let surface_bound = common::num(c[7]) * common::eps::<T>() * common::num(c[9]);
             assert!(
                 common::within((v.to_f64() - o).abs(), surface_bound),
                 "surface: {line}"
