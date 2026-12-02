@@ -239,3 +239,10 @@ func TestReplayHelpers(t *testing.T) {
 	}
 	requireClose(t, ray([]float32{3, 4}).Slope, float32(4), 0)
 }
+
+func must[T any](v T, e error) T {
+	if e != nil {
+		panic(e)
+	}
+	return v
+}

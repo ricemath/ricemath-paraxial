@@ -42,20 +42,15 @@ func cardinalReplay[T Float](t *testing.T) {
 }
 func TestCardinalReplay(t *testing.T) { cardinalReplay[float64](t); cardinalReplay[float32](t) }
 func TestNewCardinalPointsProperties(t *testing.T) {
+	var e error
 	for _, f := range []float64{0.125, 0.3, 2, -0.5} {
-		c, e := NewCardinalPoints(NewRayMatrix(1.0, 0, -1/f, 1), 1, 1)
-		if e != nil {
-			t.Fatal(e)
-		}
+		c := must(NewCardinalPoints(NewRayMatrix(1.0, 0, -1/f, 1), 1, 1))
 		for i, w := range []float64{1 / f, -f, f, 0, 0, 0, 0} {
 			requireClose(t, cardinalValues(c)[i], w, 4)
 		}
 	}
 	m := NewRayMatrix(1-0.07/0.3, 0.02+0.07*(1-0.02/0.3), -1/0.3, 1-0.02/0.3)
-	c, e := NewCardinalPoints(m, 1, 1)
-	if e != nil {
-		t.Fatal(e)
-	}
+	c := must(NewCardinalPoints(m, 1, 1))
 	if math.Abs(-m.C*c.FrontFocalPoint+m.D) > 1e-14 {
 		t.Fatal("front focus")
 	}
@@ -67,10 +62,7 @@ func TestNewCardinalPointsProperties(t *testing.T) {
 		t.Fatal(e)
 	}
 	for _, d := range []float64{-0.25, 0.125} {
-		shift, e := NewCardinalPoints(NewRayMatrix(m.A, m.B-m.A*d, m.C, m.D-m.C*d), 1, 1.5)
-		if e != nil {
-			t.Fatal(e)
-		}
+		shift := must(NewCardinalPoints(NewRayMatrix(m.A, m.B-m.A*d, m.C, m.D-m.C*d), 1, 1.5))
 		want := cardinalValues(c)
 		for _, i := range []int{1, 3, 5} {
 			want[i] -= d
@@ -113,14 +105,8 @@ func TestMatrixFromCardinalSystemImageProperties(t *testing.T) {
 	for _, p := range []float64{-3, 0.125, 2} {
 		for _, a := range [][4]float64{{0, 0, 1, 1}, {-0.25, 0.125, 1, 1.5}, {0.5, -0.25, 1.75, 1}} {
 			h, k, n, q := a[0], a[1], a[2], a[3]
-			m, e := MatrixFromCardinal(p, h, k, n, q)
-			if e != nil {
-				t.Fatal(e)
-			}
-			c, e := NewCardinalPoints(m, n, q)
-			if e != nil {
-				t.Fatal(e)
-			}
+			m := must(MatrixFromCardinal(p, h, k, n, q))
+			c := must(NewCardinalPoints(m, n, q))
 			for i, v := range []float64{c.Power, c.FrontPrincipalPoint, c.BackPrincipalPoint, m.A*m.D - m.B*m.C} {
 				w := []float64{p, h, k, n / q}[i]
 				if !within(math.Abs(v-w), 64*eps[float64]()*(1+math.Abs(v)+math.Abs(w))) {
@@ -131,10 +117,7 @@ func TestMatrixFromCardinalSystemImageProperties(t *testing.T) {
 	}
 	for _, f := range []float64{-2, 0.25, 3} {
 		for _, s := range []float64{-3, 0, 0.125, 0.5, 4} {
-			v, e := SystemImage(NewRayMatrix(1.0, 0, -1/f, 1), s)
-			if e != nil {
-				t.Fatal(e)
-			}
+			v := must(SystemImage(NewRayMatrix(1.0, 0, -1/f, 1), s))
 			want := f / (s - f)
 			requireClose(t, v.Distance, s*want, 64)
 			requireClose(t, v.Magnification, -want, 64)
@@ -150,14 +133,8 @@ func TestNewCardinalPointsThinLens(t *testing.T) {
 }
 
 func TestNewCardinalPointsF32AgreesWithF64(t *testing.T) {
-	a, e := NewCardinalPoints(NewRayMatrix(0.75, 0.125, -2, 0.5), 1, 1.5)
-	if e != nil {
-		t.Fatal(e)
-	}
-	b, e := NewCardinalPoints(NewRayMatrix(float32(0.75), 0.125, -2, 0.5), 1, 1.5)
-	if e != nil {
-		t.Fatal(e)
-	}
+	a := must(NewCardinalPoints(NewRayMatrix(0.75, 0.125, -2, 0.5), 1, 1.5))
+	b := must(NewCardinalPoints(NewRayMatrix(float32(0.75), 0.125, -2, 0.5), 1, 1.5))
 	for i, x := range cardinalValues(b) {
 		w := cardinalValues(a)[i]
 		if !within(math.Abs(float64(x)-w), 1e-5*math.Abs(w)) {

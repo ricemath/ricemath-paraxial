@@ -77,11 +77,9 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 }
 
 func beamProperties[T Float](t *testing.T) {
+	var e error
 	q := NewComplex(T(-1.25), T(0.5))
-	z, e := TransformQ(RayMatrixIdentity[T](), q)
-	if e != nil {
-		t.Fatal(e)
-	}
+	z := must(TransformQ(RayMatrixIdentity[T](), q))
 	requireClose(t, z.Re, q.Re, 0)
 	requireClose(t, z.Im, q.Im, 0)
 	for _, d := range []T{0.75, -0.5} {
@@ -129,28 +127,16 @@ func TestTransformQProductAndWaistAfterSystemMatchedLens(t *testing.T) {
 		d, f, re, im := a[0], a[1], a[2], a[3]
 		q := NewComplex(re, im)
 		lens := NewRayMatrix(1.0, 0, -1/f, 1)
-		z, e := TransformQ(lens, q)
-		if e != nil {
-			t.Fatal(e)
-		}
-		step, e := TransformQ(NewRayMatrix(1.0, d, 0, 1), z)
-		if e != nil {
-			t.Fatal(e)
-		}
-		whole, e := TransformQ(NewRayMatrix(1-d/f, d, -1/f, 1), q)
-		if e != nil {
-			t.Fatal(e)
-		}
+		z := must(TransformQ(lens, q))
+		step := must(TransformQ(NewRayMatrix(1.0, d, 0, 1), z))
+		whole := must(TransformQ(NewRayMatrix(1-d/f, d, -1/f, 1), q))
 		if !within(math.Abs(step.Re-whole.Re), 1e-13*math.Hypot(re, im)) || !within(math.Abs(step.Im-whole.Im), 1e-13*math.Hypot(re, im)) {
 			t.Fatal("product")
 		}
 	}
 	for _, a := range [][2]float64{{1, 1}, {2, 0.5}, {0.25, 0.8}} {
 		f, w := a[0], a[1]
-		out, e := WaistAfterSystem(NewRayMatrix(1.0, 0, -1/f, 1), NewWaist(w, 0.0), math.Pi*w*w/f, 1, 1)
-		if e != nil {
-			t.Fatal(e)
-		}
+		out := must(WaistAfterSystem(NewRayMatrix(1.0, 0, -1/f, 1), NewWaist(w, 0.0), math.Pi*w*w/f, 1, 1))
 		if !within(math.Abs(out.Position-f/2), 1e-13*math.Abs(f/2)) || !within(math.Abs(out.Radius-w/math.Sqrt2), 1e-13*math.Abs(w/math.Sqrt2)) {
 			t.Fatal(out)
 		}
@@ -167,14 +153,8 @@ func TestTransformQIdentity(t *testing.T) {
 
 func TestTransformQWaistAfterSystemF32AgreesWithF64(t *testing.T) {
 	for _, m := range []RayMatrix[float64]{NewRayMatrix(1.0, 0, -0.5, 1), NewRayMatrix(1.0, 0.4, 0, 1)} {
-		a, e := TransformQ(m, NewComplex(0.3, 1.2))
-		if e != nil {
-			t.Fatal(e)
-		}
-		b, e := TransformQ(NewRayMatrix(float32(m.A), float32(m.B), float32(m.C), float32(m.D)), NewComplex(float32(0.3), float32(1.2)))
-		if e != nil {
-			t.Fatal(e)
-		}
+		a := must(TransformQ(m, NewComplex(0.3, 1.2)))
+		b := must(TransformQ(NewRayMatrix(float32(m.A), float32(m.B), float32(m.C), float32(m.D)), NewComplex(float32(0.3), float32(1.2))))
 		for i, x := range []float64{float64(b.Re), float64(b.Im)} {
 			w := []float64{a.Re, a.Im}[i]
 			if !within(math.Abs(x-w), 1e-5*math.Abs(w)) {
@@ -182,14 +162,8 @@ func TestTransformQWaistAfterSystemF32AgreesWithF64(t *testing.T) {
 			}
 		}
 	}
-	a, e := WaistAfterSystem(NewRayMatrix(1.0, 0, -10, 1), NewWaist(1e-3, -0.02), 1e-6, 1, 1)
-	if e != nil {
-		t.Fatal(e)
-	}
-	b, e := WaistAfterSystem(NewRayMatrix(float32(1), 0, -10, 1), NewWaist(float32(1e-3), float32(-0.02)), 1e-6, 1, 1)
-	if e != nil {
-		t.Fatal(e)
-	}
+	a := must(WaistAfterSystem(NewRayMatrix(1.0, 0, -10, 1), NewWaist(1e-3, -0.02), 1e-6, 1, 1))
+	b := must(WaistAfterSystem(NewRayMatrix(float32(1), 0, -10, 1), NewWaist(float32(1e-3), float32(-0.02)), 1e-6, 1, 1))
 	for i, x := range []float64{float64(b.Radius), float64(b.Position)} {
 		w := []float64{a.Radius, a.Position}[i]
 		if !within(math.Abs(x-w), 1e-5*math.Abs(w)) {
