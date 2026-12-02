@@ -1,5 +1,6 @@
 /* C99 checks of the generated declarations against the Rust static library. */
 #include "ricemath_paraxial.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -54,12 +55,131 @@ static void check(int condition, const char *name)
     check(rm_paraxial_system_matrix##S(NULL, 0, &out, NULL) == 259, "null slice" #S); \
 } while (0)
 
+
+/* Given the public detail type, check its documented ABI without host conditions. */
+static void detail_layout(void)
+{
+    check(sizeof(rm_paraxial_error_detail) == 208, "detail size");
+#define DETAIL_OFFSET(F, N) \
+    check(offsetof(rm_paraxial_error_detail, F) == (N), "detail offset " #F)
+    DETAIL_OFFSET(code, 0);
+    DETAIL_OFFSET(set, 4);
+    DETAIL_OFFSET(expected, 8);
+    DETAIL_OFFSET(found, 16);
+    DETAIL_OFFSET(index, 24);
+    DETAIL_OFFSET(expected_value, 32);
+    DETAIL_OFFSET(found_value, 40);
+    DETAIL_OFFSET(field, 48);
+    DETAIL_OFFSET(reason, 80);
+#undef DETAIL_OFFSET
+    check(RM_PARAXIAL_DETAIL_EXPECTED == 1, "expected bit");
+    check(RM_PARAXIAL_DETAIL_FOUND == 2, "found bit");
+    check(RM_PARAXIAL_DETAIL_INDEX == 4, "index bit");
+    check(RM_PARAXIAL_DETAIL_EXPECTED_VALUE == 8, "expected value bit");
+    check(RM_PARAXIAL_DETAIL_FOUND_VALUE == 16, "found value bit");
+}
+
+/* Given dirty details, errors populate them and a later success clears every byte. */
+#define DETAIL_ERRORS(S, T) do { \
+    rm_paraxial_error_detail d, zero; \
+    rm_paraxial_ray_matrix##S out = {17, 19, 23, 29}; \
+    rm_paraxial_ray_matrix##S elements[65] = {{1, 0, 0, 1}}; \
+    rm_paraxial_waist##S w = {17, 19}; \
+    (void)memset(&zero, 0, sizeof zero); \
+    (void)memset(&d, 0x5a, sizeof d); \
+    check(rm_paraxial_thin_lens##S(0, &out, &d) == 257, "detail lens code" #S); \
+    check(d.code == 257 && d.set == 0, "detail lens status" #S); \
+    check(strcmp(d.field, "focal_length") == 0, "detail lens field" #S); \
+    check(strcmp(d.reason, "must not be 0") == 0, "detail lens reason" #S); \
+    check(out.a == 17 && out.b == 19 && out.c == 23 && out.d == 29, \
+          "detail lens preserves output" #S); \
+    check(rm_paraxial_propagation##S(0, &out, &d) == 0, "clear error code" #S); \
+    check(memcmp(&d, &zero, sizeof d) == 0, "clear earlier error" #S); \
+    (void)memset(&d, 0x5a, sizeof d); \
+    check(rm_paraxial_system_matrix##S(elements, 65, &out, &d) == 513, \
+          "detail length code" #S); \
+    check(d.code == 513 && strcmp(d.field, "elements_len") == 0, \
+          "detail length field" #S); \
+    check(d.set == 3 && d.expected == 64 && d.found == 65, "detail length numbers" #S); \
+    (void)memset(&d, 0x5a, sizeof d); \
+    check(rm_paraxial_cavity_waist##S(2, 1, 1, (T)633e-9, &w, &d) == 2, \
+          "detail cavity code" #S); \
+    check(d.code == 2 && d.field[0] == '\0' && d.set == 0, "detail cavity status" #S); \
+    check(strcmp(d.reason, "the cavity is not stable") == 0, "detail cavity reason" #S); \
+    (void)memset(&d, 0x5a, sizeof d); \
+    check(rm_paraxial_propagation##S(0, NULL, &d) == 515, "detail null code" #S); \
+    check(d.code == 515 && strcmp(d.field, "out") == 0 && d.set == 0, \
+          "detail null field" #S); \
+    check(strcmp(d.reason, "the pointer is null") == 0, "detail null reason" #S); \
+    check(rm_paraxial_thin_lens##S(0, &out, NULL) == 257, "no detail lens" #S); \
+    check(rm_paraxial_system_matrix##S(elements, 65, &out, NULL) == 513, \
+          "no detail length" #S); \
+    check(rm_paraxial_cavity_waist##S(2, 1, 1, (T)633e-9, &w, NULL) == 2, \
+          "no detail cavity" #S); \
+    check(rm_paraxial_propagation##S(0, NULL, NULL) == 515, "no detail null" #S); \
+} while (0)
+
+#define VALID_CALL(CALL, FINITE) do { \
+    (void)memset(&d, 0x5a, sizeof d); \
+    check((CALL) == 0, #CALL " status"); \
+    check((FINITE), #CALL " finite output"); \
+    check(memcmp(&d, &zero, sizeof d) == 0, #CALL " zero detail"); \
+} while (0)
+#define FINITE_W(W) (isfinite((W).radius) && isfinite((W).position))
+#define FINITE_M(M) (isfinite((M).a) && isfinite((M).b) && isfinite((M).c) && isfinite((M).d))
+
+/* When each part 2 function succeeds, all outputs are finite and details are zero. */
+#define VALID_OPTICS(S, T) do { \
+    rm_paraxial_error_detail d, zero; \
+    rm_paraxial_ray_matrix##S propagation = {1, 1, 0, 1}, lens = {1, 0, -2, 1}, m; \
+    rm_paraxial_complex##S q = {(T)0.5, 2}, transformed; \
+    rm_paraxial_waist##S waist = {(T)1e-3, -1}, w; \
+    rm_paraxial_image##S image; \
+    rm_paraxial_cardinal_points_result##S points; \
+    rm_paraxial_ray##S marginal = {(T)1e-3, 0}, chief = {0, (T)0.01}; \
+    rm_paraxial_seidel_sums##S sums; \
+    T scalar = 0, second = 0; \
+    (void)memset(&zero, 0, sizeof zero); \
+    VALID_CALL(rm_paraxial_rayleigh_range##S((T)1e-3, (T)633e-9, 1, &scalar, &d), isfinite(scalar)); \
+    VALID_CALL(rm_paraxial_beam_radius##S((T)1e-3, (T)4.96, 1, &scalar, &d), isfinite(scalar)); \
+    VALID_CALL(rm_paraxial_wavefront_curvature##S((T)4.96, 1, &scalar, &d), isfinite(scalar)); \
+    VALID_CALL(rm_paraxial_gouy_phase##S((T)4.96, 1, &scalar, &d), isfinite(scalar)); \
+    VALID_CALL(rm_paraxial_divergence_half_angle##S((T)1e-3, (T)633e-9, 1, &scalar, &d), isfinite(scalar)); \
+    VALID_CALL(rm_paraxial_waist_from_beam##S((T)2e-3, (T)0.1, (T)633e-9, 1, &w, &d), FINITE_W(w)); \
+    VALID_CALL(rm_paraxial_transform_q##S(&propagation, &q, &transformed, &d), \
+               isfinite(transformed.re) && isfinite(transformed.im)); \
+    VALID_CALL(rm_paraxial_waist_after_system##S(&lens, &waist, (T)633e-9, 1, 1, &w, &d), FINITE_W(w)); \
+    VALID_CALL(rm_paraxial_g_parameter##S((T)0.5, 1, &scalar, &d), isfinite(scalar)); \
+    VALID_CALL(rm_paraxial_cavity_waist##S((T)0.5, 1, 1, (T)633e-9, &w, &d), FINITE_W(w)); \
+    VALID_CALL(rm_paraxial_mirror_spot_radii##S((T)0.5, 1, 1, (T)633e-9, &scalar, &second, &d), \
+               isfinite(scalar) && isfinite(second)); \
+    VALID_CALL(rm_paraxial_gouy_phase_one_pass##S((T)0.5, 1, 1, &scalar, &d), isfinite(scalar)); \
+    VALID_CALL(rm_paraxial_thick_lens_matrix##S((T)0.02, (T)-0.02, (T)0.005, (T)1.5, 1, &m, &d), FINITE_M(m)); \
+    VALID_CALL(rm_paraxial_thick_lens_focal_length##S((T)0.02, (T)-0.02, (T)0.005, (T)1.5, 1, &scalar, &d), \
+               isfinite(scalar)); \
+    VALID_CALL(rm_paraxial_thin_lens_image##S((T)0.1, (T)-0.3, &image, &d), \
+               isfinite(image.distance) && isfinite(image.magnification)); \
+    VALID_CALL(rm_paraxial_cardinal_points##S(&m, 1, 1, &points, &d), \
+               isfinite(points.power) && isfinite(points.front_focal_point) && \
+               isfinite(points.back_focal_point) && isfinite(points.front_principal_point) && \
+               isfinite(points.back_principal_point) && isfinite(points.front_nodal_point) && \
+               isfinite(points.back_nodal_point)); \
+    VALID_CALL(rm_paraxial_surface_seidel##S((T)0.02, 1, (T)1.5, &marginal, &chief, &sums, &d), \
+               isfinite(sums.spherical) && isfinite(sums.coma) && isfinite(sums.astigmatism) && \
+               isfinite(sums.petzval) && isfinite(sums.distortion)); \
+} while (0)
+
 int main(void)
 {
     static const char *const names[] = {
         "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"
     };
     int32_t code;
+    detail_layout();
+    DETAIL_ERRORS(, double);
+    DETAIL_ERRORS(_f32, float);
+    VALID_OPTICS(, double);
+    VALID_OPTICS(_f32, float);
     PRECISION(, double);
     PRECISION(_f32, float);
     check(rm_paraxial_error_kind(257) == 1, "positioned kind");
