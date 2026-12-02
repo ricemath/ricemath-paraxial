@@ -62,12 +62,12 @@ func inputs(fn any, a []float64) []reflect.Value {
 	var take func(reflect.Type) reflect.Value
 	take = func(typ reflect.Type) reflect.Value {
 		v := reflect.New(typ).Elem()
-		switch typ.Kind() {
-		case reflect.Struct:
+		switch {
+		case typ.Kind() == reflect.Struct:
 			for i := 0; i < v.NumField(); i++ {
 				v.Field(i).Set(take(typ.Field(i).Type))
 			}
-		case reflect.Slice:
+		case typ.Kind() == reflect.Slice:
 			v = reflect.MakeSlice(typ, len(a)/typ.Elem().NumField(), len(a)/typ.Elem().NumField())
 			for i := 0; i < v.Len(); i++ {
 				v.Index(i).Set(take(typ.Elem()))
@@ -154,7 +154,6 @@ func checkWidth(t *testing.T, width int) {
 			y, ye := evaluate(foreign, a, row[1])
 			if !sameError(xe, ye) {
 				t.Errorf("%s %v errors: %v / %v", tc.name, a, xe, ye)
-				continue
 			}
 			if row[3] != "-" {
 				var input *p.InvalidInputError
