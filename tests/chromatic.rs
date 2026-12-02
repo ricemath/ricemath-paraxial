@@ -70,6 +70,9 @@ fn properties<T: Float>() {
                     16.0 * common::eps::<T>() * scale.to_f64()
                 ));
             };
+            let (d, f) = (T::ONE + T::HALF, T::ONE + T::HALF + T::ONE / v);
+            close(abbe_number(d, f, d).unwrap() * (f - d) - T::HALF, T::ONE);
+            close(partial_dispersion(f, d, f, d).unwrap() - T::ONE, T::ONE);
             close(a + b - p, a.abs() + b.abs() + p.abs());
             close(a / v + b / w, a.abs() / v + b.abs() / w);
             close(
@@ -79,13 +82,6 @@ fn properties<T: Float>() {
             close(axial_colour(p, v).unwrap() * v - p, p.abs());
         }
     }
-    assert!(matches!(
-        secondary_spectrum(T::ZERO, T::NAN, T::ZERO, T::NAN, T::ZERO),
-        Err(Error::InvalidInput {
-            name: "focal_length",
-            ..
-        })
-    ));
 }
 
 #[test]

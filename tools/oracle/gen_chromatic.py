@@ -46,15 +46,12 @@ def independent(i: int, a: list, component: int) -> np.float64:
 def secondary_checks() -> None:
     """Route S: exact lens powers linearized at d; doublet linear equations."""
     for v in range(20, 96):
-        f, d, shape = mp.mpf(2), mp.mpf("1.5"), mp.mpf(1)
-        delta = (d - 1) / v
+        delta = mp.mpf("0.5") / v
         # Exact f_C-f_F has positive sign. Its first-order term is f/V;
         # finite dispersion also contains higher-order terms, absent from the API.
-        def gap(t: mp.mpf, d: mp.mpf = d, delta: mp.mpf = delta,
-                shape: mp.mpf = shape) -> mp.mpf:
-            return (1 / ((d - t * delta / 2 - 1) * shape)
-                    - 1 / ((d + t * delta / 2 - 1) * shape))
-        assert mp.almosteq(mp.diff(gap, 0), f / v)
+        def gap(t: mp.mpf, delta: mp.mpf = delta) -> mp.mpf:
+            return 1 / (mp.mpf("0.5") - t * delta / 2) - 1 / (mp.mpf("0.5") + t * delta / 2)
+        assert mp.almosteq(mp.diff(gap, 0), mp.mpf(2) / v)
         w = mp.mpf(115 - v)
         if w != v:
             p1, p2 = mp.lu_solve([[1, 1], [1 / mp.mpf(v), 1 / w]], [1, 0])
@@ -118,6 +115,7 @@ def generate(date: str) -> None:
                         a = list(base)
                         a[j] = bad
                         rows.append(row(i, a, dtype))
+                rows.append(row(i, [0] * len(names), dtype))  # First-invalid precedence.
                 a = list(base)
                 if i != 2:
                     a[-1] = a[-2 if i != 4 else -3]

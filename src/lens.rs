@@ -216,9 +216,7 @@ pub fn abbe_number<T: Float>(index_d: T, index_f: T, index_c: T) -> Result<T, Er
     check_positive("index_d", index_d)?;
     check_positive("index_f", index_f)?;
     check_positive("index_c", index_c)?;
-    if (index_f - index_c).abs() <= T::ZERO {
-        return Err(crate::error::invalid("index_c", "must differ from index_f"));
-    }
+    check_non_zero("index_c", index_f - index_c)?;
     value((index_d - T::ONE) / (index_f - index_c))
 }
 
@@ -246,9 +244,7 @@ pub fn partial_dispersion<T: Float>(
     check_positive("index_long", index_long)?;
     check_positive("index_f", index_f)?;
     check_positive("index_c", index_c)?;
-    if (index_f - index_c).abs() <= T::ZERO {
-        return Err(crate::error::invalid("index_c", "must differ from index_f"));
-    }
+    check_non_zero("index_c", index_f - index_c)?;
     value((index_short - index_long) / (index_f - index_c))
 }
 
@@ -276,8 +272,8 @@ pub fn axial_colour<T: Float>(focal_length: T, abbe: T) -> Result<T, Error> {
 /// Inputs are finite and nonzero. Power has inverse-length units; either Abbe sign is accepted.
 /// The thin lenses are in contact. Their powers sum and cancel first-order axial colour.
 /// # Errors
-/// [`Error::InvalidInput`] for nonfinite or zero inputs, or equal Abbe numbers
-/// (`abbe_2`). [`Error::NoValue`] for a nonfinite component power.
+/// [`Error::InvalidInput`] for nonfinite/zero inputs or equal Abbe numbers (`abbe_2`).
+/// [`Error::NoValue`] for a nonfinite component power.
 /// # Examples
 /// ```
 /// use ricemath_paraxial::lens::achromat_powers;
@@ -301,7 +297,6 @@ pub fn achromat_powers<T: Float>(power: T, abbe_1: T, abbe_2: T) -> Result<(T, T
 }
 
 /// Secondary spectrum `f (partial_1 - partial_2)/(V1 - V2)` of a contact achromat.
-///
 /// # Usage
 /// Partial dispersions are finite; focal length and Abbe numbers are finite and nonzero.
 /// The result uses the focal length unit. Equal partial dispersions give zero.
