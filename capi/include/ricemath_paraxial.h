@@ -55,7 +55,7 @@ typedef struct rm_paraxial_seidel_sums_f32 { float spherical; /* Spherical aberr
 #define RM_PARAXIAL_DETAIL_EXPECTED_VALUE 8
 #define RM_PARAXIAL_DETAIL_FOUND_VALUE 16
 typedef struct rm_paraxial_error_detail { int32_t code; /* Status code, including the C argument position. */ uint32_t set; /* Bits identifying valid numeric fields; other numbers are zero. */ uint64_t expected; /* Expected integer, if its bit is set. */ uint64_t found; /* Found integer, if its bit is set. */ uint64_t index; /* Index, if its bit is set. */ double expected_value; /* Expected floating value, if its bit is set. */ double found_value; /* Found floating value, if its bit is set. */ char field[32]; /* Core field name as NUL-terminated UTF-8. */ char reason[128]; /* Explanation as NUL-terminated UTF-8. */ } rm_paraxial_error_detail;
-/* matrix: lengths share one unit; curvature inverse length; angles radians. */
+/* matrix: lengths share units; inverse length curvature; radians. */
 int32_t rm_paraxial_propagation(double distance, rm_paraxial_ray_matrix *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_propagation_f32(float distance, rm_paraxial_ray_matrix_f32 *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_thin_lens(double focal_length, rm_paraxial_ray_matrix *out, rm_paraxial_error_detail *detail);
@@ -70,7 +70,7 @@ int32_t rm_paraxial_trace_ray(const rm_paraxial_ray_matrix *m, const rm_paraxial
 int32_t rm_paraxial_trace_ray_f32(const rm_paraxial_ray_matrix_f32 *m, const rm_paraxial_ray_f32 *ray, rm_paraxial_ray_f32 *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_determinant(const rm_paraxial_ray_matrix *m, double *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_determinant_f32(const rm_paraxial_ray_matrix_f32 *m, float *out, rm_paraxial_error_detail *detail);
-/* gaussian: lengths share one unit; curvature inverse length; angles radians. */
+/* gaussian: lengths share units; inverse length curvature; radians. */
 int32_t rm_paraxial_rayleigh_range(double waist_radius, double wavelength, double index, double *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_rayleigh_range_f32(float waist_radius, float wavelength, float index, float *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_beam_radius(double waist_radius, double rayleigh_range, double z, double *out, rm_paraxial_error_detail *detail);
@@ -83,29 +83,29 @@ int32_t rm_paraxial_divergence_half_angle(double waist_radius, double wavelength
 int32_t rm_paraxial_divergence_half_angle_f32(float waist_radius, float wavelength, float index, float *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_waist_from_beam(double beam_radius, double curvature, double wavelength, double index, rm_paraxial_waist *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_waist_from_beam_f32(float beam_radius, float curvature, float wavelength, float index, rm_paraxial_waist_f32 *out, rm_paraxial_error_detail *detail);
-/* beam: lengths share one unit; curvature inverse length; angles radians. */
+/* beam: lengths share units; inverse length curvature; radians. */
 int32_t rm_paraxial_transform_q(const rm_paraxial_ray_matrix *m, const rm_paraxial_complex *q, rm_paraxial_complex *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_transform_q_f32(const rm_paraxial_ray_matrix_f32 *m, const rm_paraxial_complex_f32 *q, rm_paraxial_complex_f32 *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_waist_after_system(const rm_paraxial_ray_matrix *m, const rm_paraxial_waist *waist, double wavelength, double index_in, double index_out, rm_paraxial_waist *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_waist_after_system_f32(const rm_paraxial_ray_matrix_f32 *m, const rm_paraxial_waist_f32 *waist, float wavelength, float index_in, float index_out, rm_paraxial_waist_f32 *out, rm_paraxial_error_detail *detail);
-/* cavity: lengths share one unit; curvature inverse length; angles radians. */
+/* cavity: lengths share units; inverse length curvature; radians. */
 int32_t rm_paraxial_g_parameter(double length, double curvature, double *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_g_parameter_f32(float length, float curvature, float *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_cavity_waist(double length, double curvature_1, double curvature_2, double wavelength, rm_paraxial_waist *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_cavity_waist_f32(float length, float curvature_1, float curvature_2, float wavelength, rm_paraxial_waist_f32 *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_gouy_phase_one_pass(double length, double curvature_1, double curvature_2, double *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_gouy_phase_one_pass_f32(float length, float curvature_1, float curvature_2, float *out, rm_paraxial_error_detail *detail);
-/* lens: lengths share one unit; curvature inverse length; angles radians. */
+/* lens: lengths share units; inverse length curvature; radians. */
 int32_t rm_paraxial_thick_lens_matrix(double curvature_1, double curvature_2, double thickness, double lens_index, double medium_index, rm_paraxial_ray_matrix *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_thick_lens_matrix_f32(float curvature_1, float curvature_2, float thickness, float lens_index, float medium_index, rm_paraxial_ray_matrix_f32 *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_thick_lens_focal_length(double curvature_1, double curvature_2, double thickness, double lens_index, double medium_index, double *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_thick_lens_focal_length_f32(float curvature_1, float curvature_2, float thickness, float lens_index, float medium_index, float *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_thin_lens_image(double focal_length, double object_distance, rm_paraxial_image *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_thin_lens_image_f32(float focal_length, float object_distance, rm_paraxial_image_f32 *out, rm_paraxial_error_detail *detail);
-/* cardinal: lengths share one unit; curvature inverse length; angles radians. */
+/* cardinal: lengths share units; inverse length curvature; radians. */
 int32_t rm_paraxial_cardinal_points(const rm_paraxial_ray_matrix *m, double index_in, double index_out, rm_paraxial_cardinal_points *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_cardinal_points_f32(const rm_paraxial_ray_matrix_f32 *m, float index_in, float index_out, rm_paraxial_cardinal_points_f32 *out, rm_paraxial_error_detail *detail);
-/* seidel: lengths share one unit; curvature inverse length; angles radians. */
+/* seidel: lengths share units; inverse length curvature; radians. */
 int32_t rm_paraxial_surface_seidel(double curvature, double index_before, double index_after, const rm_paraxial_ray *marginal, const rm_paraxial_ray *chief, rm_paraxial_seidel_sums *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_surface_seidel_f32(float curvature, float index_before, float index_after, const rm_paraxial_ray_f32 *marginal, const rm_paraxial_ray_f32 *chief, rm_paraxial_seidel_sums_f32 *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_mirror_spot_radii(double length, double curvature_1, double curvature_2, double wavelength, double *out_mirror_1, double *out_mirror_2, rm_paraxial_error_detail *detail);
