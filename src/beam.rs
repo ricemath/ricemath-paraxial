@@ -238,10 +238,8 @@ pub fn mode_matching_distances<T: Float>(
         return Err(no_value("focal length is below the matching threshold"));
     }
     let x = (focal_length - f0).sqrt() * focal_length.sqrt() * (T::ONE + f0 / focal_length).sqrt();
-    let (d1, d2) = (
-        focal_length + (waist_in / waist_out) * x,
-        focal_length + (waist_out / waist_in) * x,
-    );
+    let d1 = focal_length + (waist_in / waist_out) * x;
+    let d2 = focal_length + (waist_out / waist_in) * x;
     fields(&[d1, d2])?;
     Ok((d1, d2))
 }

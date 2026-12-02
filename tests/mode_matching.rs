@@ -5,7 +5,9 @@ use ricemath_paraxial::beam::{mode_matching_distances, mode_overlap};
 use ricemath_paraxial::{
     Complex, Error, Float, Waist, propagation, system_matrix, thin_lens, waist_after_system,
 };
-
+fn read(s: &str) -> Vec<f64> {
+    s.split(';').map(|v| v.parse().unwrap()).collect()
+}
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 2];
     for line in data.lines().filter(|s| !s.starts_with('#')) {
@@ -34,11 +36,6 @@ fn replay<T: Float>(data: &str) {
             );
             continue;
         }
-        let read = |s: &str| {
-            s.split(';')
-                .map(|v| v.parse::<f64>().unwrap())
-                .collect::<Vec<_>>()
-        };
         let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64();
         let (o, scales, x) = (read(oracle), read(scale), read(independent));
         let (a, b) = result.unwrap();
