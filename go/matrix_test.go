@@ -49,14 +49,30 @@ func matrixReplay[T Float](t *testing.T) {
 		lensRows, systemRows, lensErrors, systemErrors = 37, 31, 5, 3
 	}
 	replayModule(t, matrixCall[T], "propagation thin_lens curved_mirror curved_interface compose system_matrix trace_ray determinant", "a,b,c,d a,b,c,d a,b,c,d a,b,c,d a,b,c,d a,b,c,d height,slope -", []int{27, lensRows, 27, 87, 52, systemRows, 46, 16}, []int{3, lensErrors, 3, 7, 4, systemErrors, 4, 4})
+	dataMatrixReplay[T](t, "grin_power")
+	dataMatrixReplay[T](t, "real_ray")
+	for _, l := range []T{-2, 0, 1e-9, 0.25, 3} {
+		for _, g := range []T{0, 1e-9, 0.5, 2} {
+			m := must(GrinMedium(l, g))
+			check(t, near(must(Determinant(m)), T(1), 16), "GRIN determinant")
+			for _, n := range []uint32{0, 1, 2, 7, 1000} {
+				compareMatrix(t, must(MatrixPower(m, n)), must(GrinMedium(l*T(n), g)), 4096)
+			}
+			compareMatrix(t, must(MatrixPower(m, 1)), m, 0)
+			compareMatrix(t, must(MatrixPower(m, 18)), must(Compose(must(MatrixPower(m, 7)), must(MatrixPower(m, 11)))), 128)
+		}
+	}
+	maximum := math.MaxFloat64
+	if is32[T]() {
+		maximum = math.MaxFloat32
+	}
+	m := must(Propagation(T(maximum)))
+	compareMatrix(t, must(MatrixPower(m, 1)), m, 0)
+	compareMatrix(t, must(GrinMedium(T(maximum), T(0))), m, 0)
+	m = NewRayMatrix(T(1), T(0.5), T(0), T(0.5))
+	compareMatrix(t, must(MatrixPower(m, 18)), must(Compose(must(MatrixPower(m, 7)), must(MatrixPower(m, 11)))), 128)
 }
-
-func TestComposeCurvedInterfaceCurvedMirrorDeterminantPropagationReplay(t *testing.T) {
-	matrixReplay[float64](t)
-	matrixReplay[float32](t)
-}
-
-func dataMatrixReplay[T Float](t *testing.T, name string) {
+[T Float](t *testing.T, name string) {
 	file, rows := replayTable[T]("data/" + name)
 	report := replayReport{}
 	counts := map[string]int{}
@@ -111,46 +127,14 @@ func dataMatrixReplay[T Float](t *testing.T, name string) {
 }
 
 func TestGrinMediumMatrixPowerRealRefractReplay(t *testing.T) {
-	dataMatrixReplay[float64](t, "grin_power")
-	dataMatrixReplay[float32](t, "grin_power")
-	dataMatrixReplay[float64](t, "real_ray")
-	dataMatrixReplay[float32](t, "real_ray")
+	matrixReplay[float64](t)
+	matrixReplay[float32](t)
 }
 
 func compareMatrix[T Float](t *testing.T, p, q RayMatrix[T], k float64) {
-	for i, a := range matrixEntries(p) {
-		b := matrixEntries(q)[i]
-		check(t, within(math.Abs(float64(a-b)), k*eps[T]()*(1+math.Max(math.Abs(float64(a)), math.Abs(float64(b))))), p, q)
-	}
+	assertValues(t, matrixEntries(p), matrixEntries(q), k*eps[T](), k*eps[T]())
 }
 
-func grinIdentities[T Float](t *testing.T) {
-	for _, l := range []T{-2, 0, 1e-9, 0.25, 3} {
-		for _, g := range []T{0, 1e-9, 0.5, 2} {
-			m := must(GrinMedium(l, g))
-			check(t, near(must(Determinant(m)), T(1), 16), "GRIN determinant")
-			for _, n := range []uint32{0, 1, 2, 7, 1000} {
-				compareMatrix(t, must(MatrixPower(m, n)), must(GrinMedium(l*T(n), g)), 4096)
-			}
-			compareMatrix(t, must(MatrixPower(m, 1)), m, 0)
-			compareMatrix(t, must(MatrixPower(m, 18)), must(Compose(must(MatrixPower(m, 7)), must(MatrixPower(m, 11)))), 128)
-		}
-	}
-	maximum := math.MaxFloat64
-	if is32[T]() {
-		maximum = math.MaxFloat32
-	}
-	m := must(Propagation(T(maximum)))
-	compareMatrix(t, must(MatrixPower(m, 1)), m, 0)
-	compareMatrix(t, must(GrinMedium(T(maximum), T(0))), m, 0)
-	m = NewRayMatrix(T(1), T(0.5), T(0), T(0.5))
-	compareMatrix(t, must(MatrixPower(m, 18)), must(Compose(must(MatrixPower(m, 7)), must(MatrixPower(m, 11)))), 128)
-}
-
-func TestGrinMediumMatrixPowerIdentities(t *testing.T) {
-	grinIdentities[float64](t)
-	grinIdentities[float32](t)
-}
 
 func TestPropagationAddsAndThinLensFocuses(t *testing.T) {
 	compareMatrix(t, must(Compose(must(Propagation(0.75)), must(Propagation(0.5)))), must(Propagation(1.25)), 0)
