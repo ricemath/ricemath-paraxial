@@ -49,6 +49,11 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if marked != 2 {
 		t.Fatalf("marked examples: got %d, want 2", marked)
 	}
+	checkGoDocOutput(t, doc, output)
+}
+
+func checkGoDocOutput(t *testing.T, doc string, output []string) {
+	t.Helper()
 	_, after, ok := strings.Cut(doc, "<!-- expected output of go/example_test.go -->\n```text\n")
 	if !ok {
 		t.Fatal("missing expected output marker and text block")
