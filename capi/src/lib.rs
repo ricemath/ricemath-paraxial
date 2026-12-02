@@ -585,20 +585,20 @@ mod tests {
     precision_tests!(matrix_f32: f32; rm_paraxial_propagation_f32, rm_paraxial_thin_lens_f32, rm_paraxial_curved_mirror_f32, rm_paraxial_curved_interface_f32, rm_paraxial_compose_f32, rm_paraxial_trace_ray_f32, rm_paraxial_determinant_f32, rm_paraxial_system_matrix_f32);
 
     macro_rules! optical_value {
-                    ($t:ty; $c:ident($($arg:expr),*) => $expected:expr) => {{
-                        let expected: $t = $expected.unwrap();
-                        let mut out: $t = 17.0;
-                        check!($c($($arg,)* &raw mut out) => 0);
-                        assert_eq!(out.to_bits(), expected.to_bits());
-                    }};
-                    ($t:ty; $c:ident($($arg:expr),*) => $expected:expr; $kind:ident; $($field:ident),+) => {{
-                        let expected: $kind<$t> = $expected.unwrap();
-                        let mut out: c_type!($kind, $t) = expected.into();
-                        $(out.$field = 17.0;)+
-                        check!($c($($arg,)* &raw mut out) => 0);
-                        $(assert_eq!(out.$field.to_bits(), expected.$field.to_bits());)+
-                    }};
-                }
+        ($t:ty; $c:ident($($arg:expr),*) => $expected:expr) => {{
+            let expected: $t = $expected.unwrap();
+            let mut out: $t = 17.0;
+            check!($c($($arg,)* &raw mut out) => 0);
+            assert_eq!(out.to_bits(), expected.to_bits());
+        }};
+        ($t:ty; $c:ident($($arg:expr),*) => $expected:expr; $kind:ident; $($field:ident),+) => {{
+            let expected: $kind<$t> = $expected.unwrap();
+            let mut out: c_type!($kind, $t) = expected.into();
+            $(out.$field = 17.0;)+
+            check!($c($($arg,)* &raw mut out) => 0);
+            $(assert_eq!(out.$field.to_bits(), expected.$field.to_bits());)+
+        }};
+    }
     macro_rules! optical_tests {
         ($test:ident: $t:ty; $zr:ident, $radius:ident, $curvature:ident, $gouy:ident, $divergence:ident, $from_beam:ident, $q:ident, $after:ident, $g:ident, $waist:ident, $spots:ident, $phase:ident, $matrix:ident, $focal:ident, $image:ident, $cardinal:ident, $seidel:ident) => {
             mod $test {
