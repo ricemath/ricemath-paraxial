@@ -306,8 +306,7 @@ pub fn achromat_powers<T: Float>(power: T, abbe_1: T, abbe_2: T) -> Result<(T, T
 /// # Examples
 /// ```
 /// use ricemath_paraxial::lens::secondary_spectrum;
-/// let s = secondary_spectrum(120.0_f64, 0.75, 60.0, 0.25, 30.0).unwrap();
-/// assert_eq!(s.to_bits(), 2.0_f64.to_bits());
+/// assert_eq!(secondary_spectrum(120.0_f64, 0.75, 60.0, 0.25, 30.0).unwrap().to_bits(), 2.0_f64.to_bits());
 /// ```
 /// # See also
 /// [`partial_dispersion`], [`achromat_powers`].
