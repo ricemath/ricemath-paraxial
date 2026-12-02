@@ -15,13 +15,10 @@ citations:
     locator: missing
     read: none
 validation:
-  - route: O
-    what: 60-digit closed forms, derivative scales and numpy mirror k; oracle_and_properties
+  - route: O # 60-digit closed forms, derivative scales and numpy mirror k; oracle_and_properties
     test: tests/mode_matching.rs
-  - route: X
-    what: Normalized radial field quadrature and independent complex q law; oracle_and_properties
+  - route: X # Normalized radial field quadrature and independent complex q law; oracle_and_properties
     test: tests/mode_matching.rs
-  - route: P
-    what: Identity, symmetry, range and waist recovery for both solutions; oracle_and_properties
+  - route: P # Identity, symmetry, range and waist recovery for both solutions; oracle_and_properties
     test: tests/mode_matching.rs
 types: [f32, f64]

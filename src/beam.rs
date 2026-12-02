@@ -166,11 +166,9 @@ pub fn waist_after_system<T: Float>(
 }
 
 /// TEM00 power coupling of two coaxial Gaussian beams at one plane.
-///
 /// # Usage
 /// Use `q = z + i zR` in the same medium, wavelength and length unit.
-/// Parts must be finite, imaginary parts positive. Scaled norm avoids overflow;
-/// very small coupling may underflow to zero.
+/// Finite parts, positive imaginary parts. Scaled norm; tiny coupling may underflow.
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid `q1` or `q2`.
 /// [`Error::NoValue`] indicates a nonfinite intermediate result.
@@ -195,11 +193,8 @@ pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error
     let (difference, im1, im2) = if difference.is_finite() {
         (difference, q1.im, q2.im)
     } else {
-        (
-            q1.re * T::HALF - q2.re * T::HALF,
-            q1.im * T::HALF,
-            q2.im * T::HALF,
-        )
+        let half = T::HALF;
+        (q1.re * half - q2.re * half, q1.im * half, q2.im * half)
     };
     let scale = difference.abs().max(im1).max(im2);
     let (x, a, b) = (difference / scale, im1 / scale, im2 / scale);
@@ -210,13 +205,10 @@ pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error
 }
 
 /// Thin-lens distances between two specified Gaussian waists.
-///
 /// # Usage
-/// Inputs finite and positive; lengths share one unit, vacuum wavelength, index
-/// dimensionless. For `f0 = pi n w1 w2 / wavelength`, `X = sqrt((f-f0)(f+f0))`,
+/// Finite positive inputs; common length unit, vacuum wavelength. For `f0 = pi n w1 w2 / wavelength`, `X = sqrt((f-f0)(f+f0))`,
 /// returns `(f+(w1/w2)X, f+(w2/w1)X)`: waist to lens and lens to waist.
 /// The other solution is `(2f-d1, 2f-d2)`, possibly with negative distances.
-/// Split square roots avoid squaring large focal lengths.
 /// # Errors
 /// [`Error::InvalidInput`] names the first nonpositive or nonfinite input.
 /// [`Error::NoValue`] for `f < f0` or a nonfinite intermediate or output.
@@ -235,15 +227,11 @@ pub fn mode_matching_distances<T: Float>(
     wavelength: T,
     index: T,
 ) -> Result<(T, T), Error> {
-    for (name, value) in [
-        ("waist_in", waist_in),
-        ("waist_out", waist_out),
-        ("focal_length", focal_length),
-        ("wavelength", wavelength),
-        ("index", index),
-    ] {
-        check_positive(name, value)?;
-    }
+    check_positive("waist_in", waist_in)?;
+    check_positive("waist_out", waist_out)?;
+    check_positive("focal_length", focal_length)?;
+    check_positive("wavelength", wavelength)?;
+    check_positive("index", index)?;
     let f0 = ((T::PI * index) * waist_in) * (waist_out / wavelength);
     fields(&[f0])?;
     if focal_length < f0 {
