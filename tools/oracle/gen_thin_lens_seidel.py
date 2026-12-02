@@ -27,7 +27,7 @@ def forms(a: list) -> list:
 def best(a: list) -> list:
     """Prescribed stationary shape, factored to avoid squaring the index."""
     n, y = a
-    return [-2*((n-1)*((n+1)/(n+2)))*y]
+    return [-((n-1)*((n+1)/(n+2))*y)*2]
 
 
 def surfaces(a: list) -> list:
@@ -99,13 +99,17 @@ def generate(date: str, dtype: type, suffix: str) -> None:
               '# O: closed forms; S: two zero-gap surface sums at 60 digits; X: numpy float64',
               '# bound: abs(y-o)<=k eps scale; scale=abs(o)+sum(abs(a do/da))',
               '# k=max(16,ceil(4 mirror_error/(eps scale))); eps=2^-52 or 2^-23',
-              '# P: two-surface sums; zero distortion uses the sum of component scales',
+              '# P: two-surface sums; zero distortion bound=32 eps abs(H^3/h^2 (1-1/n^2))',
               '# function\tvariant\targs\terror\to\to_dec\tscale\tk\tx']
     for i in range(120):
         a = [(-1 if i % 2 else 1)*0.125, 1.4+(i % 6)*0.1,
-             -3+(i % 7), -2+(i // 7 % 5), 0.5+(i % 3)*0.25, (-1 if i % 3 else 1)*0.125]
+             -3+(i % 7), -2+(i // 7 % 5), (-1 if i % 4 else 1)*(0.5+(i % 3)*0.25),
+             (-1 if i % 3 else 1)*0.125]
         output += rows(a, dtype)
         output += rows([a[1], a[3]], dtype, stationary=True)
+    for a in [[float(np.finfo(dtype).max), 0], [float(np.finfo(dtype).max), 1e-30],
+              [float(np.nextafter(dtype(1), dtype(2))), 2], [1.5, -0.0]]:
+        output += rows(a, dtype, stationary=True)
     output += errors(dtype)
     (ROOT/'tests'/'data'/f'thin_lens_seidel{suffix}.tsv').write_text(
         '\n'.join(output)+'\n', encoding='utf-8')
