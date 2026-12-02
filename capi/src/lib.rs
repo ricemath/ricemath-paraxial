@@ -230,9 +230,12 @@ mod tests {
     use core::{ffi::CStr, ptr};
     use ricemath_paraxial::matrix;
     macro_rules! check {
-        ($function:ident($($arg:expr),*) => $status:expr) => {{
+        ($function:ident($($arg:expr),*) => $status:expr) => {
+            check!($function($($arg),*) => $status, ptr::null_mut());
+        };
+        ($function:ident($($arg:expr),*) => $status:expr, $detail:expr) => {{
             // SAFETY: test arguments are live aligned values, or nulls rejected before access.
-            let status = unsafe { $function($($arg),*) };
+            let status = unsafe { $function($($arg,)* $detail) };
             assert_eq!(status, $status);
         }};
     }
@@ -288,6 +291,40 @@ mod tests {
                     bits(out, RayMatrix::identity());
                 }
                 #[test]
+                fn error_details() {
+                    let marker = M::from(RayMatrix::identity());
+                    let mut out = marker;
+                    let mut det: $t = 17.0;
+                    let elements = [marker; 65];
+                    let mut detail = dirty_detail();
+                    check!($lens(0.0, &raw mut out) => 257, &raw mut detail);
+                    texts(&detail, 257, "focal_length", "must not be 0");
+                    assert_eq!(detail.set, 0);
+                    bits(out, marker.into());
+                    detail = dirty_detail();
+                    check!($interface(0.02, 1.0, -1.0, &raw mut out) => 769, &raw mut detail);
+                    texts(&detail, 769, "index_after", "must be greater than 0");
+                    assert_eq!(detail.set, 0);
+                    bits(out, marker.into());
+                    detail = dirty_detail();
+                    check!($det(ptr::null(), &raw mut det) => 259, &raw mut detail);
+                    texts(&detail, 259, "m", "the pointer is null");
+                    assert_eq!(detail.set, 0);
+                    let expected: $t = 17.0;
+                    assert_eq!(det.to_bits(), expected.to_bits());
+                    detail = dirty_detail();
+                    check!($system(elements.as_ptr(), 65, &raw mut out) => 513, &raw mut detail);
+                    texts(&detail, 513, "elements_len", "must not be greater than 64");
+                    assert_eq!((detail.set, detail.expected, detail.found), (3, 64, 65));
+                    bits(out, marker.into());
+                    check!($prop(0.25, &raw mut out) => 0, &raw mut detail);
+                    assert_eq!(detail, zero_detail());
+                    let mut uninit = core::mem::MaybeUninit::uninit();
+                    check!($lens(0.0, &raw mut out) => 257, uninit.as_mut_ptr());
+                    // SAFETY: the preceding call writes the entire detail struct.
+                    texts(&unsafe { uninit.assume_init() }, 257, "focal_length", "must not be 0");
+                }
+                #[test]
                 fn invalid_inputs() {
                     let first = M::from(RayMatrix::identity());
                     let mut out = first;
@@ -301,6 +338,8 @@ mod tests {
                     check!($compose(&raw const first, &raw const bad, &raw mut out) => 513);
                     bits(out, first.into());
                     check!($det(ptr::null(), &raw mut det) => 259);
+                    let expected: $t = 17.0;
+                    assert_eq!(det.to_bits(), expected.to_bits());
                     check!($prop(0.25, ptr::null_mut()) => 515);
                     check!($system(c_elements.as_ptr(), 65, &raw mut out) => 513);
                     bits(out, first.into());
@@ -312,6 +351,89 @@ mod tests {
     }
     precision_tests!(matrix_f64: f64; rm_paraxial_propagation, rm_paraxial_thin_lens, rm_paraxial_curved_mirror, rm_paraxial_curved_interface, rm_paraxial_compose, rm_paraxial_trace_ray, rm_paraxial_determinant, rm_paraxial_system_matrix);
     precision_tests!(matrix_f32: f32; rm_paraxial_propagation_f32, rm_paraxial_thin_lens_f32, rm_paraxial_curved_mirror_f32, rm_paraxial_curved_interface_f32, rm_paraxial_compose_f32, rm_paraxial_trace_ray_f32, rm_paraxial_determinant_f32, rm_paraxial_system_matrix_f32);
+    fn dirty_detail() -> RmParaxialErrorDetail {
+        RmParaxialErrorDetail { code: 99, set: 31, expected: 9, found: 9, index: 9,
+            expected_value: 9.0, found_value: 9.0, field: [1; 32], reason: [1; 128] }
+    }
+    fn text<const N: usize>(bytes: &[c_char; N], expected: &str) {
+        let bytes = bytes.map(|b| u8::from_ne_bytes(b.to_ne_bytes()));
+        let end = bytes.iter().position(|b| *b == 0).unwrap();
+        assert_eq!(core::str::from_utf8(bytes.get(..end).unwrap()).unwrap(), expected);
+        assert!(bytes.iter().skip(end).all(|b| *b == 0));
+    }
+    fn texts(detail: &RmParaxialErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(detail.code, code);
+        text(&detail.field, field);
+        text(&detail.reason, reason);
+        assert_eq!(detail.index, 0);
+        assert_eq!(detail.expected_value.to_bits(), 0);
+        assert_eq!(detail.found_value.to_bits(), 0);
+        if detail.set == 0 { assert_eq!((detail.expected, detail.found), (0, 0)); }
+    }
+    #[test]
+    fn detail_layout() {
+        type D = RmParaxialErrorDetail;
+        assert_eq!(size_of::<D>(), 208);
+        assert_eq!([offset_of!(D, code), offset_of!(D, set), offset_of!(D, expected),
+            offset_of!(D, found), offset_of!(D, index), offset_of!(D, expected_value),
+            offset_of!(D, found_value), offset_of!(D, field), offset_of!(D, reason)],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+    }
+    #[test]
+    fn core_faults_and_text_boundaries() {
+        let error = Error::InvalidInput { name: "first", reason: "each element must be finite" };
+        let detail = fault_of(&error, &["second", "first", "out"]).detail();
+        texts(&detail, 513, "first", "each element must be finite");
+        assert_eq!(detail.set, 0);
+        texts(&fault_of(&error, &[]).detail(), 1, "first", "each element must be finite");
+        texts(&fault_of(&Error::NoValue { reason: "r" }, &[]).detail(), 2, "", "r");
+        for (source, expected) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            text(&Fault::new(1, source, source).detail().field, expected);
+        }
+        let long = "é".repeat(70);
+        let mut buffer = [0; 128];
+        copy_text(&mut buffer, &long);
+        text(&buffer, &"é".repeat(63));
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail() {
+        let mut out = 17.0_f64;
+        // SAFETY: output is live and aligned; the closure panics before writing it.
+        let result = unsafe { invoke(&raw mut out, &[], || -> Call<f64> { assert!(false, "test panic"); Ok(0.0) }) };
+        let mut detail = dirty_detail();
+        // SAFETY: detail is live, aligned, writable and does not overlap out.
+        assert_eq!(unsafe { finish(result, &raw mut detail) }, 4);
+        texts(&detail, 4, "", "the library had an internal error");
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn independent_threads() {
+        let handles = ["focal_length", "index_after", "m", "elements_len"].map(|field| {
+            std::thread::spawn(move || {
+                let mut detail = dirty_detail();
+                let mut out = RmParaxialRayMatrix::from(RayMatrix::identity());
+                let mut det = 17.0;
+                match field {
+                    "focal_length" => { check!(rm_paraxial_thin_lens(0.0, &raw mut out) => 257, &raw mut detail); }
+                    "index_after" => { check!(rm_paraxial_curved_interface(0.02, 1.0, -1.0, &raw mut out) => 769, &raw mut detail); }
+                    "m" => { check!(rm_paraxial_determinant(ptr::null(), &raw mut det) => 259, &raw mut detail); }
+                    _ => { check!(rm_paraxial_system_matrix(&raw const out, 65, &raw mut out) => 513, &raw mut detail); }
+                }
+                text(&detail.field, field);
+                detail
+            })
+        });
+        for (handle, expected) in handles.into_iter().zip([257, 769, 259, 513]) {
+            assert_eq!(handle.join().unwrap().code, expected);
+        }
+    }
     #[test]
     fn status_and_strings() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
