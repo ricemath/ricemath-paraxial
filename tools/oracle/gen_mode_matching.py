@@ -12,8 +12,7 @@ def oracle(a: list) -> list:
     """Route O: closed forms at 60 digits."""
     if len(a) == 4:
         r, i, s, j = a
-        value = 4*i*j/((r-s)**2+(i+j)**2)
-        return [value, value]
+        return [4*i*j/((r-s)**2+(i+j)**2)]*2
     w, v, f, lam, n = a
     f0 = mp.pi*n*w*v/lam
     x = mp.sqrt((f-f0)*(f+f0))
@@ -86,7 +85,7 @@ def generate(date: str) -> None:
                   f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits"),
                   ("# |y-o| <= k eps scale; scale=|o|+sum|a do/da|; k>=16; "
                   "power of two >=4x numpy mirror error; X quadrature / q-law radius,position"),
-                  "# function\tvariant\targs\terror\to\tscale\tk\tx"]
+                  ]
         rows = [row(name, j, a, dtype) for name, cases in
                 [("mode_overlap",overlap), ("mode_matching_distances",matching)]
                 for j, a in enumerate(cases)]
