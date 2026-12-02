@@ -73,9 +73,8 @@ unsafe fn invoke<R, C: From<R>>(
     call: impl FnOnce() -> Result<R, Error>,
 ) -> i32 {
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) {
-        Ok(result) => result,
-        Err(_) => return RM_PARAXIAL_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) else {
+        return RM_PARAXIAL_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = call();
@@ -239,7 +238,7 @@ pub extern "C" fn rm_paraxial_version() -> *const c_char {
     static VERSION: [u8; ricemath_paraxial::VERSION.len() + 1] = const {
         let mut bytes = [0; ricemath_paraxial::VERSION.len() + 1];
         let mut source = ricemath_paraxial::VERSION.as_bytes();
-        let mut output = bytes.as_mut_slice();
+        let mut output: &mut [u8] = &mut bytes;
         while let (Some((value, rest)), Some((target, tail))) =
             (source.split_first(), output.split_first_mut())
         {
@@ -270,27 +269,18 @@ mod tests {
     }
     macro_rules! precision_tests {
         ($test:ident, $t:ty, $prop:ident, $lens:ident, $mirror:ident, $interface:ident, $compose:ident, $trace:ident, $det:ident, $system:ident) => {
-            #[test]
-            fn $test() {
+            mod $test {
+                use super::*;
                 fn bits(actual: RmParaxialRayMatrix<$t>, expected: RayMatrix<$t>) {
-                    assert_eq!(
-                        [
-                            actual.a.to_bits(),
-                            actual.b.to_bits(),
-                            actual.c.to_bits(),
-                            actual.d.to_bits()
-                        ],
-                        [
-                            expected.a.to_bits(),
-                            expected.b.to_bits(),
-                            expected.c.to_bits(),
-                            expected.d.to_bits()
-                        ]
-                    );
+                    let actual = [actual.a, actual.b, actual.c, actual.d].map(<$t>::to_bits);
+                    let expected =
+                        [expected.a, expected.b, expected.c, expected.d].map(<$t>::to_bits);
+                    assert_eq!(actual, expected);
                 }
-                let mut out = RmParaxialRayMatrix::from(RayMatrix::<$t>::identity());
-                let marker = out;
-                {
+                #[test]
+                fn core_bits() {
+                    let mut out = RmParaxialRayMatrix::from(RayMatrix::<$t>::identity());
+
                     assert_eq!(call!($prop(0.25, &raw mut out)), 0);
                     bits(out, matrix::propagation(0.25).unwrap());
                     assert_eq!(call!($lens(0.5, &raw mut out)), 0);
@@ -342,7 +332,15 @@ mod tests {
                     bits(out, matrix::system_matrix(&elements).unwrap());
                     assert_eq!(call!($system(c_elements.as_ptr(), 0, &raw mut out)), 0);
                     bits(out, RayMatrix::identity());
-                    out = marker;
+                }
+                #[test]
+                fn invalid_inputs() {
+                    let first = RmParaxialRayMatrix::from(RayMatrix::<$t>::identity());
+                    let second = first;
+                    let marker = first;
+                    let mut out = marker;
+                    let mut det: $t = 17.0;
+                    let c_elements = [first; 65];
                     assert_eq!(call!($lens(0.0, &raw mut out)), 257);
                     bits(out, marker.into());
                     assert_eq!(call!($interface(0.02, 1.0, -1.0, &raw mut out)), 769);
@@ -416,32 +414,34 @@ mod tests {
         ] {
             assert_eq!(rm_paraxial_error_kind(code), code & 255);
             // SAFETY: the function returns a static NUL-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_paraxial_error_kind_name(code)) },
-                expected
-            );
+            let actual = unsafe { CStr::from_ptr(rm_paraxial_error_kind_name(code)) };
+            assert_eq!(actual, expected);
         }
         // SAFETY: the version function returns a static NUL-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_paraxial_version()) }.to_bytes(),
-            ricemath_paraxial::VERSION.as_bytes()
-        );
+        let version = unsafe { CStr::from_ptr(rm_paraxial_version()) };
+        assert_eq!(version.to_bytes(), ricemath_paraxial::VERSION.as_bytes());
     }
 
     #[test]
     fn layouts() {
         macro_rules! layout {
             ($t:ty, $unit:expr) => {
-                assert_eq!(size_of::<RmParaxialRayMatrix<$t>>(), 4 * $unit);
-                assert_eq!(offset_of!(RmParaxialRayMatrix<$t>, b), $unit);
-                assert_eq!(offset_of!(RmParaxialRayMatrix<$t>, c), 2 * $unit);
-                assert_eq!(offset_of!(RmParaxialRayMatrix<$t>, d), 3 * $unit);
-                assert_eq!(size_of::<RmParaxialRay<$t>>(), 2 * $unit);
-                assert_eq!(offset_of!(RmParaxialRay<$t>, slope), $unit);
-                assert_eq!(size_of::<RmParaxialComplex<$t>>(), 2 * $unit);
-                assert_eq!(offset_of!(RmParaxialComplex<$t>, im), $unit);
-                assert_eq!(size_of::<RmParaxialWaist<$t>>(), 2 * $unit);
-                assert_eq!(offset_of!(RmParaxialWaist<$t>, position), $unit);
+                let sizes = [
+                    size_of::<RmParaxialRayMatrix<$t>>(),
+                    size_of::<RmParaxialRay<$t>>(),
+                    size_of::<RmParaxialComplex<$t>>(),
+                    size_of::<RmParaxialWaist<$t>>(),
+                ];
+                assert_eq!(sizes, [4 * $unit, 2 * $unit, 2 * $unit, 2 * $unit]);
+                let offsets = [
+                    offset_of!(RmParaxialRayMatrix<$t>, b),
+                    offset_of!(RmParaxialRayMatrix<$t>, c),
+                    offset_of!(RmParaxialRayMatrix<$t>, d),
+                    offset_of!(RmParaxialRay<$t>, slope),
+                    offset_of!(RmParaxialComplex<$t>, im),
+                    offset_of!(RmParaxialWaist<$t>, position),
+                ];
+                assert_eq!(offsets, [$unit, 2 * $unit, 3 * $unit, $unit, $unit, $unit]);
             };
         }
         layout!(f64, 8);
