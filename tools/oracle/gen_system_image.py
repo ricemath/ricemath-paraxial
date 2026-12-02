@@ -100,11 +100,13 @@ if __name__ == "__main__":
                     y = closed(i, [dtype(float(v)) for v in a], dtype(1))
                     scales, factors = [], []
                     for c, value in enumerate(o):
-                        scale = abs(value) + sum(abs(v * mp.diff(lambda z, j=j, i=i, a=a, c=c: closed(
-                            i, [z if k == j else w for k, w in enumerate(a)])[c], v))
+                        scale = abs(value) + sum(abs(v * mp.diff(
+                            lambda z, j=j, i=i, a=a, c=c: closed(i, [
+                                z if k == j else w for k, w in enumerate(a)])[c], v))
                                                 for j, v in enumerate(a))
                         scale = max(scale, mp.mpf("1e-100"))
-                        units = abs(mp.mpf(float(y[c])) - value) / (float(np.finfo(dtype).eps) * scale)
+                        delta = abs(mp.mpf(float(y[c])) - value)
+                        units = delta / (float(np.finfo(dtype).eps) * scale)
                         scales.append(scale)
                         factors.append(2 ** max(4, math.ceil(math.log2(max(1, float(4 * units))))))
                         assert abs(x[c] - value) <= mp.mpf("1e-50") * max(1, scale)
