@@ -17,11 +17,9 @@ func SurfaceSeidel[T Float](curvature T, indexBefore T, indexAfter T, marginal R
 	}
 	c, n, n2 := curvature, indexBefore, indexAfter
 	h, u, hb, ub := marginal.Height, marginal.Slope, chief.Height, chief.Slope
-	a, ab := n*(T(h*c)+u), n*(T(hb*c)+ub)
-	nn := n * n2
+	a, ab, nn := n*(T(h*c)+u), n*(T(hb*c)+ub), n*n2
 	dn, dn2 := (n-n2)/nn, T((n-n2)*(n+n2))/T(nn*nn)
-	du := T(a*dn2) - T(T(h*c)*dn)
-	lag, hab := T(ab*h)-T(a*hb), h*ab
+	du, lag, hab := T(a*dn2)-T(T(h*c)*dn), T(ab*h)-T(a*hb), h*ab
 	s := SeidelSums[T]{
 		Spherical: -(a * a * h * du), Coma: -(a * ab * h * du), Astigmatism: -(ab * ab * h * du),
 		Petzval:    -(lag * lag * c * dn),
@@ -148,7 +146,6 @@ func BestFormShape[T Float](lensIndex T, position T) (T, error) {
 	if e := cmp.Or(checkSeidelLensIndex(lensIndex), checkFinite("position", position)); e != nil {
 		return 0, e
 	}
-	n := lensIndex
-	v := -((n - 1) * ((n + 1) / (n + 2)) * position) * 2
+	v := -((lensIndex - 1) * ((lensIndex + 1) / (lensIndex + 2)) * position) * 2
 	return v, finiteFields(v)
 }
