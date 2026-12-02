@@ -114,8 +114,7 @@ if __name__ == "__main__":
                                for vs in (o, scales, factors, x)]
                     rows.append("\t".join([*prefix, *columns]))
         header = (f"# gen_system_image.py 1.0; Python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; "
-                  f"numpy {np.__version__}; {date}; O/X 60 digits\n"
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; O/X 60 digits\n"
                   "# |y-o| <= k eps scale; scale=|o|+sum|a do/da|, floor 1e-100; "
                   "k>=16, 4x numpy mirror error\n"
                   "# function\targs\terror\to\tscale\tk\tx (independent matrix products)\n")

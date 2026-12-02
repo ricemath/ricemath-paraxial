@@ -6,3 +6,5 @@ Read conventions, shared validation, existing oracle pattern and gate; wrote rep
 Generated both precision tables using closed forms and independent 60-digit matrix products, including thick-lens vertex checks. Added both APIs and their spec; running focused default/no_std tests before the full gate.
 Focused tests pass in both modes. The gate caught a Rust semicolon lint and generator annotation/style lints; fixed those without suppressions, retained the measured bounds, and am rerunning the gate.
 Generator now passes ruff without exceptions; compacted documentation and replay plumbing to respect the row line limit while retaining numerical and property coverage. Full gate is in progress.
+Full default-mode tests, doctests and validation report pass; gate is now running no_std coverage. Diff is limited to the six assigned files and required worker notes, with fewer than 400 added lines.
+Finished: both focused feature modes pass; full gate ends GATE GREEN, including microcontroller build. Regenerated tables reproducibly, verified scope and whitespace, and left all code, tests, data and spec complete.
