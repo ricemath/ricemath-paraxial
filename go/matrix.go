@@ -16,22 +16,25 @@ func matrixValue[T Float](m RayMatrix[T], inputErrors ...error) (RayMatrix[T], e
 	}
 	return m, finiteFields(m.A, m.B, m.C, m.D)
 }
-func rayValue[T Float](r Ray[T]) (Ray[T], error) { return r, finiteFields(r.Height, r.Slope) }
 
-// Propagation returns [[1,distance],[0,1]], with signed distance in length units.
-// A nonfinite distance gives ErrInvalidInput.
+func rayValue[T Float](r Ray[T], inputErrors ...error) (Ray[T], error) {
+	if e := cmp.Or(inputErrors...); e != nil {
+		return Ray[T]{}, e
+	}
+	return r, finiteFields(r.Height, r.Slope)
+}
+
+// Propagation returns [[1,distance],[0,1]] (signed length); nonfinite distance gives ErrInvalidInput.
 func Propagation[T Float](distance T) (RayMatrix[T], error) {
 	return matrixValue(NewRayMatrix(T(1), distance, T(0), T(1)), checkFinite("distance", distance))
 }
 
-// ThinLens returns [[1,0],[-1/focalLength,1]], with signed focal length in length units.
-// Nonfinite or zero focal_length gives ErrInvalidInput; overflow gives ErrNoValue.
+// ThinLens returns [[1,0],[-1/f,1]] (signed focal length f); nonfinite/zero f gives ErrInvalidInput, overflow ErrNoValue.
 func ThinLens[T Float](focalLength T) (RayMatrix[T], error) {
 	return matrixValue(NewRayMatrix(T(1), T(0), -(T(1)/focalLength), T(1)), checkNonZero("focal_length", focalLength))
 }
 
-// CurvedMirror returns the unfolded [[1,0],[-2*curvature,1]]; curvature is inverse length,
-// positive for a concave mirror. Nonfinite curvature gives ErrInvalidInput; overflow gives ErrNoValue.
+// CurvedMirror returns unfolded [[1,0],[-2*c,1]] (inverse length c, concave positive); nonfinite c gives ErrInvalidInput, overflow ErrNoValue.
 func CurvedMirror[T Float](curvature T) (RayMatrix[T], error) {
 	return matrixValue(NewRayMatrix(T(1), T(0), -(curvature*T(2)), T(1)), checkFinite("curvature", curvature))
 }
@@ -69,8 +72,7 @@ func GrinMedium[T Float](length T, gradient T) (RayMatrix[T], error) {
 	return matrixValue(NewRayMatrix(c, length*sinc, -gradient*s, c))
 }
 
-// MatrixPower returns m^n by binary exponentiation (identity for n=0, exactly m for n=1).
-// A/D/n are dimensionless, B length, C inverse length.
+// MatrixPower returns m^n by binary exponentiation (identity for n=0, exactly m for n=1); A/D/n dimensionless, B length, C inverse length.
 // Nonfinite m gives ErrInvalidInput even for n=0; intermediate overflow gives ErrNoValue.
 func MatrixPower[T Float](m RayMatrix[T], n uint32) (RayMatrix[T], error) {
 	if e := checkMatrix("m", m); e != nil {
@@ -80,27 +82,21 @@ func MatrixPower[T Float](m RayMatrix[T], n uint32) (RayMatrix[T], error) {
 		return m, nil
 	}
 	result, power := RayMatrixIdentity[T](), m
-	for n > 0 {
-		var e error
+	var e error
+	for n > 0 && e == nil {
 		if n&1 != 0 {
 			result, e = matrixValue(product(power, result))
-			if e != nil {
-				return RayMatrix[T]{}, e
-			}
 		}
 		n >>= 1
-		if n > 0 {
+		if n > 0 && e == nil {
 			power, e = matrixValue(product(power, power))
-			if e != nil {
-				return RayMatrix[T]{}, e
-			}
 		}
 	}
-	return result, nil
+	return matrixValue(result, e)
 }
 
-// SystemMatrix returns elements[last]*...*elements[0], identity for an empty slice.
-// A/D are dimensionless, B length, C inverse length. All inputs are checked before multiplication.
+// SystemMatrix returns elements[last]*...*elements[0] (empty: identity); A/D dimensionless, B length, C inverse length.
+// All inputs are checked before multiplication.
 // Nonfinite elements give ErrInvalidInput named elements; nonfinite output gives ErrNoValue.
 func SystemMatrix[T Float](elements []RayMatrix[T]) (RayMatrix[T], error) {
 	for _, e := range elements {
@@ -118,17 +114,13 @@ func SystemMatrix[T Float](elements []RayMatrix[T]) (RayMatrix[T], error) {
 // TraceRay returns (A*y+B*u,C*y+D*u), height in length units, slope dimensionless.
 // Nonfinite m or ray gives ErrInvalidInput in that order; nonfinite output gives ErrNoValue.
 func TraceRay[T Float](m RayMatrix[T], ray Ray[T]) (Ray[T], error) {
-	if e := cmp.Or(checkMatrix("m", m), checkRay("ray", ray)); e != nil {
-		return Ray[T]{}, e
-	}
-	return rayValue(NewRay(T(m.A*ray.Height)+T(m.B*ray.Slope), T(m.C*ray.Height)+T(m.D*ray.Slope)))
+	return rayValue(NewRay(T(m.A*ray.Height)+T(m.B*ray.Slope), T(m.C*ray.Height)+T(m.D*ray.Slope)), checkMatrix("m", m), checkRay("ray", ray))
 }
 
-// RealRefract applies exact vector Snell refraction at a sphere and returns its vertex-plane ray:
-// d'=mu*d+g*n, g=(1-mu²)/(cos(r)+mu*cos(i)). Curvature is inverse length,
-// indices dimensionless, height a length and slope tan(U). Nonfinite inputs or nonpositive indices
-// give ErrInvalidInput in argument order. A missed near sphere branch, total internal reflection,
-// backward incidence/output or nonfinite results give ErrNoValue.
+// RealRefract returns vertex-plane Snell refraction: d'=mu*d+g*n, g=(1-mu²)/(cos(r)+mu*cos(i)).
+// Curvature is inverse length, indices dimensionless, height length, slope tan(U). Nonfinite inputs
+// or nonpositive indices give ErrInvalidInput in argument order; missed near sphere branch,
+// total internal reflection, backward incidence/output or nonfinite results give ErrNoValue.
 func RealRefract[T Float](curvature T, indexBefore T, indexAfter T, ray Ray[T]) (Ray[T], error) {
 	if e := cmp.Or(checkFinite("curvature", curvature), checkPositive("index_before", indexBefore), checkPositive("index_after", indexAfter), checkRay("ray", ray)); e != nil {
 		return Ray[T]{}, e
@@ -160,18 +152,13 @@ func RealRefract[T Float](curvature T, indexBefore T, indexAfter T, ray Ray[T]) 
 	return rayValue(NewRay(py-T(pz*slope), slope))
 }
 
-// RealTransfer returns (y+distance*slope,slope) for exact slope tan(U).
-// Distance and height share length units. Nonfinite distance or ray gives ErrInvalidInput
-// in argument order; nonfinite output gives ErrNoValue.
+// RealTransfer returns (y+distance*slope,slope) for slope tan(U), distance/height in length units.
+// Nonfinite distance/ray gives ErrInvalidInput in argument order; nonfinite output gives ErrNoValue.
 func RealTransfer[T Float](distance T, ray Ray[T]) (Ray[T], error) {
-	if e := cmp.Or(checkFinite("distance", distance), checkRay("ray", ray)); e != nil {
-		return Ray[T]{}, e
-	}
-	return rayValue(NewRay(ray.Height+T(distance*ray.Slope), ray.Slope))
+	return rayValue(NewRay(ray.Height+T(distance*ray.Slope), ray.Slope), checkFinite("distance", distance), checkRay("ray", ray))
 }
 
-// Determinant returns A*D-B*C, dimensionless (n1/n2 for a refracting system).
-// Nonfinite m gives ErrInvalidInput; a nonfinite result gives ErrNoValue.
+// Determinant returns dimensionless A*D-B*C (n1/n2); nonfinite m gives ErrInvalidInput, nonfinite output ErrNoValue.
 func Determinant[T Float](m RayMatrix[T]) (T, error) {
 	if e := checkMatrix("m", m); e != nil {
 		return 0, e
