@@ -23,6 +23,7 @@ func beamCall[T Float](name string, a []T) ([]T, error) {
 		return []T{x, y}, e
 	}
 }
+
 func beamReplay[T Float](t *testing.T) {
 	replayModule(t, beamCall[T], []string{"transform_q", "waist_after_system"}, [][]string{{"re", "im"}, {"radius", "position"}}, []int{85, 57}, []int{7, 13})
 	for _, name := range []string{"mode_overlap", "mode_matching_distances"} {
@@ -54,6 +55,7 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 	replay(c, "missing_function", func(string, []float64) (float64, error) { return 0, nil })
 	check(t, len(c.failures) == 1, "missing rows passed")
 }
+
 func beamProperties[T Float](t *testing.T) {
 	each([]T{0, 0.75, -0.5}, func(d T) {
 		y := must(beamCall("transform_q", []T{1, d, 0, 1, 0.25, 0.5}))
@@ -66,7 +68,9 @@ func beamProperties[T Float](t *testing.T) {
 	_, e := beamCall("waist_after_system", []T{1, 0, 0, -1, 1e-3, 0, 1e-6, 1, 1})
 	check(t, errorMatches(e, "NoValue"), e)
 }
+
 func TestTransformQProperties(t *testing.T) { beamProperties[float64](t); beamProperties[float32](t) }
+
 func TestTransformQProductAndWaistAfterSystemMatchedLens(t *testing.T) {
 	each([][4]float64{{0.5, 0.2, 0.3, 1.2}, {-0.4, 2, -1, 0.25}, {1.5, -3, 0, 4}, {0.1, 0.1, 10, 0.01}}, func(a [4]float64) {
 		d, f, re, im := a[0], a[1], a[2], a[3]
@@ -81,6 +85,7 @@ func TestTransformQProductAndWaistAfterSystemMatchedLens(t *testing.T) {
 		assertValues(t, y, []float64{w / math.Sqrt2, f / 2}, 1e-13, 0)
 	})
 }
+
 func TestTransformQWaistAfterSystemF32AgreesWithF64(t *testing.T) {
 	each([]string{"1;0;-0.5;1;0.3;1.2", "1;0.4;0;1;0.3;1.2"}, func(a string) { assertWidths(t, "transform_q", a, beamCall[float64], beamCall[float32]) })
 	assertWidths(t, "waist_after_system", "1;0;-10;1;0.001;-0.02;0.000001;1;1", beamCall[float64], beamCall[float32])

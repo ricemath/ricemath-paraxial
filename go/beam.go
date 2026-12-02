@@ -112,6 +112,7 @@ func invalidWhen(b bool, name, reason string) error {
 	}
 	return nil
 }
+
 func checkQ[T Float](name string, q Complex[T]) error {
 	return invalidWhen(!isFinite(q.Re) || !isFinite(q.Im) || q.Im <= 0, name, "finite parts and positive imaginary part required")
 }
