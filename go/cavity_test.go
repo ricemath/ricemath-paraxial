@@ -37,7 +37,7 @@ func cavityReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		rows, errs = 45, 21
 	}
-	supplementalReplay[T](t, "data/round_trip", rows, errs)
+	supplementalReplay(t, "data/round_trip", rows, errs, func(name, input string) ([]T, error) { return cavityCall(name, args[T](input)) })
 }
 
 func TestGParameterCavityWaistReplay(t *testing.T) {
@@ -46,18 +46,11 @@ func TestGParameterCavityWaistReplay(t *testing.T) {
 }
 
 // supplementalReplay retains the nine-column oracle layout and exact mode orders.
-func supplementalReplay[T Float](t *testing.T, file string, expected, errors int) {
+func supplementalReplay[T Float](t *testing.T, file string, expected, errors int, call func(string, string) ([]T, error)) {
 	file, rows := replayTable[T](file)
 	report := replayReport{}
 	for _, r := range rows {
-		name := r[0]
-		var y []T
-		var e error
-		if strings.Contains(file, "round_trip") {
-			y, e = cavityCall(name, args[T](r[2]))
-		} else {
-			y, e = modeCall[T](name, r[2])
-		}
+		y, e := call(r[0], r[2])
 		report.Rows++
 		if r[3] != "-" {
 			report.ErrorRows++
@@ -69,7 +62,7 @@ func supplementalReplay[T Float](t *testing.T, file string, expected, errors int
 			continue
 		}
 		i := 0
-		if name == "round_trip_q" && strings.HasSuffix(r[1], ".im") {
+		if r[0] == "round_trip_q" && strings.HasSuffix(r[1], ".im") {
 			i = 1
 		}
 		o, scale, k, x := num(r[4]), num(r[6]), num(r[7]), num(r[8])
