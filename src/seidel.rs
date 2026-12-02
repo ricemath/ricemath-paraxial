@@ -265,3 +265,105 @@ pub fn stop_shift_seidel<T: Float>(sums: SeidelSums<T>, e: T) -> Result<SeidelSu
 fn seidel_fields<T>(s: SeidelSums<T>) -> [T; 5] {
     [s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion]
 }
+
+/// Returns the Seidel sums of a thin lens in air, with its stop at the lens.
+///
+/// # Usage
+/// `power` is inverse length, `lens_index` is greater than one,
+/// `shape = (c1+c2)/(c1-c2)` and `position = (u+u')/(u-u')`.
+/// `height` is the marginal height and `lagrange` is the crate invariant
+/// `H = n (h ubar - hbar u)`. With this invariant the coma prefactor is positive.
+/// All inputs must be finite and power must be nonzero. The five sums have
+/// units of length; distortion is zero for this stop position.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument in signature order.
+/// [`Error::NoValue`] means a computed sum is not finite.
+///
+/// # Examples
+/// ```
+/// use ricemath_paraxial::seidel::thin_lens_seidel;
+/// let s = thin_lens_seidel(1.0_f64, 1.5, 0.0, 0.0, 1.0, 1.0)?;
+/// assert!((s.petzval - 2.0 / 3.0).abs() < 1e-15);
+/// # Ok::<(), ricemath_paraxial::Error>(())
+/// ```
+///
+/// # See also
+/// [`system_seidel`] traces surfaces; [`best_form_shape`] gives the stationary shape.
+pub fn thin_lens_seidel<T: Float>(
+    power: T,
+    lens_index: T,
+    shape: T,
+    position: T,
+    height: T,
+    lagrange: T,
+) -> Result<SeidelSums<T>, Error> {
+    crate::error::check_non_zero("power", power)?;
+    check_lens_index(lens_index)?;
+    check_finite("shape", shape)?;
+    check_finite("position", position)?;
+    check_finite("height", height)?;
+    check_finite("lagrange", lagrange)?;
+    let n = lens_index;
+    let d = n - T::ONE;
+    let three = T::TWO + T::ONE;
+    let four = T::TWO * T::TWO;
+    let ratio = n / d;
+    let hp = height * height * power;
+    let bracket = ratio * ratio
+        + (n + T::TWO) / (n * d * d) * shape * shape
+        + four * (n + T::ONE) / (n * d) * shape * position
+        + (three * n + T::TWO) / n * position * position;
+    let sums = SeidelSums {
+        spherical: hp * hp * power * (bracket / four),
+        coma: hp
+            * power
+            * lagrange
+            * T::HALF
+            * ((n + T::ONE) / (n * d) * shape + (T::TWO * n + T::ONE) / n * position),
+        astigmatism: lagrange * lagrange * power,
+        petzval: lagrange * lagrange * power / n,
+        distortion: T::ZERO,
+    };
+    fields(&seidel_fields(sums))?;
+    Ok(sums)
+}
+
+/// Returns the prescribed stationary shape `-2 (n^2-1) Y / (n+2)`.
+///
+/// # Usage
+/// This is the stationary shape of the spherical bracket (minimum spherical
+/// aberration in the classical sense), for either sign of lens power.
+/// It need not globally minimize the absolute spherical sum.
+/// `lens_index` must exceed one; both inputs must be finite.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid input in signature order.
+/// [`Error::NoValue`] means the computed shape is not finite.
+///
+/// # Examples
+/// ```
+/// use ricemath_paraxial::seidel::best_form_shape;
+/// assert!((best_form_shape(1.5_f64, 1.0)? + 5.0 / 7.0).abs() < 1e-15);
+/// # Ok::<(), ricemath_paraxial::Error>(())
+/// ```
+///
+/// # See also
+/// [`thin_lens_seidel`] evaluates the five sums at this shape.
+pub fn best_form_shape<T: Float>(lens_index: T, position: T) -> Result<T, Error> {
+    check_lens_index(lens_index)?;
+    check_finite("position", position)?;
+    let n = lens_index;
+    crate::error::value(-((n - T::ONE) * ((n + T::ONE) / (n + T::TWO)) * position) * T::TWO)
+}
+
+fn check_lens_index<T: Float>(n: T) -> Result<(), Error> {
+    check_finite("lens_index", n)?;
+    if n <= T::ONE {
+        return Err(crate::error::invalid(
+            "lens_index",
+            "must be greater than 1",
+        ));
+    }
+    Ok(())
+}
