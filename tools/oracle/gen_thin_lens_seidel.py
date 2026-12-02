@@ -6,28 +6,25 @@ import pathlib
 import platform
 import sys
 
-import mpmath as mp
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 FORMULAS = importlib.import_module("formulas")
+mp = FORMULAS.mp
 FIELDS = ["spherical", "coma", "astigmatism", "petzval", "distortion"]
 
 
 def forms(a: list) -> list:
     """Evaluate closed forms with positive coma for the crate's invariant."""
+    if len(a) == 2:
+        n, y = a
+        return [-((n-1)*((n+1)/(n+2))*y)*2]
     p, n, x, y, h, lag = a
     d, hp = n-1, h*h*p
     bracket = (n/d)**2 + (n+2)/(n*d*d)*x*x + 4*(n+1)/(n*d)*x*y + (3*n+2)/n*y*y
     return [hp*hp*p*(bracket/4), hp*p*lag/2*((n+1)/(n*d)*x+(2*n+1)/n*y),
             lag*lag*p, lag*lag*p/n, p*0]
-
-
-def best(a: list) -> list:
-    """Prescribed stationary shape, factored to avoid squaring the index."""
-    n, y = a
-    return [-((n-1)*((n+1)/(n+2))*y)*2]
 
 
 def surfaces(a: list, *, condition: bool = False) -> list:
@@ -45,9 +42,8 @@ def rows(a: list, dtype: type, *, stationary: bool = False) -> list[str]:
     """Derive sensitivity bounds and compare independent routes before writing."""
     typed = [dtype(v) for v in a]
     am = [mp.mpf(float(v)) for v in typed]
-    fn = best if stationary else forms
-    oracle, mirror = fn(am), fn(typed)
-    cross = fn([np.float64(v) for v in typed])
+    oracle, mirror = forms(am), forms(typed)
+    cross = forms([np.float64(v) for v in typed])
     if not stationary:
         assert all(abs(o-s) <= mp.mpf("1e-55")*max(1, abs(o))
                    for o, s in zip(oracle, surfaces(am), strict=True))
@@ -55,7 +51,7 @@ def rows(a: list, dtype: type, *, stationary: bool = False) -> list[str]:
     result = []
     for i, value in enumerate(oracle):
         scale = abs(value) + sum(abs(v*mp.diff(
-            lambda t, j=j, i=i: fn([t if k == j else b for k, b in enumerate(am)])[i], v))
+            lambda t, j=j, i=i: forms([t if k == j else b for k, b in enumerate(am)])[i], v))
             for j, v in enumerate(am))
         error = abs(mp.mpf(float(mirror[i]))-value)
         eps = mp.mpf(float(np.finfo(dtype).eps))
@@ -67,30 +63,6 @@ def rows(a: list, dtype: type, *, stationary: bool = False) -> list[str]:
             "-", repr(float(value)), mp.nstr(value, 30), repr(float(scale)), str(k),
             repr(float(cross[i])), repr(float(scale+conditioning[i]))]))
     return result
-
-
-def errors(dtype: type) -> list[str]:
-    """Invalid arguments, precedence and finite inputs producing overflow."""
-    huge = float(np.finfo(dtype).max)
-    bad = []
-    names = ["power", "lens_index", "shape", "position", "height", "lagrange"]
-    for i, name in enumerate(names):
-        for v in [float("nan"), float("inf"), -float("inf")]:
-            a = [1, 1.5, 0, 0, 1, 1]
-            a[i] = v
-            bad.append(("thin_lens_seidel", a, name))
-    for i, v in [(0, 0), (0, -0.0), (1, 1), (1, 0), (1, -1)]:
-        a = [1, 1.5, 0, 0, 1, 1]
-        a[i] = v
-        bad.append(("thin_lens_seidel", a, names[i]))
-    bad.append(("thin_lens_seidel", [huge, 1.5, 0, 0, 1, 1], "NoValue"))
-    bad.extend(("best_form_shape", [v, float("nan")], "lens_index")
-               for v in [float("nan"), float("inf"), -float("inf"), 1, 0, -1])
-    bad.extend(("best_form_shape", [1.5, v], "position")
-               for v in [float("nan"), float("inf"), -float("inf")])
-    bad.append(("best_form_shape", [huge, huge], "NoValue"))
-    return ["\t".join([fn, "-", ";".join(str(v) for v in a), err, *["-"]*6])
-            for fn, a, err in bad]
 
 
 def generate(date: str, dtype: type, suffix: str) -> None:
@@ -108,10 +80,29 @@ def generate(date: str, dtype: type, suffix: str) -> None:
              (-1 if i % 3 else 1)*0.125]
         output += rows(a, dtype)
         output += rows([a[1], a[3]], dtype, stationary=True)
-    for a in [[float(np.finfo(dtype).max), 0], [float(np.finfo(dtype).max), 1e-30],
-              [float(np.nextafter(dtype(1), dtype(2))), 2], [1.5, -0.0]]:
+    for a in ([float(np.finfo(dtype).max), 0], [float(np.finfo(dtype).max), 1e-30],
+              [float(np.nextafter(dtype(1), dtype(2))), 2], [1.5, -0.0]):
         output += rows(a, dtype, stationary=True)
-    output += errors(dtype)
+    huge = float(np.finfo(dtype).max)
+    bad = []
+    names = ["power", "lens_index", "shape", "position", "height", "lagrange"]
+    for i, name in enumerate(names):
+        for v in (float("nan"), float("inf"), -float("inf")):
+            a = [1, 1.5, 0, 0, 1, 1]
+            a[i] = v
+            bad.append(("thin_lens_seidel", a, name))
+    for i, v in ((0, 0), (0, -0.0), (1, 1), (1, 0), (1, -1)):
+        a = [1, 1.5, 0, 0, 1, 1]
+        a[i] = v
+        bad.append(("thin_lens_seidel", a, names[i]))
+    bad.append(("thin_lens_seidel", [huge, 1.5, 0, 0, 1, 1], "NoValue"))
+    bad.extend(("best_form_shape", [v, float("nan")], "lens_index")
+               for v in (float("nan"), float("inf"), -float("inf"), 1, 0, -1))
+    bad.extend(("best_form_shape", [1.5, v], "position")
+               for v in (float("nan"), float("inf"), -float("inf")))
+    bad.append(("best_form_shape", [huge, huge], "NoValue"))
+    output += ["\t".join([fn, "-", ";".join(str(v) for v in a), err, *["-"]*6])
+               for fn, a, err in bad]
     (ROOT/"tests"/"data"/f"thin_lens_seidel{suffix}.tsv").write_text(
         "\n".join(output)+"\n", encoding="utf-8")
 
@@ -120,6 +111,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
-    generate(args.date, np.float64, "")
-    generate(args.date, np.float32, "_f32")
+    with mp.workdps(60):
+        generate(args.date, np.float64, "")
+        generate(args.date, np.float32, "_f32")
