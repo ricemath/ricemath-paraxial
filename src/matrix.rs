@@ -258,8 +258,7 @@ pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<Ra
 
 /// Quadratic graded-index medium, with slopes measured inside the medium.
 /// # Usage
-/// `length` is signed; `gradient` is nonnegative in inverse length units.
-/// For `x = gradient * length`, returns `[[cos x, length sinc x], [-gradient sin x, cos x]]`.
+/// Signed `length`, nonnegative inverse-length `gradient`: `[[cos(gL), L sinc(gL)], [-g sin(gL), cos(gL)]]`.
 /// # Errors
 /// Invalid finite-domain inputs name `length` or `gradient`; nonfinite results give [`Error::NoValue`].
 /// # Examples
@@ -288,11 +287,9 @@ pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Err
 
 /// The n-th power of a ray matrix, using binary exponentiation.
 /// # Usage
-/// Use for repeated passes of one periodic system. All entries must be finite,
-/// including for `n = 0` (identity). `n = 1` returns the input exactly.
+/// Repeated passes: finite entries required even for `n = 0` (identity); `n = 1` returns `m` exactly.
 /// # Errors
-/// [`Error::InvalidInput`] names `m` for a nonfinite input entry;
-/// [`Error::NoValue`] indicates a nonfinite intermediate product.
+/// [`Error::InvalidInput`] names `m` for nonfinite input; [`Error::NoValue`] for nonfinite products.
 /// # Examples
 /// `matrix_power(propagation(0.5_f64)?, 4)?.b` is `2.0`.
 /// # See also

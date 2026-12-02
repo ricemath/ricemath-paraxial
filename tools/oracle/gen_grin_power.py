@@ -1,4 +1,4 @@
-"""Generate GRIN and repeated-system matrices: O 60 digits, independent X, typed mirror."""
+"""Generate GRIN and repeated-system matrices: O 60 digits, independent X, typed _mirror."""
 import argparse
 import math
 import pathlib
@@ -10,21 +10,20 @@ from scipy.linalg import expm
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
-
-def closed(a: list[mp.mpf]) -> mp.matrix:
+def _closed(a: list[mp.mpf]) -> mp.matrix:
     length, g = a
     x = length * g
     return mp.matrix([[mp.cos(x), length * mp.sinc(x)], [-g * mp.sin(x), mp.cos(x)]])
 
 
-def product(s: np.ndarray, f: np.ndarray) -> np.ndarray:
+def _product(s: np.ndarray, f: np.ndarray) -> np.ndarray:
     a, b, c, d = s.flat
     e, f, g, h = f.flat
     return np.array([[a * e + b * g, a * f + b * h],
                      [c * e + d * g, c * f + d * h]], dtype=s.dtype)
 
 
-def mirror(a: list[float], n: int, dtype: type) -> np.ndarray:
+def _mirror(a: list[float], n: int, dtype: type) -> np.ndarray:
     if len(a) == 2:
         length, g = map(dtype, a)
         if g == 0:
@@ -40,17 +39,17 @@ def mirror(a: list[float], n: int, dtype: type) -> np.ndarray:
         return p
     while n:
         if n & 1:
-            r = product(p, r)
+            r = _product(p, r)
         n >>= 1
         if n:
-            p = product(p, p)
+            p = _product(p, p)
     return r
 
 
-def references(a: list[mp.mpf], n: int) -> tuple[mp.matrix, np.ndarray | mp.matrix]:
+def _references(a: list[mp.mpf], n: int) -> tuple[mp.matrix, np.ndarray | mp.matrix]:
     if len(a) == 2:
         length, g = map(float, a)
-        return closed(a), expm(np.array([[0, length], [-g * g * length, 0]]))
+        return _closed(a), expm(np.array([[0, length], [-g * g * length, 0]]))
     m = mp.matrix([a[:2], a[2:]])
     o = mp.eye(2)
     for _ in range(n):
@@ -68,13 +67,13 @@ def references(a: list[mp.mpf], n: int) -> tuple[mp.matrix, np.ndarray | mp.matr
     return o, x
 
 
-def encode(values: object) -> str:
+def _encode(values: object) -> str:
     return ";".join(repr(float(v)) for v in values)
 
 
-def conditioned(a: list[mp.mpf], n: int) -> tuple[mp.matrix, mp.mpf]:
+def _conditioned(a: list[mp.mpf], n: int) -> tuple[mp.matrix, mp.mpf]:
     def formula(*b: mp.mpf) -> mp.matrix:
-        return closed(list(b)) if len(b) == 2 else mp.matrix([b[:2], b[2:]]) ** n
+        return _closed(list(b)) if len(b) == 2 else mp.matrix([b[:2], b[2:]]) ** n
     o = formula(*a)
     derivatives = [mp.diff(formula, a, tuple(int(k == j) for k in range(len(a))))
                    for j in range(len(a))]
@@ -105,24 +104,24 @@ if __name__ == "__main__":
                 names = ["length", "gradient"] if len(a) == 2 else ["m"] * 4
                 error = next((name for name, v in zip(names, a, strict=True)
                               if not mp.isfinite(v) or (name == "gradient" and v < 0)), "-")
-                prefix = [fn, encode(a), str(n)]
+                prefix = [fn, _encode(a), str(n)]
                 if error == "-":
-                    y = mirror(list(map(float, a)), n, dtype)
+                    y = _mirror(list(map(float, a)), n, dtype)
                     if not np.isfinite(y).all():
                         error = "NoValue"
                 if error != "-":
                     rows.append("\t".join([*prefix, error, "-", "-", "-", "-"]))
                     continue
-                o, x = references(a, n)
-                _, scale = conditioned(a, n)
+                o, x = _references(a, n)
+                _, scale = _conditioned(a, n)
                 units = max(abs(mp.mpf(float(v)) - o[divmod(i, 2)])
                             for i, v in enumerate(y.flat)) / (float(np.finfo(dtype).eps) * scale)
                 k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
-                rows.append("\t".join([*prefix, "-", encode(o), repr(float(scale)), str(k),
-                                       encode(np.asarray(x.tolist(), dtype=float).flat)]))
+                rows.append("\t".join([*prefix, "-", _encode(o), repr(float(scale)), str(k),
+                                       _encode(np.asarray(x.tolist(), dtype=float).flat)]))
             header = (f"# gen_grin_power.py 1.0; Python {platform.python_version()}; "
                       f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; O/X 60 digits\n"
                       "# X expm/NumPy float64 or Chebyshev 60 digits; |y-o|<=k eps scale; "
-                      "scale=max fields (|o|+sum|a do/da|), floor 1; k>=16, 4x mirror error\n")
+                      "scale=max fields (|o|+sum|a do/da|), floor 1; k>=16, 4x _mirror error\n")
             path = ROOT / "tests/data" / f"grin_power{suffix}.tsv"
             path.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")

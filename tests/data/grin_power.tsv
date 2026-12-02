@@ -1,5 +1,5 @@
 # gen_grin_power.py 1.0; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; 2026-12-01; O/X 60 digits
-# X expm/NumPy float64 or Chebyshev 60 digits; |y-o|<=k eps scale; scale=max fields (|o|+sum|a do/da|), floor 1; k>=16, 4x mirror error
+# X expm/NumPy float64 or Chebyshev 60 digits; |y-o|<=k eps scale; scale=max fields (|o|+sum|a do/da|), floor 1; k>=16, 4x _mirror error
 grin_medium	0.0;2.0	0	-	1.0;0.0;0.0;1.0	1.0	16	1.0;0.0;0.0;1.0
 grin_medium	2.0;0.0	0	-	1.0;2.0;0.0;1.0	4.0	16	1.0;2.0;0.0;1.0
 grin_medium	-2.0;0.0	0	-	1.0;-2.0;0.0;1.0	4.0	16	1.0;-2.0;0.0;1.0
