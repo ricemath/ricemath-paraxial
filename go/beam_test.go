@@ -28,7 +28,7 @@ func beamReplay[T Float](t *testing.T) {
 }
 func TestBeamReplay(t *testing.T) { beamReplay[float64](t); beamReplay[float32](t) }
 func TestReplayRejectsPerturbation(t *testing.T) {
-	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
+	each([]float64{1 + 1e-6, 1 + 0x1p-40}, func(factor float64) {
 		c := &replayFailures{}
 		replay(c, "fixtures/values", "transform_q", "re,im", func(a []float64) ([]float64, error) {
 			z, e := beamCall("transform_q", a)
@@ -38,21 +38,21 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 			return z, e
 		})
 		check(t, len(*c) == 1 && strings.HasPrefix((*c)[0], "failed rows"), "perturbation escaped", *c)
-	}
+	})
 	c := &replayFailures{}
 	replay(c, "fixtures/values", "missing_function", "", func([]float64) ([]float64, error) { return nil, nil })
 	check(t, len(*c) == 1, "missing rows passed")
 }
 
 func beamProperties[T Float](t *testing.T) {
-	for _, d := range []T{0, 0.75, -0.5} {
+	each([]T{0, 0.75, -0.5}, func(d T) {
 		y := must(beamCall("transform_q", []T{1, d, 0, 1, 0.25, 0.5}))
 		assertValues(t, y, []T{0.25 + d, 0.5}, 0, 0)
-	}
-	for _, im := range []T{0, -1, T(math.Copysign(0, -1))} {
+	})
+	each([]T{0, -1, T(math.Copysign(0, -1))}, func(im T) {
 		_, e := beamCall("transform_q", []T{1, 0, 0, 1, 1, im})
 		check(t, errorMatches(e, "InvalidInput:q"), e)
-	}
+	})
 	_, e := beamCall("waist_after_system", []T{1, 0, 0, -1, 1e-3, 0, 1e-6, 1, 1})
 	check(t, errorMatches(e, "NoValue"), e)
 }
@@ -60,23 +60,21 @@ func beamProperties[T Float](t *testing.T) {
 func TestTransformQProperties(t *testing.T) { beamProperties[float64](t); beamProperties[float32](t) }
 
 func TestTransformQProductAndWaistAfterSystemMatchedLens(t *testing.T) {
-	for _, a := range [][4]float64{{0.5, 0.2, 0.3, 1.2}, {-0.4, 2, -1, 0.25}, {1.5, -3, 0, 4}, {0.1, 0.1, 10, 0.01}} {
+	each([][4]float64{{0.5, 0.2, 0.3, 1.2}, {-0.4, 2, -1, 0.25}, {1.5, -3, 0, 4}, {0.1, 0.1, 10, 0.01}}, func(a [4]float64) {
 		d, f, re, im := a[0], a[1], a[2], a[3]
 		z := must(beamCall("transform_q", []float64{1, 0, -1 / f, 1, re, im}))
 		step := must(beamCall("transform_q", []float64{1, d, 0, 1, z[0], z[1]}))
 		whole := must(beamCall("transform_q", []float64{1 - d/f, d, -1 / f, 1, re, im}))
 		assertValues(t, whole, step, 0, 1e-13*math.Hypot(re, im))
-	}
-	for _, a := range [][2]float64{{1, 1}, {2, 0.5}, {0.25, 0.8}} {
+	})
+	each([][2]float64{{1, 1}, {2, 0.5}, {0.25, 0.8}}, func(a [2]float64) {
 		f, w := a[0], a[1]
 		y := must(beamCall("waist_after_system", []float64{1, 0, -1 / f, 1, w, 0, math.Pi * w * w / f, 1, 1}))
 		assertValues(t, y, []float64{w / math.Sqrt2, f / 2}, 1e-13, 0)
-	}
+	})
 }
 
 func TestTransformQWaistAfterSystemF32AgreesWithF64(t *testing.T) {
-	for _, a := range []string{"1;0;-0.5;1;0.3;1.2", "1;0.4;0;1;0.3;1.2"} {
-		assertWidths(t, "transform_q", a, beamCall[float64], beamCall[float32])
-	}
+	each([]string{"1;0;-0.5;1;0.3;1.2", "1;0.4;0;1;0.3;1.2"}, func(a string) { assertWidths(t, "transform_q", a, beamCall[float64], beamCall[float32]) })
 	assertWidths(t, "waist_after_system", "1;0;-10;1;0.001;-0.02;0.000001;1;1", beamCall[float64], beamCall[float32])
 }
