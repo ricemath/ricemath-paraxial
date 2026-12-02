@@ -668,6 +668,27 @@ mod tests {
                     assert_eq!([points.power, points.front_focal_point, points.back_focal_point, points.front_principal_point, points.back_principal_point, points.front_nodal_point, points.back_nodal_point].map(<$t>::to_bits), [marker.power, marker.front_focal_point, marker.back_focal_point, marker.front_principal_point, marker.back_principal_point, marker.front_nodal_point, marker.back_nodal_point].map(<$t>::to_bits));
                 }
                 #[test]
+                fn mirror_outputs_are_ordered_and_atomic() {
+                    let (mut first, mut second): ($t, $t) = (17.0, 19.0);
+                    let mut detail = dirty_detail();
+                    check!($spots(0.5, 1.0, 0.5, 633e-9, &raw mut first, &raw mut second) => 0, &raw mut detail);
+                    let expected = cavity::mirror_spot_radii::<$t>(0.5, 1.0, 0.5, 633e-9).unwrap();
+                    assert_eq!((first.to_bits(), second.to_bits()), (expected.0.to_bits(), expected.1.to_bits()));
+                    texts(&detail, 0, "", "");
+                    assert_eq!(detail.set, 0);
+                    for (length, wavelength, status) in [(2.0, 633e-9, 2), (0.5, -1.0, 1025)] {
+                        first = 17.0;
+                        second = 19.0;
+                        check!($spots(length, 1.0, 1.0, wavelength, &raw mut first, &raw mut second) => status);
+                        assert_eq!([first, second].map(<$t>::to_bits), [17.0, 19.0].map(<$t>::to_bits));
+                    }
+                    check!($spots(0.5, 1.0, 1.0, 633e-9, ptr::null_mut(), &raw mut second) => 1283, &raw mut detail);
+                    texts(&detail, 1283, "out_mirror_1", "the pointer is null");
+                    let marker: $t = 19.0;
+                    assert_eq!(second.to_bits(), marker.to_bits());
+                    check!($spots(-1.0, 1.0, 1.0, -1.0, ptr::null_mut(), ptr::null_mut()) => 1283);
+                }
+                #[test]
                 fn result_layouts() {
                     assert_eq!(size_of::<RmParaxialImage<$t>>(), 2 * size_of::<$t>());
                     assert_eq!(offset_of!(RmParaxialImage<$t>, magnification), size_of::<$t>());
