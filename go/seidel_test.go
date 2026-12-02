@@ -31,8 +31,7 @@ func seidelCall[T Float](name string, a []T) ([]T, error) {
 }
 
 func systemSeidelCall[T Float](name, input string) ([]T, error) {
-	groups := strings.Split(input, ";")
-	a := mapped(groups, func(g string) []T {
+	a := mapped(strings.Split(input, ";"), func(g string) []T {
 		if g == "" {
 			return nil
 		}
@@ -47,8 +46,7 @@ func systemSeidelCall[T Float](name, input string) ([]T, error) {
 // Given generated system/thin-lens tables, when replayed, check O, X, errors and surface route P.
 func seidelDataReplay[T Float](t *testing.T, file string, expected int, expectedErrors int) {
 	file, rows := replayTable[T](file)
-	r := replayReport{}
-	counts := map[string]int{}
+	r, counts := replayReport{}, map[string]int{}
 	for _, row := range rows {
 		r.Rows++
 		counts[row[0]]++
@@ -68,10 +66,7 @@ func seidelDataReplay[T Float](t *testing.T, file string, expected int, expected
 			t.Errorf("%s %v: %v", file, row, e)
 			continue
 		}
-		i := 0
-		if row[0] != "best_form_shape" {
-			i = slices.Index(strings.Split("spherical,coma,astigmatism,petzval,distortion", ","), row[1])
-		}
+		i := max(0, slices.Index(strings.Split("spherical,coma,astigmatism,petzval,distortion", ","), row[1]))
 		o, scale, k, x := num(row[4]), num(row[6]), num(row[7]), num(row[8])
 		delta := math.Abs(float64(y[i]) - o)
 		check(t, within(delta, k*eps[T]()*scale), file, row, y)
