@@ -148,3 +148,20 @@ func TestNewCardinalPointsThinLens(t *testing.T) {
 		t.Fatalf("thin lens: %v %v", c, err)
 	}
 }
+
+func TestNewCardinalPointsF32AgreesWithF64(t *testing.T) {
+	a, e := NewCardinalPoints(NewRayMatrix(0.75, 0.125, -2, 0.5), 1, 1.5)
+	if e != nil {
+		t.Fatal(e)
+	}
+	b, e := NewCardinalPoints(NewRayMatrix(float32(0.75), 0.125, -2, 0.5), 1, 1.5)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for i, x := range cardinalValues(b) {
+		w := cardinalValues(a)[i]
+		if !within(math.Abs(float64(x)-w), 1e-5*math.Abs(w)) {
+			t.Fatal(x, w)
+		}
+	}
+}

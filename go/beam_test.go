@@ -164,3 +164,36 @@ func TestTransformQIdentity(t *testing.T) {
 		t.Fatalf("identity: %v %v", out, err)
 	}
 }
+
+func TestTransformQWaistAfterSystemF32AgreesWithF64(t *testing.T) {
+	for _, m := range []RayMatrix[float64]{NewRayMatrix(1.0, 0, -0.5, 1), NewRayMatrix(1.0, 0.4, 0, 1)} {
+		a, e := TransformQ(m, NewComplex(0.3, 1.2))
+		if e != nil {
+			t.Fatal(e)
+		}
+		b, e := TransformQ(NewRayMatrix(float32(m.A), float32(m.B), float32(m.C), float32(m.D)), NewComplex(float32(0.3), float32(1.2)))
+		if e != nil {
+			t.Fatal(e)
+		}
+		for i, x := range []float64{float64(b.Re), float64(b.Im)} {
+			w := []float64{a.Re, a.Im}[i]
+			if !within(math.Abs(x-w), 1e-5*math.Abs(w)) {
+				t.Fatal(x, w)
+			}
+		}
+	}
+	a, e := WaistAfterSystem(NewRayMatrix(1.0, 0, -10, 1), NewWaist(1e-3, -0.02), 1e-6, 1, 1)
+	if e != nil {
+		t.Fatal(e)
+	}
+	b, e := WaistAfterSystem(NewRayMatrix(float32(1), 0, -10, 1), NewWaist(float32(1e-3), float32(-0.02)), 1e-6, 1, 1)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for i, x := range []float64{float64(b.Radius), float64(b.Position)} {
+		w := []float64{a.Radius, a.Position}[i]
+		if !within(math.Abs(x-w), 1e-5*math.Abs(w)) {
+			t.Fatal(x, w)
+		}
+	}
+}
