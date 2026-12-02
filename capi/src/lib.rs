@@ -1,7 +1,9 @@
 //! Stateless C interface. Value outputs are written only on success; details are caller-owned.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_paraxial::{Complex, Error, Float, Ray, RayMatrix, Waist};
+use ricemath_paraxial::{
+    CardinalPoints, Complex, Error, Float, Image, Ray, RayMatrix, SeidelSums, Waist,
+};
 #[cfg(all(not(feature = "std"), not(test)))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -42,6 +44,9 @@ structure!(RmParaxialRayMatrix, RayMatrix, "C ray transfer matrix.", a: "Height 
 structure!(RmParaxialRay, Ray, "C paraxial ray.", height: "Height (length).", slope: "Slope in the medium (dimensionless).");
 structure!(RmParaxialComplex, Complex, "C complex number.", re: "Real component.", im: "Imaginary component.");
 structure!(RmParaxialWaist, Waist, "C beam waist.", radius: "Waist radius (length).", position: "Signed position relative to the reference plane (length).");
+structure!(RmParaxialImage, Image, "C lens image.", distance: "Image distance (length), negative for a virtual image.", magnification: "Transverse magnification (dimensionless).");
+structure!(RmParaxialCardinalPoints, CardinalPoints, "C cardinal points, positive along light travel from the input or output plane.", power: "Power (inverse length).", front_focal_point: "Front focal point from the input plane (length).", back_focal_point: "Back focal point from the output plane (length).", front_principal_point: "Front principal point from the input plane (length).", back_principal_point: "Back principal point from the output plane (length).", front_nodal_point: "Front nodal point from the input plane (length).", back_nodal_point: "Back nodal point from the output plane (length).");
+structure!(RmParaxialSeidelSums, SeidelSums, "C surface Seidel sums, each in length units.", spherical: "Spherical aberration.", coma: "Coma.", astigmatism: "Astigmatism.", petzval: "Petzval curvature of field.", distortion: "Distortion.");
 fn positioned(kind: i32, name: &str, inputs: &[&str]) -> i32 {
     let position = inputs.iter().position(|input| *input == name);
     position
@@ -202,6 +207,9 @@ macro_rules! c_type {
     (Ray, $t:ty) => { RmParaxialRay<$t> };
     (Complex, $t:ty) => { RmParaxialComplex<$t> };
     (Waist, $t:ty) => { RmParaxialWaist<$t> };
+    (Image, $t:ty) => { RmParaxialImage<$t> };
+    (CardinalPoints, $t:ty) => { RmParaxialCardinalPoints<$t> };
+    (SeidelSums, $t:ty) => { RmParaxialSeidelSums<$t> };
 }
 macro_rules! input_type {
     (T, $t:ty) => { $t };
@@ -264,6 +272,76 @@ export!("Refracting interface with inverse length curvature and dimensionless in
 export!("Compose matrices with B in length units and C in inverse length units.", rm_paraxial_compose, rm_paraxial_compose_f32, matrix::compose, (second: RayMatrix, first: RayMatrix) -> RayMatrix);
 export!("Trace a ray with height in length units and dimensionless slope.", rm_paraxial_trace_ray, rm_paraxial_trace_ray_f32, matrix::trace_ray, (m: RayMatrix, ray: Ray) -> Ray);
 export!("Dimensionless determinant of a ray matrix.", rm_paraxial_determinant, rm_paraxial_determinant_f32, matrix::determinant, (m: RayMatrix) -> T);
+export!("Rayleigh range in the same unit as the input lengths; index is dimensionless.", rm_paraxial_rayleigh_range, rm_paraxial_rayleigh_range_f32, gaussian::rayleigh_range, (waist_radius: T, wavelength: T, index: T) -> T);
+export!("Intensity radius in the same unit as the input lengths.", rm_paraxial_beam_radius, rm_paraxial_beam_radius_f32, gaussian::beam_radius, (waist_radius: T, rayleigh_range: T, z: T) -> T);
+export!("Wavefront curvature in inverse input length units.", rm_paraxial_wavefront_curvature, rm_paraxial_wavefront_curvature_f32, gaussian::wavefront_curvature, (rayleigh_range: T, z: T) -> T);
+export!("Gouy phase in radians; inputs share one length unit.", rm_paraxial_gouy_phase, rm_paraxial_gouy_phase_f32, gaussian::gouy_phase, (rayleigh_range: T, z: T) -> T);
+export!("Far-field half-angle in radians; lengths share one unit and index is dimensionless.", rm_paraxial_divergence_half_angle, rm_paraxial_divergence_half_angle_f32, gaussian::divergence_half_angle, (waist_radius: T, wavelength: T, index: T) -> T);
+export!("Waist radius and signed position in input length units; curvature is inverse length.", rm_paraxial_waist_from_beam, rm_paraxial_waist_from_beam_f32, gaussian::waist_from_beam, (beam_radius: T, curvature: T, wavelength: T, index: T) -> Waist);
+export!("Transform q in length units; matrix B is length and C inverse length.", rm_paraxial_transform_q, rm_paraxial_transform_q_f32, beam::transform_q, (m: RayMatrix, q: Complex) -> Complex);
+export!("Output waist in input length units, relative to the output plane; indices are dimensionless.", rm_paraxial_waist_after_system, rm_paraxial_waist_after_system_f32, beam::waist_after_system, (m: RayMatrix, waist: Waist, wavelength: T, index_in: T, index_out: T) -> Waist);
+export!("Dimensionless cavity g; length and inverse length curvature use one unit.", rm_paraxial_g_parameter, rm_paraxial_g_parameter_f32, cavity::g_parameter, (length: T, curvature: T) -> T);
+export!("Cavity waist radius and position from mirror 1 in input length units, for index 1.", rm_paraxial_cavity_waist, rm_paraxial_cavity_waist_f32, cavity::cavity_waist, (length: T, curvature_1: T, curvature_2: T, wavelength: T) -> Waist);
+export!("One-pass cavity Gouy phase in radians; curvatures are inverse length.", rm_paraxial_gouy_phase_one_pass, rm_paraxial_gouy_phase_one_pass_f32, cavity::gouy_phase_one_pass, (length: T, curvature_1: T, curvature_2: T) -> T);
+export!("Thick lens matrix; curvatures are inverse length, thickness length, indices dimensionless.", rm_paraxial_thick_lens_matrix, rm_paraxial_thick_lens_matrix_f32, lens::thick_lens_matrix, (curvature_1: T, curvature_2: T, thickness: T, lens_index: T, medium_index: T) -> RayMatrix);
+export!("Effective focal length in input length units; curvatures are inverse length, indices dimensionless.", rm_paraxial_thick_lens_focal_length, rm_paraxial_thick_lens_focal_length_f32, lens::thick_lens_focal_length, (curvature_1: T, curvature_2: T, thickness: T, lens_index: T, medium_index: T) -> T);
+export!("Image distance in input length units and dimensionless magnification.", rm_paraxial_thin_lens_image, rm_paraxial_thin_lens_image_f32, lens::thin_lens_image, (focal_length: T, object_distance: T) -> Image);
+export!("Cardinal points in matrix length units and inverse length power; indices dimensionless.", rm_paraxial_cardinal_points, rm_paraxial_cardinal_points_f32, cardinal::cardinal_points, (m: RayMatrix, index_in: T, index_out: T) -> CardinalPoints);
+export!("Seidel sums in length units; curvature inverse length, indices and ray slopes dimensionless.", rm_paraxial_surface_seidel, rm_paraxial_surface_seidel_f32, seidel::surface_seidel, (curvature: T, index_before: T, index_after: T, marginal: Ray, chief: Ray) -> SeidelSums);
+macro_rules! export_spots {
+    ($name:ident, $t:ty) => {
+        /// Mirror intensity radii in input length units, for index 1; curvatures are inverse length.
+        ///
+        /// # Safety
+        /// Each output must be non-null, aligned and writable for one scalar.
+        /// Outputs may overlap; mirror 2 is written last. `detail` is null or aligned,
+        /// writable for one detail struct, and disjoint from both outputs.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            length: $t,
+            curvature_1: $t,
+            curvature_2: $t,
+            wavelength: $t,
+            out_mirror_1: *mut $t,
+            out_mirror_2: *mut $t,
+            detail: *mut RmParaxialErrorDetail,
+        ) -> i32 {
+            let names = &[
+                "length",
+                "curvature_1",
+                "curvature_2",
+                "wavelength",
+                "out_mirror_1",
+                "out_mirror_2",
+            ];
+            let result = (|| {
+                check_pointer!(Output, out_mirror_1, names);
+                check_pointer!(Output, out_mirror_2, names);
+                let mut pair = (0.0, 0.0);
+                // SAFETY: pair is a live aligned writable local, disjoint from all inputs.
+                unsafe {
+                    invoke(&raw mut pair, names, || {
+                        ricemath_paraxial::cavity::mirror_spot_radii(
+                            length,
+                            curvature_1,
+                            curvature_2,
+                            wavelength,
+                        )
+                    })
+                }?;
+                // SAFETY: both pointers passed null checks and are writable by contract.
+                unsafe { out_mirror_1.write(pair.0) };
+                // SAFETY: the second output is writable by contract; core call succeeded.
+                unsafe { out_mirror_2.write(pair.1) };
+                Ok(())
+            })();
+            // SAFETY: detail is null or a valid disjoint writable struct, by contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+export_spots!(rm_paraxial_mirror_spot_radii, f64);
+export_spots!(rm_paraxial_mirror_spot_radii_f32, f32);
 unsafe fn system<T: Float>(
     elements: *const RmParaxialRayMatrix<T>,
     elements_len: usize,
@@ -506,7 +584,7 @@ mod tests {
     precision_tests!(matrix_f64: f64; rm_paraxial_propagation, rm_paraxial_thin_lens, rm_paraxial_curved_mirror, rm_paraxial_curved_interface, rm_paraxial_compose, rm_paraxial_trace_ray, rm_paraxial_determinant, rm_paraxial_system_matrix);
     precision_tests!(matrix_f32: f32; rm_paraxial_propagation_f32, rm_paraxial_thin_lens_f32, rm_paraxial_curved_mirror_f32, rm_paraxial_curved_interface_f32, rm_paraxial_compose_f32, rm_paraxial_trace_ray_f32, rm_paraxial_determinant_f32, rm_paraxial_system_matrix_f32);
 
-                macro_rules! optical_value {
+    macro_rules! optical_value {
                     ($t:ty; $c:ident($($arg:expr),*) => $expected:expr) => {{
                         let expected: $t = $expected.unwrap();
                         let mut out: $t = 17.0;
@@ -514,7 +592,7 @@ mod tests {
                         assert_eq!(out.to_bits(), expected.to_bits());
                     }};
                     ($t:ty; $c:ident($($arg:expr),*) => $expected:expr; $kind:ident; $($field:ident),+) => {{
-                        let expected = $expected.unwrap();
+                        let expected: $kind<$t> = $expected.unwrap();
                         let mut out: c_type!($kind, $t) = expected.into();
                         $(out.$field = 17.0;)+
                         check!($c($($arg,)* &raw mut out) => 0);
@@ -533,49 +611,49 @@ mod tests {
                     optical_value!($t; $curvature(4.96, 1.0) => gaussian::wavefront_curvature(4.96, 1.0));
                     optical_value!($t; $gouy(4.96, 1.0) => gaussian::gouy_phase(4.96, 1.0));
                     optical_value!($t; $divergence(1e-3, 633e-9, 1.0) => gaussian::divergence_half_angle(1e-3, 633e-9, 1.0));
-                    optical_value!($t; $from_beam(2e-3, 0.1, 633e-9, 1.0) => gaussian::waist_from_beam(2e-3 as $t, 0.1, 633e-9, 1.0); Waist; radius, position);
+                    optical_value!($t; $from_beam(2e-3, 0.1, 633e-9, 1.0) => gaussian::waist_from_beam(2e-3, 0.1, 633e-9, 1.0); Waist; radius, position);
                 }
                 #[test]
                 fn beam_and_cavity_bits() {
-                    let propagation = RmParaxialRayMatrix::from(matrix::propagation(1.0 as $t).unwrap());
-                    let q = RmParaxialComplex::from(Complex::new(0.5 as $t, 2.0));
+                    let propagation = RmParaxialRayMatrix::from(matrix::propagation::<$t>(1.0).unwrap());
+                    let q: RmParaxialComplex<$t> = RmParaxialComplex::from(Complex::new(0.5, 2.0));
                     optical_value!($t; $q(&raw const propagation, &raw const q) => beam::transform_q(propagation.into(), q.into()); Complex; re, im);
-                    let lens = RmParaxialRayMatrix::from(matrix::thin_lens(0.5 as $t).unwrap());
-                    let waist = RmParaxialWaist::from(Waist::new(1e-3 as $t, -1.0));
+                    let lens = RmParaxialRayMatrix::from(matrix::thin_lens::<$t>(0.5).unwrap());
+                    let waist: RmParaxialWaist<$t> = RmParaxialWaist::from(Waist::new(1e-3, -1.0));
                     optical_value!($t; $after(&raw const lens, &raw const waist, 633e-9, 1.0, 1.0) => beam::waist_after_system(lens.into(), waist.into(), 633e-9, 1.0, 1.0); Waist; radius, position);
                     optical_value!($t; $g(0.5, 1.0) => cavity::g_parameter(0.5, 1.0));
-                    optical_value!($t; $waist(0.5, 1.0, 1.0, 633e-9) => cavity::cavity_waist(0.5 as $t, 1.0, 1.0, 633e-9); Waist; radius, position);
+                    optical_value!($t; $waist(0.5, 1.0, 1.0, 633e-9) => cavity::cavity_waist(0.5, 1.0, 1.0, 633e-9); Waist; radius, position);
                     optical_value!($t; $phase(0.5, 1.0, 1.0) => cavity::gouy_phase_one_pass(0.5, 1.0, 1.0));
                     let (mut first, mut second): ($t, $t) = (17.0, 19.0);
                     check!($spots(0.5, 1.0, 1.0, 633e-9, &raw mut first, &raw mut second) => 0);
-                    let expected = cavity::mirror_spot_radii(0.5 as $t, 1.0, 1.0, 633e-9).unwrap();
+                    let expected = cavity::mirror_spot_radii::<$t>(0.5, 1.0, 1.0, 633e-9).unwrap();
                     assert_eq!((first.to_bits(), second.to_bits()), (expected.0.to_bits(), expected.1.to_bits()));
                 }
                 #[test]
                 fn lens_cardinal_seidel_bits() {
-                    optical_value!($t; $matrix(0.02, -0.02, 0.005, 1.5, 1.0) => lens::thick_lens_matrix(0.02 as $t, -0.02, 0.005, 1.5, 1.0); RayMatrix; a, b, c, d);
+                    optical_value!($t; $matrix(0.02, -0.02, 0.005, 1.5, 1.0) => lens::thick_lens_matrix::<$t>(0.02, -0.02, 0.005, 1.5, 1.0); RayMatrix; a, b, c, d);
                     optical_value!($t; $focal(0.02, -0.02, 0.005, 1.5, 1.0) => lens::thick_lens_focal_length(0.02, -0.02, 0.005, 1.5, 1.0));
-                    optical_value!($t; $image(0.1, -0.3) => lens::thin_lens_image(0.1 as $t, -0.3); Image; distance, magnification);
-                    let m = RmParaxialRayMatrix::from(lens::thick_lens_matrix(0.02 as $t, -0.02, 0.005, 1.5, 1.0).unwrap());
+                    optical_value!($t; $image(0.1, -0.3) => lens::thin_lens_image(0.1, -0.3); Image; distance, magnification);
+                    let m = RmParaxialRayMatrix::from(lens::thick_lens_matrix::<$t>(0.02, -0.02, 0.005, 1.5, 1.0).unwrap());
                     optical_value!($t; $cardinal(&raw const m, 1.0, 1.0) => cardinal::cardinal_points(m.into(), 1.0, 1.0); CardinalPoints; power, front_focal_point, back_focal_point, front_principal_point, back_principal_point, front_nodal_point, back_nodal_point);
-                    let marginal = RmParaxialRay::from(Ray::new(1e-3 as $t, 0.0));
-                    let chief = RmParaxialRay::from(Ray::new(0.0 as $t, 0.01));
+                    let marginal: RmParaxialRay<$t> = RmParaxialRay::from(Ray::new(1e-3, 0.0));
+                    let chief: RmParaxialRay<$t> = RmParaxialRay::from(Ray::new(0.0, 0.01));
                     optical_value!($t; $seidel(0.02, 1.0, 1.5, &raw const marginal, &raw const chief) => seidel::surface_seidel(0.02, 1.0, 1.5, marginal.into(), chief.into()); SeidelSums; spherical, coma, astigmatism, petzval, distortion);
                 }
                 #[test]
                 fn errors_preserve_outputs_and_details() {
-                    let mut waist = RmParaxialWaist { radius: 17.0 as $t, position: 19.0 };
+                    let mut waist: RmParaxialWaist<$t> = RmParaxialWaist { radius: 17.0, position: 19.0 };
                     let mut scalar: $t = 17.0;
-                    let marginal = RmParaxialRay::from(Ray::new(1e-3 as $t, 0.0));
-                    let chief = RmParaxialRay::from(Ray::new(<$t>::NAN, 0.01));
-                    let mut sums = RmParaxialSeidelSums { spherical: 17.0 as $t, coma: 17.0, astigmatism: 17.0, petzval: 17.0, distortion: 17.0 };
-                    let mut points = RmParaxialCardinalPoints::from(cardinal::cardinal_points(matrix::thin_lens(0.5 as $t).unwrap(), 1.0, 1.0).unwrap());
+                    let marginal: RmParaxialRay<$t> = RmParaxialRay::from(Ray::new(1e-3, 0.0));
+                    let chief: RmParaxialRay<$t> = RmParaxialRay::from(Ray::new(<$t>::NAN, 0.01));
+                    let mut sums: RmParaxialSeidelSums<$t> = RmParaxialSeidelSums { spherical: 17.0, coma: 17.0, astigmatism: 17.0, petzval: 17.0, distortion: 17.0 };
+                    let mut points = RmParaxialCardinalPoints::from(cardinal::cardinal_points(matrix::thin_lens::<$t>(0.5).unwrap(), 1.0, 1.0).unwrap());
                     let marker = points;
                     let mut detail = dirty_detail();
                     for with_detail in [true, false] {
                         let detail_ptr = if with_detail { &raw mut detail } else { ptr::null_mut() };
                         check!($waist(2.0, 1.0, 1.0, 633e-9, &raw mut waist) => 2, detail_ptr);
-                        assert!(matches!(cavity::cavity_waist(2.0 as $t, 1.0, 1.0, 633e-9), Err(Error::NoValue { reason: "the cavity is not stable" })));
+                        assert!(matches!(cavity::cavity_waist::<$t>(2.0, 1.0, 1.0, 633e-9), Err(Error::NoValue { reason: "the cavity is not stable" })));
                         if with_detail { texts(&detail, 2, "", "the cavity is not stable"); assert_eq!(detail.set, 0); }
                         check!($zr(1e-3, -1.0, 1.0, &raw mut scalar) => 513, detail_ptr);
                         if with_detail { texts(&detail, 513, "wavelength", "must be greater than 0"); assert_eq!(detail.set, 0); }
@@ -585,8 +663,8 @@ mod tests {
                         if with_detail { texts(&detail, 1539, "out_mirror_2", "the pointer is null"); assert_eq!(detail.set, 0); }
                         check!($cardinal(ptr::null(), 1.0, 1.0, &raw mut points) => 259, detail_ptr);
                     }
-                    assert_eq!([waist.radius, waist.position, scalar].map(<$t>::to_bits), [17.0 as $t, 19.0, 17.0].map(<$t>::to_bits));
-                    assert_eq!([sums.spherical, sums.coma, sums.astigmatism, sums.petzval, sums.distortion].map(<$t>::to_bits), [17.0 as $t; 5].map(<$t>::to_bits));
+                    assert_eq!([waist.radius, waist.position, scalar].map(<$t>::to_bits), [17.0, 19.0, 17.0].map(<$t>::to_bits));
+                    assert_eq!([sums.spherical, sums.coma, sums.astigmatism, sums.petzval, sums.distortion].map(<$t>::to_bits), [17.0; 5].map(<$t>::to_bits));
                     assert_eq!([points.power, points.front_focal_point, points.back_focal_point, points.front_principal_point, points.back_principal_point, points.front_nodal_point, points.back_nodal_point].map(<$t>::to_bits), [marker.power, marker.front_focal_point, marker.back_focal_point, marker.front_principal_point, marker.back_principal_point, marker.front_nodal_point, marker.back_nodal_point].map(<$t>::to_bits));
                 }
                 #[test]
