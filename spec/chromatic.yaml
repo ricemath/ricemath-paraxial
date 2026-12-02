@@ -25,6 +25,6 @@ validation:
     what: "Given both precision tables, when replay_both_precisions runs, then independent numpy float64 results meet the coarse bound."
     test: tests/chromatic.rs
   - route: P
-    what: "Given signed powers and Abbe numbers 20..95, when contact_doublet_and_zero_secondary_spectrum runs, then powers sum, first-order colour cancels, equal partial dispersions give zero, colour times V gives f, and Abbe/partial dispersion identities hold."
+    what: "Given signed powers and Abbe numbers 20..95, when replay_both_precisions runs, then powers sum, first-order colour cancels, equal partial dispersions give zero, colour times V gives f, and Abbe/partial dispersion identities hold."
     test: tests/chromatic.rs
 types: [f32, f64]
