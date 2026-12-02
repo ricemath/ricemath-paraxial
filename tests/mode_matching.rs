@@ -83,6 +83,8 @@ fn replay<T: Float>(data: &str) {
         }
     }
     assert_eq!(counts, [20, 20]);
+}
+fn edges<T: Float>() {
     let (a, b) = mode_matching_distances(T::ONE, T::ONE, T::PI, T::ONE, T::ONE).unwrap();
     assert_eq!(a.to_f64().to_bits(), T::PI.to_f64().to_bits());
     assert_eq!(b.to_f64().to_bits(), T::PI.to_f64().to_bits());
@@ -104,6 +106,8 @@ fn replay<T: Float>(data: &str) {
 }
 #[test]
 fn oracle_and_properties() {
+    edges::<f64>();
+    edges::<f32>();
     replay::<f64>(include_str!("data/mode_matching.tsv"));
     replay::<f32>(include_str!("data/mode_matching_f32.tsv"));
 }

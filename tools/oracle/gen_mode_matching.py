@@ -3,8 +3,11 @@ import argparse
 import math
 import pathlib
 import platform
+
 import mpmath as mp
 import numpy as np
+
+
 def oracle(a: list) -> list:
     """Route O: closed forms at 60 digits."""
     if len(a) == 4:
