@@ -75,24 +75,24 @@ def generate(date):
     grin = [(l, g) for l, g in [(0, 2), (2, 0), (-2, 0), (1, 1e-9), (1, 1e-6),
             (1, 9e-5), (1, 1e-4), (1, 0.1), (1, 1), (1, 3), (1, 10), (1, 20),
             (-1, 2), (1e-9, 3), (1e9, 1e-9), (1e-9, 1e9),
-            (float('nan'), -1), (1, -1), (1, float('inf')), (float('inf'), 1)]]
+            (float("nan"), -1), (1, -1), (1, float("inf")), (float("inf"), 1)]]
     powers = [([1, 0.25, 0, 1], n) for n in [0, 1, 2, 7, 1000]]
     powers += [(m, n) for m in [[0, 1, -1, 0], [1, 0.25, -0.25, 0.9375],
                                [1, 0.5, -0.5, 1], [2, 1, 1, 1]] for n in [1, 3, 20]]
-    powers += [([float('nan'), 0, 0, 1], 0), ([1, float('inf'), 0, 1], 1), ([1e30, 0, 0, 1e30], 1000)]
-    for dtype, suffix in [(np.float64, ''), (np.float32, '_f32')]:
+    powers += [([float("nan"), 0, 0, 1], 0), ([1, float("inf"), 0, 1], 1), ([1e30, 0, 0, 1e30], 1000)]
+    for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
         rows = []
-        for fn, a, n in [('grin_medium', a, 0) for a in grin] + [('matrix_power', a, n) for a, n in powers]:
+        for fn, a, n in [("grin_medium", a, 0) for a in grin] + [("matrix_power", a, n) for a, n in powers]:
             a = [mp.mpf(float(dtype(v))) for v in a]
-            error = next((name for name, v in zip(['length', 'gradient'] if len(a) == 2 else ['m'] * 4, a, strict=True)
-                          if not mp.isfinite(v) or (name == 'gradient' and v < 0)), '-')
-            prefix = [fn, ';'.join(repr(float(v)) for v in a), str(n)]
-            if error == '-':
+            error = next((name for name, v in zip(["length", "gradient"] if len(a) == 2 else ["m"] * 4, a, strict=True)
+                          if not mp.isfinite(v) or (name == "gradient" and v < 0)), "-")
+            prefix = [fn, ";".join(repr(float(v)) for v in a), str(n)]
+            if error == "-":
                 y = mirror(list(map(float, a)), n, dtype)
                 if not np.isfinite(y).all():
-                    error = 'NoValue'
-            if error != '-':
-                rows.append('\t'.join([*prefix, error, '-', '-', '-', '-']))
+                    error = "NoValue"
+            if error != "-":
+                rows.append("\t".join([*prefix, error, "-", "-", "-", "-"]))
                 continue
             o, x = references(a, n)
             derivatives = [mp.diff(lambda z, j=j: closed(a[:j] + [z] + a[j + 1:]), a[j]) for j in range(2)] if len(a) == 2 else []
@@ -102,15 +102,15 @@ def generate(date):
                 scale = max(scale, max(sum(abs(a[j] * mp.diff(lambda z, j=j: (mp.matrix([(a[:j] + [z] + a[j + 1:])[:2], (a[:j] + [z] + a[j + 1:])[2:]]) ** n)[divmod(i, 2)], a[j])) for j in range(4)) + abs(v) for i, v in enumerate(o)))
             units = max(abs(mp.mpf(float(v)) - o[divmod(i, 2)]) for i, v in enumerate(y.flat)) / (float(np.finfo(dtype).eps) * scale)
             k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
-            encode = lambda values: ';'.join(repr(float(v)) for v in values)
-            rows.append('\t'.join([*prefix, '-', encode(o), repr(float(scale)), str(k), encode(np.asarray(x.tolist(), dtype=float).flat)]))
-        header = (f'# gen_grin_power.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; {date}; O/X 60 digits (expm/NumPy float64)\n'
-                  '# |y-o| <= k eps scale; scale=max fields (|o|+sum|a do/da|), floor 1; k>=16, 4x typed-mirror error\n')
-        (ROOT / 'tests/data' / f'grin_power{suffix}.tsv').write_text(header + '\n'.join(rows) + '\n', encoding='utf-8')
+            encode = lambda values: ";".join(repr(float(v)) for v in values)
+            rows.append("\t".join([*prefix, "-", encode(o), repr(float(scale)), str(k), encode(np.asarray(x.tolist(), dtype=float).flat)]))
+        header = (f"# gen_grin_power.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; {date}; O/X 60 digits (expm/NumPy float64)\n"
+                  "# |y-o| <= k eps scale; scale=max fields (|o|+sum|a do/da|), floor 1; k>=16, 4x typed-mirror error\n")
+        (ROOT / "tests/data" / f"grin_power{suffix}.tsv").write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--date', required=True)
-    with mp.workdps(60), np.errstate(all='ignore'):
+    parser.add_argument("--date", required=True)
+    with mp.workdps(60), np.errstate(all="ignore"):
         generate(parser.parse_args().date)
