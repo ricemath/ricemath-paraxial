@@ -79,7 +79,9 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			return false
 		}
 		pair, ok := node.(*ast.KeyValueExpr)
-		if !ok { return true }
+		if !ok {
+			return true
+		}
 		index, ok := pair.Value.(*ast.IndexExpr)
 		if ok {
 			name, ok := index.X.(*ast.Ident)
