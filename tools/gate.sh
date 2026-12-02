@@ -109,6 +109,7 @@ fi
 
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export STATICCHECK_CACHE="${STATICCHECK_CACHE:-$PWD/target/staticcheck}"
 have_go() {
   command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }
 }
