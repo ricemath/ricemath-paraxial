@@ -86,13 +86,11 @@ func dataMatrixReplay[T Float](t *testing.T, name string) {
 			}
 			y = y[:1]
 		}
-		if row[3] != "-" {
-			report.ErrorRows++
-			check(t, errorMatches(e, row[3]), file, row, e)
-			continue
-		}
-		if e != nil {
-			t.Errorf("%s %v: %v", file, row, e)
+		if e != nil || row[3] != "-" {
+			if row[3] != "-" {
+				report.ErrorRows++
+			}
+			check(t, row[3] != "-" && errorMatches(e, row[3]), file, row, e)
 			continue
 		}
 		oracle, scale, k, cross := args[float64](row[columns[0]]), args[float64](row[columns[1]]), args[float64](row[columns[2]]), args[float64](row[columns[3]])
@@ -108,11 +106,7 @@ func dataMatrixReplay[T Float](t *testing.T, name string) {
 			}
 		}
 	}
-	if name == "grin_power" {
-		check(t, len(counts) == 2 && counts["grin_medium"] >= 20 && counts["matrix_power"] >= 20, "GRIN counts", counts)
-	} else {
-		check(t, report.Rows == 272 && report.ErrorRows == 62, "real ray counts", report)
-	}
+	check(t, (name == "grin_power" && len(counts) == 2 && counts["grin_medium"] >= 20 && counts["matrix_power"] >= 20) || (name == "real_ray" && report.Rows == 272 && report.ErrorRows == 62), name, report, counts)
 	t.Logf("%s: %+v", file, report)
 }
 
@@ -230,19 +224,15 @@ func TestRealRefractParaxialLimit(t *testing.T) {
 	}
 }
 
-func TestRealRefractReversedRayTracesBack(t *testing.T) {
-	for _, v := range [][5]float64{{0.5, 1, 1.5, 0.8, 0.3}, {-1, 1, 1.7, 0.4, -0.2}} {
+func TestRealRefractReversedRayTracesBackAndPlaneObeysSnell(t *testing.T) {
+	for _, v := range [][5]float64{{0.5, 1, 1.5, 0.8, 0.3}, {-1, 1, 1.7, 0.4, -0.2}, {0, 1, 1.5, 0.25, 0.7}, {0, 1.5, 1, 0.25, 0.3}, {0, 1, 2, 0.25, -1.5}} {
 		r := must(RealRefract(v[0], v[1], v[2], NewRay(v[3], v[4])))
 		b := must(RealRefract(-v[0], v[2], v[1], NewRay(r.Height, -r.Slope)))
 		assertValues(t, []float64{b.Height, b.Slope}, []float64{v[3], -v[4]}, 0, 1e-13)
-	}
-}
-
-func TestRealRefractPlaneObeysSnell(t *testing.T) {
-	for _, v := range [][3]float64{{1, 1.5, 0.7}, {1.5, 1, 0.3}, {1, 2, -1.5}} {
-		r := must(RealRefract(0.0, v[0], v[1], NewRay(0.25, v[2])))
-		sin := func(s float64) float64 { return s / math.Sqrt(1+s*s) }
-		check(t, math.Abs(v[1]*sin(r.Slope)-v[0]*sin(v[2])) <= 1e-15 && math.Abs(r.Height-0.25) <= 1e-15, v, r)
+		if v[0] == 0 {
+			sin := func(s float64) float64 { return s / math.Sqrt(1+s*s) }
+			check(t, math.Abs(v[2]*sin(r.Slope)-v[1]*sin(v[4])) <= 1e-15 && math.Abs(r.Height-v[3]) <= 1e-15, v, r)
+		}
 	}
 }
 
