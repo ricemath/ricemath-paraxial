@@ -1,4 +1,4 @@
-# gen_thin_lens_seidel.py version 1; date 2026-12-01; Python 3.14.4
+# gen_thin_lens_seidel.py v1; date 2026-12-01; Python 3.14.4
 # mpmath 1.4.1; numpy 2.5.5; 60 digits; float64
 # O: closed forms; S: two zero-gap surface sums at 60 digits; X: numpy float64
 # bound: abs(y-o)<=k eps scale; scale=abs(o)+sum(abs(a do/da))
