@@ -156,10 +156,7 @@ func replayData[T Float](t replaySink, file, name string, f func([]T) ([]T, erro
 		if row[0] != name {
 			continue
 		}
-		if file == "mode_matching" || file == "mode_matching_f32" {
-			row = append([]string{row[0]}, row[2:]...)
-			row[5] += ";" + row[5]
-		}
+		row = normalizeDataRow(file, row)
 		r.Rows++
 		y, e := f(args[T](row[1]))
 		at := name + " args=" + row[1]
@@ -253,4 +250,12 @@ func checkDataX(name, input string, x, o, s, k []float64, i int, y, epsilonValue
 		return within(math.Abs(x[0]-a[1]), 1e-12*a[1]) && within(math.Abs(x[1]), 1e-40)
 	}
 	return within(math.Abs(x[i]-o[i]), 1e-6*math.Max(s[i], 1))
+}
+
+func normalizeDataRow(file string, row []string) []string {
+	if strings.HasPrefix(file, "mode_matching") {
+		row = append([]string{row[0]}, row[2:]...)
+		row[5] += ";" + row[5]
+	}
+	return row
 }
