@@ -40,21 +40,27 @@ func result(code C.int32_t, detail *C.rm_paraxial_error_detail, names string) er
 func rayMatrix64(v C.rm_paraxial_ray_matrix) p.RayMatrix[float64] {
 	return p.RayMatrix[float64]{A: float64(v.a), B: float64(v.b), C: float64(v.c), D: float64(v.d)}
 }
+
 func ray64(v C.rm_paraxial_ray) p.Ray[float64] {
 	return p.Ray[float64]{Height: float64(v.height), Slope: float64(v.slope)}
 }
+
 func complex64(v C.rm_paraxial_complex) p.Complex[float64] {
 	return p.Complex[float64]{Re: float64(v.re), Im: float64(v.im)}
 }
+
 func waist64(v C.rm_paraxial_waist) p.Waist[float64] {
 	return p.Waist[float64]{Radius: float64(v.radius), Position: float64(v.position)}
 }
+
 func image64(v C.rm_paraxial_image) p.Image[float64] {
 	return p.Image[float64]{Distance: float64(v.distance), Magnification: float64(v.magnification)}
 }
+
 func cardinalPointsResult64(v C.rm_paraxial_cardinal_points_result) p.CardinalPoints[float64] {
 	return p.CardinalPoints[float64]{Power: float64(v.power), FrontFocalPoint: float64(v.front_focal_point), BackFocalPoint: float64(v.back_focal_point), FrontPrincipalPoint: float64(v.front_principal_point), BackPrincipalPoint: float64(v.back_principal_point), FrontNodalPoint: float64(v.front_nodal_point), BackNodalPoint: float64(v.back_nodal_point)}
 }
+
 func seidelSums64(v C.rm_paraxial_seidel_sums) p.SeidelSums[float64] {
 	return p.SeidelSums[float64]{Spherical: float64(v.spherical), Coma: float64(v.coma), Astigmatism: float64(v.astigmatism), Petzval: float64(v.petzval), Distortion: float64(v.distortion)}
 }
@@ -267,21 +273,27 @@ func SystemMatrix(elements []p.RayMatrix[float64]) (p.RayMatrix[float64], error)
 func rayMatrix32(v C.rm_paraxial_ray_matrix_f32) p.RayMatrix[float32] {
 	return p.RayMatrix[float32]{A: float32(v.a), B: float32(v.b), C: float32(v.c), D: float32(v.d)}
 }
+
 func ray32(v C.rm_paraxial_ray_f32) p.Ray[float32] {
 	return p.Ray[float32]{Height: float32(v.height), Slope: float32(v.slope)}
 }
+
 func complex32(v C.rm_paraxial_complex_f32) p.Complex[float32] {
 	return p.Complex[float32]{Re: float32(v.re), Im: float32(v.im)}
 }
+
 func waist32(v C.rm_paraxial_waist_f32) p.Waist[float32] {
 	return p.Waist[float32]{Radius: float32(v.radius), Position: float32(v.position)}
 }
+
 func image32(v C.rm_paraxial_image_f32) p.Image[float32] {
 	return p.Image[float32]{Distance: float32(v.distance), Magnification: float32(v.magnification)}
 }
+
 func cardinalPointsResult32(v C.rm_paraxial_cardinal_points_result_f32) p.CardinalPoints[float32] {
 	return p.CardinalPoints[float32]{Power: float32(v.power), FrontFocalPoint: float32(v.front_focal_point), BackFocalPoint: float32(v.back_focal_point), FrontPrincipalPoint: float32(v.front_principal_point), BackPrincipalPoint: float32(v.back_principal_point), FrontNodalPoint: float32(v.front_nodal_point), BackNodalPoint: float32(v.back_nodal_point)}
 }
+
 func seidelSums32(v C.rm_paraxial_seidel_sums_f32) p.SeidelSums[float32] {
 	return p.SeidelSums[float32]{Spherical: float32(v.spherical), Coma: float32(v.coma), Astigmatism: float32(v.astigmatism), Petzval: float32(v.petzval), Distortion: float32(v.distortion)}
 }
