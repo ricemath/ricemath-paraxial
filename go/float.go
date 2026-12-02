@@ -1,15 +1,15 @@
-// Floating-point helpers mirror src/float.rs. Widening, abs, comparisons and
-// finite/NaN checks are exact (apart from NaN payloads); fromF64 rounds to T.
-// Sqrt is correctly rounded
-// like libm, including float32 after rounding back from float64. Atan2 and Hypot
-// use Go math algorithms rather than libm; float32 inputs are evaluated in
-// float64 before conversion. Agreement with Rust is within fixture tolerances,
-// rather than a promise of identical transcendental bits on every platform.
 package paraxial
 
 import "math"
 
+// Floating-point helpers mirror src/float.rs. Widening, abs, comparisons and
+// finite/NaN checks are exact (apart from NaN payloads); fromF64 rounds to T.
+// Sqrt is correctly rounded like libm, including float32 after rounding back from float64. Atan2 and Hypot
+// use Go math algorithms rather than libm; float32 inputs are evaluated in
+// float64 before conversion. Agreement with Rust is within fixture tolerances,
+// rather than a promise of identical transcendental bits on every platform.
 func is32[T Float]() bool { return T(16777217) == T(16777216) }
+
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return T(0x1p-23)
