@@ -47,6 +47,12 @@ def split_args(text: str) -> list[str]:
     return [*result, text[start:].strip()] if text[start:].strip() else result
 
 
+def require(condition: object, message: str) -> None:
+    """Reject unsupported ABI syntax with a diagnostic for the source item."""
+    if not condition:
+        raise ValueError(message)
+
+
 def c_name(name: str) -> str:
     """Convert a Rust C model name to its public C spelling."""
     return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
@@ -70,10 +76,8 @@ def c_type(kind: str, models: set[str]) -> str:
 def declaration(name: str, args: str, result: str, models: set[str]) -> str:
     """Map a signature and enforce the caller-owned detail contract."""
     parts = [part.split(":", 1) for part in split_args(args)]
-    if name not in FIXED and (not parts or parts[-1] !=
-                             ["detail", " *mut RmParaxialErrorDetail"]):
-        msg = f"{name}: missing final detail: *mut RmParaxialErrorDetail"
-        raise ValueError(msg)
+    require(name in FIXED or bool(parts and parts[-1] ==
+            ["detail", " *mut RmParaxialErrorDetail"]), f"{name}: missing final detail")
     mapped = [f"{c_type(kind, models)}{'' if kind.strip().startswith('*') else ' '}{arg}"
               for arg, kind in parts]
     ret = c_type(result, models)
@@ -85,19 +89,15 @@ def generate(source: str) -> str:
     models = set(re.findall(r"^structure!\((\w+),", source, re.MULTILINE))
     models.update(re.findall(r"#\[repr\(C\)\]\s*#\[derive\([^\n]+\)\]\s*"
                              r"pub struct (\w+) \{", source))
-    events = []
     patterns = [r"^pub const (RM_PARAXIAL_\w+): (\w+) = ([^;]+);",
-                r"^structure!\((.*)\);", r"^export!\((.*)\);",
-                r"^export_spots!\((.*)\);",
+                r"^structure!\((.*)\);", r"^export!\((.*)\);", r"^export_spots!\((.*)\);",
                 r"^pub struct (RmParaxialErrorDetail) \{(.*?)\n\}"]
-    for tag, pattern in enumerate(patterns):
-        events.extend((m.start(), tag, m) for m in re.finditer(
-            pattern, source, re.MULTILINE | (re.DOTALL if tag == 4 else 0)))
+    events = [(m.start(), tag, m) for tag, pattern in enumerate(patterns)
+              for m in re.finditer(pattern, source, re.MULTILINE | (re.DOTALL if tag == 4 else 0))]
     functions = list(re.finditer(r'pub (?:unsafe )?extern "C" fn (\$?\w+)\((.*?)\)\s*'
                                  r'->\s*([^\{]+)\{', source, re.DOTALL))
-    if len(functions) != source.count("#[unsafe(no_mangle)]"):
-        msg = "unmapped #[unsafe(no_mangle)] declaration"
-        raise ValueError(msg)
+    require(len(functions) == source.count("#[unsafe(no_mangle)]"),
+            "unmapped #[unsafe(no_mangle)] declaration")
     templates = [m for m in functions if m[1] == "$name"]
     events.extend((m.start(), 5, m) for m in functions if m[1] != "$name")
     lines, groups = [PREAMBLE], set()
@@ -116,16 +116,12 @@ def render(tag: int, match: re.Match[str], templates: list[re.Match[str]],
     """Render one constant, struct or export without reading implementation bodies."""
     if tag == 0:
         c_type(match[2], models)
-        if not match[3].isdigit():
-            msg = f"unsupported constant: {match[0]}"
-            raise ValueError(msg)
+        require(match[3].isdigit(), f"unsupported constant: {match[0]}")
         return [f"#define {match[1]} {match[3]}"]
     if tag == 1:
         name, _, doc, *fields = split_args(match[1])
         members = [re.fullmatch(r'(\w+): "([^"]+)"', field) for field in fields]
-        if not all(members):
-            msg = f"unsupported structure: {match[0]}"
-            raise ValueError(msg)
+        require(all(members), f"unsupported structure: {match[0]}")
         return [f"/* {doc.strip(chr(34))} */ typedef struct {c_name(name)}{suffix} {{ " + " ".join(
                 f"{scalar} {m[1]}; /* {m[2]} */" for m in members if m) +
             f" }} {c_name(name)}{suffix};"
@@ -137,9 +133,7 @@ def render(tag: int, match: re.Match[str], templates: list[re.Match[str]],
             array = re.fullmatch(r"\[c_char; (32|128)\]", kind)
             body.append((f"char {field}[{array[1]}];" if array else
                          f"{c_type(kind, models)} {field};") + f" /* {doc} */")
-        if len(fields) != match[2].count("pub "):
-            msg = "unsupported detail field"
-            raise ValueError(msg)
+        require(len(fields) == match[2].count("pub "), "unsupported detail field")
         return [f"typedef struct {c_name(match[1])} {{ {' '.join(body)} }} {c_name(match[1])};"]
     if tag == 5:
         return [declaration(match[1], match[2], match[3].strip(), models)]
@@ -160,9 +154,7 @@ def macro_exports(tag: int, match: re.Match[str], templates: list[re.Match[str]]
         lines.append(f"/* {group}: lengths share units; inverse length curvature; radians. */")
         groups.add(group)
     shape_match = re.fullmatch(r"\((.*)\) -> (\w+)", shape)
-    if not shape_match:
-        msg = f"unsupported export: {match[0]}"
-        raise ValueError(msg)
+    require(shape_match is not None, f"unsupported export: {match[0]}")
     template = next(m for m in templates if "input_type!" in m[2])
     for name, scalar in ((f64, "f64"), (f32, "f32")):
         args = []

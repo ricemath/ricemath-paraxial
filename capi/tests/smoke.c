@@ -1,10 +1,7 @@
 /* C99 checks of the generated declarations against the Rust static library. */
 #include "ricemath_paraxial.h"
-#include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
-#include <stdint.h>
 
 static unsigned checks = 0;
 static int failed = 0;
