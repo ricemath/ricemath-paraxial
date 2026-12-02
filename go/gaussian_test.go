@@ -1,7 +1,6 @@
 package paraxial
 
 import (
-	"math"
 	"strconv"
 	"strings"
 	"testing"
@@ -27,39 +26,31 @@ func gaussianCall[T Float](name string, a []T) ([]T, error) {
 
 func modeUint(s string) uint32 {
 	v := must(strconv.ParseUint(s, 10, 32))
-	if v > math.MaxUint32 {
-		panic("mode order exceeds uint32")
-	}
+
 	return uint32(v)
 }
 
 func modeInt(s string) int32 {
 	v := must(strconv.ParseInt(s, 10, 32))
-	if v < math.MinInt32 || v > math.MaxInt32 {
-		panic("mode order exceeds int32")
-	}
+
 	return int32(v)
 }
 
 func modeCall[T Float](name, input string) ([]T, error) {
 	a := args[T](input)
-	var v T
-	var e error
 	switch name {
 	case "rayleigh_range_m2":
-		v, e = RayleighRangeM2(a[0], a[1], a[2], a[3])
+		return scalarResult(RayleighRangeM2(a[0], a[1], a[2], a[3]))
 	case "divergence_half_angle_m2":
-		v, e = DivergenceHalfAngleM2(a[0], a[1], a[2], a[3])
+		return scalarResult(DivergenceHalfAngleM2(a[0], a[1], a[2], a[3]))
 	default:
 		raw := strings.Split(input, ";")
 		p := modeUint(raw[2])
 		if name == "gouy_phase_hermite_gauss" {
-			v, e = GouyPhaseHermiteGauss(a[0], a[1], p, modeUint(raw[3]))
-		} else {
-			v, e = GouyPhaseLaguerreGauss(a[0], a[1], p, modeInt(raw[3]))
+			return scalarResult(GouyPhaseHermiteGauss(a[0], a[1], p, modeUint(raw[3])))
 		}
+		return scalarResult(GouyPhaseLaguerreGauss(a[0], a[1], p, modeInt(raw[3])))
 	}
-	return []T{v}, e
 }
 
 func gaussianReplay[T Float](t *testing.T) {
