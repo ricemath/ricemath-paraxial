@@ -12,7 +12,7 @@
 | 6 | Lens and cardinal functions | Done |
 | 7 | Seidel functions and complete function coverage | Done |
 | 8 | User document and checked examples | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -187,3 +187,50 @@ invalid input: true
 field: distance; reason: must be finite
 error: invalid input distance: must be finite
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-paraxial-rust/go/cgo` as `paraxialcgo` for the
+Rust results through the C library. Build the host static library from the
+repository root before building or testing this package:
+
+```sh
+cargo build --release -p ricemath-paraxial-capi
+cd go
+go test -race ./cgo
+go test -run '^$' -bench . -benchtime 1x ./cgo/
+```
+
+This optional package needs cgo and a C compiler. The link configuration uses
+`target/release/libricemath_paraxial_capi.a`, `dl`, `pthread` and `m`; the measured
+host uses Linux/amd64. It wraps all 25 C computations: unsuffixed functions use
+`float64`, and `F32` functions use `float32`. The three C metadata helpers are
+`ErrorKind`, `ErrorKindName` and `Version`. Inputs and results use the pure Go
+package's generic types. `NewCardinalPoints` keeps the pure Go function name.
+The package doc lists the 24 computations without C entry points.
+
+Each call owns its error detail record, including concurrent calls. Invalid
+inputs return `*paraxial.InvalidInputError` with the Rust input name and reason;
+missing values return `*paraxial.NoValueError` with the Rust reason. C boundary
+failures name their C status. `SystemMatrix` accepts at most 64 elements and
+reports `elements_len` for a longer slice; the pure Go function has no C limit.
+
+One run of the four benchmarks above, CPU model `Intel(R) Xeon(R) CPU @ 2.80GHz`:
+
+| Benchmark | ns/op |
+|---|---:|
+| BenchmarkSurfaceSeidelGo | 7912 |
+| BenchmarkSurfaceSeidelCgo | 12448 |
+| BenchmarkTransformQGo | 1847 |
+| BenchmarkTransformQCgo | 4659 |
+
+These are single-iteration measurements, including cold-call costs, rather than
+steady-state throughput estimates. Both implementations receive the first good
+fixture row. Fixture agreement tests cover both precisions: 1098 of 1136 f64
+value rows and 1112 of 1120 f32 value rows have equal bits in this run; all meet
+the oracle tolerance and the pairwise agreement bound.
+
+Choose the pure Go package by default for all 49 computations, straightforward
+cross builds and no native build requirement. Choose cgo when the exact Rust
+results are required for a C-covered computation. With `CGO_ENABLED=0`, only the
+cgo package documentation builds; its functions and tests are excluded.
