@@ -9,6 +9,27 @@ fn replay<T: Float>(data: &str, expected: (usize, usize)) {
         let [function, variant, input, error, o, _decimal, scale, k, x] = cells.as_slice() else {
             panic!("invalid fixture row: {line}");
         };
+        if *function == "real_transfer" {
+            let [d, y, t]: [T; 3] = input
+                .split(';')
+                .map(|s| T::from_f64(s.parse().unwrap()))
+                .collect::<Vec<_>>()
+                .try_into()
+                .unwrap();
+            let [o, scale, k] = [o, scale, k].map(|s| s.parse::<f64>().unwrap());
+            let r = real_transfer(d, Ray::new(y, t)).unwrap();
+            assert!(
+                (r.height.to_f64() - o).abs() <= k * T::EPSILON.to_f64() * scale,
+                "{line}"
+            );
+            assert_eq!(r.slope.to_f64().to_bits(), t.to_f64().to_bits());
+            assert!(
+                (x.parse::<f64>().unwrap() - o).abs() <= 1e-6 * scale.max(1.0),
+                "{line}"
+            );
+            rows += 1;
+            continue;
+        }
         assert_eq!(*function, "real_refract");
         let [c, n1, n2, y, t]: [T; 5] = input
             .split(';')
@@ -40,8 +61,8 @@ fn replay<T: Float>(data: &str, expected: (usize, usize)) {
 
 #[test]
 fn replay_both_precisions() {
-    replay::<f64>(include_str!("data/real_ray.tsv"), (258, 58));
-    replay::<f32>(include_str!("data/real_ray_f32.tsv"), (258, 58));
+    replay::<f64>(include_str!("data/real_ray.tsv"), (278, 58));
+    replay::<f32>(include_str!("data/real_ray_f32.tsv"), (278, 58));
 }
 
 #[test]
