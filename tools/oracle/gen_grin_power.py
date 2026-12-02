@@ -77,8 +77,8 @@ def generate(date):
             (-1, 2), (1e-9, 3), (1e9, 1e-9), (1e-9, 1e9),
             (float('nan'), -1), (1, -1), (1, float('inf')), (float('inf'), 1)]]
     powers = [([1, 0.25, 0, 1], n) for n in [0, 1, 2, 7, 1000]]
-    powers += [(m, n) for m in [[0, 1, -1, 0], [1.125, 0.25, 0.0625, 0.9027777777777778],
-                               [1, 0.5, -0.5, 1], [2, 0, 0, 0.5]] for n in [1, 3, 20]]
+    powers += [(m, n) for m in [[0, 1, -1, 0], [1, 0.25, -0.25, 0.9375],
+                               [1, 0.5, -0.5, 1], [2, 1, 1, 1]] for n in [1, 3, 20]]
     powers += [([float('nan'), 0, 0, 1], 0), ([1, float('inf'), 0, 1], 1), ([1e30, 0, 0, 1e30], 1000)]
     for dtype, suffix in [(np.float64, ''), (np.float32, '_f32')]:
         rows = []
@@ -96,11 +96,11 @@ def generate(date):
                 continue
             o, x = references(a, n)
             derivatives = [mp.diff(lambda z, j=j: closed(a[:j] + [z] + a[j + 1:]), a[j]) for j in range(2)] if len(a) == 2 else []
-            scale = max([abs(v) + sum(abs(a[j] * d[i]) for j, d in enumerate(derivatives)) for i, v in enumerate(o)] + [mp.mpf(1)])
+            scale = max([abs(v) + sum(abs(a[j] * d[divmod(i, 2)]) for j, d in enumerate(derivatives)) for i, v in enumerate(o)] + [mp.mpf(1)])
             if len(a) == 4:
                 # Differentiate the polynomial power, holding integer n fixed.
-                scale = max(scale, max(sum(abs(a[j] * mp.diff(lambda z, j=j: (mp.matrix([(a[:j] + [z] + a[j + 1:])[:2], (a[:j] + [z] + a[j + 1:])[2:]]) ** n)[i], a[j])) for j in range(4)) + abs(v) for i, v in enumerate(o)))
-            units = max(abs(mp.mpf(float(v)) - o[i]) for i, v in enumerate(y.flat)) / (float(np.finfo(dtype).eps) * scale)
+                scale = max(scale, max(sum(abs(a[j] * mp.diff(lambda z, j=j: (mp.matrix([(a[:j] + [z] + a[j + 1:])[:2], (a[:j] + [z] + a[j + 1:])[2:]]) ** n)[divmod(i, 2)], a[j])) for j in range(4)) + abs(v) for i, v in enumerate(o)))
+            units = max(abs(mp.mpf(float(v)) - o[divmod(i, 2)]) for i, v in enumerate(y.flat)) / (float(np.finfo(dtype).eps) * scale)
             k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
             encode = lambda values: ';'.join(repr(float(v)) for v in values)
             rows.append('\t'.join([*prefix, '-', encode(o), repr(float(scale)), str(k), encode(np.asarray(x.tolist(), dtype=float).flat)]))
