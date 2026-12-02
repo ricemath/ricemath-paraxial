@@ -179,5 +179,6 @@ func BestFormShape[T Float](lensIndex T, position T) (T, error) {
 		return 0, e
 	}
 	n := lensIndex
-	return finiteValue(-((n - 1) * ((n + 1) / (n + 2)) * position) * 2)
+	v := -((n - 1) * ((n + 1) / (n + 2)) * position) * 2
+	return v, finiteFields(v)
 }
