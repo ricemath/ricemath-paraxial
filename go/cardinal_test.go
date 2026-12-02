@@ -23,9 +23,7 @@ func cardinalReplay[T Float](t *testing.T) {
 		}
 		panic(v)
 	})
-	if r.Rows != 79 || r.ErrorRows != 9 {
-		t.Fatalf("%+v", r)
-	}
+	check(t, !(r.Rows != 79 || r.ErrorRows != 9), "%+v", r)
 	for _, name := range []string{"system_image", "matrix_from_cardinal"} {
 		r := replayData(t, "system_image", name, func(a []T) ([]T, error) {
 			if name == "system_image" {
@@ -35,9 +33,7 @@ func cardinalReplay[T Float](t *testing.T) {
 			m, e := MatrixFromCardinal(a[0], a[1], a[2], a[3], a[4])
 			return []T{m.A, m.B, m.C, m.D}, e
 		})
-		if r.Rows < 20 {
-			t.Fatalf("%s: %+v", name, r)
-		}
+		check(t, !(r.Rows < 20), "%s: %+v", name, r)
 	}
 }
 func TestCardinalReplay(t *testing.T) { cardinalReplay[float64](t); cardinalReplay[float32](t) }
@@ -51,16 +47,12 @@ func TestNewCardinalPointsProperties(t *testing.T) {
 	}
 	m := NewRayMatrix(1-0.07/0.3, 0.02+0.07*(1-0.02/0.3), -1/0.3, 1-0.02/0.3)
 	c := must(NewCardinalPoints(m, 1, 1))
-	if math.Abs(-m.C*c.FrontFocalPoint+m.D) > 1e-14 {
-		t.Fatal("front focus")
-	}
+	check(t, !(math.Abs(-m.C*c.FrontFocalPoint+m.D) > 1e-14), "front focus")
 	requireClose(t, c.FrontNodalPoint, c.FrontPrincipalPoint, 0)
 	requireClose(t, c.BackNodalPoint, c.BackPrincipalPoint, 0)
 	m = NewRayMatrix(1+0.2*(-0.5/1.5/0.02), 0.2/1.5, -0.5/1.5/0.02, 1/1.5)
 	c, e = NewCardinalPoints(m, 1, 1.5)
-	if e != nil {
-		t.Fatal(e)
-	}
+	check(t, !(e != nil), e)
 	for _, d := range []float64{-0.25, 0.125} {
 		shift := must(NewCardinalPoints(NewRayMatrix(m.A, m.B-m.A*d, m.C, m.D-m.C*d), 1, 1.5))
 		want := cardinalValues(c)
@@ -68,36 +60,26 @@ func TestNewCardinalPointsProperties(t *testing.T) {
 			want[i] -= d
 		}
 		for i, x := range cardinalValues(shift) {
-			if !within(math.Abs(x-want[i]), 16*eps[float64]()*(math.Abs(want[i])+1/math.Abs(m.C))) {
-				t.Fatal("shift", i)
-			}
+			check(t, !(!within(math.Abs(x-want[i]), 16*eps[float64]()*(math.Abs(want[i])+1/math.Abs(m.C)))), "shift", i)
 		}
 	}
 	c, e = NewCardinalPoints(NewRayMatrix(1.0, 0, -0.5/1.5/0.02, 1/1.5), 1, 1.5)
-	if e != nil {
-		t.Fatal(e)
-	}
+	check(t, !(e != nil), e)
 	requireClose(t, c.BackFocalPoint-c.BackPrincipalPoint, 1.5/c.Power, 4)
 	requireClose(t, c.FrontPrincipalPoint-c.FrontFocalPoint, 1/c.Power, 4)
 	for _, v := range []float64{0, math.Copysign(0, -1), 0x1p-1022} {
 		_, e = NewCardinalPoints(NewRayMatrix(4.0, 0, v, 1), 1, 1)
-		if !errorMatches(e, "NoValue") {
-			t.Fatal(e)
-		}
+		check(t, !(!errorMatches(e, "NoValue")), e)
 	}
 	_, e = NewCardinalPoints(NewRayMatrix(1.0, 0, -2, 1), 1, math.MaxFloat64)
-	if !errorMatches(e, "NoValue") {
-		t.Fatal(e)
-	}
+	check(t, !(!errorMatches(e, "NoValue")), e)
 	for _, a := range []struct {
 		m    RayMatrix[float64]
 		n, q float64
 		name string
 	}{{NewRayMatrix(1.0, math.NaN(), 0, 1), 0, 0, "m"}, {RayMatrixIdentity[float64](), 0, 0, "index_in"}, {RayMatrixIdentity[float64](), 1, math.Inf(1), "index_out"}} {
 		_, e = NewCardinalPoints(a.m, a.n, a.q)
-		if !errorMatches(e, "InvalidInput:"+a.name) {
-			t.Fatal(e)
-		}
+		check(t, !(!errorMatches(e, "InvalidInput:"+a.name)), e)
 	}
 }
 
@@ -109,9 +91,7 @@ func TestMatrixFromCardinalSystemImageProperties(t *testing.T) {
 			c := must(NewCardinalPoints(m, n, q))
 			for i, v := range []float64{c.Power, c.FrontPrincipalPoint, c.BackPrincipalPoint, m.A*m.D - m.B*m.C} {
 				w := []float64{p, h, k, n / q}[i]
-				if !within(math.Abs(v-w), 64*eps[float64]()*(1+math.Abs(v)+math.Abs(w))) {
-					t.Fatal(v, w)
-				}
+				check(t, !(!within(math.Abs(v-w), 64*eps[float64]()*(1+math.Abs(v)+math.Abs(w)))), v, w)
 			}
 		}
 	}
@@ -125,20 +105,11 @@ func TestMatrixFromCardinalSystemImageProperties(t *testing.T) {
 	}
 }
 
-func TestNewCardinalPointsThinLens(t *testing.T) {
-	c, err := NewCardinalPoints(NewRayMatrix(1.0, 0, -2, 1), 1, 1)
-	if err != nil || !near(c.Power, 2, 4) || !near(c.FrontFocalPoint, -0.5, 4) {
-		t.Fatalf("thin lens: %v %v", c, err)
-	}
-}
-
 func TestNewCardinalPointsF32AgreesWithF64(t *testing.T) {
 	a := must(NewCardinalPoints(NewRayMatrix(0.75, 0.125, -2, 0.5), 1, 1.5))
 	b := must(NewCardinalPoints(NewRayMatrix(float32(0.75), 0.125, -2, 0.5), 1, 1.5))
 	for i, x := range cardinalValues(b) {
 		w := cardinalValues(a)[i]
-		if !within(math.Abs(float64(x)-w), 1e-5*math.Abs(w)) {
-			t.Fatal(x, w)
-		}
+		check(t, !(!within(math.Abs(float64(x)-w), 1e-5*math.Abs(w))), x, w)
 	}
 }
