@@ -38,7 +38,12 @@ extern "C" {
 def split_args(text: str) -> list[str]:
     """Split commas outside Rust type and macro delimiters."""
     depth, start, result = 0, 0, []
+    quoted = False
     for i, char in enumerate(text):
+        if char == '"' and (i == 0 or text[i - 1] != "\\"):
+            quoted = not quoted
+        if quoted:
+            continue
         if char in "(<[":
             depth += 1
         elif char in ")>]":
@@ -118,7 +123,7 @@ def generate(source: str) -> str:
             number = source.count("\n", 0, offset) + 1
             msg = f"capi/src/lib.rs:{number}: {error}; {source.splitlines()[number - 1]}"
             raise ValueError(msg) from error
-    return "\n".join([*lines, '#ifdef __cplusplus\n}\n#endif\n#endif', ""])
+    return "\n".join([*lines, "#ifdef __cplusplus\n}\n#endif\n#endif", ""])
 
 
 def render(tag: int, match: re.Match[str], templates: list[re.Match[str]],
@@ -168,7 +173,7 @@ def macro_exports(tag: int, match: re.Match[str], templates: list[re.Match[str]]
     _, f64, f32, core, shape = split_args(match[1])
     group = core.split("::")[0]
     if group not in groups:
-        lines.append(f"/* {group}: lengths use one unit, curvature inverse length; angles radians. */")
+        lines.append(f"/* {group}: lengths share one unit; curvature inverse length; angles radians. */")
         groups.add(group)
     shape_match = re.fullmatch(r"\((.*)\) -> (\w+)", shape)
     if not shape_match:
