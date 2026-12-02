@@ -203,7 +203,8 @@ func requireClose[T Float](t *testing.T, a, b T, k float64) {
 }
 
 func TestReplayHelpers(t *testing.T) {
-	check(t, !(_, ok := opt("-"); ok || within(math.NaN(), 1) || eps[float32]() <= eps[float64]()), "optional number or bounds")
+	_, ok := opt("-")
+	check(t, !ok && !within(math.NaN(), 1) && eps[float32]() > eps[float64](), "optional number or bounds")
 	requireClose(t, field("c", abcd(matrix([]float64{1, 2, 3, 4}))), 3, 0)
 	check(t, !(len(matrices([]float32{1, 0, 0, 1, 2, 0, 0, 2})) != 2 || len(args[float32]("-")) != 0), "matrix slice or empty arguments")
 	requireClose(t, ray([]float32{3, 4}).Slope, float32(4), 0)
@@ -255,6 +256,8 @@ func normalizeDataRow(file string, row []string) []string {
 }
 
 func check(t *testing.T, ok bool, detail ...any) {
- t.Helper()
- if !ok { t.Fatal(detail...) }
+	t.Helper()
+	if !ok {
+		t.Fatal(detail...)
+	}
 }
