@@ -1,0 +1,27 @@
+name: system_image
+module: cardinal
+status: implemented
+row: SYSTEM-IMAGE-AND-MATRIX-FROM-CARDINAL
+functions: [system_image, matrix_from_cardinal]
+signatures: |
+  pub fn system_image<T: Float>(m: RayMatrix<T>, object_distance: T) -> Result<Image<T>, Error>
+  pub fn matrix_from_cardinal<T: Float>(power: T, front_principal_point: T, back_principal_point: T, index_in: T, index_out: T) -> Result<RayMatrix<T>, Error>
+summary: "General system imaging and inverse cardinal points in non-reduced slopes"
+fixture: ../data/system_image.tsv system_image
+formula: "s'=-(A*s+B)/(C*s+D); magnification=(A*D-B*C)/(C*s+D); r=n1/n2; C=-P/n2; A=1-C*H'; D=r+C*H; B=(A*D-r)/C"
+range_note: "Check inputs in argument order: matrix and object distance finite; power and principal points finite; indices positive finite. Signed distances allowed. Zero image denominator, zero power or nonfinite output gives NoValue. Direct operation order as formula; intermediates may overflow."
+citations:
+  - source: "Paraxial imaging and principal-plane relations; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given both generated tables, when replay_both_precisions runs, then all 60-digit closed-form bounds and error rows pass in tests/system_image.rs."
+    test: tests/system_image.rs
+  - route: X
+    what: "Given thin, thick and two-lens systems, when replay_both_precisions runs, then independent 60-digit matrix products agree; generator also checks thick-lens vertex matrices."
+    test: tests/system_image.rs
+  - route: P
+    what: "Given signed objects and powers, when replay_both_precisions runs, then thin-lens images agree, cardinal points round trip and determinants equal n1/n2 in both types."
+    test: tests/system_image.rs
+types: [f32, f64]
