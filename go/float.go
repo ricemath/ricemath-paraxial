@@ -1,5 +1,6 @@
-// Floating-point helpers mirror src/float.rs. Conversion, abs, comparisons and
-// finite/NaN checks are exact (apart from NaN payloads). Sqrt is correctly rounded
+// Floating-point helpers mirror src/float.rs. Widening, abs, comparisons and
+// finite/NaN checks are exact (apart from NaN payloads); fromF64 rounds to T.
+// Sqrt is correctly rounded
 // like libm, including float32 after rounding back from float64. Atan2 and Hypot
 // use Go math algorithms rather than libm; float32 inputs are evaluated in
 // float64 before conversion. Agreement with Rust is within fixture tolerances,
