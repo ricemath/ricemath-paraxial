@@ -14,9 +14,11 @@ import (
 func seidelValues[T Float](s SeidelSums[T]) []T {
 	return []T{s.Spherical, s.Coma, s.Astigmatism, s.Petzval, s.Distortion}
 }
+
 func seidelSums[T Float](a []T) SeidelSums[T] {
 	return SeidelSums[T]{Spherical: a[0], Coma: a[1], Astigmatism: a[2], Petzval: a[3], Distortion: a[4]}
 }
+
 func seidelCall[T Float](name string, a []T) ([]T, error) {
 	if name == "best_form_shape" {
 		return scalarResult(BestFormShape(a[0], a[1]))
@@ -35,6 +37,7 @@ func seidelCall[T Float](name string, a []T) ([]T, error) {
 func surfaceSeidelReplay[T Float](t *testing.T) {
 	replayModule(t, seidelCall[T], "surface_seidel", "spherical,coma,astigmatism,petzval,distortion", []int{184}, []int{9})
 }
+
 func TestSurfaceSeidelReplay(t *testing.T) {
 	surfaceSeidelReplay[float64](t)
 	surfaceSeidelReplay[float32](t)
@@ -42,7 +45,9 @@ func TestSurfaceSeidelReplay(t *testing.T) {
 
 func systemSeidelCall[T Float](name, input string) ([]T, error) {
 	groups := strings.Split(input, ";")
-	a := mapped(groups, func(g string) []T { return args[T](strings.ReplaceAll(g, ",", ";")) })
+	a := mapped(groups, func(g string) []T {
+ if g == "" { return nil }; return args[T](strings.ReplaceAll(g, ",", ";"))
+ })
 	var s SeidelSums[T]
 	var e error
 	if name == "system_seidel" {
@@ -101,10 +106,12 @@ func seidelDataReplay[T Float](t *testing.T, file string, expected int, expected
 	check(t, len(counts) == 2, "function counts", counts)
 	t.Logf("%s: %+v", file, r)
 }
+
 func TestSystemSeidelStopShiftSeidelReplay(t *testing.T) {
 	seidelDataReplay[float64](t, "data/system_seidel", 199, 19)
 	seidelDataReplay[float32](t, "data/system_seidel", 199, 19)
 }
+
 func TestThinLensSeidelBestFormShapeReplay(t *testing.T) {
 	seidelDataReplay[float64](t, "data/thin_lens_seidel", 758, 34)
 	seidelDataReplay[float32](t, "data/thin_lens_seidel", 758, 34)
@@ -173,6 +180,7 @@ func surfaceSeidelErrors[T Float](t *testing.T) {
 	var noValue *NoValueError
 	check(t, errors.As(e, &noValue), "overflow", e)
 }
+
 func TestSurfaceSeidelInputErrors(t *testing.T) {
 	surfaceSeidelErrors[float64](t)
 	surfaceSeidelErrors[float32](t)
@@ -195,6 +203,7 @@ func systemSeidelProperties[T Float](t *testing.T) {
 		assertValues(t, seidelValues(must(StopShiftSeidel(s, e))), seidelValues(direct), 0, 128*eps[T]()*scale)
 	}
 }
+
 func TestSystemSeidelStopShiftSeidelSingleSurfaceAndInverseShift(t *testing.T) {
 	systemSeidelProperties[float64](t)
 	systemSeidelProperties[float32](t)
@@ -219,6 +228,7 @@ func stationarySeidel[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestThinLensSeidelBestFormShapeStationaryForEitherPowerSign(t *testing.T) {
 	stationarySeidel[float64](t)
 	stationarySeidel[float32](t)
@@ -248,7 +258,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"thin_lens_seidel": ThinLensSeidel[float64], "best_form_shape": BestFormShape[float64],
 	}
 	names := map[string]bool{}
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
+	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"beam", "cardinal", "cavity", "gaussian", "lens", "matrix", "seidel"} {
 		source := string(must(os.ReadFile("../src/" + module + ".rs")))
 		source = strings.SplitN(source, "#[cfg(test)]", 2)[0]
