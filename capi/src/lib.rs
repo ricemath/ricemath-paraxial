@@ -60,11 +60,7 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     }
 }
 type Outcome<R> = Result<R, Error>;
-unsafe fn invoke<R, C: From<R>>(
-    out: *mut C,
-    names: &[&str],
-    f: impl FnOnce() -> Outcome<R>,
-) -> i32 {
+unsafe fn invoke<R, C: From<R>>(p: *mut C, n: &[&str], f: impl FnOnce() -> Outcome<R>) -> i32 {
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
         return RM_PARAXIAL_PANIC;
@@ -75,11 +71,11 @@ unsafe fn invoke<R, C: From<R>>(
         Ok(value) => {
             // SAFETY: the caller provides a valid writable output; inputs have already been read.
             unsafe {
-                out.write(value.into());
+                p.write(value.into());
             }
             RM_PARAXIAL_OK
         }
-        Err(e) => error_code(&e, names),
+        Err(e) => error_code(&e, n),
     }
 }
 macro_rules! c_type {
@@ -297,23 +293,22 @@ mod tests {
                 #[test]
                 fn invalid_inputs() {
                     let first = M::from(RayMatrix::identity());
-                    let marker = first;
-                    let mut out = marker;
+                    let mut out = first;
                     let mut det: $t = 17.0;
                     let c_elements = [first; 65];
                     check!($lens(0.0, &raw mut out) => 257);
-                    bits(out, marker.into());
+                    bits(out, first.into());
                     check!($interface(0.02, 1.0, -1.0, &raw mut out) => 769);
-                    bits(out, marker.into());
+                    bits(out, first.into());
                     let bad = RayMatrix::new(<$t>::NAN, 0.0, 0.0, 1.0).into();
                     check!($compose(&raw const first, &raw const bad, &raw mut out) => 513);
-                    bits(out, marker.into());
+                    bits(out, first.into());
                     check!($det(ptr::null(), &raw mut det) => 259);
                     check!($prop(0.25, ptr::null_mut()) => 515);
                     check!($system(c_elements.as_ptr(), 65, &raw mut out) => 513);
-                    bits(out, marker.into());
+                    bits(out, first.into());
                     check!($system(ptr::null(), 0, &raw mut out) => 259);
-                    bits(out, marker.into());
+                    bits(out, first.into());
                 }
             }
         };
