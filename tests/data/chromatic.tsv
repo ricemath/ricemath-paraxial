@@ -30,6 +30,7 @@ abbe_number	1	1.5;1.51;-inf	index_c	-	-	-	-	-
 abbe_number	1	1.5;1.51;0.0	index_c	-	-	-	-	-
 abbe_number	1	1.5;1.51;0.0	index_c	-	-	-	-	-
 abbe_number	1	1.5;1.51;-1.0	index_c	-	-	-	-	-
+abbe_number	1	0.0;0.0;0.0	index_d	-	-	-	-	-
 abbe_number	1	1.5;1.51;1.51	index_c	-	-	-	-	-
 abbe_number	1	1.7976931348623157e+308;1.51;1.49	NoValue	-	-	-	-	-
 partial_dispersion	1	1.4066666666666665;1.395;1.41;1.39	-	0.583333333333324	0.583333333333324081474794790370380437498818108838671837529947	222.3333333333318	16	0.5833333333333242
@@ -66,6 +67,7 @@ partial_dispersion	1	1.5;1.4;1.51;-inf	index_c	-	-	-	-	-
 partial_dispersion	1	1.5;1.4;1.51;0.0	index_c	-	-	-	-	-
 partial_dispersion	1	1.5;1.4;1.51;0.0	index_c	-	-	-	-	-
 partial_dispersion	1	1.5;1.4;1.51;-1.0	index_c	-	-	-	-	-
+partial_dispersion	1	0.0;0.0;0.0;0.0	index_short	-	-	-	-	-
 partial_dispersion	1	1.5;1.4;1.51;1.51	index_c	-	-	-	-	-
 partial_dispersion	1	1.7976931348623157e+308;1.4;1.51;1.49	NoValue	-	-	-	-	-
 axial_colour	1	1.0;20.0	-	0.05	0.05	0.15	16	0.05
@@ -88,6 +90,7 @@ axial_colour	1	1.0;inf	abbe	-	-	-	-	-
 axial_colour	1	1.0;-inf	abbe	-	-	-	-	-
 axial_colour	1	1.0;0.0	abbe	-	-	-	-	-
 axial_colour	1	1.0;0.0	abbe	-	-	-	-	-
+axial_colour	1	0.0;0.0	focal_length	-	-	-	-	-
 axial_colour	1	1.7976931348623157e+308;0.5	NoValue	-	-	-	-	-
 achromat_powers	1	1.0;20.0;95.0	-	-0.26666666666666666	-0.266666666666666666666666666666666666666666666666666666666667	1.208888888888889	16	-0.2666666666666666
 achromat_powers	2	1.0;20.0;95.0	-	1.2666666666666666	1.26666666666666666666666666666666666666666666666666666666667	3.2088888888888887	16	1.2666666666666666
@@ -124,6 +127,7 @@ achromat_powers	1	1.0;60.0;inf	abbe_2	-	-	-	-	-
 achromat_powers	1	1.0;60.0;-inf	abbe_2	-	-	-	-	-
 achromat_powers	1	1.0;60.0;0.0	abbe_2	-	-	-	-	-
 achromat_powers	1	1.0;60.0;0.0	abbe_2	-	-	-	-	-
+achromat_powers	1	0.0;0.0;0.0	power	-	-	-	-	-
 achromat_powers	1	1.0;60.0;60.0	abbe_2	-	-	-	-	-
 achromat_powers	1	1.7976931348623157e+308;60.0;30.0	NoValue	-	-	-	-	-
 secondary_spectrum	1	1.0;0.5;20.0;0.5;95.0	-	0.0	0.0	0.013333333333333334	16	-0.0
@@ -157,5 +161,6 @@ secondary_spectrum	1	1.0;0.5;60.0;0.4;inf	abbe_2	-	-	-	-	-
 secondary_spectrum	1	1.0;0.5;60.0;0.4;-inf	abbe_2	-	-	-	-	-
 secondary_spectrum	1	1.0;0.5;60.0;0.4;0.0	abbe_2	-	-	-	-	-
 secondary_spectrum	1	1.0;0.5;60.0;0.4;0.0	abbe_2	-	-	-	-	-
+secondary_spectrum	1	0.0;0.0;0.0;0.0;0.0	focal_length	-	-	-	-	-
 secondary_spectrum	1	1.0;0.5;60.0;0.4;60.0	abbe_2	-	-	-	-	-
 secondary_spectrum	1	1.7976931348623157e+308;100.0;60.0;0.4;30.0	NoValue	-	-	-	-	-
