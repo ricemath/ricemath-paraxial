@@ -8,8 +8,7 @@ fn replay<T: Float>(data: &str) {
     let mut counts = [0; 2];
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let cells: Vec<_> = line.split('\t').collect();
-        let [function, input, error, oracle, scales, factors, independent] = cells.as_slice()
-        else {
+        let [function, input, error, o, scale, k, x] = cells.as_slice() else {
             panic!("invalid row: {line}");
         };
         let a = common::args::<T>(input);
@@ -35,12 +34,7 @@ fn replay<T: Float>(data: &str) {
             continue;
         }
         let parse = |s: &str| s.split(';').map(common::num).collect::<Vec<_>>();
-        let (o, scale, k, x) = (
-            parse(oracle),
-            parse(scales),
-            parse(factors),
-            parse(independent),
-        );
+        let (o, scale, k, x) = (parse(o), parse(scale), parse(k), parse(x));
         let result = result.unwrap();
         assert_eq!(result.len(), o.len());
         assert_eq!(o.len(), scale.len());
@@ -67,7 +61,7 @@ fn properties<T: Float>() {
         assert!(common::within(
             (a - b).abs().to_f64(),
             64.0 * common::eps::<T>() * (1.0 + a.abs().to_f64() + b.abs().to_f64())
-        ))
+        ));
     };
     for f in [-2.0, 0.25, 3.0] {
         for s in [-3.0, 0.0, 0.125, 0.5, 4.0] {
