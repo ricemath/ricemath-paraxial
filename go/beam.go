@@ -1,6 +1,9 @@
 package paraxial
 
-import "math"
+import (
+	"math"
+	"strings"
+)
 
 func finiteFields[T Float](v ...T) error {
 	for _, x := range v {
@@ -61,13 +64,8 @@ func WaistAfterSystem[T Float](m RayMatrix[T], waist Waist[T], wavelength T, ind
 	if !isFinite(waist.Position) {
 		return Waist[T]{}, &InvalidInputError{Name: "waist", Reason: "the position must be finite"}
 	}
-	for _, v := range []struct {
-		name  string
-		value T
-	}{{"wavelength", wavelength}, {"index_in", indexIn}, {"index_out", indexOut}} {
-		if e := checkPositive(v.name, v.value); e != nil {
-			return Waist[T]{}, e
-		}
+	if e := checkNamed(checkPositive[T], "wavelength index_in index_out", wavelength, indexIn, indexOut); e != nil {
+		return Waist[T]{}, e
 	}
 	zr := T(T(T(math.Pi)*indexIn)*waist.Radius) * (waist.Radius / wavelength)
 	q, e := qLaw(m, NewComplex(-waist.Position, zr))
@@ -109,13 +107,8 @@ func ModeOverlap[T Float](q1 Complex[T], q2 Complex[T]) (T, error) {
 // wavelength is in vacuum. Nonpositive/nonfinite inputs give ErrInvalidInput;
 // f<f0 or nonfinite results give ErrNoValue.
 func ModeMatchingDistances[T Float](waistIn T, waistOut T, focalLength T, wavelength T, index T) (T, T, error) {
-	for _, v := range []struct {
-		name  string
-		value T
-	}{{"waist_in", waistIn}, {"waist_out", waistOut}, {"focal_length", focalLength}, {"wavelength", wavelength}, {"index", index}} {
-		if e := checkPositive(v.name, v.value); e != nil {
-			return 0, 0, e
-		}
+	if e := checkNamed(checkPositive[T], "waist_in waist_out focal_length wavelength index", waistIn, waistOut, focalLength, wavelength, index); e != nil {
+		return 0, 0, e
 	}
 	f0 := T(T(T(math.Pi)*index)*waistIn) * (waistOut / wavelength)
 	if e := finiteFields(f0); e != nil {
@@ -127,4 +120,14 @@ func ModeMatchingDistances[T Float](waistIn T, waistOut T, focalLength T, wavele
 	x := T(sqrt(focalLength-f0)*sqrt(focalLength)) * sqrt(T(1)+f0/focalLength)
 	d1, d2 := focalLength+T((waistIn/waistOut)*x), focalLength+T((waistOut/waistIn)*x)
 	return d1, d2, finiteFields(d1, d2)
+}
+
+// checkNamed retains argument order for groups with the same domain rule.
+func checkNamed[T Float](check func(string, T) error, names string, values ...T) error {
+	for i, name := range strings.Fields(names) {
+		if e := check(name, values[i]); e != nil {
+			return e
+		}
+	}
+	return nil
 }
