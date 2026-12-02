@@ -3,11 +3,15 @@ import argparse
 import math
 import pathlib
 import platform
+from collections.abc import Iterable
+from importlib import import_module
+from typing import SupportsFloat
 
-import mpmath as mp
 import numpy as np
-from scipy.linalg import expm
 
+# Oracle-only dependencies are provided by the isolated generator environment.
+mp = import_module("mpmath")
+expm = import_module("scipy.linalg").expm
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 def _closed(a: list[mp.mpf]) -> mp.matrix:
@@ -67,7 +71,7 @@ def _references(a: list[mp.mpf], n: int) -> tuple[mp.matrix, np.ndarray | mp.mat
     return o, x
 
 
-def _encode(values: object) -> str:
+def _encode(values: Iterable[SupportsFloat]) -> str:
     return ";".join(repr(float(v)) for v in values)
 
 
@@ -89,14 +93,14 @@ if __name__ == "__main__":
     grin = [(0, 2), (2, 0), (-2, 0), (1, 1e-9), (1, 1e-6), (1, 9e-5), (1, 1e-4),
             (1, 0.1), (1, 1), (1, 3), (1, 10), (1, 20), (-1, 2), (1e-30, 1e-30),
             (1e9, 1e-9), (1e-9, 1e9), (float("nan"), -1), (1, -1), (1, float("inf"))]
-    powers = [([1, 0.25, 0, 1], n) for n in [0, 1, 2, 7, 1000]]
-    powers += [(m, n) for m in [[0, 1, -1, 0], [1, 0.25, -0.25, 0.9375],
-                               [1, 0.5, -0.5, 1], [2, 1, 1, 1]] for n in [1, 3, 20]]
+    powers = [([1, 0.25, 0, 1], n) for n in (0, 1, 2, 7, 1000)]
+    powers += [(m, n) for m in ([0, 1, -1, 0], [1, 0.25, -0.25, 0.9375],
+                               [1, 0.5, -0.5, 1], [2, 1, 1, 1]) for n in (1, 3, 20)]
     powers += [([float("nan"), 0, 0, 1], 0), ([1, float("inf"), 0, 1], 1),
                ([1e30, 0, 0, 1e30], 1000)]
     with mp.workdps(60), np.errstate(all="ignore"):
-        for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-            cases = [("grin_medium", a, 0) for a in [*grin, (np.finfo(dtype).max, 2)]]
+        for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
+            cases = [("grin_medium", a, 0) for a in (*grin, (np.finfo(dtype).max, 2))]
             cases += [("matrix_power", a, n) for a, n in powers]
             rows = []
             for fn, raw, n in cases:
@@ -105,12 +109,12 @@ if __name__ == "__main__":
                 error = next((name for name, v in zip(names, a, strict=True)
                               if not mp.isfinite(v) or (name == "gradient" and v < 0)), "-")
                 prefix = [fn, _encode(a), str(n)]
-                if error == "-":
-                    y = _mirror(list(map(float, a)), n, dtype)
-                    if not np.isfinite(y).all():
-                        error = "NoValue"
                 if error != "-":
                     rows.append("\t".join([*prefix, error, "-", "-", "-", "-"]))
+                    continue
+                y = _mirror(list(map(float, a)), n, dtype)
+                if not np.isfinite(y).all():
+                    rows.append("\t".join([*prefix, "NoValue", "-", "-", "-", "-"]))
                     continue
                 o, x = _references(a, n)
                 _, scale = _conditioned(a, n)
