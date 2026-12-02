@@ -79,16 +79,10 @@ def mirror(dtype: type, a: list) -> list:
     return [py - pz * (dy / dz), dy / dz]
 
 
-def route_x(a: list) -> list:
-    """Route X: numpy float64 angle form."""
-    c, n1, n2, y, t = map(float, a)
-    u = np.arctan(t)
-    si = np.sin(u) + c * y * np.cos(u)
-    i, r = np.arcsin(si), np.arcsin(n1 / n2 * si)
-    psi = u - i
-    py, pz = (-np.sin(psi) / c, (1 - np.cos(psi)) / c) if c else (y, 0.0)
-    u2 = u - i + r
-    return [py - pz * np.tan(u2), np.tan(u2)]
+def kfor(dtype: type, got: object, o: object, scale: object) -> int:
+    """Return k: a power of two >= 16 and 4x the float-mirror error in eps scale units."""
+    units = abs(mp.mpf(float(got)) - o) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
+    return 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
 
 
 def cases() -> list:
@@ -131,7 +125,13 @@ def row_data(name: str, exact: list, dtype: type) -> list[str]:
         return [f"real_refract\t{name}.{w}\t{args}\tNoValue\t-\t-\t-\t-\t-" for w in NAMES]
     for p, q in zip(o, s, strict=True):
         assert abs(p - q) <= mp.mpf("1e-45") * max(1, abs(p)), (name, p, q)
-    x = route_x(a)
+    c, n1, n2, h0, t = map(float, a)
+    u = np.arctan(t)  # route X: numpy float64 angle form
+    si = np.sin(u) + c * h0 * np.cos(u)
+    i, r = np.arcsin(si), np.arcsin(n1 / n2 * si)
+    py, pz = (-np.sin(u - i) / c, (1 - np.cos(u - i)) / c) if c else (h0, 0.0)
+    u2 = u - i + r
+    x = [py - pz * np.tan(u2), np.tan(u2)]
     y = mirror(dtype, a)
     rows = []
     for i, w in enumerate(NAMES):
@@ -139,11 +139,10 @@ def row_data(name: str, exact: list, dtype: type) -> list[str]:
         for j, v in enumerate(a):
             h = mp.mpf("1e-20") * max(1, abs(v))
             lo, hi = (route_o([v + d if n == j else u for n, u in enumerate(a)]) for d in (-h, h))
-            assert lo is not None and hi is not None, (name, j)
+            assert None not in (lo, hi), (name, j)
             scale += abs(v * (hi[i] - lo[i]) / (2 * h))
         scale = max(scale, mp.mpf("1e-100"))
-        units = abs(mp.mpf(float(y[i])) - o[i]) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
-        k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
+        k = kfor(dtype, y[i], o[i], scale)
         rows.append("\t".join(["real_refract", f"{name}.{w}", args, "-", repr(float(o[i])),
                                mp.nstr(o[i], 60), repr(float(scale)), str(k), repr(float(x[i]))]))
     return rows
@@ -163,8 +162,7 @@ def transfer_rows(dtype: type) -> list[str]:
         x = float(a[1]) + float(a[0]) * float(a[2])
         mirror = dtype(a[1]) + dtype(a[0]) * dtype(a[2])
         scale = abs(y) + abs(d * t) + abs(d * t)
-        units = abs(mp.mpf(float(mirror)) - o) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
-        k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
+        k = kfor(dtype, mirror, o, scale)
         rows.append("\t".join(["real_transfer", f"t{i}.height", ";".join(repr(float(v)) for v in a),
                                "-", repr(float(o)), mp.nstr(o, 60), repr(float(scale)), str(k),
                                repr(x)]))
