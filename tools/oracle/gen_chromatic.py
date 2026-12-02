@@ -37,43 +37,6 @@ def form(i: int, a: list, component: int) -> mp.mpf | np.floating:
     return a[0] * (a[1] - a[3]) / (a[2] - a[4])
 
 
-def row(i: int, inputs: tuple | list, dtype: type, component: int = 1) -> str:
-    """C9 columns with rounded inputs, derivative scale and measured k >=16."""
-    a = [mp.mpf(float(dtype(v))) for v in inputs]
-    error = next((name for name, v in zip(NAMES[i], a, strict=True)
-                  if not mp.isfinite(v) or (name.startswith("index") and v <= 0)
-                  or (name in ("focal_length", "power", "abbe", "abbe_1", "abbe_2")
-                      and v == 0)), "-")
-    if error == "-" and i < 2 and a[-1] == a[-2]:
-        error = "index_c"
-    if error == "-" and i in (3, 4) and a[-1] == a[-2 if i == 3 else -3]:
-        error = "abbe_2"
-    prefix = [FUNCTIONS[i], str(component), ";".join(repr(float(v)) for v in a)]
-    if error != "-":
-        return "\t".join([*prefix, error, *(["-"] * 5)])
-    o = form(i, a, component)
-    y = form(i, list(map(dtype, map(float, a))), component)
-    if not math.isfinite(float(dtype(float(o)))) or not np.isfinite(y):
-        return "\t".join([*prefix, "NoValue", *(["-"] * 5)])
-    scale = abs(o) + sum(abs(v * mp.diff(lambda t, j=j: form(
-        i, [t if k == j else x for k, x in enumerate(a)], component), v))
-        for j, v in enumerate(a))
-    scale = max(scale, mp.mpf("1e-100"))
-    units = abs(mp.mpf(float(y)) - o) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
-    k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
-    b = np.asarray(list(map(float, a)), dtype=np.float64)
-    if i == 3:
-        matrix = np.asarray([[1.0, 1.0], [1 / b[1], 1 / b[2]]], dtype=np.float64)
-        rhs = np.asarray([b[0], 0.0], dtype=np.float64)
-        x = np.linalg.solve(matrix, rhs)[component - 1]
-    else:
-        numerator, denominator = ((b[0] - 1, b[1] - b[2]) if i == 0 else
-                                  (b[0] - b[1], b[2] - b[3]) if i == 1 else
-                                  (b[0], b[1]) if i == 2 else
-                                  (b[0] * (b[1] - b[3]), b[2] - b[4]))
-        x = numerator * np.reciprocal(denominator)
-    return "\t".join([*prefix, "-", repr(float(o)), mp.nstr(o, 60),
-                      repr(float(scale)), str(k), repr(float(x))])
 
 
 if __name__ == "__main__":
@@ -98,7 +61,7 @@ if __name__ == "__main__":
                 assert abs(p1 + p2 - 1) < mp.mpf("1e-55")
                 assert abs(p1 / v + p2 / w) < mp.mpf("1e-55")
         for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-            rows = []
+            cases = []
             for i, names in enumerate(NAMES):
                 for j in range(10):
                     v, w = (-1)**j * (20 + 7.5 * j), 95 - 5 * j
@@ -107,7 +70,7 @@ if __name__ == "__main__":
                          (d + delta / 3, d - delta / 4, d + delta / 2, d - delta / 2),
                          ((-1)**j * (j + 1), v), ((-1)**j * (j + 1), v, w),
                          ((-1)**j * (j + 1), 0.5 + j / 100, v, 0.5, w))[i]
-                    rows.extend(row(i, a, dtype, c) for c in ((1, 2) if i == 3 else (1,)))
+                    cases.extend((i, a, c) for c in ((1, 2) if i == 3 else (1,)))
                 base = [(1.5, 1.51, 1.49), (1.5, 1.4, 1.51, 1.49),
                         (1, 50), (1, 60, 30), (1, .5, 60, .4, 30)][i]
                 for j, name in enumerate(names):
@@ -119,16 +82,57 @@ if __name__ == "__main__":
                     for bad in bads:
                         a = list(base)
                         a[j] = bad
-                        rows.append(row(i, a, dtype))
-                rows.append(row(i, [0] * len(names), dtype))  # First-invalid precedence.
+                        cases.append((i, a, 1))
+                cases.append((i, [0] * len(names), 1))  # First-invalid precedence.
                 a = list(base)
                 if i != 2:
                     a[-1] = a[-2 if i != 4 else -3]
-                    rows.append(row(i, a, dtype))
+                    cases.append((i, a, 1))
                 a = list(base)
                 a[0] = float(np.finfo(dtype).max)
                 a[1] = .5 if i == 2 else 100 if i == 4 else a[1]
-                rows.append(row(i, a, dtype))
+                cases.append((i, a, 1))
+            rows = []
+            # Encode every rounded-input case with its measured O/X error bound.
+            for i, inputs, component in cases:
+                a = [mp.mpf(float(dtype(v))) for v in inputs]
+                error = next((name for name, v in zip(NAMES[i], a, strict=True)
+                              if not mp.isfinite(v) or (name.startswith("index") and v <= 0)
+                              or (name in ("focal_length", "power", "abbe", "abbe_1", "abbe_2")
+                                  and v == 0)), "-")
+                if error == "-" and i < 2 and a[-1] == a[-2]:
+                    error = "index_c"
+                if error == "-" and i in (3, 4) and a[-1] == a[-2 if i == 3 else -3]:
+                    error = "abbe_2"
+                prefix = [FUNCTIONS[i], str(component), ";".join(repr(float(v)) for v in a)]
+                if error != "-":
+                    rows.append("\t".join([*prefix, error, *(["-"] * 5)]))
+                    continue
+                o = form(i, a, component)
+                y = form(i, list(map(dtype, map(float, a))), component)
+                if not math.isfinite(float(dtype(float(o)))) or not np.isfinite(y):
+                    rows.append("\t".join([*prefix, "NoValue", *(["-"] * 5)]))
+                    continue
+                scale = abs(o) + sum(abs(v * mp.diff(lambda t, j=j: form(
+                    i, [t if k == j else x for k, x in enumerate(a)], component), v))
+                    for j, v in enumerate(a))
+                scale = max(scale, mp.mpf("1e-100"))
+                units = abs(mp.mpf(float(y)) - o) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
+                k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
+                b = np.asarray(list(map(float, a)), dtype=np.float64)
+                if i == 3:
+                    matrix = np.asarray([[1.0, 1.0], [1 / b[1], 1 / b[2]]], dtype=np.float64)
+                    rhs = np.asarray([b[0], 0.0], dtype=np.float64)
+                    x = np.linalg.solve(matrix, rhs)[component - 1]
+                else:
+                    numerator, denominator = ((b[0] - 1, b[1] - b[2]) if i == 0 else
+                                              (b[0] - b[1], b[2] - b[3]) if i == 1 else
+                                              (b[0], b[1]) if i == 2 else
+                                              (b[0] * (b[1] - b[3]), b[2] - b[4]))
+                    x = (b[0] * ((b[1] - b[3]) * np.reciprocal(b[2] - b[4])) if i == 4 else
+                         numerator * np.reciprocal(denominator))
+                rows.append("\t".join([*prefix, "-", repr(float(o)), mp.nstr(o, 60),
+                                        repr(float(scale)), str(k), repr(float(x))]))
             header = (f"# gen_chromatic.py 1.0; Python {platform.python_version()}; "
                       f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; O/S 60 digits\n"
                       "# |y-o| <= k eps scale; scale=|o|+sum|a do/da|; floor 1e-100; "
