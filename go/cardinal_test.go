@@ -8,6 +8,7 @@ import (
 func cardinalValues[T Float](c CardinalPoints[T]) []T {
 	return []T{c.Power, c.FrontFocalPoint, c.BackFocalPoint, c.FrontPrincipalPoint, c.BackPrincipalPoint, c.FrontNodalPoint, c.BackNodalPoint}
 }
+
 func cardinalCall[T Float](name string, a []T) ([]T, error) {
 	switch name {
 	case "cardinal_points":
@@ -21,6 +22,7 @@ func cardinalCall[T Float](name string, a []T) ([]T, error) {
 		return []T{m.A, m.B, m.C, m.D}, e
 	}
 }
+
 func cardinalReplay[T Float](t *testing.T) {
 	replayModule(t, cardinalCall[T], []string{"cardinal_points"}, [][]string{{"power", "front_focal_point", "back_focal_point", "front_principal_point", "back_principal_point", "front_nodal_point", "back_nodal_point"}}, []int{79}, []int{9})
 	for _, name := range []string{"system_image", "matrix_from_cardinal"} {

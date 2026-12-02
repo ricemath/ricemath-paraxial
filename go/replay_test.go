@@ -3,12 +3,13 @@ package paraxial
 import (
 	"errors"
 	"fmt"
-	"github.com/ricemath/ricemath-paraxial-rust/go/internal/fixture"
 	"math"
 	"slices"
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/ricemath/ricemath-paraxial-rust/go/internal/fixture"
 )
 
 func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
@@ -18,6 +19,7 @@ func opt(s string) (float64, bool) {
 	}
 	return num(s), true
 }
+
 func args[T Float](s string) []T {
 	v := must(fixture.Floats(s, ";"))
 	a := make([]T, len(v))
@@ -42,9 +44,11 @@ func matrices[T Float](a []T) []RayMatrix[T] {
 	}
 	return m
 }
+
 func abcd[T Float](m RayMatrix[T]) map[string]T {
 	return map[string]T{"a": m.A, "b": m.B, "c": m.C, "d": m.D}
 }
+
 func field[T Float](v string, f map[string]T) T {
 	x, ok := f[v]
 	if !ok {
@@ -68,11 +72,13 @@ func (f *replayFailures) require(ok bool, format string, a ...any) {
 		*f = append(*f, fmt.Sprintf(format, a...))
 	}
 }
+
 func finish(t replaySink, f replayFailures) {
 	if len(f) > 0 {
 		t.Errorf("failed rows:\n%s", strings.Join(f, "\n"))
 	}
 }
+
 func errorMatches(e error, want string) bool {
 	var input *InvalidInputError
 	return (want == "NoValue" && errors.Is(e, ErrNoValue)) || (strings.HasPrefix(want, "InvalidInput:") && errors.As(e, &input) && input.Name == strings.TrimPrefix(want, "InvalidInput:"))
@@ -83,6 +89,7 @@ func errorMatches(e error, want string) bool {
 func replay[T Float](t replaySink, name string, f func(string, []T) (T, error)) replayReport {
 	return replayFile(t, "fixtures/values", name, func(v string, a []T) ([]T, error) { y, e := f(v, a); return []T{y}, e })
 }
+
 func replayData[T Float](t replaySink, file, name string, f func([]T) ([]T, error)) replayReport {
 	return replayFile(t, "data/"+file, name, func(_ string, a []T) ([]T, error) { return f(a) })
 }
@@ -97,6 +104,7 @@ func replayCells(file string, row []string) []string {
 	}
 	return append([]string{"-"}, row[1:]...)
 }
+
 func replayFile[T Float](t replaySink, file, name string, f func(string, []T) ([]T, error)) replayReport {
 	if is32[T]() {
 		file += "_f32"
@@ -140,6 +148,7 @@ func replayFile[T Float](t replaySink, file, name string, f func(string, []T) ([
 				r.Worst = math.Max(r.Worst, delta/unit)
 			}
 			bound := k[i%len(k)] * unit
+			failures.require(!strings.HasPrefix(file, "data/") || (k[i%len(k)] >= 16 && isFinite(s[i])), "%s invalid tolerance", at)
 			failures.require(within(delta, bound), "%s field %d route O got %g oracle %g bound %g", at, i, v, o[i], bound)
 			if x := args[float64](c[6]); len(x) > 0 {
 				r.XRows++
@@ -152,6 +161,7 @@ func replayFile[T Float](t replaySink, file, name string, f func(string, []T) ([
 	t.Logf("%s %s: %+v", file, name, r)
 	return r
 }
+
 func replayX(file, name, input string, x, o, s []float64, i int, y, bound float64) bool {
 	switch {
 	case strings.HasPrefix(file, "fixtures/"):
@@ -165,18 +175,21 @@ func replayX(file, name, input string, x, o, s []float64, i int, y, bound float6
 		return within(math.Abs(x[i]-o[i]), 1e-6*math.Max(s[i], 1))
 	}
 }
+
 func must[T any](v T, e error) T {
 	if e != nil {
 		panic(e)
 	}
 	return v
 }
+
 func check(t *testing.T, ok bool, detail ...any) {
 	t.Helper()
 	if !ok {
 		t.Fatal(detail...)
 	}
 }
+
 func replayModule[T Float](t *testing.T, call func(string, []T) ([]T, error), names []string, variants [][]string, rows, errors []int) {
 	for i, name := range names {
 		r := replay(t, name, func(v string, a []T) (T, error) {
@@ -189,6 +202,7 @@ func replayModule[T Float](t *testing.T, call func(string, []T) ([]T, error), na
 		check(t, r.Rows == rows[i] && r.ErrorRows == errors[i], name, r)
 	}
 }
+
 func assertValues[T Float](t *testing.T, got, want []T, relative, absolute float64) {
 	t.Helper()
 	check(t, len(got) == len(want), "field count")
@@ -196,14 +210,22 @@ func assertValues[T Float](t *testing.T, got, want []T, relative, absolute float
 		check(t, within(math.Abs(float64(v)-float64(want[i])), relative*math.Abs(float64(want[i]))+absolute), i, got, want)
 	}
 }
+
 func assertWidths(t *testing.T, name, input string, f64 func(string, []float64) ([]float64, error), f32 func(string, []float32) ([]float32, error)) {
 	a, b := must(f64(name, args[float64](input))), must(f32(name, args[float32](input)))
 	for i, v := range b {
 		assertValues(t, []float64{float64(v)}, a[i:i+1], 1e-5, 0)
 	}
 }
+
 func each[T any](values []T, f func(T)) {
 	for _, v := range values {
 		f(v)
 	}
+}
+
+func TestReplayHelpers(t *testing.T) {
+	_, present := opt("-")
+	check(t, !present && !within(math.NaN(), 1) && eps[float32]() > eps[float64](), "numeric helpers")
+	check(t, near(field("c", abcd(matrix([]float64{1, 2, 3, 4}))), 3, 0) && len(matrices([]float32{1, 0, 0, 1, 2, 0, 0, 2})) == 2 && len(args[float32]("-")) == 0 && near(ray([]float32{3, 4}).Slope, float32(4), 0), "structured helpers")
 }
