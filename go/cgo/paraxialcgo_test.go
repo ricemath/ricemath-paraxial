@@ -240,6 +240,7 @@ func benchmarkSeidel(b *testing.B, fn func(float64, float64, float64, p.Ray[floa
 		}
 	}
 }
+
 func benchmarkQ(b *testing.B, fn func(p.RayMatrix[float64], p.Complex[float64]) (p.Complex[float64], error)) {
 	a := benchmarkArgs(b, "transform_q")
 	m, q := p.NewRayMatrix(a[0], a[1], a[2], a[3]), p.NewComplex(a[4], a[5])
