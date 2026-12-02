@@ -8,10 +8,11 @@ import mpmath as mp
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+Scalar = mp.mpf | np.floating
 
 
-def closed(i, a, one=mp.mpf(1)):
-    """Closed forms, also the numpy typed mirror with identical operation order."""
+def closed(i: int, a: list[Scalar], one: int | np.floating = 1) -> list[Scalar]:
+    """Evaluate closed forms and the numpy typed mirror in identical operation order."""
     if i == 0:
         aa, b, c, d, s = a
         den = c * s + d
@@ -22,16 +23,17 @@ def closed(i, a, one=mp.mpf(1)):
     return [aa, (aa * d - r) / c, c, d]
 
 
-def propagation(s):
-    """Non-reduced free propagation."""
+def propagation(s: Scalar) -> mp.matrix:
+    """Return non-reduced free propagation."""
     return mp.matrix([[1, s], [0, 1]])
 
 
-def independent(i, a):
+def independent(i: int, a: list[mp.mpf]) -> list[mp.mpf]:
     """Solve B'=0 by an explicit product; reconstruct via principal-plane translations."""
     if i == 0:
         m = mp.matrix([a[:2], a[2:4]]) * propagation(a[4])
-        product = lambda z: propagation(z) * m
+        def product(z: mp.mpf) -> mp.matrix:
+            return propagation(z) * m
         z = -product(0)[0, 1] / mp.diff(lambda z: product(z)[0, 1], 0)
         return [z, product(z)[0, 0]]
     p, h, k, n, q = a
@@ -39,13 +41,14 @@ def independent(i, a):
     return list(m)
 
 
-def cases(i):
-    """Twelve physical systems and eight errors per function and precision."""
+def cases(i: int) -> list[tuple[list[Scalar], str]]:
+    """Return twelve physical systems and eight errors per function and precision."""
     rows = []
     for j in range(12):
-        n, q, g = mp.mpf(1), mp.mpf(1 + (j % 3) / 4), mp.mpf('1.5')
+        n, q, g = mp.mpf(1), mp.mpf(1 + (j % 3) / 4), mp.mpf("1.5")
         t, p1, p2 = mp.mpf(j + 1) / 64, mp.mpf(j + 1) / 4, mp.mpf(2 - j) / 8
-        m = mp.matrix([[1, 0], [-p2 / q, g / q]]) * propagation(t) * mp.matrix([[1, 0], [-p1 / g, n / g]])
+        m = (mp.matrix([[1, 0], [-p2 / q, g / q]]) * propagation(t)
+             * mp.matrix([[1, 0], [-p1 / g, n / g]]))
         if i == 1:
             a = [-q * m[1, 0], (m[1, 1] - n / q) / m[1, 0],
                  (1 - m[0, 0]) / m[1, 0], n, q]
@@ -55,59 +58,64 @@ def cases(i):
                 m = mp.matrix([[1, 0], [-2, 1]])
             elif j >= 8:
                 m = mp.matrix([[1, 0], [1, 1]]) * propagation(t) * mp.matrix([[1, 0], [-2, 1]])
-            a = [*m, [mp.mpf('-0.5'), mp.mpf('0.25'), mp.mpf('0.50001'), mp.mpf(3)][j % 4]]
-        rows.append((a, '-'))
+            a = [*m, [mp.mpf("-0.5"), mp.mpf("0.25"), mp.mpf("0.50001"), mp.mpf(3)][j % 4]]
+        rows.append((a, "-"))
     base = [1, 0, -2, 1, 1] if i == 0 else [2, 0, 0, 1, 1]
-    errors = ([(j, math.nan, 'm') for j in range(4)] +
-              [(4, math.nan, 'object_distance'), (4, math.inf, 'object_distance'),
-               (4, .5, 'NoValue'), (0, 1e38, 'NoValue')] if i == 0 else
-              [(0, math.nan, 'power'), (1, math.nan, 'front_principal_point'),
-               (2, math.inf, 'back_principal_point'), (3, 0, 'index_in'),
-               (4, -1, 'index_out'), (0, 0, 'NoValue'),
-               (1, 1e38, 'NoValue'), (3, math.nan, 'index_in')])
+    errors = ([(j, math.nan, "m") for j in range(4)] +
+              [(4, math.nan, "object_distance"), (4, math.inf, "object_distance"),
+               (4, .5, "NoValue"), (0, 1e38, "NoValue")] if i == 0 else
+              [(0, math.nan, "power"), (1, math.nan, "front_principal_point"),
+               (2, math.inf, "back_principal_point"), (3, 0, "index_in"),
+               (4, -1, "index_out"), (0, 0, "NoValue"),
+               (1, 1e38, "NoValue"), (3, math.nan, "index_in")])
     for j, v, error in errors:
         a = list(base)
         a[j] = v
-        if error == 'NoValue' and abs(v) > 1:
+        if error == "NoValue" and abs(v) > 1:
             a[0 if i == 1 else 4] = 1e38
         rows.append((a, error))
     return rows
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--date', required=True)
+    parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     mp.mp.dps = 60
-    for dtype, suffix in ((np.float64, ''), (np.float32, '_f32')):
+    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = []
-        with np.errstate(all='ignore'):
-            for i, name in enumerate(('system_image', 'matrix_from_cardinal')):
+        with np.errstate(all="ignore"):
+            for i, name in enumerate(("system_image", "matrix_from_cardinal")):
                 for inputs, error in cases(i):
                     a = [mp.mpf(float(dtype(float(v)))) for v in inputs]
                     # Range-overflow rows use each type's maximum finite input.
-                    if error == 'NoValue' and any(abs(v) > 1e30 for v in a):
-                        a = [mp.mpf(float(np.finfo(dtype).max)) if abs(v) > 1e30 else v for v in a]
-                    prefix = [name, ';'.join(repr(float(v)) for v in a), error]
-                    if error != '-':
-                        rows.append('\t'.join([*prefix, '-', '-', '-', '-']))
+                    if error == "NoValue" and any(abs(v) > 1e30 for v in a):
+                        limit = mp.mpf(float(np.finfo(dtype).max))
+                        a = [limit if abs(v) > 1e30 else v for v in a]
+                    prefix = [name, ";".join(repr(float(v)) for v in a), error]
+                    if error != "-":
+                        rows.append("\t".join([*prefix, "-", "-", "-", "-"]))
                         continue
                     o, x = closed(i, a), independent(i, a)
                     y = closed(i, [dtype(float(v)) for v in a], dtype(1))
                     scales, factors = [], []
                     for c, value in enumerate(o):
-                        scale = abs(value) + sum(abs(v * mp.diff(lambda z, j=j: closed(
+                        scale = abs(value) + sum(abs(v * mp.diff(lambda z, j=j, i=i, a=a, c=c: closed(
                             i, [z if k == j else w for k, w in enumerate(a)])[c], v))
                                                 for j, v in enumerate(a))
-                        scale = max(scale, mp.mpf('1e-100'))
+                        scale = max(scale, mp.mpf("1e-100"))
                         units = abs(mp.mpf(float(y[c])) - value) / (float(np.finfo(dtype).eps) * scale)
                         scales.append(scale)
                         factors.append(2 ** max(4, math.ceil(math.log2(max(1, float(4 * units))))))
-                        assert abs(x[c] - value) <= mp.mpf('1e-50') * max(1, scale)
-                    encode = lambda vs: ';'.join(mp.nstr(v, 60) for v in vs)
-                    rows.append('\t'.join([*prefix, encode(o), encode(scales), encode(factors), encode(x)]))
-        header = (f'# gen_system_image.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; '
-                  f'numpy {np.__version__}; {date}; O/X 60 digits\n'
-                  '# |y-o| <= k eps scale; scale=|o|+sum|a do/da|, floor 1e-100; k>=16, 4x numpy mirror error\n'
-                  '# function\targs\terror\to\tscale\tk\tx (independent matrix products)\n')
-        (ROOT / f'tests/data/system_image{suffix}.tsv').write_text(header + '\n'.join(rows) + '\n', encoding='utf-8')
+                        assert abs(x[c] - value) <= mp.mpf("1e-50") * max(1, scale)
+                    columns = [";".join(mp.nstr(v, 60) for v in vs)
+                               for vs in (o, scales, factors, x)]
+                    rows.append("\t".join([*prefix, *columns]))
+        header = (f"# gen_system_image.py 1.0; Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; "
+                  f"numpy {np.__version__}; {date}; O/X 60 digits\n"
+                  "# |y-o| <= k eps scale; scale=|o|+sum|a do/da|, floor 1e-100; "
+                  "k>=16, 4x numpy mirror error\n"
+                  "# function\targs\terror\to\tscale\tk\tx (independent matrix products)\n")
+        path = ROOT / f"tests/data/system_image{suffix}.tsv"
+        path.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
