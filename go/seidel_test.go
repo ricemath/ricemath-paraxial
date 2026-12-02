@@ -2,7 +2,6 @@ package paraxial
 
 import (
 	"errors"
-	"io/fs"
 	"math"
 	"os"
 	"reflect"
@@ -32,16 +31,6 @@ func seidelCall[T Float](name string, a []T) ([]T, error) {
 		s, e = ThinLensSeidel(a[0], a[1], a[2], a[3], a[4], a[5])
 	}
 	return seidelValues(s), e
-}
-
-// Given generated surface values, when replayed, all 184 O/X and error rows pass.
-func surfaceSeidelReplay[T Float](t *testing.T) {
-	replayModule(t, seidelCall[T], "surface_seidel", "spherical,coma,astigmatism,petzval,distortion", []int{184}, []int{9})
-}
-
-func TestSurfaceSeidelReplay(t *testing.T) {
-	surfaceSeidelReplay[float64](t)
-	surfaceSeidelReplay[float32](t)
 }
 
 func systemSeidelCall[T Float](name, input string) ([]T, error) {
@@ -111,14 +100,19 @@ func seidelDataReplay[T Float](t *testing.T, file string, expected int, expected
 	t.Logf("%s: %+v", file, r)
 }
 
-func TestSystemSeidelStopShiftSeidelReplay(t *testing.T) {
-	seidelDataReplay[float64](t, "data/system_seidel", 199, 19)
-	seidelDataReplay[float32](t, "data/system_seidel", 199, 19)
+// Given both precisions, when replayed and checked, all Seidel contracts hold.
+func TestSurfaceSeidelSystemSeidelStopShiftSeidelThinLensSeidelBestFormShape(t *testing.T) {
+	seidelTests[float64](t)
+	seidelTests[float32](t)
 }
 
-func TestThinLensSeidelBestFormShapeReplay(t *testing.T) {
-	seidelDataReplay[float64](t, "data/thin_lens_seidel", 758, 34)
-	seidelDataReplay[float32](t, "data/thin_lens_seidel", 758, 34)
+func seidelTests[T Float](t *testing.T) {
+	replayModule(t, seidelCall[T], "surface_seidel", "spherical,coma,astigmatism,petzval,distortion", []int{184}, []int{9})
+	seidelDataReplay[T](t, "data/system_seidel", 199, 19)
+	seidelDataReplay[T](t, "data/thin_lens_seidel", 758, 34)
+	surfaceSeidelErrors[T](t)
+	systemSeidelProperties[T](t)
+	stationarySeidel[T](t)
 }
 
 // Given equal indices, a flat surface or a chief through centre, when summed, the respective terms vanish.
@@ -185,10 +179,6 @@ func surfaceSeidelErrors[T Float](t *testing.T) {
 	check(t, errors.As(e, &noValue), "overflow", e)
 }
 
-func TestSurfaceSeidelInputErrors(t *testing.T) {
-	surfaceSeidelErrors[float64](t)
-	surfaceSeidelErrors[float32](t)
-}
 
 // Given one surface, when summed then shifted and shifted back, recover the surface sums.
 func systemSeidelProperties[T Float](t *testing.T) {
@@ -208,10 +198,6 @@ func systemSeidelProperties[T Float](t *testing.T) {
 	}
 }
 
-func TestSystemSeidelStopShiftSeidelSingleSurfaceAndInverseShift(t *testing.T) {
-	systemSeidelProperties[float64](t)
-	systemSeidelProperties[float32](t)
-}
 
 // Given either power sign, when shape is prescribed, the spherical derivative vanishes and symmetric shapes agree.
 func stationarySeidel[T Float](t *testing.T) {
@@ -233,10 +219,6 @@ func stationarySeidel[T Float](t *testing.T) {
 	}
 }
 
-func TestThinLensSeidelBestFormShapeStationaryForEitherPowerSign(t *testing.T) {
-	stationarySeidel[float64](t)
-	stationarySeidel[float32](t)
-}
 
 // Given all public Rust modules, when scanned before cfg(test), every free function has an explicit Go function value.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
@@ -264,7 +246,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"beam", "cardinal", "cavity", "gaussian", "lens", "matrix", "seidel"} {
-		source := string(must(fs.ReadFile(os.DirFS("../src"), module+".rs")))
+		source := string(must(os.ReadFile("../src/"+module+".rs")))
 		source = strings.SplitN(source, "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			names[m[1]] = true
