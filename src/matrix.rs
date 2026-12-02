@@ -255,7 +255,6 @@ pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<Ra
     check_matrix("first", first)?;
     matrix_value(product(second, first))
 }
-
 /// Quadratic graded-index medium, with slopes measured inside the medium.
 /// # Usage
 /// Signed `length`, nonnegative inverse-length `gradient`: `[[cos(gL), L sinc(gL)], [-g sin(gL), cos(gL)]]`.
@@ -284,7 +283,6 @@ pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Err
     };
     matrix_value(RayMatrix::new(c, length * sinc, -gradient * s, c))
 }
-
 /// The n-th power of a ray matrix, using binary exponentiation.
 /// # Usage
 /// Repeated passes: finite entries required even for `n = 0` (identity); `n = 1` returns `m` exactly.
