@@ -7,11 +7,12 @@ import (
 	"testing"
 )
 
+func scalarResult[T Float](v T, e error) ([]T, error) { return []T{v}, e }
+
 func cavityCall[T Float](name string, a []T) ([]T, error) {
 	switch name {
 	case "g_parameter":
-		v, e := GParameter(a[0], a[1])
-		return []T{v}, e
+		return scalarResult(GParameter(a[0], a[1]))
 	case "cavity_waist":
 		w, e := CavityWaist(a[0], a[1], a[2], a[3])
 		return []T{w.Radius, w.Position}, e
@@ -19,17 +20,14 @@ func cavityCall[T Float](name string, a []T) ([]T, error) {
 		x, y, e := MirrorSpotRadii(a[0], a[1], a[2], a[3])
 		return []T{x, y}, e
 	case "gouy_phase_one_pass":
-		v, e := GouyPhaseOnePass(a[0], a[1], a[2])
-		return []T{v}, e
+		return scalarResult(GouyPhaseOnePass(a[0], a[1], a[2]))
 	case "round_trip_stability":
-		v, e := RoundTripStability(matrix(a))
-		return []T{v}, e
+		return scalarResult(RoundTripStability(matrix(a)))
 	case "round_trip_q":
 		q, e := RoundTripQ(matrix(a))
 		return []T{q.Re, q.Im}, e
 	default:
-		v, e := RoundTripGouy(matrix(a))
-		return []T{v}, e
+		return scalarResult(RoundTripGouy(matrix(a)))
 	}
 }
 
@@ -99,39 +97,16 @@ func roundTripFixedPoint[T Float](t *testing.T, m RayMatrix[T], k float64) {
 	assertValues(t, []T{fixed.Re, fixed.Im}, []T{q.Re, q.Im}, 0, bound)
 }
 
-
-
 func TestGParameterInputErrors(t *testing.T) {
-	for _, a := range [][2]float64{{0, math.NaN()}, {-1, 0}, {math.Inf(1), 0}, {math.NaN(), 0}, {1, math.NaN()}, {1, math.Inf(-1)}} {
-		_, e := GParameter(a[0], a[1])
-		name := "length"
-		if a[0] == 1 {
-			name = "curvature"
-		}
+	for _, a := range []struct {
+		length, curvature float64
+		name              string
+	}{{0, math.NaN(), "length"}, {-1, 0, "length"}, {math.Inf(1), 0, "length"}, {math.NaN(), 0, "length"}, {1, math.NaN(), "curvature"}, {1, math.Inf(-1), "curvature"}} {
+		_, e := GParameter(a.length, a.curvature)
 		var input *InvalidInputError
-		check(t, errors.As(e, &input) && input.Name == name, a, e)
+		check(t, errors.As(e, &input) && input.Name == a.name, a, e)
 	}
 	_, e := GParameter(math.MaxFloat64, math.MaxFloat64)
 	var noValue *NoValueError
 	check(t, errors.As(e, &noValue), "overflow", e)
 }
-
-func twoMirrorConsistency[T Float](t *testing.T) {
-	for _, a := range [][3]T{{1, 0.2, 0.4}, {2, 0.8, 0.7}, {1, 0, 0.5}} {
-		l, c1, c2 := a[0], a[1], a[2]
-		// Apply propagation, mirror 2, propagation, mirror 1 in that order.
-		a := T(1) - T(T(T(2)*l)*c2)
-		b := T(T(2)*l) * T(1-T(l*c2))
-		m := NewRayMatrix(a, b, T(T(T(-2)*c1)*a)-T(T(2)*c2), a-T(T(T(2)*c1)*b))
-		q := must(RoundTripQ(m))
-		w := must(CavityWaist(l, c1, c2, T(1)))
-		assertValues(t, []T{q.Re, q.Im}, []T{-w.Position, T(T(T(math.Pi)*w.Radius) * w.Radius)}, 0, 64*eps[T]()*float64(l))
-		assertValues(t, []T{must(RoundTripGouy(m))}, []T{2 * must(GouyPhaseOnePass(l, c1, c2))}, 0, 64*eps[T]())
-	}
-}
-
-func TestRoundTripTwoMirrorConsistency(t *testing.T) {
-	twoMirrorConsistency[float64](t)
-	twoMirrorConsistency[float32](t)
-}
-

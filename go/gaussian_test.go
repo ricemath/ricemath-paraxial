@@ -10,20 +10,15 @@ import (
 func gaussianCall[T Float](name string, a []T) ([]T, error) {
 	switch name {
 	case "rayleigh_range":
-		v, e := RayleighRange(a[0], a[1], a[2])
-		return []T{v}, e
+		return scalarResult(RayleighRange(a[0], a[1], a[2]))
 	case "beam_radius":
-		v, e := BeamRadius(a[0], a[1], a[2])
-		return []T{v}, e
+		return scalarResult(BeamRadius(a[0], a[1], a[2]))
 	case "wavefront_curvature":
-		v, e := WavefrontCurvature(a[0], a[1])
-		return []T{v}, e
+		return scalarResult(WavefrontCurvature(a[0], a[1]))
 	case "gouy_phase":
-		v, e := GouyPhase(a[0], a[1])
-		return []T{v}, e
+		return scalarResult(GouyPhase(a[0], a[1]))
 	case "divergence_half_angle":
-		v, e := DivergenceHalfAngle(a[0], a[1], a[2])
-		return []T{v}, e
+		return scalarResult(DivergenceHalfAngle(a[0], a[1], a[2]))
 	default:
 		w, e := WaistFromBeam(a[0], a[1], a[2], a[3])
 		return []T{w.Radius, w.Position}, e
@@ -80,8 +75,3 @@ func TestBeamRadiusGouyPhaseReplay(t *testing.T) {
 	gaussianReplay[float64](t)
 	gaussianReplay[float32](t)
 }
-
-
-
-
-
