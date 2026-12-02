@@ -255,6 +255,60 @@ pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<Ra
     check_matrix("first", first)?;
     matrix_value(product(second, first))
 }
+/// Quadratic graded-index medium, with slopes measured inside the medium.
+/// # Usage
+/// Signed `length`, nonnegative inverse-length `gradient`: `[[cos(gL), L sinc(gL)], [-g sin(gL), cos(gL)]]`.
+/// # Errors
+/// Invalid finite-domain inputs name `length` or `gradient`; nonfinite results give [`Error::NoValue`].
+/// # Examples
+/// `grin_medium(2.0_f64, 0.0)?.b` is `2.0`.
+/// # See also
+/// [`propagation`], [`matrix_power`].
+pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Error> {
+    check_finite("length", length)?;
+    check_finite("gradient", gradient)?;
+    if gradient < T::ZERO {
+        return Err(crate::error::invalid("gradient", "must be nonnegative"));
+    }
+    if gradient.abs() <= T::ZERO {
+        return propagation(length);
+    }
+    let x = value(gradient * length)?;
+    let s = T::from_f64(libm::sin(x.to_f64()));
+    let c = T::from_f64(libm::cos(x.to_f64()));
+    let sinc = if x.abs() < T::from_f64(1e-4) {
+        T::ONE - x * x / T::from_f64(6.0)
+    } else {
+        s / x
+    };
+    matrix_value(RayMatrix::new(c, length * sinc, -gradient * s, c))
+}
+/// The n-th power of a ray matrix, using binary exponentiation.
+/// # Usage
+/// Repeated passes: finite entries required even for `n = 0` (identity); `n = 1` returns `m` exactly.
+/// # Errors
+/// [`Error::InvalidInput`] names `m` for nonfinite input; [`Error::NoValue`] for nonfinite products.
+/// # Examples
+/// `matrix_power(propagation(0.5_f64)?, 4)?.b` is `2.0`.
+/// # See also
+/// [`compose`], [`system_matrix`].
+pub fn matrix_power<T: Float>(m: RayMatrix<T>, n: u32) -> Result<RayMatrix<T>, Error> {
+    check_matrix("m", m)?;
+    if n == 1 {
+        return Ok(m);
+    }
+    let (mut result, mut power, mut remaining) = (RayMatrix::identity(), m, n);
+    while remaining > 0 {
+        if remaining & 1 != 0 {
+            result = matrix_value(product(power, result))?;
+        }
+        remaining >>= 1;
+        if remaining > 0 {
+            power = matrix_value(product(power, power))?;
+        }
+    }
+    Ok(result)
+}
 
 /// The matrix of a sequence of elements, `elements[0]` met first:
 /// `elements[k-1] * ... * elements[0]`; the identity for an empty slice.
