@@ -49,7 +49,7 @@ def rows(a: list, dtype: type, *, stationary: bool = False) -> list[str]:
     oracle, mirror = fn(am), fn(typed)
     cross = fn([np.float64(v) for v in typed])
     if not stationary:
-        assert all(abs(o-s) <= mp.mpf('1e-55')*max(1, abs(o))
+        assert all(abs(o-s) <= mp.mpf("1e-55")*max(1, abs(o))
                    for o, s in zip(oracle, surfaces(am), strict=True))
     conditioning = [mp.mpf(0)] if stationary else surfaces(am, condition=True)
     result = []
@@ -60,11 +60,11 @@ def rows(a: list, dtype: type, *, stationary: bool = False) -> list[str]:
         error = abs(mp.mpf(float(mirror[i]))-value)
         eps = mp.mpf(float(np.finfo(dtype).eps))
         k = max(16, math.ceil(4*error/(eps*scale))) if scale else 16
-        assert abs(mp.mpf(float(cross[i]))-value) <= mp.mpf('1e-6')*max(scale, 1)
-        result.append('\t'.join([
-            'best_form_shape' if stationary else 'thin_lens_seidel',
-            '-' if stationary else FIELDS[i], ';'.join(repr(float(v)) for v in typed),
-            '-', repr(float(value)), mp.nstr(value, 30), repr(float(scale)), str(k),
+        assert abs(mp.mpf(float(cross[i]))-value) <= mp.mpf("1e-6")*max(scale, 1)
+        result.append("\t".join([
+            "best_form_shape" if stationary else "thin_lens_seidel",
+            "-" if stationary else FIELDS[i], ";".join(repr(float(v)) for v in typed),
+            "-", repr(float(value)), mp.nstr(value, 30), repr(float(scale)), str(k),
             repr(float(cross[i])), repr(float(scale+conditioning[i]))]))
     return result
 
@@ -73,35 +73,35 @@ def errors(dtype: type) -> list[str]:
     """Invalid arguments, precedence and finite inputs producing overflow."""
     huge = float(np.finfo(dtype).max)
     bad = []
-    names = ['power', 'lens_index', 'shape', 'position', 'height', 'lagrange']
+    names = ["power", "lens_index", "shape", "position", "height", "lagrange"]
     for i, name in enumerate(names):
-        for v in [float('nan'), float('inf'), -float('inf')]:
+        for v in [float("nan"), float("inf"), -float("inf")]:
             a = [1, 1.5, 0, 0, 1, 1]
             a[i] = v
-            bad.append(('thin_lens_seidel', a, name))
+            bad.append(("thin_lens_seidel", a, name))
     for i, v in [(0, 0), (0, -0.0), (1, 1), (1, 0), (1, -1)]:
         a = [1, 1.5, 0, 0, 1, 1]
         a[i] = v
-        bad.append(('thin_lens_seidel', a, names[i]))
-    bad.append(('thin_lens_seidel', [huge, 1.5, 0, 0, 1, 1], 'NoValue'))
-    for v in [float('nan'), float('inf'), -float('inf'), 1, 0, -1]:
-        bad.append(('best_form_shape', [v, float('nan')], 'lens_index'))
-    for v in [float('nan'), float('inf'), -float('inf')]:
-        bad.append(('best_form_shape', [1.5, v], 'position'))
-    bad.append(('best_form_shape', [huge, huge], 'NoValue'))
-    return ['\t'.join([fn, '-', ';'.join(str(v) for v in a), err, '-', '-', '-', '-', '-'])
+        bad.append(("thin_lens_seidel", a, names[i]))
+    bad.append(("thin_lens_seidel", [huge, 1.5, 0, 0, 1, 1], "NoValue"))
+    for v in [float("nan"), float("inf"), -float("inf"), 1, 0, -1]:
+        bad.append(("best_form_shape", [v, float("nan")], "lens_index"))
+    for v in [float("nan"), float("inf"), -float("inf")]:
+        bad.append(("best_form_shape", [1.5, v], "position"))
+    bad.append(("best_form_shape", [huge, huge], "NoValue"))
+    return ["\t".join([fn, "-", ";".join(str(v) for v in a), err, "-", "-", "-", "-", "-"])
             for fn, a, err in bad]
 
 
 def generate(date: str, dtype: type, suffix: str) -> None:
     """Write reproducible inputs, oracle values and per-component bounds."""
-    output = [f'# gen_thin_lens_seidel.py version 1; date {date}; Python {platform.python_version()}',
-              f'# mpmath {mp.__version__}; numpy {np.__version__}; 60 digits; {dtype.__name__}',
-              '# O: closed forms; S: two zero-gap surface sums at 60 digits; X: numpy float64',
-              '# bound: abs(y-o)<=k eps scale; scale=abs(o)+sum(abs(a do/da))',
-              '# k=max(16,ceil(4 mirror_error/(eps scale))); eps=2^-52 or 2^-23',
-              '# P: abs(surface_sum-o)<=k eps p_scale; p_scale=scale+abs(surface1)+abs(surface2)',
-              '# function\tvariant\targs\terror\to\to_dec\tscale\tk\tx\tp_scale']
+    output = [f"# gen_thin_lens_seidel.py version 1; date {date}; Python {platform.python_version()}",
+              f"# mpmath {mp.__version__}; numpy {np.__version__}; 60 digits; {dtype.__name__}",
+              "# O: closed forms; S: two zero-gap surface sums at 60 digits; X: numpy float64",
+              "# bound: abs(y-o)<=k eps scale; scale=abs(o)+sum(abs(a do/da))",
+              "# k=max(16,ceil(4 mirror_error/(eps scale))); eps=2^-52 or 2^-23",
+              "# P: abs(surface_sum-o)<=k eps p_scale; p_scale=scale+abs(surface1)+abs(surface2)",
+              "# function\tvariant\targs\terror\to\to_dec\tscale\tk\tx\tp_scale"]
     for i in range(120):
         a = [(-1 if i % 2 else 1)*0.125, 1.4+(i % 6)*0.1,
              -3+(i % 7), -2+(i // 7 % 5), (-1 if i % 4 else 1)*(0.5+(i % 3)*0.25),
@@ -112,14 +112,14 @@ def generate(date: str, dtype: type, suffix: str) -> None:
               [float(np.nextafter(dtype(1), dtype(2))), 2], [1.5, -0.0]]:
         output += rows(a, dtype, stationary=True)
     output += errors(dtype)
-    (ROOT/'tests'/'data'/f'thin_lens_seidel{suffix}.tsv').write_text(
-        '\n'.join(output)+'\n', encoding='utf-8')
+    (ROOT/"tests"/"data"/f"thin_lens_seidel{suffix}.tsv").write_text(
+        "\n".join(output)+"\n", encoding="utf-8")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--date', required=True)
+    parser.add_argument("--date", required=True)
     args = parser.parse_args()
     mp.mp.dps = 60
-    generate(args.date, np.float64, '')
-    generate(args.date, np.float32, '_f32')
+    generate(args.date, np.float64, "")
+    generate(args.date, np.float32, "_f32")
