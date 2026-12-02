@@ -41,7 +41,7 @@ func rayMatrix[T, U p.Float](v0, v1, v2, v3 U) p.RayMatrix[T] {
 	return p.RayMatrix[T]{A: T(v0), B: T(v1), C: T(v2), D: T(v3)}
 }
 
-func ray[T, U p.Float](v0, v1 U) p.Ray[T] {
+func rayResult[T, U p.Float](v0, v1 U) p.Ray[T] {
 	return p.Ray[T]{Height: T(v0), Slope: T(v1)}
 }
 
@@ -49,7 +49,7 @@ func complexResult[T, U p.Float](v0, v1 U) p.Complex[T] {
 	return p.Complex[T]{Re: T(v0), Im: T(v1)}
 }
 
-func waist[T, U p.Float](v0, v1 U) p.Waist[T] {
+func waistResult[T, U p.Float](v0, v1 U) p.Waist[T] {
 	return p.Waist[T]{Radius: T(v0), Position: T(v1)}
 }
 
@@ -110,7 +110,7 @@ func TraceRay(m p.RayMatrix[float64], ray p.Ray[float64]) (p.Ray[float64], error
 	var out C.rm_paraxial_ray
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_trace_ray(&C.rm_paraxial_ray_matrix{C.double(m.A), C.double(m.B), C.double(m.C), C.double(m.D)}, &C.rm_paraxial_ray{C.double(ray.Height), C.double(ray.Slope)}, &out, &detail)
-	return ray[float64](out.height, out.slope), result(code, &detail, "m ray")
+	return rayResult[float64](out.height, out.slope), result(code, &detail, "m ray")
 }
 
 // Determinant calls the Rust determinant function with 64-bit values.
@@ -166,7 +166,7 @@ func WaistFromBeam(beamRadius float64, curvature float64, wavelength float64, in
 	var out C.rm_paraxial_waist
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_waist_from_beam(C.double(beamRadius), C.double(curvature), C.double(wavelength), C.double(index), &out, &detail)
-	return waist[float64](out.radius, out.position), result(code, &detail, "beam_radius curvature wavelength index")
+	return waistResult[float64](out.radius, out.position), result(code, &detail, "beam_radius curvature wavelength index")
 }
 
 // TransformQ calls the Rust transform_q function with 64-bit values.
@@ -182,7 +182,7 @@ func WaistAfterSystem(m p.RayMatrix[float64], waist p.Waist[float64], wavelength
 	var out C.rm_paraxial_waist
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_waist_after_system(&C.rm_paraxial_ray_matrix{C.double(m.A), C.double(m.B), C.double(m.C), C.double(m.D)}, &C.rm_paraxial_waist{C.double(waist.Radius), C.double(waist.Position)}, C.double(wavelength), C.double(indexIn), C.double(indexOut), &out, &detail)
-	return waist[float64](out.radius, out.position), result(code, &detail, "m waist wavelength index_in index_out")
+	return waistResult[float64](out.radius, out.position), result(code, &detail, "m waist wavelength index_in index_out")
 }
 
 // GParameter calls the Rust g_parameter function with 64-bit values.
@@ -198,7 +198,7 @@ func CavityWaist(length float64, curvature1 float64, curvature2 float64, wavelen
 	var out C.rm_paraxial_waist
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_cavity_waist(C.double(length), C.double(curvature1), C.double(curvature2), C.double(wavelength), &out, &detail)
-	return waist[float64](out.radius, out.position), result(code, &detail, "length curvature_1 curvature_2 wavelength")
+	return waistResult[float64](out.radius, out.position), result(code, &detail, "length curvature_1 curvature_2 wavelength")
 }
 
 // GouyPhaseOnePass calls the Rust gouy_phase_one_pass function with 64-bit values.
@@ -315,7 +315,7 @@ func TraceRayF32(m p.RayMatrix[float32], ray p.Ray[float32]) (p.Ray[float32], er
 	var out C.rm_paraxial_ray_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_trace_ray_f32(&C.rm_paraxial_ray_matrix_f32{C.float(m.A), C.float(m.B), C.float(m.C), C.float(m.D)}, &C.rm_paraxial_ray_f32{C.float(ray.Height), C.float(ray.Slope)}, &out, &detail)
-	return ray[float32](out.height, out.slope), result(code, &detail, "m ray")
+	return rayResult[float32](out.height, out.slope), result(code, &detail, "m ray")
 }
 
 // DeterminantF32 calls the Rust determinant function with 32-bit values.
@@ -371,7 +371,7 @@ func WaistFromBeamF32(beamRadius float32, curvature float32, wavelength float32,
 	var out C.rm_paraxial_waist_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_waist_from_beam_f32(C.float(beamRadius), C.float(curvature), C.float(wavelength), C.float(index), &out, &detail)
-	return waist[float32](out.radius, out.position), result(code, &detail, "beam_radius curvature wavelength index")
+	return waistResult[float32](out.radius, out.position), result(code, &detail, "beam_radius curvature wavelength index")
 }
 
 // TransformQF32 calls the Rust transform_q function with 32-bit values.
@@ -387,7 +387,7 @@ func WaistAfterSystemF32(m p.RayMatrix[float32], waist p.Waist[float32], wavelen
 	var out C.rm_paraxial_waist_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_waist_after_system_f32(&C.rm_paraxial_ray_matrix_f32{C.float(m.A), C.float(m.B), C.float(m.C), C.float(m.D)}, &C.rm_paraxial_waist_f32{C.float(waist.Radius), C.float(waist.Position)}, C.float(wavelength), C.float(indexIn), C.float(indexOut), &out, &detail)
-	return waist[float32](out.radius, out.position), result(code, &detail, "m waist wavelength index_in index_out")
+	return waistResult[float32](out.radius, out.position), result(code, &detail, "m waist wavelength index_in index_out")
 }
 
 // GParameterF32 calls the Rust g_parameter function with 32-bit values.
@@ -403,7 +403,7 @@ func CavityWaistF32(length float32, curvature1 float32, curvature2 float32, wave
 	var out C.rm_paraxial_waist_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_cavity_waist_f32(C.float(length), C.float(curvature1), C.float(curvature2), C.float(wavelength), &out, &detail)
-	return waist[float32](out.radius, out.position), result(code, &detail, "length curvature_1 curvature_2 wavelength")
+	return waistResult[float32](out.radius, out.position), result(code, &detail, "length curvature_1 curvature_2 wavelength")
 }
 
 // GouyPhaseOnePassF32 calls the Rust gouy_phase_one_pass function with 32-bit values.
