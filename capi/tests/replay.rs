@@ -331,7 +331,8 @@ macro_rules! validation {
                 let mut rows = std::collections::BTreeMap::new();
                 for line in lines {
                     let row: Vec<_> = line.split('\t').collect();
-                    if row[ce] == "-" {
+                    // The first system row is the valid empty slice: use its first nonempty value row to poison fields.
+                    if row[ce] == "-" && !(row[cf] == "system_matrix" && row[ca] == "-") {
                         rows.entry(row[cf]).or_insert_with(|| if row[ca] == "-" { Vec::new() } else {
                             row[ca].split(';').map(|v| <$t>::from_f64(v.parse().expect("number"))).collect()
                         });
@@ -405,7 +406,7 @@ macro_rules! validation {
                         out, detail, null; Elements; Elements: elements));
                 count += 1;
                 eprintln!("{}: {count} null cases (each with and without detail), {:?}", stringify!($test), started.elapsed());
-                assert_eq!(count, 39);
+                assert_eq!(count, 40);
             }
         }
     };
