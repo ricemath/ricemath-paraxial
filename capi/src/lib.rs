@@ -606,7 +606,7 @@ mod tests {
                 "é"
             ),
         );
-        text(&buffer, prefix);
+        text(&buffer, prefix.get(..127).unwrap());
     }
     #[cfg(feature = "std")]
     #[test]
@@ -632,11 +632,12 @@ mod tests {
                 let mut detail = dirty_detail();
                 let mut out = RmParaxialRayMatrix::from(RayMatrix::identity());
                 let mut det = 17.0;
+                let elements = [out; 65];
                 match field {
                     "focal_length" => { check!(rm_paraxial_thin_lens(0.0, &raw mut out) => 257, &raw mut detail); }
                     "index_after" => { check!(rm_paraxial_curved_interface(0.02, 1.0, -1.0, &raw mut out) => 769, &raw mut detail); }
                     "m" => { check!(rm_paraxial_determinant(ptr::null(), &raw mut det) => 259, &raw mut detail); }
-                    _ => { check!(rm_paraxial_system_matrix(&raw const out, 65, &raw mut out) => 513, &raw mut detail); }
+                    _ => { check!(rm_paraxial_system_matrix(elements.as_ptr(), 65, &raw mut out) => 513, &raw mut detail); }
                 }
                 text(&detail.field, field);
                 detail
