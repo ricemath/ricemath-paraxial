@@ -101,3 +101,11 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C function is a caller-owned `detail` pointer; null is allowed.
+`rm_paraxial_error_kind`, `rm_paraxial_error_kind_name` and `rm_paraxial_version` have no detail argument.
+Use the small `Fault` for errors and call `finish` last, after panic handling, to write the whole detail once.
+The write order is null checks, conversions, core call, outputs on success, detail, return.
+The code gives the C argument position; `field` gives the core name.
+There is no stored error state; each call in progress uses its own struct.
