@@ -40,14 +40,11 @@ func TestNewCardinalPointsProperties(t *testing.T) {
 	assertValues(t, []float64{c.FrontNodalPoint, c.BackNodalPoint}, []float64{c.FrontPrincipalPoint, c.BackPrincipalPoint}, 0, 0)
 	m = NewRayMatrix(1+0.2*(-0.5/1.5/0.02), 0.2/1.5, -0.5/1.5/0.02, 1/1.5)
 	c = must(NewCardinalPoints(m, 1, 1.5))
-	for _, d := range []float64{-0.25, 0.125} {
+	each([]float64{-0.25, 0.125}, func(d float64) {
 		shift := must(NewCardinalPoints(NewRayMatrix(m.A, m.B-m.A*d, m.C, m.D-m.C*d), 1, 1.5))
-		want := cardinalValues(c)
-		for _, i := range []int{1, 3, 5} {
-			want[i] -= d
-		}
+		want := []float64{c.Power, c.FrontFocalPoint - d, c.BackFocalPoint, c.FrontPrincipalPoint - d, c.BackPrincipalPoint, c.FrontNodalPoint - d, c.BackNodalPoint}
 		assertValues(t, cardinalValues(shift), want, 16*eps[float64](), 16*eps[float64]()/math.Abs(m.C))
-	}
+	})
 	c = must(NewCardinalPoints(NewRayMatrix(1.0, 0, -0.5/1.5/0.02, 1/1.5), 1, 1.5))
 	assertValues(t, []float64{c.BackFocalPoint - c.BackPrincipalPoint, c.FrontPrincipalPoint - c.FrontFocalPoint}, []float64{1.5 / c.Power, 1 / c.Power}, 4*eps[float64](), 0)
 	each([]float64{0, math.Copysign(0, -1), 0x1p-1022}, func(v float64) {
