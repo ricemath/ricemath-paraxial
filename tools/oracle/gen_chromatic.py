@@ -11,7 +11,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 # Load the shared oracle by path so the documented isolated (-I) run works.
 spec = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
 if spec is None or spec.loader is None:
-    raise SystemExit("cannot load shared oracle formulas")
+    message = "cannot load shared oracle formulas"
+    raise SystemExit(message)
 F = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(F)
 mp = F.mp
@@ -23,17 +24,17 @@ FUNCTIONS = ("abbe_number", "partial_dispersion", "axial_colour",
              "achromat_powers", "secondary_spectrum")
 
 
-def form(i: int, a: list, component: int):
+def form(i: int, a: list, component: int) -> mp.mpf | np.floating:
     """Route O and typed mirror: the specified closed forms, no Rust calls."""
     if i == 0:
-        return F._div(a[0] - type(a[0])(1), a[1] - a[2])
+        return (a[0] - type(a[0])(1)) / (a[1] - a[2])
     if i == 1:
-        return F._div(a[0] - a[1], a[2] - a[3])
+        return (a[0] - a[1]) / (a[2] - a[3])
     if i == 2:
-        return F._div(a[0], a[1])
+        return a[0] / a[1]
     if i == 3:
-        return F._div(a[0] * (a[1] if component == 1 else -a[2]), a[1] - a[2])
-    return F._div(a[0] * (a[1] - a[3]), a[2] - a[4])
+        return a[0] * (a[1] if component == 1 else -a[2]) / (a[1] - a[2])
+    return a[0] * (a[1] - a[3]) / (a[2] - a[4])
 
 
 def row(i: int, inputs: tuple | list, dtype: type, component: int = 1) -> str:
@@ -83,13 +84,17 @@ if __name__ == "__main__":
         # Route S: derivative of exact thin-lens colour at zero dispersion (K=1).
         for v in range(20, 96):
             delta = mp.mpf("0.5") / v
-            gap = lambda t: (F._div(1, mp.mpf("0.5") - t * delta / 2)
-                             - F._div(1, mp.mpf("0.5") + t * delta / 2))
-            assert mp.almosteq(mp.diff(gap, 0), mp.mpf(2) / v)
+            assert mp.almosteq(mp.diff(
+                lambda t, delta=delta: (1 / (mp.mpf("0.5") - t * delta / 2)
+                                       - 1 / (mp.mpf("0.5") + t * delta / 2)),
+                0), mp.mpf(2) / v)
             w = mp.mpf(115 - v)
             if w != v:
                 p1, p2 = mp.lu_solve([[1, 1], [1 / mp.mpf(v), 1 / w]], [1, 0])
                 assert abs(p1 - form(3, [mp.mpf(1), mp.mpf(v), w], 1)) < mp.mpf("1e-55")
+                # Shared independent interface trace verifies the contact-doublet power.
+                c = F.thin_lens_s([1 / p1])["c"] + F.thin_lens_s([1 / p2])["c"]
+                assert abs(c + 1) < mp.mpf("1e-55")
                 assert abs(p1 + p2 - 1) < mp.mpf("1e-55")
                 assert abs(p1 / v + p2 / w) < mp.mpf("1e-55")
         for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
