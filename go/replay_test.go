@@ -112,11 +112,10 @@ func replay[T Float](t replaySink, file, name, variants string, f func([]T) ([]T
 				continue
 			}
 			for i, v := range y {
-				unit, delta := eps[T]()*s[i], math.Abs(float64(v)-o[i])
+				unit, delta, bound := eps[T]()*s[i], math.Abs(float64(v)-o[i]), k[i%len(k)]*(eps[T]()*s[i])
 				if unit > 0 {
 					r.Worst = math.Max(r.Worst, delta/unit)
 				}
-				bound := k[i%len(k)] * unit
 				ok := within(delta, bound) && (!strings.HasPrefix(file, "data/") || (k[i%len(k)] >= 16 && isFinite(s[i])))
 				if len(x) > 0 {
 					r.XRows++
