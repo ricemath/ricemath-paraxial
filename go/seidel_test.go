@@ -46,8 +46,11 @@ func TestSurfaceSeidelReplay(t *testing.T) {
 func systemSeidelCall[T Float](name, input string) ([]T, error) {
 	groups := strings.Split(input, ";")
 	a := mapped(groups, func(g string) []T {
- if g == "" { return nil }; return args[T](strings.ReplaceAll(g, ",", ";"))
- })
+		if g == "" {
+			return nil
+		}
+		return args[T](strings.ReplaceAll(g, ",", ";"))
+	})
 	var s SeidelSums[T]
 	var e error
 	if name == "system_seidel" {
