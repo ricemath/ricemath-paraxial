@@ -8,7 +8,7 @@ import mpmath as mp
 import numpy as np
 
 
-def oracle(a):
+def oracle(a: list) -> list:
     """Route O: closed forms at 60 digits."""
     if len(a) == 4:
         r, i, s, j = a
@@ -20,14 +20,16 @@ def oracle(a):
     return [f+w/v*x, f+v/w*x]
 
 
-def independent(a, o):
+def independent(a: list, o: list) -> list:
     """X: normalized radial field quadrature, or complex q propagation."""
     if len(a) == 4:
         r, i, s, j = a
         q, p = mp.mpc(r, i), mp.mpc(s, j)
         length = mp.sqrt(1/(mp.re(1j/q)+mp.re(1j/p)))
-        u = lambda t, z: mp.exp(-1j*(length*t)**2/(2*z))/z
-        integral = lambda z, v: mp.quad(lambda t: u(t,z)*mp.conj(u(t,v))*t, [0,1,mp.inf])
+        def u(t: mp.mpf, z: mp.mpc) -> mp.mpc:
+            return mp.exp(-1j*(length*t)**2/(2*z))/z
+        def integral(z: mp.mpc, v: mp.mpc) -> mp.mpc:
+            return mp.quad(lambda t: u(t,z)*mp.conj(u(t,v))*t, [0,1,mp.inf])
         return [mp.re(abs(integral(q,p))**2/(integral(q,q)*integral(p,p)))]*2
     w, _, f, lam, n = a
     q = mp.mpc(o[0], mp.pi*n*w*w/lam)
@@ -35,7 +37,7 @@ def independent(a, o):
     return [mp.sqrt(lam*q.imag/(mp.pi*n)), q.real]
 
 
-def mirror(a, dtype):
+def mirror(a: list, dtype: type) -> list:
     """Numpy mirror measures k without executing the crate."""
     if len(a) == 4:
         r, i, s, j = map(dtype, a)
@@ -49,10 +51,11 @@ def mirror(a, dtype):
     return [f+(w/v)*x, f+(v/w)*x]
 
 
-def row(function, number, inputs, dtype):
+def row(function: str, number: int, inputs: tuple, dtype: type) -> str:
     """Round arguments to target type; use C8 derivative scales and measured k."""
     a = [mp.mpf(float(dtype(v))) for v in inputs]
-    names = ["q1", "q1", "q2", "q2"] if len(a) == 4 else ["waist_in", "waist_out", "focal_length", "wavelength", "index"]
+    names = ["q1", "q1", "q2", "q2"] if len(a) == 4 else [
+        "waist_in", "waist_out", "focal_length", "wavelength", "index"]
     error = next((name for j, (name, v) in enumerate(zip(names, a, strict=True))
                   if not mp.isfinite(v) or (v <= 0 and (len(a) == 5 or j % 2))), "-")
     if error == "-" and len(a) == 5 and a[2] < mp.pi*a[4]*a[0]*a[1]/a[3]:
@@ -67,27 +70,36 @@ def row(function, number, inputs, dtype):
     units = max(abs(mp.mpf(float(y))-v)/(mp.mpf(float(np.finfo(dtype).eps))*s)
                 for y, v, s in zip(mirror(a, dtype), o, scales, strict=True))
     k = 2**max(4, math.ceil(math.log2(max(1, float(4*units)))))
-    encode = lambda values: ";".join(mp.nstr(v, 60) for v in values)
-    return "\t".join(prefix+[encode(o), encode(scales), str(k), encode(independent(a, o))])
+    def encode(values: list) -> str:
+        return ";".join(mp.nstr(v, 60) for v in values)
+    return "\t".join([*prefix, encode(o), encode(scales), str(k), encode(independent(a, o))])
 
 
-def generate(date):
+def generate(date: str) -> None:
     """Twenty rows per function/type: equal, near, far, ratios, thresholds, errors."""
     overlap = [(r, i, s, j) for r, i, s, j in
                [(0,1,0,1), (1,1,1,1), (0,1,1e-6,1), (0,1,10,1), (0,1,0,10),
                 (0,10,0,1), (-2,1,2,2), (2,3,-1,2), (1e20,1e20,0,1e20),
                 (0,1e-20,0,1e-20), (0,1,0,.1), (0,.1,0,1), (1,2,1,3), (0,1,3,4)]]
-    overlap += [(0,0,0,1), (math.nan,1,0,1), (0,1,math.inf,1), (0,1,0,-1), (0,math.inf,0,1), (0,1,0,math.nan)]
-    matching = [(1e-3, 1e-3*r, float(mp.pi*mp.mpf('1e-3')**2*r/mp.mpf('1e-6')*f), 1e-6, 1)
+    overlap += [(0,0,0,1), (math.nan,1,0,1), (0,1,math.inf,1), (0,1,0,-1),
+                (0,math.inf,0,1), (0,1,0,math.nan)]
+    matching = [(1e-3, 1e-3*r, float(mp.pi*mp.mpf("1e-3")**2*r/mp.mpf("1e-6")*f), 1e-6, 1)
                 for r, f in [(.1,1.0001), (.1,2), (.1,100), (1,1.0001), (1,2), (1,100),
-                             (10,1.0001), (10,2), (10,100), (.5,1.1), (2,5), (.2,10), (5,20), (1,1.01)]]
-    matching += [(0,1,1,1,1), (1,-1,1,1,1), (1,1,math.inf,1,1), (1,1,1,0,1), (1,1,1,1,math.nan), (1,1,1,1,1)]
+                             (10,1.0001), (10,2), (10,100),
+                             (.5,1.1), (2,5), (.2,10), (5,20), (1,1.01)]]
+    matching += [(0,1,1,1,1), (1,-1,1,1,1), (1,1,math.inf,1,1),
+                 (1,1,1,0,1), (1,1,1,1,math.nan), (1,1,1,1,1)]
     for dtype, suffix in [(np.float64,""), (np.float32,"_f32")]:
-        header = [f"# gen_mode_matching.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits",
-                  "# |y-o| <= k eps scale; scale=|o|+sum|a do/da|; k>=16, power of two >=4x numpy mirror error; X radial quadrature / q-law radius,position",
+        header = [f"# gen_mode_matching.py 1.0; Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits",
+                  "# |y-o| <= k eps scale; scale=|o|+sum|a do/da|; k>=16; "
+                  "power of two >=4x numpy mirror error; X quadrature / q-law radius,position",
                   "# function\tvariant\targs\terror\to\tscale\tk\tx"]
-        rows = [row(name, j, a, dtype) for name, cases in [("mode_overlap",overlap), ("mode_matching_distances",matching)] for j, a in enumerate(cases)]
-        (pathlib.Path(__file__).resolve().parents[2]/"tests/data"/f"mode_matching{suffix}.tsv").write_text("\n".join(header+rows)+"\n", encoding="utf-8")
+        rows = [row(name, j, a, dtype) for name, cases in
+                [("mode_overlap",overlap), ("mode_matching_distances",matching)]
+                for j, a in enumerate(cases)]
+        path = pathlib.Path(__file__).resolve().parents[2]/"tests/data"/f"mode_matching{suffix}.tsv"
+        path.write_text("\n".join(header+rows)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
