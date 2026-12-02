@@ -31,7 +31,7 @@
 
 use crate::error::{
     Error, check_finite, check_matrix, check_non_zero, check_positive, check_ray, fields,
-    matrix_value, value,
+    matrix_value, no_value, value,
 };
 use crate::float::Float;
 use crate::types::{Ray, RayMatrix};
@@ -339,6 +339,125 @@ pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error
     check_ray("ray", ray)?;
     let (y, u) = (ray.height, ray.slope);
     let out = Ray::new(m.a * y + m.b * u, m.c * y + m.d * u);
+    fields(&[out.height, out.slope])?;
+    Ok(out)
+}
+
+/// Exact (real) meridional refraction of a ray at a spherical surface of curvature
+/// `curvature`, from the medium of index `index_before` into that of `index_after`.
+/// The ray is `(y, tan U)` at the vertex tangent plane; the result is the refracted ray
+/// carried back to the same plane.
+///
+/// # Usage
+///
+/// Use it when the paraxial [`curved_interface`] is not exact enough (large heights or slopes).
+/// `curvature` is `1 / R` (0 for a plane, positive when the centre lies after the surface),
+/// both indices are positive, the ray height is in the unit of the radius, the slope is
+/// `tan U` with `|U| < pi / 2`.
+/// Method (direction cosines, no trigonometric function): with `L = t / sqrt(1 + t^2)`,
+/// `M = 1 / sqrt(1 + t^2)` and `B = M - c y L`, the path to the near root is
+/// `s = c y^2 / (B + sqrt(B^2 - c^2 y^2))`; the point is `(y + s L, s M)`; the unit normal is
+/// `N = (c Y, 1 - c Z)`; `cos I = L N_y + M N_z`, `sin I = L N_z - M N_y`;
+/// with `mu = n / n'`, `cos I' = sqrt(1 - mu^2 sin^2 I)` and
+/// `g = (n'^2 - n^2) / n'^2 / (cos I' + mu cos I)` the new direction is `mu d + g N`; the
+/// slope is `d_y / d_z` and the height at the vertex plane is `Y - Z d_y / d_z`.
+/// Common mistake: to pass the paraxial slope `n u` instead of `tan U`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"curvature"`, `"index_before"`, `"index_after"` or `"ray"`
+///   when a value is not finite or an index is not positive.
+/// - [`Error::NoValue`] when the ray misses the sphere, at total internal reflection, when the
+///   ray does not meet the near branch going forward, or when `|U'| >= pi / 2`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_paraxial::Ray;
+/// use ricemath_paraxial::matrix::real_refract;
+/// // A flat surface obeys Snell's law: sin U' = sin U / 1.5.
+/// let r = real_refract(0.0_f64, 1.0, 1.5, Ray::new(0.0, 1.0))?;
+/// let sin_out = r.slope / (1.0 + r.slope * r.slope).sqrt();
+/// assert!((sin_out - (0.5_f64).sqrt() / 1.5).abs() < 1e-15);
+/// # Ok::<(), ricemath_paraxial::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`curved_interface`]: the paraxial limit of this function.
+/// - [`real_transfer`]: the straight path between two surfaces.
+pub fn real_refract<T: Float>(
+    curvature: T,
+    index_before: T,
+    index_after: T,
+    ray: Ray<T>,
+) -> Result<Ray<T>, Error> {
+    check_finite("curvature", curvature)?;
+    check_positive("index_before", index_before)?;
+    check_positive("index_after", index_after)?;
+    check_ray("ray", ray)?;
+    let (c, y, t) = (curvature, ray.height, ray.slope);
+    let m = T::ONE / (T::ONE + t * t).sqrt();
+    let l = t * m;
+    let b = m - c * y * l;
+    let disc = b * b - c * y * (c * y);
+    if disc < T::ZERO || b <= T::ZERO {
+        return Err(no_value("the ray does not meet the near branch of the sphere"));
+    }
+    let s = c * y * y / (b + disc.sqrt());
+    let (py, pz) = (y + s * l, s * m);
+    let (ny, nz) = (c * py, T::ONE - c * pz);
+    let cos_i = l * ny + m * nz;
+    let sin_i = l * nz - m * ny;
+    let mu = index_before / index_after;
+    let k = T::ONE - mu * mu * (sin_i * sin_i);
+    if cos_i <= T::ZERO || k < T::ZERO {
+        return Err(no_value("total internal reflection or no forward incidence"));
+    }
+    let cos_r = k.sqrt();
+    let g = ((index_after - index_before) * (index_after + index_before)
+        / (index_after * index_after))
+        / (cos_r + mu * cos_i);
+    let (dy, dz) = (mu * l + g * ny, mu * m + g * nz);
+    if dz <= T::ZERO {
+        return Err(no_value("the refracted ray is not travelling forward"));
+    }
+    let slope = dy / dz;
+    let out = Ray::new(py - pz * slope, slope);
+    fields(&[out.height, out.slope])?;
+    Ok(out)
+}
+
+/// Exact transfer of a meridional ray over `distance` along the axis: `y + distance tan U`.
+///
+/// # Usage
+///
+/// Use it between two [`real_refract`] calls; the ray is `(y, tan U)`, the slope does not
+/// change. A negative distance carries the ray back.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"distance"` or `"ray"` when a value is not finite.
+/// - [`Error::NoValue`] when the new height is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_paraxial::Ray;
+/// use ricemath_paraxial::matrix::real_transfer;
+/// let r = real_transfer(2.0_f64, Ray::new(1.0, 0.5))?;
+/// assert_eq!((r.height, r.slope), (2.0, 0.5));
+/// # Ok::<(), ricemath_paraxial::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`propagation`]: the paraxial matrix of the same transfer.
+/// - [`real_refract`]: the exact refraction.
+pub fn real_transfer<T: Float>(distance: T, ray: Ray<T>) -> Result<Ray<T>, Error> {
+    check_finite("distance", distance)?;
+    check_ray("ray", ray)?;
+    let out = Ray::new(ray.height + distance * ray.slope, ray.slope);
     fields(&[out.height, out.slope])?;
     Ok(out)
 }
