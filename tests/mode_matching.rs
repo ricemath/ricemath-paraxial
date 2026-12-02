@@ -16,11 +16,13 @@ fn replay<T: Float>(data: &str) {
         let parse = |s: &str| T::from_f64(s.parse().unwrap());
         let args: Vec<_> = input.split(';').map(parse).collect();
         let overlap = *function == "mode_overlap";
-        let result = match args.as_slice() {
-            [a, b, c, d] if overlap => {
+        let result = match (*function, args.as_slice()) {
+            ("mode_overlap", [a, b, c, d]) => {
                 mode_overlap(Complex::new(*a, *b), Complex::new(*c, *d)).map(|v| (v, v))
             }
-            [a, b, c, d, e] if !overlap => mode_matching_distances(*a, *b, *c, *d, *e),
+            ("mode_matching_distances", [a, b, c, d, e]) => {
+                mode_matching_distances(*a, *b, *c, *d, *e)
+            }
             _ => panic!("{line}"),
         };
         counts[usize::from(!overlap)] += 1;
@@ -81,6 +83,24 @@ fn replay<T: Float>(data: &str) {
         }
     }
     assert_eq!(counts, [20, 20]);
+    let (a, b) = mode_matching_distances(T::ONE, T::ONE, T::PI, T::ONE, T::ONE).unwrap();
+    assert_eq!(a.to_f64().to_bits(), T::PI.to_f64().to_bits());
+    assert_eq!(b.to_f64().to_bits(), T::PI.to_f64().to_bits());
+    assert!(matches!(
+        mode_overlap(Complex::new(T::NAN, T::ZERO), Complex::new(T::NAN, T::ZERO)),
+        Err(Error::InvalidInput { name: "q1", .. })
+    ));
+    assert!(matches!(
+        mode_matching_distances(T::ZERO, T::NAN, T::ZERO, T::ZERO, T::ZERO),
+        Err(Error::InvalidInput {
+            name: "waist_in",
+            ..
+        })
+    ));
+    assert!(matches!(
+        mode_matching_distances(T::MAX, T::ONE, T::ONE, T::ONE, T::ONE),
+        Err(Error::NoValue { .. })
+    ));
 }
 #[test]
 fn oracle_and_properties() {

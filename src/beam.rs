@@ -169,8 +169,8 @@ pub fn waist_after_system<T: Float>(
 ///
 /// # Usage
 /// Use `q = z + i zR` in the same medium, wavelength and length unit.
-/// Both parts must be finite and each imaginary part positive. A scaled norm
-/// avoids overflowing squares. Extremely small coupling may underflow to zero.
+/// Parts must be finite, imaginary parts positive. Scaled norm avoids overflow;
+/// very small coupling may underflow to zero.
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid `q1` or `q2`.
 /// [`Error::NoValue`] indicates a nonfinite intermediate result.
@@ -212,10 +212,9 @@ pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error
 /// Thin-lens distances between two specified Gaussian waists.
 ///
 /// # Usage
-/// All inputs must be finite and positive; lengths share one unit, wavelength
-/// is in vacuum and index is dimensionless. With `f0 = pi n w1 w2 / wavelength`,
-/// returns `d1 = f + (w1/w2) X`, `d2 = f + (w2/w1) X`,
-/// where `X = sqrt((f-f0)(f+f0))`. Distances run waist to lens and lens to waist.
+/// Inputs finite and positive; lengths share one unit, vacuum wavelength, index
+/// dimensionless. For `f0 = pi n w1 w2 / wavelength`, `X = sqrt((f-f0)(f+f0))`,
+/// returns `(f+(w1/w2)X, f+(w2/w1)X)`: waist to lens and lens to waist.
 /// The other solution is `(2f-d1, 2f-d2)`, possibly with negative distances.
 /// Split square roots avoid squaring large focal lengths.
 /// # Errors

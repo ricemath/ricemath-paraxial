@@ -3,11 +3,8 @@ import argparse
 import math
 import pathlib
 import platform
-
 import mpmath as mp
 import numpy as np
-
-
 def oracle(a: list) -> list:
     """Route O: closed forms at 60 digits."""
     if len(a) == 4:
@@ -18,8 +15,6 @@ def oracle(a: list) -> list:
     f0 = mp.pi*n*w*v/lam
     x = mp.sqrt((f-f0)*(f+f0))
     return [f+w/v*x, f+v/w*x]
-
-
 def independent(a: list, o: list) -> list:
     """X: normalized radial field quadrature, or complex q propagation."""
     if len(a) == 4:
@@ -35,8 +30,6 @@ def independent(a: list, o: list) -> list:
     q = mp.mpc(o[0], mp.pi*n*w*w/lam)
     q = 1/(1/q-1/f)+o[1]
     return [mp.sqrt(lam*q.imag/(mp.pi*n)), q.real]
-
-
 def mirror(a: list, dtype: type) -> list:
     """Numpy mirror measures k without executing the crate."""
     if len(a) == 4:
@@ -49,8 +42,6 @@ def mirror(a: list, dtype: type) -> list:
     f0 = ((dtype(np.pi)*n)*w)*(v/lam)
     x = np.sqrt(f-f0)*np.sqrt(f)*np.sqrt(dtype(1)+f0/f)
     return [f+(w/v)*x, f+(v/w)*x]
-
-
 def row(function: str, number: int, inputs: tuple, dtype: type) -> str:
     """Round arguments to target type; use C8 derivative scales and measured k."""
     a = [mp.mpf(float(dtype(v))) for v in inputs]
@@ -73,8 +64,6 @@ def row(function: str, number: int, inputs: tuple, dtype: type) -> str:
     def encode(values: list) -> str:
         return ";".join(mp.nstr(v, 60) for v in values)
     return "\t".join([*prefix, encode(o), encode(scales), str(k), encode(independent(a, o))])
-
-
 def generate(date: str) -> None:
     """Twenty rows per function/type: equal, near, far, ratios, thresholds, errors."""
     overlap = [(r, i, s, j) for r, i, s, j in
@@ -90,18 +79,16 @@ def generate(date: str) -> None:
     matching += [(0,1,1,1,1), (1,-1,1,1,1), (1,1,math.inf,1,1),
                  (1,1,1,0,1), (1,1,1,1,math.nan), (1,1,1,1,1)]
     for dtype, suffix in [(np.float64,""), (np.float32,"_f32")]:
-        header = [f"# gen_mode_matching.py 1.0; Python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits",
-                  "# |y-o| <= k eps scale; scale=|o|+sum|a do/da|; k>=16; "
-                  "power of two >=4x numpy mirror error; X quadrature / q-law radius,position",
+        header = [(f"# gen_mode_matching.py 1.0; Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; 60 digits"),
+                  ("# |y-o| <= k eps scale; scale=|o|+sum|a do/da|; k>=16; "
+                  "power of two >=4x numpy mirror error; X quadrature / q-law radius,position"),
                   "# function\tvariant\targs\terror\to\tscale\tk\tx"]
         rows = [row(name, j, a, dtype) for name, cases in
                 [("mode_overlap",overlap), ("mode_matching_distances",matching)]
                 for j, a in enumerate(cases)]
         path = pathlib.Path(__file__).resolve().parents[2]/"tests/data"/f"mode_matching{suffix}.tsv"
         path.write_text("\n".join(header+rows)+"\n", encoding="utf-8")
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
