@@ -198,3 +198,147 @@ pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<
     fields(&[image.distance, image.magnification])?;
     Ok(image)
 }
+
+/// Abbe number `V = (n_d - 1)/(n_F - n_C)` from caller-supplied indices.
+///
+/// # Usage
+/// Pass positive, finite dimensionless indices at d, F and C. Either dispersion
+/// sign is accepted; an index of one can give a zero Abbe number.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid indices or equal F/C indices (`index_c`).
+/// [`Error::NoValue`] for a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_paraxial::lens::abbe_number;
+/// assert_eq!(abbe_number(1.5_f64, 1.75, 1.25).unwrap().to_bits(), 1.0_f64.to_bits());
+/// ```
+/// # See also
+/// [`partial_dispersion`], [`axial_colour`].
+pub fn abbe_number<T: Float>(index_d: T, index_f: T, index_c: T) -> Result<T, Error> {
+    check_positive("index_d", index_d)?;
+    check_positive("index_f", index_f)?;
+    check_positive("index_c", index_c)?;
+    if (index_f - index_c).abs() <= T::ZERO {
+        return Err(crate::error::invalid("index_c", "must differ from index_f"));
+    }
+    value((index_d - T::ONE) / (index_f - index_c))
+}
+
+/// Relative partial dispersion `(n_short - n_long)/(n_F - n_C)`.
+///
+/// # Usage
+/// Pass positive, finite dimensionless indices. The short/long pair may be equal;
+/// the F/C pair must differ. No glass catalog or wavelength model is assumed.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid indices or equal F/C indices (`index_c`).
+/// [`Error::NoValue`] for a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_paraxial::lens::partial_dispersion;
+/// let p = partial_dispersion(1.75_f64, 1.25, 1.75, 1.25).unwrap();
+/// assert_eq!(p.to_bits(), 1.0_f64.to_bits());
+/// ```
+/// # See also
+/// [`abbe_number`], [`secondary_spectrum`].
+pub fn partial_dispersion<T: Float>(
+    index_short: T,
+    index_long: T,
+    index_f: T,
+    index_c: T,
+) -> Result<T, Error> {
+    check_positive("index_short", index_short)?;
+    check_positive("index_long", index_long)?;
+    check_positive("index_f", index_f)?;
+    check_positive("index_c", index_c)?;
+    if (index_f - index_c).abs() <= T::ZERO {
+        return Err(crate::error::invalid("index_c", "must differ from index_f"));
+    }
+    value((index_short - index_long) / (index_f - index_c))
+}
+
+/// First-order axial colour `f_C - f_F = f / V` of a thin lens.
+///
+/// # Usage
+/// Pass finite, nonzero focal length and Abbe number. The signed result uses
+/// the focal length unit. This is the linear dispersion approximation.
+/// # Errors
+/// [`Error::InvalidInput`] for a nonfinite or zero argument.
+/// [`Error::NoValue`] for a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_paraxial::lens::axial_colour;
+/// assert_eq!(axial_colour(100.0_f64, 50.0).unwrap().to_bits(), 2.0_f64.to_bits());
+/// ```
+/// # See also
+/// [`abbe_number`], [`achromat_powers`].
+pub fn axial_colour<T: Float>(focal_length: T, abbe: T) -> Result<T, Error> {
+    check_non_zero("focal_length", focal_length)?;
+    check_non_zero("abbe", abbe)?;
+    value(focal_length / abbe)
+}
+
+/// Contact-doublet powers `(P V1/(V1-V2), -P V2/(V1-V2))`.
+///
+/// # Usage
+/// Pass finite, nonzero total power (inverse length) and Abbe numbers.
+/// The signed powers sum to the total and cancel first-order axial colour.
+/// The lenses are thin and in contact; either Abbe sign is accepted.
+/// # Errors
+/// [`Error::InvalidInput`] for nonfinite or zero inputs, or equal Abbe numbers
+/// (`abbe_2`). [`Error::NoValue`] for a nonfinite component power.
+/// # Examples
+/// ```
+/// use ricemath_paraxial::lens::achromat_powers;
+/// let (p1, p2) = achromat_powers(1.0_f64, 60.0, 30.0).unwrap();
+/// assert_eq!(p1.to_bits(), 2.0_f64.to_bits());
+/// assert_eq!(p2.to_bits(), (-1.0_f64).to_bits());
+/// ```
+/// # See also
+/// [`axial_colour`], [`secondary_spectrum`].
+pub fn achromat_powers<T: Float>(power: T, abbe_1: T, abbe_2: T) -> Result<(T, T), Error> {
+    check_non_zero("power", power)?;
+    check_non_zero("abbe_1", abbe_1)?;
+    check_non_zero("abbe_2", abbe_2)?;
+    if (abbe_1 - abbe_2).abs() <= T::ZERO {
+        return Err(crate::error::invalid("abbe_2", "must differ from abbe_1"));
+    }
+    let p1 = power * abbe_1 / (abbe_1 - abbe_2);
+    let p2 = -power * abbe_2 / (abbe_1 - abbe_2);
+    fields(&[p1, p2])?;
+    Ok((p1, p2))
+}
+
+/// Secondary spectrum `f (partial_1 - partial_2)/(V1 - V2)` of a contact achromat.
+///
+/// # Usage
+/// Pass finite partial dispersions, and finite, nonzero focal length and Abbe
+/// numbers. The signed result uses the focal length unit and is zero for equal
+/// partial dispersions. This thin-lens approximation assumes contact lenses.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid inputs, or equal Abbe numbers (`abbe_2`).
+/// [`Error::NoValue`] for a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_paraxial::lens::secondary_spectrum;
+/// let s = secondary_spectrum(120.0_f64, 0.75, 60.0, 0.25, 30.0).unwrap();
+/// assert_eq!(s.to_bits(), 2.0_f64.to_bits());
+/// ```
+/// # See also
+/// [`partial_dispersion`], [`achromat_powers`].
+pub fn secondary_spectrum<T: Float>(
+    focal_length: T,
+    partial_1: T,
+    abbe_1: T,
+    partial_2: T,
+    abbe_2: T,
+) -> Result<T, Error> {
+    check_non_zero("focal_length", focal_length)?;
+    check_finite("partial_1", partial_1)?;
+    check_non_zero("abbe_1", abbe_1)?;
+    check_finite("partial_2", partial_2)?;
+    check_non_zero("abbe_2", abbe_2)?;
+    if (abbe_1 - abbe_2).abs() <= T::ZERO {
+        return Err(crate::error::invalid("abbe_2", "must differ from abbe_1"));
+    }
+    value(focal_length * (partial_1 - partial_2) / (abbe_1 - abbe_2))
+}
