@@ -1,7 +1,8 @@
 package paraxial
 
 import (
-	"math"
+	"cmp"
+"math"
 	"strings"
 )
 
@@ -37,7 +38,7 @@ func qLaw[T Float](m RayMatrix[T], q Complex[T]) (Complex[T], error) {
 // TransformQ returns q'=(Aq+B)/(Cq+D) using Smith division. q and B use
 // length units, C inverse length. Invalid m or q gives ErrInvalidInput; a zero denominator or nonfinite result gives ErrNoValue.
 func TransformQ[T Float](m RayMatrix[T], q Complex[T]) (Complex[T], error) {
-	if e := firstError(checkMatrix("m", m), invalidWhen(!isFinite(q.Re) || !isFinite(q.Im), "q", "both parts must be finite"), invalidWhen(q.Im <= 0, "q", "the imaginary part must be greater than 0")); e != nil {
+	if e := cmp.Or(checkMatrix("m", m), invalidWhen(!isFinite(q.Re) || !isFinite(q.Im), "q", "both parts must be finite"), invalidWhen(q.Im <= 0, "q", "the imaginary part must be greater than 0")); e != nil {
 		return Complex[T]{}, e
 	}
 	return qLaw(m, q)
@@ -46,7 +47,7 @@ func TransformQ[T Float](m RayMatrix[T], q Complex[T]) (Complex[T], error) {
 // WaistAfterSystem applies the q law to -position+i*pi*n*w0²/wavelength,
 // returning radius=sqrt(wavelength*Im(q')/(pi*nOut)) and position=-Re(q'). Lengths share a unit; wavelength is in vacuum, indices dimensionless. Invalid inputs give ErrInvalidInput; nonphysical/nonfinite results give ErrNoValue.
 func WaistAfterSystem[T Float](m RayMatrix[T], waist Waist[T], wavelength T, indexIn T, indexOut T) (Waist[T], error) {
-	if e := firstError(checkMatrix("m", m), invalidWhen(!isFinite(waist.Radius) || waist.Radius <= 0, "waist", "the radius must be finite and greater than 0"), invalidWhen(!isFinite(waist.Position), "waist", "the position must be finite"), checkNamed(checkPositive[T], "wavelength index_in index_out", wavelength, indexIn, indexOut)); e != nil {
+	if e := cmp.Or(checkMatrix("m", m), invalidWhen(!isFinite(waist.Radius) || waist.Radius <= 0, "waist", "the radius must be finite and greater than 0"), invalidWhen(!isFinite(waist.Position), "waist", "the position must be finite"), checkNamed(checkPositive[T], "wavelength index_in index_out", wavelength, indexIn, indexOut)); e != nil {
 		return Waist[T]{}, e
 	}
 	zr := T(T(T(math.Pi)*indexIn)*waist.Radius) * (waist.Radius / wavelength)
@@ -64,7 +65,7 @@ func WaistAfterSystem[T Float](m RayMatrix[T], waist Waist[T], wavelength T, ind
 // ModeOverlap returns 4*Im(q1)*Im(q2)/|q1-conj(q2)|², dimensionless power
 // coupling for coaxial beams in one medium and length unit. Invalid q1/q2 gives ErrInvalidInput; nonfinite results give ErrNoValue.
 func ModeOverlap[T Float](q1 Complex[T], q2 Complex[T]) (T, error) {
-	if e := firstError(checkQ("q1", q1), checkQ("q2", q2)); e != nil {
+	if e := cmp.Or(checkQ("q1", q1), checkQ("q2", q2)); e != nil {
 		return 0, e
 	}
 	d, a, b := q1.Re-q2.Re, q1.Im, q2.Im
@@ -117,12 +118,3 @@ func checkQ[T Float](name string, q Complex[T]) error {
 	return invalidWhen(!isFinite(q.Re) || !isFinite(q.Im) || q.Im <= 0, name, "finite parts and positive imaginary part required")
 }
 
-// firstError selects the first invalid argument; validators have no side effects.
-func firstError(checks ...error) error {
-	for _, e := range checks {
-		if e != nil {
-			return e
-		}
-	}
-	return nil
-}
