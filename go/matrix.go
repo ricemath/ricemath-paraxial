@@ -10,7 +10,10 @@ func product[T Float](s, f RayMatrix[T]) RayMatrix[T] {
 	return NewRayMatrix(T(s.A*f.A)+T(s.B*f.C), T(s.A*f.B)+T(s.B*f.D), T(s.C*f.A)+T(s.D*f.C), T(s.C*f.B)+T(s.D*f.D))
 }
 
-func matrixValue[T Float](m RayMatrix[T]) (RayMatrix[T], error) {
+func matrixValue[T Float](m RayMatrix[T], inputErrors ...error) (RayMatrix[T], error) {
+	if e := cmp.Or(inputErrors...); e != nil {
+		return RayMatrix[T]{}, e
+	}
 	return m, finiteFields(m.A, m.B, m.C, m.D)
 }
 func rayValue[T Float](r Ray[T]) (Ray[T], error) { return r, finiteFields(r.Height, r.Slope) }
@@ -18,52 +21,35 @@ func rayValue[T Float](r Ray[T]) (Ray[T], error) { return r, finiteFields(r.Heig
 // Propagation returns [[1,distance],[0,1]], with signed distance in length units.
 // A nonfinite distance gives ErrInvalidInput.
 func Propagation[T Float](distance T) (RayMatrix[T], error) {
-	if e := checkFinite("distance", distance); e != nil {
-		return RayMatrix[T]{}, e
-	}
-	return NewRayMatrix(T(1), distance, T(0), T(1)), nil
+	return matrixValue(NewRayMatrix(T(1), distance, T(0), T(1)), checkFinite("distance", distance))
 }
 
 // ThinLens returns [[1,0],[-1/focalLength,1]], with signed focal length in length units.
 // Nonfinite or zero focal_length gives ErrInvalidInput; overflow gives ErrNoValue.
 func ThinLens[T Float](focalLength T) (RayMatrix[T], error) {
-	if e := checkNonZero("focal_length", focalLength); e != nil {
-		return RayMatrix[T]{}, e
-	}
-	return matrixValue(NewRayMatrix(T(1), T(0), -(T(1) / focalLength), T(1)))
+	return matrixValue(NewRayMatrix(T(1), T(0), -(T(1)/focalLength), T(1)), checkNonZero("focal_length", focalLength))
 }
 
 // CurvedMirror returns the unfolded [[1,0],[-2*curvature,1]]; curvature is inverse length,
 // positive for a concave mirror. Nonfinite curvature gives ErrInvalidInput; overflow gives ErrNoValue.
 func CurvedMirror[T Float](curvature T) (RayMatrix[T], error) {
-	if e := checkFinite("curvature", curvature); e != nil {
-		return RayMatrix[T]{}, e
-	}
-	return matrixValue(NewRayMatrix(T(1), T(0), -(curvature * T(2)), T(1)))
+	return matrixValue(NewRayMatrix(T(1), T(0), -(curvature*T(2)), T(1)), checkFinite("curvature", curvature))
 }
 
-// CurvedInterface returns [[1,0],[(n1-n2)*curvature/n2,n1/n2]] for medium slopes.
-// Curvature is inverse length, positive for a centre after the surface; indices are dimensionless.
+// CurvedInterface returns [[1,0],[(n1-n2)*c/n2,n1/n2]]: c is inverse length (centre after surface positive), n dimensionless.
 // Nonfinite curvature or nonpositive/nonfinite indices give ErrInvalidInput; overflow gives ErrNoValue.
 func CurvedInterface[T Float](curvature T, indexBefore T, indexAfter T) (RayMatrix[T], error) {
-	if e := cmp.Or(checkFinite("curvature", curvature), checkPositive("index_before", indexBefore), checkPositive("index_after", indexAfter)); e != nil {
-		return RayMatrix[T]{}, e
-	}
-	return matrixValue(NewRayMatrix(T(1), T(0), T((indexBefore-indexAfter)*curvature)/indexAfter, indexBefore/indexAfter))
+	return matrixValue(NewRayMatrix(T(1), T(0), T((indexBefore-indexAfter)*curvature)/indexAfter, indexBefore/indexAfter), checkFinite("curvature", curvature), checkPositive("index_before", indexBefore), checkPositive("index_after", indexAfter))
 }
 
 // Compose returns second*first, with first met first. A/D are dimensionless, B length, C inverse length.
 // Nonfinite inputs give ErrInvalidInput (second before first); nonfinite outputs give ErrNoValue.
 func Compose[T Float](second RayMatrix[T], first RayMatrix[T]) (RayMatrix[T], error) {
-	if e := cmp.Or(checkMatrix("second", second), checkMatrix("first", first)); e != nil {
-		return RayMatrix[T]{}, e
-	}
-	return matrixValue(product(second, first))
+	return matrixValue(product(second, first), checkMatrix("second", second), checkMatrix("first", first))
 }
 
-// GrinMedium returns [[cos(gL),L*sinc(gL)],[-g*sin(gL),cos(gL)]], with signed length L
-// and nonnegative inverse-length gradient g. Nonfinite inputs or negative gradient give
-// ErrInvalidInput; nonfinite gL or output fields give ErrNoValue. Zero gradient is propagation.
+// GrinMedium returns [[cos(gL),L*sinc(gL)],[-g*sin(gL),cos(gL)]]: L is length, g nonnegative inverse length.
+// Nonfinite inputs/negative g give ErrInvalidInput; nonfinite gL/output gives ErrNoValue; g=0 gives propagation.
 func GrinMedium[T Float](length T, gradient T) (RayMatrix[T], error) {
 	if e := cmp.Or(checkFinite("length", length), checkFinite("gradient", gradient), invalidWhen(gradient < 0, "gradient", "must be nonnegative")); e != nil {
 		return RayMatrix[T]{}, e
@@ -83,8 +69,8 @@ func GrinMedium[T Float](length T, gradient T) (RayMatrix[T], error) {
 	return matrixValue(NewRayMatrix(c, length*sinc, -gradient*s, c))
 }
 
-// MatrixPower returns m^n by binary exponentiation, identity for n=0 and exactly m for n=1.
-// A/D are dimensionless, B length, C inverse length; n is dimensionless.
+// MatrixPower returns m^n by binary exponentiation (identity for n=0, exactly m for n=1).
+// A/D/n are dimensionless, B length, C inverse length.
 // Nonfinite m gives ErrInvalidInput even for n=0; intermediate overflow gives ErrNoValue.
 func MatrixPower[T Float](m RayMatrix[T], n uint32) (RayMatrix[T], error) {
 	if e := checkMatrix("m", m); e != nil {
