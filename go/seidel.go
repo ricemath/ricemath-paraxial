@@ -60,24 +60,16 @@ func checkSeidelSystem[T Float](curvatures, indices, gaps []T, marginal, chief R
 
 func advanceSeidelRays[T Float](c, n, n2, gap T, marginal, chief Ray[T]) (Ray[T], Ray[T], error) {
 	m, e := CurvedInterface(c, n, n2)
-	if e != nil {
-		return Ray[T]{}, Ray[T]{}, e
-	}
-	space, e := Propagation(gap)
-	if e != nil {
-		return Ray[T]{}, Ray[T]{}, e
-	}
+	space, spaceError := Propagation(gap)
+	e = cmp.Or(e, spaceError)
 	for _, ray := range []*Ray[T]{&marginal, &chief} {
-		*ray, e = TraceRay(m, *ray)
-		if e != nil {
-			return Ray[T]{}, Ray[T]{}, e
-		}
-		*ray, e = TraceRay(space, *ray)
-		if e != nil {
-			return Ray[T]{}, Ray[T]{}, e
+		for _, step := range []RayMatrix[T]{m, space} {
+			if e == nil {
+				*ray, e = TraceRay(step, *ray)
+			}
 		}
 	}
-	return marginal, chief, nil
+	return marginal, chief, e
 }
 
 // SystemSeidel sums SurfaceSeidel in traversal order, refracting and propagating both rays.
@@ -94,11 +86,10 @@ func SystemSeidel[T Float](curvatures []T, indices []T, gaps []T, marginal Ray[T
 		if e != nil {
 			return SeidelSums[T]{}, e
 		}
-		total.Spherical += s.Spherical
-		total.Coma += s.Coma
-		total.Astigmatism += s.Astigmatism
-		total.Petzval += s.Petzval
-		total.Distortion += s.Distortion
+		total = SeidelSums[T]{
+			Spherical: total.Spherical + s.Spherical, Coma: total.Coma + s.Coma,
+			Astigmatism: total.Astigmatism + s.Astigmatism, Petzval: total.Petzval + s.Petzval, Distortion: total.Distortion + s.Distortion,
+		}
 		if e = seidelFields(total); e != nil {
 			return SeidelSums[T]{}, e
 		}
@@ -138,9 +129,8 @@ func checkSeidelLensIndex[T Float](n T) error {
 // ThinLensSeidel returns a thin lens in air with its stop at the lens:
 // I=h⁴p³/4 [n²/(n-1)²+(n+2)X²/(n(n-1)²)+4(n+1)XY/(n(n-1))+(3n+2)Y²/n],
 // II=h²p²H/2 [(n+1)X/(n(n-1))+(2n+1)Y/n], III=H²p, IV=H²p/n, V=0.
-// Here p is inverse length; h, H and sums are length; n, X=(c1+c2)/(c1-c2)
-// and Y=(u+u′)/(u-u′) are dimensionless. ErrInvalidInput names the first
-// nonfinite input, zero power, or index <=1; nonfinite sums give ErrNoValue.
+// p is inverse length; h/H/sums length; n, X=(c1+c2)/(c1-c2), Y=(u+u′)/(u-u′) dimensionless.
+// ErrInvalidInput names the first nonfinite input, zero power or index <=1; overflow gives ErrNoValue.
 func ThinLensSeidel[T Float](power T, lensIndex T, shape T, position T, height T, lagrange T) (SeidelSums[T], error) {
 	if e := cmp.Or(checkNonZero("power", power), checkSeidelLensIndex(lensIndex), checkFinite("shape", shape), checkFinite("position", position), checkFinite("height", height), checkFinite("lagrange", lagrange)); e != nil {
 		return SeidelSums[T]{}, e
