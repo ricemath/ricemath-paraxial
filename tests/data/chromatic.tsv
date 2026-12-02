@@ -1,6 +1,6 @@
 # gen_chromatic.py 1.0; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; 2026-12-01; O/S 60 digits
 # |y-o| <= k eps scale; scale=|o|+sum|a do/da|; floor 1e-100; k>=16, 4x numpy typed-mirror error
-# X numpy float64; S first-order exact lens gap and independently solved doublet
+# X numpy float64; S first-order lens gap and solved doublet
 # function	variant	args	error	o	o_dec	scale	k	x
 abbe_number	1	1.4;1.41;1.39	-	19.99999999999998	19.9999999999999777955395074968889130499971634612128124100719	2889.999999999994	16	19.99999999999998
 abbe_number	1	1.41;1.4174545454545453;1.4025454545454545	-	27.500000000000266	27.5000000000002680782425314429033828086630709692136008199819	5323.597560975713	16	27.50000000000027
