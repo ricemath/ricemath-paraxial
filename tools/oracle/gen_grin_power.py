@@ -12,14 +12,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def closed(a: list[mp.mpf]) -> mp.matrix:
-    """High-precision GRIN closed form, with its zero-gradient limit."""
     length, g = a
     x = length * g
     return mp.matrix([[mp.cos(x), length * mp.sinc(x)], [-g * mp.sin(x), mp.cos(x)]])
 
 
 def product(s: np.ndarray, f: np.ndarray) -> np.ndarray:
-    """Typed mirror of the four scalar products, without fused operations."""
     a, b, c, d = s.flat
     e, f, g, h = f.flat
     return np.array([[a * e + b * g, a * f + b * h],
@@ -27,7 +25,6 @@ def product(s: np.ndarray, f: np.ndarray) -> np.ndarray:
 
 
 def mirror(a: list[float], n: int, dtype: type) -> np.ndarray:
-    """Follow the stated Rust order, rounding each operation in the target type."""
     if len(a) == 2:
         length, g = map(dtype, a)
         if g == 0:
@@ -51,7 +48,6 @@ def mirror(a: list[float], n: int, dtype: type) -> np.ndarray:
 
 
 def references(a: list[mp.mpf], n: int) -> tuple[mp.matrix, np.ndarray | mp.matrix]:
-    """O uses repeated high-precision products; X uses expm or Sylvester/NumPy."""
     if len(a) == 2:
         length, g = map(float, a)
         return closed(a), expm(np.array([[0, length], [-g * g * length, 0]]))
@@ -73,12 +69,10 @@ def references(a: list[mp.mpf], n: int) -> tuple[mp.matrix, np.ndarray | mp.matr
 
 
 def encode(values: object) -> str:
-    """Round matrix entries to portable binary64 decimal strings."""
     return ";".join(repr(float(v)) for v in values)
 
 
 def conditioned(a: list[mp.mpf], n: int) -> tuple[mp.matrix, mp.mpf]:
-    """C8 scale from derivatives of the closed form or matrix polynomial."""
     def formula(*b: mp.mpf) -> mp.matrix:
         return closed(list(b)) if len(b) == 2 else mp.matrix([b[:2], b[2:]]) ** n
     o = formula(*a)

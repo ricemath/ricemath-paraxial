@@ -3,7 +3,6 @@
 mod common;
 use ricemath_paraxial::matrix::{compose, determinant, grin_medium, matrix_power, propagation};
 use ricemath_paraxial::{Error, Float, RayMatrix};
-
 fn entries<T: Float>(m: RayMatrix<T>) -> [T; 4] {
     [m.a, m.b, m.c, m.d]
 }
@@ -57,7 +56,7 @@ fn replay<T: Float>(data: &str) {
 }
 fn compare<T: Float>(p: RayMatrix<T>, q: RayMatrix<T>, k: f64) {
     for (a, b) in entries(p).into_iter().zip(entries(q)) {
-        let scale = 1.0 + a.abs().to_f64() + b.abs().to_f64();
+        let scale = 1.0 + a.abs().to_f64().max(b.abs().to_f64());
         assert!(common::within(
             (a - b).abs().to_f64(),
             k * common::eps::<T>() * scale
