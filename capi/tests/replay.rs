@@ -242,10 +242,159 @@ macro_rules! select32 {
         $b
     };
 }
+macro_rules! width {
+    (T, $n:expr) => { 1 };
+    (RayMatrix, $n:expr) => { 4 };
+    (Elements, $n:expr) => { $n };
+    ($kind:ident, $n:expr) => { 2 };
+}
+macro_rules! pointer {
+    (T) => { false };
+    ($kind:ident) => { true };
+}
+macro_rules! null_arg {
+    (T, $a:ident, $null:ident) => { $a };
+    ($kind:ident, $a:ident, $null:ident) => {
+        if $null == stringify!($a) { ptr::null() } else { &$a }
+    };
+}
+macro_rules! null_call {
+    ($f:expr, $out:ident, $detail:ident, $null:ident; Elements; Elements: $a:ident) => {{
+        let elements = if $null == "elements" { ptr::null() } else { $a.as_ptr() };
+        let output = if $null == "out" { ptr::null_mut() } else { $out };
+        // SAFETY: non-null pointers reference disjoint live locals; nulls must be rejected.
+        unsafe { $f(elements, $a.len(), output, $detail) }
+    }};
+    ($f:expr, $out:ident, $detail:ident, $null:ident; Spots; $(T: $a:ident),+) => {{
+        let first = if $null == "out_mirror_1" { ptr::null_mut() } else { &raw mut $out.0 };
+        let second = if $null == "out_mirror_2" { ptr::null_mut() } else { &raw mut $out.1 };
+        // SAFETY: non-null outputs and detail are disjoint live locals.
+        unsafe { $f($($a,)+ first, second, $detail) }
+    }};
+    ($f:expr, $out:ident, $detail:ident, $null:ident; $outkind:ident; $($kind:ident: $a:ident),+) => {{
+        let output = if $null == "out" { ptr::null_mut() } else { $out };
+        // SAFETY: non-null inputs, output and detail are disjoint live locals.
+        unsafe { $f($(null_arg!($kind, $a, $null),)+ output, $detail) }
+    }};
+}
+fn null_check<O: Output>(name: &str, position: usize,
+    call: impl Fn(&mut O, *mut RmParaxialErrorDetail) -> i32) {
+    let code = 3 + 256 * i32::try_from(position + 1).expect("argument position");
+    let mut expected = detail(0);
+    expected.code = code;
+    for (target, byte) in expected.field.iter_mut().zip(name.bytes()) {
+        *target = core::ffi::c_char::from_ne_bytes([byte]);
+    }
+    for (target, byte) in expected.reason.iter_mut().zip(b"the pointer is null") {
+        *target = core::ffi::c_char::from_ne_bytes([*byte]);
+    }
+    let mut out = O::marker();
+    let mut actual = detail(85);
+    assert_eq!(call(&mut out, &raw mut actual), code, "{name}");
+    assert!(same_detail(actual, expected), "{name}: {actual:?}");
+    assert_eq!(out.fields(), O::marker().fields(), "{name}");
+    assert_eq!(call(&mut out, ptr::null_mut()), code, "{name}");
+    assert_eq!(out.fields(), O::marker().fields(), "{name}");
+}
+macro_rules! validation {
+    ($test:ident, $t:ty, $select:ident, $file:literal;
+        $($module:ident::$core:ident, $c64:ident, $c32:ident,
+          ($($arg:ident: $kind:ident),+) -> $outkind:ident;)+) => {
+        mod $test {
+            use super::*;
+            fn rows() -> std::collections::BTreeMap<&'static str, Vec<$t>> {
+                let mut lines = include_str!($file).lines().filter(|line| !line.starts_with('#'));
+                let columns: Vec<_> = lines.next().expect("header").split('\t').collect();
+                let column = |name| columns.iter().position(|c| *c == name).expect("column");
+                let [cf, ca, ce] = ["function", "args", "error"].map(column);
+                let mut rows = std::collections::BTreeMap::new();
+                for line in lines {
+                    let row: Vec<_> = line.split('\t').collect();
+                    if row[ce] == "-" {
+                        rows.entry(row[cf]).or_insert_with(|| if row[ca] == "-" { Vec::new() } else {
+                            row[ca].split(';').map(|v| <$t>::from_f64(v.parse().expect("number"))).collect()
+                        });
+                    }
+                }
+                rows
+            }
+            #[test]
+            fn input_checks() {
+                let started = std::time::Instant::now();
+                let rows = rows();
+                let mut count = 0;
+                $({
+                    let values = &rows[stringify!($core)];
+                    let widths = [$(width!($kind, values.len())),+];
+                    let names = names!($outkind; $($arg),+);
+                    let mut offset = 0;
+                    for (position, width) in widths.into_iter().enumerate() {
+                        // system_matrix has a non-floating length; poison each field of its last element.
+                        let start = if stringify!($core) == "system_matrix" { width - 4 } else { 0 };
+                        for field in start..width {
+                            for bad in [<$t>::NAN, <$t>::INFINITY] {
+                                let mut changed = values.clone();
+                                changed[offset + field] = bad;
+                                let mut args = changed.into_iter();
+                                $(let $arg = input!($kind, args);)+
+                                let result: Result<out_type!($outkind, $t), Error> =
+                                    ricemath_paraxial::$module::$core::<$t>($(core_arg!($kind, $arg)),+).map(Into::into);
+                                let e = result.as_ref().expect_err(stringify!($core));
+                                let code = error_code(e, names);
+                                assert_eq!(rm_paraxial_error_kind(code), 1, "{}", stringify!($core));
+                                assert_eq!(code >> 8, i32::try_from(position + 1).expect("position"));
+                                assert_eq!(fault_of(e, names).detail().set, 0);
+                                assert!(check(result, names, "-", &format!("InvalidInput:{}", names[position]),
+                                    |out, detail| invoke!($select!($c64, $c32), out, detail; $outkind; $($kind: $arg),+)),
+                                    "{} argument={} field={field} bad={bad}", stringify!($core), names[position]);
+                                count += 1;
+                            }
+                        }
+                        offset += width;
+                    }
+                })+
+                eprintln!("{}: {count} input checks, {:?}", stringify!($test), started.elapsed());
+                assert_eq!(count, 218);
+            }
+            #[test]
+            fn null_pointers() {
+                let started = std::time::Instant::now();
+                let rows = rows();
+                let mut count = 0;
+                $({
+                    let mut args = rows[stringify!($core)].clone().into_iter();
+                    $(let $arg = input!($kind, args);)+
+                    let names = names!($outkind; $($arg),+);
+                    let pointers = [$(pointer!($kind)),+];
+                    for (position, null) in names.iter().enumerate() {
+                        // elements_len is a scalar between the two pointers of system_matrix.
+                        let is_pointer = if stringify!($core) == "system_matrix" { position != 1 }
+                            else { pointers.get(position).copied().unwrap_or(true) };
+                        if is_pointer {
+                            null_check::<out_type!($outkind, $t)>(null, position, |out, detail|
+                                null_call!($select!($c64, $c32), out, detail, null; $outkind; $($kind: $arg),+));
+                            count += 1;
+                        }
+                    }
+                })+
+                let elements: Vec<RmParaxialRayMatrix<$t>> = Vec::new();
+                let null = "elements";
+                null_check::<RmParaxialRayMatrix<$t>>(null, 0, |out, detail|
+                    null_call!($select!(rm_paraxial_system_matrix, rm_paraxial_system_matrix_f32),
+                        out, detail, null; Elements; Elements: elements));
+                count += 1;
+                eprintln!("{}: {count} null cases (each with and without detail), {:?}", stringify!($test), started.elapsed());
+                assert_eq!(count, 39);
+            }
+        }
+    };
+}
 macro_rules! precision {
     ($test:ident, $t:ty, $select:ident, $file:literal, $rows:literal, $errors:literal;
         $($module:ident::$core:ident, $c64:ident, $c32:ident,
           ($($arg:ident: $kind:ident),+) -> $outkind:ident;)+) => {
+        validation!($test, $t, $select, $file;
+            $($module::$core, $c64, $c32, ($($arg: $kind),+) -> $outkind;)+);
         #[test]
         fn $test() {
             let started = std::time::Instant::now();
