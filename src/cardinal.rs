@@ -100,12 +100,10 @@ pub fn cardinal_points<T: Float>(
 
 /// Image through a non-reduced system matrix, with signed magnification.
 /// # Usage
-/// Matrix elements and object distance must be finite. Distances share a length unit.
-/// Positive object distance is before the input plane; positive image distance is after
-/// the output plane. Virtual objects/images have negative distances. Solve propagated `B=0`.
+/// Inputs must be finite and distances share a length unit. Positive object distance is
+/// before the input plane; positive image distance after the output plane. Virtual distances are negative.
 /// # Errors
-/// [`Error::InvalidInput`] for nonfinite inputs, checked in argument order.
-/// [`Error::NoValue`] for an image at infinity or a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs (argument order); [`Error::NoValue`] for infinite images/results.
 /// # Examples
 /// ```
 /// use ricemath_paraxial::{cardinal::system_image, thin_lens};
@@ -130,12 +128,10 @@ pub fn system_image<T: Float>(m: RayMatrix<T>, object_distance: T) -> Result<Ima
 
 /// Build a non-reduced matrix from power and the principal-point coordinates.
 /// # Usage
-/// Power (either sign) and principal points must be finite; indices positive and finite.
-/// Points share a length unit, measured along light travel from their input/output planes.
-/// Power is inverse length; the determinant is `index_in / index_out`.
+/// Power and points must be finite; indices positive and finite. Points use one length unit,
+/// along light travel from their input/output planes. Power is inverse length, of either sign.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid inputs, checked in argument order.
-/// [`Error::NoValue`] for zero power or a nonfinite matrix element.
+/// [`Error::InvalidInput`] for invalid inputs (argument order); [`Error::NoValue`] for zero power/nonfinite output.
 /// # Examples
 /// ```
 /// use ricemath_paraxial::cardinal::matrix_from_cardinal;
