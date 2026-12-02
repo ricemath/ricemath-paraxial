@@ -243,19 +243,37 @@ macro_rules! select32 {
     };
 }
 macro_rules! width {
-    (T, $n:expr) => { 1 };
-    (RayMatrix, $n:expr) => { 4 };
-    (Elements, $n:expr) => { $n };
-    ($kind:ident, $n:expr) => { 2 };
+    (T, $n:expr) => {
+        1
+    };
+    (RayMatrix, $n:expr) => {
+        4
+    };
+    (Elements, $n:expr) => {
+        $n
+    };
+    ($kind:ident, $n:expr) => {
+        2
+    };
 }
 macro_rules! pointer {
-    (T) => { false };
-    ($kind:ident) => { true };
+    (T) => {
+        false
+    };
+    ($kind:ident) => {
+        true
+    };
 }
 macro_rules! null_arg {
-    (T, $a:ident, $null:ident) => { $a };
+    (T, $a:ident, $null:ident) => {
+        $a
+    };
     ($kind:ident, $a:ident, $null:ident) => {
-        if $null == stringify!($a) { ptr::null() } else { &$a }
+        if $null == stringify!($a) {
+            ptr::null()
+        } else {
+            &$a
+        }
     };
 }
 macro_rules! null_call {
@@ -277,8 +295,11 @@ macro_rules! null_call {
         unsafe { $f($(null_arg!($kind, $a, $null),)+ output, $detail) }
     }};
 }
-fn null_check<O: Output>(name: &str, position: usize,
-    call: impl Fn(&mut O, *mut RmParaxialErrorDetail) -> i32) {
+fn null_check<O: Output>(
+    name: &str,
+    position: usize,
+    call: impl Fn(&mut O, *mut RmParaxialErrorDetail) -> i32,
+) {
     let code = 3 + 256 * i32::try_from(position + 1).expect("argument position");
     let mut expected = detail(0);
     expected.code = code;
@@ -366,7 +387,7 @@ macro_rules! validation {
                     $(let $arg = input!($kind, args);)+
                     let names = names!($outkind; $($arg),+);
                     let pointers = [$(pointer!($kind)),+];
-                    for (position, null) in names.iter().enumerate() {
+                    for (position, &null) in names.iter().enumerate() {
                         // elements_len is a scalar between the two pointers of system_matrix.
                         let is_pointer = if stringify!($core) == "system_matrix" { position != 1 }
                             else { pointers.get(position).copied().unwrap_or(true) };
