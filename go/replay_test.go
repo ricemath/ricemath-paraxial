@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -19,14 +20,7 @@ func opt(s string) (float64, bool) {
 	return v, ok
 }
 
-func num(s string) float64 {
-	v, ok := opt(s)
-	if !ok {
-		panic("missing number")
-	}
-	return v
-}
-
+func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
 func args[T Float](s string) []T {
 	v := must(fixture.Floats(s, ";"))
 	a := make([]T, len(v))
@@ -135,33 +129,27 @@ func replayFile[T Float](t replaySink, file, name string, f func(string, []T) ([
 			failures = append(failures, fmt.Sprintf("%s unexpected error %v", at, e))
 		default:
 			o, s, k := args[float64](c[3]), args[float64](c[4]), args[float64](c[5])
-			if len(k) == 1 && vector {
-				for len(k) < len(o) {
-					k = append(k, k[0])
-				}
-			}
-			if len(y) != len(o) || len(s) != len(o) || len(k) != len(o) {
+			if len(y) != len(o) || len(s) != len(o) || (len(k) != 1 && len(k) != len(o)) {
 				failures = append(failures, at+" bad field count")
 				continue
 			}
 			for i, v := range y {
-				unit := eps[T]() * s[i]
-				delta := math.Abs(float64(v) - o[i])
+				unit, delta := eps[T]()*s[i], math.Abs(float64(v)-o[i])
 				if unit > 0 {
 					r.Worst = math.Max(r.Worst, delta/unit)
 				}
-				valid := within(delta, k[i]*unit)
+				valid := within(delta, k[i%len(k)]*unit)
 				if c[6] != "-" {
 					r.XRows++
 					x := args[float64](c[6])
 					if vector {
-						valid = valid && k[i] >= 16 && isFinite(s[i]) && checkDataX(name, c[1], x, o, s, k, i, float64(v), eps[T]())
+						valid = valid && k[i%len(k)] >= 16 && isFinite(s[i]) && checkDataX(name, c[1], x, o, s, k, i, float64(v), eps[T]())
 					} else {
-						valid = valid && within(math.Abs(float64(v)-x[i]), k[i]*unit+math.Abs(x[i]-o[i]))
+						valid = valid && within(math.Abs(float64(v)-x[i]), k[i%len(k)]*unit+math.Abs(x[i]-o[i]))
 					}
 				}
 				if !valid {
-					failures = append(failures, fmt.Sprintf("%s field %d got %g oracle %g bound %g", at, i, v, o[i], k[i]*unit))
+					failures = append(failures, fmt.Sprintf("%s field %d got %g oracle %g bound %g", at, i, v, o[i], k[i%len(k)]*unit))
 				}
 			}
 		}
@@ -182,7 +170,7 @@ func must[T any](v T, e error) T {
 
 func checkDataX(name, input string, x, o, s, k []float64, i int, y, epsilonValue float64) bool {
 	if name == "mode_overlap" {
-		return within(math.Abs(x[i]-y), k[i]*epsilonValue*s[i])
+		return within(math.Abs(x[i]-y), k[i%len(k)]*epsilonValue*s[i])
 	}
 	if name == "mode_matching_distances" {
 		a := args[float64](input)
@@ -222,5 +210,11 @@ func assertWidths(t *testing.T, name, input string, f64 func(string, []float64) 
 	b := must(f32(name, args[float32](input)))
 	for i, v := range b {
 		assertValues(t, []float64{float64(v)}, a[i:i+1], 1e-5, 0)
+	}
+}
+
+func each[T any](values []T, f func(T)) {
+	for _, v := range values {
+		f(v)
 	}
 }

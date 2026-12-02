@@ -1,10 +1,7 @@
 package paraxial
 
 // NewCardinalPoints returns P=-nOut*C, F=D/C, FPrime=-A/C,
-// H=(D-nIn/nOut)/C, HPrime=(1-A)/C, N=(D-1)/C, NPrime=(nIn/nOut-A)/C.
-// Coordinates are lengths along propagation from their respective planes;
-// power is inverse length, indices dimensionless. Invalid inputs give
-// ErrInvalidInput; C=0 or nonfinite results give ErrNoValue.
+// H=(D-nIn/nOut)/C, HPrime=(1-A)/C, N=(D-1)/C, NPrime=(nIn/nOut-A)/C. Coordinates are lengths along propagation from their respective planes; power is inverse length, indices dimensionless. Invalid inputs give ErrInvalidInput; C=0 or nonfinite results give ErrNoValue.
 func NewCardinalPoints[T Float](m RayMatrix[T], indexIn T, indexOut T) (CardinalPoints[T], error) {
 	if e := firstError(checkMatrix("m", m), checkNamed(checkPositive[T], "index_in index_out", indexIn, indexOut)); e != nil {
 		return CardinalPoints[T]{}, e
@@ -18,9 +15,7 @@ func NewCardinalPoints[T Float](m RayMatrix[T], indexIn T, indexOut T) (Cardinal
 }
 
 // SystemImage returns distance=-(A*s+B)/(C*s+D), magnification=det(m)/(C*s+D).
-// Object distance is positive before the input plane, image distance after
-// the output plane, in one length unit. Nonfinite inputs give ErrInvalidInput;
-// an infinite image or nonfinite result gives ErrNoValue.
+// Object distance is positive before the input plane, image distance after the output plane, in one length unit. Nonfinite inputs give ErrInvalidInput; an infinite image or nonfinite result gives ErrNoValue.
 func SystemImage[T Float](m RayMatrix[T], objectDistance T) (Image[T], error) {
 	if e := firstError(checkMatrix("m", m), checkFinite("object_distance", objectDistance)); e != nil {
 		return Image[T]{}, e
@@ -34,9 +29,7 @@ func SystemImage[T Float](m RayMatrix[T], objectDistance T) (Image[T], error) {
 }
 
 // MatrixFromCardinal returns C=-P/nOut, A=1-C*HPrime, D=nIn/nOut+C*H,
-// B=(A*D-nIn/nOut)/C. Points use length units, power inverse length, indices
-// dimensionless. Invalid inputs give ErrInvalidInput; zero power or
-// nonfinite results give ErrNoValue.
+// B=(A*D-nIn/nOut)/C. Points use length units, power inverse length, indices dimensionless. Invalid inputs give ErrInvalidInput; zero power or nonfinite results give ErrNoValue.
 func MatrixFromCardinal[T Float](power T, frontPrincipalPoint T, backPrincipalPoint T, indexIn T, indexOut T) (RayMatrix[T], error) {
 	if e := firstError(checkNamed(checkFinite[T], "power front_principal_point back_principal_point", power, frontPrincipalPoint, backPrincipalPoint), checkNamed(checkPositive[T], "index_in index_out", indexIn, indexOut)); e != nil {
 		return RayMatrix[T]{}, e
