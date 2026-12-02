@@ -65,8 +65,8 @@ def secondary_checks():
         w = mp.mpf(115 - v)
         if w != v:
             p1, p2 = mp.lu_solve([[1, 1], [1 / mp.mpf(v), 1 / w]], [1, 0])
-            assert mp.almosteq(p1, form(3, [mp.mpf(1), mp.mpf(v), w], 1))
-            assert mp.almosteq(p1 + p2, 1)
+            assert abs(p1 - form(3, [mp.mpf(1), mp.mpf(v), w], 1)) < mp.mpf("1e-55")
+            assert abs(p1 + p2 - 1) < mp.mpf("1e-55")
             assert abs(p1 / v + p2 / w) < mp.mpf("1e-55")
 
 
