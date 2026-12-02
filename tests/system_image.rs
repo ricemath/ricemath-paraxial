@@ -36,8 +36,7 @@ fn replay<T: Float>(data: &str) {
         let parse = |s: &str| s.split(';').map(common::num).collect::<Vec<_>>();
         let (o, scale, k, x) = (parse(o), parse(scale), parse(k), parse(x));
         let result = result.unwrap();
-        assert_eq!(result.len(), o.len());
-        assert_eq!([scale.len(), k.len(), x.len()], [o.len(); 3]);
+        assert_eq!([result.len(), scale.len(), k.len(), x.len()], [o.len(); 4]);
         for ((((y, o), scale), k), x) in result.iter().zip(o).zip(scale).zip(k).zip(x) {
             assert!(k >= 16.0 && scale.is_finite());
             assert!(
