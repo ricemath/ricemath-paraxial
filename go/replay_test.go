@@ -39,11 +39,11 @@ func args[T Float](s string) []T {
 }
 func within(e, b float64) bool { return e <= b }
 func eps[T Float]() float64    { return float64(epsilon[T]()) }
-func close[T Float](a, b T, k float64) bool {
+func near[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
-func complex[T Float](a []T) Complex[T]  { return NewComplex(a[0], a[1]) }
-func matrix[T Float](a []T) RayMatrix[T] { return NewRayMatrix(a[0], a[1], a[2], a[3]) }
+func complexArg[T Float](a []T) Complex[T] { return NewComplex(a[0], a[1]) }
+func matrix[T Float](a []T) RayMatrix[T]   { return NewRayMatrix(a[0], a[1], a[2], a[3]) }
 func matrices[T Float](a []T) []RayMatrix[T] {
 	m := []RayMatrix[T]{}
 	for i := 0; i < len(a); i += 4 {
@@ -129,22 +129,7 @@ func replay[T Float](t replaySink, name string, f func(string, []T) (T, error)) 
 			failures = append(failures, fmt.Sprintf("%s unexpected error %v", at, e))
 			continue
 		}
-		o := num(cell("o"))
-		unit := eps[T]() * num(cell("scale"))
-		bound := num(cell("k")) * unit
-		delta := math.Abs(float64(y) - o)
-		if unit > 0 {
-			r.Worst = math.Max(r.Worst, delta/unit)
-		}
-		if !within(delta, bound) {
-			failures = append(failures, fmt.Sprintf("%s route O: got %g oracle %g error %g bound %g", at, y, o, delta, bound))
-		}
-		if x, ok := opt(cell("x")); ok {
-			r.XRows++
-			if !within(math.Abs(float64(y)-x), bound+math.Abs(x-o)) {
-				failures = append(failures, at+" route X")
-			}
-		}
+		checkReplayValue(&r, &failures, at, float64(y), eps[T](), cell)
 	}
 	if r.Rows == 0 {
 		failures = append(failures, "no rows of "+name)
@@ -201,14 +186,7 @@ func replayData[T Float](t replaySink, file, name string, f func([]T) ([]T, erro
 				r.Worst = math.Max(r.Worst, delta/unit)
 			}
 			r.XRows++
-			xok := within(math.Abs(x[i]-o[i]), 1e-6*math.Max(s[i], 1))
-			if name == "mode_overlap" {
-				xok = within(math.Abs(x[i]-float64(v)), k[i]*unit)
-			}
-			if name == "mode_matching_distances" {
-				a := args[T](row[1])
-				xok = within(math.Abs(x[0]-float64(a[1])), 1e-12*float64(a[1])) && within(math.Abs(x[1]), 1e-40)
-			}
+			xok := checkDataX(name, row[1], x, o, s, k, i, float64(v), eps[T]())
 			if k[i] < 16 || !isFinite(s[i]) || !within(delta, k[i]*unit) || !xok {
 				failures = append(failures, fmt.Sprintf("%s field %d: got %g oracle %g", at, i, v, o[i]))
 			}
@@ -224,7 +202,7 @@ func replayData[T Float](t replaySink, file, name string, f func([]T) ([]T, erro
 
 func requireClose[T Float](t *testing.T, a, b T, k float64) {
 	t.Helper()
-	if !close(a, b, k) {
+	if !near(a, b, k) {
 		t.Fatalf("got %g want %g (%g eps)", a, b, k)
 	}
 }
@@ -245,4 +223,34 @@ func must[T any](v T, e error) T {
 		panic(e)
 	}
 	return v
+}
+
+func checkReplayValue(r *replayReport, failures *[]string, at string, y, epsilonValue float64, cell func(string) string) {
+	o := num(cell("o"))
+	unit := epsilonValue * num(cell("scale"))
+	bound := num(cell("k")) * unit
+	delta := math.Abs(float64(y) - o)
+	if unit > 0 {
+		r.Worst = math.Max(r.Worst, delta/unit)
+	}
+	if !within(delta, bound) {
+		*failures = append(*failures, fmt.Sprintf("%s route O: got %g oracle %g error %g bound %g", at, y, o, delta, bound))
+	}
+	if x, ok := opt(cell("x")); ok {
+		r.XRows++
+		if !within(math.Abs(float64(y)-x), bound+math.Abs(x-o)) {
+			*failures = append(*failures, at+" route X")
+		}
+	}
+}
+
+func checkDataX(name, input string, x, o, s, k []float64, i int, y, epsilonValue float64) bool {
+	if name == "mode_overlap" {
+		return within(math.Abs(x[i]-y), k[i]*epsilonValue*s[i])
+	}
+	if name == "mode_matching_distances" {
+		a := args[float64](input)
+		return within(math.Abs(x[0]-a[1]), 1e-12*a[1]) && within(math.Abs(x[1]), 1e-40)
+	}
+	return within(math.Abs(x[i]-o[i]), 1e-6*math.Max(s[i], 1))
 }
