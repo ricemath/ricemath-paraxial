@@ -2,6 +2,7 @@ package paraxial
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"reflect"
@@ -263,7 +264,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"beam", "cardinal", "cavity", "gaussian", "lens", "matrix", "seidel"} {
-		source := string(must(os.ReadFile("../src/" + module + ".rs")))
+		source := string(must(fs.ReadFile(os.DirFS("../src"), module+".rs")))
 		source = strings.SplitN(source, "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			names[m[1]] = true
