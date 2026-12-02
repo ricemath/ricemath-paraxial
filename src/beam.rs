@@ -164,14 +164,12 @@ pub fn waist_after_system<T: Float>(
     fields(&[radius, position])?;
     Ok(Waist::new(radius, position))
 }
-
 /// TEM00 power coupling of two coaxial Gaussian beams at one plane.
 /// # Usage
 /// Use `q = z + i zR` in the same medium, wavelength and length unit.
 /// Finite parts, positive imaginary parts. Scaled norm; tiny coupling may underflow.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid `q1` or `q2`.
-/// [`Error::NoValue`] indicates a nonfinite intermediate result.
+/// [`Error::InvalidInput`] for invalid `q1`/`q2`; [`Error::NoValue`] for overflow.
 /// # Examples
 /// ```
 /// use ricemath_paraxial::{beam::mode_overlap, Complex};
@@ -203,15 +201,13 @@ pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error
     fields(&[result])?;
     Ok(result.min(T::ONE))
 }
-
 /// Thin-lens distances between two specified Gaussian waists.
 /// # Usage
 /// Finite positive inputs; common length unit, vacuum wavelength. For `f0 = pi n w1 w2 / wavelength`, `X = sqrt((f-f0)(f+f0))`,
 /// returns `(f+(w1/w2)X, f+(w2/w1)X)`: waist to lens and lens to waist.
 /// The other solution is `(2f-d1, 2f-d2)`, possibly with negative distances.
 /// # Errors
-/// [`Error::InvalidInput`] names the first nonpositive or nonfinite input.
-/// [`Error::NoValue`] for `f < f0` or a nonfinite intermediate or output.
+/// [`Error::InvalidInput`] for invalid inputs; [`Error::NoValue`] for `f<f0` or overflow.
 /// # Examples
 /// ```
 /// use ricemath_paraxial::beam::mode_matching_distances;
