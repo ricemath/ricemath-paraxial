@@ -30,6 +30,22 @@ func gaussianCall[T Float](name string, a []T) ([]T, error) {
 	}
 }
 
+func modeUint(s string) uint32 {
+	v := must(strconv.ParseUint(s, 10, 32))
+	if v > math.MaxUint32 {
+		panic("mode order exceeds uint32")
+	}
+	return uint32(v)
+}
+
+func modeInt(s string) int32 {
+	v := must(strconv.ParseInt(s, 10, 32))
+	if v < math.MinInt32 || v > math.MaxInt32 {
+		panic("mode order exceeds int32")
+	}
+	return int32(v)
+}
+
 func modeCall[T Float](name, input string) ([]T, error) {
 	a := args[T](input)
 	var v T
@@ -41,11 +57,11 @@ func modeCall[T Float](name, input string) ([]T, error) {
 		v, e = DivergenceHalfAngleM2(a[0], a[1], a[2], a[3])
 	default:
 		raw := strings.Split(input, ";")
-		p := uint32(must(strconv.ParseUint(raw[2], 10, 32)))
+		p := modeUint(raw[2])
 		if name == "gouy_phase_hermite_gauss" {
-			v, e = GouyPhaseHermiteGauss(a[0], a[1], p, uint32(must(strconv.ParseUint(raw[3], 10, 32))))
+			v, e = GouyPhaseHermiteGauss(a[0], a[1], p, modeUint(raw[3]))
 		} else {
-			v, e = GouyPhaseLaguerreGauss(a[0], a[1], p, int32(must(strconv.ParseInt(raw[3], 10, 32))))
+			v, e = GouyPhaseLaguerreGauss(a[0], a[1], p, modeInt(raw[3]))
 		}
 	}
 	return []T{v}, e
