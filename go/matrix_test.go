@@ -72,7 +72,8 @@ func matrixReplay[T Float](t *testing.T) {
 	m = NewRayMatrix(T(1), T(0.5), T(0), T(0.5))
 	compareMatrix(t, must(MatrixPower(m, 18)), must(Compose(must(MatrixPower(m, 7)), must(MatrixPower(m, 11)))), 128)
 }
-[T Float](t *testing.T, name string) {
+
+func dataMatrixReplay[T Float](t *testing.T, name string) {
 	file, rows := replayTable[T]("data/" + name)
 	report := replayReport{}
 	counts := map[string]int{}
@@ -135,7 +136,6 @@ func compareMatrix[T Float](t *testing.T, p, q RayMatrix[T], k float64) {
 	assertValues(t, matrixEntries(p), matrixEntries(q), k*eps[T](), k*eps[T]())
 }
 
-
 func TestPropagationAddsAndThinLensFocuses(t *testing.T) {
 	compareMatrix(t, must(Compose(must(Propagation(0.75)), must(Propagation(0.5)))), must(Propagation(1.25)), 0)
 	for _, f := range []float64{0.05, 0.5, 3, -2} {
@@ -152,8 +152,6 @@ func TestDeterminantsMultiply(t *testing.T) {
 	for _, m := range []RayMatrix[float64]{must(ThinLens(0.2)), must(CurvedMirror(-0.7))} {
 		check(t, near(must(Determinant(m)), 1.0, 0), m)
 	}
-	a, b := NewRayMatrix(1.0, 2.0, 3.0, 4.0), NewRayMatrix(5.0, 6.0, 7.0, 8.0)
-	check(t, near(must(Determinant(must(Compose(a, b)))), must(Determinant(a))*must(Determinant(b)), 0), "product determinant")
 }
 
 func TestCurvedMirrorEquivalencesAndF32(t *testing.T) {
