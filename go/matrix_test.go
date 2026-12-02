@@ -90,7 +90,11 @@ func dataMatrixReplay[T Float](t *testing.T, name string) {
 			if row[0] == "grin_medium" {
 				m, e = GrinMedium(a[0], a[1])
 			} else {
-				m, e = MatrixPower(matrix(a), uint32(must(strconv.ParseUint(row[2], 10, 32))))
+				n, err := strconv.ParseUint(row[2], 10, 32)
+				if err != nil {
+					t.Fatal(err)
+				}
+				m, e = MatrixPower(matrix(a), uint32(n))
 			}
 			y = matrixEntries(m)
 		} else {
@@ -123,7 +127,7 @@ func dataMatrixReplay[T Float](t *testing.T, name string) {
 			}
 		}
 	}
-	check(t, (name == "grin_power" && len(counts) == 2 && counts["grin_medium"] >= 20 && counts["matrix_power"] >= 20) || (name == "real_ray" && report.Rows == 272 && report.ErrorRows == 62), name, report, counts)
+	check(t, matrixCounts(name, counts, report), name, report, counts)
 	t.Logf("%s: %+v", file, report)
 }
 
@@ -225,4 +229,8 @@ func TestRealTransferReturns(t *testing.T) {
 	check(t, math.Abs(there.Height-1.3) <= 1e-15 && math.Abs(back.Height-r.Height) <= 1e-15 && math.Float64bits(back.Slope) == math.Float64bits(r.Slope), there, back)
 	_, e := RealTransfer(math.NaN(), r)
 	check(t, errorMatches(e, "distance"), e)
+}
+
+func matrixCounts(name string, counts map[string]int, report replayReport) bool {
+	return (name == "grin_power" && len(counts) == 2 && counts["grin_medium"] >= 20 && counts["matrix_power"] >= 20) || (name == "real_ray" && report.Rows == 272 && report.ErrorRows == 62)
 }
