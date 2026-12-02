@@ -31,7 +31,7 @@ static void check(int condition, const char *name)
     LAYOUT(rm_paraxial_complex##S, im, 2, 1, T); \
     LAYOUT(rm_paraxial_waist##S, position, 2, 1, T); \
     LAYOUT(rm_paraxial_image##S, magnification, 2, 1, T); \
-    LAYOUT(rm_paraxial_cardinal_points_data##S, back_nodal_point, 7, 6, T); \
+    LAYOUT(rm_paraxial_cardinal_points_result##S, back_nodal_point, 7, 6, T); \
     LAYOUT(rm_paraxial_seidel_sums##S, distortion, 5, 4, T); \
     check(rm_paraxial_thin_lens##S(0, &out, NULL) == 257, "lens error" #S); \
     check(out.a == 17 && out.b == 19 && out.c == 23 && out.d == 29, "marker" #S); \

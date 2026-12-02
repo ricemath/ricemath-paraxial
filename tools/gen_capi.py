@@ -55,11 +55,10 @@ def require(condition: object, message: str) -> None:
 
 def c_name(name: str) -> str:
     """Convert a Rust C model name to its public C spelling."""
-    name += "Data" if name == "RmParaxialCardinalPoints" else ""
     return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
 
 
-def c_type(kind: str, models: set[str]) -> str:
+def c_type(kind: str, models: dict[str, str]) -> str:
     """Map only supported Rust C ABI types; reject unknown syntax."""
     kind = kind.strip()
     if kind in SCALARS:
@@ -69,12 +68,12 @@ def c_type(kind: str, models: set[str]) -> str:
             return qualifier + c_type(kind[len(prefix):], models) + " *"
     generic = re.fullmatch(r"(RmParaxial\w+)(?:<(f64|f32)>)?", kind)
     if generic and generic[1] in models:
-        return c_name(generic[1]) + ("_f32" if generic[2] == "f32" else "")
+        return models[generic[1]] + ("_f32" if generic[2] == "f32" else "")
     msg = f"unsupported type: {kind}"
     raise ValueError(msg)
 
 
-def declaration(name: str, args: str, result: str, models: set[str]) -> str:
+def declaration(name: str, args: str, result: str, models: dict[str, str]) -> str:
     """Map a signature and enforce the caller-owned detail contract."""
     parts = [part.split(":", 1) for part in split_args(args)]
     require(name in FIXED or bool(parts and parts[-1] ==
@@ -101,6 +100,14 @@ def generate(source: str) -> str:
             "unmapped #[unsafe(no_mangle)] declaration")
     templates = [m for m in functions if m[1] == "$name"]
     events.extend((m.start(), 5, m) for m in functions if m[1] != "$name")
+    exported = {m[1] for m in functions if m[1] != "$name"}
+    for _, tag, match in events:
+        if tag in (2, 3):
+            args = split_args(match[1])
+            exported.update(args[1:3] if tag == 2 else args[:1])
+    # C typedefs and functions share a namespace: disambiguate only colliding models.
+    models = {name: c_name(name) + ("_result" if c_name(name) in exported else "")
+              for name in models}
     lines, groups = [PREAMBLE], set()
     for offset, tag, match in sorted(events):
         try:
@@ -113,7 +120,7 @@ def generate(source: str) -> str:
 
 
 def render(tag: int, match: re.Match[str], templates: list[re.Match[str]],
-           models: set[str], groups: set[str]) -> list[str]:
+           models: dict[str, str], groups: set[str]) -> list[str]:
     """Render one constant, struct or export without reading implementation bodies."""
     if tag == 0:
         c_type(match[2], models)
@@ -123,9 +130,9 @@ def render(tag: int, match: re.Match[str], templates: list[re.Match[str]],
         name, _, doc, *fields = split_args(match[1])
         members = [re.fullmatch(r'(\w+): "([^"]+)"', field) for field in fields]
         require(all(members), f"unsupported structure: {match[0]}")
-        return [f"/* {doc.strip(chr(34))} */ typedef struct {c_name(name)}{suffix} {{ " + " ".join(
+        return [f"/* {doc.strip(chr(34))} */ typedef struct {models[name]}{suffix} {{ " + " ".join(
                 f"{scalar} {m[1]}; /* {m[2]} */" for m in members if m) +
-            f" }} {c_name(name)}{suffix};"
+            f" }} {models[name]}{suffix};"
                 for scalar, suffix in (("double", ""), ("float", "_f32"))]
     if tag == 4:
         fields = re.findall(r"(?:    /// ([^\n]+)\n)?    pub (\w+): ([^\n]+),", match[2])
@@ -135,14 +142,14 @@ def render(tag: int, match: re.Match[str], templates: list[re.Match[str]],
             body.append((f"char {field}[{array[1]}];" if array else
                          f"{c_type(kind, models)} {field};") + f" /* {doc} */")
         require(len(fields) == match[2].count("pub "), "unsupported detail field")
-        return [f"typedef struct {c_name(match[1])} {{ {' '.join(body)} }} {c_name(match[1])};"]
+        return [f"typedef struct {models[match[1]]} {{ {' '.join(body)} }} {models[match[1]]};"]
     if tag == 5:
         return [declaration(match[1], match[2], match[3].strip(), models)]
     return macro_exports(tag, match, templates, models, groups)
 
 
 def macro_exports(tag: int, match: re.Match[str], templates: list[re.Match[str]],
-                  models: set[str], groups: set[str]) -> list[str]:
+                  models: dict[str, str], groups: set[str]) -> list[str]:
     """Expand export macro shapes from their actual Rust signatures."""
     lines = []
     if tag == 3:
