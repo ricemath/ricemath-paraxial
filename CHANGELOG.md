@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_paraxial.h`, every function in f64 and f32, not published).
+
 ## 0.1.0
 
 First release candidate; the owner publishes (`docs/release-checklist-0.1.md`). Functions by module (25):
