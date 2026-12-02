@@ -357,7 +357,7 @@ pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error
 /// Method (direction cosines, no trigonometric function): with `L = t / sqrt(1 + t^2)`,
 /// `M = 1 / sqrt(1 + t^2)` and `B = M - c y L`, the path to the near root is
 /// `s = c y^2 / (B + sqrt(B^2 - c^2 y^2))`; the point is `(y + s L, s M)`; the unit normal is
-/// `N = (c Y, 1 - c Z)`; `cos I = L N_y + M N_z`, `sin I = L N_z - M N_y`;
+/// `N = (-c Y, 1 - c Z)`; `cos I = L N_y + M N_z`, `sin I = L N_z - M N_y`;
 /// with `mu = n / n'`, `cos I' = sqrt(1 - mu^2 sin^2 I)` and
 /// `g = (n'^2 - n^2) / n'^2 / (cos I' + mu cos I)` the new direction is `mu d + g N`; the
 /// slope is `d_y / d_z` and the height at the vertex plane is `Y - Z d_y / d_z`.
@@ -406,7 +406,7 @@ pub fn real_refract<T: Float>(
     }
     let s = c * y * y / (b + disc.sqrt());
     let (py, pz) = (y + s * l, s * m);
-    let (ny, nz) = (c * py, T::ONE - c * pz);
+    let (ny, nz) = (T::ZERO - c * py, T::ONE - c * pz);
     let cos_i = l * ny + m * nz;
     let sin_i = l * nz - m * ny;
     let mu = index_before / index_after;
