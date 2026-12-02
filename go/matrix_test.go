@@ -72,7 +72,10 @@ func dataMatrixReplay[T Float](t *testing.T, name string) {
 			if row[0] == "grin_medium" {
 				m, e = GrinMedium(a[0], a[1])
 			} else {
-				n := must(strconv.ParseUint(row[2], 10, 32))
+				n, err := strconv.ParseUint(row[2], 10, 32)
+				if err != nil {
+					t.Fatal(err)
+				}
 				m, e = MatrixPower(matrix(a), uint32(n))
 			}
 			y = matrixEntries(m)
