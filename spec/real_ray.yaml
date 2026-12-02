@@ -1,0 +1,27 @@
+name: real_ray
+module: matrix
+status: implemented
+row: PARAXIAL-REAL-RAY-TRACE-SPHERICAL-SURFACE
+functions: [real_refract, real_transfer]
+signatures: |
+  pub fn real_refract<T: Float>(curvature: T, index_before: T, index_after: T, ray: Ray<T>) -> Result<Ray<T>, Error>
+  pub fn real_transfer<T: Float>(distance: T, ray: Ray<T>) -> Result<Ray<T>, Error>
+summary: "Exact meridional ray through a spherical refracting surface and a straight transfer"
+fixture: ../data/real_ray.tsv real_refract
+formula: "s=c y^2/(B+sqrt(B^2-c^2 y^2)), B=M-c y L; N=(-c Y,1-c Z); vector Snell law; y'=Y-Z tan U'; transfer y+d tan U"
+range_note: "Ray (y, tan U) at the vertex plane; NoValue on a miss, total internal reflection, backward incidence or abs(U') >= pi/2."
+citations:
+  - source: "Exact meridional ray tracing through a sphere; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath vector geometry and vector Snell law"
+    test: tests/real_ray.rs
+  - route: X
+    what: "numpy float64 angle form"
+    test: tests/real_ray.rs
+  - route: P
+    what: "Paraxial limit against trace_ray(curved_interface), reversed ray, plane Snell law, transfer round trip"
+    test: tests/real_ray.rs
+types: [f32, f64]
