@@ -32,16 +32,20 @@ def closed(i: int, a: list[Scalar], one: int | np.floating = 1) -> list[Scalar]:
     return [aa, (aa * d - r) / c, c, d]
 
 
+def propagation(s: Scalar) -> mp.matrix:
+    """Build free propagation with the shared oracle's element definitions."""
+    a = F.propagation_o([s])
+    return mp.matrix([[a["a"], a["b"]], [a["c"], a["d"]]])
+
+
 def independent(i: int, a: list[mp.mpf]) -> list[mp.mpf]:
     """Solve B'=0 by an explicit product; reconstruct via principal-plane translations."""
     if i == 0:
-        m = mp.matrix([a[:2], a[2:4]]) * F._mat([1, a[4], 0, 1])
-        def product(z: mp.mpf) -> mp.matrix:
-            return F._mat([1, z, 0, 1]) * m
-        z = -product(0)[0, 1] / mp.diff(lambda z: product(z)[0, 1], 0)
-        return [z, product(z)[0, 0]]
+        m = mp.matrix([a[:2], a[2:4]]) * propagation(a[4])
+        z = -m[0, 1] / mp.diff(lambda z: (propagation(z) * m)[0, 1], 0)
+        return [z, (propagation(z) * m)[0, 0]]
     p, h, k, n, q = a
-    m = F._mat([1, -k, 0, 1]) * mp.matrix([[1, 0], [-p / q, n / q]]) * F._mat([1, h, 0, 1])
+    m = propagation(-k) * mp.matrix([[1, 0], [-p / q, n / q]]) * propagation(h)
     return list(m)
 
 
@@ -51,7 +55,7 @@ def cases(i: int) -> list[tuple[list[Scalar], str]]:
     for j in range(12):
         n, q, g = mp.mpf(1), mp.mpf(1 + (j % 3) / 4), mp.mpf("1.5")
         t, p1, p2 = mp.mpf(j + 1) / 64, mp.mpf(j + 1) / 4, mp.mpf(2 - j) / 8
-        m = (mp.matrix([[1, 0], [-p2 / q, g / q]]) * F._mat([1, t, 0, 1])
+        m = (mp.matrix([[1, 0], [-p2 / q, g / q]]) * propagation(t)
              * mp.matrix([[1, 0], [-p1 / g, n / g]]))
         if i == 1:
             a = [-q * m[1, 0], (m[1, 1] - n / q) / m[1, 0],
@@ -61,7 +65,7 @@ def cases(i: int) -> list[tuple[list[Scalar], str]]:
             if j < 4:
                 m = mp.matrix([[1, 0], [-2, 1]])
             elif j >= 8:
-                m = mp.matrix([[1, 0], [1, 1]]) * F._mat([1, t, 0, 1]) * mp.matrix([[1, 0], [-2, 1]])
+                m = mp.matrix([[1, 0], [1, 1]]) * propagation(t) * mp.matrix([[1, 0], [-2, 1]])
             a = [*m, [mp.mpf("-0.5"), mp.mpf("0.25"), mp.mpf("0.50001"), mp.mpf(3)][j % 4]]
         rows.append((a, "-"))
     base: list[Scalar] = [1, 0, -2, 1, 1] if i == 0 else [2, 0, 0, 1, 1]
