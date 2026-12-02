@@ -25,7 +25,7 @@ func cardinalReplay[T Float](t *testing.T) {
 	replayModule(t, cardinalCall[T], []string{"cardinal_points"}, [][]string{{"power", "front_focal_point", "back_focal_point", "front_principal_point", "back_principal_point", "front_nodal_point", "back_nodal_point"}}, []int{79}, []int{9})
 	for _, name := range []string{"system_image", "matrix_from_cardinal"} {
 		r := replayData(t, "system_image", name, func(a []T) ([]T, error) { return cardinalCall(name, a) })
-		check(t, r.Rows == 39, "system rows", r)
+		check(t, r.Rows == map[string]int{"system_image": 20, "matrix_from_cardinal": 19}[name], "system rows", r)
 	}
 }
 func TestCardinalReplay(t *testing.T) { cardinalReplay[float64](t); cardinalReplay[float32](t) }
