@@ -89,7 +89,7 @@ def errors(dtype: type) -> list[str]:
     bad.extend(("best_form_shape", [1.5, v], "position")
                for v in [float("nan"), float("inf"), -float("inf")])
     bad.append(("best_form_shape", [huge, huge], "NoValue"))
-    return ["\t".join([fn, "-", ";".join(str(v) for v in a), err, "-", "-", "-", "-", "-"])
+    return ["\t".join([fn, "-", ";".join(str(v) for v in a), err, *["-"]*6])
             for fn, a, err in bad]
 
 
