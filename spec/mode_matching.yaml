@@ -1,0 +1,24 @@
+name: mode_matching
+module: beam
+status: implemented
+row: MODE-OVERLAP-AND-MODE-MATCHING
+functions: [mode_overlap, mode_matching_distances]
+signatures: |
+  pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error>
+  pub fn mode_matching_distances<T: Float>(waist_in: T, waist_out: T, focal_length: T, wavelength: T, index: T) -> Result<(T, T), Error>
+summary: Coaxial TEM00 coupling and thin-lens waist matching in one medium.
+fixture: ../data/mode_matching.tsv mode_overlap
+formula: "overlap=4 Im(q1) Im(q2)/((Re(q1)-Re(q2))^2+(Im(q1)+Im(q2))^2); f0=pi n w1 w2/lambda; X=sqrt((f-f0)(f+f0)); d1=f+(w1/w2)X; d2=f+(w2/w1)X"
+range_note: "Finite parts, positive imaginary parts; matching inputs finite and positive, checked in order. f<f0 or nonfinite output gives NoValue. Other solution: (2f-d1,2f-d2). Overlap may underflow to zero."
+citations:
+  - source: H. Kogelnik and T. Li, Laser beams and resonators (1966)
+    locator: missing
+    read: none
+validation:
+  - route: O # 60-digit closed forms, derivative scales and numpy mirror k; oracle_and_properties
+    test: tests/mode_matching.rs
+  - route: X # Normalized radial field quadrature and independent complex q law; oracle_and_properties
+    test: tests/mode_matching.rs
+  - route: P # Identity, symmetry, range and waist recovery for both solutions; oracle_and_properties
+    test: tests/mode_matching.rs
+types: [f32, f64]

@@ -164,3 +164,78 @@ pub fn waist_after_system<T: Float>(
     fields(&[radius, position])?;
     Ok(Waist::new(radius, position))
 }
+/// TEM00 power coupling of two coaxial Gaussian beams at one plane.
+/// # Usage
+/// Use `q = z + i zR` in the same medium, wavelength and length unit.
+/// Finite parts, positive imaginary parts. Scaled norm; tiny coupling may underflow.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid `q1`/`q2`; [`Error::NoValue`] for overflow.
+/// # Examples
+/// ```
+/// use ricemath_paraxial::{beam::mode_overlap, Complex};
+/// let q = Complex::new(0.0_f64, 1.0);
+/// assert!((mode_overlap(q, q).unwrap() - 1.0).abs() < 1e-15);
+/// ```
+/// # See also
+/// [`transform_q`], [`mode_matching_distances`].
+pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error> {
+    for (name, q) in [("q1", q1), ("q2", q2)] {
+        if !q.re.is_finite() || !q.im.is_finite() || q.im <= T::ZERO {
+            return Err(invalid(
+                name,
+                "finite parts and positive imaginary part required",
+            ));
+        }
+    }
+    let difference = q1.re - q2.re;
+    let (difference, im1, im2) = if difference.is_finite() {
+        (difference, q1.im, q2.im)
+    } else {
+        let half = T::HALF;
+        (q1.re * half - q2.re * half, q1.im * half, q2.im * half)
+    };
+    let scale = difference.abs().max(im1).max(im2);
+    let (x, a, b) = (difference / scale, im1 / scale, im2 / scale);
+    let norm = x.hypot(a + b);
+    let result = (T::TWO * a / norm) * (T::TWO * b / norm);
+    fields(&[result])?;
+    Ok(result.min(T::ONE))
+}
+/// Thin-lens distances between two specified Gaussian waists.
+/// # Usage
+/// Finite positive inputs; common length unit, vacuum wavelength. For `f0 = pi n w1 w2 / wavelength`, `X = sqrt((f-f0)(f+f0))`,
+/// returns `(f+(w1/w2)X, f+(w2/w1)X)`: waist to lens and lens to waist.
+/// The other solution is `(2f-d1, 2f-d2)`, possibly with negative distances.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid inputs; [`Error::NoValue`] for `f<f0` or overflow.
+/// # Examples
+/// ```
+/// use ricemath_paraxial::beam::mode_matching_distances;
+/// let (d1, d2) = mode_matching_distances(0.001_f64, 0.001, 4.0, 1e-6, 1.0).unwrap();
+/// assert!((d1-d2).abs() < 1e-14);
+/// ```
+/// # See also
+/// [`waist_after_system`], [`mode_overlap`].
+pub fn mode_matching_distances<T: Float>(
+    waist_in: T,
+    waist_out: T,
+    focal_length: T,
+    wavelength: T,
+    index: T,
+) -> Result<(T, T), Error> {
+    check_positive("waist_in", waist_in)?;
+    check_positive("waist_out", waist_out)?;
+    check_positive("focal_length", focal_length)?;
+    check_positive("wavelength", wavelength)?;
+    check_positive("index", index)?;
+    let f0 = ((T::PI * index) * waist_in) * (waist_out / wavelength);
+    fields(&[f0])?;
+    if focal_length < f0 {
+        return Err(no_value("focal length is below the matching threshold"));
+    }
+    let x = (focal_length - f0).sqrt() * focal_length.sqrt() * (T::ONE + f0 / focal_length).sqrt();
+    let d1 = focal_length + (waist_in / waist_out) * x;
+    let d2 = focal_length + (waist_out / waist_in) * x;
+    fields(&[d1, d2])?;
+    Ok((d1, d2))
+}
