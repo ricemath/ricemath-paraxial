@@ -89,6 +89,11 @@ fn replay_f32() {
 
 fn stationary<T: Float>() {
     let t = T::from_f64;
+    let zero = thin_lens_seidel(t(1.0), t(1.5), t(2.0), t(-1.0), T::ZERO, T::ONE).unwrap();
+    assert!(zero.spherical.abs() <= T::ZERO && zero.coma.abs() <= T::ZERO);
+    assert!((zero.astigmatism - T::ONE).abs() <= T::ZERO);
+    let axial = thin_lens_seidel(t(-1.0), t(1.5), t(2.0), t(-1.0), T::ONE, T::ZERO).unwrap();
+    assert!(axial.coma.abs() <= T::ZERO && axial.astigmatism.abs() <= T::ZERO);
     for n in [1.4, 1.5, 1.9] {
         for y in [-2.0, 0.0, 2.0] {
             let x = best_form_shape(t(n), t(y)).unwrap();
