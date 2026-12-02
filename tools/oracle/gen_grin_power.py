@@ -33,6 +33,8 @@ def mirror(a: list[float], n: int, dtype: type) -> np.ndarray:
         if g == 0:
             return np.array([[1, length], [0, 1]], dtype=dtype)
         x = g * length
+        if not np.isfinite(x):
+            return np.full((2, 2), np.nan, dtype=dtype)
         s, c = dtype(math.sin(float(x))), dtype(math.cos(float(x)))
         sinc = dtype(1) - x * x / dtype(6) if abs(x) < dtype(1e-4) else s / x
         return np.array([[c, length * sinc], [-g * s, c]], dtype=dtype)
