@@ -16,14 +16,14 @@ FUNCTIONS = ("abbe_number", "partial_dispersion", "axial_colour",
              "achromat_powers", "secondary_spectrum")
 
 
-def form(i, a, component):
+def form(i: int, a: list, component: int) -> mp.mpf | np.floating:
     """Route O and typed mirror: the specified closed forms, no Rust calls."""
     if i == 0:
         d, f, c = a
         return (d - type(d)(1)) / (f - c)
     if i == 1:
-        s, l, f, c = a
-        return (s - l) / (f - c)
+        s, long, f, c = a
+        return (s - long) / (f - c)
     if i == 2:
         f, v = a
         return f / v
@@ -34,15 +34,15 @@ def form(i, a, component):
     return f * (p - q) / (v - w)
 
 
-def independent(i, a, component):
+def independent(i: int, a: list, component: int) -> np.float64:
     """Route X: numpy float64 using reciprocal dispersion and solved linear system."""
     b = list(map(np.float64, a))
     if i == 0:
         d, f, c = b
         return (d - 1) * np.reciprocal(f - c)
     if i == 1:
-        s, l, f, c = b
-        return (s - l) * np.reciprocal(f - c)
+        s, long, f, c = b
+        return (s - long) * np.reciprocal(f - c)
     if i == 2:
         f, v = b
         return f * np.reciprocal(v)
@@ -53,14 +53,17 @@ def independent(i, a, component):
     return f * ((p - q) * np.reciprocal(v - w))
 
 
-def secondary_checks():
+def secondary_checks() -> None:
     """Route S: exact lens powers linearized at d; doublet linear equations."""
     for v in range(20, 96):
         f, d, shape = mp.mpf(2), mp.mpf("1.5"), mp.mpf(1)
         delta = (d - 1) / v
         # Exact f_C-f_F has positive sign. Its first-order term is f/V;
         # finite dispersion also contains higher-order terms, absent from the API.
-        gap = lambda t: 1 / ((d - t * delta / 2 - 1) * shape) - 1 / ((d + t * delta / 2 - 1) * shape)
+        def gap(t: mp.mpf, d: mp.mpf = d, delta: mp.mpf = delta,
+                shape: mp.mpf = shape) -> mp.mpf:
+            return (1 / ((d - t * delta / 2 - 1) * shape)
+                    - 1 / ((d + t * delta / 2 - 1) * shape))
         assert mp.almosteq(mp.diff(gap, 0), f / v)
         w = mp.mpf(115 - v)
         if w != v:
@@ -70,12 +73,13 @@ def secondary_checks():
             assert abs(p1 / v + p2 / w) < mp.mpf("1e-55")
 
 
-def row(i, inputs, dtype, component=1):
+def row(i: int, inputs: tuple | list, dtype: type, component: int = 1) -> str:
     """C9 columns with rounded inputs, derivative scale and measured k >=16."""
     a = [mp.mpf(float(dtype(v))) for v in inputs]
     error = next((name for name, v in zip(NAMES[i], a, strict=True)
                   if not mp.isfinite(v) or (name.startswith("index") and v <= 0)
-                  or (name in ("focal_length", "power", "abbe", "abbe_1", "abbe_2") and v == 0)), "-")
+                  or (name in ("focal_length", "power", "abbe", "abbe_1", "abbe_2")
+                      and v == 0)), "-")
     if error == "-" and i < 2 and a[-1] == a[-2]:
         error = "index_c"
     if error == "-" and i in (3, 4) and a[-1] == a[-2 if i == 3 else -3]:
@@ -97,7 +101,7 @@ def row(i, inputs, dtype, component=1):
                       repr(float(scale)), str(k), repr(float(independent(i, a, component)))])
 
 
-def generate(date):
+def generate(date: str) -> None:
     """Generate made-up indices, signed powers, equal dispersions and errors."""
     with mp.workdps(60), np.errstate(all="ignore"):
         secondary_checks()
@@ -116,7 +120,7 @@ def generate(date):
                         (1, 50), (1, 60, 30), (1, .5, 60, .4, 30)][i]
                 for j, name in enumerate(names):
                     bads = [float("nan"), float("inf"), -float("inf")]
-                    if name.startswith("index") or name.startswith("abbe") or name in ("focal_length", "power"):
+                    if name.startswith(("index", "abbe")) or name in ("focal_length", "power"):
                         bads += [0]
                     for bad in bads:
                         a = list(base)
@@ -133,11 +137,14 @@ def generate(date):
                 if i == 4:
                     a[1] = 100
                 rows.append(row(i, a, dtype))
-            header = (f"# gen_chromatic.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; {date}; O/S 60 digits\n"
-                      "# |y-o| <= k eps scale; scale=|o|+sum|a do/da|; floor 1e-100; k>=16, 4x numpy typed-mirror error\n"
-                      "# X numpy float64; S first-order exact lens gap and independently solved doublet\n"
+            header = (f"# gen_chromatic.py 1.0; Python {platform.python_version()}; "
+                      f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; O/S 60 digits\n"
+                      "# |y-o| <= k eps scale; scale=|o|+sum|a do/da|; floor 1e-100; "
+                      "k>=16, 4x numpy typed-mirror error\n"
+                      "# X numpy float64; S first-order lens gap and solved doublet\n"
                       "# function\tvariant\targs\terror\to\to_dec\tscale\tk\tx\n")
-            (ROOT / "tests/data" / f"chromatic{suffix}.tsv").write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
+            (ROOT / "tests/data" / f"chromatic{suffix}.tsv").write_text(
+                header + "\n".join(rows) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
