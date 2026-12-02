@@ -1,0 +1,232 @@
+//! Replay both value fixtures through the exported C API and the Rust core.
+use core::ptr;
+use ricemath_paraxial::{Error, Float};
+use ricemath_paraxial_capi::*;
+
+trait Number: Float {
+    fn marker() -> Self;
+    fn bits(self) -> u64;
+}
+impl Number for f64 {
+    fn marker() -> Self { Self::from_bits(0x7ff4_dead_beef_0001) }
+    fn bits(self) -> u64 { self.to_bits() }
+}
+impl Number for f32 {
+    fn marker() -> Self { Self::from_bits(0x7fa0_beef) }
+    fn bits(self) -> u64 { u64::from(self.to_bits()) }
+}
+trait Output: Copy {
+    fn marker() -> Self;
+    fn fields(self) -> Vec<(&'static str, u64)>;
+}
+impl<T: Number> Output for T {
+    fn marker() -> Self { T::marker() }
+    fn fields(self) -> Vec<(&'static str, u64)> { vec![("-", self.bits())] }
+}
+macro_rules! output {
+    ($kind:ident, $($field:ident),+) => {
+        impl<T: Number> Output for $kind<T> {
+            fn marker() -> Self { Self { $($field: T::marker()),+ } }
+            fn fields(self) -> Vec<(&'static str, u64)> {
+                vec![$((stringify!($field), self.$field.bits())),+]
+            }
+        }
+    };
+}
+output!(RmParaxialRayMatrix, a, b, c, d);
+output!(RmParaxialRay, height, slope);
+output!(RmParaxialComplex, re, im);
+output!(RmParaxialWaist, radius, position);
+output!(RmParaxialImage, distance, magnification);
+output!(RmParaxialCardinalPoints, power, front_focal_point, back_focal_point,
+    front_principal_point, back_principal_point, front_nodal_point, back_nodal_point);
+output!(RmParaxialSeidelSums, spherical, coma, astigmatism, petzval, distortion);
+impl<T: Number> Output for (T, T) {
+    fn marker() -> Self { (T::marker(), T::marker()) }
+    fn fields(self) -> Vec<(&'static str, u64)> {
+        vec![("mirror_1", self.0.bits()), ("mirror_2", self.1.bits())]
+    }
+}
+fn detail(value: u8) -> RmParaxialErrorDetail {
+    RmParaxialErrorDetail {
+        code: i32::from(value), set: u32::from(value), expected: u64::from(value),
+        found: u64::from(value), index: u64::from(value), expected_value: f64::from(value),
+        found_value: f64::from(value), field: [core::ffi::c_char::from_ne_bytes([value]); 32], reason: [core::ffi::c_char::from_ne_bytes([value]); 128],
+    }
+}
+fn same_detail(a: RmParaxialErrorDetail, b: RmParaxialErrorDetail) -> bool {
+    a.code == b.code && a.set == b.set && a.expected == b.expected && a.found == b.found
+        && a.index == b.index && a.expected_value.to_bits() == b.expected_value.to_bits()
+        && a.found_value.to_bits() == b.found_value.to_bits()
+        && a.field == b.field && a.reason == b.reason
+}
+fn check<O: Output>(
+    core: Result<O, Error>, names: &[&str], variant: &str, error: &str,
+    call: impl Fn(&mut O, *mut RmParaxialErrorDetail) -> i32,
+) -> bool {
+    let mut out = O::marker();
+    let mut actual_detail = detail(85);
+    let code = call(&mut out, &raw mut actual_detail);
+    match core {
+        Ok(expected) => {
+            let fields = expected.fields();
+            code == 0 && error == "-" && out.fields() == fields
+                && (variant == "-" || fields.iter().any(|(name, _)| *name == variant))
+                && same_detail(actual_detail, detail(0))
+        }
+        Err(e) => {
+            let mut fresh = O::marker();
+            let null_code = call(&mut fresh, ptr::null_mut());
+            let fixture_code = if error == "NoValue" { Some(2) } else {
+                error.strip_prefix("InvalidInput:").and_then(|field| {
+                    names.iter().position(|name| *name == field)
+                        .map(|i| 1 + (i32::try_from(i).expect("argument position") + 1) * 256)
+                })
+            };
+            code == error_code(&e, names) && fixture_code == Some(code)
+                && out.fields() == O::marker().fields() && null_code == code
+                && fresh.fields() == O::marker().fields()
+                && same_detail(actual_detail, fault_of(&e, names).detail())
+        }
+    }
+}
+macro_rules! input {
+    (T, $a:ident) => { $a.next().expect("scalar") };
+    (RayMatrix, $a:ident) => { RmParaxialRayMatrix {
+        a: input!(T, $a), b: input!(T, $a), c: input!(T, $a), d: input!(T, $a) } };
+    (Ray, $a:ident) => { RmParaxialRay { height: input!(T, $a), slope: input!(T, $a) } };
+    (Complex, $a:ident) => { RmParaxialComplex { re: input!(T, $a), im: input!(T, $a) } };
+    (Waist, $a:ident) => { RmParaxialWaist { radius: input!(T, $a), position: input!(T, $a) } };
+    (Elements, $a:ident) => {{
+        let mut elements = Vec::new();
+        while $a.len() > 0 { elements.push(input!(RayMatrix, $a)); }
+        elements
+    }};
+}
+macro_rules! core_arg {
+    (Elements, $a:ident) => { &$a.iter().copied().map(Into::into).collect::<Vec<_>>() };
+    ($kind:ident, $a:ident) => { $a.into() };
+}
+macro_rules! c_arg {
+    (T, $a:ident) => { $a };
+    ($kind:ident, $a:ident) => { &$a };
+}
+macro_rules! c_call {
+    ($f:expr, $out:ident, $detail:ident; Elements: $a:ident) => {{
+        // SAFETY: the vector pointer is aligned and non-null even when empty; outputs are disjoint locals.
+        unsafe { $f($a.as_ptr(), $a.len(), $out, $detail) }
+    }};
+    ($f:expr, $out:ident, $detail:ident; Spots: $($a:ident),+) => {{
+        // SAFETY: both scalar outputs and the optional detail are disjoint writable locals.
+        unsafe { $f($($a,)+ &raw mut $out.0, &raw mut $out.1, $detail) }
+    }};
+    ($f:expr, $out:ident, $detail:ident; $outkind:ident; $($kind:ident: $a:ident),+) => {{
+        // SAFETY: input structs are initialized locals; output and optional detail are disjoint writable locals.
+        unsafe { $f($(c_arg!($kind, $a),)+ $out, $detail) }
+    }};
+}
+macro_rules! invoke {
+    ($f:expr, $out:ident, $detail:ident; Elements; Elements: $a:ident) => {
+        c_call!($f, $out, $detail; Elements: $a)
+    };
+    ($f:expr, $out:ident, $detail:ident; Spots; $(T: $a:ident),+) => {
+        c_call!($f, $out, $detail; Spots: $($a),+)
+    };
+    ($f:expr, $out:ident, $detail:ident; $outkind:ident; $($kind:ident: $a:ident),+) => {
+        c_call!($f, $out, $detail; $outkind; $($kind: $a),+)
+    };
+}
+macro_rules! names {
+    (Elements; $a:ident) => { &["elements", "elements_len", "out"] };
+    (Spots; $($a:ident),+) => { &[$(stringify!($a),)+ "out_mirror_1", "out_mirror_2"] };
+    ($out:ident; $($a:ident),+) => { &[$(stringify!($a),)+ "out"] };
+}
+macro_rules! out_type {
+    (T, $t:ty) => { $t };
+    (Spots, $t:ty) => { ($t, $t) };
+    (Elements, $t:ty) => { RmParaxialRayMatrix<$t> };
+    ($kind:ident, $t:ty) => { $kind<$t> };
+}
+macro_rules! select64 { ($a:ident, $b:ident) => { $a }; }
+macro_rules! select32 { ($a:ident, $b:ident) => { $b }; }
+macro_rules! precision {
+    ($test:ident, $t:ty, $select:ident, $file:literal, $rows:literal, $errors:literal;
+        $($module:ident::$core:ident, $c64:ident, $c32:ident,
+          ($($arg:ident: $kind:ident),+) -> $outkind:ident;)+) => {
+        #[test]
+        fn $test() {
+            let started = std::time::Instant::now();
+            let mut lines = include_str!($file).lines().filter(|line| !line.starts_with('#'));
+            let columns: Vec<_> = lines.next().expect("column header").split('\t').collect();
+            let column = |name| columns.iter().position(|c| *c == name).expect("column");
+            let [cf, cv, ca, ce] = ["function", "variant", "args", "error"].map(column);
+            let mut counts = std::collections::BTreeMap::new();
+            let mut failures = Vec::new();
+            let (mut rows, mut errors) = (0, 0);
+            for line in lines {
+                let row: Vec<_> = line.split('\t').collect();
+                assert_eq!(row.len(), columns.len());
+                let values: Vec<$t> = if row[ca] == "-" { Vec::new() } else {
+                    row[ca].split(';').map(|v| <$t>::from_f64(v.parse::<f64>().expect("number"))).collect()
+                };
+                let mut args = values.into_iter();
+                let ok = match row[cf] {
+                    $(stringify!($core) => {
+                        $(let $arg = input!($kind, args);)+
+                        let result: Result<out_type!($outkind, $t), Error> =
+                            ricemath_paraxial::$module::$core::<$t>($(core_arg!($kind, $arg)),+).map(Into::into);
+                        check(result, names!($outkind; $($arg),+),
+                            row[cv], row[ce], |out, detail| {
+                                invoke!($select!($c64, $c32), out, detail; $outkind; $($kind: $arg),+)
+                            })
+                    },)+
+                    _ => false,
+                };
+                assert!(args.next().is_none(), "unconsumed arguments: {}", row[cf]);
+                rows += 1;
+                errors += usize::from(row[ce] != "-");
+                *counts.entry(row[cf]).or_insert(0_usize) += 1;
+                if !ok { failures.push(format!("{} {} variant={} args={}", $file, row[cf], row[cv], row[ca])); }
+            }
+            eprintln!("{}: {rows} rows, {errors} error rows, {:?}", $file, started.elapsed());
+            assert_eq!((rows, errors), ($rows, $errors));
+            assert_eq!(counts.len(), 25);
+            $(assert!(counts.contains_key(stringify!($core)), "missing {}", stringify!($core));)+
+            assert!(failures.is_empty(), "{} differences:\n{}", failures.len(),
+                failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+        }
+    };
+}
+macro_rules! table {
+    ($test:ident, $t:ty, $select:ident, $file:literal, $rows:literal, $errors:literal) => {
+        precision!($test, $t, $select, $file, $rows, $errors;
+            matrix::propagation, rm_paraxial_propagation, rm_paraxial_propagation_f32, (distance: T) -> RmParaxialRayMatrix;
+            matrix::thin_lens, rm_paraxial_thin_lens, rm_paraxial_thin_lens_f32, (focal_length: T) -> RmParaxialRayMatrix;
+            matrix::curved_mirror, rm_paraxial_curved_mirror, rm_paraxial_curved_mirror_f32, (curvature: T) -> RmParaxialRayMatrix;
+            matrix::curved_interface, rm_paraxial_curved_interface, rm_paraxial_curved_interface_f32, (curvature: T, index_before: T, index_after: T) -> RmParaxialRayMatrix;
+            matrix::compose, rm_paraxial_compose, rm_paraxial_compose_f32, (second: RayMatrix, first: RayMatrix) -> RmParaxialRayMatrix;
+            matrix::trace_ray, rm_paraxial_trace_ray, rm_paraxial_trace_ray_f32, (m: RayMatrix, ray: Ray) -> RmParaxialRay;
+            matrix::determinant, rm_paraxial_determinant, rm_paraxial_determinant_f32, (m: RayMatrix) -> T;
+            gaussian::rayleigh_range, rm_paraxial_rayleigh_range, rm_paraxial_rayleigh_range_f32, (waist_radius: T, wavelength: T, index: T) -> T;
+            gaussian::beam_radius, rm_paraxial_beam_radius, rm_paraxial_beam_radius_f32, (waist_radius: T, rayleigh_range: T, z: T) -> T;
+            gaussian::wavefront_curvature, rm_paraxial_wavefront_curvature, rm_paraxial_wavefront_curvature_f32, (rayleigh_range: T, z: T) -> T;
+            gaussian::gouy_phase, rm_paraxial_gouy_phase, rm_paraxial_gouy_phase_f32, (rayleigh_range: T, z: T) -> T;
+            gaussian::divergence_half_angle, rm_paraxial_divergence_half_angle, rm_paraxial_divergence_half_angle_f32, (waist_radius: T, wavelength: T, index: T) -> T;
+            gaussian::waist_from_beam, rm_paraxial_waist_from_beam, rm_paraxial_waist_from_beam_f32, (beam_radius: T, curvature: T, wavelength: T, index: T) -> RmParaxialWaist;
+            beam::transform_q, rm_paraxial_transform_q, rm_paraxial_transform_q_f32, (m: RayMatrix, q: Complex) -> RmParaxialComplex;
+            beam::waist_after_system, rm_paraxial_waist_after_system, rm_paraxial_waist_after_system_f32, (m: RayMatrix, waist: Waist, wavelength: T, index_in: T, index_out: T) -> RmParaxialWaist;
+            cavity::g_parameter, rm_paraxial_g_parameter, rm_paraxial_g_parameter_f32, (length: T, curvature: T) -> T;
+            cavity::cavity_waist, rm_paraxial_cavity_waist, rm_paraxial_cavity_waist_f32, (length: T, curvature_1: T, curvature_2: T, wavelength: T) -> RmParaxialWaist;
+            cavity::gouy_phase_one_pass, rm_paraxial_gouy_phase_one_pass, rm_paraxial_gouy_phase_one_pass_f32, (length: T, curvature_1: T, curvature_2: T) -> T;
+            lens::thick_lens_matrix, rm_paraxial_thick_lens_matrix, rm_paraxial_thick_lens_matrix_f32, (curvature_1: T, curvature_2: T, thickness: T, lens_index: T, medium_index: T) -> RmParaxialRayMatrix;
+            lens::thick_lens_focal_length, rm_paraxial_thick_lens_focal_length, rm_paraxial_thick_lens_focal_length_f32, (curvature_1: T, curvature_2: T, thickness: T, lens_index: T, medium_index: T) -> T;
+            lens::thin_lens_image, rm_paraxial_thin_lens_image, rm_paraxial_thin_lens_image_f32, (focal_length: T, object_distance: T) -> RmParaxialImage;
+            cardinal::cardinal_points, rm_paraxial_cardinal_points, rm_paraxial_cardinal_points_f32, (m: RayMatrix, index_in: T, index_out: T) -> RmParaxialCardinalPoints;
+            seidel::surface_seidel, rm_paraxial_surface_seidel, rm_paraxial_surface_seidel_f32, (curvature: T, index_before: T, index_after: T, marginal: Ray, chief: Ray) -> RmParaxialSeidelSums;
+            matrix::system_matrix, rm_paraxial_system_matrix, rm_paraxial_system_matrix_f32, (elements: Elements) -> Elements;
+            cavity::mirror_spot_radii, rm_paraxial_mirror_spot_radii, rm_paraxial_mirror_spot_radii_f32, (length: T, curvature_1: T, curvature_2: T, wavelength: T) -> Spots;
+        );
+    };
+}
+table!(replay_f64, f64, select64, "../../tests/fixtures/values.tsv", 1335, 199);
+table!(replay_f32, f32, select32, "../../tests/fixtures/values_f32.tsv", 1324, 204);
