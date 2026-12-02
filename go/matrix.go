@@ -9,6 +9,7 @@ import (
 func product[T Float](s, f RayMatrix[T]) RayMatrix[T] {
 	return NewRayMatrix(T(s.A*f.A)+T(s.B*f.C), T(s.A*f.B)+T(s.B*f.D), T(s.C*f.A)+T(s.D*f.C), T(s.C*f.B)+T(s.D*f.D))
 }
+
 func matrixValue[T Float](m RayMatrix[T]) (RayMatrix[T], error) {
 	return m, finiteFields(m.A, m.B, m.C, m.D)
 }

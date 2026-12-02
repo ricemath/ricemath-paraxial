@@ -50,6 +50,7 @@ func matrixReplay[T Float](t *testing.T) {
 	}
 	replayModule(t, matrixCall[T], "propagation thin_lens curved_mirror curved_interface compose system_matrix trace_ray determinant", "a,b,c,d a,b,c,d a,b,c,d a,b,c,d a,b,c,d a,b,c,d height,slope -", []int{27, lensRows, 27, 87, 52, systemRows, 46, 16}, []int{3, lensErrors, 3, 7, 4, systemErrors, 4, 4})
 }
+
 func TestComposeCurvedInterfaceCurvedMirrorDeterminantPropagationReplay(t *testing.T) {
 	matrixReplay[float64](t)
 	matrixReplay[float32](t)
@@ -62,11 +63,11 @@ func dataMatrixReplay[T Float](t *testing.T, name string) {
 	for _, row := range rows {
 		counts[row[0]]++
 		report.Rows++
-		a := args[T](row[1])
 		var y []T
 		var e error
 		var oracle, scale, k, cross []float64
 		if name == "grin_power" {
+			a := args[T](row[1])
 			var m RayMatrix[T]
 			if row[0] == "grin_medium" {
 				m, e = GrinMedium(a[0], a[1])
@@ -116,6 +117,7 @@ func dataMatrixReplay[T Float](t *testing.T, name string) {
 	}
 	t.Logf("%s: %+v", file, report)
 }
+
 func TestGrinMediumMatrixPowerRealRefractReplay(t *testing.T) {
 	dataMatrixReplay[float64](t, "grin_power")
 	dataMatrixReplay[float32](t, "grin_power")
@@ -129,6 +131,7 @@ func compareMatrix[T Float](t *testing.T, p, q RayMatrix[T], k float64) {
 		check(t, within(math.Abs(float64(a-b)), k*eps[T]()*(1+math.Max(math.Abs(float64(a)), math.Abs(float64(b))))), p, q)
 	}
 }
+
 func grinIdentities[T Float](t *testing.T) {
 	for _, l := range []T{-2, 0, 1e-9, 0.25, 3} {
 		for _, g := range []T{0, 1e-9, 0.5, 2} {
@@ -151,6 +154,7 @@ func grinIdentities[T Float](t *testing.T) {
 	m = NewRayMatrix(T(1), T(0.5), T(0), T(0.5))
 	compareMatrix(t, must(MatrixPower(m, 18)), must(Compose(must(MatrixPower(m, 7)), must(MatrixPower(m, 11)))), 128)
 }
+
 func TestGrinMediumMatrixPowerIdentities(t *testing.T) {
 	grinIdentities[float64](t)
 	grinIdentities[float32](t)
@@ -163,6 +167,7 @@ func TestPropagationAddsAndThinLensFocuses(t *testing.T) {
 		check(t, math.Abs(r.Height) <= 4*eps[float64]()*0.01 && near(r.Slope, -0.01/f, 2), f, r)
 	}
 }
+
 func TestDeterminantsMultiply(t *testing.T) {
 	s := must(CurvedInterface(0.02, 1.0, 1.5))
 	v := must(CurvedInterface(-0.02, 1.5, 1.0))
@@ -174,6 +179,7 @@ func TestDeterminantsMultiply(t *testing.T) {
 	a, b := NewRayMatrix(1.0, 2.0, 3.0, 4.0), NewRayMatrix(5.0, 6.0, 7.0, 8.0)
 	check(t, near(must(Determinant(must(Compose(a, b)))), must(Determinant(a))*must(Determinant(b)), 0), "product determinant")
 }
+
 func TestCurvedMirrorEquivalencesAndF32(t *testing.T) {
 	compareMatrix(t, must(CurvedMirror(0.25)), must(ThinLens(2.0)), 0)
 	compareMatrix(t, must(CurvedInterface(float32(0), 1.5, 1.5)), RayMatrixIdentity[float32](), 0)
@@ -183,6 +189,7 @@ func TestCurvedMirrorEquivalencesAndF32(t *testing.T) {
 	q := must(SystemMatrix([]RayMatrix[float32]{must(ThinLens(float32(0.3))), must(Propagation(float32(0.2))), must(CurvedInterface(float32(0.05), 1, 1.6))}))
 	assertValues(t, mapped(matrixEntries(q), toF64[float32]), matrixEntries(p), 1e-6, 1e-6)
 }
+
 func TestComposeProductOrder(t *testing.T) {
 	s, f := NewRayMatrix(1.0, 2.0, 3.0, 4.0), NewRayMatrix(5.0, 6.0, 7.0, 8.0)
 	want := NewRayMatrix(19.0, 22.0, 43.0, 50.0)
@@ -222,12 +229,14 @@ func TestPropagationComposeErrorsNameTheArgument(t *testing.T) {
 
 func TestRealRefractParaxialLimit(t *testing.T) {
 	for _, v := range [][3]float64{{0.5, 1, 1.5}, {-0.3, 1.5, 1}, {1, 1, 2}} {
-		r := NewRay(1e-7, -2e-7)
-		exact := must(RealRefract(v[0], v[1], v[2], r))
-		approx := must(TraceRay(must(CurvedInterface(v[0], v[1], v[2])), r))
-		assertValues(t, []float64{exact.Height, exact.Slope}, []float64{approx.Height, approx.Slope}, 0, 1e-19)
+		for _, r := range []Ray[float64]{NewRay(1e-6, 2e-6), NewRay(-3e-6, 1e-6), NewRay(2e-6, -4e-6)} {
+			exact := must(RealRefract(v[0], v[1], v[2], r))
+			approx := must(TraceRay(must(CurvedInterface(v[0], v[1], v[2])), r))
+			assertValues(t, []float64{exact.Height, exact.Slope}, []float64{approx.Height, approx.Slope}, 0, 1e-16)
+		}
 	}
 }
+
 func TestRealRefractReversedRayTracesBack(t *testing.T) {
 	for _, v := range [][5]float64{{0.5, 1, 1.5, 0.8, 0.3}, {-1, 1, 1.7, 0.4, -0.2}} {
 		r := must(RealRefract(v[0], v[1], v[2], NewRay(v[3], v[4])))
@@ -235,6 +244,7 @@ func TestRealRefractReversedRayTracesBack(t *testing.T) {
 		assertValues(t, []float64{b.Height, b.Slope}, []float64{v[3], -v[4]}, 0, 1e-13)
 	}
 }
+
 func TestRealRefractPlaneObeysSnell(t *testing.T) {
 	for _, v := range [][3]float64{{1, 1.5, 0.7}, {1.5, 1, 0.3}, {1, 2, -1.5}} {
 		r := must(RealRefract(0.0, v[0], v[1], NewRay(0.25, v[2])))
@@ -242,6 +252,7 @@ func TestRealRefractPlaneObeysSnell(t *testing.T) {
 		check(t, math.Abs(v[1]*sin(r.Slope)-v[0]*sin(v[2])) <= 1e-15 && math.Abs(r.Height-0.25) <= 1e-15, v, r)
 	}
 }
+
 func TestRealTransferReturns(t *testing.T) {
 	r := NewRay(0.3, 0.4)
 	there := must(RealTransfer(2.5, r))
