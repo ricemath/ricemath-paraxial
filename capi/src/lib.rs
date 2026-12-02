@@ -471,7 +471,8 @@ mod tests {
                     assert_eq!((detail.set, detail.expected, detail.found), (3, 64, 65));
                     bits(out, marker.into());
                     check!($prop(0.25, &raw mut out) => 0, &raw mut detail);
-                    assert_eq!(detail, zero_detail());
+                    texts(&detail, 0, "", "");
+                    assert_eq!(detail.set, 0);
                     let mut uninit = core::mem::MaybeUninit::uninit();
                     check!($lens(0.0, &raw mut out) => 257, uninit.as_mut_ptr());
                     // SAFETY: the preceding call writes the entire detail struct.
