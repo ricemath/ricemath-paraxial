@@ -27,10 +27,7 @@ func num(s string) float64 {
 }
 
 func args[T Float](s string) []T {
-	v, e := fixture.Floats(s, ";")
-	if e != nil {
-		panic(e)
-	}
+	v := must(fixture.Floats(s, ";"))
 	a := make([]T, len(v))
 	for i, x := range v {
 		a[i] = T(x)
@@ -59,7 +56,7 @@ func abcd[T Float](m RayMatrix[T]) map[string]T {
 
 func field[T Float](v string, f map[string]T) T {
 	x, ok := f[v]
-	if !ok {
+	if !ok && v != "-" {
 		panic("no field " + v)
 	}
 	return x
@@ -177,7 +174,7 @@ func replayFile[T Float](t replaySink, file, name string, f func(string, []T) ([
 }
 func requireClose[T Float](t *testing.T, a, b T, k float64) {
 	t.Helper()
-	check(t, !(!near(a, b, k)), "close", a, b, k)
+	check(t, near(a, b, k)), "close", a, b, k
 }
 
 func TestReplayHelpers(t *testing.T) {

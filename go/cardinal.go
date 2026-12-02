@@ -9,10 +9,7 @@ func NewCardinalPoints[T Float](m RayMatrix[T], indexIn T, indexOut T) (Cardinal
 	if e := checkMatrix("m", m); e != nil {
 		return CardinalPoints[T]{}, e
 	}
-	if e := checkPositive("index_in", indexIn); e != nil {
-		return CardinalPoints[T]{}, e
-	}
-	if e := checkPositive("index_out", indexOut); e != nil {
+	if e := checkNamed(checkPositive[T], "index_in index_out", indexIn, indexOut); e != nil {
 		return CardinalPoints[T]{}, e
 	}
 	if abs(m.C) <= 0 {
@@ -47,18 +44,10 @@ func SystemImage[T Float](m RayMatrix[T], objectDistance T) (Image[T], error) {
 // dimensionless. Invalid inputs give ErrInvalidInput; zero power or
 // nonfinite results give ErrNoValue.
 func MatrixFromCardinal[T Float](power T, frontPrincipalPoint T, backPrincipalPoint T, indexIn T, indexOut T) (RayMatrix[T], error) {
-	for _, v := range []struct {
-		name  string
-		value T
-	}{{"power", power}, {"front_principal_point", frontPrincipalPoint}, {"back_principal_point", backPrincipalPoint}} {
-		if e := checkFinite(v.name, v.value); e != nil {
-			return RayMatrix[T]{}, e
-		}
-	}
-	if e := checkPositive("index_in", indexIn); e != nil {
+	if e := checkNamed(checkFinite[T], "power front_principal_point back_principal_point", power, frontPrincipalPoint, backPrincipalPoint); e != nil {
 		return RayMatrix[T]{}, e
 	}
-	if e := checkPositive("index_out", indexOut); e != nil {
+	if e := checkNamed(checkPositive[T], "index_in index_out", indexIn, indexOut); e != nil {
 		return RayMatrix[T]{}, e
 	}
 	if abs(power) <= 0 {
