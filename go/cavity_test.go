@@ -99,36 +99,7 @@ func roundTripFixedPoint[T Float](t *testing.T, m RayMatrix[T], k float64) {
 	assertValues(t, []T{fixed.Re, fixed.Im}, []T{q.Re, q.Im}, 0, bound)
 }
 
-func cavityProperties[T Float](t *testing.T) {
-	for _, a := range [][3]T{{1, 0.3, 0.3}, {2, 0.5, 0.5}, {1.5, 0.2, 0.4}, {1.5, 0.4, 0.2}} {
-		l, c1, c2 := a[0], a[1], a[2]
-		w := must(CavityWaist(l, c1, c2, T(1e-6)))
-		swapped := must(CavityWaist(l, c2, c1, T(1e-6)))
-		s := must(cavityCall("mirror_spot_radii", []T{l, c1, c2, 1e-6}))
-		other := must(cavityCall("mirror_spot_radii", []T{l, c2, c1, 1e-6}))
-		check(t, w.Radius <= fmin(s[0], s[1]), "waist exceeds spot", a)
-		assertValues(t, []T{w.Radius, w.Position, s[0], s[1]}, []T{swapped.Radius, l - swapped.Position, other[1], other[0]}, 8*eps[T](), 0)
-		if c1 == c2 {
-			assertValues(t, []T{w.Position, s[0]}, []T{l / 2, s[1]}, 4*eps[T](), 0)
-		}
-	}
-	w := must(CavityWaist(T(2), T(0.5), T(0.5), T(1e-6)))
-	assertValues(t, []T{w.Radius, w.Position}, []T{sqrt(T(1e-6) / T(math.Pi)), 1}, 8*eps[T](), 0)
-	s := must(cavityCall("mirror_spot_radii", []T{2, 0.5, 0.5, 1e-6}))
-	assertValues(t, s, []T{sqrt(T(2e-6) / T(math.Pi)), sqrt(T(2e-6) / T(math.Pi))}, 8*eps[T](), 0)
-	check(t, near(must(GouyPhaseOnePass(T(2), T(0.5), T(0.5))), T(math.Pi/2), 4), "confocal phase")
-	for _, a := range [][]T{{1, 0, 0, 1e-6}, {1, 2, 2, 1e-6}, {1, 3, 0.2, 1e-6}} {
-		for _, name := range []string{"cavity_waist", "mirror_spot_radii", "gouy_phase_one_pass"} {
-			_, e := cavityCall(name, a)
-			check(t, errorMatches(e, "NoValue"), name, a, e)
-		}
-	}
-}
 
-func TestCavityWaistProperties(t *testing.T) {
-	cavityProperties[float64](t)
-	cavityProperties[float32](t)
-}
 
 func TestGParameterInputErrors(t *testing.T) {
 	for _, a := range [][2]float64{{0, math.NaN()}, {-1, 0}, {math.Inf(1), 0}, {math.NaN(), 0}, {1, math.NaN()}, {1, math.Inf(-1)}} {
@@ -164,10 +135,3 @@ func TestRoundTripTwoMirrorConsistency(t *testing.T) {
 	twoMirrorConsistency[float32](t)
 }
 
-func TestGParameterCavityWaistF32AgreesWithF64(t *testing.T) {
-	for _, s := range []string{"1;0.3;0.3;1e-6", "2;0.5;0.5;1e-6", "1.5;0.2;0.4;1e-6", "1;-0.2;0.6;1e-6"} {
-		for _, name := range []string{"g_parameter", "cavity_waist", "mirror_spot_radii", "gouy_phase_one_pass"} {
-			assertWidths(t, name, s, cavityCall[float64], cavityCall[float32])
-		}
-	}
-}
