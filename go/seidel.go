@@ -69,20 +69,17 @@ func advanceSeidelRays[T Float](c, n, n2, gap T, marginal, chief Ray[T]) (Ray[T]
 	if e != nil {
 		return Ray[T]{}, Ray[T]{}, e
 	}
-	marginal, e = TraceRay(m, marginal)
-	if e != nil {
-		return Ray[T]{}, Ray[T]{}, e
+	for _, ray := range []*Ray[T]{&marginal, &chief} {
+		*ray, e = TraceRay(m, *ray)
+		if e != nil {
+			return Ray[T]{}, Ray[T]{}, e
+		}
+		*ray, e = TraceRay(space, *ray)
+		if e != nil {
+			return Ray[T]{}, Ray[T]{}, e
+		}
 	}
-	marginal, e = TraceRay(space, marginal)
-	if e != nil {
-		return Ray[T]{}, Ray[T]{}, e
-	}
-	chief, e = TraceRay(m, chief)
-	if e != nil {
-		return Ray[T]{}, Ray[T]{}, e
-	}
-	chief, e = TraceRay(space, chief)
-	return marginal, chief, e
+	return marginal, chief, nil
 }
 
 // SystemSeidel returns the traversal-order sum of SurfaceSeidel, refracting
