@@ -204,7 +204,7 @@ outputs with the block below.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
-system_matrix: 0 0.6 -2 0
+system_matrix: 0 0.5 -2 0
 rayleigh_range: 4.9630215696521223
 cavity_waist: 0.00029537738183635283 0.25
 cardinal_points: 0.019999666666666666 49.999166652777546
