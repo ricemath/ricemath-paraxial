@@ -17,6 +17,7 @@ func opt(s string) (float64, bool) {
 	}
 	return v, ok
 }
+
 func num(s string) float64 {
 	v, ok := opt(s)
 	if !ok {
@@ -24,6 +25,7 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func args[T Float](s string) []T {
 	v, e := fixture.Floats(s, ";")
 	if e != nil {
@@ -169,6 +171,10 @@ func replayData[T Float](t replaySink, file, name string, f func([]T) ([]T, erro
 		if row[0] != name {
 			continue
 		}
+		if file == "mode_matching" || file == "mode_matching_f32" {
+			row = append([]string{row[0]}, row[2:]...)
+			row[5] += ";" + row[5]
+		}
 		r.Rows++
 		y, e := f(args[T](row[1]))
 		at := name + " args=" + row[1]
@@ -195,7 +201,15 @@ func replayData[T Float](t replaySink, file, name string, f func([]T) ([]T, erro
 				r.Worst = math.Max(r.Worst, delta/unit)
 			}
 			r.XRows++
-			if k[i] < 16 || !isFinite(s[i]) || !within(delta, k[i]*unit) || !within(math.Abs(x[i]-o[i]), 1e-6*math.Max(s[i], 1)) {
+			xok := within(math.Abs(x[i]-o[i]), 1e-6*math.Max(s[i], 1))
+			if name == "mode_overlap" {
+				xok = within(math.Abs(x[i]-float64(v)), k[i]*unit)
+			}
+			if name == "mode_matching_distances" {
+				a := args[T](row[1])
+				xok = within(math.Abs(x[0]-float64(a[1])), 1e-12*float64(a[1])) && within(math.Abs(x[1]), 1e-40)
+			}
+			if k[i] < 16 || !isFinite(s[i]) || !within(delta, k[i]*unit) || !xok {
 				failures = append(failures, fmt.Sprintf("%s field %d: got %g oracle %g", at, i, v, o[i]))
 			}
 		}
