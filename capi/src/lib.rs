@@ -1,4 +1,4 @@
-//! Stateless C interface. Outputs are written only on success; returned strings are static.
+//! Stateless C interface. Value outputs are written only on success; details are caller-owned.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_paraxial::{Complex, Error, Float, Ray, RayMatrix, Waist};
