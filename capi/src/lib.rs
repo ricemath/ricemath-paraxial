@@ -2,10 +2,10 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_paraxial::{Complex, Error, Float, Ray, RayMatrix, Waist};
-#[cfg(all(not(feature = "std"), target_os = "none"))]
+#[cfg(all(not(feature = "std"), not(test)))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
-    // A firmware image links one Rust static library, which must hold the handler.
+    // A no_std static library must supply its panic handler; use panic=abort.
     loop {
         core::hint::spin_loop();
     }
@@ -597,10 +597,16 @@ mod tests {
         ] {
             text(&Fault::new(1, source, source).detail().field, expected);
         }
-        let long = "é".repeat(70);
+        let prefix = "12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901";
         let mut buffer = [0; 128];
-        copy_text(&mut buffer, &long);
-        text(&buffer, &"é".repeat(63));
+        copy_text(
+            &mut buffer,
+            concat!(
+                "12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901",
+                "é"
+            ),
+        );
+        text(&buffer, prefix);
     }
     #[cfg(feature = "std")]
     #[test]
@@ -609,8 +615,7 @@ mod tests {
         // SAFETY: output is live and aligned; the closure panics before writing it.
         let result = unsafe {
             invoke(&raw mut out, &[], || -> Call<f64> {
-                assert!(false, "test panic");
-                Ok(0.0)
+                std::panic::resume_unwind(Box::new(()))
             })
         };
         let mut detail = dirty_detail();
