@@ -60,10 +60,11 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
         _ => RM_PARAXIAL_UNKNOWN_ERROR,
     }
 }
+type Outcome<R> = Result<R, Error>;
 unsafe fn invoke<R, C: From<R>>(
     out: *mut C,
     names: &[&str],
-    f: impl FnOnce() -> Result<R, Error>,
+    f: impl FnOnce() -> Outcome<R>,
 ) -> i32 {
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
@@ -355,29 +356,24 @@ mod tests {
     }
     #[test]
     fn layouts() {
+        use super::{
+            RmParaxialComplex as C, RmParaxialRay as R, RmParaxialRayMatrix as M,
+            RmParaxialWaist as W,
+        };
         fn layout<T>(unit: usize) {
-            assert_eq!(size_of::<RmParaxialRayMatrix<T>>(), 4 * unit);
+            assert_eq!(size_of::<M<T>>(), 4 * unit);
             assert_eq!(
                 [
-                    offset_of!(RmParaxialRayMatrix<T>, b),
-                    offset_of!(RmParaxialRayMatrix<T>, c),
-                    offset_of!(RmParaxialRayMatrix<T>, d)
+                    offset_of!(M<T>, b),
+                    offset_of!(M<T>, c),
+                    offset_of!(M<T>, d)
                 ],
                 [unit, 2 * unit, 3 * unit]
             );
             for pair in [
-                (
-                    size_of::<RmParaxialRay<T>>(),
-                    offset_of!(RmParaxialRay<T>, slope),
-                ),
-                (
-                    size_of::<RmParaxialComplex<T>>(),
-                    offset_of!(RmParaxialComplex<T>, im),
-                ),
-                (
-                    size_of::<RmParaxialWaist<T>>(),
-                    offset_of!(RmParaxialWaist<T>, position),
-                ),
+                (size_of::<R<T>>(), offset_of!(R<T>, slope)),
+                (size_of::<C<T>>(), offset_of!(C<T>, im)),
+                (size_of::<W<T>>(), offset_of!(W<T>, position)),
             ] {
                 assert_eq!(pair, (2 * unit, unit));
             }
