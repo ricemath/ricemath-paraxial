@@ -1,0 +1,27 @@
+name: grin_power
+module: matrix
+status: implemented
+row: GRIN-MEDIUM-AND-MATRIX-POWER
+functions: [grin_medium, matrix_power]
+signatures: |
+  pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Error>
+  pub fn matrix_power<T: Float>(m: RayMatrix<T>, n: u32) -> Result<RayMatrix<T>, Error>
+summary: "Quadratic graded-index medium and repeated periodic systems"
+fixture: ../data/grin_power.tsv grin_medium
+formula: "x=gL; [[cos x,L sinc x],[-g sin x,cos x]]; m^n by binary exponentiation"
+range_note: "Finite signed length, finite nonnegative gradient; finite matrix, u32 exponent. Zero gradient gives propagation exactly. Nonfinite products give NoValue."
+citations:
+  - source: "Paraxial quadratic-index equation and matrix algebra; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given both generated tables, when replay_both_precisions in tests/grin_power.rs runs, then all 60-digit closed-form/product bounds and error rows pass."
+    test: tests/grin_power.rs
+  - route: X
+    what: "Given both tables, when replay_both_precisions runs, then scipy expm and 60-digit Sylvester/Chebyshev (det=1) or numpy matrix_power meet their bounds."
+    test: tests/grin_power.rs
+  - route: P
+    what: "Given both types, when identities_both_precisions runs, then GRIN determinant, repeated length, exponent addition, exact n=1 and zero-gradient identities hold."
+    test: tests/grin_power.rs
+types: [f32, f64]
