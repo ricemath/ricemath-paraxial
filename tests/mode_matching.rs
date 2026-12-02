@@ -94,10 +94,7 @@ fn edges<T: Float>() {
     ));
     assert!(matches!(
         mode_matching_distances(T::ZERO, T::NAN, T::ZERO, T::ZERO, T::ZERO),
-        Err(Error::InvalidInput {
-            name: "waist_in",
-            ..
-        })
+        Err(Error::InvalidInput {name, ..}) if name == "waist_in"
     ));
     assert!(matches!(
         mode_matching_distances(T::MAX, T::ONE, T::ONE, T::ONE, T::ONE),
