@@ -2,8 +2,7 @@
 
 ## Status
 
-`go/` is the pure Go package `paraxial`. It ports every public Rust function. Nothing is published. The package uses the standard
-library only.
+`go/` ports every public Rust function as package `paraxial`, using only the standard library. Nothing is published.
 
 | Part | Content | Status |
 |---|---|---|
@@ -19,11 +18,9 @@ library only.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-paraxial-rust/go`; its package name is `paraxial`. There is
-no third-party module dependency and no C or Rust build requirement.
-
-The module is not published. Clone this repository and use a local replacement in your application's `go.mod` (replace the
-absolute path with your clone):
+Use Go 1.24 or newer; module `github.com/ricemath/ricemath-paraxial-rust/go`, package `paraxial`.
+No third-party dependency or C/Rust build is needed. Until publication, clone this repository and add a local replacement
+to your application's `go.mod` (substitute your clone path):
 
 ```go
 require github.com/ricemath/ricemath-paraxial-rust/go v0.0.0
@@ -31,19 +28,13 @@ require github.com/ricemath/ricemath-paraxial-rust/go v0.0.0
 replace github.com/ricemath/ricemath-paraxial-rust/go => /absolute/path/to/ricemath-paraxial-rust/go
 ```
 
-Import it with its package name:
-
-```go
-import paraxial "github.com/ricemath/ricemath-paraxial-rust/go"
-```
+Import `github.com/ricemath/ricemath-paraxial-rust/go` as `paraxial`.
 
 ## API
 
-Generic functions accept `float32` and `float64`, including named types, through `Float` (`~float32 | ~float64`). Specify a type
-argument when it cannot be inferred, for example `paraxial.RayMatrixIdentity[float32]()`. Computing functions return their result
-values followed by an `error`; nil means success. Constructors and the identity return a value without validation or an error.
-Struct fields are exported using Go names (`A`, `B`, `C`, `D`, `Height`, `Slope`, `Re`, `Im`, `Radius`, `Position`, and so on).
-`Version` is the crate's version string.
+`Float` (`~float32 | ~float64`) accepts `float32`, `float64` and named types. Specify type arguments when not inferred,
+e.g. `paraxial.RayMatrixIdentity[float32]()`. Computing functions return results followed by an `error` (nil on success);
+constructors and identity return unchecked values. Fields are exported; `Version` is the crate version string.
 
 | Rust function | Go function |
 |---|---|
@@ -116,28 +107,15 @@ Struct fields are exported using Go names (`A`, `B`, `C`, `D`, `Height`, `Slope`
 | `Error::InvalidInput { name, reason }` | `ErrInvalidInput`, `*InvalidInputError` | `Name`, `Reason` |
 | `Error::NoValue { reason }` | `ErrNoValue`, `*NoValueError` | `Reason` |
 
-Choose one length unit throughout, including vacuum wavelength. Angles and Gouy phases are in radians; refractive indices,
-magnification, mode overlap, Abbe numbers, partial dispersions, shape and position factors are dimensionless. Curvature, gradient
-and optical power have inverse length units. Ray heights, beam radii, q components, distances, cardinal coordinates and Seidel
-sums have length units. Matrix `A` and `D` are dimensionless, `B` is length, and `C` is inverse length.
-
-Light travels along increasing z. Slopes are measured in the medium, so the matrix determinant across indices n1 to n2 is n1/n2.
-Curvature is 1/R, zero for a flat surface, positive when a refracting surface's centre lies after it, and positive for a concave
-mirror. Mirrors are unfolded. A waist position is measured from its reference plane, negative before that plane. Front cardinal
-coordinates refer to the input plane; back coordinates refer to the output plane. A real object before the lens has positive
-object distance; a virtual image has negative image distance. Cavity functions assume index 1; use vacuum wavelength divided by
-index for a cavity in another medium. System elements appear in the order encountered by light; an empty matrix slice returns
-identity.
-
-See the [specifications](../spec/) and Go function comments for argument order, domains and result fields. These are paraxial
-relations; large angles require care. `RealRefract` and `RealTransfer` trace the exact meridional ray with slope tan(U).
+Choose one length unit for wavelengths, distances, ray heights, beam radii, q components, cardinal coordinates and Seidel sums.
+Angles and Gouy phases are radians. Indices, magnification, overlap, Abbe numbers, partial dispersions and shape/position factors
+are dimensionless. Curvature, gradient and optical power are inverse length. Matrix `A`/`D` are dimensionless, `B` length, `C` inverse length.
+See [specifications](../spec/) and Go function comments for argument order, signs and domains.
 
 ## Errors
 
-`ErrInvalidInput` and `ErrNoValue` are sentinel errors. Use `errors.Is(err, paraxial.ErrInvalidInput)` or `errors.Is(err,
-paraxial.ErrNoValue)` to test the kind, including through wrapped errors. Use `errors.As` with a `*paraxial.InvalidInputError` or
-`*paraxial.NoValueError` variable to read details. The example below demonstrates both checks. Do not compare error strings to
-identify a kind.
+Use `errors.Is` with sentinels `ErrInvalidInput` and `ErrNoValue`, including through wrapped errors.
+Use `errors.As` with `*paraxial.InvalidInputError` or `*paraxial.NoValueError` to read details, as demonstrated below.
 
 Error texts preserve Rust `Display`:
 
@@ -146,35 +124,24 @@ Error texts preserve Rust `Display`:
 | `*InvalidInputError` | `invalid input {name}: {reason}` |
 | `*NoValueError` | `no value: {reason}` |
 
-Argument names in errors preserve Rust spelling, such as `focal_length`. Inputs are checked in argument order. Nonfinite or
-out-of-domain inputs give invalid input; valid inputs without a finite result give no value. Read results only when the error is
-nil.
+Error argument names preserve Rust spelling (e.g. `focal_length`). Inputs are checked in argument order.
+Nonfinite/out-of-domain inputs give invalid input; valid inputs without a finite result give no value. Read results only on nil error.
 
 ## Results and bits
 
-Go functions take the steps of the Rust code. Go's `math` transcendental functions use different algorithms from Rust's `libm`,
-and the Go port computes the `float32` transcendental operations in `float64` before converting back. Results can differ from Rust
-in the last bits; they are not bit-identical. Go tests hold every replayed result within each fixture row's tolerance, using the
-same bounds as the Rust tests. This is not a uniform relative-error bound.
-
-Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product so no architecture fuses it with the
-addition into an FMA. This keeps the intermediate rounding steps used by the fixtures.
+Go functions take the steps of Rust code, but Go's `math` transcendental algorithms differ from Rust's `libm`.
+Go computes `float32` transcendental operations in `float64` before converting back. Results can differ in the last bits:
+they are not bit-identical. Go tests hold every replayed result within each fixture row's tolerance, using the same Rust bounds.
+Products feeding a sum use `T(x*y) + z`: the explicit conversion rounds the product, preventing an architecture from fusing
+the addition into an FMA and preserving fixture intermediate rounding.
 
 ## Tests
 
-The tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, plus the `tests/data/` pairs `grin_power`, `real_ray`,
-`m2_beam`, `mode_matching`, `round_trip`, `chromatic`, `system_image`, `system_seidel` and `thin_lens_seidel` (each `.tsv` and
-`_f32.tsv`). They check oracle bounds, independent-route values, error kinds and fields, and properties in both precisions.
-Fixtures come from the generators in `tools/oracle/`; never edit fixture values by hand.
-
-Run the complete gate from the repository root:
-
-```sh
-tools/gate.sh
-```
-
-Its Go steps run these commands from `go/` (formatters must print nothing; optional lint tools run when installed).
-`golangci-lint` uses `go/.golangci.yml`:
+Tests replay `tests/fixtures/values.tsv`, `values_f32.tsv` and the `tests/data/` pairs `grin_power`, `real_ray`, `m2_beam`,
+`mode_matching`, `round_trip`, `chromatic`, `system_image`, `system_seidel` and `thin_lens_seidel` (each `.tsv` and `_f32.tsv`).
+They check oracle bounds, independent-route values, errors and properties in both precisions. Fixtures come from `tools/oracle/`.
+Run `tools/gate.sh` from the repository root. Its Go steps run these commands from `go/`; optional lint tools run when installed,
+formatters must print nothing, and `golangci-lint` uses `go/.golangci.yml`:
 
 ```sh
 go build ./...
@@ -191,8 +158,8 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-Without a C compiler, the gate runs tests and benchmarks with `CGO_ENABLED=0` in place of the race detector. It also checks that
-the module has no `require` line and no `go.sum`. To run only the examples and document checks:
+Without a C compiler, the gate uses `CGO_ENABLED=0` tests/benchmarks instead of race detection. It also forbids `require` and `go.sum`.
+For only examples and document checks:
 
 ```sh
 go test -race -run 'Example|Docs' -v ./...
@@ -200,14 +167,10 @@ go test -race -run 'Example|Docs' -v ./...
 
 ## Example
 
-[go/example_test.go](../go/example_test.go) contains five checked examples: `ExampleTransformQ`, `ExampleGParameter`,
-`ExampleThickLensMatrix`, `ExamplePropagation` and `Example_errors`. Their inputs are the first good rows for their functions in
-`values.tsv`; the error example uses the first `propagation` error row (`InvalidInput:distance`, NaN). Each prints values to 10
-significant digits with `fmt.Printf`.
-
-The following marked snippets run inside example functions with the imports shown above, plus `fmt`, `errors` and `math` from the
-standard library. `TestDocsGoHoldsTheExample` keeps the code and output equal to these blocks; `TestDocsGoNamesEveryFunction`
-checks all 49 computing function names against the existing Rust-to-Go coverage map.
+[go/example_test.go](../go/example_test.go) checks `ExampleTransformQ`, `ExampleGParameter`, `ExampleThickLensMatrix`,
+`ExamplePropagation` and `Example_errors`, using the first good rows in `values.tsv` and the first `propagation` error row
+(`InvalidInput:distance`, NaN). `fmt.Printf` prints values to 10 significant digits. Snippets need imports `paraxial`, `fmt`, `errors`, `math`.
+`TestDocsGoHoldsTheExample` keeps marked code/output equal; `TestDocsGoNamesEveryFunction` checks all 49 coverage-map names.
 
 ```go
 m := paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0)
@@ -228,7 +191,7 @@ if errors.As(err, &detail) {
 fmt.Printf("error: %v\n", err)
 ```
 
-The output of these two marked examples, in source order:
+Output in source order:
 
 <!-- expected output of go/example_test.go -->
 ```text
