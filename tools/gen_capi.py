@@ -173,7 +173,7 @@ def macro_exports(tag: int, match: re.Match[str], templates: list[re.Match[str]]
     _, f64, f32, core, shape = split_args(match[1])
     group = core.split("::")[0]
     if group not in groups:
-        lines.append(f"/* {group}: lengths share one unit; curvature inverse length; angles radians. */")
+        lines.append(f"/* {group}: lengths share units; inverse length curvature; radians. */")
         groups.add(group)
     shape_match = re.fullmatch(r"\((.*)\) -> (\w+)", shape)
     if not shape_match:
