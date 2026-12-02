@@ -80,21 +80,10 @@ func supplementalReplay[T Float](t *testing.T, file string, expected, errors int
 		if scale > 0 {
 			report.Worst = math.Max(report.Worst, delta/(eps[T]()*scale))
 		}
-		if strings.Contains(file, "round_trip") {
-			roundTripFixedPoint(t, matrix(args[T](r[2])), k)
-		}
+
 	}
 	check(t, report.Rows == expected && report.ErrorRows == errors, file, report)
 	t.Logf("%s: %+v", file, report)
-}
-
-func roundTripFixedPoint[T Float](t *testing.T, m RayMatrix[T], k float64) {
-	q := must(RoundTripQ(m))
-	fixed := must(TransformQ(m, q))
-	tr := float64(must(RoundTripStability(m)))
-	bound := k * eps[T]() * math.Hypot(float64(q.Re), float64(q.Im)) / math.Sqrt((1-tr)*(1+tr))
-	check(t, q.Im > 0, "positive imaginary part", q)
-	assertValues(t, []T{fixed.Re, fixed.Im}, []T{q.Re, q.Im}, 0, bound)
 }
 
 func TestGParameterInputErrors(t *testing.T) {

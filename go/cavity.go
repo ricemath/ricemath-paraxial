@@ -34,12 +34,7 @@ func GParameter[T Float](length T, curvature T) (T, error) {
 	return cavityValue(T(1) - T(length*curvature))
 }
 
-func cavityValue[T Float](v T) (T, error) {
-	if !isFinite(v) {
-		return 0, &NoValueError{Reason: "the result is not finite"}
-	}
-	return v, nil
-}
+func cavityValue[T Float](v T) (T, error) { return v, finiteFields(v) }
 
 // CavityWaist returns w0=sqrt((lambda*L/pi)*sqrt(p*q)/|den|) and position=L*g2*(1-g1)/den, where p=g1*g2, q=1-p, den=g1+g2-2*p. Lengths share a unit; curvatures use inverse length. Invalid inputs give ErrInvalidInput; instability or nonfinite fields give ErrNoValue. The symmetric confocal limit has w0=sqrt(lambda*L/(2*pi)), position=L/2.
 func CavityWaist[T Float](length T, curvature1 T, curvature2 T, wavelength T) (Waist[T], error) {
