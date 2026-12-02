@@ -8,20 +8,32 @@ trait Number: Float {
     fn bits(self) -> u64;
 }
 impl Number for f64 {
-    fn marker() -> Self { Self::from_bits(0x7ff4_dead_beef_0001) }
-    fn bits(self) -> u64 { self.to_bits() }
+    fn marker() -> Self {
+        Self::from_bits(0x7ff4_dead_beef_0001)
+    }
+    fn bits(self) -> u64 {
+        self.to_bits()
+    }
 }
 impl Number for f32 {
-    fn marker() -> Self { Self::from_bits(0x7fa0_beef) }
-    fn bits(self) -> u64 { u64::from(self.to_bits()) }
+    fn marker() -> Self {
+        Self::from_bits(0x7fa0_beef)
+    }
+    fn bits(self) -> u64 {
+        u64::from(self.to_bits())
+    }
 }
 trait Output: Copy {
     fn marker() -> Self;
     fn fields(self) -> Vec<(&'static str, u64)>;
 }
 impl<T: Number> Output for T {
-    fn marker() -> Self { T::marker() }
-    fn fields(self) -> Vec<(&'static str, u64)> { vec![("-", self.bits())] }
+    fn marker() -> Self {
+        T::marker()
+    }
+    fn fields(self) -> Vec<(&'static str, u64)> {
+        vec![("-", self.bits())]
+    }
 }
 macro_rules! output {
     ($kind:ident, $($field:ident),+) => {
@@ -38,78 +50,151 @@ output!(RmParaxialRay, height, slope);
 output!(RmParaxialComplex, re, im);
 output!(RmParaxialWaist, radius, position);
 output!(RmParaxialImage, distance, magnification);
-output!(RmParaxialCardinalPoints, power, front_focal_point, back_focal_point,
-    front_principal_point, back_principal_point, front_nodal_point, back_nodal_point);
-output!(RmParaxialSeidelSums, spherical, coma, astigmatism, petzval, distortion);
+output!(
+    RmParaxialCardinalPoints,
+    power,
+    front_focal_point,
+    back_focal_point,
+    front_principal_point,
+    back_principal_point,
+    front_nodal_point,
+    back_nodal_point
+);
+output!(
+    RmParaxialSeidelSums,
+    spherical,
+    coma,
+    astigmatism,
+    petzval,
+    distortion
+);
 impl<T: Number> Output for (T, T) {
-    fn marker() -> Self { (T::marker(), T::marker()) }
+    fn marker() -> Self {
+        (T::marker(), T::marker())
+    }
     fn fields(self) -> Vec<(&'static str, u64)> {
         vec![("mirror_1", self.0.bits()), ("mirror_2", self.1.bits())]
     }
 }
 fn detail(value: u8) -> RmParaxialErrorDetail {
     RmParaxialErrorDetail {
-        code: i32::from(value), set: u32::from(value), expected: u64::from(value),
-        found: u64::from(value), index: u64::from(value), expected_value: f64::from(value),
-        found_value: f64::from(value), field: [core::ffi::c_char::from_ne_bytes([value]); 32], reason: [core::ffi::c_char::from_ne_bytes([value]); 128],
+        code: i32::from(value),
+        set: u32::from(value),
+        expected: u64::from(value),
+        found: u64::from(value),
+        index: u64::from(value),
+        expected_value: f64::from(value),
+        found_value: f64::from(value),
+        field: [core::ffi::c_char::from_ne_bytes([value]); 32],
+        reason: [core::ffi::c_char::from_ne_bytes([value]); 128],
     }
 }
 fn same_detail(a: RmParaxialErrorDetail, b: RmParaxialErrorDetail) -> bool {
-    a.code == b.code && a.set == b.set && a.expected == b.expected && a.found == b.found
-        && a.index == b.index && a.expected_value.to_bits() == b.expected_value.to_bits()
+    a.code == b.code
+        && a.set == b.set
+        && a.expected == b.expected
+        && a.found == b.found
+        && a.index == b.index
+        && a.expected_value.to_bits() == b.expected_value.to_bits()
         && a.found_value.to_bits() == b.found_value.to_bits()
-        && a.field == b.field && a.reason == b.reason
+        && a.field == b.field
+        && a.reason == b.reason
 }
 fn check<O: Output>(
-    core: Result<O, Error>, names: &[&str], variant: &str, error: &str,
+    expected: Result<O, Error>,
+    names: &[&str],
+    variant: &str,
+    error: &str,
     call: impl Fn(&mut O, *mut RmParaxialErrorDetail) -> i32,
 ) -> bool {
     let mut out = O::marker();
     let mut actual_detail = detail(85);
     let code = call(&mut out, &raw mut actual_detail);
-    match core {
+    match expected {
         Ok(expected) => {
             let fields = expected.fields();
-            code == 0 && error == "-" && out.fields() == fields
+            code == 0
+                && error == "-"
+                && out.fields() == fields
                 && (variant == "-" || fields.iter().any(|(name, _)| *name == variant))
                 && same_detail(actual_detail, detail(0))
         }
         Err(e) => {
             let mut fresh = O::marker();
             let null_code = call(&mut fresh, ptr::null_mut());
-            let fixture_code = if error == "NoValue" { Some(2) } else {
+            let fixture_code = if error == "NoValue" {
+                Some(2)
+            } else {
                 error.strip_prefix("InvalidInput:").and_then(|field| {
-                    names.iter().position(|name| *name == field)
-                        .map(|i| 1 + (i32::try_from(i).expect("argument position") + 1) * 256)
+                    names
+                        .iter()
+                        .position(|name| *name == field)
+                        .and_then(|i| i32::try_from(i + 1).ok())
+                        .map(|i| 1 + i * 256)
                 })
             };
-            code == error_code(&e, names) && fixture_code == Some(code)
-                && out.fields() == O::marker().fields() && null_code == code
+            code == error_code(&e, names)
+                && fixture_code == Some(code)
+                && out.fields() == O::marker().fields()
+                && null_code == code
                 && fresh.fields() == O::marker().fields()
                 && same_detail(actual_detail, fault_of(&e, names).detail())
         }
     }
 }
 macro_rules! input {
-    (T, $a:ident) => { $a.next().expect("scalar") };
-    (RayMatrix, $a:ident) => { RmParaxialRayMatrix {
-        a: input!(T, $a), b: input!(T, $a), c: input!(T, $a), d: input!(T, $a) } };
-    (Ray, $a:ident) => { RmParaxialRay { height: input!(T, $a), slope: input!(T, $a) } };
-    (Complex, $a:ident) => { RmParaxialComplex { re: input!(T, $a), im: input!(T, $a) } };
-    (Waist, $a:ident) => { RmParaxialWaist { radius: input!(T, $a), position: input!(T, $a) } };
+    (T, $a:ident) => {
+        $a.next().expect("scalar")
+    };
+    (RayMatrix, $a:ident) => {
+        RmParaxialRayMatrix {
+            a: input!(T, $a),
+            b: input!(T, $a),
+            c: input!(T, $a),
+            d: input!(T, $a),
+        }
+    };
+    (Ray, $a:ident) => {
+        RmParaxialRay {
+            height: input!(T, $a),
+            slope: input!(T, $a),
+        }
+    };
+    (Complex, $a:ident) => {
+        RmParaxialComplex {
+            re: input!(T, $a),
+            im: input!(T, $a),
+        }
+    };
+    (Waist, $a:ident) => {
+        RmParaxialWaist {
+            radius: input!(T, $a),
+            position: input!(T, $a),
+        }
+    };
     (Elements, $a:ident) => {{
         let mut elements = Vec::new();
-        while $a.len() > 0 { elements.push(input!(RayMatrix, $a)); }
+        while $a.len() > 0 {
+            elements.push(input!(RayMatrix, $a));
+        }
         elements
     }};
 }
 macro_rules! core_arg {
-    (Elements, $a:ident) => { &$a.iter().copied().map(Into::into).collect::<Vec<_>>() };
-    ($kind:ident, $a:ident) => { $a.into() };
+    (Elements, $a:ident) => {
+        &$a.iter().copied().map(Into::into).collect::<Vec<_>>()
+    };
+    ($kind:ident, $a:ident) => {
+        $a.into()
+    };
 }
 macro_rules! c_arg {
-    (T, $a:ident) => { $a };
-    ($kind:ident, $a:ident) => { &$a };
+    (T, $a:ident) => {
+        $a
+    };
+    ($kind:ident, $a:ident) => {
+        &$a
+    };
 }
 macro_rules! c_call {
     ($f:expr, $out:ident, $detail:ident; Elements: $a:ident) => {{
@@ -147,8 +232,16 @@ macro_rules! out_type {
     (Elements, $t:ty) => { RmParaxialRayMatrix<$t> };
     ($kind:ident, $t:ty) => { $kind<$t> };
 }
-macro_rules! select64 { ($a:ident, $b:ident) => { $a }; }
-macro_rules! select32 { ($a:ident, $b:ident) => { $b }; }
+macro_rules! select64 {
+    ($a:ident, $b:ident) => {
+        $a
+    };
+}
+macro_rules! select32 {
+    ($a:ident, $b:ident) => {
+        $b
+    };
+}
 macro_rules! precision {
     ($test:ident, $t:ty, $select:ident, $file:literal, $rows:literal, $errors:literal;
         $($module:ident::$core:ident, $c64:ident, $c32:ident,
@@ -228,5 +321,19 @@ macro_rules! table {
         );
     };
 }
-table!(replay_f64, f64, select64, "../../tests/fixtures/values.tsv", 1335, 199);
-table!(replay_f32, f32, select32, "../../tests/fixtures/values_f32.tsv", 1324, 204);
+table!(
+    replay_f64,
+    f64,
+    select64,
+    "../../tests/fixtures/values.tsv",
+    1335,
+    199
+);
+table!(
+    replay_f32,
+    f32,
+    select32,
+    "../../tests/fixtures/values_f32.tsv",
+    1324,
+    204
+);
