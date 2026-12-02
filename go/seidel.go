@@ -6,13 +6,11 @@ func seidelFields[T Float](s SeidelSums[T]) error {
 	return finiteFields(s.Spherical, s.Coma, s.Astigmatism, s.Petzval, s.Distortion)
 }
 
-// SurfaceSeidel returns the five spherical-surface sums: -A²h Δ(u/n),
-// -A Abar h Δ(u/n), -Abar²h Δ(u/n), -H²c Δ(1/n), and
-// Abar hbar c (2h Abar-hbar A) Δ(1/n)-Abar³h Δ(1/n²), where
-// A=n(hc+u), Abar=n(hbar c+ubar), H=h Abar-hbar A.
-// Curvature is inverse length; heights and sums are length; indices and slopes
-// are dimensionless. Rays precede refraction. ErrInvalidInput names the first
-// nonfinite input or nonpositive index; nonfinite sums give ErrNoValue.
+// SurfaceSeidel returns (-A²hD, -ABhD, -B²hD, -H²cE,
+// Bk c(2hB-kA)E-B³hF), with A=n(hc+u), B=n(kc+v), H=hB-kA,
+// E=Δ(1/n), F=Δ(1/n²), D=AF-hcE; rays precede refraction.
+// Curvature is inverse length; heights/sums are length; indices/slopes dimensionless.
+// ErrInvalidInput names the first nonfinite input or nonpositive index; overflow gives ErrNoValue.
 func SurfaceSeidel[T Float](curvature T, indexBefore T, indexAfter T, marginal Ray[T], chief Ray[T]) (SeidelSums[T], error) {
 	if e := cmp.Or(checkFinite("curvature", curvature), checkPositive("index_before", indexBefore), checkPositive("index_after", indexAfter), checkRay("marginal", marginal), checkRay("chief", chief)); e != nil {
 		return SeidelSums[T]{}, e
@@ -82,12 +80,10 @@ func advanceSeidelRays[T Float](c, n, n2, gap T, marginal, chief Ray[T]) (Ray[T]
 	return marginal, chief, nil
 }
 
-// SystemSeidel returns the traversal-order sum of SurfaceSeidel, refracting
-// and propagating both rays between surfaces. Curvatures are inverse length,
-// gaps and heights are signed length, slopes and positive indices dimensionless;
-// all five sums are length. An empty system returns zeros with one index.
-// ErrInvalidInput names the first invalid curvature, indices (s+1), gaps
-// (max(s-1,0)), or ray, in that order; nonfinite results give ErrNoValue.
+// SystemSeidel sums SurfaceSeidel in traversal order, refracting and propagating both rays.
+// Curvatures are inverse length; gaps/heights/sums length; slopes/indices dimensionless.
+// Empty systems return zero with one index. ErrInvalidInput checks curvatures, indices
+// (s+1 positive), gaps (max(s-1,0)), then rays; nonfinite results give ErrNoValue.
 func SystemSeidel[T Float](curvatures []T, indices []T, gaps []T, marginal Ray[T], chief Ray[T]) (SeidelSums[T], error) {
 	if e := checkSeidelSystem(curvatures, indices, gaps, marginal, chief); e != nil {
 		return SeidelSums[T]{}, e
@@ -116,15 +112,11 @@ func SystemSeidel[T Float](curvatures []T, indices []T, gaps []T, marginal Ray[T
 	return total, nil
 }
 
-// StopShiftSeidel applies chief′=chief+e marginal, with dimensionless e and
-// length-valued sums. I and IV stay fixed; II′=II+e I; III′=III+2e II+e²I;
-// V′=V+e(3III+IV)+3e²II+e³I. Nonfinite input sums give ErrNoValue first,
-// then nonfinite e gives ErrInvalidInput; nonfinite output gives ErrNoValue.
+// StopShiftSeidel applies chief′=chief+e marginal: I′=I, IV′=IV, II′=II+eI,
+// III′=III+2eII+e²I, V′=V+e(3III+IV)+3e²II+e³I; e dimensionless, sums length.
+// Nonfinite sums give ErrNoValue before nonfinite e gives ErrInvalidInput; overflow gives ErrNoValue.
 func StopShiftSeidel[T Float](sums SeidelSums[T], e T) (SeidelSums[T], error) {
-	if err := seidelFields(sums); err != nil {
-		return SeidelSums[T]{}, err
-	}
-	if err := checkFinite("e", e); err != nil {
+	if err := cmp.Or(seidelFields(sums), checkFinite("e", e)); err != nil {
 		return SeidelSums[T]{}, err
 	}
 	s := sums
@@ -167,10 +159,9 @@ func ThinLensSeidel[T Float](power T, lensIndex T, shape T, position T, height T
 	return sums, seidelFields(sums)
 }
 
-// BestFormShape returns -2(n-1)((n+1)/(n+2))Y, the stationary shape of the
-// spherical bracket for either power sign. Index n, position Y and result are
-// dimensionless. ErrInvalidInput names the first nonfinite input or index <=1;
-// an overflowing shape gives ErrNoValue.
+// BestFormShape returns -2(n-1)((n+1)/(n+2))Y, stationary for either power sign;
+// all quantities are dimensionless. ErrInvalidInput names the first nonfinite input
+// or index <=1; overflow gives ErrNoValue.
 func BestFormShape[T Float](lensIndex T, position T) (T, error) {
 	if e := cmp.Or(checkSeidelLensIndex(lensIndex), checkFinite("position", position)); e != nil {
 		return 0, e
