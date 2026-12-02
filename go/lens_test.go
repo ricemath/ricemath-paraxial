@@ -181,7 +181,7 @@ func TestThickLensMatrixInputErrors(t *testing.T) {
 
 // Given a contact doublet, its powers sum and cancel first-order axial colour.
 func chromaticProperties[T Float](t *testing.T) {
-	close := func(e, s T) { check(t, within(math.Abs(float64(e)), 16*eps[T]()*float64(s)), e, s) }
+	assertClose := func(e, s T) { check(t, within(math.Abs(float64(e)), 16*eps[T]()*float64(s)), e, s) }
 	for i := 20; i < 95; i++ {
 		v := T(i)
 		w := v + 1
@@ -191,12 +191,12 @@ func chromaticProperties[T Float](t *testing.T) {
 				t.Fatal(e)
 			}
 			d, f := T(1.5), T(1.5)+1/v
-			close(T(must(AbbeNumber(d, f, d))*(f-d))-0.5, 1)
-			close(must(PartialDispersion(f, d, f, d))-1, 1)
-			close(T(a+b)-p, abs(a)+abs(b)+abs(p))
-			close(a/v+b/w, abs(a)/v+abs(b)/w)
-			close(must(SecondarySpectrum(p, T(0.5), v, T(0.5), w)), 0)
-			close(T(must(AxialColour(p, v))*v)-p, abs(p))
+			assertClose(T(must(AbbeNumber(d, f, d))*(f-d))-0.5, 1)
+			assertClose(must(PartialDispersion(f, d, f, d))-1, 1)
+			assertClose(T(a+b)-p, abs(a)+abs(b)+abs(p))
+			assertClose(a/v+b/w, abs(a)/v+abs(b)/w)
+			assertClose(must(SecondarySpectrum(p, T(0.5), v, T(0.5), w)), 0)
+			assertClose(T(must(AxialColour(p, v))*v)-p, abs(p))
 		}
 	}
 }
