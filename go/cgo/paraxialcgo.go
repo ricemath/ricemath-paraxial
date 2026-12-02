@@ -37,32 +37,32 @@ func result(code C.int32_t, detail *C.rm_paraxial_error_detail, names string) er
 	}
 }
 
-func rayMatrix64(v C.rm_paraxial_ray_matrix) p.RayMatrix[float64] {
-	return p.RayMatrix[float64]{A: float64(v.a), B: float64(v.b), C: float64(v.c), D: float64(v.d)}
+func rayMatrix[T, U p.Float](v0, v1, v2, v3 U) p.RayMatrix[T] {
+	return p.RayMatrix[T]{A: T(v0), B: T(v1), C: T(v2), D: T(v3)}
 }
 
-func ray64(v C.rm_paraxial_ray) p.Ray[float64] {
-	return p.Ray[float64]{Height: float64(v.height), Slope: float64(v.slope)}
+func ray[T, U p.Float](v0, v1 U) p.Ray[T] {
+	return p.Ray[T]{Height: T(v0), Slope: T(v1)}
 }
 
-func complexResult64(v C.rm_paraxial_complex) p.Complex[float64] {
-	return p.Complex[float64]{Re: float64(v.re), Im: float64(v.im)}
+func complexResult[T, U p.Float](v0, v1 U) p.Complex[T] {
+	return p.Complex[T]{Re: T(v0), Im: T(v1)}
 }
 
-func waist64(v C.rm_paraxial_waist) p.Waist[float64] {
-	return p.Waist[float64]{Radius: float64(v.radius), Position: float64(v.position)}
+func waist[T, U p.Float](v0, v1 U) p.Waist[T] {
+	return p.Waist[T]{Radius: T(v0), Position: T(v1)}
 }
 
-func image64(v C.rm_paraxial_image) p.Image[float64] {
-	return p.Image[float64]{Distance: float64(v.distance), Magnification: float64(v.magnification)}
+func image[T, U p.Float](v0, v1 U) p.Image[T] {
+	return p.Image[T]{Distance: T(v0), Magnification: T(v1)}
 }
 
-func cardinalPointsResult64(v C.rm_paraxial_cardinal_points_result) p.CardinalPoints[float64] {
-	return p.CardinalPoints[float64]{Power: float64(v.power), FrontFocalPoint: float64(v.front_focal_point), BackFocalPoint: float64(v.back_focal_point), FrontPrincipalPoint: float64(v.front_principal_point), BackPrincipalPoint: float64(v.back_principal_point), FrontNodalPoint: float64(v.front_nodal_point), BackNodalPoint: float64(v.back_nodal_point)}
+func cardinalPointsResult[T, U p.Float](v0, v1, v2, v3, v4, v5, v6 U) p.CardinalPoints[T] {
+	return p.CardinalPoints[T]{Power: T(v0), FrontFocalPoint: T(v1), BackFocalPoint: T(v2), FrontPrincipalPoint: T(v3), BackPrincipalPoint: T(v4), FrontNodalPoint: T(v5), BackNodalPoint: T(v6)}
 }
 
-func seidelSums64(v C.rm_paraxial_seidel_sums) p.SeidelSums[float64] {
-	return p.SeidelSums[float64]{Spherical: float64(v.spherical), Coma: float64(v.coma), Astigmatism: float64(v.astigmatism), Petzval: float64(v.petzval), Distortion: float64(v.distortion)}
+func seidelSums[T, U p.Float](v0, v1, v2, v3, v4 U) p.SeidelSums[T] {
+	return p.SeidelSums[T]{Spherical: T(v0), Coma: T(v1), Astigmatism: T(v2), Petzval: T(v3), Distortion: T(v4)}
 }
 
 // Propagation calls the Rust propagation function with 64-bit values.
@@ -70,7 +70,7 @@ func Propagation(distance float64) (p.RayMatrix[float64], error) {
 	var out C.rm_paraxial_ray_matrix
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_propagation(C.double(distance), &out, &detail)
-	return rayMatrix64(out), result(code, &detail, "distance")
+	return rayMatrix[float64](out.a, out.b, out.c, out.d), result(code, &detail, "distance")
 }
 
 // ThinLens calls the Rust thin_lens function with 64-bit values.
@@ -78,7 +78,7 @@ func ThinLens(focalLength float64) (p.RayMatrix[float64], error) {
 	var out C.rm_paraxial_ray_matrix
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_thin_lens(C.double(focalLength), &out, &detail)
-	return rayMatrix64(out), result(code, &detail, "focal_length")
+	return rayMatrix[float64](out.a, out.b, out.c, out.d), result(code, &detail, "focal_length")
 }
 
 // CurvedMirror calls the Rust curved_mirror function with 64-bit values.
@@ -86,7 +86,7 @@ func CurvedMirror(curvature float64) (p.RayMatrix[float64], error) {
 	var out C.rm_paraxial_ray_matrix
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_curved_mirror(C.double(curvature), &out, &detail)
-	return rayMatrix64(out), result(code, &detail, "curvature")
+	return rayMatrix[float64](out.a, out.b, out.c, out.d), result(code, &detail, "curvature")
 }
 
 // CurvedInterface calls the Rust curved_interface function with 64-bit values.
@@ -94,7 +94,7 @@ func CurvedInterface(curvature float64, indexBefore float64, indexAfter float64)
 	var out C.rm_paraxial_ray_matrix
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_curved_interface(C.double(curvature), C.double(indexBefore), C.double(indexAfter), &out, &detail)
-	return rayMatrix64(out), result(code, &detail, "curvature index_before index_after")
+	return rayMatrix[float64](out.a, out.b, out.c, out.d), result(code, &detail, "curvature index_before index_after")
 }
 
 // Compose calls the Rust compose function with 64-bit values.
@@ -102,7 +102,7 @@ func Compose(second p.RayMatrix[float64], first p.RayMatrix[float64]) (p.RayMatr
 	var out C.rm_paraxial_ray_matrix
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_compose(&C.rm_paraxial_ray_matrix{C.double(second.A), C.double(second.B), C.double(second.C), C.double(second.D)}, &C.rm_paraxial_ray_matrix{C.double(first.A), C.double(first.B), C.double(first.C), C.double(first.D)}, &out, &detail)
-	return rayMatrix64(out), result(code, &detail, "second first")
+	return rayMatrix[float64](out.a, out.b, out.c, out.d), result(code, &detail, "second first")
 }
 
 // TraceRay calls the Rust trace_ray function with 64-bit values.
@@ -110,7 +110,7 @@ func TraceRay(m p.RayMatrix[float64], ray p.Ray[float64]) (p.Ray[float64], error
 	var out C.rm_paraxial_ray
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_trace_ray(&C.rm_paraxial_ray_matrix{C.double(m.A), C.double(m.B), C.double(m.C), C.double(m.D)}, &C.rm_paraxial_ray{C.double(ray.Height), C.double(ray.Slope)}, &out, &detail)
-	return ray64(out), result(code, &detail, "m ray")
+	return ray[float64](out.height, out.slope), result(code, &detail, "m ray")
 }
 
 // Determinant calls the Rust determinant function with 64-bit values.
@@ -166,7 +166,7 @@ func WaistFromBeam(beamRadius float64, curvature float64, wavelength float64, in
 	var out C.rm_paraxial_waist
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_waist_from_beam(C.double(beamRadius), C.double(curvature), C.double(wavelength), C.double(index), &out, &detail)
-	return waist64(out), result(code, &detail, "beam_radius curvature wavelength index")
+	return waist[float64](out.radius, out.position), result(code, &detail, "beam_radius curvature wavelength index")
 }
 
 // TransformQ calls the Rust transform_q function with 64-bit values.
@@ -174,7 +174,7 @@ func TransformQ(m p.RayMatrix[float64], q p.Complex[float64]) (p.Complex[float64
 	var out C.rm_paraxial_complex
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_transform_q(&C.rm_paraxial_ray_matrix{C.double(m.A), C.double(m.B), C.double(m.C), C.double(m.D)}, &C.rm_paraxial_complex{C.double(q.Re), C.double(q.Im)}, &out, &detail)
-	return complexResult64(out), result(code, &detail, "m q")
+	return complexResult[float64](out.re, out.im), result(code, &detail, "m q")
 }
 
 // WaistAfterSystem calls the Rust waist_after_system function with 64-bit values.
@@ -182,7 +182,7 @@ func WaistAfterSystem(m p.RayMatrix[float64], waist p.Waist[float64], wavelength
 	var out C.rm_paraxial_waist
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_waist_after_system(&C.rm_paraxial_ray_matrix{C.double(m.A), C.double(m.B), C.double(m.C), C.double(m.D)}, &C.rm_paraxial_waist{C.double(waist.Radius), C.double(waist.Position)}, C.double(wavelength), C.double(indexIn), C.double(indexOut), &out, &detail)
-	return waist64(out), result(code, &detail, "m waist wavelength index_in index_out")
+	return waist[float64](out.radius, out.position), result(code, &detail, "m waist wavelength index_in index_out")
 }
 
 // GParameter calls the Rust g_parameter function with 64-bit values.
@@ -198,7 +198,7 @@ func CavityWaist(length float64, curvature1 float64, curvature2 float64, wavelen
 	var out C.rm_paraxial_waist
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_cavity_waist(C.double(length), C.double(curvature1), C.double(curvature2), C.double(wavelength), &out, &detail)
-	return waist64(out), result(code, &detail, "length curvature_1 curvature_2 wavelength")
+	return waist[float64](out.radius, out.position), result(code, &detail, "length curvature_1 curvature_2 wavelength")
 }
 
 // GouyPhaseOnePass calls the Rust gouy_phase_one_pass function with 64-bit values.
@@ -214,7 +214,7 @@ func ThickLensMatrix(curvature1 float64, curvature2 float64, thickness float64, 
 	var out C.rm_paraxial_ray_matrix
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_thick_lens_matrix(C.double(curvature1), C.double(curvature2), C.double(thickness), C.double(lensIndex), C.double(mediumIndex), &out, &detail)
-	return rayMatrix64(out), result(code, &detail, "curvature_1 curvature_2 thickness lens_index medium_index")
+	return rayMatrix[float64](out.a, out.b, out.c, out.d), result(code, &detail, "curvature_1 curvature_2 thickness lens_index medium_index")
 }
 
 // ThickLensFocalLength calls the Rust thick_lens_focal_length function with 64-bit values.
@@ -230,7 +230,7 @@ func ThinLensImage(focalLength float64, objectDistance float64) (p.Image[float64
 	var out C.rm_paraxial_image
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_thin_lens_image(C.double(focalLength), C.double(objectDistance), &out, &detail)
-	return image64(out), result(code, &detail, "focal_length object_distance")
+	return image[float64](out.distance, out.magnification), result(code, &detail, "focal_length object_distance")
 }
 
 // NewCardinalPoints calls the Rust cardinal_points function with 64-bit values.
@@ -238,7 +238,7 @@ func NewCardinalPoints(m p.RayMatrix[float64], indexIn float64, indexOut float64
 	var out C.rm_paraxial_cardinal_points_result
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_cardinal_points(&C.rm_paraxial_ray_matrix{C.double(m.A), C.double(m.B), C.double(m.C), C.double(m.D)}, C.double(indexIn), C.double(indexOut), &out, &detail)
-	return cardinalPointsResult64(out), result(code, &detail, "m index_in index_out")
+	return cardinalPointsResult[float64](out.power, out.front_focal_point, out.back_focal_point, out.front_principal_point, out.back_principal_point, out.front_nodal_point, out.back_nodal_point), result(code, &detail, "m index_in index_out")
 }
 
 // SurfaceSeidel calls the Rust surface_seidel function with 64-bit values.
@@ -246,7 +246,7 @@ func SurfaceSeidel(curvature float64, indexBefore float64, indexAfter float64, m
 	var out C.rm_paraxial_seidel_sums
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_surface_seidel(C.double(curvature), C.double(indexBefore), C.double(indexAfter), &C.rm_paraxial_ray{C.double(marginal.Height), C.double(marginal.Slope)}, &C.rm_paraxial_ray{C.double(chief.Height), C.double(chief.Slope)}, &out, &detail)
-	return seidelSums64(out), result(code, &detail, "curvature index_before index_after marginal chief")
+	return seidelSums[float64](out.spherical, out.coma, out.astigmatism, out.petzval, out.distortion), result(code, &detail, "curvature index_before index_after marginal chief")
 }
 
 // MirrorSpotRadii calls the Rust mirror_spot_radii function with 64-bit values.
@@ -267,35 +267,7 @@ func SystemMatrix(elements []p.RayMatrix[float64]) (p.RayMatrix[float64], error)
 	var out C.rm_paraxial_ray_matrix
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_system_matrix(&cElements[0], C.size_t(len(elements)), &out, &detail)
-	return rayMatrix64(out), result(code, &detail, "elements elements_len")
-}
-
-func rayMatrix32(v C.rm_paraxial_ray_matrix_f32) p.RayMatrix[float32] {
-	return p.RayMatrix[float32]{A: float32(v.a), B: float32(v.b), C: float32(v.c), D: float32(v.d)}
-}
-
-func ray32(v C.rm_paraxial_ray_f32) p.Ray[float32] {
-	return p.Ray[float32]{Height: float32(v.height), Slope: float32(v.slope)}
-}
-
-func complexResult32(v C.rm_paraxial_complex_f32) p.Complex[float32] {
-	return p.Complex[float32]{Re: float32(v.re), Im: float32(v.im)}
-}
-
-func waist32(v C.rm_paraxial_waist_f32) p.Waist[float32] {
-	return p.Waist[float32]{Radius: float32(v.radius), Position: float32(v.position)}
-}
-
-func image32(v C.rm_paraxial_image_f32) p.Image[float32] {
-	return p.Image[float32]{Distance: float32(v.distance), Magnification: float32(v.magnification)}
-}
-
-func cardinalPointsResult32(v C.rm_paraxial_cardinal_points_result_f32) p.CardinalPoints[float32] {
-	return p.CardinalPoints[float32]{Power: float32(v.power), FrontFocalPoint: float32(v.front_focal_point), BackFocalPoint: float32(v.back_focal_point), FrontPrincipalPoint: float32(v.front_principal_point), BackPrincipalPoint: float32(v.back_principal_point), FrontNodalPoint: float32(v.front_nodal_point), BackNodalPoint: float32(v.back_nodal_point)}
-}
-
-func seidelSums32(v C.rm_paraxial_seidel_sums_f32) p.SeidelSums[float32] {
-	return p.SeidelSums[float32]{Spherical: float32(v.spherical), Coma: float32(v.coma), Astigmatism: float32(v.astigmatism), Petzval: float32(v.petzval), Distortion: float32(v.distortion)}
+	return rayMatrix[float64](out.a, out.b, out.c, out.d), result(code, &detail, "elements elements_len")
 }
 
 // PropagationF32 calls the Rust propagation function with 32-bit values.
@@ -303,7 +275,7 @@ func PropagationF32(distance float32) (p.RayMatrix[float32], error) {
 	var out C.rm_paraxial_ray_matrix_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_propagation_f32(C.float(distance), &out, &detail)
-	return rayMatrix32(out), result(code, &detail, "distance")
+	return rayMatrix[float32](out.a, out.b, out.c, out.d), result(code, &detail, "distance")
 }
 
 // ThinLensF32 calls the Rust thin_lens function with 32-bit values.
@@ -311,7 +283,7 @@ func ThinLensF32(focalLength float32) (p.RayMatrix[float32], error) {
 	var out C.rm_paraxial_ray_matrix_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_thin_lens_f32(C.float(focalLength), &out, &detail)
-	return rayMatrix32(out), result(code, &detail, "focal_length")
+	return rayMatrix[float32](out.a, out.b, out.c, out.d), result(code, &detail, "focal_length")
 }
 
 // CurvedMirrorF32 calls the Rust curved_mirror function with 32-bit values.
@@ -319,7 +291,7 @@ func CurvedMirrorF32(curvature float32) (p.RayMatrix[float32], error) {
 	var out C.rm_paraxial_ray_matrix_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_curved_mirror_f32(C.float(curvature), &out, &detail)
-	return rayMatrix32(out), result(code, &detail, "curvature")
+	return rayMatrix[float32](out.a, out.b, out.c, out.d), result(code, &detail, "curvature")
 }
 
 // CurvedInterfaceF32 calls the Rust curved_interface function with 32-bit values.
@@ -327,7 +299,7 @@ func CurvedInterfaceF32(curvature float32, indexBefore float32, indexAfter float
 	var out C.rm_paraxial_ray_matrix_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_curved_interface_f32(C.float(curvature), C.float(indexBefore), C.float(indexAfter), &out, &detail)
-	return rayMatrix32(out), result(code, &detail, "curvature index_before index_after")
+	return rayMatrix[float32](out.a, out.b, out.c, out.d), result(code, &detail, "curvature index_before index_after")
 }
 
 // ComposeF32 calls the Rust compose function with 32-bit values.
@@ -335,7 +307,7 @@ func ComposeF32(second p.RayMatrix[float32], first p.RayMatrix[float32]) (p.RayM
 	var out C.rm_paraxial_ray_matrix_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_compose_f32(&C.rm_paraxial_ray_matrix_f32{C.float(second.A), C.float(second.B), C.float(second.C), C.float(second.D)}, &C.rm_paraxial_ray_matrix_f32{C.float(first.A), C.float(first.B), C.float(first.C), C.float(first.D)}, &out, &detail)
-	return rayMatrix32(out), result(code, &detail, "second first")
+	return rayMatrix[float32](out.a, out.b, out.c, out.d), result(code, &detail, "second first")
 }
 
 // TraceRayF32 calls the Rust trace_ray function with 32-bit values.
@@ -343,7 +315,7 @@ func TraceRayF32(m p.RayMatrix[float32], ray p.Ray[float32]) (p.Ray[float32], er
 	var out C.rm_paraxial_ray_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_trace_ray_f32(&C.rm_paraxial_ray_matrix_f32{C.float(m.A), C.float(m.B), C.float(m.C), C.float(m.D)}, &C.rm_paraxial_ray_f32{C.float(ray.Height), C.float(ray.Slope)}, &out, &detail)
-	return ray32(out), result(code, &detail, "m ray")
+	return ray[float32](out.height, out.slope), result(code, &detail, "m ray")
 }
 
 // DeterminantF32 calls the Rust determinant function with 32-bit values.
@@ -399,7 +371,7 @@ func WaistFromBeamF32(beamRadius float32, curvature float32, wavelength float32,
 	var out C.rm_paraxial_waist_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_waist_from_beam_f32(C.float(beamRadius), C.float(curvature), C.float(wavelength), C.float(index), &out, &detail)
-	return waist32(out), result(code, &detail, "beam_radius curvature wavelength index")
+	return waist[float32](out.radius, out.position), result(code, &detail, "beam_radius curvature wavelength index")
 }
 
 // TransformQF32 calls the Rust transform_q function with 32-bit values.
@@ -407,7 +379,7 @@ func TransformQF32(m p.RayMatrix[float32], q p.Complex[float32]) (p.Complex[floa
 	var out C.rm_paraxial_complex_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_transform_q_f32(&C.rm_paraxial_ray_matrix_f32{C.float(m.A), C.float(m.B), C.float(m.C), C.float(m.D)}, &C.rm_paraxial_complex_f32{C.float(q.Re), C.float(q.Im)}, &out, &detail)
-	return complexResult32(out), result(code, &detail, "m q")
+	return complexResult[float32](out.re, out.im), result(code, &detail, "m q")
 }
 
 // WaistAfterSystemF32 calls the Rust waist_after_system function with 32-bit values.
@@ -415,7 +387,7 @@ func WaistAfterSystemF32(m p.RayMatrix[float32], waist p.Waist[float32], wavelen
 	var out C.rm_paraxial_waist_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_waist_after_system_f32(&C.rm_paraxial_ray_matrix_f32{C.float(m.A), C.float(m.B), C.float(m.C), C.float(m.D)}, &C.rm_paraxial_waist_f32{C.float(waist.Radius), C.float(waist.Position)}, C.float(wavelength), C.float(indexIn), C.float(indexOut), &out, &detail)
-	return waist32(out), result(code, &detail, "m waist wavelength index_in index_out")
+	return waist[float32](out.radius, out.position), result(code, &detail, "m waist wavelength index_in index_out")
 }
 
 // GParameterF32 calls the Rust g_parameter function with 32-bit values.
@@ -431,7 +403,7 @@ func CavityWaistF32(length float32, curvature1 float32, curvature2 float32, wave
 	var out C.rm_paraxial_waist_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_cavity_waist_f32(C.float(length), C.float(curvature1), C.float(curvature2), C.float(wavelength), &out, &detail)
-	return waist32(out), result(code, &detail, "length curvature_1 curvature_2 wavelength")
+	return waist[float32](out.radius, out.position), result(code, &detail, "length curvature_1 curvature_2 wavelength")
 }
 
 // GouyPhaseOnePassF32 calls the Rust gouy_phase_one_pass function with 32-bit values.
@@ -447,7 +419,7 @@ func ThickLensMatrixF32(curvature1 float32, curvature2 float32, thickness float3
 	var out C.rm_paraxial_ray_matrix_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_thick_lens_matrix_f32(C.float(curvature1), C.float(curvature2), C.float(thickness), C.float(lensIndex), C.float(mediumIndex), &out, &detail)
-	return rayMatrix32(out), result(code, &detail, "curvature_1 curvature_2 thickness lens_index medium_index")
+	return rayMatrix[float32](out.a, out.b, out.c, out.d), result(code, &detail, "curvature_1 curvature_2 thickness lens_index medium_index")
 }
 
 // ThickLensFocalLengthF32 calls the Rust thick_lens_focal_length function with 32-bit values.
@@ -463,7 +435,7 @@ func ThinLensImageF32(focalLength float32, objectDistance float32) (p.Image[floa
 	var out C.rm_paraxial_image_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_thin_lens_image_f32(C.float(focalLength), C.float(objectDistance), &out, &detail)
-	return image32(out), result(code, &detail, "focal_length object_distance")
+	return image[float32](out.distance, out.magnification), result(code, &detail, "focal_length object_distance")
 }
 
 // NewCardinalPointsF32 calls the Rust cardinal_points function with 32-bit values.
@@ -471,7 +443,7 @@ func NewCardinalPointsF32(m p.RayMatrix[float32], indexIn float32, indexOut floa
 	var out C.rm_paraxial_cardinal_points_result_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_cardinal_points_f32(&C.rm_paraxial_ray_matrix_f32{C.float(m.A), C.float(m.B), C.float(m.C), C.float(m.D)}, C.float(indexIn), C.float(indexOut), &out, &detail)
-	return cardinalPointsResult32(out), result(code, &detail, "m index_in index_out")
+	return cardinalPointsResult[float32](out.power, out.front_focal_point, out.back_focal_point, out.front_principal_point, out.back_principal_point, out.front_nodal_point, out.back_nodal_point), result(code, &detail, "m index_in index_out")
 }
 
 // SurfaceSeidelF32 calls the Rust surface_seidel function with 32-bit values.
@@ -479,7 +451,7 @@ func SurfaceSeidelF32(curvature float32, indexBefore float32, indexAfter float32
 	var out C.rm_paraxial_seidel_sums_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_surface_seidel_f32(C.float(curvature), C.float(indexBefore), C.float(indexAfter), &C.rm_paraxial_ray_f32{C.float(marginal.Height), C.float(marginal.Slope)}, &C.rm_paraxial_ray_f32{C.float(chief.Height), C.float(chief.Slope)}, &out, &detail)
-	return seidelSums32(out), result(code, &detail, "curvature index_before index_after marginal chief")
+	return seidelSums[float32](out.spherical, out.coma, out.astigmatism, out.petzval, out.distortion), result(code, &detail, "curvature index_before index_after marginal chief")
 }
 
 // MirrorSpotRadiiF32 calls the Rust mirror_spot_radii function with 32-bit values.
@@ -500,7 +472,7 @@ func SystemMatrixF32(elements []p.RayMatrix[float32]) (p.RayMatrix[float32], err
 	var out C.rm_paraxial_ray_matrix_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_system_matrix_f32(&cElements[0], C.size_t(len(elements)), &out, &detail)
-	return rayMatrix32(out), result(code, &detail, "elements elements_len")
+	return rayMatrix[float32](out.a, out.b, out.c, out.d), result(code, &detail, "elements elements_len")
 }
 
 // ErrorKind decodes the low byte of a C status code.
