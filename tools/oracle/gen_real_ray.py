@@ -147,6 +147,28 @@ def row_data(name: str, exact: list, dtype: type) -> list[str]:
     return rows
 
 
+def transfer_rows(dtype: type) -> list[str]:
+    """Rows of real_transfer (d;y;tanU): O is y + d t, S is y + d sin U / cos U, X numpy."""
+    rnd = random.Random(11)
+    rows = []
+    for i in range(20):
+        a = [mp.mpf(float(dtype(rnd.choice([-3, -.5, 0, 1.25, 7]) + rnd.random()))),
+             mp.mpf(float(dtype(rnd.uniform(-2, 2)))), mp.mpf(float(dtype(rnd.uniform(-2, 2))))]
+        d, y, t = a
+        o = y + d * t
+        u = mp.atan(t)
+        assert abs(o - (y + d * mp.sin(u) / mp.cos(u))) <= mp.mpf("1e-45") * max(1, abs(o))
+        x = float(a[1]) + float(a[0]) * float(a[2])
+        mirror = dtype(a[1]) + dtype(a[0]) * dtype(a[2])
+        scale = abs(y) + abs(d * t) + abs(d * t)
+        units = abs(mp.mpf(float(mirror)) - o) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
+        k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
+        rows.append("\t".join(["real_transfer", f"t{i}.height", ";".join(repr(float(v)) for v in a),
+                               "-", repr(float(o)), mp.nstr(o, 60), repr(float(scale)), str(k),
+                               repr(x)]))
+    return rows
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -160,5 +182,6 @@ if __name__ == "__main__":
                       "4x float-mirror error; X numpy float64 angle form; S angle form\n"
                       "# function\tvariant\targs(c;n;n';y;tanU)\terror\to\to_dec\tscale\tk\tx\n")
             rows = [r for name, e in cases() for r in row_data(name, e, dtype)]
+            rows += transfer_rows(dtype)
             (ROOT / "tests" / "data" / f"real_ray{suffix}.tsv").write_text(
                 header + "\n".join(rows) + "\n", encoding="utf-8")
