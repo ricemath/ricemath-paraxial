@@ -1,7 +1,7 @@
 package paraxial
 
 import (
-	"strconv"
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -25,15 +25,15 @@ func gaussianCall[T Float](name string, a []T) ([]T, error) {
 }
 
 func modeUint(s string) uint32 {
-	v := must(strconv.ParseUint(s, 10, 32))
-
-	return uint32(v)
+	var v uint32
+	must(fmt.Sscan(s, &v))
+	return v
 }
 
 func modeInt(s string) int32 {
-	v := must(strconv.ParseInt(s, 10, 32))
-
-	return int32(v)
+	var v int32
+	must(fmt.Sscan(s, &v))
+	return v
 }
 
 func modeCall[T Float](name, input string) ([]T, error) {
@@ -59,7 +59,7 @@ func gaussianReplay[T Float](t *testing.T) {
 		rows, errs = []int{38, 28, 27, 28, 38, 137}, []int{13, 10, 6, 6, 12, 15}
 	}
 	replayModule(t, gaussianCall[T], "rayleigh_range beam_radius wavefront_curvature gouy_phase divergence_half_angle waist_from_beam", "- - - - - radius,position", rows, errs)
-	supplementalReplay[T](t, "data/m2_beam", 442, 58)
+	supplementalReplay(t, "data/m2_beam", 442, 58, modeCall[T])
 }
 
 func TestBeamRadiusGouyPhaseReplay(t *testing.T) {

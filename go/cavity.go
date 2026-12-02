@@ -10,7 +10,10 @@ type cavityTerms[T Float] struct {
 	confocal              bool
 }
 
-func cavityFactors[T Float](length, c1, c2 T) (cavityTerms[T], error) {
+func cavityFactors[T Float](length, c1, c2, wavelength T) (cavityTerms[T], error) {
+	if e := cmp.Or(checkPositive("length", length), checkNamed(checkFinite[T], "curvature_1 curvature_2", c1, c2), checkPositive("wavelength", wavelength)); e != nil {
+		return cavityTerms[T]{}, e
+	}
 	u1, u2 := T(length*c1), T(length*c2)
 	g1, g2 := 1-u1, 1-u2
 	p, s, m := T(g1*g2), u1+u2, T(u1*u2)
@@ -20,10 +23,6 @@ func cavityFactors[T Float](length, c1, c2 T) (cavityTerms[T], error) {
 		return cavityTerms[T]{u1, g1, g2, p, q, den, confocal}, nil
 	}
 	return cavityTerms[T]{}, &NoValueError{Reason: "the cavity is not stable"}
-}
-
-func checkCavity[T Float](length, c1, c2 T) error {
-	return cmp.Or(checkPositive("length", length), checkFinite("curvature_1", c1), checkFinite("curvature_2", c2))
 }
 
 // GParameter returns dimensionless g=1-length*curvature. Length is positive, curvature finite in inverse length. Invalid inputs give ErrInvalidInput; a nonfinite result gives ErrNoValue.
@@ -38,10 +37,7 @@ func cavityValue[T Float](v T) (T, error) { return v, finiteFields(v) }
 
 // CavityWaist returns w0=sqrt((lambda*L/pi)*sqrt(p*q)/|den|) and position=L*g2*(1-g1)/den, where p=g1*g2, q=1-p, den=g1+g2-2*p. Lengths share a unit; curvatures use inverse length. Invalid inputs give ErrInvalidInput; instability or nonfinite fields give ErrNoValue. The symmetric confocal limit has w0=sqrt(lambda*L/(2*pi)), position=L/2.
 func CavityWaist[T Float](length T, curvature1 T, curvature2 T, wavelength T) (Waist[T], error) {
-	if e := cmp.Or(checkCavity(length, curvature1, curvature2), checkPositive("wavelength", wavelength)); e != nil {
-		return Waist[T]{}, e
-	}
-	t, e := cavityFactors(length, curvature1, curvature2)
+	t, e := cavityFactors(length, curvature1, curvature2, wavelength)
 	if e != nil {
 		return Waist[T]{}, e
 	}
@@ -58,10 +54,7 @@ func CavityWaist[T Float](length T, curvature1 T, curvature2 T, wavelength T) (W
 
 // MirrorSpotRadii returns w1=sqrt((lambda*L/pi)*sqrt(g2/(g1*(1-g1*g2)))); w2 exchanges g1 and g2. Lengths share a unit, curvatures use inverse length. Invalid inputs give ErrInvalidInput; instability/nonfinite fields give ErrNoValue. The symmetric confocal limit gives both spots sqrt(lambda*L/pi).
 func MirrorSpotRadii[T Float](length T, curvature1 T, curvature2 T, wavelength T) (T, T, error) {
-	if e := cmp.Or(checkCavity(length, curvature1, curvature2), checkPositive("wavelength", wavelength)); e != nil {
-		return 0, 0, e
-	}
-	t, e := cavityFactors(length, curvature1, curvature2)
+	t, e := cavityFactors(length, curvature1, curvature2, wavelength)
 	if e != nil {
 		return 0, 0, e
 	}
@@ -79,10 +72,7 @@ func MirrorSpotRadii[T Float](length T, curvature1 T, curvature2 T, wavelength T
 
 // GouyPhaseOnePass returns atan2(sqrt(1-g1*g2),sign(g1)*sqrt(g1*g2)) in radians. Length is positive; curvatures are finite in inverse length. Invalid inputs give ErrInvalidInput; instability/nonfinite phase give ErrNoValue.
 func GouyPhaseOnePass[T Float](length T, curvature1 T, curvature2 T) (T, error) {
-	if e := checkCavity(length, curvature1, curvature2); e != nil {
-		return 0, e
-	}
-	t, e := cavityFactors(length, curvature1, curvature2)
+	t, e := cavityFactors(length, curvature1, curvature2, T(1))
 	if e != nil {
 		return 0, e
 	}
