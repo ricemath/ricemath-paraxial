@@ -6,15 +6,14 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Codes: 0 success; otherwise kind + 256 * (position + 1), for zero-based argument
- * position, or kind alone. Kinds: 1 invalid_input, 2 no_value, 3 null_pointer,
- * 4 panic, 5 unknown_error. rm_paraxial_error_kind / rm_paraxial_error_kind_name decode codes.
- * Outputs are written only on code 0. Null pointers give kind 3, even for empty slices; RM_PARAXIAL_MAX_ELEMENTS caps slices.
- * Lengths share units; wavelengths are vacuum; angles are radians; curvature is 1 / R.
- * Light travels along increasing z; slopes are in the medium, not reduced; determinant is n1 / n2.
- * Mirrors are unfolded; waist positions are signed relative to the reference plane.
- * Calls have no stored state and may run concurrently on any thread. Returned strings are static; do not free them.
- * Null detail is allowed; otherwise written once on every outcome, all zero on success; use one disjoint struct per call in progress.
+/* Codes: 0 success; else kind + 256 * (position + 1), zero-based position, or kind alone.
+ * Kinds: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
+ * Decode with rm_paraxial_error_kind / rm_paraxial_error_kind_name. Outputs only on code 0.
+ * Null pointers give kind 3, even for empty slices. RM_PARAXIAL_MAX_ELEMENTS caps slices.
+ * Lengths share units; vacuum wavelengths; radians; curvature 1 / R; unfolded mirrors.
+ * No state: calls may run on any thread concurrently. Returned strings are static; do not free.
+ * Null detail is allowed; otherwise written once per outcome, all zero on success.
+ * Use one disjoint detail struct for each call in progress.
  */
 #define RM_PARAXIAL_OK 0
 #define RM_PARAXIAL_INVALID_INPUT 1
