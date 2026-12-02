@@ -14,7 +14,7 @@ func beamReplay[T Float](t *testing.T) {
 		f            func(string, []T) (T, error)
 	}{
 		{"transform_q", 85, 7, func(v string, a []T) (T, error) {
-			z, e := TransformQ(matrix(a), complex(a[4:]))
+			z, e := TransformQ(matrix(a), complexArg(a[4:]))
 			if e != nil {
 				return 0, e
 			}
@@ -36,7 +36,7 @@ func beamReplay[T Float](t *testing.T) {
 	for _, name := range []string{"mode_overlap", "mode_matching_distances"} {
 		r := replayData(t, "mode_matching", name, func(a []T) ([]T, error) {
 			if name == "mode_overlap" {
-				v, e := ModeOverlap(complex(a), complex(a[2:]))
+				v, e := ModeOverlap(complexArg(a), complexArg(a[2:]))
 				return []T{v, v}, e
 			}
 			x, y, e := ModeMatchingDistances(a[0], a[1], a[2], a[3], a[4])
@@ -59,7 +59,7 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &capturedReplay{}
 		replay(c, "transform_q", func(v string, a []float64) (float64, error) {
-			z, e := TransformQ(matrix(a), complex(a[4:]))
+			z, e := TransformQ(matrix(a), complexArg(a[4:]))
 			if e != nil {
 				return 0, e
 			}
@@ -146,7 +146,7 @@ func TestTransformQProductAndWaistAfterSystemMatchedLens(t *testing.T) {
 func TestTransformQIdentity(t *testing.T) {
 	q := NewComplex(-1.25, 0.5)
 	out, err := TransformQ(RayMatrixIdentity[float64](), q)
-	if err != nil || !close(out.Re, q.Re, 0) || !close(out.Im, q.Im, 0) {
+	if err != nil || !near(out.Re, q.Re, 0) || !near(out.Im, q.Im, 0) {
 		t.Fatalf("identity: %v %v", out, err)
 	}
 }
