@@ -38,7 +38,7 @@ func matrix[T Float](a []T) RayMatrix[T]   { return NewRayMatrix(a[0], a[1], a[2
 func ray[T Float](a []T) Ray[T]            { return NewRay(a[0], a[1]) }
 func waist[T Float](a []T) Waist[T]        { return NewWaist(a[0], a[1]) }
 func matrices[T Float](a []T) []RayMatrix[T] {
-	m := make([]RayMatrix[T], len(a)/4)
+	m := make([]RayMatrix[T], (len(a)+3)/4)
 	for i := range m {
 		m[i] = matrix(a[i*4:])
 	}
@@ -106,14 +106,7 @@ func replayCells(file string, row []string) []string {
 }
 
 func replayFile[T Float](t replaySink, file, name string, f func(string, []T) ([]T, error)) replayReport {
-	if is32[T]() {
-		file += "_f32"
-	}
-	table := must(fixture.Read("../tests/" + file + ".tsv"))
-	rows := table.Rows
-	if strings.HasPrefix(file, "data/") {
-		rows = append([][]string{table.Columns}, rows...)
-	}
+	file, rows := replayTable[T](file)
 	r := replayReport{}
 	failures := replayFailures{}
 	for _, row := range rows {
@@ -228,4 +221,16 @@ func TestReplayHelpers(t *testing.T) {
 	_, present := opt("-")
 	check(t, !present && !within(math.NaN(), 1) && eps[float32]() > eps[float64](), "numeric helpers")
 	check(t, near(field("c", abcd(matrix([]float64{1, 2, 3, 4}))), 3, 0) && len(matrices([]float32{1, 0, 0, 1, 2, 0, 0, 2})) == 2 && len(args[float32]("-")) == 0 && near(ray([]float32{3, 4}).Slope, float32(4), 0), "structured helpers")
+}
+
+func replayTable[T Float](file string) (string, [][]string) {
+	if is32[T]() {
+		file += "_f32"
+	}
+	table := must(fixture.Read("../tests/" + file + ".tsv"))
+	rows := table.Rows
+	if strings.HasPrefix(file, "data/") {
+		rows = append([][]string{table.Columns}, rows...)
+	}
+	return file, rows
 }
