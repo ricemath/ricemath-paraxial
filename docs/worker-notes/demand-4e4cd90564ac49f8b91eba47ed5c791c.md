@@ -7,3 +7,4 @@ Confirmed tests fail before module exists. Implemented module, errors, strict re
 Focused Go race tests passed; six Go files total 325 lines, keeping additions below 400 lines including gate. Shell syntax check passed; strict lint running.
 Strict lint found one overly complex test and intentional caller-selected fixture path. Split numeric/list tests and documented a narrow gosec exception. Cache writes outside checkout are restricted; use a temporary lint cache for subsequent runs.
 Strict golangci-lint now passes with zero issues. Simulated no-Go gate branch skips exactly five steps and ends GATE GREEN. Full gate has passed Rust tests and is continuing through no_std checks.
+Full gate passed all Rust/C checks but staticcheck failed because its default home cache is read-only. Rerunning with temporary STATICCHECK_CACHE and GOLANGCI_LINT_CACHE; no repository change needed.
