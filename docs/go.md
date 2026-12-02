@@ -2,8 +2,6 @@
 
 ## Status
 
-`go/` ports every public Rust function as package `paraxial`, using only the standard library. Nothing is published.
-
 | Part | Content | Status |
 |---|---|---|
 | 1 | Module, floating-point helpers, types, errors and fixture reader | Done |
@@ -19,12 +17,11 @@
 ## Use
 
 Use Go 1.24 or newer; module `github.com/ricemath/ricemath-paraxial-rust/go`, package `paraxial`.
-No third-party dependency or C/Rust build is needed. Until publication, clone this repository and add a local replacement
+Standard library only; no C/Rust build is needed. Nothing is published. Clone this repository and add a local replacement
 to your application's `go.mod` (substitute your clone path):
 
 ```go
 require github.com/ricemath/ricemath-paraxial-rust/go v0.0.0
-
 replace github.com/ricemath/ricemath-paraxial-rust/go => /absolute/path/to/ricemath-paraxial-rust/go
 ```
 
@@ -117,12 +114,8 @@ See [specifications](../spec/) and Go function comments for argument order, sign
 Use `errors.Is` with sentinels `ErrInvalidInput` and `ErrNoValue`, including through wrapped errors.
 Use `errors.As` with `*paraxial.InvalidInputError` or `*paraxial.NoValueError` to read details, as demonstrated below.
 
-Error texts preserve Rust `Display`:
-
-| Go error type | Text |
-|---|---|
-| `*InvalidInputError` | `invalid input {name}: {reason}` |
-| `*NoValueError` | `no value: {reason}` |
+Error texts preserve Rust `Display`: `invalid input {name}: {reason}` for `*InvalidInputError`,
+and `no value: {reason}` for `*NoValueError`.
 
 Error argument names preserve Rust spelling (e.g. `focal_length`). Inputs are checked in argument order.
 Nonfinite/out-of-domain inputs give invalid input; valid inputs without a finite result give no value. Read results only on nil error.
@@ -159,11 +152,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
 Without a C compiler, the gate uses `CGO_ENABLED=0` tests/benchmarks instead of race detection. It also forbids `require` and `go.sum`.
-For only examples and document checks:
-
-```sh
-go test -race -run 'Example|Docs' -v ./...
-```
+For only examples and document checks: `go test -race -run 'Example|Docs' -v ./...`.
 
 ## Example
 
@@ -190,8 +179,6 @@ if errors.As(err, &detail) {
 }
 fmt.Printf("error: %v\n", err)
 ```
-
-Output in source order:
 
 <!-- expected output of go/example_test.go -->
 ```text
