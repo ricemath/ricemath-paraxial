@@ -49,15 +49,6 @@ fn replay<T: Float>(data: &str) {
         assert!(k >= 16.0 && scale.is_finite());
     }
     assert!(counts.iter().all(|&n| n >= 19));
-}
-
-#[test]
-fn replay_both_precisions() {
-    replay::<f64>(include_str!("data/chromatic.tsv"));
-    replay::<f32>(include_str!("data/chromatic_f32.tsv"));
-}
-
-fn properties<T: Float>() {
     for v in 20..95 {
         let v = T::from_f64(f64::from(v));
         let w = v + T::ONE;
@@ -85,7 +76,7 @@ fn properties<T: Float>() {
 }
 
 #[test]
-fn contact_doublet_and_zero_secondary_spectrum() {
-    properties::<f64>();
-    properties::<f32>();
+fn replay_both_precisions() {
+    replay::<f64>(include_str!("data/chromatic.tsv"));
+    replay::<f32>(include_str!("data/chromatic_f32.tsv"));
 }

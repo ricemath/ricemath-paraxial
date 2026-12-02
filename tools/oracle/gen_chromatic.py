@@ -1,13 +1,20 @@
 """Generate synthetic chromatic data with O/S (60 digits), X and float mirrors."""
 import argparse
+import importlib.util
 import math
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+# Load the shared oracle by path so the documented isolated (-I) run works.
+spec = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
+if spec is None or spec.loader is None:
+    raise SystemExit("cannot load shared oracle formulas")
+F = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(F)
+mp = F.mp
 NAMES = (("index_d", "index_f", "index_c"),
          ("index_short", "index_long", "index_f", "index_c"),
          ("focal_length", "abbe"), ("power", "abbe_1", "abbe_2"),
@@ -16,48 +23,17 @@ FUNCTIONS = ("abbe_number", "partial_dispersion", "axial_colour",
              "achromat_powers", "secondary_spectrum")
 
 
-def form(i: int, a: list, component: int) -> mp.mpf | np.floating:
+def form(i: int, a: list, component: int):
     """Route O and typed mirror: the specified closed forms, no Rust calls."""
     if i == 0:
-        return (a[0] - type(a[0])(1)) / (a[1] - a[2])
+        return F._div(a[0] - type(a[0])(1), a[1] - a[2])
     if i == 1:
-        return (a[0] - a[1]) / (a[2] - a[3])
+        return F._div(a[0] - a[1], a[2] - a[3])
     if i == 2:
-        return a[0] / a[1]
+        return F._div(a[0], a[1])
     if i == 3:
-        return a[0] * (a[1] if component == 1 else -a[2]) / (a[1] - a[2])
-    return a[0] * (a[1] - a[3]) / (a[2] - a[4])
-
-
-def independent(i: int, a: list, component: int) -> np.float64:
-    """Route X: numpy float64 using reciprocal dispersion and solved linear system."""
-    b = list(map(np.float64, a))
-    if i == 0:
-        return (b[0] - 1) * np.reciprocal(b[1] - b[2])
-    if i == 1:
-        return (b[0] - b[1]) * np.reciprocal(b[2] - b[3])
-    if i == 2:
-        return b[0] * np.reciprocal(b[1])
-    if i == 3:
-        return np.linalg.solve([[1, 1], [1 / b[1], 1 / b[2]]], [b[0], 0])[component - 1]
-    return b[0] * ((b[1] - b[3]) * np.reciprocal(b[2] - b[4]))
-
-
-def secondary_checks() -> None:
-    """Route S: exact lens powers linearized at d; doublet linear equations."""
-    for v in range(20, 96):
-        delta = mp.mpf("0.5") / v
-        # Exact f_C-f_F has positive sign. Its first-order term is f/V;
-        # finite dispersion also contains higher-order terms, absent from the API.
-        def gap(t: mp.mpf, delta: mp.mpf = delta) -> mp.mpf:
-            return 1 / (mp.mpf("0.5") - t * delta / 2) - 1 / (mp.mpf("0.5") + t * delta / 2)
-        assert mp.almosteq(mp.diff(gap, 0), mp.mpf(2) / v)
-        w = mp.mpf(115 - v)
-        if w != v:
-            p1, p2 = mp.lu_solve([[1, 1], [1 / mp.mpf(v), 1 / w]], [1, 0])
-            assert abs(p1 - form(3, [mp.mpf(1), mp.mpf(v), w], 1)) < mp.mpf("1e-55")
-            assert abs(p1 + p2 - 1) < mp.mpf("1e-55")
-            assert abs(p1 / v + p2 / w) < mp.mpf("1e-55")
+        return F._div(a[0] * (a[1] if component == 1 else -a[2]), a[1] - a[2])
+    return F._div(a[0] * (a[1] - a[3]), a[2] - a[4])
 
 
 def row(i: int, inputs: tuple | list, dtype: type, component: int = 1) -> str:
@@ -84,14 +60,38 @@ def row(i: int, inputs: tuple | list, dtype: type, component: int = 1) -> str:
     scale = max(scale, mp.mpf("1e-100"))
     units = abs(mp.mpf(float(y)) - o) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
     k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
+    b = np.asarray(list(map(float, a)), dtype=np.float64)
+    if i == 3:
+        matrix = np.asarray([[1.0, 1.0], [1 / b[1], 1 / b[2]]], dtype=np.float64)
+        rhs = np.asarray([b[0], 0.0], dtype=np.float64)
+        x = np.linalg.solve(matrix, rhs)[component - 1]
+    else:
+        numerator, denominator = ((b[0] - 1, b[1] - b[2]) if i == 0 else
+                                  (b[0] - b[1], b[2] - b[3]) if i == 1 else
+                                  (b[0], b[1]) if i == 2 else
+                                  (b[0] * (b[1] - b[3]), b[2] - b[4]))
+        x = numerator * np.reciprocal(denominator)
     return "\t".join([*prefix, "-", repr(float(o)), mp.nstr(o, 60),
-                      repr(float(scale)), str(k), repr(float(independent(i, a, component)))])
+                      repr(float(scale)), str(k), repr(float(x))])
 
 
-def generate(date: str) -> None:
-    """Generate made-up indices, signed powers, equal dispersions and errors."""
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
     with mp.workdps(60), np.errstate(all="ignore"):
-        secondary_checks()
+        # Route S: derivative of exact thin-lens colour at zero dispersion (K=1).
+        for v in range(20, 96):
+            delta = mp.mpf("0.5") / v
+            gap = lambda t: (F._div(1, mp.mpf("0.5") - t * delta / 2)
+                             - F._div(1, mp.mpf("0.5") + t * delta / 2))
+            assert mp.almosteq(mp.diff(gap, 0), mp.mpf(2) / v)
+            w = mp.mpf(115 - v)
+            if w != v:
+                p1, p2 = mp.lu_solve([[1, 1], [1 / mp.mpf(v), 1 / w]], [1, 0])
+                assert abs(p1 - form(3, [mp.mpf(1), mp.mpf(v), w], 1)) < mp.mpf("1e-55")
+                assert abs(p1 + p2 - 1) < mp.mpf("1e-55")
+                assert abs(p1 / v + p2 / w) < mp.mpf("1e-55")
         for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
             rows = []
             for i, names in enumerate(NAMES):
@@ -132,9 +132,3 @@ def generate(date: str) -> None:
                       "# function\tvariant\targs\terror\to\to_dec\tscale\tk\tx\n")
             (ROOT / "tests/data" / f"chromatic{suffix}.tsv").write_text(
                 header + "\n".join(rows) + "\n", encoding="utf-8")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    generate(parser.parse_args().date)
