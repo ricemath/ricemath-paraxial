@@ -26,9 +26,7 @@ func checkCavity[T Float](length, c1, c2 T) error {
 	return cmp.Or(checkPositive("length", length), checkFinite("curvature_1", c1), checkFinite("curvature_2", c2))
 }
 
-// GParameter returns dimensionless g=1-length*curvature. Length is positive,
-// curvature finite in inverse length. Invalid inputs give ErrInvalidInput;
-// a nonfinite result gives ErrNoValue.
+// GParameter returns dimensionless g=1-length*curvature. Length is positive, curvature finite in inverse length. Invalid inputs give ErrInvalidInput; a nonfinite result gives ErrNoValue.
 func GParameter[T Float](length T, curvature T) (T, error) {
 	if e := cmp.Or(checkPositive("length", length), checkFinite("curvature", curvature)); e != nil {
 		return 0, e
@@ -43,11 +41,7 @@ func cavityValue[T Float](v T) (T, error) {
 	return v, nil
 }
 
-// CavityWaist returns w0=sqrt((lambda*L/pi)*sqrt(p*q)/|den|) and
-// position=L*g2*(1-g1)/den, where p=g1*g2, q=1-p, den=g1+g2-2*p.
-// Lengths share a unit; curvatures use inverse length. Invalid inputs give
-// ErrInvalidInput; instability or nonfinite fields give ErrNoValue.
-// The symmetric confocal limit has w0=sqrt(lambda*L/(2*pi)), position=L/2.
+// CavityWaist returns w0=sqrt((lambda*L/pi)*sqrt(p*q)/|den|) and position=L*g2*(1-g1)/den, where p=g1*g2, q=1-p, den=g1+g2-2*p. Lengths share a unit; curvatures use inverse length. Invalid inputs give ErrInvalidInput; instability or nonfinite fields give ErrNoValue. The symmetric confocal limit has w0=sqrt(lambda*L/(2*pi)), position=L/2.
 func CavityWaist[T Float](length T, curvature1 T, curvature2 T, wavelength T) (Waist[T], error) {
 	if e := cmp.Or(checkCavity(length, curvature1, curvature2), checkPositive("wavelength", wavelength)); e != nil {
 		return Waist[T]{}, e
@@ -67,10 +61,7 @@ func CavityWaist[T Float](length T, curvature1 T, curvature2 T, wavelength T) (W
 	return NewWaist(radius, position), finiteFields(radius, position)
 }
 
-// MirrorSpotRadii returns w1=sqrt((lambda*L/pi)*sqrt(g2/(g1*(1-g1*g2))));
-// w2 exchanges g1 and g2. Lengths share a unit, curvatures use inverse length.
-// Invalid inputs give ErrInvalidInput; instability/nonfinite fields give ErrNoValue.
-// The symmetric confocal limit gives both spots sqrt(lambda*L/pi).
+// MirrorSpotRadii returns w1=sqrt((lambda*L/pi)*sqrt(g2/(g1*(1-g1*g2)))); w2 exchanges g1 and g2. Lengths share a unit, curvatures use inverse length. Invalid inputs give ErrInvalidInput; instability/nonfinite fields give ErrNoValue. The symmetric confocal limit gives both spots sqrt(lambda*L/pi).
 func MirrorSpotRadii[T Float](length T, curvature1 T, curvature2 T, wavelength T) (T, T, error) {
 	if e := cmp.Or(checkCavity(length, curvature1, curvature2), checkPositive("wavelength", wavelength)); e != nil {
 		return 0, 0, e
@@ -91,9 +82,7 @@ func MirrorSpotRadii[T Float](length T, curvature1 T, curvature2 T, wavelength T
 	return x, y, finiteFields(x, y)
 }
 
-// GouyPhaseOnePass returns atan2(sqrt(1-g1*g2),sign(g1)*sqrt(g1*g2))
-// in radians. Length is positive; curvatures are finite in inverse length.
-// Invalid inputs give ErrInvalidInput; instability/nonfinite phase give ErrNoValue.
+// GouyPhaseOnePass returns atan2(sqrt(1-g1*g2),sign(g1)*sqrt(g1*g2)) in radians. Length is positive; curvatures are finite in inverse length. Invalid inputs give ErrInvalidInput; instability/nonfinite phase give ErrNoValue.
 func GouyPhaseOnePass[T Float](length T, curvature1 T, curvature2 T) (T, error) {
 	if e := checkCavity(length, curvature1, curvature2); e != nil {
 		return 0, e
@@ -109,9 +98,7 @@ func GouyPhaseOnePass[T Float](length T, curvature1 T, curvature2 T) (T, error) 
 	return cavityValue(atan2(sqrt(t.q), root))
 }
 
-// RoundTripStability returns dimensionless t=(A+D)/2 for a caller-supplied
-// determinant-one matrix. B uses length, C inverse length.
-// Nonfinite elements give ErrInvalidInput; |t|>=1 or B=0 gives ErrNoValue.
+// RoundTripStability returns dimensionless t=(A+D)/2 for a caller-supplied determinant-one matrix. B uses length, C inverse length. Nonfinite elements give ErrInvalidInput; |t|>=1 or B=0 gives ErrNoValue.
 func RoundTripStability[T Float](m RayMatrix[T]) (T, error) {
 	if e := checkMatrix("m", m); e != nil {
 		return 0, e
@@ -123,9 +110,7 @@ func RoundTripStability[T Float](m RayMatrix[T]) (T, error) {
 	return trace, nil
 }
 
-// RoundTripQ returns q in length units, with 1/q=(D-A)/(2*B)-i*sqrt(1-t²)/|B|,
-// t=(A+D)/2, for a determinant-one matrix. Nonfinite elements give ErrInvalidInput;
-// instability, B=0 or a nonrepresentable positive mode gives ErrNoValue.
+// RoundTripQ returns q in length units, with 1/q=(D-A)/(2*B)-i*sqrt(1-t²)/|B|, t=(A+D)/2, for a determinant-one matrix. Nonfinite elements give ErrInvalidInput; instability, B=0 or a nonrepresentable positive mode gives ErrNoValue.
 func RoundTripQ[T Float](m RayMatrix[T]) (Complex[T], error) {
 	t, e := RoundTripStability(m)
 	if e != nil {
@@ -144,9 +129,7 @@ func RoundTripQ[T Float](m RayMatrix[T]) (Complex[T], error) {
 	return NewComplex(re, im), nil
 }
 
-// RoundTripGouy returns atan2(sqrt(1-t²),t) for B>0, otherwise 2*pi minus
-// that phase, in radians. Matrix units are as in RoundTripStability.
-// Nonfinite elements give ErrInvalidInput; instability or B=0 gives ErrNoValue.
+// RoundTripGouy returns atan2(sqrt(1-t²),t) for B>0, otherwise 2*pi minus that phase, in radians. Matrix units are as in RoundTripStability. Nonfinite elements give ErrInvalidInput; instability or B=0 gives ErrNoValue.
 func RoundTripGouy[T Float](m RayMatrix[T]) (T, error) {
 	t, e := RoundTripStability(m)
 	if e != nil {
