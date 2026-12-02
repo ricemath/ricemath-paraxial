@@ -25,11 +25,7 @@ func beamCall[T Float](name string, a []T) ([]T, error) {
 }
 
 func beamReplay[T Float](t *testing.T) {
-	replayModule(t, beamCall[T], "transform_q waist_after_system", "re,im radius,position", []int{85, 57}, []int{7, 13})
-	for _, name := range []string{"mode_overlap", "mode_matching_distances"} {
-		r := replayData(t, "mode_matching", name, func(a []T) ([]T, error) { return beamCall(name, a) })
-		check(t, r.Rows == 20, "mode rows", r)
-	}
+	replayModule(t, beamCall[T], "transform_q waist_after_system mode_overlap mode_matching_distances", "re,im radius,position data/mode_matching data/mode_matching", []int{85, 57, 20, 20}, []int{7, 13, 6, 7})
 }
 func TestBeamReplay(t *testing.T) { beamReplay[float64](t); beamReplay[float32](t) }
 
@@ -42,17 +38,17 @@ func (c *capturedReplay) Logf(string, ...any) {}
 func TestReplayRejectsPerturbation(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &capturedReplay{}
-		replay(c, "transform_q", func(v string, a []float64) (float64, error) {
+		replay(c, "fixtures/values", "transform_q", "re,im", func(a []float64) ([]float64, error) {
 			z, e := beamCall("transform_q", a)
-			if e != nil {
-				return 0, e
+			for i := range z {
+				z[i] *= factor
 			}
-			return field(v, map[string]float64{"re": z[0], "im": z[1]}) * factor, e
+			return z, e
 		})
 		check(t, len(c.failures) == 1 && strings.HasPrefix(c.failures[0], "failed rows"), "perturbation escaped", c.failures)
 	}
 	c := &capturedReplay{}
-	replay(c, "missing_function", func(string, []float64) (float64, error) { return 0, nil })
+	replay(c, "fixtures/values", "missing_function", "", func([]float64) ([]float64, error) { return nil, nil })
 	check(t, len(c.failures) == 1, "missing rows passed")
 }
 
