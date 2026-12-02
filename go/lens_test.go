@@ -75,7 +75,7 @@ func chromaticReplay[T Float](t *testing.T) {
 			r.Worst = math.Max(r.Worst, delta/(eps[T]()*s))
 		}
 	}
-	check(t, r.Rows == 161, "chromatic row count", r)
+	check(t, r.Rows == 162 && r.ErrorRows == 105, "chromatic row count", r)
 	check(t, len(counts) == 5, "chromatic functions", counts)
 	for name, n := range counts {
 		check(t, n >= 19, name, n)
