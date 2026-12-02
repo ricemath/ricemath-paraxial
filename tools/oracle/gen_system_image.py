@@ -1,14 +1,23 @@
 """Generate system images and inverse cardinal matrices; independent 60-digit products."""
 import argparse
+import importlib.util
 import math
 import pathlib
 import platform
+from itertools import starmap
 
-import mpmath as mp
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-Scalar = mp.mpf | np.floating
+# Share the approved oracle dependency and matrix constructor in isolated (-I) runs.
+spec = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
+if spec is None or spec.loader is None:
+    message = "cannot load shared oracle formulas"
+    raise SystemExit(message)
+F = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(F)
+mp = F.mp
+Scalar = float | np.floating
 
 
 def closed(i: int, a: list[Scalar], one: int | np.floating = 1) -> list[Scalar]:
@@ -23,21 +32,16 @@ def closed(i: int, a: list[Scalar], one: int | np.floating = 1) -> list[Scalar]:
     return [aa, (aa * d - r) / c, c, d]
 
 
-def propagation(s: Scalar) -> mp.matrix:
-    """Return non-reduced free propagation."""
-    return mp.matrix([[1, s], [0, 1]])
-
-
 def independent(i: int, a: list[mp.mpf]) -> list[mp.mpf]:
     """Solve B'=0 by an explicit product; reconstruct via principal-plane translations."""
     if i == 0:
-        m = mp.matrix([a[:2], a[2:4]]) * propagation(a[4])
+        m = mp.matrix([a[:2], a[2:4]]) * F._mat([1, a[4], 0, 1])
         def product(z: mp.mpf) -> mp.matrix:
-            return propagation(z) * m
+            return F._mat([1, z, 0, 1]) * m
         z = -product(0)[0, 1] / mp.diff(lambda z: product(z)[0, 1], 0)
         return [z, product(z)[0, 0]]
     p, h, k, n, q = a
-    m = propagation(-k) * mp.matrix([[1, 0], [-p / q, n / q]]) * propagation(h)
+    m = F._mat([1, -k, 0, 1]) * mp.matrix([[1, 0], [-p / q, n / q]]) * F._mat([1, h, 0, 1])
     return list(m)
 
 
@@ -47,20 +51,20 @@ def cases(i: int) -> list[tuple[list[Scalar], str]]:
     for j in range(12):
         n, q, g = mp.mpf(1), mp.mpf(1 + (j % 3) / 4), mp.mpf("1.5")
         t, p1, p2 = mp.mpf(j + 1) / 64, mp.mpf(j + 1) / 4, mp.mpf(2 - j) / 8
-        m = (mp.matrix([[1, 0], [-p2 / q, g / q]]) * propagation(t)
+        m = (mp.matrix([[1, 0], [-p2 / q, g / q]]) * F._mat([1, t, 0, 1])
              * mp.matrix([[1, 0], [-p1 / g, n / g]]))
         if i == 1:
             a = [-q * m[1, 0], (m[1, 1] - n / q) / m[1, 0],
                  (1 - m[0, 0]) / m[1, 0], n, q]
-            assert all(mp.almosteq(v, w) for v, w in zip(closed(i, a), list(m), strict=True))
+            assert all(starmap(mp.almosteq, zip(closed(i, a), list(m), strict=True)))
         else:
             if j < 4:
                 m = mp.matrix([[1, 0], [-2, 1]])
             elif j >= 8:
-                m = mp.matrix([[1, 0], [1, 1]]) * propagation(t) * mp.matrix([[1, 0], [-2, 1]])
+                m = mp.matrix([[1, 0], [1, 1]]) * F._mat([1, t, 0, 1]) * mp.matrix([[1, 0], [-2, 1]])
             a = [*m, [mp.mpf("-0.5"), mp.mpf("0.25"), mp.mpf("0.50001"), mp.mpf(3)][j % 4]]
         rows.append((a, "-"))
-    base = [1, 0, -2, 1, 1] if i == 0 else [2, 0, 0, 1, 1]
+    base: list[Scalar] = [1, 0, -2, 1, 1] if i == 0 else [2, 0, 0, 1, 1]
     errors = ([(j, math.nan, "m") for j in range(4)] +
               [(4, math.nan, "object_distance"), (4, math.inf, "object_distance"),
                (4, .5, "NoValue"), (0, 1e38, "NoValue")] if i == 0 else
@@ -69,7 +73,7 @@ def cases(i: int) -> list[tuple[list[Scalar], str]]:
                (4, -1, "index_out"), (0, 0, "NoValue"),
                (1, 1e38, "NoValue"), (3, math.nan, "index_in")])
     for j, v, error in errors:
-        a = list(base)
+        a = base.copy()
         a[j] = v
         if error == "NoValue" and abs(v) > 1:
             a[0 if i == 1 else 4] = 1e38
@@ -81,10 +85,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = []
-        with np.errstate(all="ignore"):
+        with mp.workdps(60), np.errstate(all="ignore"):
             for i, name in enumerate(("system_image", "matrix_from_cardinal")):
                 for inputs, error in cases(i):
                     a = [mp.mpf(float(dtype(float(v)))) for v in inputs]
