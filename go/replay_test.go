@@ -199,19 +199,13 @@ func replayData[T Float](t replaySink, file, name string, f func([]T) ([]T, erro
 
 func requireClose[T Float](t *testing.T, a, b T, k float64) {
 	t.Helper()
-	if !near(a, b, k) {
-		t.Fatalf("got %g want %g (%g eps)", a, b, k)
-	}
+	check(t, !(!near(a, b, k)), "got %g want %g (%g eps)", a, b, k)
 }
 
 func TestReplayHelpers(t *testing.T) {
-	if _, ok := opt("-"); ok || within(math.NaN(), 1) || eps[float32]() <= eps[float64]() {
-		t.Fatal("optional number or bounds")
-	}
+	check(t, !(_, ok := opt("-"); ok || within(math.NaN(), 1) || eps[float32]() <= eps[float64]()), "optional number or bounds")
 	requireClose(t, field("c", abcd(matrix([]float64{1, 2, 3, 4}))), 3, 0)
-	if len(matrices([]float32{1, 0, 0, 1, 2, 0, 0, 2})) != 2 || len(args[float32]("-")) != 0 {
-		t.Fatal("matrix slice or empty arguments")
-	}
+	check(t, !(len(matrices([]float32{1, 0, 0, 1, 2, 0, 0, 2})) != 2 || len(args[float32]("-")) != 0), "matrix slice or empty arguments")
 	requireClose(t, ray([]float32{3, 4}).Slope, float32(4), 0)
 }
 
@@ -258,4 +252,9 @@ func normalizeDataRow(file string, row []string) []string {
 		row[5] += ";" + row[5]
 	}
 	return row
+}
+
+func check(t *testing.T, ok bool, detail ...any) {
+ t.Helper()
+ if !ok { t.Fatal(detail...) }
 }
