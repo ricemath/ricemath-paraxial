@@ -62,15 +62,15 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
 }
 unsafe fn invoke<R, C: From<R>>(
     out: *mut C,
-    inputs: &[&str],
-    call: impl FnOnce() -> Result<R, Error>,
+    names: &[&str],
+    f: impl FnOnce() -> Result<R, Error>,
 ) -> i32 {
     #[cfg(feature = "std")]
-    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) else {
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
         return RM_PARAXIAL_PANIC;
     };
     #[cfg(not(feature = "std"))]
-    let result = call();
+    let result = f();
     match result {
         Ok(value) => {
             // SAFETY: the caller provides a valid writable output; inputs have already been read.
@@ -79,7 +79,7 @@ unsafe fn invoke<R, C: From<R>>(
             }
             RM_PARAXIAL_OK
         }
-        Err(e) => error_code(&e, inputs),
+        Err(e) => error_code(&e, names),
     }
 }
 macro_rules! c_type {
@@ -246,7 +246,7 @@ mod tests {
     };
     use ricemath_paraxial::matrix;
     macro_rules! check {
-        ($function:ident($($arg:expr),*), $status:expr) => {{
+        ($function:ident($($arg:expr),*) => $status:expr) => {{
             // SAFETY: test arguments are live aligned values, or nulls rejected before access.
             let status = unsafe { $function($($arg),*) };
             assert_eq!(status, $status);
@@ -265,24 +265,21 @@ mod tests {
                 #[test]
                 fn core_bits() {
                     let mut out = RmParaxialRayMatrix::from(RayMatrix::<$t>::identity());
-                    check!($prop(0.25, &raw mut out), 0);
+                    check!($prop(0.25, &raw mut out) => 0);
                     bits(out, matrix::propagation(0.25).unwrap());
-                    check!($lens(0.5, &raw mut out), 0);
+                    check!($lens(0.5, &raw mut out) => 0);
                     bits(out, matrix::thin_lens(0.5).unwrap());
-                    check!($mirror(-0.01, &raw mut out), 0);
+                    check!($mirror(-0.01, &raw mut out) => 0);
                     bits(out, matrix::curved_mirror(-0.01).unwrap());
-                    check!($interface(0.02, 1.0, 1.5, &raw mut out), 0);
+                    check!($interface(0.02, 1.0, 1.5, &raw mut out) => 0);
                     bits(out, matrix::curved_interface(0.02, 1.0, 1.5).unwrap());
                     let first = RmParaxialRayMatrix::from(matrix::propagation(0.25).unwrap());
                     let second = RmParaxialRayMatrix::from(matrix::thin_lens(0.5).unwrap());
-                    check!(
-                        $compose(&raw const second, &raw const first, &raw mut out),
-                        0
-                    );
+                    check!($compose(&raw const second, &raw const first, &raw mut out) => 0);
                     bits(out, matrix::compose(second.into(), first.into()).unwrap());
                     let ray = RmParaxialRay::from(Ray::new(1e-3, 0.01));
                     let mut traced = ray;
-                    check!($trace(&raw const out, &raw const ray, &raw mut traced), 0);
+                    check!($trace(&raw const out, &raw const ray, &raw mut traced) => 0);
                     let expected = matrix::trace_ray(out.into(), ray.into()).unwrap();
                     assert_eq!(
                         [traced.height.to_bits(), traced.slope.to_bits()],
@@ -292,7 +289,7 @@ mod tests {
                         matrix::curved_interface(0.02, 1.0, 1.5).unwrap(),
                     );
                     let mut det: $t = 0.0;
-                    check!($det(&raw const interface, &raw mut det), 0);
+                    check!($det(&raw const interface, &raw mut det) => 0);
                     assert_eq!(
                         det.to_bits(),
                         matrix::determinant(interface.into()).unwrap().to_bits()
@@ -303,12 +300,9 @@ mod tests {
                         matrix::propagation(0.5).unwrap(),
                     ];
                     let c_elements = elements.map(RmParaxialRayMatrix::from);
-                    check!(
-                        $system(c_elements.as_ptr(), c_elements.len(), &raw mut out),
-                        0
-                    );
+                    check!($system(c_elements.as_ptr(), c_elements.len(), &raw mut out) => 0);
                     bits(out, matrix::system_matrix(&elements).unwrap());
-                    check!($system(c_elements.as_ptr(), 0, &raw mut out), 0);
+                    check!($system(c_elements.as_ptr(), 0, &raw mut out) => 0);
                     bits(out, RayMatrix::identity());
                 }
                 #[test]
@@ -319,21 +313,18 @@ mod tests {
                     let mut out = marker;
                     let mut det: $t = 17.0;
                     let c_elements = [first; 65];
-                    check!($lens(0.0, &raw mut out), 257);
+                    check!($lens(0.0, &raw mut out) => 257);
                     bits(out, marker.into());
-                    check!($interface(0.02, 1.0, -1.0, &raw mut out), 769);
+                    check!($interface(0.02, 1.0, -1.0, &raw mut out) => 769);
                     bits(out, marker.into());
                     let bad = RayMatrix::new(<$t>::NAN, 0.0, 0.0, 1.0).into();
-                    check!(
-                        $compose(&raw const second, &raw const bad, &raw mut out),
-                        513
-                    );
+                    check!($compose(&raw const second, &raw const bad, &raw mut out) => 513);
                     bits(out, marker.into());
-                    check!($det(ptr::null(), &raw mut det), 259);
-                    check!($prop(0.25, ptr::null_mut()), 515);
-                    check!($system(c_elements.as_ptr(), 65, &raw mut out), 513);
+                    check!($det(ptr::null(), &raw mut det) => 259);
+                    check!($prop(0.25, ptr::null_mut()) => 515);
+                    check!($system(c_elements.as_ptr(), 65, &raw mut out) => 513);
                     bits(out, marker.into());
-                    check!($system(ptr::null(), 0, &raw mut out), 259);
+                    check!($system(ptr::null(), 0, &raw mut out) => 259);
                     bits(out, marker.into());
                 }
             }
@@ -372,22 +363,20 @@ mod tests {
     fn layouts() {
         macro_rules! layout {
             ($t:ty, $unit:expr) => {
-                let sizes = [
-                    size_of::<RmParaxialRayMatrix<$t>>(),
-                    size_of::<RmParaxialRay<$t>>(),
-                    size_of::<RmParaxialComplex<$t>>(),
-                    size_of::<RmParaxialWaist<$t>>(),
-                ];
-                assert_eq!(sizes, [4 * $unit, 2 * $unit, 2 * $unit, 2 * $unit]);
-                let offsets = [
-                    offset_of!(RmParaxialRayMatrix<$t>, b),
-                    offset_of!(RmParaxialRayMatrix<$t>, c),
-                    offset_of!(RmParaxialRayMatrix<$t>, d),
-                    offset_of!(RmParaxialRay<$t>, slope),
-                    offset_of!(RmParaxialComplex<$t>, im),
-                    offset_of!(RmParaxialWaist<$t>, position),
-                ];
-                assert_eq!(offsets, [$unit, 2 * $unit, 3 * $unit, $unit, $unit, $unit]);
+                for (actual, expected) in [
+                    (size_of::<RmParaxialRayMatrix<$t>>(), 4 * $unit),
+                    (size_of::<RmParaxialRay<$t>>(), 2 * $unit),
+                    (size_of::<RmParaxialComplex<$t>>(), 2 * $unit),
+                    (size_of::<RmParaxialWaist<$t>>(), 2 * $unit),
+                    (offset_of!(RmParaxialRayMatrix<$t>, b), $unit),
+                    (offset_of!(RmParaxialRayMatrix<$t>, c), 2 * $unit),
+                    (offset_of!(RmParaxialRayMatrix<$t>, d), 3 * $unit),
+                    (offset_of!(RmParaxialRay<$t>, slope), $unit),
+                    (offset_of!(RmParaxialComplex<$t>, im), $unit),
+                    (offset_of!(RmParaxialWaist<$t>, position), $unit),
+                ] {
+                    assert_eq!(actual, expected);
+                }
             };
         }
         layout!(f64, 8);
