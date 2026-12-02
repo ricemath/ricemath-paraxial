@@ -18,7 +18,6 @@ func seidelValues[T Float](s SeidelSums[T]) []T {
 func seidelSums[T Float](a []T) SeidelSums[T] {
 	return SeidelSums[T]{Spherical: a[0], Coma: a[1], Astigmatism: a[2], Petzval: a[3], Distortion: a[4]}
 }
-
 func seidelResult[T Float](s SeidelSums[T], e error) ([]T, error) { return seidelValues(s), e }
 func seidelCall[T Float](name string, a []T) ([]T, error) {
 	switch name {
