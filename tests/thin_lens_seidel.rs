@@ -13,10 +13,18 @@ fn replay<T: Float>(text: &str) {
         let result = if best {
             best_form_shape(a[0], a[1])
         } else {
-            thin_lens_seidel(a[0], a[1], a[2], a[3], a[4], a[5])
-                .map(|s| common::field(c[1], &[("spherical", s.spherical), ("coma", s.coma),
-                    ("astigmatism", s.astigmatism), ("petzval", s.petzval),
-                    ("distortion", s.distortion)]))
+            thin_lens_seidel(a[0], a[1], a[2], a[3], a[4], a[5]).map(|s| {
+                common::field(
+                    c[1],
+                    &[
+                        ("spherical", s.spherical),
+                        ("coma", s.coma),
+                        ("astigmatism", s.astigmatism),
+                        ("petzval", s.petzval),
+                        ("distortion", s.distortion),
+                    ],
+                )
+            })
         };
         if c[3] != "-" {
             match result {
@@ -29,22 +37,43 @@ fn replay<T: Float>(text: &str) {
         }
         let o = common::num(c[4]);
         let bound = common::num(c[7]) * common::eps::<T>() * common::num(c[6]);
-        assert!(common::within((result.unwrap().to_f64() - o).abs(), bound), "{line}");
-        assert!(common::within((common::num(c[8]) - o).abs(), 1e-6 * common::num(c[6]).max(1.0)));
+        assert!(
+            common::within((result.unwrap().to_f64() - o).abs(), bound),
+            "{line}"
+        );
+        assert!(common::within(
+            (common::num(c[8]) - o).abs(),
+            1e-6 * common::num(c[6]).max(1.0)
+        ));
         if !best {
             let [p, n, x, y, h, lag] = [a[0], a[1], a[2], a[3], a[4], a[5]];
             let d = p / (n - T::ONE);
-            let s = system_seidel(&[(x + T::ONE) * d * T::HALF, (x - T::ONE) * d * T::HALF],
-                &[T::ONE, n, T::ONE], &[T::ZERO],
+            let s = system_seidel(
+                &[(x + T::ONE) * d * T::HALF, (x - T::ONE) * d * T::HALF],
+                &[T::ONE, n, T::ONE],
+                &[T::ZERO],
                 Ray::new(h, h * p * (T::ONE + y) * T::HALF),
-                Ray::new(T::ZERO, lag / h)).unwrap();
-            let v = common::field(c[1], &[("spherical", s.spherical), ("coma", s.coma),
-                ("astigmatism", s.astigmatism), ("petzval", s.petzval), ("distortion", s.distortion)]);
-            assert!(common::within((v.to_f64() - o).abs(), bound), "surface: {line}");
+                Ray::new(T::ZERO, lag / h),
+            )
+            .unwrap();
+            let v = common::field(
+                c[1],
+                &[
+                    ("spherical", s.spherical),
+                    ("coma", s.coma),
+                    ("astigmatism", s.astigmatism),
+                    ("petzval", s.petzval),
+                    ("distortion", s.distortion),
+                ],
+            );
+            assert!(
+                common::within((v.to_f64() - o).abs(), bound),
+                "surface: {line}"
+            );
         }
         counts[usize::from(best)] += 1;
     }
-    assert_eq!(counts, [600, 120, 32]);
+    assert_eq!(counts, [600, 120, 34]);
 }
 
 #[test]

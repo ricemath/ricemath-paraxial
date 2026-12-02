@@ -307,12 +307,16 @@ pub fn thin_lens_seidel<T: Float>(
     let four = T::TWO * T::TWO;
     let ratio = n / d;
     let hp = height * height * power;
-    let bracket = ratio * ratio + (n + T::TWO) / (n * d * d) * shape * shape
+    let bracket = ratio * ratio
+        + (n + T::TWO) / (n * d * d) * shape * shape
         + four * (n + T::ONE) / (n * d) * shape * position
         + (three * n + T::TWO) / n * position * position;
     let sums = SeidelSums {
         spherical: hp * hp * power * (bracket / four),
-        coma: hp * power * lagrange * T::HALF
+        coma: hp
+            * power
+            * lagrange
+            * T::HALF
             * ((n + T::ONE) / (n * d) * shape + (T::TWO * n + T::ONE) / n * position),
         astigmatism: lagrange * lagrange * power,
         petzval: lagrange * lagrange * power / n,
@@ -350,7 +354,10 @@ pub fn best_form_shape<T: Float>(lens_index: T, position: T) -> Result<T, Error>
 fn check_lens_index<T: Float>(n: T) -> Result<(), Error> {
     check_finite("lens_index", n)?;
     if n <= T::ONE {
-        return Err(crate::error::invalid("lens_index", "must be greater than 1"));
+        return Err(crate::error::invalid(
+            "lens_index",
+            "must be greater than 1",
+        ));
     }
     Ok(())
 }
