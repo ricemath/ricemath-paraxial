@@ -16,7 +16,7 @@ FIELDS = ["spherical", "coma", "astigmatism", "petzval", "distortion"]
 
 
 def forms(a: list) -> list:
-    """Closed forms, with positive coma for the crate's invariant."""
+    """Evaluate closed forms with positive coma for the crate's invariant."""
     p, n, x, y, h, lag = a
     d, hp = n-1, h*h*p
     bracket = (n/d)**2 + (n+2)/(n*d*d)*x*x + 4*(n+1)/(n*d)*x*y + (3*n+2)/n*y*y
@@ -55,7 +55,7 @@ def rows(a: list, dtype: type, *, stationary: bool = False) -> list[str]:
     result = []
     for i, value in enumerate(oracle):
         scale = abs(value) + sum(abs(v*mp.diff(
-            lambda t, j=j: fn([t if k == j else b for k, b in enumerate(am)])[i], v))
+            lambda t, j=j, i=i: fn([t if k == j else b for k, b in enumerate(am)])[i], v))
             for j, v in enumerate(am))
         error = abs(mp.mpf(float(mirror[i]))-value)
         eps = mp.mpf(float(np.finfo(dtype).eps))
@@ -84,10 +84,10 @@ def errors(dtype: type) -> list[str]:
         a[i] = v
         bad.append(("thin_lens_seidel", a, names[i]))
     bad.append(("thin_lens_seidel", [huge, 1.5, 0, 0, 1, 1], "NoValue"))
-    for v in [float("nan"), float("inf"), -float("inf"), 1, 0, -1]:
-        bad.append(("best_form_shape", [v, float("nan")], "lens_index"))
-    for v in [float("nan"), float("inf"), -float("inf")]:
-        bad.append(("best_form_shape", [1.5, v], "position"))
+    bad.extend(("best_form_shape", [v, float("nan")], "lens_index")
+               for v in [float("nan"), float("inf"), -float("inf"), 1, 0, -1])
+    bad.extend(("best_form_shape", [1.5, v], "position")
+               for v in [float("nan"), float("inf"), -float("inf")])
     bad.append(("best_form_shape", [huge, huge], "NoValue"))
     return ["\t".join([fn, "-", ";".join(str(v) for v in a), err, "-", "-", "-", "-", "-"])
             for fn, a, err in bad]
@@ -95,7 +95,7 @@ def errors(dtype: type) -> list[str]:
 
 def generate(date: str, dtype: type, suffix: str) -> None:
     """Write reproducible inputs, oracle values and per-component bounds."""
-    output = [f"# gen_thin_lens_seidel.py version 1; date {date}; Python {platform.python_version()}",
+    output = [f"# gen_thin_lens_seidel.py v1; date {date}; Python {platform.python_version()}",
               f"# mpmath {mp.__version__}; numpy {np.__version__}; 60 digits; {dtype.__name__}",
               "# O: closed forms; S: two zero-gap surface sums at 60 digits; X: numpy float64",
               "# bound: abs(y-o)<=k eps scale; scale=abs(o)+sum(abs(a do/da))",
