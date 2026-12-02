@@ -96,18 +96,22 @@ func replay[T Float](t replaySink, file, name, variants string, f func([]T) ([]T
 		r.Rows++
 		y, e := f(args[T](c[1]))
 		at := fmt.Sprintf("%s %s variant=%s args=%s", file, name, c[0], c[1])
-		if c[2] != "-" {
+		switch {
+		case c[2] != "-":
 			r.ErrorRows++
 			check(&failures, errorMatches(e, c[2]), "%s expected %s got %v", at, c[2], e)
-		} else if e != nil {
+		case e != nil:
 			check(&failures, false, "%s unexpected error %v", at, e)
-		} else {
+		default:
 			if variants != "" {
 				y = []T{y[slices.Index(strings.Split(variants, ","), c[0])]}
 			}
 			o, s, k, x := args[float64](c[3]), args[float64](c[4]), args[float64](c[5]), args[float64](c[6])
-			if len(y) != len(o) { check(&failures, false, "bad field count", at); continue }
- for i, v := range y {
+			if len(y) != len(o) {
+				check(&failures, false, "bad field count", at)
+				continue
+			}
+			for i, v := range y {
 				unit, delta := eps[T]()*s[i], math.Abs(float64(v)-o[i])
 				if unit > 0 {
 					r.Worst = math.Max(r.Worst, delta/unit)
@@ -150,8 +154,11 @@ func must[T any](v T, e error) T {
 }
 
 func check(t replaySink, ok bool, detail ...any) {
- if !ok { t.Errorf("%v", detail) }
+	if !ok {
+		t.Errorf("%v", detail)
+	}
 }
+
 func replayModule[T Float](t *testing.T, call func(string, []T) ([]T, error), names, variants string, rows, errors []int) {
 	for i, name := range strings.Fields(names) {
 		file, fields := "fixtures/values", strings.Fields(variants)[i]
@@ -177,7 +184,7 @@ func assertWidths(t *testing.T, name, input string, f64 func(string, []float64) 
 
 func TestReplayHelpers(t *testing.T) {
 	_, present := opt("-")
-	check(t, !present && !within(math.NaN(), 1) && eps[float32]() > eps[float64](), "numeric helpers")
+	check(t, !present && within(num("1.5"), 2) && !within(math.NaN(), 1) && eps[float32]() > eps[float64](), "numeric helpers")
 	check(t, near(field("c", abcd(matrix([]float64{1, 2, 3, 4}))), 3, 0) && len(matrices([]float32{1, 0, 0, 1, 2, 0, 0, 2})) == 2 && len(args[float32]("-")) == 0 && near(ray([]float32{3, 4}).Slope, float32(4), 0), "structured helpers")
 }
 
