@@ -24,20 +24,6 @@ FUNCTIONS = ("abbe_number", "partial_dispersion", "axial_colour",
              "achromat_powers", "secondary_spectrum")
 
 
-def form(i: int, a: list, component: int) -> mp.mpf | np.floating:
-    """Route O and typed mirror: the specified closed forms, no Rust calls."""
-    if i == 0:
-        return (a[0] - type(a[0])(1)) / (a[1] - a[2])
-    if i == 1:
-        return (a[0] - a[1]) / (a[2] - a[3])
-    if i == 2:
-        return a[0] / a[1]
-    if i == 3:
-        return a[0] * (a[1] if component == 1 else -a[2]) / (a[1] - a[2])
-    return a[0] * (a[1] - a[3]) / (a[2] - a[4])
-
-
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -54,7 +40,7 @@ if __name__ == "__main__":
             w = mp.mpf(115 - v)
             if w != v:
                 p1, p2 = mp.lu_solve([[1, 1], [1 / mp.mpf(v), 1 / w]], [1, 0])
-                assert abs(p1 - form(3, [mp.mpf(1), mp.mpf(v), w], 1)) < mp.mpf("1e-55")
+                assert abs(p1 - F._div(mp.mpf(v), mp.mpf(v) - w)) < mp.mpf("1e-55")
                 # Shared independent interface trace verifies the contact-doublet power.
                 c = F.thin_lens_s([1 / p1])["c"] + F.thin_lens_s([1 / p2])["c"]
                 assert abs(c + 1) < mp.mpf("1e-55")
@@ -108,15 +94,43 @@ if __name__ == "__main__":
                 if error != "-":
                     rows.append("\t".join([*prefix, error, *(["-"] * 5)]))
                     continue
-                o = form(i, a, component)
-                y = form(i, list(map(dtype, map(float, a))), component)
+                # Evaluate one formula for O and the typed mirror; reuse oracle division.
+                values = []
+                for b in (a, list(map(dtype, map(float, a)))):
+                    if i == 0:
+                        numerator, denominator = b[0] - type(b[0])(1), b[1] - b[2]
+                    elif i == 1:
+                        numerator, denominator = b[0] - b[1], b[2] - b[3]
+                    elif i == 2:
+                        numerator, denominator = b[0], b[1]
+                    elif i == 3:
+                        numerator = b[0] * (b[1] if component == 1 else -b[2])
+                        denominator = b[1] - b[2]
+                    else:
+                        numerator, denominator = b[0] * (b[1] - b[3]), b[2] - b[4]
+                    values.append(F._div(numerator, denominator))
+                o, y = values
                 if not math.isfinite(float(dtype(float(o)))) or not np.isfinite(y):
                     rows.append("\t".join([*prefix, "NoValue", *(["-"] * 5)]))
                     continue
-                scale = abs(o) + sum(abs(v * mp.diff(
-                    lambda t, j=j, i=i, a=a, component=component: form(
-                        i, [t if k == j else x for k, x in enumerate(a)], component), v))
-                    for j, v in enumerate(a))
+                # Analytic |a_j do/da_j| terms give the same condition scale.
+                if i == 0:
+                    d = a[1] - a[2]
+                    terms = (a[0] / d, a[1] * o / d, a[2] * o / d)
+                elif i == 1:
+                    d = a[2] - a[3]
+                    terms = (a[0] / d, a[1] / d, a[2] * o / d, a[3] * o / d)
+                elif i == 2:
+                    terms = (o, o)
+                elif i == 3:
+                    d = a[1] - a[2]
+                    term = a[0] * a[1] * a[2] / (d * d)
+                    terms = (o, term, term)
+                else:
+                    d = a[2] - a[4]
+                    terms = (o, a[1] * a[0] / d, a[2] * o / d,
+                             a[3] * a[0] / d, a[4] * o / d)
+                scale = abs(o) + sum(map(abs, terms))
                 scale = max(scale, mp.mpf("1e-100"))
                 units = abs(mp.mpf(float(y)) - o) / (mp.mpf(float(np.finfo(dtype).eps)) * scale)
                 k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * units)))))
