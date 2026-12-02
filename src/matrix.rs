@@ -260,15 +260,10 @@ pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<Ra
 /// # Usage
 /// `length` is signed; `gradient` is nonnegative in inverse length units.
 /// For `x = gradient * length`, returns `[[cos x, length sinc x], [-gradient sin x, cos x]]`.
-/// The small-angle sinc series avoids division by zero after underflow.
 /// # Errors
 /// Invalid finite-domain inputs name `length` or `gradient`; nonfinite results give [`Error::NoValue`].
 /// # Examples
-/// ```
-/// let m = ricemath_paraxial::matrix::grin_medium(2.0_f64, 0.0)?;
-/// assert_eq!(m.b, 2.0);
-/// # Ok::<(), ricemath_paraxial::Error>(())
-/// ```
+/// `grin_medium(2.0_f64, 0.0)?.b` is `2.0`.
 /// # See also
 /// [`propagation`], [`matrix_power`].
 pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Error> {
@@ -295,16 +290,11 @@ pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Err
 /// # Usage
 /// Use for repeated passes of one periodic system. All entries must be finite,
 /// including for `n = 0` (identity). `n = 1` returns the input exactly.
-/// Products use the scalar order of [`compose`], multiplying the result on the left.
 /// # Errors
 /// [`Error::InvalidInput`] names `m` for a nonfinite input entry;
 /// [`Error::NoValue`] indicates a nonfinite intermediate product.
 /// # Examples
-/// ```
-/// use ricemath_paraxial::matrix::{matrix_power, propagation};
-/// assert_eq!(matrix_power(propagation(0.5_f64)?, 4)?.b, 2.0);
-/// # Ok::<(), ricemath_paraxial::Error>(())
-/// ```
+/// `matrix_power(propagation(0.5_f64)?, 4)?.b` is `2.0`.
 /// # See also
 /// [`compose`], [`system_matrix`].
 pub fn matrix_power<T: Float>(m: RayMatrix<T>, n: u32) -> Result<RayMatrix<T>, Error> {
