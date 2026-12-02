@@ -74,60 +74,42 @@ func finish(t replaySink, f replayFailures) {
 
 func errorMatches(e error, want string) bool {
 	var input *InvalidInputError
+	if want != "NoValue" {
+		want = "InvalidInput:" + strings.TrimPrefix(want, "InvalidInput:")
+	}
 	return (want == "NoValue" && errors.Is(e, ErrNoValue)) || (strings.HasPrefix(want, "InvalidInput:") && errors.As(e, &input) && input.Name == strings.TrimPrefix(want, "InvalidInput:"))
 }
 
-// replay checks O: |y-o|<=k*eps*scale (exact for zero scale), and
-// X: |y-x|<=k*eps*scale+|x-o|. Arguments round to T; errors match kind and name.
-func replay[T Float](t replaySink, name string, f func(string, []T) (T, error)) replayReport {
-	return replayFile(t, "fixtures/values", name, func(v string, a []T) ([]T, error) { y, e := f(v, a); return []T{y}, e })
-}
-
-func replayData[T Float](t replaySink, file, name string, f func([]T) ([]T, error)) replayReport {
-	return replayFile(t, "data/"+file, name, func(_ string, a []T) ([]T, error) { return f(a) })
-}
-
-// replayCells normalizes headerless data rows to variant,args,error,o,scale,k,x.
-func replayCells(file string, row []string) []string {
-	if strings.HasPrefix(file, "fixtures/") {
-		return []string{row[1], row[2], row[3], row[4], row[6], row[7], row[8]}
-	}
-	if strings.Contains(file, "mode_matching") {
-		return append([]string{"-"}, row[2:]...)
-	}
-	return append([]string{"-"}, row[1:]...)
-}
-
-func replayFile[T Float](t replaySink, file, name string, f func(string, []T) ([]T, error)) replayReport {
+// replay checks O: |y-o|<=k*eps*scale (exact when scale is zero).
+// X uses bound+|x-o| for values.tsv; data files retain their independent checks.
+// Arguments round to T; errors match kind and input name; all failures accumulate.
+func replay[T Float](t replaySink, file, name, variants string, f func([]T) ([]T, error)) replayReport {
 	file, rows := replayTable[T](file)
-	r := replayReport{}
-	failures := replayFailures{}
+	r, failures := replayReport{}, replayFailures{}
 	for _, row := range rows {
 		if row[0] != name {
 			continue
 		}
-		c := replayCells(file, row)
+		c := append([]string{"-"}, row[1:]...)
+		switch {
+		case strings.HasPrefix(file, "fixtures/"):
+			c = []string{row[1], row[2], row[3], row[4], row[6], row[7], row[8]}
+		case strings.Contains(file, "mode_matching"):
+			c = append([]string{"-"}, row[2:]...)
+		}
 		r.Rows++
-		y, e := f(c[0], args[T](c[1]))
+		y, e := f(args[T](c[1]))
 		at := fmt.Sprintf("%s %s variant=%s args=%s", file, name, c[0], c[1])
-		if c[2] != "-" {
-			if c[2] != "NoValue" && !strings.HasPrefix(c[2], "InvalidInput:") {
-				c[2] = "InvalidInput:" + c[2]
-			}
-			r.ErrorRows++
-			failures.require(errorMatches(e, c[2]), "%s expected %s got %v", at, c[2], e)
+		if c[2] != "-" || e != nil {
+			r.ErrorRows += btoi(c[2] != "-")
+			failures.require(c[2] != "-" && errorMatches(e, c[2]), "%s expected %s got %v", at, c[2], e)
 			continue
 		}
-		if e != nil {
-			failures.require(false, "%s unexpected error %v", at, e)
-			continue
+		if variants != "" {
+			y = []T{y[slices.Index(strings.Split(variants, ","), c[0])]}
 		}
-		o, s, k := args[float64](c[3]), args[float64](c[4]), args[float64](c[5])
-		valid := len(y) == len(o) && len(s) == len(o) && (len(k) == 1 || len(k) == len(o))
-		failures.require(valid, "%s bad field count", at)
-		if !valid {
-			continue
-		}
+		o, s, k, x := args[float64](c[3]), args[float64](c[4]), args[float64](c[5]), args[float64](c[6])
+		failures.require(len(y) == len(o), "%s bad field count", at)
 		for i, v := range y {
 			unit, delta := eps[T]()*s[i], math.Abs(float64(v)-o[i])
 			if unit > 0 {
@@ -136,7 +118,7 @@ func replayFile[T Float](t replaySink, file, name string, f func(string, []T) ([
 			bound := k[i%len(k)] * unit
 			failures.require(!strings.HasPrefix(file, "data/") || (k[i%len(k)] >= 16 && isFinite(s[i])), "%s invalid tolerance", at)
 			failures.require(within(delta, bound), "%s field %d route O got %g oracle %g bound %g", at, i, v, o[i], bound)
-			if x := args[float64](c[6]); len(x) > 0 {
+			if len(x) > 0 {
 				r.XRows++
 				failures.require(replayX(file, name, c[1], x, o, s, i, float64(v), bound), "%s field %d route X", at, i)
 			}
@@ -147,7 +129,12 @@ func replayFile[T Float](t replaySink, file, name string, f func(string, []T) ([
 	t.Logf("%s %s: %+v", file, name, r)
 	return r
 }
-
+func btoi(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
 func replayX(file, name, input string, x, o, s []float64, i int, y, bound float64) bool {
 	switch {
 	case strings.HasPrefix(file, "fixtures/"):
@@ -178,13 +165,11 @@ func check(t *testing.T, ok bool, detail ...any) {
 
 func replayModule[T Float](t *testing.T, call func(string, []T) ([]T, error), names, variants string, rows, errors []int) {
 	for i, name := range strings.Fields(names) {
-		r := replay(t, name, func(v string, a []T) (T, error) {
-			y, e := call(name, a)
-			if e != nil {
-				return 0, e
-			}
-			return y[slices.Index(strings.Split(strings.Fields(variants)[i], ","), v)], nil
-		})
+		file, fields := "fixtures/values", strings.Fields(variants)[i]
+		if strings.Contains(fields, "/") {
+			file, fields = fields, ""
+		}
+		r := replay(t, file, name, fields, func(a []T) ([]T, error) { return call(name, a) })
 		check(t, r.Rows == rows[i] && r.ErrorRows == errors[i], name, r)
 	}
 }
