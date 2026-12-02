@@ -18,7 +18,7 @@ type Table struct {
 
 // Read loads a table, skipping comment lines and rejecting malformed rows.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // Fixture paths are supplied by the test caller.
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}

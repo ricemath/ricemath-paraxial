@@ -4,3 +4,5 @@ Add the specified lint configuration and gate steps without changing existing st
 Run focused Go tests and the full gate; record timings for the launcher.
 Read project rules and named source files; empty CodeGraph index returned no code. Added tests first; checking expected failure next. Session forbids reading home configuration, so local skill files were not opened.
 Confirmed tests fail before module exists. Implemented module, errors, strict reader, lint configuration, and additive gate steps; focused race tests running.
+Focused Go race tests passed; six Go files total 325 lines, keeping additions below 400 lines including gate. Shell syntax check passed; strict lint running.
+Strict lint found one overly complex test and intentional caller-selected fixture path. Split numeric/list tests and documented a narrow gosec exception. Cache writes outside checkout are restricted; use a temporary lint cache for subsequent runs.
