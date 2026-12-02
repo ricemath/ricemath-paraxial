@@ -13,16 +13,16 @@ import (
 
 func opt(s string) (float64, bool) { v, ok, e := fixture.Float(s); return must(v, e), ok }
 func num(s string) float64         { v, _ := opt(s); return v }
-func args[T Float](s string) []T {
-	v := must(fixture.Floats(s, ";"))
-	a := make([]T, len(v))
-	for i, x := range v {
-		a[i] = T(x)
+func mapped[A, B any](a []A, f func(A) B) []B {
+	b := make([]B, len(a))
+	for i, v := range a {
+		b[i] = f(v)
 	}
-	return a
+	return b
 }
-func within(e, b float64) bool { return e <= b }
-func eps[T Float]() float64    { return float64(epsilon[T]()) }
+func args[T Float](s string) []T { return mapped(must(fixture.Floats(s, ";")), fromF64[T]) }
+func within(e, b float64) bool   { return e <= b }
+func eps[T Float]() float64      { return float64(epsilon[T]()) }
 func near[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
@@ -60,9 +60,11 @@ type replaySink interface {
 }
 type replayFailures []string
 
+func (f *replayFailures) Errorf(format string, a ...any) { *f = append(*f, fmt.Sprintf(format, a...)) }
+func (*replayFailures) Logf(string, ...any)              {}
 func (f *replayFailures) require(ok bool, format string, a ...any) {
 	if !ok {
-		*f = append(*f, fmt.Sprintf(format, a...))
+		f.Errorf(format, a...)
 	}
 }
 
@@ -100,9 +102,13 @@ func replay[T Float](t replaySink, file, name, variants string, f func([]T) ([]T
 		r.Rows++
 		y, e := f(args[T](c[1]))
 		at := fmt.Sprintf("%s %s variant=%s args=%s", file, name, c[0], c[1])
-		if c[2] != "-" || e != nil {
-			r.ErrorRows += btoi(c[2] != "-")
+		if c[2] != "-" {
+			r.ErrorRows++
 			failures.require(c[2] != "-" && errorMatches(e, c[2]), "%s expected %s got %v", at, c[2], e)
+			continue
+		}
+		if e != nil {
+			failures.require(false, "%s unexpected error %v", at, e)
 			continue
 		}
 		if variants != "" {
@@ -129,12 +135,7 @@ func replay[T Float](t replaySink, file, name, variants string, f func([]T) ([]T
 	t.Logf("%s %s: %+v", file, name, r)
 	return r
 }
-func btoi(b bool) int {
-	if b {
-		return 1
-	}
-	return 0
-}
+
 func replayX(file, name, input string, x, o, s []float64, i int, y, bound float64) bool {
 	switch {
 	case strings.HasPrefix(file, "fixtures/"):
@@ -173,6 +174,7 @@ func replayModule[T Float](t *testing.T, call func(string, []T) ([]T, error), na
 		check(t, r.Rows == rows[i] && r.ErrorRows == errors[i], name, r)
 	}
 }
+
 func assertValues[T Float](t *testing.T, got, want []T, relative, absolute float64) {
 	t.Helper()
 	check(t, len(got) == len(want), "field count")
@@ -182,10 +184,7 @@ func assertValues[T Float](t *testing.T, got, want []T, relative, absolute float
 }
 
 func assertWidths(t *testing.T, name, input string, f64 func(string, []float64) ([]float64, error), f32 func(string, []float32) ([]float32, error)) {
-	a, b := must(f64(name, args[float64](input))), must(f32(name, args[float32](input)))
-	for i, v := range b {
-		assertValues(t, []float64{float64(v)}, a[i:i+1], 1e-5, 0)
-	}
+	assertValues(t, mapped(must(f32(name, args[float32](input))), toF64[float32]), must(f64(name, args[float64](input))), 1e-5, 0)
 }
 
 func TestReplayHelpers(t *testing.T) {

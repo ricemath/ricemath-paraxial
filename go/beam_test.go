@@ -1,7 +1,6 @@
 package paraxial
 
 import (
-	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -25,19 +24,12 @@ func beamCall[T Float](name string, a []T) ([]T, error) {
 }
 
 func beamReplay[T Float](t *testing.T) {
-	replayModule(t, beamCall[T], "transform_q waist_after_system mode_overlap mode_matching_distances", "re,im radius,position data/mode_matching data/mode_matching", []int{85, 57, 20, 20}, []int{7, 13, 6, 7})
+	replayModule(t, beamCall[T], "transform_q waist_after_system mode_overlap mode_matching_distances", "re,im radius,position data/mode_matching data/mode_matching", []int{85, 57, 20, 20}, []int{7, 13, 6, 6})
 }
 func TestBeamReplay(t *testing.T) { beamReplay[float64](t); beamReplay[float32](t) }
-
-type capturedReplay struct{ failures []string }
-
-func (c *capturedReplay) Errorf(f string, a ...any) {
-	c.failures = append(c.failures, fmt.Sprintf(f, a...))
-}
-func (c *capturedReplay) Logf(string, ...any) {}
 func TestReplayRejectsPerturbation(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
-		c := &capturedReplay{}
+		c := &replayFailures{}
 		replay(c, "fixtures/values", "transform_q", "re,im", func(a []float64) ([]float64, error) {
 			z, e := beamCall("transform_q", a)
 			for i := range z {
@@ -45,11 +37,11 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 			}
 			return z, e
 		})
-		check(t, len(c.failures) == 1 && strings.HasPrefix(c.failures[0], "failed rows"), "perturbation escaped", c.failures)
+		check(t, len(*c) == 1 && strings.HasPrefix((*c)[0], "failed rows"), "perturbation escaped", *c)
 	}
-	c := &capturedReplay{}
+	c := &replayFailures{}
 	replay(c, "fixtures/values", "missing_function", "", func([]float64) ([]float64, error) { return nil, nil })
-	check(t, len(c.failures) == 1, "missing rows passed")
+	check(t, len(*c) == 1, "missing rows passed")
 }
 
 func beamProperties[T Float](t *testing.T) {

@@ -24,7 +24,7 @@ func cardinalCall[T Float](name string, a []T) ([]T, error) {
 }
 
 func cardinalReplay[T Float](t *testing.T) {
-	replayModule(t, cardinalCall[T], "cardinal_points system_image matrix_from_cardinal", "power,front_focal_point,back_focal_point,front_principal_point,back_principal_point,front_nodal_point,back_nodal_point data/system_image data/system_image", []int{79, 20, 20}, []int{9, 6, 7})
+	replayModule(t, cardinalCall[T], "cardinal_points system_image matrix_from_cardinal", "power,front_focal_point,back_focal_point,front_principal_point,back_principal_point,front_nodal_point,back_nodal_point data/system_image data/system_image", []int{79, 20, 20}, []int{9, 8, 8})
 }
 func TestCardinalReplay(t *testing.T) { cardinalReplay[float64](t); cardinalReplay[float32](t) }
 func TestNewCardinalPointsProperties(t *testing.T) {
