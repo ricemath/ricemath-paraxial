@@ -90,102 +90,81 @@ func errorMatches(e error, want string) bool {
 	return errors.As(e, &input) && input.Name == strings.TrimPrefix(want, "InvalidInput:")
 }
 
-// replay applies route O: |y-o|<=k*eps*scale and route X:
-// |y-x|<=k*eps*scale+|x-o|, including exact zero-scale rows and NaN rejection.
-// Errors match both kind and input name. Every failure is collected before reporting.
+// replay checks O: |y-o|<=k*eps*scale (exact for zero scale), and
+// X: |y-x|<=k*eps*scale+|x-o|. The callback receives rounded T arguments.
 func replay[T Float](t replaySink, name string, f func(string, []T) (T, error)) replayReport {
-	file := "values.tsv"
-	if is32[T]() {
-		file = "values_f32.tsv"
-	}
-	table, e := fixture.Read("../tests/fixtures/" + file)
-	if e != nil {
-		panic(e)
-	}
-	r := replayReport{}
-	failures := []string{}
-	for _, row := range table.Rows {
-		cell := func(s string) string {
-			i := table.Col(s)
-			if i < 0 {
-				panic("no column " + s)
-			}
-			return row[i]
-		}
-		if cell("function") != name {
-			continue
-		}
-		r.Rows++
-		y, e := f(cell("variant"), args[T](cell("args")))
-		at := fmt.Sprintf("%s %s variant=%s args=%s", file, name, cell("variant"), cell("args"))
-		if cell("error") != "-" {
-			r.ErrorRows++
-			if !errorMatches(e, cell("error")) {
-				failures = append(failures, fmt.Sprintf("%s expected %s, got %v", at, cell("error"), e))
-			}
-			continue
-		}
-		if e != nil {
-			failures = append(failures, fmt.Sprintf("%s unexpected error %v", at, e))
-			continue
-		}
-		checkReplayValue(&r, &failures, at, float64(y), eps[T](), cell)
-	}
-	if r.Rows == 0 {
-		failures = append(failures, "no rows of "+name)
-	}
-	finish(t, failures)
-	t.Logf("%s %s: %+v", file, name, r)
-	return r
+	return replayFile(t, "fixtures/values", name, func(v string, a []T) ([]T, error) { y, e := f(v, a); return []T{y}, e })
 }
-
-// replayData handles headerless vector-result tables under tests/data, retaining
-// the first row. O uses the same bound; X must agree with O within
-// 1e-6*max(scale,1), as in the corresponding Rust test.
 func replayData[T Float](t replaySink, file, name string, f func([]T) ([]T, error)) replayReport {
+	return replayFile(t, "data/"+file, name, func(_ string, a []T) ([]T, error) { return f(a) })
+}
+func replayFile[T Float](t replaySink, file, name string, f func(string, []T) ([]T, error)) replayReport {
 	if is32[T]() {
 		file += "_f32"
 	}
-	table, e := fixture.Read("../tests/data/" + file + ".tsv")
-	if e != nil {
-		panic(e)
+	table := must(fixture.Read("../tests/" + file + ".tsv"))
+	rows := table.Rows
+	vector := strings.HasPrefix(file, "data/")
+	if vector {
+		rows = append([][]string{table.Columns}, rows...)
 	}
 	r := replayReport{}
 	failures := []string{}
-	for _, row := range append([][]string{table.Columns}, table.Rows...) {
+	for _, row := range rows {
 		if row[0] != name {
 			continue
 		}
-		row = normalizeDataRow(file, row)
+		// Canonical layout: variant,args,error,o,scale,k,x. Data tables have no header.
+		var c []string
+		if vector {
+			if strings.Contains(file, "mode_matching") {
+				row = append([]string{row[0]}, row[2:]...)
+			}
+			c = append([]string{"-"}, row[1:]...)
+		} else {
+			c = []string{row[1], row[2], row[3], row[4], row[6], row[7], row[8]}
+		}
 		r.Rows++
-		y, e := f(args[T](row[1]))
-		at := name + " args=" + row[1]
-		if row[2] != "-" {
+		y, e := f(c[0], args[T](c[1]))
+		at := fmt.Sprintf("%s %s variant=%s args=%s", file, name, c[0], c[1])
+		switch {
+		case c[2] != "-":
 			r.ErrorRows++
-			if !errorMatches(e, row[2]) {
-				failures = append(failures, fmt.Sprintf("%s expected %s got %v", at, row[2], e))
+			if !errorMatches(e, c[2]) {
+				failures = append(failures, fmt.Sprintf("%s expected %s got %v", at, c[2], e))
 			}
-			continue
-		}
-		if e != nil {
-			failures = append(failures, fmt.Sprintf("%s: %v", at, e))
-			continue
-		}
-		o, s, k, x := args[float64](row[3]), args[float64](row[4]), args[float64](row[5]), args[float64](row[6])
-		if len(y) != len(o) || len(s) != len(o) || len(k) != len(o) || len(x) != len(o) {
-			failures = append(failures, at+" bad field count")
-			continue
-		}
-		for i, v := range y {
-			unit := eps[T]() * s[i]
-			delta := math.Abs(float64(v) - o[i])
-			if unit > 0 {
-				r.Worst = math.Max(r.Worst, delta/unit)
+		case e != nil:
+			failures = append(failures, fmt.Sprintf("%s unexpected error %v", at, e))
+		default:
+			o, s, k := args[float64](c[3]), args[float64](c[4]), args[float64](c[5])
+			if len(k) == 1 && vector {
+				for len(k) < len(o) {
+					k = append(k, k[0])
+				}
 			}
-			r.XRows++
-			xok := checkDataX(name, row[1], x, o, s, k, i, float64(v), eps[T]())
-			if k[i] < 16 || !isFinite(s[i]) || !within(delta, k[i]*unit) || !xok {
-				failures = append(failures, fmt.Sprintf("%s field %d: got %g oracle %g", at, i, v, o[i]))
+			if len(y) != len(o) || len(s) != len(o) || len(k) != len(o) {
+				failures = append(failures, at+" bad field count")
+				continue
+			}
+			for i, v := range y {
+				unit := eps[T]() * s[i]
+				delta := math.Abs(float64(v) - o[i])
+				if unit > 0 {
+					r.Worst = math.Max(r.Worst, delta/unit)
+				}
+				valid := within(delta, k[i]*unit)
+				if c[6] != "-" {
+					r.XRows++
+					x := args[float64](c[6])
+					if vector {
+						valid = valid && k[i] >= 16 && isFinite(s[i]) && checkDataX(name, c[1], x, o, s, k, i, float64(v), eps[T]())
+					} else {
+						valid = valid && within(math.Abs(float64(v)-x[i]), k[i]*unit+math.Abs(x[i]-o[i]))
+					}
+				}
+				if !valid {
+					failures = append(failures, fmt.Sprintf("%s field %d got %g oracle %g bound %g", at, i, v, o[i], k[i]*unit))
+				}
 			}
 		}
 	}
@@ -196,10 +175,9 @@ func replayData[T Float](t replaySink, file, name string, f func([]T) ([]T, erro
 	t.Logf("%s %s: %+v", file, name, r)
 	return r
 }
-
 func requireClose[T Float](t *testing.T, a, b T, k float64) {
 	t.Helper()
-	check(t, !(!near(a, b, k)), "got %g want %g (%g eps)", a, b, k)
+	check(t, !(!near(a, b, k)), "close", a, b, k)
 }
 
 func TestReplayHelpers(t *testing.T) {
@@ -217,25 +195,6 @@ func must[T any](v T, e error) T {
 	return v
 }
 
-func checkReplayValue(r *replayReport, failures *[]string, at string, y, epsilonValue float64, cell func(string) string) {
-	o := num(cell("o"))
-	unit := epsilonValue * num(cell("scale"))
-	bound := num(cell("k")) * unit
-	delta := math.Abs(float64(y) - o)
-	if unit > 0 {
-		r.Worst = math.Max(r.Worst, delta/unit)
-	}
-	if !within(delta, bound) {
-		*failures = append(*failures, fmt.Sprintf("%s route O: got %g oracle %g error %g bound %g", at, y, o, delta, bound))
-	}
-	if x, ok := opt(cell("x")); ok {
-		r.XRows++
-		if !within(math.Abs(float64(y)-x), bound+math.Abs(x-o)) {
-			*failures = append(*failures, at+" route X")
-		}
-	}
-}
-
 func checkDataX(name, input string, x, o, s, k []float64, i int, y, epsilonValue float64) bool {
 	if name == "mode_overlap" {
 		return within(math.Abs(x[i]-y), k[i]*epsilonValue*s[i])
@@ -245,14 +204,6 @@ func checkDataX(name, input string, x, o, s, k []float64, i int, y, epsilonValue
 		return within(math.Abs(x[0]-a[1]), 1e-12*a[1]) && within(math.Abs(x[1]), 1e-40)
 	}
 	return within(math.Abs(x[i]-o[i]), 1e-6*math.Max(s[i], 1))
-}
-
-func normalizeDataRow(file string, row []string) []string {
-	if strings.HasPrefix(file, "mode_matching") {
-		row = append([]string{row[0]}, row[2:]...)
-		row[5] += ";" + row[5]
-	}
-	return row
 }
 
 func check(t *testing.T, ok bool, detail ...any) {
