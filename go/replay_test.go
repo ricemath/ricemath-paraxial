@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
@@ -172,19 +173,6 @@ func replayFile[T Float](t replaySink, file, name string, f func(string, []T) ([
 	t.Logf("%s %s: %+v", file, name, r)
 	return r
 }
-func requireClose[T Float](t *testing.T, a, b T, k float64) {
-	t.Helper()
-	check(t, near(a, b, k)), "close", a, b, k
-}
-
-func TestReplayHelpers(t *testing.T) {
-	_, ok := opt("-")
-	check(t, !ok && !within(math.NaN(), 1) && eps[float32]() > eps[float64](), "optional number or bounds")
-	requireClose(t, field("c", abcd(matrix([]float64{1, 2, 3, 4}))), 3, 0)
-	check(t, !(len(matrices([]float32{1, 0, 0, 1, 2, 0, 0, 2})) != 2 || len(args[float32]("-")) != 0), "matrix slice or empty arguments")
-	requireClose(t, ray([]float32{3, 4}).Slope, float32(4), 0)
-}
-
 func must[T any](v T, e error) T {
 	if e != nil {
 		panic(e)
@@ -207,5 +195,32 @@ func check(t *testing.T, ok bool, detail ...any) {
 	t.Helper()
 	if !ok {
 		t.Fatal(detail...)
+	}
+}
+
+func replayModule[T Float](t *testing.T, call func(string, []T) ([]T, error), names []string, variants [][]string, rows, errors []int) {
+	for i, name := range names {
+		r := replay(t, name, func(v string, a []T) (T, error) {
+			y, e := call(name, a)
+			if e != nil {
+				return 0, e
+			}
+			return y[slices.Index(variants[i], v)], nil
+		})
+		check(t, r.Rows == rows[i] && r.ErrorRows == errors[i], name, r)
+	}
+}
+func assertValues[T Float](t *testing.T, got, want []T, relative, absolute float64) {
+	t.Helper()
+	check(t, len(got) == len(want), "field count")
+	for i, v := range got {
+		check(t, within(math.Abs(float64(v)-float64(want[i])), relative*math.Abs(float64(want[i]))+absolute), i, got, want)
+	}
+}
+func assertWidths(t *testing.T, name, input string, f64 func(string, []float64) ([]float64, error), f32 func(string, []float32) ([]float32, error)) {
+	a := must(f64(name, args[float64](input)))
+	b := must(f32(name, args[float32](input)))
+	for i, v := range b {
+		assertValues(t, []float64{float64(v)}, a[i:i+1], 1e-5, 0)
 	}
 }

@@ -8,78 +8,60 @@ import (
 func cardinalValues[T Float](c CardinalPoints[T]) []T {
 	return []T{c.Power, c.FrontFocalPoint, c.BackFocalPoint, c.FrontPrincipalPoint, c.BackPrincipalPoint, c.FrontNodalPoint, c.BackNodalPoint}
 }
-
-func cardinalReplay[T Float](t *testing.T) {
-	names := []string{"power", "front_focal_point", "back_focal_point", "front_principal_point", "back_principal_point", "front_nodal_point", "back_nodal_point"}
-	r := replay(t, "cardinal_points", func(v string, a []T) (T, error) {
+func cardinalCall[T Float](name string, a []T) ([]T, error) {
+	switch name {
+	case "cardinal_points":
 		c, e := NewCardinalPoints(matrix(a), a[4], a[5])
-		for i, n := range names {
-			if n == v {
-				return cardinalValues(c)[i], nil
-			}
-		}
-		panic(v)
-	})
-	check(t, !(r.Rows != 79 || r.ErrorRows != 9), "replay counts", r)
+		return cardinalValues(c), e
+	case "system_image":
+		v, e := SystemImage(matrix(a), a[4])
+		return []T{v.Distance, v.Magnification}, e
+	default:
+		m, e := MatrixFromCardinal(a[0], a[1], a[2], a[3], a[4])
+		return []T{m.A, m.B, m.C, m.D}, e
+	}
+}
+func cardinalReplay[T Float](t *testing.T) {
+	replayModule(t, cardinalCall[T], []string{"cardinal_points"}, [][]string{{"power", "front_focal_point", "back_focal_point", "front_principal_point", "back_principal_point", "front_nodal_point", "back_nodal_point"}}, []int{79}, []int{9})
 	for _, name := range []string{"system_image", "matrix_from_cardinal"} {
-		r := replayData(t, "system_image", name, func(a []T) ([]T, error) {
-			if name == "system_image" {
-				v, e := SystemImage(matrix(a), a[4])
-				return []T{v.Distance, v.Magnification}, e
-			}
-			m, e := MatrixFromCardinal(a[0], a[1], a[2], a[3], a[4])
-			return []T{m.A, m.B, m.C, m.D}, e
-		})
-		check(t, !(r.Rows < 20), "replay counts", name, r)
+		r := replayData(t, "system_image", name, func(a []T) ([]T, error) { return cardinalCall(name, a) })
+		check(t, r.Rows == 39, "system rows", r)
 	}
 }
 func TestCardinalReplay(t *testing.T) { cardinalReplay[float64](t); cardinalReplay[float32](t) }
 func TestNewCardinalPointsProperties(t *testing.T) {
-	var e error
 	for _, f := range []float64{0.125, 0.3, 2, -0.5} {
 		c := must(NewCardinalPoints(NewRayMatrix(1.0, 0, -1/f, 1), 1, 1))
-		for i, w := range []float64{1 / f, -f, f, 0, 0, 0, 0} {
-			requireClose(t, cardinalValues(c)[i], w, 4)
-		}
+		assertValues(t, cardinalValues(c), []float64{1 / f, -f, f, 0, 0, 0, 0}, 4*eps[float64](), 0)
 	}
 	m := NewRayMatrix(1-0.07/0.3, 0.02+0.07*(1-0.02/0.3), -1/0.3, 1-0.02/0.3)
 	c := must(NewCardinalPoints(m, 1, 1))
-	check(t, !(math.Abs(-m.C*c.FrontFocalPoint+m.D) > 1e-14), "front focus")
-	requireClose(t, c.FrontNodalPoint, c.FrontPrincipalPoint, 0)
-	requireClose(t, c.BackNodalPoint, c.BackPrincipalPoint, 0)
+	check(t, within(math.Abs(-m.C*c.FrontFocalPoint+m.D), 1e-14), "front focus")
+	assertValues(t, []float64{c.FrontNodalPoint, c.BackNodalPoint}, []float64{c.FrontPrincipalPoint, c.BackPrincipalPoint}, 0, 0)
 	m = NewRayMatrix(1+0.2*(-0.5/1.5/0.02), 0.2/1.5, -0.5/1.5/0.02, 1/1.5)
-	c, e = NewCardinalPoints(m, 1, 1.5)
-	check(t, e == nil, e)
+	c = must(NewCardinalPoints(m, 1, 1.5))
 	for _, d := range []float64{-0.25, 0.125} {
 		shift := must(NewCardinalPoints(NewRayMatrix(m.A, m.B-m.A*d, m.C, m.D-m.C*d), 1, 1.5))
 		want := cardinalValues(c)
 		for _, i := range []int{1, 3, 5} {
 			want[i] -= d
 		}
-		for i, x := range cardinalValues(shift) {
-			check(t, within(math.Abs(x-want[i]), 16*eps[float64]()*(math.Abs(want[i])+1/math.Abs(m.C)))), "shift", i
-		}
+		assertValues(t, cardinalValues(shift), want, 16*eps[float64](), 16*eps[float64]()/math.Abs(m.C))
 	}
-	c, e = NewCardinalPoints(NewRayMatrix(1.0, 0, -0.5/1.5/0.02, 1/1.5), 1, 1.5)
-	check(t, e == nil, e)
-	requireClose(t, c.BackFocalPoint-c.BackPrincipalPoint, 1.5/c.Power, 4)
-	requireClose(t, c.FrontPrincipalPoint-c.FrontFocalPoint, 1/c.Power, 4)
+	c = must(NewCardinalPoints(NewRayMatrix(1.0, 0, -0.5/1.5/0.02, 1/1.5), 1, 1.5))
+	assertValues(t, []float64{c.BackFocalPoint - c.BackPrincipalPoint, c.FrontPrincipalPoint - c.FrontFocalPoint}, []float64{1.5 / c.Power, 1 / c.Power}, 4*eps[float64](), 0)
 	for _, v := range []float64{0, math.Copysign(0, -1), 0x1p-1022} {
-		_, e = NewCardinalPoints(NewRayMatrix(4.0, 0, v, 1), 1, 1)
-		check(t, errorMatches(e, "NoValue")), e
+		_, e := NewCardinalPoints(NewRayMatrix(4.0, 0, v, 1), 1, 1)
+		check(t, errorMatches(e, "NoValue"), e)
 	}
-	_, e = NewCardinalPoints(NewRayMatrix(1.0, 0, -2, 1), 1, math.MaxFloat64)
-	check(t, errorMatches(e, "NoValue")), e
-	for _, a := range []struct {
-		m    RayMatrix[float64]
-		n, q float64
-		name string
-	}{{NewRayMatrix(1.0, math.NaN(), 0, 1), 0, 0, "m"}, {RayMatrixIdentity[float64](), 0, 0, "index_in"}, {RayMatrixIdentity[float64](), 1, math.Inf(1), "index_out"}} {
-		_, e = NewCardinalPoints(a.m, a.n, a.q)
-		check(t, errorMatches(e, "InvalidInput:"+a.name)), e
+	_, e := NewCardinalPoints(NewRayMatrix(1.0, 0, -2, 1), 1, math.MaxFloat64)
+	check(t, errorMatches(e, "NoValue"), e)
+	for i, a := range []string{"1;nan;0;1;0;0", "1;0;0;1;0;0", "1;0;0;1;1;inf"} {
+		_, e := cardinalCall("cardinal_points", args[float64](a))
+		check(t, errorMatches(e, "InvalidInput:"+[]string{"m", "index_in", "index_out"}[i]), e)
 	}
+	assertWidths(t, "cardinal_points", "0.75;0.125;-2;0.5;1;1.5", cardinalCall[float64], cardinalCall[float32])
 }
-
 func TestMatrixFromCardinalSystemImageProperties(t *testing.T) {
 	for _, p := range []float64{-3, 0.125, 2} {
 		for _, a := range [][4]float64{{0, 0, 1, 1}, {-0.25, 0.125, 1, 1.5}, {0.5, -0.25, 1.75, 1}} {
@@ -88,7 +70,7 @@ func TestMatrixFromCardinalSystemImageProperties(t *testing.T) {
 			c := must(NewCardinalPoints(m, n, q))
 			for i, v := range []float64{c.Power, c.FrontPrincipalPoint, c.BackPrincipalPoint, m.A*m.D - m.B*m.C} {
 				w := []float64{p, h, k, n / q}[i]
-				check(t, within(math.Abs(v-w), 64*eps[float64]()*(1+math.Abs(v)+math.Abs(w)))), v, w
+				check(t, within(math.Abs(v-w), 64*eps[float64]()*(1+math.Abs(v)+math.Abs(w))), v, w)
 			}
 		}
 	}
@@ -96,17 +78,7 @@ func TestMatrixFromCardinalSystemImageProperties(t *testing.T) {
 		for _, s := range []float64{-3, 0, 0.125, 0.5, 4} {
 			v := must(SystemImage(NewRayMatrix(1.0, 0, -1/f, 1), s))
 			want := f / (s - f)
-			requireClose(t, v.Distance, s*want, 64)
-			requireClose(t, v.Magnification, -want, 64)
+			assertValues(t, []float64{v.Distance, v.Magnification}, []float64{s * want, -want}, 64*eps[float64](), 0)
 		}
-	}
-}
-
-func TestNewCardinalPointsF32AgreesWithF64(t *testing.T) {
-	a := must(NewCardinalPoints(NewRayMatrix(0.75, 0.125, -2, 0.5), 1, 1.5))
-	b := must(NewCardinalPoints(NewRayMatrix(float32(0.75), 0.125, -2, 0.5), 1, 1.5))
-	for i, x := range cardinalValues(b) {
-		w := cardinalValues(a)[i]
-		check(t, within(math.Abs(float64(x)-w), 1e-5*math.Abs(w))), x, w
 	}
 }
