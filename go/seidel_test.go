@@ -209,31 +209,24 @@ func stationarySeidel[T Float](t *testing.T) {
 // Given all public Rust modules, when scanned before cfg(test), every free function has an explicit Go function value.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
-		"transform_q": TransformQ[float64], "waist_after_system": WaistAfterSystem[float64],
-		"mode_overlap": ModeOverlap[float64], "mode_matching_distances": ModeMatchingDistances[float64],
-		"cardinal_points": NewCardinalPoints[float64], "system_image": SystemImage[float64], "matrix_from_cardinal": MatrixFromCardinal[float64],
-		"g_parameter": GParameter[float64], "cavity_waist": CavityWaist[float64], "mirror_spot_radii": MirrorSpotRadii[float64],
-		"gouy_phase_one_pass": GouyPhaseOnePass[float64], "round_trip_stability": RoundTripStability[float64],
-		"round_trip_q": RoundTripQ[float64], "round_trip_gouy": RoundTripGouy[float64],
-		"rayleigh_range": RayleighRange[float64], "beam_radius": BeamRadius[float64], "wavefront_curvature": WavefrontCurvature[float64],
-		"gouy_phase": GouyPhase[float64], "divergence_half_angle": DivergenceHalfAngle[float64], "waist_from_beam": WaistFromBeam[float64],
-		"rayleigh_range_m2": RayleighRangeM2[float64], "divergence_half_angle_m2": DivergenceHalfAngleM2[float64],
-		"gouy_phase_hermite_gauss": GouyPhaseHermiteGauss[float64], "gouy_phase_laguerre_gauss": GouyPhaseLaguerreGauss[float64],
-		"thick_lens_matrix": ThickLensMatrix[float64], "thick_lens_focal_length": ThickLensFocalLength[float64],
-		"thin_lens_image": ThinLensImage[float64], "abbe_number": AbbeNumber[float64], "partial_dispersion": PartialDispersion[float64],
-		"axial_colour": AxialColour[float64], "achromat_powers": AchromatPowers[float64], "secondary_spectrum": SecondarySpectrum[float64],
-		"propagation": Propagation[float64], "thin_lens": ThinLens[float64], "curved_mirror": CurvedMirror[float64],
-		"curved_interface": CurvedInterface[float64], "compose": Compose[float64], "grin_medium": GrinMedium[float64],
-		"matrix_power": MatrixPower[float64], "system_matrix": SystemMatrix[float64], "trace_ray": TraceRay[float64],
-		"real_refract": RealRefract[float64], "real_transfer": RealTransfer[float64], "determinant": Determinant[float64],
-		"surface_seidel": SurfaceSeidel[float64], "system_seidel": SystemSeidel[float64], "stop_shift_seidel": StopShiftSeidel[float64],
-		"thin_lens_seidel": ThinLensSeidel[float64], "best_form_shape": BestFormShape[float64],
+		"transform_q": TransformQ[float64], "waist_after_system": WaistAfterSystem[float64], "mode_overlap": ModeOverlap[float64], "mode_matching_distances": ModeMatchingDistances[float64],
+		"cardinal_points": NewCardinalPoints[float64], "system_image": SystemImage[float64], "matrix_from_cardinal": MatrixFromCardinal[float64], "g_parameter": GParameter[float64],
+		"cavity_waist": CavityWaist[float64], "mirror_spot_radii": MirrorSpotRadii[float64], "gouy_phase_one_pass": GouyPhaseOnePass[float64], "round_trip_stability": RoundTripStability[float64],
+		"round_trip_q": RoundTripQ[float64], "round_trip_gouy": RoundTripGouy[float64], "rayleigh_range": RayleighRange[float64], "beam_radius": BeamRadius[float64],
+		"wavefront_curvature": WavefrontCurvature[float64], "gouy_phase": GouyPhase[float64], "divergence_half_angle": DivergenceHalfAngle[float64], "waist_from_beam": WaistFromBeam[float64],
+		"rayleigh_range_m2": RayleighRangeM2[float64], "divergence_half_angle_m2": DivergenceHalfAngleM2[float64], "gouy_phase_hermite_gauss": GouyPhaseHermiteGauss[float64], "gouy_phase_laguerre_gauss": GouyPhaseLaguerreGauss[float64],
+		"thick_lens_matrix": ThickLensMatrix[float64], "thick_lens_focal_length": ThickLensFocalLength[float64], "thin_lens_image": ThinLensImage[float64], "abbe_number": AbbeNumber[float64],
+		"partial_dispersion": PartialDispersion[float64], "axial_colour": AxialColour[float64], "achromat_powers": AchromatPowers[float64], "secondary_spectrum": SecondarySpectrum[float64],
+		"propagation": Propagation[float64], "thin_lens": ThinLens[float64], "curved_mirror": CurvedMirror[float64], "curved_interface": CurvedInterface[float64],
+		"compose": Compose[float64], "grin_medium": GrinMedium[float64], "matrix_power": MatrixPower[float64], "system_matrix": SystemMatrix[float64],
+		"trace_ray": TraceRay[float64], "real_refract": RealRefract[float64], "real_transfer": RealTransfer[float64], "determinant": Determinant[float64],
+		"surface_seidel": SurfaceSeidel[float64], "system_seidel": SystemSeidel[float64], "stop_shift_seidel": StopShiftSeidel[float64], "thin_lens_seidel": ThinLensSeidel[float64],
+		"best_form_shape": BestFormShape[float64],
 	}
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"beam", "cardinal", "cavity", "gaussian", "lens", "matrix", "seidel"} {
-		source := string(must(fs.ReadFile(os.DirFS("../src"), module+".rs")))
-		source = strings.SplitN(source, "#[cfg(test)]", 2)[0]
+		source := strings.SplitN(string(must(fs.ReadFile(os.DirFS("../src"), module+".rs"))), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			names[m[1]] = true
 		}
