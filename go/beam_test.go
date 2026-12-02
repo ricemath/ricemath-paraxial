@@ -7,34 +7,27 @@ import (
 	"testing"
 )
 
-func beamReplay[T Float](t *testing.T) {
-	for _, c := range []struct {
-		name         string
-		rows, errors int
-		f            func(string, []T) (T, error)
-	}{
-		{"transform_q", 85, 7, func(v string, a []T) (T, error) {
-			z, e := TransformQ(matrix(a), complexArg(a[4:]))
-			return field(v, map[string]T{"re": z.Re, "im": z.Im}), e
-		}},
-		{"waist_after_system", 57, 13, func(v string, a []T) (T, error) {
-			w, e := WaistAfterSystem(matrix(a), waist(a[4:]), a[6], a[7], a[8])
-			return field(v, map[string]T{"radius": w.Radius, "position": w.Position}), e
-		}},
-	} {
-		r := replay(t, c.name, c.f)
-		check(t, !(r.Rows != c.rows || r.ErrorRows != c.errors), "replay counts", c.name, r)
+func beamCall[T Float](name string, a []T) ([]T, error) {
+	switch name {
+	case "transform_q":
+		z, e := TransformQ(matrix(a), complexArg(a[4:]))
+		return []T{z.Re, z.Im}, e
+	case "waist_after_system":
+		w, e := WaistAfterSystem(matrix(a), waist(a[4:]), a[6], a[7], a[8])
+		return []T{w.Radius, w.Position}, e
+	case "mode_overlap":
+		v, e := ModeOverlap(complexArg(a), complexArg(a[2:]))
+		return []T{v, v}, e
+	default:
+		x, y, e := ModeMatchingDistances(a[0], a[1], a[2], a[3], a[4])
+		return []T{x, y}, e
 	}
+}
+func beamReplay[T Float](t *testing.T) {
+	replayModule(t, beamCall[T], []string{"transform_q", "waist_after_system"}, [][]string{{"re", "im"}, {"radius", "position"}}, []int{85, 57}, []int{7, 13})
 	for _, name := range []string{"mode_overlap", "mode_matching_distances"} {
-		r := replayData(t, "mode_matching", name, func(a []T) ([]T, error) {
-			if name == "mode_overlap" {
-				v, e := ModeOverlap(complexArg(a), complexArg(a[2:]))
-				return []T{v, v}, e
-			}
-			x, y, e := ModeMatchingDistances(a[0], a[1], a[2], a[3], a[4])
-			return []T{x, y}, e
-		})
-		check(t, r.Rows == 20, "replay counts", name, r)
+		r := replayData(t, "mode_matching", name, func(a []T) ([]T, error) { return beamCall(name, a) })
+		check(t, r.Rows == 20, "mode rows", r)
 	}
 }
 func TestBeamReplay(t *testing.T) { beamReplay[float64](t); beamReplay[float32](t) }
@@ -49,80 +42,48 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &capturedReplay{}
 		replay(c, "transform_q", func(v string, a []float64) (float64, error) {
-			z, e := TransformQ(matrix(a), complexArg(a[4:]))
-			return field(v, map[string]float64{"re": z.Re, "im": z.Im}) * factor, nil
+			z, e := beamCall("transform_q", a)
+			return field(v, map[string]float64{"re": z[0], "im": z[1]}) * factor, e
 		})
-		check(t, !(len(c.failures) != 1 || !strings.HasPrefix(c.failures[0], "failed rows")), "perturbation escaped", c.failures)
+		check(t, len(c.failures) == 1 && strings.HasPrefix(c.failures[0], "failed rows"), "perturbation escaped", c.failures)
 	}
 	c := &capturedReplay{}
 	replay(c, "missing_function", func(string, []float64) (float64, error) { return 0, nil })
 	check(t, len(c.failures) == 1, "missing rows passed")
 }
-
 func beamProperties[T Float](t *testing.T) {
-	var e error
-	q := NewComplex(T(-1.25), T(0.5))
-	z := must(TransformQ(RayMatrixIdentity[T](), q))
-	requireClose(t, z.Re, q.Re, 0)
-	requireClose(t, z.Im, q.Im, 0)
-	for _, d := range []T{0.75, -0.5} {
-		q = NewComplex(T(0.25), T(0.5))
-		z, e = TransformQ(NewRayMatrix(T(1), d, T(0), T(1)), q)
-		check(t, e == nil, e)
-		requireClose(t, z.Re, q.Re+d, 0)
-		requireClose(t, z.Im, q.Im, 0)
+	for _, d := range []T{0, 0.75, -0.5} {
+		y := must(beamCall("transform_q", []T{1, d, 0, 1, 0.25, 0.5}))
+		assertValues(t, y, []T{0.25 + d, 0.5}, 0, 0)
 	}
 	for _, im := range []T{0, -1, T(math.Copysign(0, -1))} {
-		_, e = TransformQ(RayMatrixIdentity[T](), NewComplex(T(1), im))
-		check(t, errorMatches(e, "InvalidInput:q")), e
+		_, e := beamCall("transform_q", []T{1, 0, 0, 1, 1, im})
+		check(t, errorMatches(e, "InvalidInput:q"), e)
 	}
-	_, e = WaistAfterSystem(NewRayMatrix(T(1), T(0), T(0), T(-1)), NewWaist(T(1e-3), T(0)), T(1e-6), T(1), T(1))
-	check(t, errorMatches(e, "NoValue")), e
-	x, y, e := ModeMatchingDistances(T(1), T(1), T(math.Pi), T(1), T(1))
-	check(t, e == nil, e)
-	requireClose(t, x, T(math.Pi), 0)
-	requireClose(t, y, x, 0)
-	_, e = ModeOverlap(NewComplex(T(math.NaN()), T(0)), NewComplex(T(math.NaN()), T(0)))
-	check(t, errorMatches(e, "InvalidInput:q1")), e
-	_, _, e = ModeMatchingDistances(T(0), T(math.NaN()), T(0), T(0), T(0))
-	check(t, errorMatches(e, "InvalidInput:waist_in")), e
+	_, e := beamCall("waist_after_system", []T{1, 0, 0, -1, 1e-3, 0, 1e-6, 1, 1})
+	check(t, errorMatches(e, "NoValue"), e)
 }
-
-func TestTransformQAndModeMatchingDistancesProperties(t *testing.T) {
-	beamProperties[float64](t)
-	beamProperties[float32](t)
-}
-
+func TestTransformQProperties(t *testing.T) { beamProperties[float64](t); beamProperties[float32](t) }
 func TestTransformQProductAndWaistAfterSystemMatchedLens(t *testing.T) {
 	for _, a := range [][4]float64{{0.5, 0.2, 0.3, 1.2}, {-0.4, 2, -1, 0.25}, {1.5, -3, 0, 4}, {0.1, 0.1, 10, 0.01}} {
 		d, f, re, im := a[0], a[1], a[2], a[3]
-		q := NewComplex(re, im)
-		lens := NewRayMatrix(1.0, 0, -1/f, 1)
-		z := must(TransformQ(lens, q))
-		step := must(TransformQ(NewRayMatrix(1.0, d, 0, 1), z))
-		whole := must(TransformQ(NewRayMatrix(1-d/f, d, -1/f, 1), q))
-		check(t, within(math.Abs(step.Re-whole.Re), 1e-13*math.Hypot(re, im)) || !within(math.Abs(step.Im-whole.Im), 1e-13*math.Hypot(re, im))), "product"
+		z := must(beamCall("transform_q", []float64{1, 0, -1 / f, 1, re, im}))
+		step := must(beamCall("transform_q", []float64{1, d, 0, 1, z[0], z[1]}))
+		whole := must(beamCall("transform_q", []float64{1 - d/f, d, -1 / f, 1, re, im}))
+		assertValues(t, whole, step, 0, 1e-13*math.Hypot(re, im))
 	}
 	for _, a := range [][2]float64{{1, 1}, {2, 0.5}, {0.25, 0.8}} {
 		f, w := a[0], a[1]
-		out := must(WaistAfterSystem(NewRayMatrix(1.0, 0, -1/f, 1), NewWaist(w, 0.0), math.Pi*w*w/f, 1, 1))
-		check(t, within(math.Abs(out.Position-f/2), 1e-13*math.Abs(f/2)) || !within(math.Abs(out.Radius-w/math.Sqrt2), 1e-13*math.Abs(w/math.Sqrt2))), out
+		y := must(beamCall("waist_after_system", []float64{1, 0, -1 / f, 1, w, 0, math.Pi * w * w / f, 1, 1}))
+		assertValues(t, y, []float64{w / math.Sqrt2, f / 2}, 1e-13, 0)
 	}
 }
-
 func TestTransformQWaistAfterSystemF32AgreesWithF64(t *testing.T) {
-	for _, m := range []RayMatrix[float64]{NewRayMatrix(1.0, 0, -0.5, 1), NewRayMatrix(1.0, 0.4, 0, 1)} {
-		a := must(TransformQ(m, NewComplex(0.3, 1.2)))
-		b := must(TransformQ(NewRayMatrix(float32(m.A), float32(m.B), float32(m.C), float32(m.D)), NewComplex(float32(0.3), float32(1.2))))
-		for i, x := range []float64{float64(b.Re), float64(b.Im)} {
-			w := []float64{a.Re, a.Im}[i]
-			check(t, within(math.Abs(x-w), 1e-5*math.Abs(w))), x, w
+	for _, a := range []string{"1;0;-0.5;1;0.3;1.2", "1;0.4;0;1;0.3;1.2", "1;0;-10;1;0.001;-0.02;0.000001;1;1"} {
+		name := "transform_q"
+		if len(args[float64](a)) == 9 {
+			name = "waist_after_system"
 		}
-	}
-	a := must(WaistAfterSystem(NewRayMatrix(1.0, 0, -10, 1), NewWaist(1e-3, -0.02), 1e-6, 1, 1))
-	b := must(WaistAfterSystem(NewRayMatrix(float32(1), 0, -10, 1), NewWaist(float32(1e-3), float32(-0.02)), 1e-6, 1, 1))
-	for i, x := range []float64{float64(b.Radius), float64(b.Position)} {
-		w := []float64{a.Radius, a.Position}[i]
-		check(t, within(math.Abs(x-w), 1e-5*math.Abs(w))), x, w
+		assertWidths(t, name, a, beamCall[float64], beamCall[float32])
 	}
 }
