@@ -297,10 +297,9 @@ macro_rules! null_call {
 }
 fn null_check<O: Output>(
     name: &str,
-    position: usize,
+    code: i32,
     call: impl Fn(&mut O, *mut RmParaxialErrorDetail) -> i32,
 ) {
-    let code = 3 + 256 * i32::try_from(position + 1).expect("argument position");
     let mut expected = detail(0);
     expected.code = code;
     for (target, byte) in expected.field.iter_mut().zip(name.bytes()) {
@@ -331,10 +330,11 @@ macro_rules! validation {
                 let mut rows = std::collections::BTreeMap::new();
                 for line in lines {
                     let row: Vec<_> = line.split('\t').collect();
+                    let get = |i| *row.get(i).expect("column");
                     // The first system row is the valid empty slice: use its first nonempty value row to poison fields.
-                    if row[ce] == "-" && !(row[cf] == "system_matrix" && row[ca] == "-") {
-                        rows.entry(row[cf]).or_insert_with(|| if row[ca] == "-" { Vec::new() } else {
-                            row[ca].split(';').map(|v| <$t>::from_f64(v.parse().expect("number"))).collect()
+                    if get(ce) == "-" && !(get(cf) == "system_matrix" && get(ca) == "-") {
+                        rows.entry(get(cf)).or_insert_with(|| if get(ca) == "-" { Vec::new() } else {
+                            get(ca).split(';').map(|v| <$t>::from_f64(v.parse().expect("number"))).collect()
                         });
                     }
                 }
@@ -393,7 +393,7 @@ macro_rules! validation {
                         let is_pointer = if stringify!($core) == "system_matrix" { position != 1 }
                             else { pointers.get(position).copied().unwrap_or(true) };
                         if is_pointer {
-                            null_check::<out_type!($outkind, $t)>(null, position, |out, detail|
+                            null_check::<out_type!($outkind, $t)>(null, 3 + 256 * i32::try_from(position + 1).expect("position"), |out, detail|
                                 null_call!($select!($c64, $c32), out, detail, null; $outkind; $($kind: $arg),+));
                             count += 1;
                         }
@@ -401,7 +401,7 @@ macro_rules! validation {
                 })+
                 let elements: Vec<RmParaxialRayMatrix<$t>> = Vec::new();
                 let null = "elements";
-                null_check::<RmParaxialRayMatrix<$t>>(null, 0, |out, detail|
+                null_check::<RmParaxialRayMatrix<$t>>(null, 259, |out, detail|
                     null_call!($select!(rm_paraxial_system_matrix, rm_paraxial_system_matrix_f32),
                         out, detail, null; Elements; Elements: elements));
                 count += 1;
