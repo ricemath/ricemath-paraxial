@@ -32,9 +32,11 @@
 //! front_nodal_point = (d - 1) / c; back_nodal_point = (r - a) / c
 //! ```
 
-use crate::error::{Error, check_matrix, check_positive, fields, no_value};
+use crate::error::{
+    Error, check_finite, check_matrix, check_positive, fields, matrix_value, no_value,
+};
 use crate::float::Float;
-use crate::types::{CardinalPoints, RayMatrix};
+use crate::types::{CardinalPoints, Image, RayMatrix};
 
 /// The power and six cardinal points of a non-reduced system matrix.
 ///
@@ -94,4 +96,75 @@ pub fn cardinal_points<T: Float>(
         result.back_nodal_point,
     ])?;
     Ok(result)
+}
+
+/// Image through a non-reduced system matrix, with signed magnification.
+/// # Usage
+/// All matrix elements and `object_distance` must be finite. Distances share a length
+/// unit; positive object distance is before the input plane, positive image distance
+/// after the output plane. Virtual objects and images have negative distances.
+/// The image is solved from `B = 0` in the propagated matrix.
+/// # Errors
+/// [`Error::InvalidInput`] for nonfinite inputs, checked in argument order.
+/// [`Error::NoValue`] for an image at infinity or a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_paraxial::{cardinal::system_image, thin_lens};
+/// let image = system_image(thin_lens(0.5_f64).unwrap(), 1.0).unwrap();
+/// assert_eq!(image.distance.to_bits(), 1.0_f64.to_bits());
+/// ```
+/// # See also
+/// [`crate::thin_lens_image`], [`matrix_from_cardinal`].
+pub fn system_image<T: Float>(m: RayMatrix<T>, object_distance: T) -> Result<Image<T>, Error> {
+    check_matrix("m", m)?;
+    check_finite("object_distance", object_distance)?;
+    let den = m.c * object_distance + m.d;
+    if den.abs() <= T::ZERO {
+        return Err(no_value("the image is at infinity"));
+    }
+    let image = Image {
+        distance: -(m.a * object_distance + m.b) / den,
+        magnification: (m.a * m.d - m.b * m.c) / den,
+    };
+    fields(&[image.distance, image.magnification])?;
+    Ok(image)
+}
+
+/// Build a non-reduced matrix from power and the principal-point coordinates.
+/// # Usage
+/// Power is inverse length; principal points share a length unit, measured along
+/// light travel from their respective input/output planes. Indices are positive
+/// and finite. Power and points are finite; either power sign is accepted.
+/// The determinant is `index_in / index_out`.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid inputs, checked in argument order.
+/// [`Error::NoValue`] for zero power or a nonfinite matrix element.
+/// # Examples
+/// ```
+/// use ricemath_paraxial::cardinal::matrix_from_cardinal;
+/// let m = matrix_from_cardinal(2.0_f64, 0.0, 0.0, 1.0, 1.0).unwrap();
+/// assert_eq!(m.c.to_bits(), (-2.0_f64).to_bits());
+/// ```
+/// # See also
+/// [`cardinal_points`], [`system_image`].
+pub fn matrix_from_cardinal<T: Float>(
+    power: T,
+    front_principal_point: T,
+    back_principal_point: T,
+    index_in: T,
+    index_out: T,
+) -> Result<RayMatrix<T>, Error> {
+    check_finite("power", power)?;
+    check_finite("front_principal_point", front_principal_point)?;
+    check_finite("back_principal_point", back_principal_point)?;
+    check_positive("index_in", index_in)?;
+    check_positive("index_out", index_out)?;
+    if power.abs() <= T::ZERO {
+        return Err(no_value("zero power does not determine a finite matrix"));
+    }
+    let r = index_in / index_out;
+    let c = -power / index_out;
+    let a = T::ONE - c * back_principal_point;
+    let d = r + c * front_principal_point;
+    matrix_value(RayMatrix::new(a, (a * d - r) / c, c, d))
 }
