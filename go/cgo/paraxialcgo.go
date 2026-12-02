@@ -45,7 +45,7 @@ func ray64(v C.rm_paraxial_ray) p.Ray[float64] {
 	return p.Ray[float64]{Height: float64(v.height), Slope: float64(v.slope)}
 }
 
-func complex64(v C.rm_paraxial_complex) p.Complex[float64] {
+func complexResult64(v C.rm_paraxial_complex) p.Complex[float64] {
 	return p.Complex[float64]{Re: float64(v.re), Im: float64(v.im)}
 }
 
@@ -174,7 +174,7 @@ func TransformQ(m p.RayMatrix[float64], q p.Complex[float64]) (p.Complex[float64
 	var out C.rm_paraxial_complex
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_transform_q(&C.rm_paraxial_ray_matrix{C.double(m.A), C.double(m.B), C.double(m.C), C.double(m.D)}, &C.rm_paraxial_complex{C.double(q.Re), C.double(q.Im)}, &out, &detail)
-	return complex64(out), result(code, &detail, "m q")
+	return complexResult64(out), result(code, &detail, "m q")
 }
 
 // WaistAfterSystem calls the Rust waist_after_system function with 64-bit values.
@@ -251,11 +251,11 @@ func SurfaceSeidel(curvature float64, indexBefore float64, indexAfter float64, m
 
 // MirrorSpotRadii calls the Rust mirror_spot_radii function with 64-bit values.
 func MirrorSpotRadii(length float64, curvature1 float64, curvature2 float64, wavelength float64) (float64, float64, error) {
-	var out_mirror_1 C.double
-	var out_mirror_2 C.double
+	var outMirror1 C.double
+	var outMirror2 C.double
 	var detail C.rm_paraxial_error_detail
-	code := C.rm_paraxial_mirror_spot_radii(C.double(length), C.double(curvature1), C.double(curvature2), C.double(wavelength), &out_mirror_1, &out_mirror_2, &detail)
-	return float64(out_mirror_1), float64(out_mirror_2), result(code, &detail, "length curvature_1 curvature_2 wavelength")
+	code := C.rm_paraxial_mirror_spot_radii(C.double(length), C.double(curvature1), C.double(curvature2), C.double(wavelength), &outMirror1, &outMirror2, &detail)
+	return float64(outMirror1), float64(outMirror2), result(code, &detail, "length curvature_1 curvature_2 wavelength")
 }
 
 // SystemMatrix calls the Rust system_matrix function with 64-bit values.
@@ -278,7 +278,7 @@ func ray32(v C.rm_paraxial_ray_f32) p.Ray[float32] {
 	return p.Ray[float32]{Height: float32(v.height), Slope: float32(v.slope)}
 }
 
-func complex32(v C.rm_paraxial_complex_f32) p.Complex[float32] {
+func complexResult32(v C.rm_paraxial_complex_f32) p.Complex[float32] {
 	return p.Complex[float32]{Re: float32(v.re), Im: float32(v.im)}
 }
 
@@ -407,7 +407,7 @@ func TransformQF32(m p.RayMatrix[float32], q p.Complex[float32]) (p.Complex[floa
 	var out C.rm_paraxial_complex_f32
 	var detail C.rm_paraxial_error_detail
 	code := C.rm_paraxial_transform_q_f32(&C.rm_paraxial_ray_matrix_f32{C.float(m.A), C.float(m.B), C.float(m.C), C.float(m.D)}, &C.rm_paraxial_complex_f32{C.float(q.Re), C.float(q.Im)}, &out, &detail)
-	return complex32(out), result(code, &detail, "m q")
+	return complexResult32(out), result(code, &detail, "m q")
 }
 
 // WaistAfterSystemF32 calls the Rust waist_after_system function with 32-bit values.
@@ -484,11 +484,11 @@ func SurfaceSeidelF32(curvature float32, indexBefore float32, indexAfter float32
 
 // MirrorSpotRadiiF32 calls the Rust mirror_spot_radii function with 32-bit values.
 func MirrorSpotRadiiF32(length float32, curvature1 float32, curvature2 float32, wavelength float32) (float32, float32, error) {
-	var out_mirror_1 C.float
-	var out_mirror_2 C.float
+	var outMirror1 C.float
+	var outMirror2 C.float
 	var detail C.rm_paraxial_error_detail
-	code := C.rm_paraxial_mirror_spot_radii_f32(C.float(length), C.float(curvature1), C.float(curvature2), C.float(wavelength), &out_mirror_1, &out_mirror_2, &detail)
-	return float32(out_mirror_1), float32(out_mirror_2), result(code, &detail, "length curvature_1 curvature_2 wavelength")
+	code := C.rm_paraxial_mirror_spot_radii_f32(C.float(length), C.float(curvature1), C.float(curvature2), C.float(wavelength), &outMirror1, &outMirror2, &detail)
+	return float32(outMirror1), float32(outMirror2), result(code, &detail, "length curvature_1 curvature_2 wavelength")
 }
 
 // SystemMatrixF32 calls the Rust system_matrix function with 32-bit values.
