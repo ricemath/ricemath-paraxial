@@ -17,14 +17,11 @@ func SurfaceSeidel[T Float](curvature T, indexBefore T, indexAfter T, marginal R
 	}
 	c, n, n2 := curvature, indexBefore, indexAfter
 	h, u, hb, ub := marginal.Height, marginal.Slope, chief.Height, chief.Slope
-	a := n * (T(h*c) + u)
-	ab := n * (T(hb*c) + ub)
+	a, ab := n*(T(h*c)+u), n*(T(hb*c)+ub)
 	nn := n * n2
-	dn := (n - n2) / nn
-	dn2 := T((n-n2)*(n+n2)) / T(nn*nn)
+	dn, dn2 := (n-n2)/nn, T((n-n2)*(n+n2))/T(nn*nn)
 	du := T(a*dn2) - T(T(h*c)*dn)
-	lag := T(ab*h) - T(a*hb)
-	hab := h * ab
+	lag, hab := T(ab*h)-T(a*hb), h*ab
 	s := SeidelSums[T]{
 		Spherical: -(a * a * h * du), Coma: -(a * ab * h * du), Astigmatism: -(ab * ab * h * du),
 		Petzval:    -(lag * lag * c * dn),
@@ -110,13 +107,11 @@ func StopShiftSeidel[T Float](sums SeidelSums[T], e T) (SeidelSums[T], error) {
 	if err := cmp.Or(seidelFields(sums), checkFinite("e", e)); err != nil {
 		return SeidelSums[T]{}, err
 	}
-	s := sums
-	e2 := e * e
+	s, e2 := sums, e*e
 	shifted := SeidelSums[T]{
-		Spherical:   s.Spherical,
+		Spherical: s.Spherical, Petzval: s.Petzval,
 		Coma:        s.Coma + T(e*s.Spherical),
 		Astigmatism: T(s.Astigmatism+T(T(2)*e*s.Coma)) + T(e2*s.Spherical),
-		Petzval:     s.Petzval,
 		Distortion:  T(T(s.Distortion+T(e*(T(T(3)*s.Astigmatism)+s.Petzval)))+T(T(3)*e2*s.Coma)) + T(e2*e*s.Spherical),
 	}
 	return shifted, seidelFields(shifted)
@@ -135,16 +130,13 @@ func ThinLensSeidel[T Float](power T, lensIndex T, shape T, position T, height T
 	if e := cmp.Or(checkNonZero("power", power), checkSeidelLensIndex(lensIndex), checkFinite("shape", shape), checkFinite("position", position), checkFinite("height", height), checkFinite("lagrange", lagrange)); e != nil {
 		return SeidelSums[T]{}, e
 	}
-	n := lensIndex
-	d := n - 1
-	ratio := n / d
-	hp := height * height * power
+	n, d := lensIndex, lensIndex-1
+	ratio, hp := n/d, height*height*power
 	bracket := T(T(T(ratio*ratio)+T((n+2)/(n*d*d)*shape*shape))+T(T(4)*(n+1)/T(n*d)*shape*position)) + T((T(T(3)*n)+2)/n*position*position)
 	sums := SeidelSums[T]{
 		Spherical:   hp * hp * power * (bracket / 4),
 		Coma:        hp * power * lagrange * T(0.5) * (T((n+1)/T(n*d)*shape) + T((T(T(2)*n)+1)/n*position)),
-		Astigmatism: lagrange * lagrange * power,
-		Petzval:     lagrange * lagrange * power / n,
+		Astigmatism: lagrange * lagrange * power, Petzval: lagrange * lagrange * power / n,
 	}
 	return sums, seidelFields(sums)
 }
