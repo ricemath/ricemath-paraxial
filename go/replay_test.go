@@ -86,56 +86,42 @@ func errorMatches(e error, want string) bool {
 // X uses bound+|x-o| for values.tsv; data files retain their independent checks.
 // Arguments round to T; errors match kind and input name; all failures accumulate.
 func replay[T Float](t replaySink, file, name, variants string, f func([]T) ([]T, error)) replayReport {
-	file, rows := replayTable[T](file)
-	r, failures := replayReport{}, replayFailures{}
-	for _, row := range rows {
-		if row[0] != name {
-			continue
-		}
-		c := append([]string{"-"}, row[1:]...)
-		switch {
-		case strings.HasPrefix(file, "fixtures/"):
-			c = []string{row[1], row[2], row[3], row[4], row[6], row[7], row[8]}
-		case strings.Contains(file, "mode_matching"):
-			c = append([]string{"-"}, row[2:]...)
-		}
-		r.Rows++
-		y, e := f(args[T](c[1]))
-		at := fmt.Sprintf("%s %s variant=%s args=%s", file, name, c[0], c[1])
-		if c[2] != "-" {
-			r.ErrorRows++
-			failures.require(c[2] != "-" && errorMatches(e, c[2]), "%s expected %s got %v", at, c[2], e)
-			continue
-		}
-		if e != nil {
-			failures.require(false, "%s unexpected error %v", at, e)
-			continue
-		}
-		if variants != "" {
-			y = []T{y[slices.Index(strings.Split(variants, ","), c[0])]}
-		}
-		o, s, k, x := args[float64](c[3]), args[float64](c[4]), args[float64](c[5]), args[float64](c[6])
-		failures.require(len(y) == len(o), "%s bad field count", at)
-		for i, v := range y {
-			unit, delta := eps[T]()*s[i], math.Abs(float64(v)-o[i])
-			if unit > 0 {
-				r.Worst = math.Max(r.Worst, delta/unit)
-			}
-			bound := k[i%len(k)] * unit
-			failures.require(!strings.HasPrefix(file, "data/") || (k[i%len(k)] >= 16 && isFinite(s[i])), "%s invalid tolerance", at)
-			failures.require(within(delta, bound), "%s field %d route O got %g oracle %g bound %g", at, i, v, o[i], bound)
-			if len(x) > 0 {
-				r.XRows++
-				failures.require(replayX(file, name, c[1], x, o, s, i, float64(v), bound), "%s field %d route X", at, i)
-			}
-		}
-	}
-	failures.require(r.Rows > 0, "no rows of %s", name)
-	finish(t, failures)
-	t.Logf("%s %s: %+v", file, name, r)
-	return r
+ file, rows := replayTable[T](file)
+ r, failures := replayReport{}, replayFailures{}
+ for _, row := range rows {
+  if row[0] != name { continue }
+  c := append([]string{"-"}, row[1:]...)
+  switch {
+  case strings.HasPrefix(file, "fixtures/"): c = []string{row[1], row[2], row[3], row[4], row[6], row[7], row[8]}
+  case strings.Contains(file, "mode_matching"): c = append([]string{"-"}, row[2:]...)
+  }
+  r.Rows++
+  y, e := f(args[T](c[1]))
+  at := fmt.Sprintf("%s %s variant=%s args=%s", file, name, c[0], c[1])
+  if c[2] != "-" {
+   r.ErrorRows++
+   failures.require(errorMatches(e, c[2]), "%s expected %s got %v", at, c[2], e)
+  } else if e != nil {
+   failures.require(false, "%s unexpected error %v", at, e)
+  } else {
+   if variants != "" { y = []T{y[slices.Index(strings.Split(variants, ","), c[0])]} }
+   o, s, k, x := args[float64](c[3]), args[float64](c[4]), args[float64](c[5]), args[float64](c[6])
+   for i, v := range y {
+    unit, delta := eps[T]()*s[i], math.Abs(float64(v)-o[i])
+    if unit > 0 { r.Worst = math.Max(r.Worst, delta/unit) }
+    bound := k[i%len(k)] * unit
+    ok := within(delta, bound) && (!strings.HasPrefix(file,"data/") || (k[i%len(k)]>=16 && isFinite(s[i])))
+    if len(x)>0 { r.XRows++; ok = replayX(file,name,c[1],x,o,s,i,float64(v),bound) && ok }
+    failures.require(ok, "%s field %d got %g oracle %g bound %g (O/X)", at,i,v,o[i],bound)
+   }
+   failures.require(len(y)==len(o), "%s bad field count", at)
+  }
+ }
+ failures.require(r.Rows>0,"no rows of %s",name)
+ finish(t,failures)
+ t.Logf("%s %s: %+v",file,name,r)
+ return r
 }
-
 func replayX(file, name, input string, x, o, s []float64, i int, y, bound float64) bool {
 	switch {
 	case strings.HasPrefix(file, "fixtures/"):
