@@ -9,3 +9,6 @@ Strict lint found one overly complex test and intentional caller-selected fixtur
 Strict golangci-lint now passes with zero issues. Simulated no-Go gate branch skips exactly five steps and ends GATE GREEN. Full gate has passed Rust tests and is continuing through no_std checks.
 Full gate passed all Rust/C checks but staticcheck failed because its default home cache is read-only. Rerunning with temporary STATICCHECK_CACHE and GOLANGCI_LINT_CACHE; no repository change needed.
 Repository lint baseline rejects Go lint exceptions. Removed the exception and cleaned caller paths before reading; rechecking strict lint without changing the protected baseline. Added explicit exit to make require-line rejection effective under bash errexit.
+Final gate has passed all Rust/C checks, Go build/vet, formatting, strict lint, race tests and benchmark invocation; five cross builds are running. Scope and whitespace checks passed; 383 lines before final notes.
+Full gate exit 0; total 58.402 seconds, Go steps 46.957 seconds (for launcher commit message).
+COMPLETE: full gate ended GATE GREEN (58.402 s); added Go steps took 46.957 s including initial cross compilation. All requested checks passed with temporary tool caches. Launcher owns commits; suggested commit timing trailer: Go-gate-seconds: 46.957.
