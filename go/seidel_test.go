@@ -19,18 +19,16 @@ func seidelSums[T Float](a []T) SeidelSums[T] {
 	return SeidelSums[T]{Spherical: a[0], Coma: a[1], Astigmatism: a[2], Petzval: a[3], Distortion: a[4]}
 }
 
+func seidelResult[T Float](s SeidelSums[T], e error) ([]T, error) { return seidelValues(s), e }
 func seidelCall[T Float](name string, a []T) ([]T, error) {
-	if name == "best_form_shape" {
+	switch name {
+	case "best_form_shape":
 		return scalarResult(BestFormShape(a[0], a[1]))
+	case "surface_seidel":
+		return seidelResult(SurfaceSeidel(a[0], a[1], a[2], ray(a[3:]), ray(a[5:])))
+	default:
+		return seidelResult(ThinLensSeidel(a[0], a[1], a[2], a[3], a[4], a[5]))
 	}
-	var s SeidelSums[T]
-	var e error
-	if name == "surface_seidel" {
-		s, e = SurfaceSeidel(a[0], a[1], a[2], ray(a[3:]), ray(a[5:]))
-	} else {
-		s, e = ThinLensSeidel(a[0], a[1], a[2], a[3], a[4], a[5])
-	}
-	return seidelValues(s), e
 }
 
 func systemSeidelCall[T Float](name, input string) ([]T, error) {
@@ -41,14 +39,10 @@ func systemSeidelCall[T Float](name, input string) ([]T, error) {
 		}
 		return args[T](strings.ReplaceAll(g, ",", ";"))
 	})
-	var s SeidelSums[T]
-	var e error
 	if name == "system_seidel" {
-		s, e = SystemSeidel(a[0], a[1], a[2], ray(a[3]), ray(a[4]))
-	} else {
-		s, e = StopShiftSeidel(seidelSums(a[0]), a[1][0])
+		return seidelResult(SystemSeidel(a[0], a[1], a[2], ray(a[3]), ray(a[4])))
 	}
-	return seidelValues(s), e
+	return seidelResult(StopShiftSeidel(seidelSums(a[0]), a[1][0]))
 }
 
 // Given generated system/thin-lens tables, when replayed, check O, X, errors and surface route P.
@@ -179,7 +173,6 @@ func surfaceSeidelErrors[T Float](t *testing.T) {
 	check(t, errors.As(e, &noValue), "overflow", e)
 }
 
-
 // Given one surface, when summed then shifted and shifted back, recover the surface sums.
 func systemSeidelProperties[T Float](t *testing.T) {
 	marginal, chief := NewRay(T(1), T(0.01)), NewRay(T(0.4), T(-0.1))
@@ -197,7 +190,6 @@ func systemSeidelProperties[T Float](t *testing.T) {
 		assertValues(t, seidelValues(must(StopShiftSeidel(s, e))), seidelValues(direct), 0, 128*eps[T]()*scale)
 	}
 }
-
 
 // Given either power sign, when shape is prescribed, the spherical derivative vanishes and symmetric shapes agree.
 func stationarySeidel[T Float](t *testing.T) {
@@ -218,7 +210,6 @@ func stationarySeidel[T Float](t *testing.T) {
 		}
 	}
 }
-
 
 // Given all public Rust modules, when scanned before cfg(test), every free function has an explicit Go function value.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
@@ -246,7 +237,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"beam", "cardinal", "cavity", "gaussian", "lens", "matrix", "seidel"} {
-		source := string(must(os.ReadFile("../src/"+module+".rs")))
+		source := string(must(os.ReadFile("../src/" + module + ".rs")))
 		source = strings.SplitN(source, "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			names[m[1]] = true
