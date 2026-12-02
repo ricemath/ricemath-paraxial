@@ -37,9 +37,7 @@ fn replay<T: Float>(data: &str) {
         let (o, scale, k, x) = (parse(o), parse(scale), parse(k), parse(x));
         let result = result.unwrap();
         assert_eq!(result.len(), o.len());
-        assert_eq!(o.len(), scale.len());
-        assert_eq!(o.len(), k.len());
-        assert_eq!(o.len(), x.len());
+        assert_eq!([scale.len(), k.len(), x.len()], [o.len(); 3]);
         for ((((y, o), scale), k), x) in result.iter().zip(o).zip(scale).zip(k).zip(x) {
             assert!(k >= 16.0 && scale.is_finite());
             assert!(
@@ -53,9 +51,6 @@ fn replay<T: Float>(data: &str) {
         }
     }
     assert!(counts.iter().all(|&n| n >= 20));
-}
-
-fn properties<T: Float>() {
     let t = T::from_f64;
     let close = |a: T, b: T| {
         assert!(common::within(
@@ -91,6 +86,4 @@ fn properties<T: Float>() {
 fn replay_both_precisions() {
     replay::<f64>(include_str!("data/system_image.tsv"));
     replay::<f32>(include_str!("data/system_image_f32.tsv"));
-    properties::<f64>();
-    properties::<f32>();
 }

@@ -100,18 +100,16 @@ pub fn cardinal_points<T: Float>(
 
 /// Image through a non-reduced system matrix, with signed magnification.
 /// # Usage
-/// All matrix elements and `object_distance` must be finite. Distances share a length
-/// unit; positive object distance is before the input plane, positive image distance
-/// after the output plane. Virtual objects and images have negative distances.
-/// The image is solved from `B = 0` in the propagated matrix.
+/// Matrix elements and object distance must be finite. Distances share a length unit.
+/// Positive object distance is before the input plane; positive image distance is after
+/// the output plane. Virtual objects/images have negative distances. Solve propagated `B=0`.
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite inputs, checked in argument order.
 /// [`Error::NoValue`] for an image at infinity or a nonfinite result.
 /// # Examples
 /// ```
 /// use ricemath_paraxial::{cardinal::system_image, thin_lens};
-/// let image = system_image(thin_lens(0.5_f64).unwrap(), 1.0).unwrap();
-/// assert_eq!(image.distance.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(system_image(thin_lens(0.5_f64).unwrap(), 1.0).unwrap().distance.to_bits(), 1.0_f64.to_bits());
 /// ```
 /// # See also
 /// [`crate::thin_lens_image`], [`matrix_from_cardinal`].
@@ -132,18 +130,16 @@ pub fn system_image<T: Float>(m: RayMatrix<T>, object_distance: T) -> Result<Ima
 
 /// Build a non-reduced matrix from power and the principal-point coordinates.
 /// # Usage
-/// Power is inverse length; principal points share a length unit, measured along
-/// light travel from their respective input/output planes. Indices are positive
-/// and finite. Power and points are finite; either power sign is accepted.
-/// The determinant is `index_in / index_out`.
+/// Power (either sign) and principal points must be finite; indices positive and finite.
+/// Points share a length unit, measured along light travel from their input/output planes.
+/// Power is inverse length; the determinant is `index_in / index_out`.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid inputs, checked in argument order.
 /// [`Error::NoValue`] for zero power or a nonfinite matrix element.
 /// # Examples
 /// ```
 /// use ricemath_paraxial::cardinal::matrix_from_cardinal;
-/// let m = matrix_from_cardinal(2.0_f64, 0.0, 0.0, 1.0, 1.0).unwrap();
-/// assert_eq!(m.c.to_bits(), (-2.0_f64).to_bits());
+/// assert_eq!(matrix_from_cardinal(2.0_f64, 0.0, 0.0, 1.0, 1.0).unwrap().c.to_bits(), (-2.0_f64).to_bits());
 /// ```
 /// # See also
 /// [`cardinal_points`], [`system_image`].
