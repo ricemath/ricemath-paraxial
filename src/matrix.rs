@@ -402,7 +402,9 @@ pub fn real_refract<T: Float>(
     let b = m - c * y * l;
     let disc = b * b - c * y * (c * y);
     if disc < T::ZERO || b <= T::ZERO {
-        return Err(no_value("the ray does not meet the near branch of the sphere"));
+        return Err(no_value(
+            "the ray does not meet the near branch of the sphere",
+        ));
     }
     let s = c * y * y / (b + disc.sqrt());
     let (py, pz) = (y + s * l, s * m);
@@ -412,7 +414,9 @@ pub fn real_refract<T: Float>(
     let mu = index_before / index_after;
     let k = T::ONE - mu * mu * (sin_i * sin_i);
     if cos_i <= T::ZERO || k < T::ZERO {
-        return Err(no_value("total internal reflection or no forward incidence"));
+        return Err(no_value(
+            "total internal reflection or no forward incidence",
+        ));
     }
     let cos_r = k.sqrt();
     let g = ((index_after - index_before) * (index_after + index_before)
