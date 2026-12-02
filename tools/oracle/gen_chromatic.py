@@ -40,7 +40,7 @@ if __name__ == "__main__":
             w = mp.mpf(115 - v)
             if w != v:
                 p1, p2 = mp.lu_solve([[1, 1], [1 / mp.mpf(v), 1 / w]], [1, 0])
-                assert abs(p1 - F._div(mp.mpf(v), mp.mpf(v) - w)) < mp.mpf("1e-55")
+                assert abs(p1 - mp.mpf(v) / (mp.mpf(v) - w)) < mp.mpf("1e-55")
                 # Shared independent interface trace verifies the contact-doublet power.
                 c = F.thin_lens_s([1 / p1])["c"] + F.thin_lens_s([1 / p2])["c"]
                 assert abs(c + 1) < mp.mpf("1e-55")
@@ -94,7 +94,7 @@ if __name__ == "__main__":
                 if error != "-":
                     rows.append("\t".join([*prefix, error, *(["-"] * 5)]))
                     continue
-                # Evaluate one formula for O and the typed mirror; reuse oracle division.
+                # Evaluate the same formula for O and the typed mirror.
                 values = []
                 for b in (a, list(map(dtype, map(float, a)))):
                     if i == 0:
@@ -108,7 +108,7 @@ if __name__ == "__main__":
                         denominator = b[1] - b[2]
                     else:
                         numerator, denominator = b[0] * (b[1] - b[3]), b[2] - b[4]
-                    values.append(F._div(numerator, denominator))
+                    values.append(numerator / denominator)
                 o, y = values
                 if not math.isfinite(float(dtype(float(o)))) or not np.isfinite(y):
                     rows.append("\t".join([*prefix, "NoValue", *(["-"] * 5)]))
