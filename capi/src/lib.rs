@@ -253,15 +253,15 @@ mod tests {
         ($test:ident: $t:ty; $prop:ident, $lens:ident, $mirror:ident, $interface:ident, $compose:ident, $trace:ident, $det:ident, $system:ident) => {
             mod $test {
                 use super::*;
-                fn bits(actual: RmParaxialRayMatrix<$t>, expected: RayMatrix<$t>) {
-                    let actual = [actual.a, actual.b, actual.c, actual.d].map(<$t>::to_bits);
-                    let expected =
-                        [expected.a, expected.b, expected.c, expected.d].map(<$t>::to_bits);
+                type M = RmParaxialRayMatrix<$t>;
+                fn bits(actual: M, expected: RayMatrix<$t>) {
+                    let values = [RayMatrix::from(actual), expected];
+                    let [actual, expected] = values.map(|m| [m.a, m.b, m.c, m.d].map(<$t>::to_bits));
                     assert_eq!(actual, expected);
                 }
                 #[test]
                 fn core_bits() {
-                    let mut out = RmParaxialRayMatrix::from(RayMatrix::<$t>::identity());
+                    let mut out = M::from(RayMatrix::identity());
                     check!($prop(0.25, &raw mut out) => 0);
                     bits(out, matrix::propagation(0.25).unwrap());
                     check!($lens(0.5, &raw mut out) => 0);
@@ -270,8 +270,8 @@ mod tests {
                     bits(out, matrix::curved_mirror(-0.01).unwrap());
                     check!($interface(0.02, 1.0, 1.5, &raw mut out) => 0);
                     bits(out, matrix::curved_interface(0.02, 1.0, 1.5).unwrap());
-                    let first = RmParaxialRayMatrix::from(matrix::propagation(0.25).unwrap());
-                    let second = RmParaxialRayMatrix::from(matrix::thin_lens(0.5).unwrap());
+                    let first = M::from(matrix::propagation(0.25).unwrap());
+                    let second = M::from(matrix::thin_lens(0.5).unwrap());
                     check!($compose(&raw const second, &raw const first, &raw mut out) => 0);
                     bits(out, matrix::compose(second.into(), first.into()).unwrap());
                     let ray = RmParaxialRay::from(Ray::new(1e-3, 0.01));
@@ -282,9 +282,7 @@ mod tests {
                         [traced.height.to_bits(), traced.slope.to_bits()],
                         [expected.height.to_bits(), expected.slope.to_bits()]
                     );
-                    let interface = RmParaxialRayMatrix::from(
-                        matrix::curved_interface(0.02, 1.0, 1.5).unwrap(),
-                    );
+                    let interface = M::from(matrix::curved_interface(0.02, 1.0, 1.5).unwrap());
                     let mut det: $t = 0.0;
                     check!($det(&raw const interface, &raw mut det) => 0);
                     assert_eq!(
@@ -296,7 +294,7 @@ mod tests {
                         matrix::thin_lens(0.5).unwrap(),
                         matrix::propagation(0.5).unwrap(),
                     ];
-                    let c_elements = elements.map(RmParaxialRayMatrix::from);
+                    let c_elements = elements.map(M::from);
                     check!($system(c_elements.as_ptr(), c_elements.len(), &raw mut out) => 0);
                     bits(out, matrix::system_matrix(&elements).unwrap());
                     check!($system(c_elements.as_ptr(), 0, &raw mut out) => 0);
@@ -304,7 +302,7 @@ mod tests {
                 }
                 #[test]
                 fn invalid_inputs() {
-                    let first = RmParaxialRayMatrix::from(RayMatrix::<$t>::identity());
+                    let first = M::from(RayMatrix::identity());
                     let marker = first;
                     let mut out = marker;
                     let mut det: $t = 17.0;
