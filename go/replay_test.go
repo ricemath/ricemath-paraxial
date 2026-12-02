@@ -47,7 +47,7 @@ func abcd[T Float](m RayMatrix[T]) map[string]T {
 }
 func field[T Float](v string, f map[string]T) T {
 	x, ok := f[v]
-	if !ok && v != "-" {
+	if !ok {
 		panic("no field " + v)
 	}
 	return x
@@ -117,6 +117,9 @@ func replayFile[T Float](t replaySink, file, name string, f func(string, []T) ([
 		y, e := f(c[0], args[T](c[1]))
 		at := fmt.Sprintf("%s %s variant=%s args=%s", file, name, c[0], c[1])
 		if c[2] != "-" {
+			if c[2] != "NoValue" && !strings.HasPrefix(c[2], "InvalidInput:") {
+				c[2] = "InvalidInput:" + c[2]
+			}
 			r.ErrorRows++
 			failures.require(errorMatches(e, c[2]), "%s expected %s got %v", at, c[2], e)
 			continue

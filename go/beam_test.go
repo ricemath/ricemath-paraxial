@@ -43,6 +43,9 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 		c := &capturedReplay{}
 		replay(c, "transform_q", func(v string, a []float64) (float64, error) {
 			z, e := beamCall("transform_q", a)
+			if e != nil {
+				return 0, e
+			}
 			return field(v, map[string]float64{"re": z[0], "im": z[1]}) * factor, e
 		})
 		check(t, len(c.failures) == 1 && strings.HasPrefix(c.failures[0], "failed rows"), "perturbation escaped", c.failures)
@@ -79,11 +82,6 @@ func TestTransformQProductAndWaistAfterSystemMatchedLens(t *testing.T) {
 	})
 }
 func TestTransformQWaistAfterSystemF32AgreesWithF64(t *testing.T) {
-	for _, a := range []string{"1;0;-0.5;1;0.3;1.2", "1;0.4;0;1;0.3;1.2", "1;0;-10;1;0.001;-0.02;0.000001;1;1"} {
-		name := "transform_q"
-		if len(args[float64](a)) == 9 {
-			name = "waist_after_system"
-		}
-		assertWidths(t, name, a, beamCall[float64], beamCall[float32])
-	}
+	each([]string{"1;0;-0.5;1;0.3;1.2", "1;0.4;0;1;0.3;1.2"}, func(a string) { assertWidths(t, "transform_q", a, beamCall[float64], beamCall[float32]) })
+	assertWidths(t, "waist_after_system", "1;0;-10;1;0.001;-0.02;0.000001;1;1", beamCall[float64], beamCall[float32])
 }
