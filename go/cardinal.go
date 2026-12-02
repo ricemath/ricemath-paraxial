@@ -6,10 +6,7 @@ package paraxial
 // power is inverse length, indices dimensionless. Invalid inputs give
 // ErrInvalidInput; C=0 or nonfinite results give ErrNoValue.
 func NewCardinalPoints[T Float](m RayMatrix[T], indexIn T, indexOut T) (CardinalPoints[T], error) {
-	if e := checkMatrix("m", m); e != nil {
-		return CardinalPoints[T]{}, e
-	}
-	if e := checkNamed(checkPositive[T], "index_in index_out", indexIn, indexOut); e != nil {
+	if e := firstError(checkMatrix("m", m), checkNamed(checkPositive[T], "index_in index_out", indexIn, indexOut)); e != nil {
 		return CardinalPoints[T]{}, e
 	}
 	if abs(m.C) <= 0 {
@@ -25,10 +22,7 @@ func NewCardinalPoints[T Float](m RayMatrix[T], indexIn T, indexOut T) (Cardinal
 // the output plane, in one length unit. Nonfinite inputs give ErrInvalidInput;
 // an infinite image or nonfinite result gives ErrNoValue.
 func SystemImage[T Float](m RayMatrix[T], objectDistance T) (Image[T], error) {
-	if e := checkMatrix("m", m); e != nil {
-		return Image[T]{}, e
-	}
-	if e := checkFinite("object_distance", objectDistance); e != nil {
+	if e := firstError(checkMatrix("m", m), checkFinite("object_distance", objectDistance)); e != nil {
 		return Image[T]{}, e
 	}
 	den := T(m.C*objectDistance) + m.D
@@ -44,10 +38,7 @@ func SystemImage[T Float](m RayMatrix[T], objectDistance T) (Image[T], error) {
 // dimensionless. Invalid inputs give ErrInvalidInput; zero power or
 // nonfinite results give ErrNoValue.
 func MatrixFromCardinal[T Float](power T, frontPrincipalPoint T, backPrincipalPoint T, indexIn T, indexOut T) (RayMatrix[T], error) {
-	if e := checkNamed(checkFinite[T], "power front_principal_point back_principal_point", power, frontPrincipalPoint, backPrincipalPoint); e != nil {
-		return RayMatrix[T]{}, e
-	}
-	if e := checkNamed(checkPositive[T], "index_in index_out", indexIn, indexOut); e != nil {
+	if e := firstError(checkNamed(checkFinite[T], "power front_principal_point back_principal_point", power, frontPrincipalPoint, backPrincipalPoint), checkNamed(checkPositive[T], "index_in index_out", indexIn, indexOut)); e != nil {
 		return RayMatrix[T]{}, e
 	}
 	if abs(power) <= 0 {
