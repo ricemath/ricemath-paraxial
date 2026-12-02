@@ -155,7 +155,9 @@ def macro_exports(tag: int, match: re.Match[str], templates: list[re.Match[str]]
         lines.append(f"/* {group}: lengths share units; inverse length curvature; radians. */")
         groups.add(group)
     shape_match = re.fullmatch(r"\((.*)\) -> (\w+)", shape)
-    require(shape_match is not None, f"unsupported export: {match[0]}")
+    if shape_match is None:
+        msg = f"unsupported export: {match[0]}"
+        raise ValueError(msg)
     template = next(m for m in templates if "input_type!" in m[2])
     for name, scalar in ((f64, "f64"), (f32, "f32")):
         args = []
