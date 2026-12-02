@@ -64,26 +64,19 @@ fn properties<T: Float>() {
         for p in [-2.0, 0.1, 3.0] {
             let p = T::from_f64(p);
             let (a, b) = achromat_powers(p, v, w).unwrap();
-            let bound = 16.0 * T::EPSILON.to_f64();
-            assert!(common::within(
-                (a + b - p).abs().to_f64(),
-                bound * (a.abs() + b.abs() + p.abs()).to_f64()
-            ));
-            assert!(common::within(
-                (a / v + b / w).abs().to_f64(),
-                bound * (a.abs() / v + b.abs() / w).to_f64()
-            ));
-            assert!(common::within(
-                secondary_spectrum(p, T::HALF, v, T::HALF, w)
-                    .unwrap()
-                    .abs()
-                    .to_f64(),
-                0.0
-            ));
-            assert!(common::within(
-                (axial_colour(p, v).unwrap() * v - p).abs().to_f64(),
-                bound * p.abs().to_f64()
-            ));
+            let close = |error: T, scale: T| {
+                assert!(common::within(
+                    error.abs().to_f64(),
+                    16.0 * common::eps::<T>() * scale.to_f64()
+                ));
+            };
+            close(a + b - p, a.abs() + b.abs() + p.abs());
+            close(a / v + b / w, a.abs() / v + b.abs() / w);
+            close(
+                secondary_spectrum(p, T::HALF, v, T::HALF, w).unwrap(),
+                T::ZERO,
+            );
+            close(axial_colour(p, v).unwrap() * v - p, p.abs());
         }
     }
     assert!(matches!(

@@ -200,10 +200,8 @@ pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<
 }
 
 /// Abbe number `V = (n_d - 1)/(n_F - n_C)` from caller-supplied indices.
-///
 /// # Usage
-/// Pass positive, finite dimensionless indices at d, F and C. Either dispersion
-/// sign is accepted; an index of one can give a zero Abbe number.
+/// Indices are positive and finite. Either dispersion sign is accepted; `index_d=1` gives zero.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid indices or equal F/C indices (`index_c`).
 /// [`Error::NoValue`] for a nonfinite result.
@@ -225,10 +223,8 @@ pub fn abbe_number<T: Float>(index_d: T, index_f: T, index_c: T) -> Result<T, Er
 }
 
 /// Relative partial dispersion `(n_short - n_long)/(n_F - n_C)`.
-///
 /// # Usage
-/// Pass positive, finite dimensionless indices. The short/long pair may be equal;
-/// the F/C pair must differ. No glass catalog or wavelength model is assumed.
+/// Indices are positive and finite. Short/long may be equal; F/C must differ.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid indices or equal F/C indices (`index_c`).
 /// [`Error::NoValue`] for a nonfinite result.
@@ -257,10 +253,8 @@ pub fn partial_dispersion<T: Float>(
 }
 
 /// First-order axial colour `f_C - f_F = f / V` of a thin lens.
-///
 /// # Usage
-/// Pass finite, nonzero focal length and Abbe number. The signed result uses
-/// the focal length unit. This is the linear dispersion approximation.
+/// Inputs are finite and nonzero. The signed result uses the focal length unit.
 /// # Errors
 /// [`Error::InvalidInput`] for a nonfinite or zero argument.
 /// [`Error::NoValue`] for a nonfinite result.
@@ -278,11 +272,9 @@ pub fn axial_colour<T: Float>(focal_length: T, abbe: T) -> Result<T, Error> {
 }
 
 /// Contact-doublet powers `(P V1/(V1-V2), -P V2/(V1-V2))`.
-///
 /// # Usage
-/// Pass finite, nonzero total power (inverse length) and Abbe numbers.
-/// The signed powers sum to the total and cancel first-order axial colour.
-/// The lenses are thin and in contact; either Abbe sign is accepted.
+/// Inputs are finite and nonzero. Power has inverse-length units; either Abbe sign is accepted.
+/// The thin lenses are in contact. Their powers sum and cancel first-order axial colour.
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite or zero inputs, or equal Abbe numbers
 /// (`abbe_2`). [`Error::NoValue`] for a nonfinite component power.
@@ -311,9 +303,8 @@ pub fn achromat_powers<T: Float>(power: T, abbe_1: T, abbe_2: T) -> Result<(T, T
 /// Secondary spectrum `f (partial_1 - partial_2)/(V1 - V2)` of a contact achromat.
 ///
 /// # Usage
-/// Pass finite partial dispersions, and finite, nonzero focal length and Abbe
-/// numbers. The signed result uses the focal length unit and is zero for equal
-/// partial dispersions. This thin-lens approximation assumes contact lenses.
+/// Partial dispersions are finite; focal length and Abbe numbers are finite and nonzero.
+/// The result uses the focal length unit. Equal partial dispersions give zero.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid inputs, or equal Abbe numbers (`abbe_2`).
 /// [`Error::NoValue`] for a nonfinite result.

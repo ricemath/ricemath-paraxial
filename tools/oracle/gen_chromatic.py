@@ -19,38 +19,28 @@ FUNCTIONS = ("abbe_number", "partial_dispersion", "axial_colour",
 def form(i: int, a: list, component: int) -> mp.mpf | np.floating:
     """Route O and typed mirror: the specified closed forms, no Rust calls."""
     if i == 0:
-        d, f, c = a
-        return (d - type(d)(1)) / (f - c)
+        return (a[0] - type(a[0])(1)) / (a[1] - a[2])
     if i == 1:
-        s, long, f, c = a
-        return (s - long) / (f - c)
+        return (a[0] - a[1]) / (a[2] - a[3])
     if i == 2:
-        f, v = a
-        return f / v
+        return a[0] / a[1]
     if i == 3:
-        p, v, w = a
-        return p * v / (v - w) if component == 1 else -p * w / (v - w)
-    f, p, v, q, w = a
-    return f * (p - q) / (v - w)
+        return a[0] * (a[1] if component == 1 else -a[2]) / (a[1] - a[2])
+    return a[0] * (a[1] - a[3]) / (a[2] - a[4])
 
 
 def independent(i: int, a: list, component: int) -> np.float64:
     """Route X: numpy float64 using reciprocal dispersion and solved linear system."""
     b = list(map(np.float64, a))
     if i == 0:
-        d, f, c = b
-        return (d - 1) * np.reciprocal(f - c)
+        return (b[0] - 1) * np.reciprocal(b[1] - b[2])
     if i == 1:
-        s, long, f, c = b
-        return (s - long) * np.reciprocal(f - c)
+        return (b[0] - b[1]) * np.reciprocal(b[2] - b[3])
     if i == 2:
-        f, v = b
-        return f * np.reciprocal(v)
+        return b[0] * np.reciprocal(b[1])
     if i == 3:
-        p, v, w = b
-        return np.linalg.solve([[1, 1], [1 / v, 1 / w]], [p, 0])[component - 1]
-    f, p, v, q, w = b
-    return f * ((p - q) * np.reciprocal(v - w))
+        return np.linalg.solve([[1, 1], [1 / b[1], 1 / b[2]]], [b[0], 0])[component - 1]
+    return b[0] * ((b[1] - b[3]) * np.reciprocal(b[2] - b[4]))
 
 
 def secondary_checks() -> None:
@@ -109,33 +99,32 @@ def generate(date: str) -> None:
             rows = []
             for i, names in enumerate(NAMES):
                 for j in range(10):
-                    v, w = 20 + 7.5 * j, 95 - 5 * j
+                    v, w = (-1)**j * (20 + 7.5 * j), 95 - 5 * j
                     d, delta = 1.4 + j / 100, (0.4 + j / 100) / v
                     a = ((d, d + delta / 2, d - delta / 2),
                          (d + delta / 3, d - delta / 4, d + delta / 2, d - delta / 2),
                          ((-1)**j * (j + 1), v), ((-1)**j * (j + 1), v, w),
-                         (j + 1, 0.5 + j / 100, v, 0.5, w))[i]
+                         ((-1)**j * (j + 1), 0.5 + j / 100, v, 0.5, w))[i]
                     rows.extend(row(i, a, dtype, c) for c in ((1, 2) if i == 3 else (1,)))
                 base = [(1.5, 1.51, 1.49), (1.5, 1.4, 1.51, 1.49),
                         (1, 50), (1, 60, 30), (1, .5, 60, .4, 30)][i]
                 for j, name in enumerate(names):
                     bads = [float("nan"), float("inf"), -float("inf")]
                     if name.startswith(("index", "abbe")) or name in ("focal_length", "power"):
-                        bads += [0]
+                        bads += [0, -0.0]
+                    if name.startswith("index"):
+                        bads += [-1]
                     for bad in bads:
                         a = list(base)
                         a[j] = bad
                         rows.append(row(i, a, dtype))
                 a = list(base)
-                if i < 2 or i in (3, 4):
+                if i != 2:
                     a[-1] = a[-2 if i != 4 else -3]
                     rows.append(row(i, a, dtype))
                 a = list(base)
                 a[0] = float(np.finfo(dtype).max)
-                if i == 2:
-                    a[1] = .5
-                if i == 4:
-                    a[1] = 100
+                a[1] = .5 if i == 2 else 100 if i == 4 else a[1]
                 rows.append(row(i, a, dtype))
             header = (f"# gen_chromatic.py 1.0; Python {platform.python_version()}; "
                       f"mpmath {mp.__version__}; numpy {np.__version__}; {date}; O/S 60 digits\n"
