@@ -55,6 +55,7 @@ def require(condition: object, message: str) -> None:
 
 def c_name(name: str) -> str:
     """Convert a Rust C model name to its public C spelling."""
+    name += "Data" if name == "RmParaxialCardinalPoints" else ""
     return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
 
 
