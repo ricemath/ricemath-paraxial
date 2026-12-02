@@ -34,10 +34,10 @@ macro_rules! precision {
             }
             fn matrix(a: &[$t]) -> RmParaxialRayMatrix<$t> {
                 RmParaxialRayMatrix {
-                    a: a[0],
-                    b: a[1],
-                    c: a[2],
-                    d: a[3],
+                    a: *a.get(0).expect("argument"),
+                    b: *a.get(1).expect("argument"),
+                    c: *a.get(2).expect("argument"),
+                    d: *a.get(3).expect("argument"),
                 }
             }
             fn call(row: &Row) -> (i32, Vec<u64>, RmParaxialErrorDetail) {
@@ -47,7 +47,10 @@ macro_rules! precision {
                 let (code, fields) = match row.function {
                     "transform_q" => {
                         let m = matrix(a);
-                        let q = RmParaxialComplex { re: a[4], im: a[5] };
+                        let q = RmParaxialComplex {
+                            re: *a.get(4).expect("argument"),
+                            im: *a.get(5).expect("argument"),
+                        };
                         let mut out = RmParaxialComplex {
                             re: marker,
                             im: marker,
@@ -65,7 +68,14 @@ macro_rules! precision {
                         };
                         // SAFETY: output and detail are disjoint writable locals.
                         let code = unsafe {
-                            $waist(a[0], a[1], a[2], a[3], &raw mut out, &raw mut actual)
+                            $waist(
+                                *a.get(0).expect("argument"),
+                                *a.get(1).expect("argument"),
+                                *a.get(2).expect("argument"),
+                                *a.get(3).expect("argument"),
+                                &raw mut out,
+                                &raw mut actual,
+                            )
                         };
                         (code, vec![out.radius, out.position])
                     }

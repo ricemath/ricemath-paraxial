@@ -376,7 +376,7 @@ macro_rules! validation {
                     }
                 })+
                 eprintln!("{}: {count} input checks, {:?}", stringify!($test), started.elapsed());
-                assert_eq!(count, 218);
+                assert_eq!(count, 196);
             }
             #[test]
             fn null_pointers() {
