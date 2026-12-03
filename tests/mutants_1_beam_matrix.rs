@@ -21,10 +21,10 @@ fn mode_overlap_halves_when_the_real_difference_overflows() {
     let q2 = Complex::new(-1.5e308_f64, 1e308);
     let r = mode_overlap(q1, q2).unwrap();
     assert!((r - 4.0 / 13.0).abs() < 1e-14, "{r}");
-    // Unequal imaginary parts: dx = 3e308, im1 = 1e308, im2 = 2e308: 8/(9+9) = 4/9.
-    let q2 = Complex::new(-1.5e308_f64, 2e308);
+    // Unequal imaginary parts: dx = 3, im1 = 1, im2 = 1.2 (units of 1e308): 4.8 / (9 + 4.84).
+    let q2 = Complex::new(-1.5e308_f64, 1.2e308);
     let r = mode_overlap(q1, q2).unwrap();
-    assert!((r - 4.0 / 9.0).abs() < 1e-14, "{r}");
+    assert!((r - 4.8 / 13.84).abs() < 1e-14, "{r}");
 }
 
 #[test]
@@ -69,11 +69,14 @@ fn matrix_power_does_not_square_after_the_last_bit() {
 #[test]
 fn real_refract_reports_each_rejection_with_its_own_reason() {
     // Ray misses the sphere (disc < 0, b > 0).
-    assert_eq!(reason(real_refract(1.0, 1.0, 1.5, Ray::new(2.0, 0.0))), MISS);
+    assert_eq!(
+        reason(real_refract(1.0, 1.0, 1.5, Ray::new(2.0, 0.0))),
+        MISS
+    );
     // Tangent ray: disc == 0 is not a miss; zero cos of incidence is rejected later.
     assert_eq!(reason(real_refract(1.0, 1.0, 2.0, Ray::new(1.0, 0.0))), TIR);
-    // Zero cos of incidence with a valid k (k > 0): rejected by the cos test alone.
-    assert_eq!(reason(real_refract(1.0, 1.0, 2.0, Ray::new(1.0, 0.0))), TIR);
+    // Equal indices: k is exactly 0 as well, and the ray is still rejected as a grazing one.
+    assert_eq!(reason(real_refract(1.0, 1.0, 1.0, Ray::new(1.0, 0.0))), TIR);
     // Total internal reflection on a plane with forward incidence.
     assert_eq!(reason(real_refract(0.0, 1.5, 1.0, Ray::new(0.0, 1.0))), TIR);
 }
