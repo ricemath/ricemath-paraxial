@@ -1,11 +1,9 @@
 //! WebAssembly module with a plain C ABI. One numbered call export for f64 and one for f32.
 //! The module has no import. Argument and result lists are f64 values in module memory.
-use core::cell::RefCell;
-use core::ffi::CStr;
-use core::marker::PhantomData;
-use ricemath_paraxial::{
-    Complex, Error, Float, RayMatrix, Waist, beam, cardinal, cavity, gaussian,
-};
+#[rustfmt::skip]
+mod imp {
+use core::{cell::RefCell, ffi::CStr, marker::PhantomData};
+use ricemath_paraxial::{Complex, Error, Float, RayMatrix, Waist, beam, cardinal, cavity, gaussian};
 use ricemath_paraxial_capi::{Fault as CoreFault, RmParaxialErrorDetail, fault_of};
 
 /// Status of a call that the module refused before it called the core.
@@ -15,20 +13,19 @@ pub const MAX_VALUES: usize = 16_777_216;
 
 /// Names of the functions. The index is the function number: the 25 functions of the C library
 /// in the order of its export lines, then the other public functions in module order.
-#[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 49] = [
-    c"propagation", c"thin_lens", c"curved_mirror", c"curved_interface", c"compose",
-    c"trace_ray", c"determinant", c"rayleigh_range", c"beam_radius", c"wavefront_curvature",
-    c"gouy_phase", c"divergence_half_angle", c"waist_from_beam", c"transform_q",
-    c"waist_after_system", c"g_parameter", c"cavity_waist", c"gouy_phase_one_pass",
-    c"thick_lens_matrix", c"thick_lens_focal_length", c"thin_lens_image", c"cardinal_points",
-    c"surface_seidel", c"mirror_spot_radii", c"system_matrix", c"mode_overlap",
-    c"mode_matching_distances", c"system_image", c"matrix_from_cardinal",
-    c"round_trip_stability", c"round_trip_q", c"round_trip_gouy", c"rayleigh_range_m2",
-    c"divergence_half_angle_m2", c"gouy_phase_hermite_gauss", c"gouy_phase_laguerre_gauss",
-    c"abbe_number", c"partial_dispersion", c"axial_colour", c"achromat_powers",
-    c"secondary_spectrum", c"grin_medium", c"matrix_power", c"real_refract", c"real_transfer",
-    c"system_seidel", c"stop_shift_seidel", c"thin_lens_seidel", c"best_form_shape",
+    c"propagation", c"thin_lens", c"curved_mirror", c"curved_interface", c"compose", c"trace_ray",
+    c"determinant", c"rayleigh_range", c"beam_radius", c"wavefront_curvature", c"gouy_phase",
+    c"divergence_half_angle", c"waist_from_beam", c"transform_q", c"waist_after_system",
+    c"g_parameter", c"cavity_waist", c"gouy_phase_one_pass", c"thick_lens_matrix",
+    c"thick_lens_focal_length", c"thin_lens_image", c"cardinal_points", c"surface_seidel",
+    c"mirror_spot_radii", c"system_matrix", c"mode_overlap", c"mode_matching_distances",
+    c"system_image", c"matrix_from_cardinal", c"round_trip_stability", c"round_trip_q",
+    c"round_trip_gouy", c"rayleigh_range_m2", c"divergence_half_angle_m2",
+    c"gouy_phase_hermite_gauss", c"gouy_phase_laguerre_gauss", c"abbe_number",
+    c"partial_dispersion", c"axial_colour", c"achromat_powers", c"secondary_spectrum",
+    c"grin_medium", c"matrix_power", c"real_refract", c"real_transfer", c"system_seidel",
+    c"stop_shift_seidel", c"thin_lens_seidel", c"best_form_shape",
 ];
 
 /// Why a call failed.
@@ -40,74 +37,37 @@ pub enum Fault {
     Core(CoreFault),
 }
 
-struct Reader<'a, T> {
-    values: &'a [f64],
-    next: usize,
-    bad: bool,
-    kind: PhantomData<T>,
-}
+struct Reader<'a, T> { values: &'a [f64], next: usize, bad: bool, kind: PhantomData<T> }
 
-#[rustfmt::skip]
 impl<T: Float> Reader<'_, T> {
-    fn raw(&mut self) -> f64 {
-        self.next += 1;
-        self.values.get(self.next - 1).copied().unwrap_or(0.0)
-    }
-    fn t(&mut self) -> T {
-        T::from_f64(self.raw())
-    }
-    fn matrix(&mut self) -> RayMatrix<T> {
-        RayMatrix { a: self.t(), b: self.t(), c: self.t(), d: self.t() }
-    }
-    fn complex(&mut self) -> Complex<T> {
-        Complex { re: self.t(), im: self.t() }
-    }
-    fn waist(&mut self) -> Waist<T> {
-        Waist { radius: self.t(), position: self.t() }
-    }
-    fn unsigned(&mut self) -> u32 {
-        let value = self.raw();
-        self.whole(value)
-    }
+    fn raw(&mut self) -> f64 { self.next += 1; self.values.get(self.next - 1).copied().unwrap_or(0.0) }
+    fn t(&mut self) -> T { T::from_f64(self.raw()) }
+    fn matrix(&mut self) -> RayMatrix<T> { RayMatrix { a: self.t(), b: self.t(), c: self.t(), d: self.t() } }
+    fn complex(&mut self) -> Complex<T> { Complex { re: self.t(), im: self.t() } }
+    fn waist(&mut self) -> Waist<T> { Waist { radius: self.t(), position: self.t() } }
+    fn unsigned(&mut self) -> u32 { let v = self.raw(); self.whole(v) }
     fn signed(&mut self) -> i32 {
-        let value = self.raw();
-        let magnitude = i32::try_from(self.whole(value.abs())).unwrap_or(0);
-        if value < 0.0 { -magnitude } else { magnitude }
+        let v = self.raw();
+        let magnitude = i32::try_from(self.whole(v.abs())).unwrap_or(0);
+        if v < 0.0 { -magnitude } else { magnitude }
     }
     /// A whole number in 0..=u32::MAX, read bit by bit; any other value sets `bad`.
     fn whole(&mut self, value: f64) -> u32 {
         let (mut rest, mut number) = (value, 0_u32);
         for bit in (0..32).rev() {
             let weight = f64::from(1_u32 << bit);
-            if rest >= weight {
-                number |= 1 << bit;
-                rest -= weight;
-            }
+            if rest >= weight { number |= 1 << bit; rest -= weight; }
         }
         self.bad |= rest.to_bits() << 1 != 0 || value.is_nan();
         number
     }
 }
 
-fn finish<T: Float, R: AsRef<[T]>>(
-    args: &[f64],
-    names: &[&str],
-    out: &mut Vec<f64>,
-    f: impl FnOnce(&mut Reader<'_, T>) -> Result<R, Error>,
-) -> Result<(), Fault> {
-    if args.len() != names.len() {
-        return Err(Fault::BadCall("wrong argument count"));
-    }
-    let mut reader = Reader {
-        values: args,
-        next: 0,
-        bad: false,
-        kind: PhantomData,
-    };
+fn finish<T: Float, R: AsRef<[T]>>(args: &[f64], names: &[&str], out: &mut Vec<f64>, f: impl FnOnce(&mut Reader<'_, T>) -> Result<R, Error>) -> Result<(), Fault> {
+    if args.len() != names.len() { return Err(Fault::BadCall("wrong argument count")); }
+    let mut reader = Reader { values: args, next: 0, bad: false, kind: PhantomData };
     let result = f(&mut reader);
-    if reader.bad {
-        return Err(Fault::BadCall("argument is not a whole number in range"));
-    }
+    if reader.bad { return Err(Fault::BadCall("argument is not a whole number in range")); }
     let value = result.map_err(|e| Fault::Core(fault_of(&e, names)))?;
     out.extend(value.as_ref().iter().map(|x| x.to_f64()));
     Ok(())
@@ -121,14 +81,8 @@ fn finish<T: Float, R: AsRef<[T]>>(
 /// `Fault::Core` for an error of the core function.
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    let result = if args.len() > MAX_VALUES {
-        Err(Fault::BadCall("too many values"))
-    } else {
-        dispatch::<T>(function, args, out)
-    };
-    if result.is_err() {
-        out.clear();
-    }
+    let result = if args.len() > MAX_VALUES { Err(Fault::BadCall("too many values")) } else { dispatch::<T>(function, args, out) };
+    if result.is_err() { out.clear(); }
     result
 }
 
@@ -171,11 +125,7 @@ fn dispatch<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     }
 }
 
-struct State {
-    args: Vec<f64>,
-    result: Vec<f64>,
-    detail: RmParaxialErrorDetail,
-}
+struct State { args: Vec<f64>, result: Vec<f64>, detail: RmParaxialErrorDetail }
 
 const fn zero_detail() -> RmParaxialErrorDetail {
     // SAFETY: the struct holds only integers, floats and arrays of them; all-zero bytes are valid.
@@ -183,23 +133,15 @@ const fn zero_detail() -> RmParaxialErrorDetail {
 }
 
 std::thread_local! {
-    static STATE: RefCell<State> = const {
-        RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: zero_detail() })
-    };
+    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: zero_detail() }) };
 }
 
-fn address<P>(pointer: *const P) -> u32 {
-    u32::try_from(pointer.addr() & 0xFFFF_FFFF).unwrap_or(0)
-}
+fn address<P>(pointer: *const P) -> u32 { u32::try_from(pointer.addr() & 0xFFFF_FFFF).unwrap_or(0) }
 
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|cell| {
         let mut state = cell.borrow_mut();
-        let State {
-            args,
-            result,
-            detail,
-        } = &mut *state;
+        let State { args, result, detail } = &mut *state;
         *detail = zero_detail();
         match call::<T>(function, args, result) {
             Ok(()) => {}
@@ -210,69 +152,8 @@ fn run<T: Float>(function: u32) -> i32 {
     })
 }
 
-/// Set the argument list to `count` zero values and give its address; 0 when `count` is too large.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_paraxial_wasm_args(count: u32) -> u32 {
-    STATE.with(|cell| {
-        let mut state = cell.borrow_mut();
-        let Some(count) = usize::try_from(count).ok().filter(|c| *c <= MAX_VALUES) else {
-            return 0;
-        };
-        state.args.clear();
-        state.args.resize(count, 0.0);
-        address(state.args.as_ptr())
-    })
-}
-
-/// Call function `function` in f64. Give 0, the C code of a core error, or 100.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_paraxial_wasm_call(function: u32) -> i32 {
-    run::<f64>(function)
-}
-
-/// Call function `function` with each float argument rounded to f32.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_paraxial_wasm_call_f32(function: u32) -> i32 {
-    run::<f32>(function)
-}
-
-/// Address of the result list of the last call.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_paraxial_wasm_result_ptr() -> u32 {
-    STATE.with(|cell| address(cell.borrow().result.as_ptr()))
-}
-
-/// Number of values in the result list of the last call.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_paraxial_wasm_result_len() -> u32 {
-    STATE.with(|cell| u32::try_from(cell.borrow().result.len()).unwrap_or(0))
-}
-
-/// Address of the detail struct of the last call (the layout of `RmParaxialErrorDetail`).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_paraxial_wasm_error_ptr() -> u32 {
-    STATE.with(|cell| address(&raw const cell.borrow().detail))
-}
-
-/// Number of functions.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_paraxial_wasm_function_count() -> u32 {
-    u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0)
-}
-
-/// Address of the NUL-terminated name of function `function`; 0 for an unknown number.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_paraxial_wasm_function_name(function: u32) -> u32 {
-    let name = usize::try_from(function)
-        .ok()
-        .and_then(|k| FUNCTION_NAMES.get(k));
-    name.map_or(0, |name| address(name.as_ptr()))
-}
-
-/// Address of the NUL-terminated name of a status code (`bad_call` for 100).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_paraxial_wasm_status_name(status: i32) -> u32 {
-    let name = match (status, status & 255) {
+fn status_name(status: i32) -> &'static CStr {
+    match (status, status & 255) {
         (RM_PARAXIAL_WASM_BAD_CALL, _) => c"bad_call",
         (_, 0) => c"ok",
         (_, 1) => c"invalid_input",
@@ -280,14 +161,42 @@ pub extern "C" fn rm_paraxial_wasm_status_name(status: i32) -> u32 {
         (_, 3) => c"null_pointer",
         (_, 4) => c"panic",
         _ => c"unknown_error",
-    };
-    address(name.as_ptr())
+    }
 }
 
-/// Address of the NUL-terminated version text.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_paraxial_wasm_version() -> u32 {
-    address(concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr())
+// The exports: a documented `extern "C"` function each, with no import.
+macro_rules! exports {
+    ($($doc:literal $name:ident($($p:ident: $pt:ty),*) -> $r:ty $body:block)*) => {
+        $(#[doc = $doc] #[unsafe(no_mangle)] pub extern "C" fn $name($($p: $pt),*) -> $r $body)*
+    };
+}
+
+exports! {
+    "Set the argument list to `count` zero values and give its address; 0 when `count` is too large."
+    rm_paraxial_wasm_args(count: u32) -> u32 {
+        let Some(count) = usize::try_from(count).ok().filter(|c| *c <= MAX_VALUES) else { return 0 };
+        STATE.with(|cell| { let mut state = cell.borrow_mut(); state.args.clear(); state.args.resize(count, 0.0); address(state.args.as_ptr()) })
+    }
+    "Call function `function` in f64. Give 0, the C code of a core error, or 100."
+    rm_paraxial_wasm_call(function: u32) -> i32 { run::<f64>(function) }
+    "Call function `function` with each float argument rounded to f32."
+    rm_paraxial_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
+    "Address of the result list of the last call."
+    rm_paraxial_wasm_result_ptr() -> u32 { STATE.with(|cell| address(cell.borrow().result.as_ptr())) }
+    "Number of values in the result list of the last call."
+    rm_paraxial_wasm_result_len() -> u32 { STATE.with(|cell| u32::try_from(cell.borrow().result.len()).unwrap_or(0)) }
+    "Address of the detail struct of the last call (the layout of `RmParaxialErrorDetail`)."
+    rm_paraxial_wasm_error_ptr() -> u32 { STATE.with(|cell| address(&raw const cell.borrow().detail)) }
+    "Number of functions."
+    rm_paraxial_wasm_function_count() -> u32 { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) }
+    "Address of the NUL-terminated name of function `function`; 0 for an unknown number."
+    rm_paraxial_wasm_function_name(function: u32) -> u32 {
+        usize::try_from(function).ok().and_then(|k| FUNCTION_NAMES.get(k)).map_or(0, |name| address(name.as_ptr()))
+    }
+    "Address of the NUL-terminated name of a status code (`bad_call` for 100)."
+    rm_paraxial_wasm_status_name(status: i32) -> u32 { address(status_name(status).as_ptr()) }
+    "Address of the NUL-terminated version text."
+    rm_paraxial_wasm_version() -> u32 { address(concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr()) }
 }
 
 #[cfg(test)]
@@ -295,43 +204,21 @@ mod tests {
     use super::*;
 
     /// The call `function` with `args` gives the bits of the direct core call.
-    fn case<T: Float, R: AsRef<[T]>, const N: usize>(
-        function: u32,
-        args: [f64; N],
-        direct: impl FnOnce([T; N]) -> Result<R, Error>,
-    ) {
+    fn case<T: Float, R: AsRef<[T]>, const N: usize>(function: u32, args: [f64; N], direct: impl FnOnce([T; N]) -> Result<R, Error>) {
         let expected = direct(args.map(T::from_f64));
         let mut out = Vec::new();
-        assert!(
-            call::<T>(function, &args, &mut out).is_ok(),
-            "function {function}"
-        );
-        let want: Vec<u64> = expected
-            .iter()
-            .flat_map(|r| r.as_ref())
-            .map(|x| x.to_f64().to_bits())
-            .collect();
-        assert!(
-            !want.is_empty(),
-            "function {function}: the direct call must be valid"
-        );
-        assert_eq!(
-            out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
-            want,
-            "function {function}"
-        );
+        assert!(call::<T>(function, &args, &mut out).is_ok(), "function {function}");
+        let want: Vec<u64> = expected.iter().flat_map(|r| r.as_ref()).map(|x| x.to_f64().to_bits()).collect();
+        assert!(!want.is_empty(), "function {function}: the direct call must be valid");
+        assert_eq!(out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), want, "function {function}");
     }
 
     // One line per function: number, arguments, closure with the direct core call.
     macro_rules! cases {
-        ($T:ident; $($n:literal $args:tt |$($v:ident),*| $e:expr;)*) => {
-            $(case::<$T, _, _>($n, $args, |[$($v),*]| $e);)*
-        };
+        ($T:ident; $($n:literal $args:tt |$($v:ident),*| $e:expr;)*) => { $(case::<$T, _, _>($n, $args, |[$($v),*]| $e);)* };
     }
 
-    fn mx<T>(a: T, b: T, c: T, d: T) -> RayMatrix<T> {
-        RayMatrix { a, b, c, d }
-    }
+    fn mx<T>(a: T, b: T, c: T, d: T) -> RayMatrix<T> { RayMatrix { a, b, c, d } }
 
     fn all<T: Float>() {
         cases! { T;
@@ -363,22 +250,18 @@ mod tests {
     }
 
     fn set_args(values: &[f64]) {
-        let pointer = rm_paraxial_wasm_args(u32::try_from(values.len()).unwrap_or(0));
-        assert!(pointer != 0 || values.is_empty());
+        assert!(rm_paraxial_wasm_args(u32::try_from(values.len()).unwrap_or(0)) != 0 || values.is_empty());
         STATE.with(|cell| cell.borrow_mut().args.copy_from_slice(values));
     }
 
     #[test]
-    fn each_function_gives_the_core_bits() {
-        all::<f64>();
-        all::<f32>();
-    }
+    fn each_function_gives_the_core_bits() { all::<f64>(); all::<f32>(); }
 
     #[test]
     fn core_errors_give_the_c_code_and_field() {
         // beam, cardinal, cavity, gaussian: (function, arguments, code, field)
         let cases: [(u32, &[f64], i32, &[u8]); 4] = [
-            (26, &[0.0, 2e-3, 0.1, 5e-7, 1.0], 257, b"waist_in"),
+            (26, &[0.0, 2e-3, 20.0, 5e-7, 1.0], 257, b"waist_in"),
             (28, &[5.0, 0.01, 0.02, 0.0, 1.0], 1025, b"index_in"),
             (15, &[-1.0, 2.0], 257, b"length"),
             (7, &[0.0, 5e-7, 1.0], 257, b"waist_radius"),
@@ -388,30 +271,17 @@ mod tests {
             assert_eq!(rm_paraxial_wasm_call(function), code, "function {function}");
             assert_eq!(rm_paraxial_wasm_result_len(), 0);
             let field = STATE.with(|cell| cell.borrow().detail.field);
-            let bytes: Vec<u8> = field
-                .iter()
-                .map(|c| c.to_ne_bytes()[0])
-                .take_while(|b| *b != 0)
-                .collect();
+            let bytes: Vec<u8> = field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|b| *b != 0).collect();
             assert_eq!(bytes, name);
         }
     }
 
     #[test]
     fn a_wrong_call_gives_100_and_no_result() {
-        let wrong = [
-            (7_u32, vec![1.0]),
-            (999, vec![1.0, 2.0, 3.0]),
-            (36, vec![]),
-            (34, vec![1.0, 1.0, -1.0, 0.0]),
-        ];
-        for (function, args) in wrong {
+        for (function, args) in [(7_u32, vec![1.0]), (999, vec![1.0, 2.0, 3.0]), (36, vec![]), (34, vec![1.0, 1.0, -1.0, 0.0])] {
             set_args(&args);
             assert_eq!(rm_paraxial_wasm_call(function), RM_PARAXIAL_WASM_BAD_CALL);
-            assert_eq!(
-                rm_paraxial_wasm_call_f32(function),
-                RM_PARAXIAL_WASM_BAD_CALL
-            );
+            assert_eq!(rm_paraxial_wasm_call_f32(function), RM_PARAXIAL_WASM_BAD_CALL);
             assert_eq!(rm_paraxial_wasm_result_len(), 0);
         }
     }
@@ -419,21 +289,13 @@ mod tests {
     #[test]
     fn the_name_table_has_the_c_export_lines() {
         let source = include_str!("../../capi/src/lib.rs");
-        let names: Vec<&str> = source
-            .lines()
-            .filter_map(|line| line.strip_prefix("export!(\""))
-            .filter_map(|rest| rest.split("\", ").nth(1))
-            .filter_map(|rest| rest.split(", ").nth(2))
-            .filter_map(|path| path.split("::").nth(1))
-            .collect();
+        let names: Vec<&str> = source.lines().filter_map(|l| l.strip_prefix("export!(\"")).filter_map(|r| r.split("\", ").nth(1)).filter_map(|r| r.split(", ").nth(2)).filter_map(|p| p.split("::").nth(1)).collect();
         assert_eq!(names.len(), 23);
         for (k, name) in names.iter().enumerate() {
-            assert_eq!(
-                FUNCTION_NAMES.get(k).map(|n| n.to_bytes()),
-                Some(name.as_bytes()),
-                "export line {k}"
-            );
+            assert_eq!(FUNCTION_NAMES.get(k).map(|n| n.to_bytes()), Some(name.as_bytes()), "export line {k}");
         }
         assert_eq!(rm_paraxial_wasm_function_count(), 49);
     }
 }
+}
+pub use imp::*;
