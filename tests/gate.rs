@@ -61,3 +61,78 @@ fn clean_lint_and_self_test_allow_later_steps() {
         "lint\nself-test\ncontinued\n"
     );
 }
+
+fn javascript_step_output(files: &str, node_installed: bool, node_status: u8) -> Output {
+    let gate = include_str!("../tools/gate.sh");
+    let javascript_step = gate
+        .split_once("step \"JavaScript lint v1\"")
+        .unwrap()
+        .1
+        .split_once("step \"Python lint v1\"")
+        .unwrap()
+        .0;
+    // Run the real step with deterministic file discovery and optional-tool availability.
+    let script = format!(
+        r#"set -euo pipefail
+find() {{
+    if [ "$1" = wasm ]; then printf '%s' '{files}'; fi
+}}
+have() {{
+    if [ "$1" = node ] && {node_installed}; then return 0; fi
+    printf 'SKIPPED: %s is not installed\n' "$1"
+    return 1
+}}
+node() {{ printf 'checked: %s\n' "$2"; return {node_status}; }}
+{javascript_step}
+printf 'continued\n'
+"#
+    );
+    Command::new("bash")
+        .args(["-c", &script])
+        .output()
+        .expect("run the gate JavaScript step")
+}
+
+#[test]
+fn javascript_without_files_reports_skip() {
+    // Given no JavaScript files, when lint runs, then it explains the skip and continues.
+    let output = javascript_step_output("", true, 0);
+    assert!(output.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "SKIPPED: no JavaScript files\ncontinued\n"
+    );
+}
+
+#[test]
+fn javascript_without_node_reports_skip_and_continues() {
+    // Given files but no Node, when lint runs, then it explains the skip and continues.
+    let output = javascript_step_output("tools/example.js", false, 0);
+    assert!(output.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "SKIPPED: node is not installed\ncontinued\n"
+    );
+}
+
+#[test]
+fn javascript_fault_stops_later_steps() {
+    // Given a syntax fault, when Node checks a file, then the gate preserves its exit status.
+    let output = javascript_step_output("tools/example.js", true, 23);
+    assert_eq!(output.status.code(), Some(23));
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "checked: tools/example.js\n"
+    );
+}
+
+#[test]
+fn javascript_checks_every_discovered_file() {
+    // Given valid files, when lint runs, then Node checks each before the gate continues.
+    let output = javascript_step_output("tools/first.js\ntools/second.mjs", true, 0);
+    assert!(output.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "checked: tools/first.js\nchecked: tools/second.mjs\ncontinued\n"
+    );
+}
