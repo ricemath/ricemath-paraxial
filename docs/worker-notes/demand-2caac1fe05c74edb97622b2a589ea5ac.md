@@ -1,4 +1,0 @@
-- Plan: add wasm/ member (cdylib+rlib) with call<T>, 10 exports, 24 calls; docs/wasm.md; AGENTS.md exception text.
-- 49 names = the 49 core pub fns: capi export order first (25), then the rest in module order. Why: capi has only 25 functions.
-- Args that are u32/i32 (m, n, p, l) parsed from f64 by bit loop (no `as` cast: pedantic lint, baseline frozen).
-- No cargo on this machine (not in PATH, ~/.cargo/bin has only rustup). Code, doc, lockfile block written by hand; nothing built or run.
