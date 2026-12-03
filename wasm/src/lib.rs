@@ -51,7 +51,7 @@ impl<T: Float> Reader<'_, T> {
         let magnitude = i32::try_from(self.whole(v.abs())).unwrap_or(0);
         if v < 0.0 { -magnitude } else { magnitude }
     }
-    /// A whole number in 0..=u32::MAX, read bit by bit; any other value sets `bad`.
+    /// A whole number in `0..=u32::MAX`, read bit by bit; any other value sets `bad`.
     fn whole(&mut self, value: f64) -> u32 {
         let (mut rest, mut number) = (value, 0_u32);
         for bit in (0..32).rev() {
@@ -208,7 +208,7 @@ mod tests {
         let expected = direct(args.map(T::from_f64));
         let mut out = Vec::new();
         assert!(call::<T>(function, &args, &mut out).is_ok(), "function {function}");
-        let want: Vec<u64> = expected.iter().flat_map(|r| r.as_ref()).map(|x| x.to_f64().to_bits()).collect();
+        let want: Vec<u64> = expected.iter().flat_map(AsRef::as_ref).map(|x| x.to_f64().to_bits()).collect();
         assert!(!want.is_empty(), "function {function}: the direct call must be valid");
         assert_eq!(out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), want, "function {function}");
     }
