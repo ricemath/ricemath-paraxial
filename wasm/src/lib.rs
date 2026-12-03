@@ -15,56 +15,20 @@ pub const MAX_VALUES: usize = 16_777_216;
 
 /// Names of the functions. The index is the function number: the 25 functions of the C library
 /// in the order of its export lines, then the other public functions in module order.
+#[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 49] = [
-    c"propagation",
-    c"thin_lens",
-    c"curved_mirror",
-    c"curved_interface",
-    c"compose",
-    c"trace_ray",
-    c"determinant",
-    c"rayleigh_range",
-    c"beam_radius",
-    c"wavefront_curvature",
-    c"gouy_phase",
-    c"divergence_half_angle",
-    c"waist_from_beam",
-    c"transform_q",
-    c"waist_after_system",
-    c"g_parameter",
-    c"cavity_waist",
-    c"gouy_phase_one_pass",
-    c"thick_lens_matrix",
-    c"thick_lens_focal_length",
-    c"thin_lens_image",
-    c"cardinal_points",
-    c"surface_seidel",
-    c"mirror_spot_radii",
-    c"system_matrix",
-    c"mode_overlap",
-    c"mode_matching_distances",
-    c"system_image",
-    c"matrix_from_cardinal",
-    c"round_trip_stability",
-    c"round_trip_q",
-    c"round_trip_gouy",
-    c"rayleigh_range_m2",
-    c"divergence_half_angle_m2",
-    c"gouy_phase_hermite_gauss",
-    c"gouy_phase_laguerre_gauss",
-    c"abbe_number",
-    c"partial_dispersion",
-    c"axial_colour",
-    c"achromat_powers",
-    c"secondary_spectrum",
-    c"grin_medium",
-    c"matrix_power",
-    c"real_refract",
-    c"real_transfer",
-    c"system_seidel",
-    c"stop_shift_seidel",
-    c"thin_lens_seidel",
-    c"best_form_shape",
+    c"propagation", c"thin_lens", c"curved_mirror", c"curved_interface", c"compose",
+    c"trace_ray", c"determinant", c"rayleigh_range", c"beam_radius", c"wavefront_curvature",
+    c"gouy_phase", c"divergence_half_angle", c"waist_from_beam", c"transform_q",
+    c"waist_after_system", c"g_parameter", c"cavity_waist", c"gouy_phase_one_pass",
+    c"thick_lens_matrix", c"thick_lens_focal_length", c"thin_lens_image", c"cardinal_points",
+    c"surface_seidel", c"mirror_spot_radii", c"system_matrix", c"mode_overlap",
+    c"mode_matching_distances", c"system_image", c"matrix_from_cardinal",
+    c"round_trip_stability", c"round_trip_q", c"round_trip_gouy", c"rayleigh_range_m2",
+    c"divergence_half_angle_m2", c"gouy_phase_hermite_gauss", c"gouy_phase_laguerre_gauss",
+    c"abbe_number", c"partial_dispersion", c"axial_colour", c"achromat_powers",
+    c"secondary_spectrum", c"grin_medium", c"matrix_power", c"real_refract", c"real_transfer",
+    c"system_seidel", c"stop_shift_seidel", c"thin_lens_seidel", c"best_form_shape",
 ];
 
 /// Why a call failed.
@@ -83,6 +47,7 @@ struct Reader<'a, T> {
     kind: PhantomData<T>,
 }
 
+#[rustfmt::skip]
 impl<T: Float> Reader<'_, T> {
     fn raw(&mut self) -> f64 {
         self.next += 1;
@@ -92,24 +57,13 @@ impl<T: Float> Reader<'_, T> {
         T::from_f64(self.raw())
     }
     fn matrix(&mut self) -> RayMatrix<T> {
-        RayMatrix {
-            a: self.t(),
-            b: self.t(),
-            c: self.t(),
-            d: self.t(),
-        }
+        RayMatrix { a: self.t(), b: self.t(), c: self.t(), d: self.t() }
     }
     fn complex(&mut self) -> Complex<T> {
-        Complex {
-            re: self.t(),
-            im: self.t(),
-        }
+        Complex { re: self.t(), im: self.t() }
     }
     fn waist(&mut self) -> Waist<T> {
-        Waist {
-            radius: self.t(),
-            position: self.t(),
-        }
+        Waist { radius: self.t(), position: self.t() }
     }
     fn unsigned(&mut self) -> u32 {
         let value = self.raw();
@@ -395,7 +349,7 @@ mod tests {
             21 [1.0, 0.1, -5.0, 0.5, 1.0, 1.0] |a, b, c, d, e, f| cardinal::cardinal_points(mx(a, b, c, d), e, f).map(|p| [p.power, p.front_focal_point, p.back_focal_point, p.front_principal_point, p.back_principal_point, p.front_nodal_point, p.back_nodal_point]);
             23 [0.1, 5.0, 5.0, 5e-7] |a, b, c, d| cavity::mirror_spot_radii(a, b, c, d).map(|(x, y)| [x, y]);
             25 [0.0, 0.5, 0.1, 0.6] |a, b, c, d| beam::mode_overlap(Complex { re: a, im: b }, Complex { re: c, im: d }).map(|v| [v]);
-            26 [1e-3, 2e-3, 0.1, 5e-7, 1.0] |a, b, c, d, e| beam::mode_matching_distances(a, b, c, d, e).map(|(x, y)| [x, y]);
+            26 [1e-3, 2e-3, 20.0, 5e-7, 1.0] |a, b, c, d, e| beam::mode_matching_distances(a, b, c, d, e).map(|(x, y)| [x, y]);
             27 [1.0, 0.1, -5.0, 0.5, 0.5] |a, b, c, d, e| cardinal::system_image(mx(a, b, c, d), e).map(|i| [i.distance, i.magnification]);
             28 [5.0, 0.01, 0.02, 1.0, 1.0] |a, b, c, d, e| cardinal::matrix_from_cardinal(a, b, c, d, e).map(|x| [x.a, x.b, x.c, x.d]);
             29 [0.5, 1.0, -0.75, 0.5] |a, b, c, d| cavity::round_trip_stability(mx(a, b, c, d)).map(|v| [v]);
