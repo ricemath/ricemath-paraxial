@@ -235,7 +235,7 @@ std::thread_local! {
 }
 
 fn address<P>(pointer: *const P) -> u32 {
-    u32::try_from(pointer.addr()).unwrap_or(0)
+    u32::try_from(pointer.addr() & 0xFFFF_FFFF).unwrap_or(0)
 }
 
 fn run<T: Float>(function: u32) -> i32 {
