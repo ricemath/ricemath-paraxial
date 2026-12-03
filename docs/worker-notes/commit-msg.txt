@@ -1,0 +1,3 @@
+PARAXIAL-MUTANTS-1-BEAM-MATRIX-CAVITY-LENS-SEIDEL: tests for 20 missed mutants, 3 listed as equivalent
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
