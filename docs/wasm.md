@@ -1,0 +1,78 @@
+# WebAssembly module and JavaScript wrapper
+
+## Status
+
+| Part | Content | State |
+| --- | --- | --- |
+| 1 | `wasm/` crate, call exports, 24 calls (beam, cardinal, cavity, gaussian), this file | written |
+| 2 | the other calls | open |
+| 3 | JavaScript wrapper | open |
+| 4 | gate step: types check and fixture replay | open |
+| 5 | document and example | open |
+
+## Module ABI
+
+The module `wasm/` (crate `ricemath-paraxial-wasm`, not published) has a plain C ABI and no import.
+Argument and result lists are f64 values in module memory. The f32 call rounds each float
+argument to f32 and gives the result as f64.
+
+Exports:
+
+| Export | Meaning |
+| --- | --- |
+| `rm_paraxial_wasm_args(count) -> u32` | set the argument list to `count` zeros; give its address (0 if `count` is above 16777216) |
+| `rm_paraxial_wasm_call(function) -> i32` | call in f64; give the status |
+| `rm_paraxial_wasm_call_f32(function) -> i32` | call in f32; give the status |
+| `rm_paraxial_wasm_result_ptr() -> u32` | address of the result list |
+| `rm_paraxial_wasm_result_len() -> u32` | number of result values (0 after an error) |
+| `rm_paraxial_wasm_error_ptr() -> u32` | address of the detail struct (layout of `RmParaxialErrorDetail`, `docs/c-api.md`) |
+| `rm_paraxial_wasm_function_count() -> u32` | number of functions (49) |
+| `rm_paraxial_wasm_function_name(function) -> u32` | address of a NUL-terminated name; 0 if unknown |
+| `rm_paraxial_wasm_status_name(status) -> u32` | address of a NUL-terminated status name |
+| `rm_paraxial_wasm_version() -> u32` | address of a NUL-terminated version |
+
+Call order: `args(count)`, write the values at the address, `call(function)`, read the status,
+then read `result_len` values at `result_ptr`. Call `args` again after a call that grew memory:
+an address is valid until the next call that allocates.
+
+Record layout: a result struct gives its fields in field order. A matrix is `a, b, c, d`; a
+complex number is `re, im`; a waist is `radius, position`. An image is `distance, magnification`.
+Cardinal points are `power, front_focal_point, back_focal_point, front_principal_point,
+back_principal_point, front_nodal_point, back_nodal_point`.
+
+Status codes: 0 is success. A core error gives the code of the C library (`docs/c-api.md`: kind in
+the low byte, one-based argument position times 256). 100 (`RM_PARAXIAL_WASM_BAD_CALL`, name
+`bad_call`) is a wrong argument count, an unknown function number, a list above 16777216 values,
+or an integer argument (`m`, `n`, `p`, `l`) that is not a whole number in range. A function
+number that a later part adds also gives 100 until that part.
+
+Function numbers (numbers 0 to 24 are the C library order; part 1 gives calls for the rows marked):
+
+| No | Function | Arguments | Result |
+| --- | --- | --- | --- |
+| 7 | `rayleigh_range` | waist_radius, wavelength, index | 1 |
+| 8 | `beam_radius` | waist_radius, rayleigh_range, z | 1 |
+| 9 | `wavefront_curvature` | rayleigh_range, z | 1 |
+| 10 | `gouy_phase` | rayleigh_range, z | 1 |
+| 11 | `divergence_half_angle` | waist_radius, wavelength, index | 1 |
+| 12 | `waist_from_beam` | beam_radius, curvature, wavelength, index | waist (2) |
+| 13 | `transform_q` | matrix (4), q (2) | complex (2) |
+| 14 | `waist_after_system` | matrix (4), waist (2), wavelength, index_in, index_out | waist (2) |
+| 15 | `g_parameter` | length, curvature | 1 |
+| 16 | `cavity_waist` | length, curvature_1, curvature_2, wavelength | waist (2) |
+| 17 | `gouy_phase_one_pass` | length, curvature_1, curvature_2 | 1 |
+| 21 | `cardinal_points` | matrix (4), index_in, index_out | 7 |
+| 23 | `mirror_spot_radii` | length, curvature_1, curvature_2, wavelength | 2 |
+| 25 | `mode_overlap` | q1 (2), q2 (2) | 1 |
+| 26 | `mode_matching_distances` | waist_in, waist_out, focal_length, wavelength, index | 2 |
+| 27 | `system_image` | matrix (4), object_distance | image (2) |
+| 28 | `matrix_from_cardinal` | power, front_principal_point, back_principal_point, index_in, index_out | matrix (4) |
+| 29 | `round_trip_stability` | matrix (4) | 1 |
+| 30 | `round_trip_q` | matrix (4) | complex (2) |
+| 31 | `round_trip_gouy` | matrix (4) | 1 |
+| 32 | `rayleigh_range_m2` | waist_radius, wavelength, index, m2 | 1 |
+| 33 | `divergence_half_angle_m2` | waist_radius, wavelength, index, m2 | 1 |
+| 34 | `gouy_phase_hermite_gauss` | rayleigh_range, z, m, n | 1 |
+| 35 | `gouy_phase_laguerre_gauss` | rayleigh_range, z, p, l | 1 |
+
+The numbers not listed (0 to 6, 18 to 20, 22, 24, 36 to 48) are in `FUNCTION_NAMES` and give 100 until part 2.
