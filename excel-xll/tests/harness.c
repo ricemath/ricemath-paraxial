@@ -3,7 +3,6 @@
 #include "ricemath_paraxial.h"
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 #include <stdio.h>
 #include <string.h>
 static unsigned failures, registered[4], frees;
@@ -37,10 +36,13 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args
     if (fn == xlfRegister) { return registration(count,args,out); }
     check(0); return 1;
 }
+static int same_bits(double a, double b) {
+    uint64_t x; uint64_t y; memcpy(&x,&a,sizeof(x)); memcpy(&y,&b,sizeof(y)); return x == y;
+}
 static void parity(const XLOPER12 *out, const double *expected, size_t n) {
-    if (n == 1) { check(out->xltype == xltypeNum && memcmp(&out->val.num, expected, sizeof(double)) == 0); return; }
+    if (n == 1) { check(out->xltype == xltypeNum && same_bits(out->val.num,*expected)); return; }
     if (out->xltype != xltypeMulti || out->val.array.rows != 1 || out->val.array.columns != (int32_t)n) { check(0); return; }
-    for (size_t i = 0; i < n; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum && memcmp(&out->val.array.lparray[i].val.num, &expected[i], sizeof(double)) == 0); }
+    for (size_t i = 0; i < n; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum && same_bits(out->val.array.lparray[i].val.num,expected[i])); }
 }
 static void error_is(const XLOPER12 *out, int error) { check(out->xltype == xltypeErr && out->val.err == error); }
 int main(int argc, char **argv) {
@@ -85,6 +87,7 @@ int main(int argc, char **argv) {
     check(rm_paraxial_g_parameter(1,0.2,values,NULL) == 0); parity(g(1,0.2),values,1); error_is(g(-1,0.2),xlerrNum);
     cells[2].val.num=0; error_is(cardinal(&m,1,1),xlerrNum); cells[2].val.num=-2;
     m.val.array.columns=1; error_is(transform(&m,&q),xlerrValue); m.val.array.columns=2;
+    // cppcheck-suppress unreadVariable ; The loaded UDF reads the injected cell type through m.
     cells[0].xltype=xltypeStr; error_is(transform(&m,&q),xlerrValue);
     coerce_failure=1; error_is(transform(&m,&q),xlerrValue); coerce_failure=0;
     XLOPER12 action = {.val.num=1,.xltype=xltypeNum}; check(text_equal(info(&action),"ricemath paraxial"));
