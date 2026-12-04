@@ -76,6 +76,7 @@ static int register_udf(XLOPER12 *module, const char *function, const char *type
     XCHAR buffers[9][256]; XLOPER12 fields[9]; XLOPER12 answer={0}; XLOPER12 *args[10]={module};
     const char *strings[]={function,type,name,"","1","ricemath paraxial","","",help};
     for (size_t i=0; i<9; ++i) { text(&fields[i],buffers[i],strings[i]); args[i+1]=&fields[i]; }
+    // cppcheck-suppress unreadVariable ; Excel consumes this field through the callback argument pointers.
     fields[4]=(XLOPER12){.val.num=1,.xltype=xltypeNum};
     int ok=excel(xlfRegister,&answer,10,args) == xlretSuccess && answer.xltype == xltypeNum;
     XLOPER12 *release[]={&answer}; (void)excel(xlFree,NULL,1,release); return ok;
