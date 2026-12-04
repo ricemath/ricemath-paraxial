@@ -1,7 +1,9 @@
+## no critic (Modules::ProhibitMultiplePackages) -- Authorized file owns these related C types.
 package Math::RiceMath::Paraxial::Error;
 use 5.020;
 use strict;
 use warnings;
+use Symbol qw(qualify_to_ref);
 use Carp ();
 use overload '""' => 'message', fallback => 1;
 sub throw { my ( $class, $fields ) = @_; Carp::croak( bless $fields, $class ); }
@@ -35,31 +37,31 @@ for my $name (
 {
     no strict 'refs'
         ;   ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the fixed accessor list.
-    *{$name} = sub { return $_[0]->{$name}; };
+    *{qualify_to_ref($name, __PACKAGE__)} = sub { return $_[0]->{$name}; };
 }
 
 package Math::RiceMath::Paraxial::Error::InvalidInput
-    ; ## no critic (Modules::ProhibitMultiplePackages) -- Keep fixed error subclasses in the authorized file.
+    ;
 use parent -norequire, 'Math::RiceMath::Paraxial::Error';
 
 package Math::RiceMath::Paraxial::Error::NoValue
-    ; ## no critic (Modules::ProhibitMultiplePackages) -- Keep fixed error subclasses in the authorized file.
+    ;
 use parent -norequire, 'Math::RiceMath::Paraxial::Error';
 
 package Math::RiceMath::Paraxial::Error::NullPointer
-    ; ## no critic (Modules::ProhibitMultiplePackages) -- Keep fixed error subclasses in the authorized file.
+    ;
 use parent -norequire, 'Math::RiceMath::Paraxial::Error';
 
 package Math::RiceMath::Paraxial::Error::Panic
-    ; ## no critic (Modules::ProhibitMultiplePackages) -- Keep fixed error subclasses in the authorized file.
+    ;
 use parent -norequire, 'Math::RiceMath::Paraxial::Error';
 
 package Math::RiceMath::Paraxial::Error::UnknownError
-    ; ## no critic (Modules::ProhibitMultiplePackages) -- Keep fixed error subclasses in the authorized file.
+    ;
 use parent -norequire, 'Math::RiceMath::Paraxial::Error';
 
 package Math::RiceMath::Paraxial::Error::LibraryNotFound
-    ; ## no critic (Modules::ProhibitMultiplePackages) -- Keep fixed error subclasses in the authorized file.
+    ;
 use parent -norequire, 'Math::RiceMath::Paraxial::Error';
 1;
 __END__

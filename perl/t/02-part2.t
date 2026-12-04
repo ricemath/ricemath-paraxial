@@ -37,8 +37,9 @@ is( [ sort grep { !$bound{$_} } @names ],
 );
 my $pod = text("$root/perl/lib/Math/RiceMath/Paraxial.pm");
 for my $name (@exports) { like( $pod, qr/\b\Q$name\E\b/xms, "POD covers $name" ); }
-our @table;
+my @table;
 @table = @Math::RiceMath::Paraxial::FFI::TABLE;
+ok(scalar @Math::RiceMath::Paraxial::FFI::TABLE == 42, '42 function table rows');
 my %rows = map { $_->[0] => $_ } @table;
 my ( %seen, %errors );
 
