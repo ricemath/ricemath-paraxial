@@ -5,3 +5,5 @@ The current base already contains all seven export pairs and their replay/smoke 
 Existing tests cover core bits, field codes and null outputs for both precisions. Next check full gate and add boundary tests for the slice wrapper.
 Focused C API tests passed: 52 unit, 12 replay, 2 thread tests. Added boundary coverage for all system-Seidel input pointers, impossible slice lengths and empty systems.
 Corrected export unit descriptions and documented Seidel slice limits. Existing signatures and core behavior match the packet; no function skipped.
+New boundary tests pass in f64/f32. Gate reached WASM build; reverted an unnecessary size_of qualification rejected by target lint. Re-running gate against final source.
+Final source passes formatting, clippy, lint baselines and generated-header checks. Full gate is running; no wrapper compatibility edits have been necessary.
