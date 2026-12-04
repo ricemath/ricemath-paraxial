@@ -10,14 +10,19 @@ import re
 import struct
 import subprocess
 import sys
-import unittest
 from pathlib import Path
 
 import pytest
 import ricemath_paraxial as rp
 from ricemath_paraxial import _functions, _native
 
-CHECK = unittest.TestCase()
+
+def require(value: object) -> None:
+    """Keep test checks active with all-rule linting and optimized Python."""
+    if not value:
+        raise AssertionError
+
+
 ROOT = Path(__file__).resolve().parents[2]
 CORE_NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0])
 
@@ -25,15 +30,15 @@ CORE_NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().spli
 def test_exports() -> None:
     """Given the C header, when binding, then preserve every export and stub signature."""
     header = (ROOT / "capi/include/ricemath_paraxial.h").read_text()
-    CHECK.assertTrue(set(re.findall("rm_paraxial_(\\w+)\\(", header)) == set(_native.PROTOTYPES))
+    require(set(re.findall("rm_paraxial_(\\w+)\\(", header)) == set(_native.PROTOTYPES))
     stub = ast.parse((ROOT / "python/ricemath_paraxial/__init__.pyi").read_text())
     signatures = {node.name: node for node in stub.body if isinstance(node, ast.FunctionDef)}
     for name in _functions.FUNCTIONS:
-        CHECK.assertTrue(
+        require(
             list(inspect.signature(getattr(rp, name)).parameters)
-            == [arg.arg for arg in signatures[name.removesuffix("_f32")].args.args]
+            == [arg.arg for arg in signatures[name.removesuffix("_f32")].args.args],
         )
-    CHECK.assertTrue(
+    require(
         set(rp.__all__)
         <= set(signatures)
         | {node.name for node in stub.body if isinstance(node, ast.ClassDef)}
@@ -42,9 +47,9 @@ def test_exports() -> None:
             for node in stub.body
             if isinstance(node, ast.ImportFrom)
             for alias in node.names
-        }
+        },
     )
-    CHECK.assertTrue(f'version = "{rp.__version__}"' in (ROOT / "Cargo.toml").read_text())
+    require(f'version = "{rp.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 
 def test_missing_library() -> None:
@@ -57,10 +62,10 @@ def test_missing_library() -> None:
         text=True,
         check=False,
     )
-    CHECK.assertTrue(result.returncode != 0)
-    CHECK.assertTrue("LibraryNotFoundError" in result.stderr)
-    CHECK.assertTrue(missing in result.stderr)
-    CHECK.assertTrue(str(ROOT / "target/release") in result.stderr)
+    require(result.returncode != 0)
+    require("LibraryNotFoundError" in result.stderr)
+    require(missing in result.stderr)
+    require(str(ROOT / "target/release") in result.stderr)
 
 
 def cases() -> list[list[str]]:
@@ -101,28 +106,28 @@ def test_core_bits(row: list[str]) -> None:
         with pytest.raises(rp.ParaxialError) as caught:
             getattr(rp, name)(*args)
         error = caught.value
-        CHECK.assertTrue(error.kind == int(status) & 255)
-        CHECK.assertTrue(error.name == ("" if field == "-" else field))
-        CHECK.assertTrue(error.reason)
-        CHECK.assertTrue(error.position == ((error.status >> 8) - 1 if error.status >> 8 else None))
+        require(error.kind == int(status) & 255)
+        require(error.name == ("" if field == "-" else field))
+        require(error.reason)
+        require(error.position == ((error.status >> 8) - 1 if error.status >> 8 else None))
         return
     result = getattr(rp, name)(*args)
     result = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else result
     result = result if isinstance(result, tuple) else (result,)
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in outputs.split(";")]
     fmt = "<f" if precision == "f32" else "<d"
-    CHECK.assertTrue(
-        [struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in expected]
+    require(
+        [struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in expected],
     )
 
 
 def test_missing_exports() -> None:
     """Given the fixed scope, when C exports change, then review the missing list."""
-    CHECK.assertTrue(
+    require(
         set(CORE_NAMES) - {n.removesuffix("_f32") for n in _functions.FUNCTIONS}
-        == set(_functions.SKIPPED)
+        == set(_functions.SKIPPED),
     )
-    CHECK.assertTrue(
+    require(
         tuple(_functions.SKIPPED)
         == (
             "mode_overlap",
@@ -139,5 +144,5 @@ def test_missing_exports() -> None:
             "achromat_powers",
             "matrix_power",
             "system_seidel",
-        )
+        ),
     )
