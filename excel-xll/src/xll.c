@@ -3,7 +3,6 @@
 #include "ricemath_paraxial.h"
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 #include <string.h>
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result, cells[7];
