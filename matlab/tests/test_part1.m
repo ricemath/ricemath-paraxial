@@ -3,6 +3,7 @@ function test_part1()
     % Copyright (c) 2026 Kevin J. Rice
 
 end
+
 %!test
 %! % Given native Rust results from the gate's single fixture_results run,
 %! % when three modules are called, then their typecast bits agree.
