@@ -82,9 +82,9 @@ int main(int argc, char **argv) {
     if (transform == NULL || waist == NULL || cardinal == NULL || g == NULL) { return 1; }
     rm_paraxial_complex cin = {0.1,0.3}; rm_paraxial_complex cout; double values[7];
     check(rm_paraxial_transform_q(&matrix,&cin,&cout,NULL) == 0); values[0]=cout.re; values[1]=cout.im; parity(transform(&m,&q),values,2);
-    pair[1].val.num=-1; error_is(transform(&m,&q),xlerrNum);
-    // cppcheck-suppress redundantAssignment ; The loaded UDF reads the previous value through q.
-    pair[1].val.num=0.3;
+    XLOPER12 invalid_pair[2] = {{.val.num=0.1,.xltype=xltypeNum},{.val.num=-1,.xltype=xltypeNum}};
+    XLOPER12 invalid_q = {.val.array={invalid_pair,1,2},.xltype=xltypeMulti};
+    error_is(transform(&m,&invalid_q),xlerrNum);
     rm_paraxial_waist win = {0.1,0.3}; rm_paraxial_waist wout;
     check(rm_paraxial_waist_after_system(&matrix,&win,0.001,1,1,&wout,NULL) == 0); values[0]=wout.radius; values[1]=wout.position; parity(waist(&m,&q,0.001,1,1),values,2); error_is(waist(&m,&q,-1,1,1),xlerrNum);
     rm_paraxial_cardinal_points_result cp;
@@ -94,8 +94,9 @@ int main(int argc, char **argv) {
     check(rm_paraxial_g_parameter(1,0.2,values,NULL) == 0); parity(g(1,0.2),values,1); error_is(g(-1,0.2),xlerrNum);
     cells[2].val.num=0; error_is(cardinal(&m,1,1),xlerrNum); cells[2].val.num=-2;
     m.val.array.columns=1; error_is(transform(&m,&q),xlerrValue); m.val.array.columns=2;
-    // cppcheck-suppress unreadVariable ; The loaded UDF reads the injected cell type through m.
-    cells[0].xltype=xltypeStr; error_is(transform(&m,&q),xlerrValue);
+    XLOPER12 invalid_cells[4] = {{.xltype=xltypeStr},{.val.num=0.2,.xltype=xltypeNum},{.val.num=-2,.xltype=xltypeNum},{.val.num=0.6,.xltype=xltypeNum}};
+    XLOPER12 invalid_m = {.val.array={invalid_cells,2,2},.xltype=xltypeMulti};
+    error_is(transform(&invalid_m,&q),xlerrValue);
     coerce_failure=1; error_is(transform(&m,&q),xlerrValue); coerce_failure=0;
     XLOPER12 action = {.val.num=1,.xltype=xltypeNum}; check(text_equal(info(&action),"ricemath paraxial"));
     action.val.num=2; error_is(info(&action),xlerrValue);
