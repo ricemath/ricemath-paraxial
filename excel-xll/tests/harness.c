@@ -11,27 +11,47 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-static unsigned failures, registered[4], frees;
+static unsigned failures, registered[35], frees;
 #define EXPECT_QQ "QQQ$"
 #define EXPECT_QQBBB "QQQBBB$"
 #define EXPECT_QBB "QQBB$"
 #define EXPECT_BB "QBB$"
+#define EXPECT_B_RAY_MATRIX "QB$"
+#define EXPECT_BBB_RAY_MATRIX "QBBB$"
+#define EXPECT_QQ_RAY_MATRIX "QQQ$"
+#define EXPECT_QQ_RAY "QQQ$"
+#define EXPECT_Q_DOUBLE "QQ$"
+#define EXPECT_BBB_DOUBLE "QBBB$"
+#define EXPECT_BB_DOUBLE "QBB$"
+#define EXPECT_BBBB_WAIST "QBBBB$"
+#define EXPECT_BBBBB_RAY_MATRIX "QBBBBB$"
+#define EXPECT_BBBBB_DOUBLE "QBBBBB$"
+#define EXPECT_BB_IMAGE "QBB$"
+#define EXPECT_BBBQQ_SEIDEL_SUMS "QBBBQQ$"
+#define EXPECT_BBBB_PAIR "QBBBB$"
+#define EXPECT_Q_SYSTEM "QQ$"
+#define EXPECT_BBBB_DOUBLE "QBBBB$"
+#define EXPECT_BB_RAY_MATRIX "QBB$"
+#define EXPECT_BBBQ_RAY "QBBBQ$"
+#define EXPECT_BQ_RAY "QBQ$"
+#define EXPECT_QB_SEIDEL_SUMS "QQB$"
+#define EXPECT_BBBBBB_SEIDEL_SUMS "QBBBBBB$"
 static int coerce_failure, register_failure;
 static void verify(int ok, int line) { if (!ok) { ++failures; (void)fprintf(stderr,"XLL check failed at line %d\n",line); } }
 #define check(condition) verify((condition), __LINE__)
 static int text_equal(const XLOPER12 *v, const char *s) {
-    size_t n = strlen(s);
+    uint64_t n = strlen(s);
     if (v->xltype != xltypeStr || v->val.str == NULL || n != v->val.str[0]) { return 0; }
-    for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (XCHAR)(unsigned char)s[i]) { return 0; } }
+    for (uint64_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (XCHAR)(unsigned char)s[i]) { return 0; } }
     return 1;
 }
 static int registration(int count, XLOPER12 **args, XLOPER12 *out) {
-        check(count == 10 && text_equal(args[7], "ricemath paraxial"));
-        unsigned i = 0;
-#define UDF(c, id, shape, help) if (text_equal(args[1], "xll_" #c)) { ++registered[i]; check(text_equal(args[2], EXPECT_##shape) && text_equal(args[3], "PARAXIAL." #id) && text_equal(args[9], help)); } ++i;
+        check(count == 10 && text_equal(args[6], "ricemath paraxial"));
+        static const struct { const char *function; const char *type; const char *name; const char *help; } rows[]={
+#define UDF(c, id, shape, help) {"xll_" #c, EXPECT_##shape, "PARAXIAL." #id, help},
 #include "udf_list.h"
 #undef UDF
-        (void)i;
+        }; for (uint64_t i=0; i<sizeof(rows)/sizeof(rows[0]); ++i) { if (text_equal(args[1],rows[i].function)) { ++registered[i]; check(text_equal(args[2],rows[i].type) && text_equal(args[3],rows[i].name) && text_equal(args[9],rows[i].help)); } }
         out->xltype = register_failure ? xltypeErr : xltypeNum; out->val.num = 1.0; return xlretSuccess;
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
@@ -46,14 +66,15 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args
 static int same_bits(double a, double b) {
     uint64_t x; uint64_t y; memcpy(&x,&a,sizeof(x)); memcpy(&y,&b,sizeof(y)); return x == y;
 }
-static void parity(const XLOPER12 *out, const double *expected, size_t n) {
+static void parity(const XLOPER12 *out, const double *expected, uint64_t n) {
     if (n == 1) { check(out->xltype == xltypeNum && same_bits(out->val.num,*expected)); return; }
     if (out->xltype != xltypeMulti || out->val.array.rows != 1 || out->val.array.columns != (int32_t)n) { check(0); return; }
-    for (size_t i = 0; i < n; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum && same_bits(out->val.array.lparray[i].val.num,expected[i])); }
+    for (uint64_t i = 0; i < n; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum && same_bits(out->val.array.lparray[i].val.num,expected[i])); }
 }
 static void error_is(const XLOPER12 *out, int error) { check(out->xltype == xltypeErr && out->val.err == error); }
+#include "replay.c" // NOLINT(bugprone-suspicious-include): Share harness checks through the existing single translation unit.
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
@@ -65,7 +86,7 @@ int main(int argc, char **argv) {
     Info info = (Info)(void (*)(void))GetProcAddress(dll, "xlAddInManagerInfo12");
     if (open == NULL || close == NULL || info == NULL) { return 1; }
     check(open() == 1);
-    for (size_t i = 0; i < 4; ++i) { check(registered[i] == 1); }
+    for (uint64_t i = 0; i < 35; ++i) { check(registered[i] == 1); }
     XLOPER12 cells[4] = {{.val.num=1,.xltype=xltypeNum},{.val.num=0.2,.xltype=xltypeNum},{.val.num=-2,.xltype=xltypeNum},{.val.num=0.6,.xltype=xltypeNum}};
     XLOPER12 m = {.val.array={cells,2,2},.xltype=xltypeMulti};
     XLOPER12 pair[2] = {{.val.num=0.1,.xltype=xltypeNum},{.val.num=0.3,.xltype=xltypeNum}};
@@ -101,7 +122,8 @@ int main(int argc, char **argv) {
     XLOPER12 action = {.val.num=1,.xltype=xltypeNum}; check(text_equal(info(&action),"ricemath paraxial"));
     action.val.num=2; error_is(info(&action),xlerrValue);
     register_failure=1; check(open() == 0); check(close() == 1); check(frees > 0);
+    failures += replay(dll,argv[2]);
     check(FreeLibrary(dll) != 0);
-    (void)printf("XLL: 4 registrations, C bit parity, invalid inputs and coercion: %u failures\n",failures);
+    (void)printf("XLL: 35 registrations, C bit parity, invalid inputs and coercion: %u failures\n",failures);
     return failures == 0 ? 0 : 1;
 }
