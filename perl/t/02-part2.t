@@ -76,12 +76,10 @@ sub replay {
         my $error    = $EVAL_ERROR;
         if ($status) {
             my $kind = $status & 255;
-            isa_ok( $error,
-                'Math::RiceMath::Paraxial::Error::' . ( $kind == 1 ? 'InvalidInput' : 'NoValue' ) );
-            is( [ $error->kind, $error->field ],
-                [ $kind,        $field eq '-' ? q{} : $field ],
-                "$case core detail"
-            );
+            #<<<
+            isa_ok($error, 'Math::RiceMath::Paraxial::Error::' . ($kind == 1 ? 'InvalidInput' : 'NoValue'));
+            is([$error->kind, $error->field], [$kind, $field eq '-' ? q{} : $field], "$case core detail");
+            #>>>
             $errors{$base}++;
             next;
         }
@@ -116,6 +114,17 @@ my $threw = !eval { Math::RiceMath::Paraxial::Error->from_detail(257, $detail); 
 my $numeric = $EVAL_ERROR;
 ok($threw, 'Marked detail throws');
 is([map {$numeric->$_} @numbers], \@values, 'Marked numbers survive');
+#>>>
+# Given invalid module inputs, when called, then the complete C detail survives.
+#<<<
+my $m = {a=>1,b=>0,c=>0,d=>1};
+for my $case ([transform_q=>[$m,{re=>0,im=>0}],513,'q','the imaginary part must be greater than 0'], [cardinal_points=>[$m,0,1],513,'index_in','must be greater than 0'], [cavity_waist=>[-1,1,1,1],257,'length','must be greater than 0'], [rayleigh_range=>[-1,1,1],257,'waist_radius','must be greater than 0']) {
+    my ($name,$args,$status,$field,$reason) = @{$case};
+    my $failed = !eval {Math::RiceMath::Paraxial->can($name)->(@{$args}); 1;};
+    my $error = $EVAL_ERROR;
+    ok($failed, "$name fails");
+    is([$error->status,$error->kind_name,$error->field,$error->reason,$error->position,$error->expected], [$status,'invalid_input',$field,$reason,($status>>8)-1,undef], "$name C detail");
+}
 #>>>
 my $library_test
     = q{require Math::RiceMath::Paraxial; eval { Math::RiceMath::Paraxial::rayleigh_range(1,1,1) }; my $e = $@; exit(ref($e) eq 'Math::RiceMath::Paraxial::Error::LibraryNotFound' && "$e" =~ /RICEMATH_PARAXIAL_LIB/ && "$e" =~ /target/ ? 0 : 1)};
