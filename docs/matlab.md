@@ -2,16 +2,15 @@
 
 ## Status
 
-The MATLAB/Octave functions are not published. The checkout supplies 35 optical
-functions and `version` in `ricemath.paraxial`, backed by the C library through
-one statically linked MEX gateway. No File Exchange upload has been made.
-The package tarball contains a binary for the host on which it was built;
-rebuild for another operating system, architecture or MEX ABI.
+The MATLAB/Octave functions are not published. The checkout supplies 35 optical functions and `version` in
+`ricemath.paraxial`, backed by the C library through one statically linked MEX gateway. No File Exchange upload has been
+made. The package tarball contains a binary for the host on which it was built; rebuild for another operating system,
+architecture or MEX ABI.
 
 ## Build with Octave
 
-Install Octave 8 or later, its development tools (`mkoctfile`), Rust and Python 3.
-From the repository root, use the same native build commands as the gate:
+Install Octave 8 or later, its development tools (`mkoctfile`), Rust and Python 3. From the repository root, use the
+same native build commands as the gate:
 
 ```sh
 cargo build --offline --locked -j 2 --release -p ricemath-paraxial-capi
@@ -32,18 +31,16 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-paraxial');
 ```
 
-`build_pkg(out_dir, mex_file)` returns the absolute tarball path. Choose an output
-directory outside the checkout. It stages the source support files, generated
-namespace, supplied MEX binary, DESCRIPTION, INDEX from the generator's `--list`,
-and both licences there. Temporary staging is removed on return. No build product
-is written into the source tree. Octave's usual local package prefix is used
-above; the tests instead use temporary prefixes and package list files.
-After installation, a new Octave session needs only `pkg load ricemath-paraxial`.
+`build_pkg(out_dir, mex_file)` returns the absolute tarball path. Choose an output directory outside the checkout. It
+stages the source support files, generated namespace, supplied MEX binary, DESCRIPTION, INDEX from the generator's
+`--list`, and both licences there. Temporary staging is removed on return. No build product is written into the source
+tree. Octave's usual local package prefix is used above; the tests instead use temporary prefixes and package list
+files. After installation, a new Octave session needs only `pkg load ricemath-paraxial`.
 
 ## Build with MATLAB
 
-Build the C static library first. On a Linux host with a MATLAB C compiler set
-up through `mex -setup C`, run this command from the repository root:
+Build the C static library first. On a Linux host with a MATLAB C compiler set up through `mex -setup C`, run this
+command from the repository root:
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -54,35 +51,28 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
         fullfile(pwd, 'target', 'matlab'));
 ```
 
-Adjust native library names and linker flags for other platforms. MATLAB and its
-licence are not available to the gate; this command is not gate-tested. MATLAB
-`checkcode` is an owner step (D54). The Octave `pkg` builder requires Octave;
+Adjust native library names and linker flags for other platforms. MATLAB and its licence are not available to the gate;
+this command is not gate-tested. MATLAB `checkcode` is an owner step (D54). The Octave `pkg` builder requires Octave;
 MATLAB users add the three binding directories directly.
 
 ## API
 
-Use the same length unit for all distances, radii and vacuum wavelengths.
-Curvatures are inverse lengths, angles are radians and indices are dimensionless.
-Light travels along increasing z; ray slopes are not reduced by refractive index.
-Mirrors are unfolded. Cavity wavelengths are wavelength in the cavity medium.
-See [C conventions and error codes](c-api.md) and the [specifications](../spec/)
-for domains, signs and validation bounds.
+Use the same length unit for all distances, radii and vacuum wavelengths. Curvatures are inverse lengths, angles are
+radians and indices are dimensionless. Light travels along increasing z; ray slopes are not reduced by refractive index.
+Mirrors are unfolded. Cavity wavelengths are wavelength in the cavity medium. See [C conventions and error
+codes](c-api.md) and the [specifications](../spec/) for domains, signs and validation bounds.
 
-Inputs are full real `double` or `single` arrays. If any numeric input or struct
-field is `single`, the call uses the `_f32` C export and returns single fields;
-otherwise it uses the double export. Inputs broadcast over singleton dimensions.
-A structured input is a scalar struct whose fields hold numeric arrays; complex
-q is a struct with `re` and `im`, not a MATLAB complex number. Results retain the
-broadcast shape. `system_matrix` instead accepts a scalar struct of equal-length
-vectors `a,b,c,d`, in light-travel order, with at most 64 elements; empty vectors
-return identity. `version()` returns a character string.
+Inputs are full real `double` or `single` arrays. If any numeric input or struct field is `single`, the call uses the
+`_f32` C export and returns single fields; otherwise it uses the double export. Inputs broadcast over singleton
+dimensions. A structured input is a scalar struct whose fields hold numeric arrays; complex q is a struct with `re` and
+`im`, not a MATLAB complex number. Results retain the broadcast shape. `system_matrix` instead accepts a scalar struct
+of equal-length vectors `a,b,c,d`, in light-travel order, with at most 64 elements; empty vectors return identity.
+`version()` returns a character string.
 
-In the table, each C export is written in full for double; append `_f32` for
-single except for `rm_paraxial_version`. Each MATLAB call accepts the arguments
-shown in their exact order. `scalar` means a numeric array with the broadcast
-shape. Struct abbreviations: matrix = `a,b,c,d`; ray = `height,slope`; q =
-`re,im`; waist = `radius,position`; image = `distance,magnification`; sums =
-`spherical,coma,astigmatism,petzval,distortion`. Cardinal fields are listed below.
+In the table, each C export is written in full for double; append `_f32` for single except for `rm_paraxial_version`.
+Each MATLAB call accepts the arguments shown in their exact order. `scalar` means a numeric array with the broadcast
+shape. Struct abbreviations: matrix = `a,b,c,d`; ray = `height,slope`; q = `re,im`; waist = `radius,position`; image =
+`distance,magnification`; sums = `spherical,coma,astigmatism,petzval,distortion`. Cardinal fields are listed below.
 
 | C export | MATLAB call | Arguments | Result fields |
 |---|---|---|---|
@@ -123,12 +113,10 @@ shape. Struct abbreviations: matrix = `a,b,c,d`; ray = `height,slope`; q =
 | `rm_paraxial_waist_from_beam` | `ricemath.paraxial.waist_from_beam()` | `beam_radius, curvature, wavelength, index` | `radius, position` |
 | `rm_paraxial_wavefront_curvature` | `ricemath.paraxial.wavefront_curvature()` | `rayleigh_range, z` | scalar |
 
-`cardinal_points` front coordinates refer to the input plane and back
-coordinates to the output plane. Waist position is relative to its reference
-plane, negative before it; cavity waist position is measured from mirror 1.
-`mirror_spot_radii` returns one struct, ordered by mirror number, rather than two
-numeric outputs. The wrapper covers the functions in the generator's `--list`;
-C exports outside that list have no MATLAB wrapper in this release.
+`cardinal_points` front coordinates refer to the input plane and back coordinates to the output plane. Waist position is
+relative to its reference plane, negative before it; cavity waist position is measured from mirror 1.
+`mirror_spot_radii` returns one struct, ordered by mirror number, rather than two numeric outputs. The wrapper covers
+the functions in the generator's `--list`; C exports outside that list have no MATLAB wrapper in this release.
 
 All computational functions support these two output forms:
 
@@ -137,57 +125,45 @@ result = ricemath.paraxial.thin_lens(0.1);
 [result, err] = ricemath.paraxial.thin_lens(0);
 ```
 
-With one output, a C failure throws `ricemath:paraxial:<kind_name>`, including
-`ricemath:paraxial:invalid_input` and `ricemath:paraxial:no_value`. Other C kinds
-are `null_pointer`, `panic`, and `unknown_error`. With two outputs, success gives
-`err = []`; a C failure gives `result = []` and a scalar error struct. There is no
-partial broadcast result. Wrapper shape/type/argument checks still throw even
-when two outputs are requested. `version` has only one output.
+With one output, a C failure throws `ricemath:paraxial:<kind_name>`, including `ricemath:paraxial:invalid_input` and
+`ricemath:paraxial:no_value`. Other C kinds are `null_pointer`, `panic`, and `unknown_error`. With two outputs, success
+gives `err = []`; a C failure gives `result = []` and a scalar error struct. There is no partial broadcast result.
+Wrapper shape/type/argument checks still throw even when two outputs are requested. `version` has only one output.
 
-The error struct contains `status`, `code`, `kind_name`, `message`, `set`,
-`position`, `field`, and `reason`. `position` is the zero-based C argument
-position, or empty if absent. `code` and `status` are the encoded C status.
-`expected`, `found`, `index` (`uint64`) and `expected_value`, `found_value`
-(`double`) appear only when their detail bits are set. The system matrix length
-limit supplies `expected = 64` and the actual `found` length. Error details belong
-to each call; no shared last-error state exists.
+The error struct contains `status`, `code`, `kind_name`, `message`, `set`, `position`, `field`, and `reason`. `position`
+is the zero-based C argument position, or empty if absent. `code` and `status` are the encoded C status. `expected`,
+`found`, `index` (`uint64`) and `expected_value`, `found_value` (`double`) appear only when their detail bits are set.
+The system matrix length limit supplies `expected = 64` and the actual `found` length. Error details belong to each
+call; no shared last-error state exists.
 
 ## Bits
 
-The gateway calls the C library, which calls Rust without adding optical
-formulas. Successful numeric results preserve the core's f64 or f32 bits,
-including signed zero. Struct field collection and broadcasting change shape,
-not the precision of the selected C call. Mixed inputs select f32 if any input
-is single. All transcendental operations in the core use `libm`. Fixture bounds
-and native bit comparisons are distinct checks; the replay validates both.
+The gateway calls the C library, which calls Rust without adding optical formulas. Successful numeric results preserve
+the core's f64 or f32 bits, including signed zero. Struct field collection and broadcasting change shape, not the
+precision of the selected C call. Mixed inputs select f32 if any input is single. All transcendental operations in the
+core use `libm`. Fixture bounds and native bit comparisons are distinct checks; the replay validates both.
 
 ## Lint and tests
 
-Run `tools/gate.sh` from the repository root. Its final line must be `GATE GREEN`.
-The MATLAB steps check the generated files with
-`python3 -I tools/matlab/gen_mex.py --check`, run MISS_HIT (`mh_style`, `mh_lint`,
-`mh_metric --ci`, or `--brief` where required), lint the C gateway with the
-available GCC, clang-tidy and cppcheck, build the MEX, and replay generated
-fixtures against native Rust results in both precisions. No fixture is edited.
+Run `tools/gate.sh` from the repository root. Its final line must be `GATE GREEN`. The MATLAB steps check the generated
+files with `python3 -I tools/matlab/gen_mex.py --check`, run MISS_HIT (`mh_style`, `mh_lint`, `mh_metric --ci`, or
+`--brief` where required), lint the C gateway with the available GCC, clang-tidy and cppcheck, build the MEX, and replay
+generated fixtures against native Rust results in both precisions. No fixture is edited.
 
-MATLAB lint exceptions use only `%| pragma Justify(mh_metric, "<metric>", "<reason>");`
-or `% mh:ignore_style -- <reason>` on the smallest necessary item. No exception
-is needed by the example or package builder.
+MATLAB lint exceptions use only `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style --
+<reason>` on the smallest necessary item. No exception is needed by the example or package builder.
 
-The gate's Octave command adds `matlab/tests` and calls `run_tests()`, which runs
-every `test_*.m` file. `test_docs.m` compares the script and its captured output
-with the blocks below, naming a differing output line, and checks the exported
-function names. `test_pkg.m` builds and installs into temporary package prefixes
-and lists in an isolated Octave process, loads the package, checks installed
-function paths and calls double and single functions, then unloads, uninstalls
-and removes its temporary folders using `onCleanup`. The Octave tests must finish
-in under one minute. MATLAB `checkcode` remains an owner check.
+The gate's Octave command adds `matlab/tests` and calls `run_tests()`, which runs every `test_*.m` file. `test_docs.m`
+compares the script and its captured output with the blocks below, naming a differing output line, and checks the
+exported function names. `test_pkg.m` builds and installs into temporary package prefixes and lists in an isolated
+Octave process, loads the package, checks installed function paths and calls double and single functions, then unloads,
+uninstalls and removes its temporary folders using `onCleanup`. The Octave tests must finish in under one minute. MATLAB
+`checkcode` remains an owner check.
 
 ## Example
 
-With the binding on the path, run `matlab/examples/example.m`. These calls cover
-matrices, Gaussian beams, the q law, cavities, imaging and the two-output error
-form. Printed values use `%.12g`.
+With the binding on the path, run `matlab/examples/example.m`. These calls cover matrices, Gaussian beams, the q law,
+cavities, imaging and the two-output error form. Printed values use `%.12g`.
 
 ```matlab
 % Example Use metres for lengths and radians for angles.
