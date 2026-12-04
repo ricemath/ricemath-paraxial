@@ -3,6 +3,7 @@
 import argparse
 import difflib
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -70,7 +71,9 @@ def cell(values: list[str]) -> str:
     return "{" + ", ".join("'" + v + "'" for v in values) + "}"
 
 
-def adapter(name: str, suffix: str, inputs: list, outputs: list, fields) -> str:
+def adapter(
+    name: str, suffix: str, inputs: list, outputs: list, fields: Callable[[str], list[str]],
+) -> str:
     """Return the C adapter of one function for one precision."""
     scalar = "float" if suffix else "double"
     lines, calls, offset = [], [], 0
