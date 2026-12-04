@@ -1,0 +1,3 @@
+PARAXIAL-PYTHON-1: update test_missing_exports for the bound beam, cardinal and cavity exports
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
