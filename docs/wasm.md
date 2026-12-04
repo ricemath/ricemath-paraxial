@@ -88,7 +88,7 @@ back_principal_point, front_nodal_point, back_nodal_point`.
 Status codes: 0 is success. A core error gives the code of the C library (`docs/c-api.md`: kind in
 the low byte, one-based argument position times 256). 100 (`RM_PARAXIAL_WASM_BAD_CALL`, name
 `bad_call`) is a wrong argument count, an unknown function number, a list above 16777216 values,
-or an integer argument (`m`, `n`, `p`, `l`) that is not a whole number in range. 
+or an integer argument (`m`, `n`, `p`, `l`) that is not a whole number in range.
 
 Function numbers (numbers 0 to 24 are the C library order):
 
