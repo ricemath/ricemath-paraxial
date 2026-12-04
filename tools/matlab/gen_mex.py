@@ -1,0 +1,132 @@
+"""Generate scalar MATLAB bindings from the C header; no external packages."""
+
+import argparse
+import difflib
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DEST = ROOT / "matlab/generated"
+COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
+# Exports added after the packet's b1a9f3048171 scope belong to later rows.
+LATER = {
+    "mode_overlap", "system_image", "matrix_from_cardinal", "round_trip_stability",
+    "round_trip_q", "round_trip_gouy", "mode_matching_distances",
+}
+
+
+def parse_argument(argument: str) -> tuple[str, str]:
+    """Parse a C argument, rejecting unsupported declarations."""
+    match = re.fullmatch(r"(.+?)[ *]+(\w+)", argument.strip())
+    if match is None:
+        raise ValueError(argument)
+    return match.group(1), match.group(2)
+
+
+def generate() -> tuple[dict[str, str], list[str]]:
+    """Return deterministic generated paths, text and skipped function names."""
+    header = (ROOT / "capi/include/ricemath_paraxial.h").read_text()
+    structs = {name: re.findall(r"double (\w+);", body) for name, body in re.findall(
+        r"typedef struct (\w+) \{([^}]+)\}", header) if "_f32" not in name}
+    files = {"miss_hit.cfg": "enable: false\n"}
+    adapters, entries, skipped = [], [], []
+    for name, signature in re.findall(r"int32_t rm_paraxial_(\w+)\(([^;]+)\);", header):
+        if name.endswith("_f32") or name in LATER or name == "error_kind":
+            continue
+        if "size_t" in signature or "callback" in signature:
+            skipped.append(name)
+            continue
+        args = [parse_argument(argument) for argument in signature.split(",")]
+        inputs = [(t, n) for t, n in args if n != "detail" and not n.startswith("out")]
+        outputs = [(t, n) for t, n in args if n.startswith("out")]
+        def fields(t: str) -> list[str]:
+            return structs.get(t.removeprefix("const "), [])
+        input_fields = [fields(t) for t, _ in inputs]
+        output_fields = [f for t, n in outputs for f in (fields(t) or [n])]
+        output_fields = [] if len(outputs) == 1 and outputs[0][0] == "double" else output_fields
+        count_in = sum(len(f) or 1 for f in input_fields)
+        count_out = sum(len(fields(t)) or 1 for t, _ in outputs)
+        for suffix, scalar in (("", "double"), ("_f32", "float")):
+            lines, calls, offset = [], [], 0
+            for t, n in inputs:
+                base = t.removeprefix("const ")
+                size = len(fields(t)) or 1
+                values = [f"{'(float)' if suffix else ''}input[{offset + j}]" for j in range(size)]
+                ctype = scalar if base == "double" else base + suffix
+                value = values[0] if base == "double" else "{" + ", ".join(values) + "}"
+                lines.append(f"    const {ctype} {n} = {value};")
+                calls.append(n if base == "double" else "&" + n)
+                offset += size
+            for t, n in outputs:
+                lines.append(f"    {scalar if t == 'double' else t + suffix} {n};")
+                calls.append("&" + n)
+            lines.append(f"    const int32_t status = rm_paraxial_{name}{suffix}("
+                         + ", ".join([*calls, "detail"]) + ");")
+            expressions = [n + "." + f if fields(t) else n
+                           for t, n in outputs for f in (fields(t) or [""])]
+            lines.extend(f"        output[{j}] = {'(double)' if suffix else ''}{e};"
+                         for j, e in enumerate(expressions))
+            lines.insert(len(lines) - len(expressions), "    if (status == 0) {")
+            lines.extend(["    }", "    return status;", "}"])
+            adapters.append(f"static int32_t call_{name}{suffix}(const double *input, "
+                            "double *output, rm_paraxial_error_detail *detail) {\n"
+                            + "\n".join(lines))
+        entries.append(f'    {{"{name}", {count_in}, {count_out}, call_{name}, call_{name}_f32}}')
+        def cell(values: list[str]) -> str:
+            return "{" + ", ".join("'" + v + "'" for v in values) + "}"
+        metadata = "{" + ", ".join(cell(f) for f in input_fields) + "}"
+        usage = ", ".join(n for _, n in inputs)
+        files[f"+ricemath/+paraxial/{name}.m"] = (
+            f"function result = {name}(varargin)\n% {name.upper()} C library {name}.\n"
+            f"% Usage: result = ricemath.paraxial.{name}({usage})\n"
+            "% Inputs: real single/double arrays or structs with C field names.\n"
+            "% Lengths share units; curvature is inverse length; angles are radians.\n"
+            "% Indices, magnification and matrix a,d are dimensionless.\n"
+            "% Outputs: numeric array or struct retaining C field names and input shape.\n"
+            "% Errors: ricemath:paraxial:<kind>, with the C field and reason.\n" + COPYRIGHT
+            + f"    result = ricemath_paraxial_call('{name}', ...\n"
+            + f"        {metadata}, ...\n        {cell(output_fields)}, varargin{{:}});\nend\n")
+    files["+ricemath/+paraxial/version.m"] = (
+        "function result = version()\n% VERSION Return the core library version.\n" + COPYRIGHT
+        + "    result = ricemath_paraxial_mex('version');\nend\n")
+    files["ricemath_paraxial_mex_table.h"] = (
+        "/* Generated by tools/matlab/gen_mex.py; do not edit. */\n" + "\n".join(adapters)
+        + "\nstatic const binding bindings[] = {\n" + ",\n".join(entries) + "\n};\n")
+    return files, skipped
+
+
+def main() -> None:
+    """Write generated files or check every generated path without mutation."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--list", action="store_true")
+    parser.add_argument("--list-skipped", action="store_true")
+    options = parser.parse_args()
+    files, skipped = generate()
+    if options.list or options.list_skipped:
+        print("\n".join(skipped if options.list_skipped else sorted(
+            Path(p).stem for p in files if p.endswith(".m"))))
+        return
+    existing = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()}
+    failed = False
+    for name in sorted(set(files) | existing):
+        path = DEST / name
+        before = path.read_text() if path.exists() else ""
+        after = files.get(name, "")
+        if options.check:
+            if before != after or name not in files:
+                print("".join(difflib.unified_diff(
+                    before.splitlines(keepends=True), after.splitlines(keepends=True),
+                                                 fromfile=name, tofile=name + " (generated)")))
+                failed = True
+        elif name in files:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(after)
+        else:
+            path.unlink()
+    if failed:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

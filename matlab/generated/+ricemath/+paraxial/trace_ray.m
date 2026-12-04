@@ -1,0 +1,13 @@
+function result = trace_ray(varargin)
+% TRACE_RAY C library trace_ray.
+% Usage: result = ricemath.paraxial.trace_ray(m, ray)
+% Inputs: real single/double arrays or structs with C field names.
+% Lengths share units; curvature is inverse length; angles are radians.
+% Indices, magnification and matrix a,d are dimensionless.
+% Outputs: numeric array or struct retaining C field names and input shape.
+% Errors: ricemath:paraxial:<kind>, with the C field and reason.
+% Copyright (c) 2026 Kevin J. Rice
+    result = ricemath_paraxial_call('trace_ray', ...
+        {{'a', 'b', 'c', 'd'}, {'height', 'slope'}}, ...
+        {'height', 'slope'}, varargin{:});
+end
