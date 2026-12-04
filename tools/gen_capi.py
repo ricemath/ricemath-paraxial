@@ -90,7 +90,7 @@ def generate(source: str) -> str:
     models.update(re.findall(r"#\[repr\(C\)\]\s*#\[derive\([^\n]+\)\]\s*"
                              r"pub struct (\w+) \{", source))
     patterns = [r"^pub const (RM_PARAXIAL_\w+): (\w+) = ([^;]+);",
-                r"^structure!\((.*)\);", r"^export!\((.*)\);", r"^export_spots!\((.*)\);",
+                r"^structure!\((.*)\);", r"^export!\((.*)\);", r"^export_spots!\(([\s\S]*?)\);",
                 r"^pub struct (RmParaxialErrorDetail) \{(.*?)\n\}"]
     events = [(m.start(), tag, m) for tag, pattern in enumerate(patterns)
               for m in re.finditer(pattern, source, re.MULTILINE | (re.DOTALL if tag == 4 else 0))]
