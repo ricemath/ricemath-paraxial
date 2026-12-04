@@ -216,12 +216,38 @@ VALID_OPTICS(_f32, float)
 ADDED(, double)
 ADDED(_f32, float)
 
+/* Given exact cases and invalid inputs, all seven paired exports preserve the C contract. */
+#define REMAINING(S, T) static void remaining##S(void) { \
+    T value = 17, second = 19; \
+    T c[] = {0}, indices[] = {1, 1}, gaps[] = {0}; \
+    rm_paraxial_ray##S ray = {0, 0}; \
+    rm_paraxial_ray_matrix##S m = {1, (T)0.5, 0, 1}, out; \
+    rm_paraxial_seidel_sums##S sums; \
+    check(rm_paraxial_rayleigh_range_m2##S(1, (T)3.141592653589793, 1, 1, &value, NULL) == 0 && value == 1, "M2 range" #S); \
+    check(rm_paraxial_rayleigh_range_m2##S(1, 1, 1, 0, &value, NULL) == 1025, "M2 range error" #S); \
+    check(rm_paraxial_divergence_half_angle_m2##S(1, (T)3.141592653589793, 1, 1, &value, NULL) == 0 && value == 1, "M2 angle" #S); \
+    check(rm_paraxial_divergence_half_angle_m2##S(1, 1, 1, 0, &value, NULL) == 1025, "M2 angle error" #S); \
+    check(rm_paraxial_gouy_phase_hermite_gauss##S(1, 0, UINT32_MAX, UINT32_MAX, &value, NULL) == 0 && value == 0, "HG phase" #S); \
+    check(rm_paraxial_gouy_phase_hermite_gauss##S(0, 0, 0, 0, &value, NULL) == 257, "HG error" #S); \
+    check(rm_paraxial_gouy_phase_laguerre_gauss##S(1, 0, UINT32_MAX, INT32_MIN, &value, NULL) == 0 && value == 0, "LG phase" #S); \
+    check(rm_paraxial_gouy_phase_laguerre_gauss##S(0, 0, 0, 0, &value, NULL) == 257, "LG error" #S); \
+    check(rm_paraxial_achromat_powers##S(1, 60, 30, &value, &second, NULL) == 0 && value == 2 && second == -1, "achromat" #S); \
+    check(rm_paraxial_achromat_powers##S(1, 60, 60, &value, &second, NULL) == 769, "achromat error" #S); \
+    check(rm_paraxial_matrix_power##S(&m, 4, &out, NULL) == 0 && out.a == 1 && out.b == 2 && out.c == 0 && out.d == 1, "matrix power" #S); \
+    check(rm_paraxial_matrix_power##S(NULL, 4, &out, NULL) == 259, "matrix power error" #S); \
+    check(rm_paraxial_system_seidel##S(c, 1, indices, 2, gaps, 0, &ray, &ray, &sums, NULL) == 0 && sums.spherical == 0 && sums.coma == 0 && sums.astigmatism == 0 && sums.petzval == 0 && sums.distortion == 0, "system Seidel" #S); \
+    check(rm_paraxial_system_seidel##S(c, 1, indices, 1, gaps, 0, &ray, &ray, &sums, NULL) == 769, "system Seidel error" #S); }
+REMAINING(, double)
+REMAINING(_f32, float)
+
 int main(void)
 {
     static const char *const names[] = {
         "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"
     };
     int32_t code;
+    remaining();
+    remaining_f32();
     added();
     added_f32();
     detail_layout();
