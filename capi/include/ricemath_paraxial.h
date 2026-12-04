@@ -95,6 +95,26 @@ int32_t rm_paraxial_cardinal_points_f32(const rm_paraxial_ray_matrix_f32 *m, flo
 /* seidel: lengths share units; inverse length curvature; radians. */
 int32_t rm_paraxial_surface_seidel(double curvature, double index_before, double index_after, const rm_paraxial_ray *marginal, const rm_paraxial_ray *chief, rm_paraxial_seidel_sums *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_surface_seidel_f32(float curvature, float index_before, float index_after, const rm_paraxial_ray_f32 *marginal, const rm_paraxial_ray_f32 *chief, rm_paraxial_seidel_sums_f32 *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_grin_medium(double length, double gradient, rm_paraxial_ray_matrix *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_grin_medium_f32(float length, float gradient, rm_paraxial_ray_matrix_f32 *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_real_refract(double curvature, double index_before, double index_after, const rm_paraxial_ray *ray, rm_paraxial_ray *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_real_refract_f32(float curvature, float index_before, float index_after, const rm_paraxial_ray_f32 *ray, rm_paraxial_ray_f32 *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_real_transfer(double distance, const rm_paraxial_ray *ray, rm_paraxial_ray *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_real_transfer_f32(float distance, const rm_paraxial_ray_f32 *ray, rm_paraxial_ray_f32 *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_abbe_number(double index_d, double index_f, double index_c, double *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_abbe_number_f32(float index_d, float index_f, float index_c, float *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_partial_dispersion(double index_short, double index_long, double index_f, double index_c, double *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_partial_dispersion_f32(float index_short, float index_long, float index_f, float index_c, float *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_axial_colour(double focal_length, double abbe, double *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_axial_colour_f32(float focal_length, float abbe, float *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_secondary_spectrum(double focal_length, double partial_1, double abbe_1, double partial_2, double abbe_2, double *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_secondary_spectrum_f32(float focal_length, float partial_1, float abbe_1, float partial_2, float abbe_2, float *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_stop_shift_seidel(const rm_paraxial_seidel_sums *sums, double e, rm_paraxial_seidel_sums *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_stop_shift_seidel_f32(const rm_paraxial_seidel_sums_f32 *sums, float e, rm_paraxial_seidel_sums_f32 *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_thin_lens_seidel(double power, double lens_index, double shape, double position, double height, double lagrange, rm_paraxial_seidel_sums *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_thin_lens_seidel_f32(float power, float lens_index, float shape, float position, float height, float lagrange, rm_paraxial_seidel_sums_f32 *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_best_form_shape(double lens_index, double position, double *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_best_form_shape_f32(float lens_index, float position, float *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_mirror_spot_radii(double length, double curvature_1, double curvature_2, double wavelength, double *out_mirror_1, double *out_mirror_2, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_mirror_spot_radii_f32(float length, float curvature_1, float curvature_2, float wavelength, float *out_mirror_1, float *out_mirror_2, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_system_matrix(const rm_paraxial_ray_matrix *elements, size_t elements_len, rm_paraxial_ray_matrix *out, rm_paraxial_error_detail *detail);

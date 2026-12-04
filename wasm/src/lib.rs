@@ -3,7 +3,7 @@
 #[rustfmt::skip]
 mod imp {
 use core::{cell::RefCell, ffi::CStr, marker::PhantomData};
-use ricemath_paraxial::{Complex, Error, Float, RayMatrix, Waist, beam, cardinal, cavity, gaussian};
+use ricemath_paraxial::{Complex, Error, Float, Ray, RayMatrix, SeidelSums, Waist, beam, cardinal, cavity, gaussian, lens, matrix, seidel};
 use ricemath_paraxial_capi::{Fault as CoreFault, RmParaxialErrorDetail, fault_of};
 
 /// Status of a call that the module refused before it called the core.
@@ -45,6 +45,9 @@ impl<T: Float> Reader<'_, T> {
     fn matrix(&mut self) -> RayMatrix<T> { RayMatrix { a: self.t(), b: self.t(), c: self.t(), d: self.t() } }
     fn complex(&mut self) -> Complex<T> { Complex { re: self.t(), im: self.t() } }
     fn waist(&mut self) -> Waist<T> { Waist { radius: self.t(), position: self.t() } }
+    fn ray(&mut self) -> Ray<T> { Ray { height: self.t(), slope: self.t() } }
+    fn sums(&mut self) -> SeidelSums<T> { SeidelSums { spherical: self.t(), coma: self.t(), astigmatism: self.t(), petzval: self.t(), distortion: self.t() } }
+    fn list(&mut self, n: usize) -> Vec<T> { (0..n).map(|_| self.t()).collect() }
     fn unsigned(&mut self) -> u32 { let v = self.raw(); self.whole(v) }
     fn signed(&mut self) -> i32 {
         let v = self.raw();
@@ -73,6 +76,25 @@ fn finish<T: Float, R: AsRef<[T]>>(args: &[f64], names: &[&str], out: &mut Vec<f
     Ok(())
 }
 
+/// A function with a list argument: `args.len()` is not fixed, so `f` checks it and sets `bad`
+/// (through `Reader::bad`) before it reads a list.
+fn finish_list<T: Float, R: AsRef<[T]>>(args: &[f64], names: &[&str], out: &mut Vec<f64>, f: impl FnOnce(&mut Reader<'_, T>) -> Result<R, Error>) -> Result<(), Fault> {
+    let mut reader = Reader { values: args, next: 0, bad: false, kind: PhantomData };
+    let result = f(&mut reader);
+    if reader.bad || reader.next != args.len() { return Err(Fault::BadCall("wrong argument count")); }
+    let value = result.map_err(|e| Fault::Core(fault_of(&e, names)))?;
+    out.extend(value.as_ref().iter().map(|x| x.to_f64()));
+    Ok(())
+}
+
+/// The surface count `s` of `system_seidel` (first argument), or `None` when the count of values is wrong.
+fn seidel_count(args: &[f64]) -> Option<usize> {
+    let s = args.first().copied().filter(|s| *s >= 0.0 && *s <= 1e7 && s.fract().to_bits() << 1 == 0)?;
+    let mut count = 0_usize;
+    while f64::from(u32::try_from(count).ok()?) < s { count += 1; }
+    (args.len() == 2 * count + count.saturating_sub(1) + 6).then_some(count)
+}
+
 /// Call the function with the number `function`. The core runs in `T`; each float argument is
 /// rounded to `T`. A result struct gives its fields in field order. On error `out` is empty.
 ///
@@ -97,7 +119,46 @@ macro_rules! arms {
 }
 
 fn dispatch<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
+        // elements as 4 values each: count a multiple of 4
+        24 => return finish_list(args, &["elements"], out, |r: &mut Reader<'_, T>| {
+            if args.len() % 4 != 0 { r.bad = true; return Ok(Vec::new()); }
+            let elements: Vec<RayMatrix<T>> = (0..args.len() / 4).map(|_| r.matrix()).collect();
+            matrix::system_matrix(&elements).map(|m| vec![m.a, m.b, m.c, m.d])
+        }),
+        // s, curvatures (s), indices (s + 1), gaps (s - 1), marginal (2), chief (2)
+        45 => return finish_list(args, &["s", "curvatures", "indices", "gaps", "marginal", "chief"], out, |r: &mut Reader<'_, T>| {
+            let Some(s) = seidel_count(args) else { r.bad = true; return Ok(Vec::new()); };
+            r.next = 1;
+            let (c, n, g) = (r.list(s), r.list(s + 1), r.list(s.saturating_sub(1)));
+            seidel::system_seidel(&c, &n, &g, r.ray(), r.ray()).map(|s| vec![s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion])
+        }),
+        _ => {}
+    }
     arms! { function, args, out, T;
+        0 => ["distance"] |r| matrix::propagation(r.t()).map(|m| [m.a, m.b, m.c, m.d]);
+        1 => ["focal_length"] |r| matrix::thin_lens(r.t()).map(|m| [m.a, m.b, m.c, m.d]);
+        2 => ["curvature"] |r| matrix::curved_mirror(r.t()).map(|m| [m.a, m.b, m.c, m.d]);
+        3 => ["curvature", "index_before", "index_after"] |r| matrix::curved_interface(r.t(), r.t(), r.t()).map(|m| [m.a, m.b, m.c, m.d]);
+        4 => ["second_a", "second_b", "second_c", "second_d", "first_a", "first_b", "first_c", "first_d"] |r| matrix::compose(r.matrix(), r.matrix()).map(|m| [m.a, m.b, m.c, m.d]);
+        5 => ["m_a", "m_b", "m_c", "m_d", "height", "slope"] |r| matrix::trace_ray(r.matrix(), r.ray()).map(|y| [y.height, y.slope]);
+        6 => ["m_a", "m_b", "m_c", "m_d"] |r| matrix::determinant(r.matrix()).map(|v| [v]);
+        18 => ["curvature_1", "curvature_2", "thickness", "lens_index", "medium_index"] |r| lens::thick_lens_matrix(r.t(), r.t(), r.t(), r.t(), r.t()).map(|m| [m.a, m.b, m.c, m.d]);
+        19 => ["curvature_1", "curvature_2", "thickness", "lens_index", "medium_index"] |r| lens::thick_lens_focal_length(r.t(), r.t(), r.t(), r.t(), r.t()).map(|v| [v]);
+        20 => ["focal_length", "object_distance"] |r| lens::thin_lens_image(r.t(), r.t()).map(|i| [i.distance, i.magnification]);
+        22 => ["curvature", "index_before", "index_after", "marginal_height", "marginal_slope", "chief_height", "chief_slope"] |r| seidel::surface_seidel(r.t(), r.t(), r.t(), r.ray(), r.ray()).map(|s| [s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion]);
+        36 => ["index_d", "index_f", "index_c"] |r| lens::abbe_number(r.t(), r.t(), r.t()).map(|v| [v]);
+        37 => ["index_short", "index_long", "index_f", "index_c"] |r| lens::partial_dispersion(r.t(), r.t(), r.t(), r.t()).map(|v| [v]);
+        38 => ["focal_length", "abbe"] |r| lens::axial_colour(r.t(), r.t()).map(|v| [v]);
+        39 => ["power", "abbe_1", "abbe_2"] |r| lens::achromat_powers(r.t(), r.t(), r.t()).map(|(a, b)| [a, b]);
+        40 => ["focal_length", "partial_1", "abbe_1", "partial_2", "abbe_2"] |r| lens::secondary_spectrum(r.t(), r.t(), r.t(), r.t(), r.t()).map(|v| [v]);
+        41 => ["length", "gradient"] |r| matrix::grin_medium(r.t(), r.t()).map(|m| [m.a, m.b, m.c, m.d]);
+        42 => ["m_a", "m_b", "m_c", "m_d", "n"] |r| matrix::matrix_power(r.matrix(), r.unsigned()).map(|m| [m.a, m.b, m.c, m.d]);
+        43 => ["curvature", "index_before", "index_after", "height", "slope"] |r| matrix::real_refract(r.t(), r.t(), r.t(), r.ray()).map(|y| [y.height, y.slope]);
+        44 => ["distance", "height", "slope"] |r| matrix::real_transfer(r.t(), r.ray()).map(|y| [y.height, y.slope]);
+        46 => ["spherical", "coma", "astigmatism", "petzval", "distortion", "e"] |r| seidel::stop_shift_seidel(r.sums(), r.t()).map(|s| [s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion]);
+        47 => ["power", "lens_index", "shape", "position", "height", "lagrange"] |r| seidel::thin_lens_seidel(r.t(), r.t(), r.t(), r.t(), r.t(), r.t()).map(|s| [s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion]);
+        48 => ["lens_index", "position"] |r| seidel::best_form_shape(r.t(), r.t()).map(|v| [v]);
         7 => ["waist_radius", "wavelength", "index"] |r| gaussian::rayleigh_range(r.t(), r.t(), r.t()).map(|v| [v]);
         8 => ["waist_radius", "rayleigh_range", "z"] |r| gaussian::beam_radius(r.t(), r.t(), r.t()).map(|v| [v]);
         9 => ["rayleigh_range", "z"] |r| gaussian::wavefront_curvature(r.t(), r.t()).map(|v| [v]);
@@ -246,6 +307,31 @@ mod tests {
             33 [1e-3, 5e-7, 1.0, 1.3] |a, b, c, d| gaussian::divergence_half_angle_m2(a, b, c, d).map(|v| [v]);
             34 [2.0, 1.0, 2.0, 3.0] |a, b, _m, _n| gaussian::gouy_phase_hermite_gauss(a, b, 2, 3).map(|v| [v]);
             35 [2.0, 1.0, 1.0, -2.0] |a, b, _p, _l| gaussian::gouy_phase_laguerre_gauss(a, b, 1, -2).map(|v| [v]);
+            0 [0.25] |a| matrix::propagation(a).map(|m| [m.a, m.b, m.c, m.d]);
+            1 [0.5] |a| matrix::thin_lens(a).map(|m| [m.a, m.b, m.c, m.d]);
+            2 [0.5] |a| matrix::curved_mirror(a).map(|m| [m.a, m.b, m.c, m.d]);
+            3 [0.1, 1.0, 1.5] |a, b, c| matrix::curved_interface(a, b, c).map(|m| [m.a, m.b, m.c, m.d]);
+            4 [1.0, 0.5, 0.0, 1.0, 1.0, 0.0, -0.5, 1.0] |a, b, c, d, e, f, g, h| matrix::compose(mx(a, b, c, d), mx(e, f, g, h)).map(|m| [m.a, m.b, m.c, m.d]);
+            5 [1.0, 0.5, 0.0, 1.0, 0.1, 0.2] |a, b, c, d, e, f| matrix::trace_ray(mx(a, b, c, d), Ray { height: e, slope: f }).map(|y| [y.height, y.slope]);
+            6 [1.0, 0.5, -0.5, 1.25] |a, b, c, d| matrix::determinant(mx(a, b, c, d)).map(|v| [v]);
+            18 [0.1, -0.1, 0.01, 1.5, 1.0] |a, b, c, d, e| lens::thick_lens_matrix(a, b, c, d, e).map(|m| [m.a, m.b, m.c, m.d]);
+            19 [0.1, -0.1, 0.01, 1.5, 1.0] |a, b, c, d, e| lens::thick_lens_focal_length(a, b, c, d, e).map(|v| [v]);
+            20 [0.1, 0.3] |a, b| lens::thin_lens_image(a, b).map(|i| [i.distance, i.magnification]);
+            22 [0.1, 1.0, 1.5, 1.0, 0.0, 0.0, 0.5] |a, b, c, d, e, f, g| seidel::surface_seidel(a, b, c, Ray { height: d, slope: e }, Ray { height: f, slope: g }).map(|s| [s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion]);
+            24 [1.0, 0.5, 0.0, 1.0, 1.0, 0.0, -0.5, 1.0] |a, b, c, d, e, f, g, h| matrix::system_matrix(&[mx(a, b, c, d), mx(e, f, g, h)]).map(|m| [m.a, m.b, m.c, m.d]);
+            36 [1.5, 1.6, 1.4] |a, b, c| lens::abbe_number(a, b, c).map(|v| [v]);
+            37 [1.7, 1.4, 1.6, 1.5] |a, b, c, d| lens::partial_dispersion(a, b, c, d).map(|v| [v]);
+            38 [0.1, 60.0] |a, b| lens::axial_colour(a, b).map(|v| [v]);
+            39 [2.0, 60.0, 30.0] |a, b, c| lens::achromat_powers(a, b, c).map(|(x, y)| [x, y]);
+            40 [0.1, 0.5, 60.0, 0.25, 30.0] |a, b, c, d, e| lens::secondary_spectrum(a, b, c, d, e).map(|v| [v]);
+            41 [0.5, 2.0] |a, b| matrix::grin_medium(a, b).map(|m| [m.a, m.b, m.c, m.d]);
+            42 [1.0, 0.5, -0.5, 1.25, 3.0] |a, b, c, d, _n| matrix::matrix_power(mx(a, b, c, d), 3).map(|m| [m.a, m.b, m.c, m.d]);
+            43 [0.1, 1.0, 1.5, 0.5, 0.1] |a, b, c, d, e| matrix::real_refract(a, b, c, Ray { height: d, slope: e }).map(|y| [y.height, y.slope]);
+            44 [0.5, 0.5, 0.1] |a, b, c| matrix::real_transfer(a, Ray { height: b, slope: c }).map(|y| [y.height, y.slope]);
+            45 [2.0, 0.1, -0.1, 1.0, 1.5, 1.0, 0.2, 1.0, 0.0, 0.0, 0.5] |_s, a, b, c, d, e, f, g, h, i, j| seidel::system_seidel(&[a, b], &[c, d, e], &[f], Ray { height: g, slope: h }, Ray { height: i, slope: j }).map(|x| [x.spherical, x.coma, x.astigmatism, x.petzval, x.distortion]);
+            46 [1.0, 0.5, 0.25, 0.125, 0.0625, 2.0] |a, b, c, d, e, f| seidel::stop_shift_seidel(SeidelSums { spherical: a, coma: b, astigmatism: c, petzval: d, distortion: e }, f).map(|x| [x.spherical, x.coma, x.astigmatism, x.petzval, x.distortion]);
+            47 [2.0, 1.5, 0.5, 0.0, 1.0, 0.1] |a, b, c, d, e, f| seidel::thin_lens_seidel(a, b, c, d, e, f).map(|x| [x.spherical, x.coma, x.astigmatism, x.petzval, x.distortion]);
+            48 [1.5, 0.0] |a, b| seidel::best_form_shape(a, b).map(|v| [v]);
         }
     }
 
@@ -260,7 +346,10 @@ mod tests {
     #[test]
     fn core_errors_give_the_c_code_and_field() {
         // beam, cardinal, cavity, gaussian: (function, arguments, code, field)
-        let cases: [(u32, &[f64], i32, &[u8]); 4] = [
+        let cases: [(u32, &[f64], i32, &[u8]); 7] = [
+            (1, &[0.0], 257, b"focal_length"),
+            (36, &[0.0, 1.6, 1.4], 257, b"index_d"),
+            (48, &[0.5, 0.0], 257, b"lens_index"),
             (26, &[0.0, 2e-3, 20.0, 5e-7, 1.0], 257, b"waist_in"),
             (28, &[5.0, 0.01, 0.02, 0.0, 1.0], 1025, b"index_in"),
             (15, &[-1.0, 2.0], 257, b"length"),
@@ -278,7 +367,7 @@ mod tests {
 
     #[test]
     fn a_wrong_call_gives_100_and_no_result() {
-        for (function, args) in [(7_u32, vec![1.0]), (999, vec![1.0, 2.0, 3.0]), (36, vec![]), (34, vec![1.0, 1.0, -1.0, 0.0])] {
+        for (function, args) in [(7_u32, vec![1.0]), (999, vec![1.0, 2.0, 3.0]), (49, vec![]), (36, vec![]), (0, vec![1.0, 2.0]), (24, vec![1.0; 5]), (45, vec![2.0, 1.0]), (42, vec![1.0, 0.0, 0.0, 1.0, -1.0]), (34, vec![1.0, 1.0, -1.0, 0.0])] {
             set_args(&args);
             assert_eq!(rm_paraxial_wasm_call(function), RM_PARAXIAL_WASM_BAD_CALL);
             assert_eq!(rm_paraxial_wasm_call_f32(function), RM_PARAXIAL_WASM_BAD_CALL);
@@ -290,8 +379,9 @@ mod tests {
     fn the_name_table_has_the_c_export_lines() {
         let source = include_str!("../../capi/src/lib.rs");
         let names: Vec<&str> = source.lines().filter_map(|l| l.strip_prefix("export!(\"")).filter_map(|r| r.split("\", ").nth(1)).filter_map(|r| r.split(", ").nth(2)).filter_map(|p| p.split("::").nth(1)).collect();
-        assert_eq!(names.len(), 23);
-        for (k, name) in names.iter().enumerate() {
+        // The first 23 lines give the numbers 0 to 22; later lines add functions after them.
+        assert_eq!(names.len(), 33);
+        for (k, name) in names.iter().take(23).enumerate() {
             assert_eq!(FUNCTION_NAMES.get(k).map(|n| n.to_bytes()), Some(name.as_bytes()), "export line {k}");
         }
         assert_eq!(rm_paraxial_wasm_function_count(), 49);
