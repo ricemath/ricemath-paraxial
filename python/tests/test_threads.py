@@ -23,6 +23,8 @@ THREAD_LIMIT_SECONDS = 20
 def outcome(row: ReplayRow) -> tuple[object, ...]:
     """Capture result bits or the error class, status and core field name."""
     function = FUNCTIONS[row.name][0][row.precision == "f32"]
+    if not callable(function):
+        raise TypeError(row.name)
     try:
         result = function(*call_arguments(row))
     except rp.ParaxialError as error:

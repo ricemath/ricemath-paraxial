@@ -19,7 +19,9 @@ def output_block(document: str, example: str) -> str:
     require(document.count(marker) == 1, "missing or duplicate example marker")
     block = document.split(marker)[1]
     match = re.match(r"\s*```text\n([^`]+)```", block)
-    require(match is not None, "missing nonempty output block")
+    if match is None:
+        message = "missing nonempty output block"
+        raise AssertionError(message)
     return match[1]
 
 
