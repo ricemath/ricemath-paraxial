@@ -1,0 +1,9 @@
+Name: ricemath-paraxial
+Version: 0.1.0
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Paraxial optics through the RiceMath C library
+Description: Ray matrices, Gaussian beams, cavities, lenses and Seidel sums
+ through a statically linked native MEX gateway. The binary is host specific.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
