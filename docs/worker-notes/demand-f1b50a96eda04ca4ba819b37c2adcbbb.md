@@ -10,3 +10,5 @@ Go lint reports zero issues despite non-fatal cache write warnings in the sandbo
 Go race tests pass. Cross-platform builds are still running; waiting for the XLL harness that caused the retained review finding.
 Full-gate Python tests pass: 5724 tests in 7.10 seconds. Perl and MATLAB checks pass. XLL Windows cross-build passes; lint and Wine harness remain.
 The gate reached Wine but the sandbox denies /run/user/1001/wine. Retrying the same harness with XDG_RUNTIME_DIR in target/xll/runtime; this changes only process environment, not project settings.
+Wine ignores XDG_RUNTIME_DIR for its compiled /run/user path. A private bwrap mount supplies a writable Wine runtime directory without changing host services or project configuration; the focused harness is running.
+Focused XLL harness passes: 35 registrations, 2666 registered f64 fixture rows, 670 unregistered rows, zero differences and zero failures. Rerun the full gate in the same private runtime mount.
