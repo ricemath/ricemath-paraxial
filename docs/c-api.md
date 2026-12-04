@@ -77,6 +77,8 @@ The following C structs contain fields in the listed order. All fields are
 `system_seidel` takes three scalar array pointers, each followed by its `size_t` length.
 All pointers must be non-null, including empty arrays. Indices contain one more entry
 than curvatures; gaps contain one fewer (zero for an empty system). No surface cap applies.
+Each array byte length must fit `isize::MAX`; an oversized length reports invalid input
+at its length argument before any array is read. An empty system returns zero sums.
 
 `RM_PARAXIAL_MAX_ELEMENTS` is 64: a system matrix slice must have at most 64 matrices.
 Elements appear in the order encountered by light; an empty slice returns the
