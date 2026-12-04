@@ -128,9 +128,20 @@ fn dispatch<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         }),
         // s, curvatures (s), indices (s + 1), gaps (s - 1), marginal (2), chief (2)
         45 => return finish_list(args, &["s", "curvatures", "indices", "gaps", "marginal", "chief"], out, |r: &mut Reader<'_, T>| {
-            let Some(s) = seidel_count(args) else { r.bad = true; return Ok(Vec::new()); };
-            r.next = 1;
-            let (c, n, g) = (r.list(s), r.list(s + 1), r.list(s.saturating_sub(1)));
+            let (c, n, g) = if args.first().copied() == Some(-1.0) {
+                r.next = 1;
+                let counts = [r.unsigned(), r.unsigned(), r.unsigned()];
+                let counts = counts.map(|n| usize::try_from(n).unwrap_or(MAX_VALUES));
+                let [nc, nn, ng] = counts;
+                if counts.iter().any(|n| *n > MAX_VALUES) || args.len() != 8 + nc + nn + ng {
+                    r.bad = true; return Ok(Vec::new());
+                }
+                (r.list(nc), r.list(nn), r.list(ng))
+            } else {
+                let Some(s) = seidel_count(args) else { r.bad = true; return Ok(Vec::new()); };
+                r.next = 1;
+                (r.list(s), r.list(s + 1), r.list(s.saturating_sub(1)))
+            };
             seidel::system_seidel(&c, &n, &g, r.ray(), r.ray()).map(|s| vec![s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion])
         }),
         _ => {}
