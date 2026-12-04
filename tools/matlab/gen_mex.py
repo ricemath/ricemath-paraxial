@@ -15,7 +15,7 @@ LATER = {
 }
 
 
-def generate():
+def generate() -> tuple[dict[str, str], list[str]]:
     """Return deterministic generated paths, text and skipped function names."""
     header = (ROOT / "capi/include/ricemath_paraxial.h").read_text()
     structs = {name: re.findall(r"double (\w+);", body) for name, body in re.findall(
@@ -32,7 +32,8 @@ def generate():
                 for a in signature.split(",")]
         inputs = [(t, n) for t, n in args if n != "detail" and not n.startswith("out")]
         outputs = [(t, n) for t, n in args if n.startswith("out")]
-        fields = lambda t: structs.get(t.removeprefix("const "), [])
+        def fields(t: str) -> list[str]:
+            return structs.get(t.removeprefix("const "), [])
         input_fields = [fields(t) for t, _ in inputs]
         output_fields = [f for t, n in outputs for f in (fields(t) or [n])]
         output_fields = [] if len(outputs) == 1 and outputs[0][0] == "double" else output_fields
@@ -63,7 +64,8 @@ def generate():
                             "double *output, rm_paraxial_error_detail *detail) {\n"
                             + "\n".join(lines))
         entries.append(f'    {{"{name}", {count_in}, {count_out}, call_{name}, call_{name}_f32}}')
-        cell = lambda values: "{" + ", ".join("'" + v + "'" for v in values) + "}"
+        def cell(values: list[str]) -> str:
+            return "{" + ", ".join("'" + v + "'" for v in values) + "}"
         metadata = "{" + ", ".join(cell(f) for f in input_fields) + "}"
         usage = ", ".join(n for _, n in inputs)
         files[f"+ricemath/+paraxial/{name}.m"] = (
@@ -85,7 +87,7 @@ def generate():
     return files, skipped
 
 
-def main():
+def main() -> None:
     """Write generated files or check every generated path without mutation."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -105,7 +107,8 @@ def main():
         after = files.get(name, "")
         if options.check:
             if before != after or name not in files:
-                print("".join(difflib.unified_diff(before.splitlines(True), after.splitlines(True),
+                print("".join(difflib.unified_diff(
+                    before.splitlines(keepends=True), after.splitlines(keepends=True),
                                                  fromfile=name, tofile=name + " (generated)")))
                 failed = True
         elif name in files:
