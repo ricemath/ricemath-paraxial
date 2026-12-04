@@ -1,9 +1,9 @@
 /* Excel entry points over the stateless C library. */
+#include <stddef.h>
 #include "xll_abi.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_paraxial.h"
-#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 static ExcelCallback callback;
