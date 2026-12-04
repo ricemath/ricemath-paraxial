@@ -1,0 +1,49 @@
+"""Typed exceptions preserve every C detail field for the current call."""
+
+from enum import IntEnum
+
+from ._native import LIB, Detail
+
+ErrorKind = IntEnum("ErrorKind", "INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR")
+
+
+class ParaxialError(Exception):
+    """A native failure with its code, argument position, and available numbers."""
+
+    def __init__(self, status: int, detail: Detail) -> None:
+        """Copy caller-owned detail so later calls cannot change this error."""
+        self.status, self.kind = status, ErrorKind(status & 255)
+        self.kind_name = LIB.rm_paraxial_error_kind_name(status).decode()
+        self.name, self.reason = detail.field.decode(), detail.reason.decode()
+        self.position = (status >> 8) - 1 if status >= 256 else None
+        for bit, name in enumerate("expected found index expected_value found_value".split()):
+            setattr(self, name, getattr(detail, name) if detail.set & (1 << bit) else None)
+        super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
+
+
+class InvalidInputError(ParaxialError, ValueError):
+    """An input is outside its domain."""
+
+
+class NoValueError(ParaxialError, ArithmeticError):
+    """Valid inputs have no finite result."""
+
+
+class NullPointerError(ParaxialError):
+    """A required C pointer is null."""
+
+
+class PanicError(ParaxialError):
+    """The native library caught an internal panic."""
+
+
+class UnknownError(ParaxialError):
+    """The native library reported an unrecognized core failure."""
+
+
+def check(code: int, detail: Detail) -> None:
+    """Raise the exception corresponding to a nonzero C status."""
+    if code:
+        raise (InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError)[
+            (code & 255) - 1
+        ](code, detail)
