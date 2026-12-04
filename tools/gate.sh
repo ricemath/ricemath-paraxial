@@ -55,6 +55,58 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+import re
+import sys
+
+LICENSE = "MIT OR Apache-2.0"
+errors = []
+
+
+def unquote(value):
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
+with open(".zenodo.json", encoding="utf-8") as handle:
+    zenodo = json.load(handle)
+with open("CITATION.cff", encoding="utf-8") as handle:
+    cff_lines = handle.read().splitlines()
+
+cff = {}
+for line in cff_lines:
+    match = re.match(r"^([A-Za-z-]+):\s*(.*)$", line)
+    if match:
+        cff[match.group(1)] = unquote(match.group(2))
+    owner = re.match(r"^\s*(?:-\s+)?(orcid|doi|date-released):\s*(.*)$", line)
+    if owner and unquote(owner.group(2)) != "":
+        errors.append("CITATION.cff: %s must be empty" % owner.group(1))
+
+if cff.get("cff-version") != "1.2.0":
+    errors.append("CITATION.cff: cff-version must be 1.2.0")
+if not cff.get("title"):
+    errors.append("CITATION.cff: title is missing")
+if cff.get("license") != LICENSE:
+    errors.append("CITATION.cff: license must be " + LICENSE)
+if zenodo.get("title") != cff.get("title"):
+    errors.append(".zenodo.json: title differs from CITATION.cff")
+if zenodo.get("license") != LICENSE:
+    errors.append(".zenodo.json: license must be " + LICENSE)
+for key in ("doi", "publication_date"):
+    if zenodo.get(key, "") != "":
+        errors.append(".zenodo.json: %s must be empty" % key)
+for creator in zenodo.get("creators", []):
+    if creator.get("orcid", "") != "":
+        errors.append(".zenodo.json: creator orcid must be empty")
+for error in errors:
+    print("gate: ERROR: " + error, file=sys.stderr)
+sys.exit(1 if errors else 0)
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
