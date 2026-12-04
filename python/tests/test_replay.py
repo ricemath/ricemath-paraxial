@@ -212,14 +212,21 @@ def test_fixture_rows_replay() -> None:
     """Given Rust rows, when replayed through Python, then preserve bits and errors."""
     rows, _ = replay_rows()
     differences = [difference for row in rows if (difference := compare_call(row))]
-    require(not differences, "\n".join(differences[:10]))
+    require(
+        not differences,
+        f"{len(differences)} differing rows; first ten:\n" + "\n".join(differences[:10]),
+    )
 
 
 def test_every_function_covered() -> None:
     """Given the stream, when counted, then cover every function and match END."""
     rows, count = replay_rows()
     require(len(rows) == count, "replay check failed")
-    require({row.name for row in rows} == set(FUNCTIONS), "replay check failed")
+    require(
+        {(row.precision, row.name) for row in rows}
+        == {(precision, name) for precision in ("f64", "f32") for name in FUNCTIONS},
+        "every function must appear at both precisions",
+    )
 
 
 def test_missing_c_exports() -> None:
