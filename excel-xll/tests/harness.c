@@ -1,5 +1,11 @@
 /* Registration and bitwise C parity checks for the Windows XLL. */
 #include "xll_abi.h"
+#include <minwindef.h>
+#include <winnt.h>
+#include <winnls.h>
+#include <stringapiset.h>
+#include <errhandlingapi.h>
+#include <libloaderapi.h>
 #include "ricemath_paraxial.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -11,7 +17,8 @@ static unsigned failures, registered[4], frees;
 #define EXPECT_QBB "QQBB$"
 #define EXPECT_BB "QBB$"
 static int coerce_failure, register_failure;
-static void check(int ok) { if (!ok) { ++failures; } }
+static void verify(int ok, int line) { if (!ok) { ++failures; (void)fprintf(stderr,"XLL check failed at line %d\n",line); } }
+#define check(condition) verify((condition), __LINE__)
 static int text_equal(const XLOPER12 *v, const char *s) {
     size_t n = strlen(s);
     if (v->xltype != xltypeStr || v->val.str == NULL || n != v->val.str[0]) { return 0; }
