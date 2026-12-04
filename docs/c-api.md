@@ -1,7 +1,7 @@
 # C library
 
 `capi/` is a thin, stateless layer over the Rust crate: it adds no formula and each
-successful result has the bits of the corresponding Rust result. It exposes 42 functions in f64 (`double`) and f32 (`float`). Nothing is published.
+successful result has the bits of the corresponding Rust result. It exposes 49 functions in f64 (`double`) and f32 (`float`). Nothing is published.
 Only the C boundary uses `unsafe`; the core Rust crate forbids unsafe code.
 
 ## Build and link
@@ -74,7 +74,11 @@ The following C structs contain fields in the listed order. All fields are
 | `cardinal_points_result` | `power` (inverse length); `front_focal_point`, `back_focal_point`, `front_principal_point`, `back_principal_point`, `front_nodal_point`, `back_nodal_point` (length). Front points are measured from the input plane, back points from the output plane; positive along light travel. |
 | `seidel_sums` | `spherical`, `coma`, `astigmatism`, `petzval` (curvature of field), `distortion`: surface sums, each in length units. |
 
-`RM_PARAXIAL_MAX_ELEMENTS` is 64: a system slice must have at most 64 matrices.
+`system_seidel` takes three scalar array pointers, each followed by its `size_t` length.
+All pointers must be non-null, including empty arrays. Indices contain one more entry
+than curvatures; gaps contain one fewer (zero for an empty system). No surface cap applies.
+
+`RM_PARAXIAL_MAX_ELEMENTS` is 64: a system matrix slice must have at most 64 matrices.
 Elements appear in the order encountered by light; an empty slice returns the
 identity, but still requires a non-null pointer. No allocation is performed.
 
@@ -87,6 +91,13 @@ Every row also takes the final optional `detail` pointer.
 
 | Module | Function | Inputs in order | Result |
 |---|---|---|---|
+| gaussian | `rayleigh_range_m2` | `waist_radius`, `wavelength`, `index`, `m2` | scalar |
+| gaussian | `divergence_half_angle_m2` | `waist_radius`, `wavelength`, `index`, `m2` | scalar (radians) |
+| gaussian | `gouy_phase_hermite_gauss` | `rayleigh_range`, `z`, `m`: uint32_t, `n`: uint32_t | scalar (radians) |
+| gaussian | `gouy_phase_laguerre_gauss` | `rayleigh_range`, `z`, `p`: uint32_t, `l`: int32_t | scalar (radians) |
+| lens | `achromat_powers` | `power`, `abbe_1`, `abbe_2` | scalars `out_power_1`, `out_power_2` (inverse length) |
+| matrix | `matrix_power` | `m`: ray_matrix, `n`: uint32_t | `ray_matrix` |
+| seidel | `system_seidel` | `curvatures`, `curvatures_len`, `indices`, `indices_len`, `gaps`, `gaps_len`, `marginal`: ray, `chief`: ray | `seidel_sums` |
 | beam | `mode_overlap` | `q1`: complex, `q2`: complex | scalar (power coupling) |
 | beam | `mode_matching_distances` | `waist_in`, `waist_out`, `focal_length`, `wavelength`, `index` | scalars `out_distance_in` (waist to lens), `out_distance_out` (lens to waist) |
 | cardinal | `system_image` | `m`: ray_matrix, `object_distance` | `image` |

@@ -389,7 +389,7 @@ unsafe fn seidel_system<T: Float>(
     check_pointer!(Output, out, names);
     // Validate lengths before constructing slices, including their Rust byte-size limit.
     for ((_, len), name) in slices.into_iter().zip(["curvatures_len", "indices_len", "gaps_len"]) {
-        if len > usize::try_from(isize::MAX).unwrap_or(0) / core::mem::size_of::<T>() {
+        if len > usize::try_from(isize::MAX).unwrap_or(0) / size_of::<T>() {
             return Err(Fault::new(positioned(RM_PARAXIAL_INVALID_INPUT, name, names), name, "slice byte length exceeds isize::MAX"));
         }
     }
