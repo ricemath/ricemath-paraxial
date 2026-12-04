@@ -108,41 +108,10 @@ def test_core_bits(row: list[str]) -> None:
         with pytest.raises(rp.ParaxialError) as caught:
             getattr(rp, name)(*args)
         error = caught.value
-        detail, native_args = _native.Detail(), []
-        public = iter(args)
-        for parameter, kind in inputs:
-            if kind == "size":
-                native_args.append(len(args[0]))
-                continue
-            value = next(public)
-            if kind != "f":
-                native = _native.STRUCTS[kind, suffix]
-                value = (
-                    (native * len(value))(*(native(*dataclasses.astuple(v)) for v in value))
-                    if parameter == "elements"
-                    else ct.byref(native(*dataclasses.astuple(value)))
-                )
-            native_args.append(value)
-        code = getattr(_native.LIB, "rm_paraxial_" + name)(
-            *native_args,
-            *(ct.byref(t()) for t in outputs_native),
-            ct.byref(detail),
-        )
-        require(
-            (error.status, error.name, error.reason)
-            == (code, detail.field.decode(), detail.reason.decode()),
-        )
-        require(isinstance(error, ValueError if code & 255 == 1 else ArithmeticError))
+        compare_native_error(name, args, error)
         require(error.kind == int(status) & 255)
         require(error.name == ("" if field == "-" else field))
         require(error.reason)
-        for bit, number in enumerate(
-            ["expected", "found", "index", "expected_value", "found_value"]
-        ):
-            require(
-                getattr(error, number)
-                == (getattr(detail, number) if detail.set & (1 << bit) else None)
-            )
         require(error.position == ((error.status >> 8) - 1 if error.status >> 8 else None))
         return
     result = getattr(rp, name)(*args)
@@ -180,3 +149,40 @@ def test_missing_exports() -> None:
             "system_seidel",
         ),
     )
+
+
+def compare_native_error(name: str, args: list[object], error: rp.ParaxialError) -> None:
+    """Compare an exception with fresh native caller-owned detail and numeric flags."""
+    inputs, outputs_native, suffix = _native.FUNCTIONS[name]
+    detail, native_args = _native.Detail(), []
+    public = iter(args)
+    for parameter, kind in inputs:
+        if kind == "size":
+            native_args.append(len(args[0]))
+            continue
+        value = next(public)
+        if kind != "f":
+            native = _native.STRUCTS[kind, suffix]
+            value = (
+                (native * len(value))(*(native(*dataclasses.astuple(v)) for v in value))
+                if parameter == "elements"
+                else ct.byref(native(*dataclasses.astuple(value)))
+            )
+        native_args.append(value)
+    code = getattr(_native.LIB, "rm_paraxial_" + name)(
+        *native_args,
+        *(ct.byref(t()) for t in outputs_native),
+        ct.byref(detail),
+    )
+    require(
+        (error.status, error.name, error.reason)
+        == (code, detail.field.decode(), detail.reason.decode()),
+    )
+    require(isinstance(error, ValueError if code & 255 == 1 else ArithmeticError))
+    for bit, number in enumerate(
+        ["expected", "found", "index", "expected_value", "found_value"],
+    ):
+        require(
+            getattr(error, number)
+            == (getattr(detail, number) if detail.set & (1 << bit) else None),
+        )
