@@ -1,6 +1,6 @@
 /* Document check included by harness.c: the example block and the function list of docs/excel-xll.md. */
 #include <stdlib.h>
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): Share harness checks through the existing single translation unit.
 #define DOCS_PATH "docs/excel-xll.md"
 #define DOCS_MARKER "<!-- expected output of the XLL harness example -->"
 #define DOCS_FENCE "```text\n"
