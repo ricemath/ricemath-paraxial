@@ -147,8 +147,10 @@ def decode_line(line: str) -> ReplayRow:
 def replay_rows() -> tuple[list[ReplayRow], int]:
     """Require the gate's stream and validate its single terminal END count."""
     filename = os.environ.get("RICEMATH_PARAXIAL_RESULTS")
-    require(filename, "RICEMATH_PARAXIAL_RESULTS must name the Rust fixture results")
-    rows = []
+    if not filename:
+        message = "RICEMATH_PARAXIAL_RESULTS must name the Rust fixture results"
+        raise AssertionError(message)
+    rows: list[ReplayRow] = []
     count = None
     for line in Path(filename).read_text().splitlines():
         require(count is None, "row after END")
@@ -157,7 +159,9 @@ def replay_rows() -> tuple[list[ReplayRow], int]:
             count = int(line[4:])
         else:
             rows.append(decode_line(line))
-    require(count is not None, "missing END")
+    if count is None:
+        message = "missing END"
+        raise AssertionError(message)
     require(len(rows) == count, "R count differs from END")
     return rows, count
 
@@ -189,11 +193,12 @@ def compare_call(row: ReplayRow) -> str | None:
         return None
     functions, _, _ = FUNCTIONS[row.name]
     function = functions[row.precision == "f32"]
-    require(callable(function), row.name)
+    if not callable(function):
+        raise TypeError(row.name)
     status, field, actual = 0, "-", ()
     try:
         result = function(*call_arguments(row))
-        if is_dataclass(result):
+        if is_dataclass(result) and not isinstance(result, type):
             result = astuple(result)
         values = result if isinstance(result, tuple) else (result,)
         actual = tuple(struct.pack(">d", value).hex() for value in values)
