@@ -46,6 +46,9 @@ def factory(name: str) -> Callable[..., object]:
             for n, k in inputs
             if k != "size"
         ],
+        return_annotation=PUBLIC_TYPES.get(outputs[0].__name__.removesuffix("_f32"), float)
+        if len(outputs) == 1
+        else tuple[float, float],
     )
 
     def call(*args: object, **kwargs: object) -> object:
@@ -82,7 +85,10 @@ def factory(name: str) -> Callable[..., object]:
 
     call.__name__, call.__doc__ = name, f"Call {name}; lengths share units; angles are radians."
     call.__signature__ = signature
-    call.__annotations__ = {p.name: p.annotation for p in signature.parameters.values()}
+    call.__annotations__ = {
+        **{p.name: p.annotation for p in signature.parameters.values()},
+        "return": signature.return_annotation,
+    }
     return call
 
 
