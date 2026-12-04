@@ -30,7 +30,7 @@ static mxArray *evaluate(const binding *entry, const mxArray *data, bool narrow)
         for (size_t j = 0; j < entry->inputs; ++j) {
             input[j] = mxGetPr(data)[i + j * count];
         }
-        rm_paraxial_error_detail detail;
+        rm_paraxial_error_detail detail = {0};
         const int32_t status = (narrow ? entry->narrow : entry->wide)(input, output, &detail);
         if (status != 0) {
             char identifier[96];
