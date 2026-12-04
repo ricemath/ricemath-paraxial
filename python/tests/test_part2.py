@@ -49,6 +49,7 @@ MODULES = {
 MISSING_C_EXPORTS = ("achromat_powers", "matrix_power", "system_seidel")
 BOUND = tuple(name for names in MODULES.values() for name in names if name not in MISSING_C_EXPORTS)
 PRECISIONS = ("", "_f32")
+VALID_CASES = 2
 
 
 def replay_rows() -> list[list[str]]:
@@ -60,7 +61,7 @@ def replay_rows() -> list[list[str]]:
         name = CORE_NAMES[int(row[2])]
         key = (name, row[1])
         identity = (*key, row[4])
-        if name in BOUND and row[6] == "0" and counts[key] < 2 and identity not in seen:
+        if name in BOUND and row[6] == "0" and counts[key] < VALID_CASES and identity not in seen:
             rows.append(row)
             seen.add(identity)
             counts[key] += 1
@@ -91,7 +92,7 @@ def test_part2_replay_coverage() -> None:
     """Given generated Rust results, when selecting cases, then cover each twin twice."""
     counts = Counter((CORE_NAMES[int(row[2])], row[1]) for row in ROWS)
     require(set(counts) == {(name, precision) for name in BOUND for precision in ("f64", "f32")})
-    require(all(count == 2 for count in counts.values()))
+    require(all(count == VALID_CASES for count in counts.values()))
 
 
 @pytest.mark.parametrize("row", ROWS, ids=[f"{r[1]}-{CORE_NAMES[int(r[2])]}-{r[3]}" for r in ROWS])
