@@ -1,6 +1,4 @@
 /* Registration and bitwise C parity checks for the Windows XLL. */
-#include <stddef.h>
-#include <stdlib.h>
 #include "xll_abi.h"
 #include <minwindef.h>
 #include <winnt.h>
@@ -9,6 +7,7 @@
 #include <errhandlingapi.h>
 #include <libloaderapi.h>
 #include "ricemath_paraxial.h"
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -21,7 +20,7 @@ static int coerce_failure, register_failure;
 static void verify(int ok, int line) { if (!ok) { ++failures; (void)fprintf(stderr,"XLL check failed at line %d\n",line); } }
 #define check(condition) verify((condition), __LINE__)
 static int text_equal(const XLOPER12 *v, const char *s) {
-    size_t n = strlen(s);
+    size_t n = strlen(s); // NOLINT(misc-include-cleaner): stddef.h is included directly; MinGW size_t attribution is not recognized.
     if (v->xltype != xltypeStr || v->val.str == NULL || n != v->val.str[0]) { return 0; }
     for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (XCHAR)(unsigned char)s[i]) { return 0; } }
     return 1;
