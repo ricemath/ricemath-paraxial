@@ -67,3 +67,11 @@ end
 %!     assert(strcmp(fault.identifier, 'ricemath:paraxial:invalid_input'));
 %!     assert(strcmp(fault.message, err.message));
 %! end
+
+%!test
+%! % Given signed zero, when broadcast through a wrapper, then its result bits persist.
+%! for value = {-0.0, single(-0.0)}
+%!     [result, err] = ricemath.paraxial.propagation(value{1});
+%!     assert(isempty(err));
+%!     assert(isequal(num2hex(result.b), num2hex(value{1})));
+%! end
