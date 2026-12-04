@@ -4,3 +4,5 @@ Run focused checks and the declared gate; record counts and timing for the launc
 The retained replay tests are present. The launcher merged expanded XLL registrations; reproduce the full gate before selecting a fix.
 CodeGraph reports an empty checkout index, so direct repository reads are used. The full gate has passed initial Rust and C checks; verify Python parity while it continues.
 Ruff check and format checks pass. Rust workspace tests pass, including the wasm C-status regressions; focused Python replay is waiting for the shared Cargo build lock.
+Focused Python package tests pass: 5724 tests in 8.04 seconds. Ruff check and formatting pass. No source correction is justified before the gate reproduces a failure.
+The stream has 6658 rows: 5574 replayed, 1084 skipped only for the seven asserted missing exports. Unset RICEMATH_PARAXIAL_RESULTS fails as required. WebAssembly replays all 6658 rows with equal bits.
