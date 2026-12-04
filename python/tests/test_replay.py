@@ -1,16 +1,243 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Replay every available fixture call with Rust transport bits and error fields."""
+
+import os
+import re
+import struct
+from dataclasses import astuple, dataclass, is_dataclass
+from pathlib import Path
+from unittest.mock import patch
+
+import ricemath_paraxial as rp
+from ricemath_paraxial import _functions
+
+
+def require(value: object, message: str = "replay check failed") -> None:
+    """Keep replay checks active under optimized Python and the project lints."""
+    if not value:
+        raise AssertionError(message)
+
+
+COLUMN_COUNT = 8
+MATRIX_WIDTH = 4
+
+# Transport order is the FUNCTION_NAMES order in wasm/src/lib.rs.
+# Layout: f scalar, M matrix, R ray, C complex, W waist, S sums, L matrix list.
+# The final tuple gives integer positions in the flattened transport arguments.
+TABLE = (
+    ("propagation", "f", ()),
+    ("thin_lens", "f", ()),
+    ("curved_mirror", "f", ()),
+    ("curved_interface", "fff", ()),
+    ("compose", "MM", ()),
+    ("trace_ray", "MR", ()),
+    ("determinant", "M", ()),
+    ("rayleigh_range", "fff", ()),
+    ("beam_radius", "fff", ()),
+    ("wavefront_curvature", "ff", ()),
+    ("gouy_phase", "ff", ()),
+    ("divergence_half_angle", "fff", ()),
+    ("waist_from_beam", "ffff", ()),
+    ("transform_q", "MC", ()),
+    ("waist_after_system", "MWfff", ()),
+    ("g_parameter", "ff", ()),
+    ("cavity_waist", "ffff", ()),
+    ("gouy_phase_one_pass", "fff", ()),
+    ("thick_lens_matrix", "fffff", ()),
+    ("thick_lens_focal_length", "fffff", ()),
+    ("thin_lens_image", "ff", ()),
+    ("cardinal_points", "Mff", ()),
+    ("surface_seidel", "fffRR", ()),
+    ("mirror_spot_radii", "ffff", ()),
+    ("system_matrix", "L", ()),
+    ("mode_overlap", "CC", ()),
+    ("mode_matching_distances", "fffff", ()),
+    ("system_image", "Mf", ()),
+    ("matrix_from_cardinal", "fffff", ()),
+    ("round_trip_stability", "M", ()),
+    ("round_trip_q", "M", ()),
+    ("round_trip_gouy", "M", ()),
+    ("rayleigh_range_m2", "ffff", ()),
+    ("divergence_half_angle_m2", "ffff", ()),
+    ("gouy_phase_hermite_gauss", "ffff", (2, 3)),
+    ("gouy_phase_laguerre_gauss", "ffff", (2, 3)),
+    ("abbe_number", "fff", ()),
+    ("partial_dispersion", "ffff", ()),
+    ("axial_colour", "ff", ()),
+    ("achromat_powers", "fff", ()),
+    ("secondary_spectrum", "fffff", ()),
+    ("grin_medium", "ff", ()),
+    ("matrix_power", "Mf", (4,)),
+    ("real_refract", "fffR", ()),
+    ("real_transfer", "fR", ()),
+    ("system_seidel", "", (0, 1, 2, 3)),
+    ("stop_shift_seidel", "Sf", ()),
+    ("thin_lens_seidel", "ffffff", ()),
+    ("best_form_shape", "ff", ()),
+)
+MISSING_C_EXPORTS = (
+    "rayleigh_range_m2",
+    "divergence_half_angle_m2",
+    "gouy_phase_hermite_gauss",
+    "gouy_phase_laguerre_gauss",
+    "achromat_powers",
+    "matrix_power",
+    "system_seidel",
+)
+FUNCTIONS = {
+    name: (
+        tuple(getattr(rp, name + suffix, None) for suffix in ("", "_f32")),
+        layout,
+        integers,
+    )
+    for name, layout, integers in TABLE
+}
+STRUCTURES = {
+    "M": (rp.RayMatrix, 4),
+    "R": (rp.Ray, 2),
+    "C": (rp.Complex, 2),
+    "W": (rp.Waist, 2),
+    "S": (rp.SeidelSums, 5),
+}
+
+
+@dataclass(frozen=True)
+class ReplayRow:
+    """One validated native call, with binary64 transport values."""
+
+    precision: str
+    name: str
+    label: str
+    arguments: tuple[float, ...]
+    expected: tuple[str, ...]
+    status: int
+    field: str
+
+
+def bit_list(cell: str) -> tuple[str, ...]:
+    """Validate a transport list without normalizing any expected bits."""
+    if cell == "-":
+        return ()
+    values = tuple(cell.split(";"))
+    require(all(re.fullmatch(r"[0-9a-f]{16}", value) for value in values), cell)
+    return values
+
+
+def decode_line(line: str) -> ReplayRow:
+    """Decode an R line; reusable by concurrent replay tests."""
+    cells = line.split("\t")
+    require(len(cells) == COLUMN_COUNT, line)
+    tag, precision, number, label, arguments, expected, status, field = cells
+    require(tag == "R" and precision in {"f32", "f64"}, line)
+    require(re.fullmatch(r"0|[1-9][0-9]*", number), line)
+    require(re.fullmatch(r"0|[1-9][0-9]*", status), line)
+    require(int(number) < len(TABLE), line)
+    return ReplayRow(
+        precision,
+        TABLE[int(number)][0],
+        label,
+        tuple(struct.unpack(">d", bytes.fromhex(value))[0] for value in bit_list(arguments)),
+        bit_list(expected),
+        int(status),
+        field,
+    )
+
+
+def replay_rows() -> tuple[list[ReplayRow], int]:
+    """Require the gate's stream and validate its single terminal END count."""
+    filename = os.environ.get("RICEMATH_PARAXIAL_RESULTS")
+    require(filename, "RICEMATH_PARAXIAL_RESULTS must name the Rust fixture results")
+    rows = []
+    count = None
+    for line in Path(filename).read_text().splitlines():
+        require(count is None, "row after END")
+        if line.startswith("END "):
+            require(re.fullmatch(r"END [1-9][0-9]*", line), line)
+            count = int(line[4:])
+        else:
+            rows.append(decode_line(line))
+    require(count is not None, "missing END")
+    require(len(rows) == count, "R count differs from END")
+    return rows, count
+
+
+def call_arguments(row: ReplayRow) -> list[object]:
+    """Group flat transport arguments into public Python value types."""
+    _, layout, integers = FUNCTIONS[row.name]
+    values = [int(value) if i in integers else value for i, value in enumerate(row.arguments)]
+    if layout == "L":
+        require(len(values) % MATRIX_WIDTH == 0, "replay check failed")
+        return [[rp.RayMatrix(*values[i : i + 4]) for i in range(0, len(values), 4)]]
+    args = []
+    position = 0
+    for kind in layout:
+        if kind == "f":
+            args.append(values[position])
+            position += 1
+        else:
+            cls, width = STRUCTURES[kind]
+            args.append(cls(*values[position : position + width]))
+            position += width
+    require(position == len(values), row.label)
+    return args
+
+
+def compare_call(row: ReplayRow) -> str | None:
+    """Compare one public call; return a diagnostic or None for equal/skipped rows."""
+    if row.name in MISSING_C_EXPORTS:
+        return None
+    functions, _, _ = FUNCTIONS[row.name]
+    function = functions[row.precision == "f32"]
+    require(callable(function), row.name)
+    status, field, actual = 0, "-", ()
+    try:
+        result = function(*call_arguments(row))
+        if is_dataclass(result):
+            result = astuple(result)
+        values = result if isinstance(result, tuple) else (result,)
+        actual = tuple(struct.pack(">d", value).hex() for value in values)
+    except rp.ParaxialError as error:
+        status, field = error.status, error.name or "-"
+    if (status, field, actual) == (row.status, row.field, row.expected):
+        return None
+    return (
+        f"{row.precision} {row.name} {row.label}: "
+        f"status {status}/{row.status}, field {field}/{row.field}, "
+        f"bits {actual}/{row.expected}"
+    )
 
 
 def test_fixture_rows_replay() -> None:
     """Given Rust rows, when replayed through Python, then preserve bits and errors."""
     rows, _ = replay_rows()
     differences = [difference for row in rows if (difference := compare_call(row))]
-    assert not differences, "\n".join(differences[:10])
+    require(not differences, "\n".join(differences[:10]))
 
 
 def test_every_function_covered() -> None:
     """Given the stream, when counted, then cover every function and match END."""
     rows, count = replay_rows()
-    assert len(rows) == count
-    assert {row.name for row in rows} == set(FUNCTIONS)
+    require(len(rows) == count, "replay check failed")
+    require({row.name for row in rows} == set(FUNCTIONS), "replay check failed")
+
+
+def test_missing_c_exports() -> None:
+    """Given current bindings, when checked, then skip exactly seven unexported names."""
+    missing = tuple(name for name, (twins, _, _) in FUNCTIONS.items() if not all(twins))
+    require(missing == MISSING_C_EXPORTS, "replay check failed")
+    require(tuple(_functions.SKIPPED) == MISSING_C_EXPORTS, "replay check failed")
+    for name in MISSING_C_EXPORTS:
+        require(FUNCTIONS[name][0] == (None, None), "replay check failed")
+
+
+def test_results_environment_required() -> None:
+    """Given an unset stream variable, when reading, then fail with its name."""
+    with patch.dict(os.environ):
+        os.environ.pop("RICEMATH_PARAXIAL_RESULTS", None)
+        try:
+            replay_rows()
+        except AssertionError as error:
+            require("RICEMATH_PARAXIAL_RESULTS" in str(error), "replay check failed")
+        else:
+            require(False, "missing RICEMATH_PARAXIAL_RESULTS did not fail")
