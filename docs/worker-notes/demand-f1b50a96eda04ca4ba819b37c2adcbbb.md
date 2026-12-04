@@ -9,3 +9,4 @@ The stream has 6658 rows: 5574 replayed, 1084 skipped only for the seven asserte
 Go lint reports zero issues despite non-fatal cache write warnings in the sandbox. The gate now runs Go tests; no replay or source change has been necessary.
 Go race tests pass. Cross-platform builds are still running; waiting for the XLL harness that caused the retained review finding.
 Full-gate Python tests pass: 5724 tests in 7.10 seconds. Perl and MATLAB checks pass. XLL Windows cross-build passes; lint and Wine harness remain.
+The gate reached Wine but the sandbox denies /run/user/1001/wine. Retrying the same harness with XDG_RUNTIME_DIR in target/xll/runtime; this changes only process environment, not project settings.
