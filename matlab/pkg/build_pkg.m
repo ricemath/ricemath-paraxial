@@ -6,13 +6,19 @@ function archive = build_pkg(out_dir, mex_file)
     assert(exist(mex_file, 'file') == 3 || exist(mex_file, 'file') == 2, ...
            'ricemath:package:missing_mex', 'MEX file does not exist: %s', mex_file);
     mex_file = canonicalize_file_name(mex_file);
+    out_dir = make_absolute_filename(out_dir);
+    ancestor = out_dir;
+    while ~exist(ancestor, 'dir')
+        ancestor = fileparts(ancestor);
+    end
+    ancestor = canonicalize_file_name(ancestor);
+    assert(~strcmp(ancestor, root) && ...
+           ~strncmp(ancestor, [root filesep()], length(root) + 1), ...
+           'ricemath:package:output_in_tree', 'Choose an output directory outside the checkout');
     if ~exist(out_dir, 'dir')
         mkdir(out_dir);
     end
     out_dir = canonicalize_file_name(out_dir);
-    assert(~strcmp(out_dir, root) && ...
-           ~strncmp(out_dir, [root filesep()], length(root) + 1), ...
-           'ricemath:package:output_in_tree', 'Choose an output directory outside the checkout');
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
     version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
     cargo = fileread(fullfile(root, 'Cargo.toml'));
