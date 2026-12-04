@@ -219,7 +219,7 @@ ADDED(_f32, float)
 /* Given exact cases and invalid inputs, all seven paired exports preserve the C contract. */
 #define REMAINING(S, T) static void remaining##S(void) { \
     T value = 17; T second = 19; \
-    T c[] = {0}; T indices[] = {1, 1}; T gaps[] = {0}; \
+    const T c[] = {0}; const T indices[] = {1, 1}; const T gaps[] = {0}; \
     rm_paraxial_ray##S ray = {0, 0}; \
     rm_paraxial_ray_matrix##S m = {1, (T)0.5, 0, 1}; rm_paraxial_ray_matrix##S out; \
     rm_paraxial_seidel_sums##S sums; \
