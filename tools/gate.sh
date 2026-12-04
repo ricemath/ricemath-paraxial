@@ -198,4 +198,58 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+mapfile -d '' PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in "${PERL_FILES[@]}"; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.pm ]]; then
+    if pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$pod_output"
+      if printf '%s\n' "$pod_output" | grep -Eq '^\*\*\* (ERROR|WARNING)'; then exit 1; fi
+    else
+      printf '%s\n' "$pod_output"
+      exit 1
+    fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+python3 -I - "${PERL_FILES[@]}" <<'PY_PERL_CRITIC'
+import pathlib
+import re
+import sys
+
+policy = r"[A-Za-z_]\w*(?:::[A-Za-z_]\w*)+"
+exception = re.compile(r"## no critic \(" + policy + r"(?:\s*,\s*" + policy + r")*\) -- \S")
+for name in sys.argv[1:]:
+    for number, line in enumerate(pathlib.Path(name).read_text().splitlines(), 1):
+        if re.search(r"##\s*no\s+critic\b", line) and not exception.search(line):
+            sys.exit(f"{name}:{number}: no critic requires a named policy and -- reason")
+PY_PERL_CRITIC
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc --severity 3 "${PERL_FILES[@]}"
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in "${PERL_FILES[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
+elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-paraxial-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" RICEMATH_PARAXIAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
