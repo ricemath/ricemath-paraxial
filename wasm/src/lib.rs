@@ -66,12 +66,33 @@ impl<T: Float> Reader<'_, T> {
     }
 }
 
-fn finish<T: Float, R: AsRef<[T]>>(args: &[f64], names: &[&str], out: &mut Vec<f64>, f: impl FnOnce(&mut Reader<'_, T>) -> Result<R, Error>) -> Result<(), Fault> {
+// Structured transport values occupy several slots but one C argument position.
+// Keep transport arity checks separate from the names used by the C error encoder.
+fn error_arguments<'a>(function: u32, transport: &'a [&'static str]) -> &'a [&'static str] {
+    match function {
+        4 => &["second", "first"],
+        5 => &["m", "ray"],
+        6 | 29..=31 => &["m"],
+        13 => &["m", "q"],
+        14 => &["m", "waist", "wavelength", "index_in", "index_out"],
+        21 => &["m", "index_in", "index_out"],
+        22 => &["curvature", "index_before", "index_after", "marginal", "chief"],
+        25 => &["q1", "q2"],
+        27 => &["m", "object_distance"],
+        42 => &["m", "n"],
+        43 => &["curvature", "index_before", "index_after", "ray"],
+        44 => &["distance", "ray"],
+        46 => &["sums", "e"],
+        _ => transport,
+    }
+}
+
+fn finish<T: Float, R: AsRef<[T]>>(function: u32, args: &[f64], names: &[&'static str], out: &mut Vec<f64>, f: impl FnOnce(&mut Reader<'_, T>) -> Result<R, Error>) -> Result<(), Fault> {
     if args.len() != names.len() { return Err(Fault::BadCall("wrong argument count")); }
     let mut reader = Reader { values: args, next: 0, bad: false, kind: PhantomData };
     let result = f(&mut reader);
     if reader.bad { return Err(Fault::BadCall("argument is not a whole number in range")); }
-    let value = result.map_err(|e| Fault::Core(fault_of(&e, names)))?;
+    let value = result.map_err(|e| Fault::Core(fault_of(&e, error_arguments(function, names))))?;
     out.extend(value.as_ref().iter().map(|x| x.to_f64()));
     Ok(())
 }
@@ -112,7 +133,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
 macro_rules! arms {
     ($function:ident, $args:ident, $out:ident, $T:ident; $($n:literal => [$($name:literal),*] |$r:ident| $body:expr;)*) => {
         match $function {
-            $($n => finish($args, &[$($name),*], $out, |$r: &mut Reader<'_, $T>| $body),)*
+            $($n => finish($n, $args, &[$($name),*], $out, |$r: &mut Reader<'_, $T>| $body),)*
             _ => Err(Fault::BadCall("unknown function number")),
         }
     };
