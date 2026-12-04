@@ -3,7 +3,7 @@
 
 import ctypes as ct
 import inspect
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import astuple, is_dataclass
 
 from ._errors import check
@@ -37,7 +37,11 @@ def factory(name: str) -> Callable[..., object]:
             inspect.Parameter(
                 n,
                 inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=float if k == "f" else object,
+                annotation=float
+                if k == "f"
+                else Sequence[PUBLIC_TYPES[k]]
+                if n == "elements"
+                else PUBLIC_TYPES[k],
             )
             for n, k in inputs
             if k != "size"
@@ -78,6 +82,7 @@ def factory(name: str) -> Callable[..., object]:
 
     call.__name__, call.__doc__ = name, f"Call {name}; lengths share units; angles are radians."
     call.__signature__ = signature
+    call.__annotations__ = {p.name: p.annotation for p in signature.parameters.values()}
     return call
 
 
