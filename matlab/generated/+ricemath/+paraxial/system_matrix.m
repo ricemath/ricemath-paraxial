@@ -30,7 +30,7 @@ function [result, err] = system_matrix(elements)
         if nargout < 2
             error(['ricemath:paraxial:' err.kind_name], '%s', err.message);
         end
-        return;
+        return
     end
     result = struct();
     for k = 1:4

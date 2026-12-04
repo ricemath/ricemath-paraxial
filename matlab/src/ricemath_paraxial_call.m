@@ -38,10 +38,8 @@ function [result, err] = ricemath_paraxial_call(name, fields, outputs, requested
     [data, err] = ricemath_paraxial_mex(name, data, narrow);
     if ~isempty(err)
         result = [];
-        if requested < 2
-            error(['ricemath:paraxial:' err.kind_name], '%s', err.message);
-        end
-        return;
+        raise_error(err, requested);
+        return
     end
     if narrow
         data = single(data);
@@ -53,5 +51,12 @@ function [result, err] = ricemath_paraxial_call(name, fields, outputs, requested
         for k = 1:numel(outputs)
             result.(outputs{k}) = reshape(data(:, k), size(shape));
         end
+    end
+end
+
+function raise_error(err, requested)
+    % Raise_error Preserve the single-output exception contract.
+    if requested < 2
+        error(['ricemath:paraxial:' err.kind_name], '%s', err.message);
     end
 end
