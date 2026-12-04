@@ -1,0 +1,16 @@
+{
+  "name": "@ricemath/paraxial",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "JavaScript wrapper of the ricemath-paraxial WebAssembly module",
+  "main": "paraxial.js",
+  "types": "paraxial.d.ts",
+  "exports": {
+    ".": {
+      "types": "./paraxial.d.ts",
+      "default": "./paraxial.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}

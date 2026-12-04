@@ -1,0 +1,198 @@
+// JavaScript wrapper of the ricemath-paraxial WebAssembly module (Node 22 and browsers).
+// The wrapper computes nothing: every number comes from the module.
+
+/**
+ * @typedef {{a: number, b: number, c: number, d: number}} Matrix
+ * @typedef {{height: number, slope: number}} Ray
+ * @typedef {{radius: number, position: number}} WaistResult
+ * @typedef {{re: number, im: number}} ComplexResult
+ * @typedef {{distance: number, magnification: number}} ImageResult
+ */
+
+/** Status codes: the kinds of the C library and the status of a refused call. */
+export const STATUS = Object.freeze({
+  OK: 0,
+  INVALID_INPUT: 1,
+  NO_VALUE: 2,
+  NULL_POINTER: 3,
+  PANIC: 4,
+  BAD_CALL: 100,
+});
+
+/** Error of a call: `status`, `code` (name), `input` (detail field), `reason`. */
+export class ParaxialError extends Error {
+  /**
+   * @param {number} status
+   * @param {string} code
+   * @param {string} input
+   * @param {string} reason
+   */
+  constructor(status, code, input, reason) {
+    super(`${code} (${status})${input ? ` in ${input}` : ''}${reason ? `: ${reason}` : ''}`);
+    this.name = 'ParaxialError';
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+// Result shapes: field names of the Rust structs; a scalar is a number, a pair is a frozen array.
+const SHAPES = {
+  M: ['a', 'b', 'c', 'd'],
+  R: ['height', 'slope'],
+  W: ['radius', 'position'],
+  Q: ['re', 'im'],
+  I: ['distance', 'magnification'],
+  C: ['power', 'front_focal_point', 'back_focal_point', 'front_principal_point', 'back_principal_point', 'front_nodal_point', 'back_nodal_point'],
+  X: ['spherical', 'coma', 'astigmatism', 'petzval', 'distortion'],
+};
+
+const MX = 'm_a,m_b,m_c,m_d';
+const SAME3 = 'curvature_1,curvature_2,thickness,lens_index,medium_index';
+const GAUSS = 'waist_radius,wavelength,index';
+const SUMS = 'spherical,coma,astigmatism,petzval,distortion';
+
+// The one table: member, function name, argument names, result shape (S scalar, P pair).
+const TABLE = [
+  ['propagation', 'propagation', 'distance', 'M'],
+  ['thinLens', 'thin_lens', 'focal_length', 'M'],
+  ['curvedMirror', 'curved_mirror', 'curvature', 'M'],
+  ['curvedInterface', 'curved_interface', 'curvature,index_before,index_after', 'M'],
+  ['compose', 'compose', 'second_a,second_b,second_c,second_d,first_a,first_b,first_c,first_d', 'M'],
+  ['traceRay', 'trace_ray', `${MX},height,slope`, 'R'],
+  ['determinant', 'determinant', MX, 'S'],
+  ['rayleighRange', 'rayleigh_range', GAUSS, 'S'],
+  ['beamRadius', 'beam_radius', 'waist_radius,rayleigh_range,z', 'S'],
+  ['wavefrontCurvature', 'wavefront_curvature', 'rayleigh_range,z', 'S'],
+  ['gouyPhase', 'gouy_phase', 'rayleigh_range,z', 'S'],
+  ['divergenceHalfAngle', 'divergence_half_angle', GAUSS, 'S'],
+  ['waistFromBeam', 'waist_from_beam', 'beam_radius,curvature,wavelength,index', 'W'],
+  ['transformQ', 'transform_q', `${MX},q_re,q_im`, 'Q'],
+  ['waistAfterSystem', 'waist_after_system', `${MX},waist_radius,waist_position,wavelength,index_in,index_out`, 'W'],
+  ['gParameter', 'g_parameter', 'length,curvature', 'S'],
+  ['cavityWaist', 'cavity_waist', 'length,curvature_1,curvature_2,wavelength', 'W'],
+  ['gouyPhaseOnePass', 'gouy_phase_one_pass', 'length,curvature_1,curvature_2', 'S'],
+  ['thickLensMatrix', 'thick_lens_matrix', SAME3, 'M'],
+  ['thickLensFocalLength', 'thick_lens_focal_length', SAME3, 'S'],
+  ['thinLensImage', 'thin_lens_image', 'focal_length,object_distance', 'I'],
+  ['cardinalPoints', 'cardinal_points', `${MX},index_in,index_out`, 'C'],
+  ['surfaceSeidel', 'surface_seidel', 'curvature,index_before,index_after,marginal_height,marginal_slope,chief_height,chief_slope', 'X'],
+  ['mirrorSpotRadii', 'mirror_spot_radii', 'length,curvature_1,curvature_2,wavelength', 'P'],
+  ['systemMatrix', 'system_matrix', 'elements', 'M'],
+  ['modeOverlap', 'mode_overlap', 'q1_re,q1_im,q2_re,q2_im', 'S'],
+  ['modeMatchingDistances', 'mode_matching_distances', 'waist_in,waist_out,focal_length,wavelength,index', 'P'],
+  ['systemImage', 'system_image', `${MX},object_distance`, 'I'],
+  ['matrixFromCardinal', 'matrix_from_cardinal', 'power,front_principal_point,back_principal_point,index_in,index_out', 'M'],
+  ['roundTripStability', 'round_trip_stability', MX, 'S'],
+  ['roundTripQ', 'round_trip_q', MX, 'Q'],
+  ['roundTripGouy', 'round_trip_gouy', MX, 'S'],
+  ['rayleighRangeM2', 'rayleigh_range_m2', `${GAUSS},m2`, 'S'],
+  ['divergenceHalfAngleM2', 'divergence_half_angle_m2', `${GAUSS},m2`, 'S'],
+  ['gouyPhaseHermiteGauss', 'gouy_phase_hermite_gauss', 'rayleigh_range,z,m,n', 'S'],
+  ['gouyPhaseLaguerreGauss', 'gouy_phase_laguerre_gauss', 'rayleigh_range,z,p,l', 'S'],
+  ['abbeNumber', 'abbe_number', 'index_d,index_f,index_c', 'S'],
+  ['partialDispersion', 'partial_dispersion', 'index_short,index_long,index_f,index_c', 'S'],
+  ['axialColour', 'axial_colour', 'focal_length,abbe', 'S'],
+  ['achromatPowers', 'achromat_powers', 'power,abbe_1,abbe_2', 'P'],
+  ['secondarySpectrum', 'secondary_spectrum', 'focal_length,partial_1,abbe_1,partial_2,abbe_2', 'S'],
+  ['grinMedium', 'grin_medium', 'length,gradient', 'M'],
+  ['matrixPower', 'matrix_power', `${MX},n`, 'M'],
+  ['realRefract', 'real_refract', 'curvature,index_before,index_after,height,slope', 'R'],
+  ['realTransfer', 'real_transfer', 'distance,height,slope', 'R'],
+  ['systemSeidel', 'system_seidel', 'curvatures,indices,gaps,marginal_height,marginal_slope,chief_height,chief_slope', 'X'],
+  ['stopShiftSeidel', 'stop_shift_seidel', `${SUMS},e`, 'X'],
+  ['thinLensSeidel', 'thin_lens_seidel', 'power,lens_index,shape,position,height,lagrange', 'X'],
+  ['bestFormShape', 'best_form_shape', 'lens_index,position', 'S'],
+];
+
+/** Flat list of numbers from numbers, arrays and result objects. */
+function flatten(values) {
+  const out = [];
+  for (const v of values) {
+    if (typeof v === 'number') out.push(v);
+    else if (Array.isArray(v)) out.push(...flatten(v));
+    else if (v !== null && typeof v === 'object') out.push(...flatten(Object.values(v)));
+    else out.push(Number(v));
+  }
+  return out;
+}
+
+function readText(memory, address) {
+  const bytes = new Uint8Array(memory.buffer);
+  let end = address;
+  while (bytes[end] !== 0) end += 1;
+  return new TextDecoder().decode(bytes.subarray(address, end));
+}
+
+function shape(kind, values) {
+  if (kind === 'S') return values[0];
+  if (kind === 'P') return Object.freeze(values.slice());
+  const names = SHAPES[kind];
+  return Object.freeze(Object.fromEntries(names.map((name, k) => [name, values[k]])));
+}
+
+function makeApi(exports, numbers, callName) {
+  const memory = exports.memory;
+  const statusName = (status) => readText(memory, exports.rm_paraxial_wasm_status_name(status));
+  const fail = (status, input, reason) => new ParaxialError(status, statusName(status), input, reason);
+
+  function call(name, args) {
+    const number = numbers.get(name);
+    if (number === undefined) throw fail(STATUS.BAD_CALL, '', `unknown function ${String(name)}`);
+    const list = flatten(args);
+    // Views are made after each export call: the memory can grow.
+    const address = exports.rm_paraxial_wasm_args(list.length);
+    if (address === 0 && list.length > 0) throw fail(STATUS.BAD_CALL, '', 'too many values');
+    if (list.length > 0) new Float64Array(memory.buffer, address, list.length).set(list);
+    const status = exports[callName](number);
+    if (status !== 0) {
+      const view = new DataView(memory.buffer);
+      const base = exports.rm_paraxial_wasm_error_ptr();
+      // Layout of RmParaxialErrorDetail: code i32 at 0, field at 48 (32 bytes), reason at 80 (128 bytes).
+      const input = readText(memory, base + 48);
+      const reason = readText(memory, base + 80);
+      throw fail(view.getInt32(base, true), input, reason || (status === STATUS.BAD_CALL ? 'bad call' : ''));
+    }
+    const length = exports.rm_paraxial_wasm_result_len();
+    const pointer = exports.rm_paraxial_wasm_result_ptr();
+    return length === 0 ? [] : Array.from(new Float64Array(memory.buffer, pointer, length));
+  }
+
+  const api = { call };
+  for (const [member, name, names, kind] of TABLE) {
+    const order = names.split(',');
+    api[member] = (...args) => {
+      let list = args;
+      if (args.length === 1 && args[0] !== null && typeof args[0] === 'object' && !Array.isArray(args[0]) && order.every((key) => key in args[0])) {
+        list = order.map((key) => args[0][key]);
+      }
+      if (name === 'system_seidel') list = [list[0].length, ...list];
+      return shape(kind, call(name, list));
+    };
+  }
+  return Object.freeze(api);
+}
+
+/**
+ * Load the module.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ */
+export async function load(source) {
+  let instance;
+  if (source instanceof WebAssembly.Module) instance = await WebAssembly.instantiate(source, {});
+  else instance = (await WebAssembly.instantiate(source, {})).instance;
+  const { exports } = instance;
+  const text = (address) => readText(exports.memory, address);
+  const count = exports.rm_paraxial_wasm_function_count();
+  const names = [];
+  for (let k = 0; k < count; k += 1) names.push(text(exports.rm_paraxial_wasm_function_name(k)));
+  const numbers = new Map(names.map((name, k) => [name, k]));
+  return {
+    version: text(exports.rm_paraxial_wasm_version()),
+    exports,
+    functionNames: Object.freeze(names),
+    f64: makeApi(exports, numbers, 'rm_paraxial_wasm_call'),
+    f32: makeApi(exports, numbers, 'rm_paraxial_wasm_call_f32'),
+  };
+}
