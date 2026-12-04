@@ -14,6 +14,42 @@ LATER = {
     "round_trip_q", "round_trip_gouy", "mode_matching_distances",
 }
 
+SYSTEM_MATRIX = """function result = system_matrix(elements)
+% SYSTEM_MATRIX Multiply ray matrices in the order that the light meets them.
+% Usage: result = ricemath.paraxial.system_matrix(elements)
+% Inputs: struct with real vectors a, b, c, d of one length (empty is the identity).
+% Outputs: struct with scalar a, b, c, d; single when an input is single.
+% Errors: ricemath:paraxial:<kind>, with the C field and reason.
+""" + COPYRIGHT + """    assert(isstruct(elements) && isscalar(elements), ...
+           'ricemath:paraxial:invalid_input', 'Expected a scalar struct');
+    names = {'a', 'b', 'c', 'd'};
+    count = -1;
+    narrow = false;
+    columns = cell(1, 4);
+    for k = 1:4
+        assert(isfield(elements, names{k}), ...
+               'ricemath:paraxial:invalid_input', 'Missing field: %s', names{k});
+        value = elements.(names{k});
+        assert((isa(value, 'double') || isa(value, 'single')) && ...
+               isreal(value) && ~issparse(value) && (isvector(value) || isempty(value)), ...
+               'ricemath:paraxial:invalid_input', 'Expected a real vector: %s', names{k});
+        narrow = narrow || isa(value, 'single');
+        columns{k} = double(value(:));
+        assert(count < 0 || count == numel(value), ...
+               'ricemath:paraxial:invalid_input', 'Fields differ in length');
+        count = numel(value);
+    end
+    data = ricemath_paraxial_mex('system_matrix', [columns{:}], narrow);
+    result = struct();
+    for k = 1:4
+        result.(names{k}) = data(k);
+        if narrow
+            result.(names{k}) = single(data(k));
+        end
+    end
+end
+"""
+
 
 def parse_argument(argument: str) -> tuple[str, str]:
     """Parse a C argument, rejecting unsupported declarations."""
@@ -32,6 +68,9 @@ def generate() -> tuple[dict[str, str], list[str]]:
     adapters, entries, skipped = [], [], []
     for name, signature in re.findall(r"int32_t rm_paraxial_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32") or name in LATER or name == "error_kind":
+            continue
+        if name == "system_matrix":
+            files["+ricemath/+paraxial/system_matrix.m"] = SYSTEM_MATRIX
             continue
         if "size_t" in signature or "callback" in signature:
             skipped.append(name)
