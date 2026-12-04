@@ -6,6 +6,7 @@
 #define DOCS_FENCE "```text\n"
 #define DOCS_LINES 4
 #define DOCS_LINE_MAX 256
+typedef struct { char text[DOCS_LINES][DOCS_LINE_MAX]; } DocsLines;
 static void docs_format(const XLOPER12 *out, char *text, size_t size) {
     size_t used = 0;
     text[0] = '\0';
@@ -34,7 +35,7 @@ static char *docs_read(void) {
     (void)fclose(file);
     return buffer;
 }
-static void docs_example(HMODULE dll, char lines[DOCS_LINES][DOCS_LINE_MAX]) {
+static void docs_example(HMODULE dll, DocsLines *out_lines) {
     typedef XLOPER12 *(WINAPI *F1)(double);
     typedef XLOPER12 *(WINAPI *F2)(double, double);
     typedef XLOPER12 *(WINAPI *F3)(double, double, double);
@@ -44,15 +45,15 @@ static void docs_example(HMODULE dll, char lines[DOCS_LINES][DOCS_LINE_MAX]) {
     if (thin == NULL || gee == NULL || range == NULL) { check(0); return; }
     char value[DOCS_LINE_MAX - 64];
     docs_format(thin(0.1), value, sizeof(value));
-    (void)snprintf(lines[0], DOCS_LINE_MAX, "=PARAXIAL.THIN_LENS(0.1) -> %s", value);
+    (void)snprintf(lines->text[0], DOCS_LINE_MAX, "=PARAXIAL.THIN_LENS(0.1) -> %s", value);
     docs_format(gee(0.5, 2.0), value, sizeof(value));
-    (void)snprintf(lines[1], DOCS_LINE_MAX, "=PARAXIAL.G_PARAMETER(0.5, 2) -> %s", value);
+    (void)snprintf(lines->text[1], DOCS_LINE_MAX, "=PARAXIAL.G_PARAMETER(0.5, 2) -> %s", value);
     docs_format(range(0.001, 1.064e-6, 1.0), value, sizeof(value));
-    (void)snprintf(lines[2], DOCS_LINE_MAX, "=PARAXIAL.RAYLEIGH_RANGE(0.001, 1.064e-06, 1) -> %s", value);
+    (void)snprintf(lines->text[2], DOCS_LINE_MAX, "=PARAXIAL.RAYLEIGH_RANGE(0.001, 1.064e-06, 1) -> %s", value);
     docs_format(range(-0.001, 1.064e-6, 1.0), value, sizeof(value));
-    (void)snprintf(lines[3], DOCS_LINE_MAX, "=PARAXIAL.RAYLEIGH_RANGE(-0.001, 1.064e-06, 1) -> %s", value);
+    (void)snprintf(lines->text[3], DOCS_LINE_MAX, "=PARAXIAL.RAYLEIGH_RANGE(-0.001, 1.064e-06, 1) -> %s", value);
 }
-static void docs_compare(const char *doc, const char lines[DOCS_LINES][DOCS_LINE_MAX]) {
+static void docs_compare(const char *doc, const DocsLines *lines) {
     const char *at = strstr(doc, DOCS_MARKER);
     if (at != NULL) { at = strstr(at, DOCS_FENCE); }
     if (at == NULL) { (void)fprintf(stderr, "docs: example block missing in %s\n", DOCS_PATH); check(0); return; }
@@ -60,8 +61,8 @@ static void docs_compare(const char *doc, const char lines[DOCS_LINES][DOCS_LINE
     for (unsigned i = 0; i < DOCS_LINES; ++i) {
         const char *end = strchr(at, '\n');
         const size_t length = end == NULL ? strlen(at) : (size_t)(end - at);
-        if (length != strlen(lines[i]) || strncmp(at, lines[i], length) != 0) {
-            (void)fprintf(stderr, "docs: line %u differs\n  document: %.*s\n  harness:  %s\n", i + 1, (int)length, at, lines[i]);
+        if (length != strlen(lines->text[i]) || strncmp(at, lines->text[i], length) != 0) {
+            (void)fprintf(stderr, "docs: line %u differs\n  document: %.*s\n  harness:  %s\n", i + 1, (int)length, at, lines->text[i]);
             check(0);
             return;
         }
@@ -73,9 +74,9 @@ static void docs_compare(const char *doc, const char lines[DOCS_LINES][DOCS_LINE
 static void docs_check(HMODULE dll) {
     char *doc = docs_read();
     if (doc == NULL) { (void)fprintf(stderr, "docs: cannot read %s\n", DOCS_PATH); check(0); return; }
-    char lines[DOCS_LINES][DOCS_LINE_MAX];
-    docs_example(dll, lines);
-    docs_compare(doc, lines);
+    DocsLines lines;
+    docs_example(dll, &lines);
+    docs_compare(doc, &lines);
     static const char *const ids[] = {
 #define UDF(c, id, shape, help) "PARAXIAL." #id,
 #include "udf_list.h"
