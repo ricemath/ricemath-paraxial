@@ -95,6 +95,8 @@ my $default   = File::Spec->rel2abs(
 );
 my $selected = $ENV{RICEMATH_PARAXIAL_LIB} // $default;
 my $ffi      = FFI::Platypus->new( api => 2 );
+my @handles;
+END { ${$_} = undef for @handles; undef $ffi; }
 my $missing
     = { reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default" };
 
@@ -122,6 +124,7 @@ sub binding {
     my @types
         = map { $_->[0] eq 'elements' ? 'opaque' : kind_type( $_->[1], $suffix, $scalar ) } @inputs;
     my $native;
+    push @handles, \$native;
     return sub {
         $native //= library()->function(
             "rm_paraxial_$name$suffix",
