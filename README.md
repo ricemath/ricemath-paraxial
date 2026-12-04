@@ -144,3 +144,5 @@ The validation descriptions name numpy 2.5.5 for route X; its licence is BSD-3-C
 See [PROVENANCE.md](PROVENANCE.md) for source use and [NOTICE](NOTICE) for third-party notices.
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
+
+- [Excel XLL](docs/excel-xll.md)
