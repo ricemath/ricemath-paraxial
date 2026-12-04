@@ -2,6 +2,7 @@ package Math::RiceMath::Paraxial;
 use 5.020;
 use strict;
 use warnings;
+use Symbol qw(qualify_to_ref);
 use Exporter qw(import);
 use Math::RiceMath::Paraxial::FFI;
 our $VERSION = '0.1.0';
@@ -12,7 +13,7 @@ for my $row (@Math::RiceMath::Paraxial::FFI::TABLE) {
         my $name = $row->[0] . $suffix;
         no strict 'refs'
             ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined public functions.
-        *{$name} = Math::RiceMath::Paraxial::FFI::binding( $row, $suffix );
+        *{qualify_to_ref($name, __PACKAGE__)} = Math::RiceMath::Paraxial::FFI::binding( $row, $suffix );
         push @EXPORT_OK, $name;
     }
 }
