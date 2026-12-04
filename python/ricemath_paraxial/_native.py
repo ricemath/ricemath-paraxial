@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """C layouts and explicit prototypes in native export order."""
 
 import ctypes as ct
@@ -17,74 +18,95 @@ FIELDS = {
     "Complex": "re im",
     "Waist": "radius position",
     "Image": "distance magnification",
-    "CardinalPoints": "power front_focal_point back_focal_point front_principal_point back_principal_point front_nodal_point back_nodal_point",
+    "CardinalPoints": (
+        "power front_focal_point back_focal_point front_principal_point "
+        "back_principal_point front_nodal_point back_nodal_point"
+    ),
     "SeidelSums": "spherical coma astigmatism petzval distortion",
 }
 PUBLIC_TYPES = {
-    name: make_dataclass(name, [(f, float) for f in fields.split()], frozen=True)
+    name: make_dataclass(name, [(f, f) for f in fields.split()], frozen=True)
     for name, fields in FIELDS.items()
 }
 STRUCTS = {
     (name, suffix): type(
-        name + suffix, (ct.Structure,), {"_fields_": [(f, scalar) for f in fields.split()]}
+        name + suffix,
+        (ct.Structure,),
+        {"_fields_": [(f, scalar) for f in fields.split()]},
     )
     for name, fields in FIELDS.items()
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float))
 }
 
 
-class Detail(ct.Structure):
-    """Caller-owned, zero-initialized error detail from the C header."""
-
-    _fields_ = [
-        ("code", ct.c_int32),
-        ("set", ct.c_uint32),
-        ("expected", ct.c_uint64),
-        ("found", ct.c_uint64),
-        ("index", ct.c_uint64),
-        ("expected_value", ct.c_double),
-        ("found_value", ct.c_double),
-        ("field", ct.c_char * 32),
-        ("reason", ct.c_char * 128),
-    ]
+Detail = type(
+    "Detail",
+    (ct.Structure,),
+    {
+        "_fields_": list(
+            zip(
+                [
+                    "code",
+                    "set",
+                    "expected",
+                    "found",
+                    "index",
+                    "expected_value",
+                    "found_value",
+                    "field",
+                    "reason",
+                ],
+                [
+                    ct.c_int32,
+                    ct.c_uint32,
+                    *[ct.c_uint64] * 3,
+                    *[ct.c_double] * 2,
+                    ct.c_char * 32,
+                    ct.c_char * 128,
+                ],
+                strict=True,
+            ),
+        ),
+    },
+)
 
 
 # Each line is name, inputs (name:kind), output kinds; outputs and detail are last.
 TABLE = """
-propagation distance:float RayMatrix
-thin_lens focal_length:float RayMatrix
-curved_mirror curvature:float RayMatrix
-curved_interface curvature:float,index_before:float,index_after:float RayMatrix
+propagation distance:f RayMatrix
+thin_lens focal_length:f RayMatrix
+curved_mirror curvature:f RayMatrix
+curved_interface curvature:f,index_before:f,index_after:f RayMatrix
 compose second:RayMatrix,first:RayMatrix RayMatrix
 trace_ray m:RayMatrix,ray:Ray Ray
-determinant m:RayMatrix float
-rayleigh_range waist_radius:float,wavelength:float,index:float float
-beam_radius waist_radius:float,rayleigh_range:float,z:float float
-wavefront_curvature rayleigh_range:float,z:float float
-gouy_phase rayleigh_range:float,z:float float
-divergence_half_angle waist_radius:float,wavelength:float,index:float float
-waist_from_beam beam_radius:float,curvature:float,wavelength:float,index:float Waist
+determinant m:RayMatrix f
+rayleigh_range waist_radius:f,wavelength:f,index:f f
+beam_radius waist_radius:f,rayleigh_range:f,z:f f
+wavefront_curvature rayleigh_range:f,z:f f
+gouy_phase rayleigh_range:f,z:f f
+divergence_half_angle waist_radius:f,wavelength:f,index:f f
+waist_from_beam beam_radius:f,curvature:f,wavelength:f,index:f Waist
 transform_q m:RayMatrix,q:Complex Complex
-waist_after_system m:RayMatrix,waist:Waist,wavelength:float,index_in:float,index_out:float Waist
-g_parameter length:float,curvature:float float
-cavity_waist length:float,curvature_1:float,curvature_2:float,wavelength:float Waist
-gouy_phase_one_pass length:float,curvature_1:float,curvature_2:float float
-thick_lens_matrix curvature_1:float,curvature_2:float,thickness:float,lens_index:float,medium_index:float RayMatrix
-thick_lens_focal_length curvature_1:float,curvature_2:float,thickness:float,lens_index:float,medium_index:float float
-thin_lens_image focal_length:float,object_distance:float Image
-cardinal_points m:RayMatrix,index_in:float,index_out:float CardinalPoints
-surface_seidel curvature:float,index_before:float,index_after:float,marginal:Ray,chief:Ray SeidelSums
-grin_medium length:float,gradient:float RayMatrix
-real_refract curvature:float,index_before:float,index_after:float,ray:Ray Ray
-real_transfer distance:float,ray:Ray Ray
-abbe_number index_d:float,index_f:float,index_c:float float
-partial_dispersion index_short:float,index_long:float,index_f:float,index_c:float float
-axial_colour focal_length:float,abbe:float float
-secondary_spectrum focal_length:float,partial_1:float,abbe_1:float,partial_2:float,abbe_2:float float
-stop_shift_seidel sums:SeidelSums,e:float SeidelSums
-thin_lens_seidel power:float,lens_index:float,shape:float,position:float,height:float,lagrange:float SeidelSums
-best_form_shape lens_index:float,position:float float
-mirror_spot_radii length:float,curvature_1:float,curvature_2:float,wavelength:float float,float
+waist_after_system m:RayMatrix,waist:Waist,wavelength:f,index_in:f,index_out:f Waist
+g_parameter length:f,curvature:f f
+cavity_waist length:f,curvature_1:f,curvature_2:f,wavelength:f Waist
+gouy_phase_one_pass length:f,curvature_1:f,curvature_2:f f
+thick_lens_matrix curvature_1:f,curvature_2:f,thickness:f,lens_index:f,medium_index:f RayMatrix
+thick_lens_focal_length curvature_1:f,curvature_2:f,thickness:f,lens_index:f,medium_index:f f
+thin_lens_image focal_length:f,object_distance:f Image
+cardinal_points m:RayMatrix,index_in:f,index_out:f CardinalPoints
+surface_seidel curvature:f,index_before:f,index_after:f,marginal:Ray,chief:Ray SeidelSums
+grin_medium length:f,gradient:f RayMatrix
+real_refract curvature:f,index_before:f,index_after:f,ray:Ray Ray
+real_transfer distance:f,ray:Ray Ray
+abbe_number index_d:f,index_f:f,index_c:f f
+partial_dispersion index_short:f,index_long:f,index_f:f,index_c:f f
+axial_colour focal_length:f,abbe:f f
+secondary_spectrum focal_length:f,partial_1:f,abbe_1:f,partial_2:f,abbe_2:f f
+stop_shift_seidel sums:SeidelSums,e:f SeidelSums
+thin_lens_seidel power:f,lens_index:f,shape:f,position:f,height:f,lagrange:f SeidelSums
+best_form_shape lens_index:f,position:f f
+mirror_spot_radii length:f,curvature_1:f,curvature_2:f,wavelength:f f,float
 system_matrix elements:RayMatrix,elements_len:size RayMatrix
 """
 FUNCTIONS = {}
@@ -96,11 +118,11 @@ for line in TABLE.splitlines():
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
         inputs = [pair.split(":") for pair in parameters.split(",")]
         kinds = {
-            "float": scalar,
+            "f": scalar,
             "size": ct.c_size_t,
             **{n: ct.POINTER(STRUCTS[n, suffix]) for n in FIELDS},
         }
-        outputs = [scalar if n == "float" else STRUCTS[n, suffix] for n in returns.split(",")]
+        outputs = [scalar if n == "f" else STRUCTS[n, suffix] for n in returns.split(",")]
         FUNCTIONS[base + suffix] = (inputs, outputs, suffix)
         PROTOTYPES[base + suffix] = (
             ct.c_int32,
