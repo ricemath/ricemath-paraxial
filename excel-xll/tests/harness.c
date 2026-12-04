@@ -7,7 +7,6 @@
 #include <errhandlingapi.h>
 #include <libloaderapi.h>
 #include "ricemath_paraxial.h"
-#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -20,9 +19,9 @@ static int coerce_failure, register_failure;
 static void verify(int ok, int line) { if (!ok) { ++failures; (void)fprintf(stderr,"XLL check failed at line %d\n",line); } }
 #define check(condition) verify((condition), __LINE__)
 static int text_equal(const XLOPER12 *v, const char *s) {
-    size_t n = strlen(s);
+    uint64_t n = strlen(s);
     if (v->xltype != xltypeStr || v->val.str == NULL || n != v->val.str[0]) { return 0; }
-    for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (XCHAR)(unsigned char)s[i]) { return 0; } }
+    for (uint64_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (XCHAR)(unsigned char)s[i]) { return 0; } }
     return 1;
 }
 static int registration(int count, XLOPER12 **args, XLOPER12 *out) {
@@ -46,10 +45,10 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args
 static int same_bits(double a, double b) {
     uint64_t x; uint64_t y; memcpy(&x,&a,sizeof(x)); memcpy(&y,&b,sizeof(y)); return x == y;
 }
-static void parity(const XLOPER12 *out, const double *expected, size_t n) {
+static void parity(const XLOPER12 *out, const double *expected, uint64_t n) {
     if (n == 1) { check(out->xltype == xltypeNum && same_bits(out->val.num,*expected)); return; }
     if (out->xltype != xltypeMulti || out->val.array.rows != 1 || out->val.array.columns != (int32_t)n) { check(0); return; }
-    for (size_t i = 0; i < n; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum && same_bits(out->val.array.lparray[i].val.num,expected[i])); }
+    for (uint64_t i = 0; i < n; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum && same_bits(out->val.array.lparray[i].val.num,expected[i])); }
 }
 static void error_is(const XLOPER12 *out, int error) { check(out->xltype == xltypeErr && out->val.err == error); }
 int main(int argc, char **argv) {
@@ -65,7 +64,7 @@ int main(int argc, char **argv) {
     Info info = (Info)(void (*)(void))GetProcAddress(dll, "xlAddInManagerInfo12");
     if (open == NULL || close == NULL || info == NULL) { return 1; }
     check(open() == 1);
-    for (size_t i = 0; i < 4; ++i) { check(registered[i] == 1); }
+    for (uint64_t i = 0; i < 4; ++i) { check(registered[i] == 1); }
     XLOPER12 cells[4] = {{.val.num=1,.xltype=xltypeNum},{.val.num=0.2,.xltype=xltypeNum},{.val.num=-2,.xltype=xltypeNum},{.val.num=0.6,.xltype=xltypeNum}};
     XLOPER12 m = {.val.array={cells,2,2},.xltype=xltypeMulti};
     XLOPER12 pair[2] = {{.val.num=0.1,.xltype=xltypeNum},{.val.num=0.3,.xltype=xltypeNum}};

@@ -3,7 +3,6 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_paraxial.h"
-#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 static ExcelCallback callback;
@@ -12,9 +11,9 @@ static int Excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     return callback == NULL ? -1 : callback(fn, count, args, out);
 }
 static void text(XLOPER12 *out, XCHAR *buffer, const char *s) {
-    size_t n = strlen(s);
+    uint64_t n = strlen(s);
     if (n > 255) { n=255; }
-    for (size_t i=0; i<n; ++i) { buffer[i+1] = (XCHAR)(unsigned char)s[i]; }
+    for (uint64_t i=0; i<n; ++i) { buffer[i+1] = (XCHAR)(unsigned char)s[i]; }
     buffer[0] = (XCHAR)n; out->xltype = xltypeStr; out->val.str = buffer;
 }
 static XLOPER12 *error(int code) { result.xltype=xltypeErr; result.val.err=code; return &result; }
@@ -76,7 +75,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *acti
 static int register_udf(XLOPER12 *module, const char *function, const char *type, const char *name, const char *help) {
     XCHAR buffers[9][256]; XLOPER12 fields[9]; XLOPER12 answer={0}; XLOPER12 *args[10]={module};
     const char *strings[]={function,type,name,"","1","ricemath paraxial","","",help};
-    for (size_t i=0; i<9; ++i) {
+    for (uint64_t i=0; i<9; ++i) {
         if (i == 4) { fields[i]=(XLOPER12){.val.num=1,.xltype=xltypeNum}; }
         else { text(&fields[i],buffers[i],strings[i]); }
         args[i+1]=&fields[i];
