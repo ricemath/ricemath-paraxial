@@ -47,11 +47,11 @@ static int text_equal(const XLOPER12 *v, const char *s) {
 }
 static int registration(int count, XLOPER12 **args, XLOPER12 *out) {
         check(count == 10 && text_equal(args[7], "ricemath paraxial"));
-        unsigned i = 0;
-#define UDF(c, id, shape, help) if (text_equal(args[1], "xll_" #c)) { ++registered[i]; check(text_equal(args[2], EXPECT_##shape) && text_equal(args[3], "PARAXIAL." #id) && text_equal(args[9], help)); } ++i;
+        static const struct { const char *function; const char *type; const char *name; const char *help; } rows[]={
+#define UDF(c, id, shape, help) {"xll_" #c, EXPECT_##shape, "PARAXIAL." #id, help},
 #include "udf_list.h"
 #undef UDF
-        (void)i;
+        }; for (size_t i=0; i<sizeof(rows)/sizeof(rows[0]); ++i) { if (text_equal(args[1],rows[i].function)) { ++registered[i]; check(text_equal(args[2],rows[i].type) && text_equal(args[3],rows[i].name) && text_equal(args[9],rows[i].help)); } }
         out->xltype = register_failure ? xltypeErr : xltypeNum; out->val.num = 1.0; return xlretSuccess;
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
