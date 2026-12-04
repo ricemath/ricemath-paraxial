@@ -3,6 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Carp    qw(croak);
+use English qw(-no_match_vars);
 use FindBin qw($Bin);
 use lib "$Bin/lib";
 require Test2::V0;
@@ -11,6 +12,16 @@ require Replay;
 
 my $path = $ENV{RICEMATH_PARAXIAL_RESULTS}
     or croak "RICEMATH_PARAXIAL_RESULTS must name the native fixture results file";
+
+# Given no results variable, when this test runs, then it fails and names the variable.
+{
+    local $ENV{RICEMATH_PARAXIAL_RESULTS} = undef;
+    delete $ENV{RICEMATH_PARAXIAL_RESULTS};
+    my $returned = do "$Bin/10-replay.t";
+    my $error    = $EVAL_ERROR;
+    ok( !defined $returned, 'Unset results variable fails' );
+    like( $error, qr/RICEMATH_PARAXIAL_RESULTS/xms, 'Failure names the results variable' );
+}
 my $replay = Replay::run($path);
 
 # Given the catalog, when inspected, then only the owner-listed exports are absent.
@@ -29,6 +40,9 @@ is( $replay->{unseen}, [],             'Every function has a row in both precisi
 
 # Given each available row, when called publicly, then status, bits and field match Rust.
 note($_) for @{ $replay->{messages} };
+note(
+    "Status differences: $replay->{status_differences}; bit differences: $replay->{bit_differences}; field differences: $replay->{field_differences}"
+);
 note(
     "Rows: $replay->{count}; replayed: $replay->{replayed}; skipped: $replay->{skip_count}; differences: $replay->{differences}"
 );
