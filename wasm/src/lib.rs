@@ -328,7 +328,7 @@ mod tests {
             42 [1.0, 0.5, -0.5, 1.25, 3.0] |a, b, c, d, _n| matrix::matrix_power(mx(a, b, c, d), 3).map(|m| [m.a, m.b, m.c, m.d]);
             43 [0.1, 1.0, 1.5, 0.5, 0.1] |a, b, c, d, e| matrix::real_refract(a, b, c, Ray { height: d, slope: e }).map(|y| [y.height, y.slope]);
             44 [0.5, 0.5, 0.1] |a, b, c| matrix::real_transfer(a, Ray { height: b, slope: c }).map(|y| [y.height, y.slope]);
-            45 [2.0, 0.1, -0.1, 1.0, 1.5, 1.0, 0.2, 1.0, 0.0, 0.0, 0.5] |s, a, b, c, d, e, f, g, h, i, j| seidel::system_seidel(&[a, b], &[c, d, e], &[f], Ray { height: g, slope: h }, Ray { height: i, slope: j }).map(|x| [x.spherical, x.coma, x.astigmatism, x.petzval, x.distortion]).map(|v| { let _ = s; v });
+            45 [2.0, 0.1, -0.1, 1.0, 1.5, 1.0, 0.2, 1.0, 0.0, 0.0, 0.5] |_s, a, b, c, d, e, f, g, h, i, j| seidel::system_seidel(&[a, b], &[c, d, e], &[f], Ray { height: g, slope: h }, Ray { height: i, slope: j }).map(|x| [x.spherical, x.coma, x.astigmatism, x.petzval, x.distortion]);
             46 [1.0, 0.5, 0.25, 0.125, 0.0625, 2.0] |a, b, c, d, e, f| seidel::stop_shift_seidel(SeidelSums { spherical: a, coma: b, astigmatism: c, petzval: d, distortion: e }, f).map(|x| [x.spherical, x.coma, x.astigmatism, x.petzval, x.distortion]);
             47 [2.0, 1.5, 0.5, 0.0, 1.0, 0.1] |a, b, c, d, e, f| seidel::thin_lens_seidel(a, b, c, d, e, f).map(|x| [x.spherical, x.coma, x.astigmatism, x.petzval, x.distortion]);
             48 [1.5, 0.0] |a, b| seidel::best_form_shape(a, b).map(|v| [v]);

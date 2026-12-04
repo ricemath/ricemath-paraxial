@@ -50,6 +50,13 @@ Function numbers (numbers 0 to 24 are the C library order; part 1 gives calls fo
 
 | No | Function | Arguments | Result |
 | --- | --- | --- | --- |
+| 0 | `propagation` | distance | matrix (4) |
+| 1 | `thin_lens` | focal_length | matrix (4) |
+| 2 | `curved_mirror` | curvature | matrix (4) |
+| 3 | `curved_interface` | curvature, index_before, index_after | matrix (4) |
+| 4 | `compose` | second (4), first (4) | matrix (4) |
+| 5 | `trace_ray` | matrix (4), ray (2) | ray (2) |
+| 6 | `determinant` | matrix (4) | 1 |
 | 7 | `rayleigh_range` | waist_radius, wavelength, index | 1 |
 | 8 | `beam_radius` | waist_radius, rayleigh_range, z | 1 |
 | 9 | `wavefront_curvature` | rayleigh_range, z | 1 |
@@ -61,8 +68,13 @@ Function numbers (numbers 0 to 24 are the C library order; part 1 gives calls fo
 | 15 | `g_parameter` | length, curvature | 1 |
 | 16 | `cavity_waist` | length, curvature_1, curvature_2, wavelength | waist (2) |
 | 17 | `gouy_phase_one_pass` | length, curvature_1, curvature_2 | 1 |
+| 18 | `thick_lens_matrix` | curvature_1, curvature_2, thickness, lens_index, medium_index | matrix (4) |
+| 19 | `thick_lens_focal_length` | curvature_1, curvature_2, thickness, lens_index, medium_index | 1 |
+| 20 | `thin_lens_image` | focal_length, object_distance | image (2) |
 | 21 | `cardinal_points` | matrix (4), index_in, index_out | 7 |
+| 22 | `surface_seidel` | curvature, index_before, index_after, marginal (2), chief (2) | sums (5) |
 | 23 | `mirror_spot_radii` | length, curvature_1, curvature_2, wavelength | 2 |
+| 24 | `system_matrix` | elements: 4 values each, any number | matrix (4) |
 | 25 | `mode_overlap` | q1 (2), q2 (2) | 1 |
 | 26 | `mode_matching_distances` | waist_in, waist_out, focal_length, wavelength, index | 2 |
 | 27 | `system_image` | matrix (4), object_distance | image (2) |
