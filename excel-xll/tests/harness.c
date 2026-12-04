@@ -8,6 +8,7 @@
 #include <libloaderapi.h>
 #include "ricemath_paraxial.h"
 #include <stddef.h>
+#include <corecrt.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -46,7 +47,7 @@ static int text_equal(const XLOPER12 *v, const char *s) {
     return 1;
 }
 static int registration(int count, XLOPER12 **args, XLOPER12 *out) {
-        check(count == 10 && text_equal(args[7], "ricemath paraxial"));
+        check(count == 10 && text_equal(args[6], "ricemath paraxial"));
         static const struct { const char *function; const char *type; const char *name; const char *help; } rows[]={
 #define UDF(c, id, shape, help) {"xll_" #c, EXPECT_##shape, "PARAXIAL." #id, help},
 #include "udf_list.h"
