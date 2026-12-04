@@ -11,8 +11,6 @@ our @EXPORT_OK;
 for my $row (@Math::RiceMath::Paraxial::FFI::TABLE) {
     for my $suffix ( '', '_f32' ) {
         my $name = $row->[0] . $suffix;
-        no strict 'refs'
-            ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined public functions.
         *{ qualify_to_ref( $name, __PACKAGE__ ) }
             = Math::RiceMath::Paraxial::FFI::binding( $row, $suffix );
         push @EXPORT_OK, $name;

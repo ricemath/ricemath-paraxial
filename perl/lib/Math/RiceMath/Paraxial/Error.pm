@@ -35,8 +35,6 @@ sub from_detail {
 for my $name (
     qw(status kind kind_name field reason position expected found index expected_value found_value))
 {
-    no strict 'refs'
-        ;   ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the fixed accessor list.
     *{ qualify_to_ref( $name, __PACKAGE__ ) } = sub { return $_[0]->{$name}; };
 }
 
