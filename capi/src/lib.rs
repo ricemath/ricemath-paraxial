@@ -324,7 +324,7 @@ macro_rules! export_spots {
         export_spots!($name, $t, cavity::mirror_spot_radii, (length, curvature_1, curvature_2, wavelength), (out_mirror_1, out_mirror_2));
     };
     ($name:ident, $t:ty, $module:ident::$core:ident, ($($arg:ident),+), ($first:ident, $second:ident)) => {
-        /// Two result lengths in input length units; all scalar inputs use the core conventions.
+        /// Two scalar results in the units defined by the corresponding core function.
         ///
         /// # Safety
         /// Each output must be non-null, aligned and writable for one scalar.

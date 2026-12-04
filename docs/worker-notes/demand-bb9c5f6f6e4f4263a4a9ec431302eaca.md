@@ -2,3 +2,5 @@ Verify the already merged C exports against the seven-function work packet.
 Complete missing source, replay, smoke and documentation changes without changing core formulas.
 Regenerate dependent headers and wrappers, then run focused C tests and the project gate.
 Existing head contains all seven exports and their unit, smoke and replay tests; checking inherited implementation and compatibility gates.
+Focused C tests passed: 54 unit, 12 replay, 2 thread tests. Found stale Perl test expecting three C symbols to be absent; updated only C availability expectations and deferred-binding wording.
+Regenerated the C header. MATLAB generator has no --write option; its default write mode succeeds and --check passes without generated changes. Full gate continues.

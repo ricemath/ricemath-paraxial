@@ -29,11 +29,11 @@ my %missing = map { $_ => 1 } @missing;
 my $header  = text("$root/capi/include/ricemath_paraxial.h");
 my %exports = map { $_ => 1 } $header =~ /int32_t\s+rm_paraxial_(\w+)\(/gxms;
 
-# Given this row's names, when compared to C, then only the owner-listed names are absent.
-is( [ sort grep { !$exports{$_} } @requested ], [ sort @missing ], 'Exact missing C exports' );
+# Given this row's names, when compared to C, then all have C exports.
+is( [ sort grep { !$exports{$_} } @requested ], [], 'All requested C exports exist' );
 for my $name (@requested) {
     for my $suffix ( q{}, '_f32' ) {
-        is( !!$exports{"$name$suffix"}, !$missing{$name}, "$name$suffix C availability" );
+        is( !!$exports{"$name$suffix"}, 1, "$name$suffix C availability" );
         is( !!Math::RiceMath::Paraxial->can("$name$suffix"),
             !$missing{$name}, "$name$suffix Perl availability" );
     }
@@ -91,7 +91,7 @@ sub replay {
         next if !$requested{$base};
         if ( $missing{$base} ) {
             $skipped{$base}++;
-        SKIP: { skip( "Missing C export: $base ($case)", 1 ); }
+        SKIP: { skip( "Deferred Perl binding: $base ($case)", 1 ); }
             next;
         }
         my $name   = $base . ( $precision eq 'f32' ? '_f32' : q{} );
@@ -120,7 +120,7 @@ sub replay {
     return;
 }
 replay();
-is( [ sort keys %skipped ], [ sort @missing ], 'Replay skips exactly the missing names' );
+is( [ sort keys %skipped ], [ sort @missing ], 'Replay skips exactly the deferred Perl names' );
 for my $base ( grep { !$missing{$_} } @requested ) {
     for my $suffix ( q{}, '_f32' ) {
         my $name = "$base$suffix";
