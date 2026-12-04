@@ -7,3 +7,4 @@ Regenerated the C header. MATLAB generator has no --write option; its default wr
 Gate has passed fixture checks, lint, workspace tests and C unit/replay/thread tests; continuing no_std and language checks.
 C99 smoke passed 297 checks; generated header matches and no_std microcontroller build proceeds. All seven requested functions remain present with no signature changes or skips.
 C microcontroller static library and static/shared examples passed. WASM types and 6,658-row bit replay passed; gate now checks Go and remaining bindings.
+Go lint reports zero issues; Go race tests and benchmarks pass. Gate continues cross builds; cache write warnings are sandbox-only and have not failed checks.
