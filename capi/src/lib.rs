@@ -232,8 +232,12 @@ macro_rules! check_pointer {
     };
 }
 macro_rules! read_input {
-    (u32, $arg:ident) => { $arg };
-    (i32, $arg:ident) => { $arg };
+    (u32, $arg:ident) => {
+        $arg
+    };
+    (i32, $arg:ident) => {
+        $arg
+    };
     (T, $arg:ident) => {
         $arg
     };
@@ -310,11 +314,11 @@ export!("Matrix from inverse length power, principal points and dimensionless in
 export!("Dimensionless stable round-trip half trace; determinant one required.", rm_paraxial_round_trip_stability, rm_paraxial_round_trip_stability_f32, cavity::round_trip_stability, (m: RayMatrix) -> T);
 export!("Stable round-trip q in matrix length units; determinant one required.", rm_paraxial_round_trip_q, rm_paraxial_round_trip_q_f32, cavity::round_trip_q, (m: RayMatrix) -> Complex);
 export!("Round-trip Gouy phase in radians; determinant one required.", rm_paraxial_round_trip_gouy, rm_paraxial_round_trip_gouy_f32, cavity::round_trip_gouy, (m: RayMatrix) -> T);
-export!("Core rayleigh_range_m2 result in the input length convention.", rm_paraxial_rayleigh_range_m2, rm_paraxial_rayleigh_range_m2_f32, gaussian::rayleigh_range_m2, (waist_radius: T, wavelength: T, index: T, m2: T) -> T);
-export!("Core divergence_half_angle_m2 result in the input length convention.", rm_paraxial_divergence_half_angle_m2, rm_paraxial_divergence_half_angle_m2_f32, gaussian::divergence_half_angle_m2, (waist_radius: T, wavelength: T, index: T, m2: T) -> T);
-export!("Core gouy_phase_hermite_gauss result in the input length convention.", rm_paraxial_gouy_phase_hermite_gauss, rm_paraxial_gouy_phase_hermite_gauss_f32, gaussian::gouy_phase_hermite_gauss, (rayleigh_range: T, z: T, m: u32, n: u32) -> T);
-export!("Core gouy_phase_laguerre_gauss result in the input length convention.", rm_paraxial_gouy_phase_laguerre_gauss, rm_paraxial_gouy_phase_laguerre_gauss_f32, gaussian::gouy_phase_laguerre_gauss, (rayleigh_range: T, z: T, p: u32, l: i32) -> T);
-export!("Core matrix_power result in the input length convention.", rm_paraxial_matrix_power, rm_paraxial_matrix_power_f32, matrix::matrix_power, (m: RayMatrix, n: u32) -> RayMatrix);
+export!("Core `rayleigh_range_m2` result in the input length convention.", rm_paraxial_rayleigh_range_m2, rm_paraxial_rayleigh_range_m2_f32, gaussian::rayleigh_range_m2, (waist_radius: T, wavelength: T, index: T, m2: T) -> T);
+export!("Core `divergence_half_angle_m2` result in the input length convention.", rm_paraxial_divergence_half_angle_m2, rm_paraxial_divergence_half_angle_m2_f32, gaussian::divergence_half_angle_m2, (waist_radius: T, wavelength: T, index: T, m2: T) -> T);
+export!("Core `gouy_phase_hermite_gauss` result in the input length convention.", rm_paraxial_gouy_phase_hermite_gauss, rm_paraxial_gouy_phase_hermite_gauss_f32, gaussian::gouy_phase_hermite_gauss, (rayleigh_range: T, z: T, m: u32, n: u32) -> T);
+export!("Core `gouy_phase_laguerre_gauss` result in the input length convention.", rm_paraxial_gouy_phase_laguerre_gauss, rm_paraxial_gouy_phase_laguerre_gauss_f32, gaussian::gouy_phase_laguerre_gauss, (rayleigh_range: T, z: T, p: u32, l: i32) -> T);
+export!("Core `matrix_power` result in the input length convention.", rm_paraxial_matrix_power, rm_paraxial_matrix_power_f32, matrix::matrix_power, (m: RayMatrix, n: u32) -> RayMatrix);
 macro_rules! export_spots {
     ($name:ident, $t:ty) => {
         export_spots!($name, $t, cavity::mirror_spot_radii, (length, curvature_1, curvature_2, wavelength), (out_mirror_1, out_mirror_2));
@@ -371,16 +375,42 @@ export_spots!(
     (waist_in, waist_out, focal_length, wavelength, index),
     (out_distance_in, out_distance_out)
 );
-export_spots!(rm_paraxial_achromat_powers, f64, lens::achromat_powers, (power, abbe_1, abbe_2), (out_power_1, out_power_2));
-export_spots!(rm_paraxial_achromat_powers_f32, f32, lens::achromat_powers, (power, abbe_1, abbe_2), (out_power_1, out_power_2));
+export_spots!(
+    rm_paraxial_achromat_powers,
+    f64,
+    lens::achromat_powers,
+    (power, abbe_1, abbe_2),
+    (out_power_1, out_power_2)
+);
+export_spots!(
+    rm_paraxial_achromat_powers_f32,
+    f32,
+    lens::achromat_powers,
+    (power, abbe_1, abbe_2),
+    (out_power_1, out_power_2)
+);
 unsafe fn seidel_system<T: Float>(
     slices: [(*const T, usize); 3],
     rays: (*const RmParaxialRay<T>, *const RmParaxialRay<T>),
     out: *mut RmParaxialSeidelSums<T>,
 ) -> Result<(), Fault> {
-    let [(curvatures, curvatures_len), (indices, indices_len), (gaps, gaps_len)] = slices;
+    let [
+        (curvatures, curvatures_len),
+        (indices, indices_len),
+        (gaps, gaps_len),
+    ] = slices;
     let (marginal, chief) = rays;
-    let names = &["curvatures", "curvatures_len", "indices", "indices_len", "gaps", "gaps_len", "marginal", "chief", "out"];
+    let names = &[
+        "curvatures",
+        "curvatures_len",
+        "indices",
+        "indices_len",
+        "gaps",
+        "gaps_len",
+        "marginal",
+        "chief",
+        "out",
+    ];
     check_pointer!(Input, curvatures, names);
     check_pointer!(Input, indices, names);
     check_pointer!(Input, gaps, names);
@@ -388,9 +418,16 @@ unsafe fn seidel_system<T: Float>(
     check_pointer!(Ray, chief, names);
     check_pointer!(Output, out, names);
     // Validate lengths before constructing slices, including their Rust byte-size limit.
-    for ((_, len), name) in slices.into_iter().zip(["curvatures_len", "indices_len", "gaps_len"]) {
+    for ((_, len), name) in slices
+        .into_iter()
+        .zip(["curvatures_len", "indices_len", "gaps_len"])
+    {
         if len > usize::try_from(isize::MAX).unwrap_or(0) / size_of::<T>() {
-            return Err(Fault::new(positioned(RM_PARAXIAL_INVALID_INPUT, name, names), name, "slice byte length exceeds isize::MAX"));
+            return Err(Fault::new(
+                positioned(RM_PARAXIAL_INVALID_INPUT, name, names),
+                name,
+                "slice byte length exceeds isize::MAX",
+            ));
         }
     }
     // SAFETY: caller supplies initialized, aligned arrays of the declared lengths; nulls and sizes checked.
@@ -402,7 +439,11 @@ unsafe fn seidel_system<T: Float>(
     let marginal = read_input!(Ray, marginal);
     let chief = read_input!(Ray, chief);
     // SAFETY: output is writable by contract; invoke finishes the core read before writing it.
-    unsafe { invoke(out, names, || ricemath_paraxial::seidel::system_seidel(curvatures, indices, gaps, marginal, chief)) }
+    unsafe {
+        invoke(out, names, || {
+            ricemath_paraxial::seidel::system_seidel(curvatures, indices, gaps, marginal, chief)
+        })
+    }
 }
 /// System Seidel sums in input length units, with dimensionless indices and slopes.
 ///
@@ -412,14 +453,29 @@ unsafe fn seidel_system<T: Float>(
 /// Inputs may overlap out; detail is null or writable and disjoint from all arguments.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_paraxial_system_seidel(
-    curvatures: *const f64, curvatures_len: usize,
-    indices: *const f64, indices_len: usize,
-    gaps: *const f64, gaps_len: usize,
-    marginal: *const RmParaxialRay<f64>, chief: *const RmParaxialRay<f64>,
-    out: *mut RmParaxialSeidelSums<f64>, detail: *mut RmParaxialErrorDetail,
+    curvatures: *const f64,
+    curvatures_len: usize,
+    indices: *const f64,
+    indices_len: usize,
+    gaps: *const f64,
+    gaps_len: usize,
+    marginal: *const RmParaxialRay<f64>,
+    chief: *const RmParaxialRay<f64>,
+    out: *mut RmParaxialSeidelSums<f64>,
+    detail: *mut RmParaxialErrorDetail,
 ) -> i32 {
     // SAFETY: caller provides the documented validity; helper checks nulls and byte lengths.
-    let result = unsafe { seidel_system([(curvatures, curvatures_len), (indices, indices_len), (gaps, gaps_len)], (marginal, chief), out) };
+    let result = unsafe {
+        seidel_system(
+            [
+                (curvatures, curvatures_len),
+                (indices, indices_len),
+                (gaps, gaps_len),
+            ],
+            (marginal, chief),
+            out,
+        )
+    };
     // SAFETY: caller provides a disjoint writable detail, or null.
     unsafe { finish(result, detail) }
 }
@@ -431,14 +487,29 @@ pub unsafe extern "C" fn rm_paraxial_system_seidel(
 /// Inputs may overlap out; detail is null or writable and disjoint from all arguments.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_paraxial_system_seidel_f32(
-    curvatures: *const f32, curvatures_len: usize,
-    indices: *const f32, indices_len: usize,
-    gaps: *const f32, gaps_len: usize,
-    marginal: *const RmParaxialRay<f32>, chief: *const RmParaxialRay<f32>,
-    out: *mut RmParaxialSeidelSums<f32>, detail: *mut RmParaxialErrorDetail,
+    curvatures: *const f32,
+    curvatures_len: usize,
+    indices: *const f32,
+    indices_len: usize,
+    gaps: *const f32,
+    gaps_len: usize,
+    marginal: *const RmParaxialRay<f32>,
+    chief: *const RmParaxialRay<f32>,
+    out: *mut RmParaxialSeidelSums<f32>,
+    detail: *mut RmParaxialErrorDetail,
 ) -> i32 {
     // SAFETY: caller provides the documented validity; helper checks nulls and byte lengths.
-    let result = unsafe { seidel_system([(curvatures, curvatures_len), (indices, indices_len), (gaps, gaps_len)], (marginal, chief), out) };
+    let result = unsafe {
+        seidel_system(
+            [
+                (curvatures, curvatures_len),
+                (indices, indices_len),
+                (gaps, gaps_len),
+            ],
+            (marginal, chief),
+            out,
+        )
+    };
     // SAFETY: caller provides a disjoint writable detail, or null.
     unsafe { finish(result, detail) }
 }

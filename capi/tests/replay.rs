@@ -189,8 +189,12 @@ macro_rules! core_arg {
     };
 }
 macro_rules! c_arg {
-    (u32, $a:ident) => { $a };
-    (i32, $a:ident) => { $a };
+    (u32, $a:ident) => {
+        $a
+    };
+    (i32, $a:ident) => {
+        $a
+    };
     (T, $a:ident) => {
         $a
     };
@@ -605,10 +609,23 @@ supplemental!(
 );
 
 macro_rules! text_input {
-    (T, $a:ident, $t:ty) => { <$t>::from_f64($a.next().expect("scalar").parse().expect("number")) };
-    (u32, $a:ident, $t:ty) => { $a.next().expect("order").parse::<u32>().expect("u32") };
-    (i32, $a:ident, $t:ty) => { $a.next().expect("order").parse::<i32>().expect("i32") };
-    (RayMatrix, $a:ident, $t:ty) => { RmParaxialRayMatrix { a: text_input!(T, $a, $t), b: text_input!(T, $a, $t), c: text_input!(T, $a, $t), d: text_input!(T, $a, $t) } };
+    (T, $a:ident, $t:ty) => {
+        <$t>::from_f64($a.next().expect("scalar").parse().expect("number"))
+    };
+    (u32, $a:ident, $t:ty) => {
+        $a.next().expect("order").parse::<u32>().expect("u32")
+    };
+    (i32, $a:ident, $t:ty) => {
+        $a.next().expect("order").parse::<i32>().expect("i32")
+    };
+    (RayMatrix, $a:ident, $t:ty) => {
+        RmParaxialRayMatrix {
+            a: text_input!(T, $a, $t),
+            b: text_input!(T, $a, $t),
+            c: text_input!(T, $a, $t),
+            d: text_input!(T, $a, $t),
+        }
+    };
 }
 macro_rules! text_route {
     ($args:ident, $t:ty, $select:ident, $error:expr; $module:ident::$core:ident, $c64:ident, $c32:ident, ($($arg:ident: $kind:ident),+) -> $out:ident) => {{
@@ -676,5 +693,21 @@ macro_rules! remaining_replay {
         }
     };
 }
-remaining_replay!(remaining_f64, f64, select64, "../../tests/data/m2_beam.tsv", "../../tests/data/chromatic.tsv", "../../tests/data/grin_power.tsv", "../../tests/data/system_seidel.tsv");
-remaining_replay!(remaining_f32, f32, select32, "../../tests/data/m2_beam_f32.tsv", "../../tests/data/chromatic_f32.tsv", "../../tests/data/grin_power_f32.tsv", "../../tests/data/system_seidel_f32.tsv");
+remaining_replay!(
+    remaining_f64,
+    f64,
+    select64,
+    "../../tests/data/m2_beam.tsv",
+    "../../tests/data/chromatic.tsv",
+    "../../tests/data/grin_power.tsv",
+    "../../tests/data/system_seidel.tsv"
+);
+remaining_replay!(
+    remaining_f32,
+    f32,
+    select32,
+    "../../tests/data/m2_beam_f32.tsv",
+    "../../tests/data/chromatic_f32.tsv",
+    "../../tests/data/grin_power_f32.tsv",
+    "../../tests/data/system_seidel_f32.tsv"
+);
