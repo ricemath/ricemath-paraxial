@@ -3,7 +3,6 @@ function test_part1()
     % Copyright (c) 2026 Kevin J. Rice
 
 end
-
 %!test
 %! % Given native Rust results from the gate's single fixture_results run,
 %! % when three modules are called, then their typecast bits agree.
@@ -30,7 +29,6 @@ end
 %!                        typecast(expected(:), 'uint64')));
 %!     end
 %! end
-
 %!test
 %! % Given broadcast inputs, when called, then the resulting shape is kept.
 %! y = ricemath.paraxial.g_parameter([1; 2], [0, 0.25, 0.5]);
@@ -40,7 +38,6 @@ end
 %! m = ricemath.paraxial.propagation([1, 2]);
 %! assert(isequal(m.b, [1, 2]));
 %! assert(isequal(ricemath.paraxial.determinant(m), [1, 1]));
-
 %!test
 %! % Given invalid input, when called, then the C error identifier is thrown.
 %! try
@@ -50,7 +47,6 @@ end
 %!     assert(strcmp(fault.identifier, 'ricemath:paraxial:invalid_input'));
 %!     assert(~isempty(strfind(fault.message, 'focal_length')));
 %! end
-
 %!test
 %! % Given Cargo version and bound names, when queried, then wrappers match.
 %! cargo = fileread('Cargo.toml');
@@ -63,7 +59,6 @@ end
 %! for k = 1:numel(names)
 %!     assert(~isempty(which(['ricemath.paraxial.' names{k}])));
 %! end
-
 %!test
 %! % Given empty or malformed inputs, when called, then shape or errors are preserved.
 %! assert(isequal(size(ricemath.paraxial.g_parameter(zeros(0, 3), 0.5)), [0, 3]));
