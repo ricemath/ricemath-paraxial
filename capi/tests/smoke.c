@@ -187,14 +187,19 @@ VALID_OPTICS(, double)
 VALID_OPTICS(_f32, float)
 
 /* Given valid inputs or domain errors, exercise all added exports in both precisions. */
-#define ADDED(S, T) do { \
-    rm_paraxial_complex##S q = {0, 1}, bad = {0, 0}; \
-    rm_paraxial_ray_matrix##S m = {0, 1, -1, 0}, lens = {1, 0, -2, 1}, out; \
+#define ADDED(S, T) static void added##S(void) { \
+    rm_paraxial_complex##S q = {0, 1}; \
+    rm_paraxial_complex##S bad = {0, 0}; \
+    rm_paraxial_ray_matrix##S m = {0, 1, -1, 0}; \
+    rm_paraxial_ray_matrix##S lens = {1, 0, -2, 1}; \
+    rm_paraxial_ray_matrix##S out; \
     rm_paraxial_image##S image; \
-    T value = 17, first = 17, second = 19; \
+    T value = 17; \
+    T first = 17; \
+    T second = 19; \
     check(rm_paraxial_mode_overlap##S(&q, &q, &value, NULL) == 0 && value == 1, "overlap" #S); \
     check(rm_paraxial_mode_overlap##S(&bad, &q, &value, NULL) == 257, "overlap error" #S); \
-    check(rm_paraxial_mode_matching_distances##S(1, 1, (T)4, 1, 1, &first, &second, NULL) == 0 && first == second, "matching" #S); \
+    check(rm_paraxial_mode_matching_distances##S(1, 1, (T)3.141592653589793, 1, 1, &first, &second, NULL) == 0 && first == (T)3.141592653589793 && second == first, "matching" #S); \
     check(rm_paraxial_mode_matching_distances##S(0, 1, 4, 1, 1, &first, &second, NULL) == 257, "matching error" #S); \
     check(rm_paraxial_system_image##S(&lens, (T)-0.5, &image, NULL) == 0 && image.distance == (T)0.25 && image.magnification == (T)0.5, "system image" #S); \
     check(rm_paraxial_system_image##S(&lens, (T)0.5, &image, NULL) == 2, "system image error" #S); \
@@ -206,7 +211,10 @@ VALID_OPTICS(_f32, float)
     check(rm_paraxial_round_trip_q##S(&lens, &q, NULL) == 2, "round trip q error" #S); \
     check(rm_paraxial_round_trip_gouy##S(&m, &value, NULL) == 0 && value == (T)1.5707963267948966, "round trip gouy" #S); \
     check(rm_paraxial_round_trip_gouy##S(&lens, &value, NULL) == 2, "round trip gouy error" #S); \
-} while (0)
+}
+
+ADDED(, double)
+ADDED(_f32, float)
 
 int main(void)
 {
@@ -214,8 +222,8 @@ int main(void)
         "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"
     };
     int32_t code;
-    ADDED(, double);
-    ADDED(_f32, float);
+    added();
+    added_f32();
     detail_layout();
     detail_errors();
     detail_errors_f32();

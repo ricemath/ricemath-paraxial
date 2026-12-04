@@ -7,3 +7,4 @@ Tests first failed solely on fourteen missing symbols. Exports now compile; corr
 Generalized the existing tuple macro and extended header generation for five-input tuples; supplemental fixture replay is in progress.
 Focused C API suite passes: 38 unit tests, eight replay tests and two thread tests; supplemental replay covers 253 fixture rows.
 Generated the fourteen declarations and added C smoke checks and function documentation. Full gate is running.
+Gate passed Rust lint; C lint required separate smoke helper functions and single-variable declarations. Fixed without exceptions.
