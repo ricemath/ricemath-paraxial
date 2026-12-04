@@ -20,7 +20,7 @@ static int coerce_failure, register_failure;
 static void verify(int ok, int line) { if (!ok) { ++failures; (void)fprintf(stderr,"XLL check failed at line %d\n",line); } }
 #define check(condition) verify((condition), __LINE__)
 static int text_equal(const XLOPER12 *v, const char *s) {
-    size_t n = strlen(s); // NOLINT(misc-include-cleaner): stddef.h is included directly; MinGW size_t attribution is not recognized.
+    size_t n = strlen(s);
     if (v->xltype != xltypeStr || v->val.str == NULL || n != v->val.str[0]) { return 0; }
     for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (XCHAR)(unsigned char)s[i]) { return 0; } }
     return 1;

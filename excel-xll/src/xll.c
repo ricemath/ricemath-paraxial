@@ -12,7 +12,7 @@ static int Excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     return callback == NULL ? -1 : callback(fn, count, args, out);
 }
 static void text(XLOPER12 *out, XCHAR *buffer, const char *s) {
-    size_t n = strlen(s); // NOLINT(misc-include-cleaner): stddef.h is included directly; MinGW size_t attribution is not recognized.
+    size_t n = strlen(s);
     if (n > 255) { n=255; }
     for (size_t i=0; i<n; ++i) { buffer[i+1] = (XCHAR)(unsigned char)s[i]; }
     buffer[0] = (XCHAR)n; out->xltype = xltypeStr; out->val.str = buffer;
