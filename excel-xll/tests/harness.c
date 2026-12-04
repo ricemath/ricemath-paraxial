@@ -52,8 +52,9 @@ static void parity(const XLOPER12 *out, const double *expected, size_t n) {
     for (size_t i = 0; i < n; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum && same_bits(out->val.array.lparray[i].val.num,expected[i])); }
 }
 static void error_is(const XLOPER12 *out, int error) { check(out->xltype == xltypeErr && out->val.err == error); }
+#include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
@@ -101,6 +102,7 @@ int main(int argc, char **argv) {
     XLOPER12 action = {.val.num=1,.xltype=xltypeNum}; check(text_equal(info(&action),"ricemath paraxial"));
     action.val.num=2; error_is(info(&action),xlerrValue);
     register_failure=1; check(open() == 0); check(close() == 1); check(frees > 0);
+    failures += replay(dll,argv[2]);
     check(FreeLibrary(dll) != 0);
     (void)printf("XLL: 4 registrations, C bit parity, invalid inputs and coercion: %u failures\n",failures);
     return failures == 0 ? 0 : 1;
