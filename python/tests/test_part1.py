@@ -33,13 +33,18 @@ CORE_NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().spli
 def test_exports() -> None:
     """Given the C header, when binding, then preserve every export and stub signature."""
     header = (ROOT / "capi/include/ricemath_paraxial.h").read_text()
-    require(set(re.findall("rm_paraxial_(\\w+)\\(", header)) == set(_native.PROTOTYPES))
+    require(re.findall("rm_paraxial_(\\w+)\\(", header) == list(_native.PROTOTYPES))
     stub = ast.parse((ROOT / "python/ricemath_paraxial/__init__.pyi").read_text())
     signatures = {node.name: node for node in stub.body if isinstance(node, ast.FunctionDef)}
+    for node in stub.body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Name):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and node.value.id in signatures:
+                    signatures[target.id] = signatures[node.value.id]
     for name in _functions.FUNCTIONS:
         require(
             list(inspect.signature(getattr(rp, name)).parameters)
-            == [arg.arg for arg in signatures[name.removesuffix("_f32")].args.args],
+            == [arg.arg for arg in signatures[name].args.args],
         )
     require(
         set(rp.__all__)
