@@ -1,5 +1,6 @@
 /* Excel entry points over the stateless C library. */
 #include <stddef.h>
+#include <stdlib.h>
 #include "xll_abi.h"
 #include <minwindef.h>
 #include <libloaderapi.h>

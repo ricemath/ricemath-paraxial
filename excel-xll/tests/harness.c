@@ -1,5 +1,6 @@
 /* Registration and bitwise C parity checks for the Windows XLL. */
 #include <stddef.h>
+#include <stdlib.h>
 #include "xll_abi.h"
 #include <minwindef.h>
 #include <winnt.h>
