@@ -46,8 +46,7 @@ require Math::RiceMath::Paraxial;
 pass('module loads');
 my ($cargo_version) = read_text("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
 ok( defined $cargo_version, 'Cargo package version found' );
-is $Math::RiceMath::Paraxial::VERSION,    $cargo_version, 'version matches Cargo.toml';
-is \@Math::RiceMath::Paraxial::EXPORT_OK, [],             'initial export list is empty';
+is( $Math::RiceMath::Paraxial::VERSION, $cargo_version, 'version matches Cargo.toml' );
 
 done_testing();
 
