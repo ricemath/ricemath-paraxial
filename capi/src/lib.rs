@@ -619,6 +619,88 @@ mod tests {
     }
 
     // Given core inputs, each C export preserves bits, reports errors, and rejects null outputs.
+    // Given valid, invalid and null-output calls, preserve core bits and caller storage.
+    macro_rules! export_case {
+        ($test:ident, $t:ty, $c:ident, $core:path, ($($good:expr),*), ($($bad:expr),*), $marker:expr, $bits:expr, $code:expr, $null:expr) => {
+            #[test]
+            fn $test() {
+                let mut out = $marker;
+                let bits = $bits;
+                let expected = $core($($good),*).unwrap();
+                check!($c($($good,)* &raw mut out) => 0);
+                assert_eq!(bits(out), bits(expected.into()));
+                let marker = bits(out);
+                let mut detail = dirty_detail();
+                check!($c($($bad,)* &raw mut out) => $code, &raw mut detail);
+                assert_eq!(detail.code, $code);
+                assert_eq!(detail.field, fault_of(&$core($($bad),*).unwrap_err(), &[]).detail().field);
+                assert_eq!(bits(out), marker);
+                check!($c($($good,)* ptr::null_mut()) => $null, &raw mut detail);
+                assert_eq!(detail.code, $null);
+                assert_eq!(bits(out), marker);
+            }
+        };
+    }
+    macro_rules! remaining_exports {
+        ($test:ident, $t:ty; $zr:ident, $div:ident, $hg:ident, $lg:ident, $ach:ident, $pow:ident, $sys:ident) => {
+            mod $test {
+                use super::*;
+                use ricemath_paraxial::{gaussian, lens, seidel};
+                export_case!(rayleigh, $t, $zr, gaussian::rayleigh_range_m2::<$t>, (1.0, 1e-6, 1.0, 2.0), (1.0, 1e-6, 1.0, 0.0), 17.0, |v: $t| v.to_bits(), 1025, 1283);
+                export_case!(divergence, $t, $div, gaussian::divergence_half_angle_m2::<$t>, (1.0, 1e-6, 1.0, 2.0), (1.0, 1e-6, 1.0, 0.0), 17.0, |v: $t| v.to_bits(), 1025, 1283);
+                export_case!(hermite, $t, $hg, gaussian::gouy_phase_hermite_gauss::<$t>, (1.0, 1.0, 1, 0), (0.0, 1.0, 1, 0), 17.0, |v: $t| v.to_bits(), 257, 1283);
+                export_case!(laguerre, $t, $lg, gaussian::gouy_phase_laguerre_gauss::<$t>, (1.0, 1.0, 0, -1), (0.0, 1.0, 0, -1), 17.0, |v: $t| v.to_bits(), 257, 1283);
+                #[test]
+                fn powers() {
+                    let mut out: ($t, $t) = (17.0, 19.0);
+                    let expected = lens::achromat_powers::<$t>(1.0, 60.0, 30.0).unwrap();
+                    check!($ach(1.0, 60.0, 30.0, &raw mut out.0, &raw mut out.1) => 0);
+                    assert_eq!([out.0, out.1].map(<$t>::to_bits), [expected.0, expected.1].map(<$t>::to_bits));
+                    let mut detail = dirty_detail();
+                    check!($ach(1.0, 60.0, 60.0, &raw mut out.0, &raw mut out.1) => 769, &raw mut detail);
+                    texts(&detail, 769, "abbe_2", "must differ from abbe_1");
+                    assert_eq!([out.0, out.1].map(<$t>::to_bits), [expected.0, expected.1].map(<$t>::to_bits));
+                    check!($ach(1.0, 60.0, 30.0, ptr::null_mut(), &raw mut out.1) => 1027);
+                    check!($ach(1.0, 60.0, 30.0, &raw mut out.0, ptr::null_mut()) => 1283);
+                }
+                #[test]
+                fn matrix_power() {
+                    let m = RmParaxialRayMatrix::from(matrix::propagation::<$t>(0.5).unwrap());
+                    let mut out = m;
+                    check!($pow(&m, 4, &raw mut out) => 0);
+                    let expected = matrix::matrix_power(m.into(), 4).unwrap();
+                    let bits = |v: RmParaxialRayMatrix<$t>| [v.a, v.b, v.c, v.d].map(<$t>::to_bits);
+                    assert_eq!(bits(out), bits(expected.into()));
+                    let bad = RmParaxialRayMatrix { a: <$t>::NAN, ..m };
+                    let mut detail = dirty_detail();
+                    check!($pow(&bad, 0, &raw mut out) => 257, &raw mut detail);
+                    texts(&detail, 257, "m", "must be finite");
+                    assert_eq!(bits(out), bits(expected.into()));
+                    check!($pow(&m, 4, ptr::null_mut()) => 771);
+                }
+                #[test]
+                fn system_seidel() {
+                    let c: [$t; 1] = [0.02];
+                    let indices: [$t; 2] = [1.0, 1.5];
+                    let gaps: [$t; 0] = [];
+                    let marginal = RmParaxialRay { height: 1e-3, slope: 0.0 };
+                    let chief = RmParaxialRay { height: 0.0, slope: 0.01 };
+                    let mut out = RmParaxialSeidelSums { spherical: 17.0, coma: 17.0, astigmatism: 17.0, petzval: 17.0, distortion: 17.0 };
+                    let bits = |v: RmParaxialSeidelSums<$t>| [v.spherical, v.coma, v.astigmatism, v.petzval, v.distortion].map(<$t>::to_bits);
+                    let expected = seidel::system_seidel(&c, &indices, &gaps, marginal.into(), chief.into()).unwrap();
+                    check!($sys(c.as_ptr(), c.len(), indices.as_ptr(), indices.len(), gaps.as_ptr(), gaps.len(), &marginal, &chief, &raw mut out) => 0);
+                    assert_eq!(bits(out), bits(expected.into()));
+                    let mut detail = dirty_detail();
+                    check!($sys(c.as_ptr(), c.len(), indices.as_ptr(), 1, gaps.as_ptr(), gaps.len(), &marginal, &chief, &raw mut out) => 769, &raw mut detail);
+                    texts(&detail, 769, "indices", "expected s + 1 indices");
+                    assert_eq!(bits(out), bits(expected.into()));
+                    check!($sys(c.as_ptr(), c.len(), indices.as_ptr(), indices.len(), gaps.as_ptr(), gaps.len(), &marginal, &chief, ptr::null_mut()) => 2307);
+                }
+            }
+        };
+    }
+    remaining_exports!(remaining_f64, f64; rm_paraxial_rayleigh_range_m2, rm_paraxial_divergence_half_angle_m2, rm_paraxial_gouy_phase_hermite_gauss, rm_paraxial_gouy_phase_laguerre_gauss, rm_paraxial_achromat_powers, rm_paraxial_matrix_power, rm_paraxial_system_seidel);
+    remaining_exports!(remaining_f32, f32; rm_paraxial_rayleigh_range_m2_f32, rm_paraxial_divergence_half_angle_m2_f32, rm_paraxial_gouy_phase_hermite_gauss_f32, rm_paraxial_gouy_phase_laguerre_gauss_f32, rm_paraxial_achromat_powers_f32, rm_paraxial_matrix_power_f32, rm_paraxial_system_seidel_f32);
     macro_rules! added_exports {
         ($test:ident, $t:ty; $overlap:ident, $matching:ident, $image:ident, $from:ident, $stable:ident, $mode:ident, $phase:ident) => {
             mod $test {
