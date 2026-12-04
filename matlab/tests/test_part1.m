@@ -63,3 +63,15 @@ end
 %! for k = 1:numel(names)
 %!     assert(~isempty(which(['ricemath.paraxial.' names{k}])));
 %! end
+
+%!test
+%! % Given empty or malformed inputs, when called, then shape or errors are preserved.
+%! assert(isequal(size(ricemath.paraxial.g_parameter(zeros(0, 3), 0.5)), [0, 3]));
+%! for value = {NaN, Inf, 1i, int32(1), sparse(1)}
+%!     try
+%!         ricemath.paraxial.thin_lens(value{1});
+%!         error('test:missing_error', 'Expected rejection');
+%!     catch fault
+%!         assert(strcmp(fault.identifier, 'ricemath:paraxial:invalid_input'));
+%!     end
+%! end
