@@ -4,3 +4,4 @@ Will write docs/perl.md, perl/examples/example.pl, perl/t/20-docs.t and perl/t/2
 
 Read the Perl modules, docs/python.md, docs/c-api.md and README so the API table lists every exported name.
 - 2026-12-04T17:52:44Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-88f8a07edc7a47e2b4aad3ac0a3fd6c7.md.
+- 2026-12-04T17:53:45Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-88f8a07edc7a47e2b4aad3ac0a3fd6c7.md.
