@@ -27,9 +27,9 @@ def test_example_matches_python_and_c_documents() -> None:
     """Given the example, when run, then its output equals both documented blocks."""
     document = (ROOT / "docs/python.md").read_text()
     expected = output_block(document, "python/examples/example.py")
-    command = [sys.executable, str(ROOT / "python/examples/example.py")]
     result = subprocess.run(  # Execute only the repository example with this interpreter.
-        command,
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         capture_output=True,
         check=True,
         text=True,

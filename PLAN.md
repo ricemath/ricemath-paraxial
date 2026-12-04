@@ -124,6 +124,7 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 25 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
 | WASM-1 to -5 | WebAssembly module `wasm/`, private JavaScript wrapper, types check, fixture replay with native bits, Node example and docs/wasm.md | C-LIBRARY-1 to -7 | done |
+| PYTHON-1 to -4 | Python ctypes source package, API, fixture replay with native bits, thread test, example and docs/python.md (not published, no wheel) | C-LIBRARY-1 to -7 | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 six rows without a dependency run in parallel and touch disjoint files.
