@@ -1,4 +1,4 @@
-function result = partial_dispersion(varargin)
+function [result, err] = partial_dispersion(varargin)
 % PARTIAL_DISPERSION C library partial_dispersion.
 % Usage: result = ricemath.paraxial.partial_dispersion(index_short, index_long, index_f, index_c)
 % Inputs: real single/double arrays or structs with C field names.
@@ -7,7 +7,7 @@ function result = partial_dispersion(varargin)
 % Outputs: numeric array or struct retaining C field names and input shape.
 % Errors: ricemath:paraxial:<kind>, with the C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_paraxial_call('partial_dispersion', ...
+    [result, err] = ricemath_paraxial_call('partial_dispersion', ...
         {{}, {}, {}, {}}, ...
-        {}, varargin{:});
+        {}, nargout, varargin{:});
 end

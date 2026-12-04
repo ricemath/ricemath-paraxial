@@ -212,10 +212,14 @@ macro_rules! c_type {
     (SeidelSums, $t:ty) => { RmParaxialSeidelSums<$t> };
 }
 macro_rules! input_type {
+    (u32, $t:ty) => { u32 };
+    (i32, $t:ty) => { i32 };
     (T, $t:ty) => { $t };
     ($kind:ident, $t:ty) => { *const c_type!($kind, $t) };
 }
 macro_rules! check_pointer {
+    (u32, $arg:ident, $names:ident) => {};
+    (i32, $arg:ident, $names:ident) => {};
     (T, $arg:ident, $names:ident) => {};
     ($kind:ident, $arg:ident, $names:ident) => {
         if $arg.is_null() {
@@ -228,6 +232,12 @@ macro_rules! check_pointer {
     };
 }
 macro_rules! read_input {
+    (u32, $arg:ident) => {
+        $arg
+    };
+    (i32, $arg:ident) => {
+        $arg
+    };
     (T, $arg:ident) => {
         $arg
     };
@@ -304,12 +314,17 @@ export!("Matrix from inverse length power, principal points and dimensionless in
 export!("Dimensionless stable round-trip half trace; determinant one required.", rm_paraxial_round_trip_stability, rm_paraxial_round_trip_stability_f32, cavity::round_trip_stability, (m: RayMatrix) -> T);
 export!("Stable round-trip q in matrix length units; determinant one required.", rm_paraxial_round_trip_q, rm_paraxial_round_trip_q_f32, cavity::round_trip_q, (m: RayMatrix) -> Complex);
 export!("Round-trip Gouy phase in radians; determinant one required.", rm_paraxial_round_trip_gouy, rm_paraxial_round_trip_gouy_f32, cavity::round_trip_gouy, (m: RayMatrix) -> T);
+export!("M-squared Rayleigh range in input length units; index and m2 are dimensionless.", rm_paraxial_rayleigh_range_m2, rm_paraxial_rayleigh_range_m2_f32, gaussian::rayleigh_range_m2, (waist_radius: T, wavelength: T, index: T, m2: T) -> T);
+export!("M-squared far-field half-angle in radians; input lengths share one unit.", rm_paraxial_divergence_half_angle_m2, rm_paraxial_divergence_half_angle_m2_f32, gaussian::divergence_half_angle_m2, (waist_radius: T, wavelength: T, index: T, m2: T) -> T);
+export!("Hermite-Gauss Gouy phase in radians; lengths share one unit and orders are unsigned.", rm_paraxial_gouy_phase_hermite_gauss, rm_paraxial_gouy_phase_hermite_gauss_f32, gaussian::gouy_phase_hermite_gauss, (rayleigh_range: T, z: T, m: u32, n: u32) -> T);
+export!("Laguerre-Gauss Gouy phase in radians; p is unsigned and l is signed.", rm_paraxial_gouy_phase_laguerre_gauss, rm_paraxial_gouy_phase_laguerre_gauss_f32, gaussian::gouy_phase_laguerre_gauss, (rayleigh_range: T, z: T, p: u32, l: i32) -> T);
+export!("Repeated matrix product; B uses length units and C inverse length units.", rm_paraxial_matrix_power, rm_paraxial_matrix_power_f32, matrix::matrix_power, (m: RayMatrix, n: u32) -> RayMatrix);
 macro_rules! export_spots {
     ($name:ident, $t:ty) => {
         export_spots!($name, $t, cavity::mirror_spot_radii, (length, curvature_1, curvature_2, wavelength), (out_mirror_1, out_mirror_2));
     };
     ($name:ident, $t:ty, $module:ident::$core:ident, ($($arg:ident),+), ($first:ident, $second:ident)) => {
-        /// Two result lengths in input length units; all scalar inputs use the core conventions.
+        /// Two scalar results in the units defined by the corresponding core function.
         ///
         /// # Safety
         /// Each output must be non-null, aligned and writable for one scalar.
@@ -360,6 +375,126 @@ export_spots!(
     (waist_in, waist_out, focal_length, wavelength, index),
     (out_distance_in, out_distance_out)
 );
+export_spots!(
+    rm_paraxial_achromat_powers,
+    f64,
+    lens::achromat_powers,
+    (power, abbe_1, abbe_2),
+    (out_power_1, out_power_2)
+);
+export_spots!(
+    rm_paraxial_achromat_powers_f32,
+    f32,
+    lens::achromat_powers,
+    (power, abbe_1, abbe_2),
+    (out_power_1, out_power_2)
+);
+unsafe fn seidel_system<T: Float>(
+    slices: [(*const T, usize); 3],
+    rays: (*const RmParaxialRay<T>, *const RmParaxialRay<T>),
+    out: *mut RmParaxialSeidelSums<T>,
+) -> Result<(), Fault> {
+    let [
+        (curvatures, curvatures_len),
+        (indices, indices_len),
+        (gaps, gaps_len),
+    ] = slices;
+    let (marginal, chief) = rays;
+    let names = &[
+        "curvatures",
+        "curvatures_len",
+        "indices",
+        "indices_len",
+        "gaps",
+        "gaps_len",
+        "marginal",
+        "chief",
+        "out",
+    ];
+    check_pointer!(Input, curvatures, names);
+    check_pointer!(Input, indices, names);
+    check_pointer!(Input, gaps, names);
+    check_pointer!(Ray, marginal, names);
+    check_pointer!(Ray, chief, names);
+    check_pointer!(Output, out, names);
+    // Validate lengths before constructing slices, including their Rust byte-size limit.
+    for ((_, len), name) in slices
+        .into_iter()
+        .zip(["curvatures_len", "indices_len", "gaps_len"])
+    {
+        if len > usize::try_from(isize::MAX).unwrap_or(0) / size_of::<T>() {
+            return Err(Fault::new(
+                positioned(RM_PARAXIAL_INVALID_INPUT, name, names),
+                name,
+                "slice byte length exceeds isize::MAX",
+            ));
+        }
+    }
+    // SAFETY: caller supplies initialized, aligned arrays of the declared lengths; nulls and sizes checked.
+    let curvatures = unsafe { core::slice::from_raw_parts(curvatures, curvatures_len) };
+    // SAFETY: caller supplies initialized, aligned indices of the declared length; null and size checked.
+    let indices = unsafe { core::slice::from_raw_parts(indices, indices_len) };
+    // SAFETY: caller supplies initialized, aligned gaps of the declared length; null and size checked.
+    let gaps = unsafe { core::slice::from_raw_parts(gaps, gaps_len) };
+    let marginal = read_input!(Ray, marginal);
+    let chief = read_input!(Ray, chief);
+    // SAFETY: output is writable by contract; invoke finishes the core read before writing it.
+    unsafe {
+        invoke(out, names, || {
+            ricemath_paraxial::seidel::system_seidel(curvatures, indices, gaps, marginal, chief)
+        })
+    }
+}
+macro_rules! seidel_result {
+    ($detail:ident, $out:ident; $($array:ident, $len:ident),+; $marginal:ident, $chief:ident) => {{
+        // SAFETY: caller provides documented validity; helper checks nulls and byte lengths.
+        let result = unsafe { seidel_system([$(( $array, $len )),+], ($marginal, $chief), $out) };
+        // SAFETY: caller provides a disjoint writable detail, or null.
+        unsafe { finish(result, $detail) }
+    }};
+}
+/// System Seidel sums in input length units, with dimensionless indices and slopes.
+///
+/// # Safety
+/// Arrays must be non-null, aligned and readable for their lengths, even when empty.
+/// Rays must be non-null and readable; out must be non-null, aligned and writable.
+/// Inputs may overlap out; detail is null or writable and disjoint from all arguments.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_paraxial_system_seidel(
+    curvatures: *const f64,
+    curvatures_len: usize,
+    indices: *const f64,
+    indices_len: usize,
+    gaps: *const f64,
+    gaps_len: usize,
+    marginal: *const RmParaxialRay<f64>,
+    chief: *const RmParaxialRay<f64>,
+    out: *mut RmParaxialSeidelSums<f64>,
+    detail: *mut RmParaxialErrorDetail,
+) -> i32 {
+    seidel_result!(detail, out; curvatures, curvatures_len, indices, indices_len, gaps, gaps_len; marginal, chief)
+}
+/// System Seidel sums in input length units, with dimensionless indices and slopes.
+///
+/// # Safety
+/// Arrays must be non-null, aligned and readable for their lengths, even when empty.
+/// Rays must be non-null and readable; out must be non-null, aligned and writable.
+/// Inputs may overlap out; detail is null or writable and disjoint from all arguments.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_paraxial_system_seidel_f32(
+    curvatures: *const f32,
+    curvatures_len: usize,
+    indices: *const f32,
+    indices_len: usize,
+    gaps: *const f32,
+    gaps_len: usize,
+    marginal: *const RmParaxialRay<f32>,
+    chief: *const RmParaxialRay<f32>,
+    out: *mut RmParaxialSeidelSums<f32>,
+    detail: *mut RmParaxialErrorDetail,
+) -> i32 {
+    seidel_result!(detail, out; curvatures, curvatures_len, indices, indices_len, gaps, gaps_len; marginal, chief)
+}
 unsafe fn system<T: Float>(
     elements: *const RmParaxialRayMatrix<T>,
     elements_len: usize,
@@ -618,7 +753,116 @@ mod tests {
         }};
     }
 
-    // Given core inputs, each C export preserves bits, reports errors, and rejects null outputs.
+    // Given valid, invalid and null-output calls, preserve core bits and caller storage.
+    macro_rules! export_case {
+        ($test:ident, $t:ty, $c:ident, $core:expr, ($($good:expr),*), ($($bad:expr),*), $marker:expr, $bits:expr, $code:expr, $null:expr) => {
+            #[test]
+            fn $test() {
+                let mut out = $marker;
+                let bits = $bits;
+                let expected = ($core)($($good),*).unwrap();
+                check!($c($($good,)* &raw mut out) => 0);
+                assert_eq!(bits(out), bits(expected.into()));
+                let marker = bits(out);
+                let mut detail = dirty_detail();
+                check!($c($($bad,)* &raw mut out) => $code, &raw mut detail);
+                assert_eq!(detail.code, $code);
+                assert_eq!(detail.field, fault_of(&($core)($($bad),*).unwrap_err(), &[]).detail().field);
+                assert_eq!(bits(out), marker);
+                check!($c($($good,)* ptr::null_mut()) => $null, &raw mut detail);
+                assert_eq!(detail.code, $null);
+                assert_eq!(bits(out), marker);
+            }
+        };
+    }
+    macro_rules! remaining_exports {
+        ($test:ident, $t:ty; $zr:ident, $div:ident, $hg:ident, $lg:ident, $ach:ident, $pow:ident, $sys:ident) => {
+            mod $test {
+                use super::*;
+                use ricemath_paraxial::{gaussian, lens, seidel};
+                export_case!(rayleigh, $t, $zr, gaussian::rayleigh_range_m2::<$t>, (1.0, 1e-6, 1.0, 2.0), (1.0, 1e-6, 1.0, 0.0), 17.0, |v: $t| v.to_bits(), 1025, 1283);
+                export_case!(divergence, $t, $div, gaussian::divergence_half_angle_m2::<$t>, (1.0, 1e-6, 1.0, 2.0), (1.0, 1e-6, 1.0, 0.0), 17.0, |v: $t| v.to_bits(), 1025, 1283);
+                export_case!(hermite, $t, $hg, gaussian::gouy_phase_hermite_gauss::<$t>, (1.0, 1.0, 1, 0), (0.0, 1.0, 1, 0), 17.0, |v: $t| v.to_bits(), 257, 1283);
+                export_case!(laguerre, $t, $lg, gaussian::gouy_phase_laguerre_gauss::<$t>, (1.0, 1.0, 0, -1), (0.0, 1.0, 0, -1), 17.0, |v: $t| v.to_bits(), 257, 1283);
+                #[test]
+                fn powers() {
+                    let mut out: ($t, $t) = (17.0, 19.0);
+                    let expected = lens::achromat_powers::<$t>(1.0, 60.0, 30.0).unwrap();
+                    check!($ach(1.0, 60.0, 30.0, &raw mut out.0, &raw mut out.1) => 0);
+                    assert_eq!([out.0, out.1].map(<$t>::to_bits), [expected.0, expected.1].map(<$t>::to_bits));
+                    let mut detail = dirty_detail();
+                    check!($ach(1.0, 60.0, 60.0, &raw mut out.0, &raw mut out.1) => 769, &raw mut detail);
+                    texts(&detail, 769, "abbe_2", "must differ from abbe_1");
+                    assert_eq!([out.0, out.1].map(<$t>::to_bits), [expected.0, expected.1].map(<$t>::to_bits));
+                    check!($ach(1.0, 60.0, 30.0, ptr::null_mut(), &raw mut out.1) => 1027);
+                    check!($ach(1.0, 60.0, 30.0, &raw mut out.0, ptr::null_mut()) => 1283);
+                }
+                export_case!(matrix_power, $t, $pow,
+                    |m: &RmParaxialRayMatrix<$t>, n| matrix::matrix_power::<$t>((*m).into(), n),
+                    (&RmParaxialRayMatrix::from(matrix::propagation::<$t>(0.5).unwrap()), 4),
+                    (&RmParaxialRayMatrix { a: <$t>::NAN, b: 0.0, c: 0.0, d: 1.0 }, 0),
+                    RmParaxialRayMatrix::from(matrix::propagation::<$t>(0.5).unwrap()),
+                    |v: RmParaxialRayMatrix<$t>| [v.a, v.b, v.c, v.d].map(<$t>::to_bits), 257, 771);
+                #[test]
+                fn system_seidel_pointer_and_length_boundaries() {
+                    let empty: [$t; 0] = [];
+                    let indices: [$t; 1] = [1.0];
+                    let ray = RmParaxialRay { height: 1.0, slope: 0.0 };
+                    let marker = RmParaxialSeidelSums { spherical: 17.0, coma: 17.0, astigmatism: 17.0, petzval: 17.0, distortion: 17.0 };
+                    let mut out = marker;
+                    let mut detail = dirty_detail();
+                    let bits = |v: RmParaxialSeidelSums<$t>| [v.spherical, v.coma, v.astigmatism, v.petzval, v.distortion].map(<$t>::to_bits);
+                    // Given null inputs, reject each pointer before reading arrays or writing outputs.
+                    for (c, i, g, marginal, chief, code, field) in [
+                        (ptr::null(), indices.as_ptr(), empty.as_ptr(), &raw const ray, &raw const ray, 259, "curvatures"),
+                        (empty.as_ptr(), ptr::null(), empty.as_ptr(), &raw const ray, &raw const ray, 771, "indices"),
+                        (empty.as_ptr(), indices.as_ptr(), ptr::null(), &raw const ray, &raw const ray, 1283, "gaps"),
+                        (empty.as_ptr(), indices.as_ptr(), empty.as_ptr(), ptr::null(), &raw const ray, 1795, "marginal"),
+                        (empty.as_ptr(), indices.as_ptr(), empty.as_ptr(), &raw const ray, ptr::null(), 2051, "chief"),
+                    ] {
+                        check!($sys(c, 0, i, 1, g, 0, marginal, chief, &raw mut out) => code, &raw mut detail);
+                        texts(&detail, code, field, "the pointer is null");
+                        assert_eq!(bits(out), bits(marker));
+                    }
+                    // Given impossible byte lengths, reject them before forming a Rust slice.
+                    for (nc, ni, ng, code, field) in [
+                        (usize::MAX, 1, 0, 513, "curvatures_len"),
+                        (0, usize::MAX, 0, 1025, "indices_len"),
+                        (0, 1, usize::MAX, 1537, "gaps_len"),
+                    ] {
+                        check!($sys(empty.as_ptr(), nc, indices.as_ptr(), ni, empty.as_ptr(), ng, &ray, &ray, &raw mut out) => code, &raw mut detail);
+                        texts(&detail, code, field, "slice byte length exceeds isize::MAX");
+                        assert_eq!(bits(out), bits(marker));
+                    }
+                    // Given non-null empty arrays, an empty system has the core result bits.
+                    let expected = seidel::system_seidel(&empty, &indices, &empty, ray.into(), ray.into()).unwrap();
+                    check!($sys(empty.as_ptr(), 0, indices.as_ptr(), 1, empty.as_ptr(), 0, &ray, &ray, &raw mut out) => 0, &raw mut detail);
+                    assert_eq!(bits(out), bits(expected.into()));
+                    assert_eq!(detail, zero_detail());
+                }
+                #[test]
+                fn system_seidel() {
+                    let c: [$t; 1] = [0.02];
+                    let indices: [$t; 2] = [1.0, 1.5];
+                    let gaps: [$t; 0] = [];
+                    let marginal = RmParaxialRay { height: 1e-3, slope: 0.0 };
+                    let chief = RmParaxialRay { height: 0.0, slope: 0.01 };
+                    let mut out = RmParaxialSeidelSums { spherical: 17.0, coma: 17.0, astigmatism: 17.0, petzval: 17.0, distortion: 17.0 };
+                    let bits = |v: RmParaxialSeidelSums<$t>| [v.spherical, v.coma, v.astigmatism, v.petzval, v.distortion].map(<$t>::to_bits);
+                    let expected = seidel::system_seidel(&c, &indices, &gaps, marginal.into(), chief.into()).unwrap();
+                    check!($sys(c.as_ptr(), c.len(), indices.as_ptr(), indices.len(), gaps.as_ptr(), gaps.len(), &marginal, &chief, &raw mut out) => 0);
+                    assert_eq!(bits(out), bits(expected.into()));
+                    let mut detail = dirty_detail();
+                    check!($sys(c.as_ptr(), c.len(), indices.as_ptr(), 1, gaps.as_ptr(), gaps.len(), &marginal, &chief, &raw mut out) => 769, &raw mut detail);
+                    texts(&detail, 769, "indices", "expected s + 1 indices");
+                    assert_eq!(bits(out), bits(expected.into()));
+                    check!($sys(c.as_ptr(), c.len(), indices.as_ptr(), indices.len(), gaps.as_ptr(), gaps.len(), &marginal, &chief, ptr::null_mut()) => 2307);
+                }
+            }
+        };
+    }
+    remaining_exports!(remaining_f64, f64; rm_paraxial_rayleigh_range_m2, rm_paraxial_divergence_half_angle_m2, rm_paraxial_gouy_phase_hermite_gauss, rm_paraxial_gouy_phase_laguerre_gauss, rm_paraxial_achromat_powers, rm_paraxial_matrix_power, rm_paraxial_system_seidel);
+    remaining_exports!(remaining_f32, f32; rm_paraxial_rayleigh_range_m2_f32, rm_paraxial_divergence_half_angle_m2_f32, rm_paraxial_gouy_phase_hermite_gauss_f32, rm_paraxial_gouy_phase_laguerre_gauss_f32, rm_paraxial_achromat_powers_f32, rm_paraxial_matrix_power_f32, rm_paraxial_system_seidel_f32);
     macro_rules! added_exports {
         ($test:ident, $t:ty; $overlap:ident, $matching:ident, $image:ident, $from:ident, $stable:ident, $mode:ident, $phase:ident) => {
             mod $test {

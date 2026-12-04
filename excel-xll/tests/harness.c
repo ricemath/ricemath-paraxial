@@ -7,7 +7,6 @@
 #include <errhandlingapi.h>
 #include <libloaderapi.h>
 #include "ricemath_paraxial.h"
-#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -72,7 +71,7 @@ static void parity(const XLOPER12 *out, const double *expected, uint64_t n) {
     for (uint64_t i = 0; i < n; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum && same_bits(out->val.array.lparray[i].val.num,expected[i])); }
 }
 static void error_is(const XLOPER12 *out, int error) { check(out->xltype == xltypeErr && out->val.err == error); }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): Share harness checks through the existing single translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): Same single translation unit; docs.c pulls in the replay.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -123,6 +122,7 @@ int main(int argc, char **argv) {
     action.val.num=2; error_is(info(&action),xlerrValue);
     register_failure=1; check(open() == 0); check(close() == 1); check(frees > 0);
     failures += replay(dll,argv[2]);
+    docs_check(dll);
     check(FreeLibrary(dll) != 0);
     (void)printf("XLL: 35 registrations, C bit parity, invalid inputs and coercion: %u failures\n",failures);
     return failures == 0 ? 0 : 1;

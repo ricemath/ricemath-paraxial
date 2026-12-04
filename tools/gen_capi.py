@@ -179,6 +179,7 @@ def macro_exports(tag: int, match: re.Match[str], templates: list[re.Match[str]]
         for arg in split_args(shape_match[1]):
             label, kind = arg.split(": ")
             args.append(f"{label}: " + (scalar if kind == "T" else
+                                        kind if kind in ("u32", "i32") else
                                         f"*const RmParaxial{kind}<{scalar}>"))
         output = shape_match[2]
         result = scalar if output == "T" else f"RmParaxial{output}<{scalar}>"
