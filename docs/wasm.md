@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 1 | `wasm/` crate, call exports, 24 calls (beam, cardinal, cavity, gaussian), this file | written |
 | 2 | the other 25 calls (lens, matrix, seidel) | written |
-| 3 | JavaScript wrapper | open |
+| 3 | JavaScript wrapper | done |
 | 4 | gate step: types check and fixture replay | open |
 | 5 | document and example | open |
 
@@ -104,3 +104,47 @@ A ray is `height, slope`. Seidel sums are `spherical, coma, astigmatism, petzval
 Numbers 24 and 45 take a list: a wrong count of values gives 100.
 
 Every number 0 to 48 has a call.
+
+## JavaScript wrapper
+
+`wasm/js/paraxial.js` is an ES module for Node 22 and browsers (no `require`, no import, no network).
+`wasm/js/paraxial.d.ts` has the hand-written declarations; `wasm/js/package.json` is private
+(`@ricemath/paraxial`, `MIT OR Apache-2.0`, no dependency). The wrapper computes nothing.
+
+Exports:
+
+| Export | Meaning |
+| --- | --- |
+| `STATUS` | frozen: `OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NULL_POINTER` 3, `PANIC` 4, `BAD_CALL` 100 |
+| `ParaxialError` | `extends Error`; `status`, `code` (status name), `input` (detail field), `reason` |
+| `load(source)` | async; `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`; gives `version`, `exports`, `functionNames`, `f64`, `f32` |
+
+A function number is found by its name in `functionNames`; the wrapper has no table of numbers.
+`f64` and `f32` each have `call(name, args)` and one camelCase member per function. The member
+takes the arguments of the table above in order; a number, an array or a result object is
+flattened into the list. A single object with the argument names as keys also works. A result
+struct becomes a frozen object with the field names of the Rust struct; a result with one value is
+a number, and a result with two unnamed values is a frozen array. An unknown name throws status
+100 with no call to the module. A core error throws `ParaxialError` with the C code, the detail
+field and the reason; a refused call throws status 100 (`bad_call`).
+
+Members (name: function): `propagation`, `thinLens` (`thin_lens`), `curvedMirror`, `curvedInterface`,
+`compose`, `traceRay`, `determinant`, `rayleighRange`, `beamRadius`, `wavefrontCurvature`,
+`gouyPhase`, `divergenceHalfAngle`, `waistFromBeam`, `transformQ`, `waistAfterSystem`,
+`gParameter`, `cavityWaist`, `gouyPhaseOnePass`, `thickLensMatrix`, `thickLensFocalLength`,
+`thinLensImage`, `cardinalPoints`, `surfaceSeidel`, `mirrorSpotRadii`, `systemMatrix`,
+`modeOverlap`, `modeMatchingDistances`, `systemImage`, `matrixFromCardinal`,
+`roundTripStability`, `roundTripQ`, `roundTripGouy`, `rayleighRangeM2`, `divergenceHalfAngleM2`,
+`gouyPhaseHermiteGauss`, `gouyPhaseLaguerreGauss`, `abbeNumber`, `partialDispersion`,
+`axialColour`, `achromatPowers`, `secondarySpectrum`, `grinMedium`, `matrixPower`, `realRefract`,
+`realTransfer`, `systemSeidel` (curvatures, indices, gaps, marginal, chief; `s` comes from the
+length of `curvatures`), `stopShiftSeidel`, `thinLensSeidel`, `bestFormShape`.
+
+```js
+import { readFileSync } from 'node:fs';
+import { load, ParaxialError } from './wasm/js/paraxial.js';
+
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_paraxial_wasm.wasm'));
+console.log(m.f64.thinLens(0.5)); // { a: 1, b: 0, c: -2, d: 1 }
+try { m.f64.thinLens(0); } catch (e) { console.log(e instanceof ParaxialError, e.code, e.input); }
+```
