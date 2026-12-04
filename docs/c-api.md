@@ -1,8 +1,7 @@
 # C library
 
 `capi/` is a thin, stateless layer over the Rust crate: it adds no formula and each
-successful result has the bits of the corresponding Rust result. It exposes all
-25 functions in f64 (`double`) and f32 (`float`). Nothing is published.
+successful result has the bits of the corresponding Rust result. It exposes 42 functions in f64 (`double`) and f32 (`float`). Nothing is published.
 Only the C boundary uses `unsafe`; the core Rust crate forbids unsafe code.
 
 ## Build and link
@@ -88,6 +87,13 @@ Every row also takes the final optional `detail` pointer.
 
 | Module | Function | Inputs in order | Result |
 |---|---|---|---|
+| beam | `mode_overlap` | `q1`: complex, `q2`: complex | scalar (power coupling) |
+| beam | `mode_matching_distances` | `waist_in`, `waist_out`, `focal_length`, `wavelength`, `index` | scalars `out_distance_in` (waist to lens), `out_distance_out` (lens to waist) |
+| cardinal | `system_image` | `m`: ray_matrix, `object_distance` | `image` |
+| cardinal | `matrix_from_cardinal` | `power`, `front_principal_point`, `back_principal_point`, `index_in`, `index_out` | `ray_matrix` |
+| cavity | `round_trip_stability` | `m`: ray_matrix | scalar (stable half trace; determinant one required) |
+| cavity | `round_trip_q` | `m`: ray_matrix | `complex` (determinant one required) |
+| cavity | `round_trip_gouy` | `m`: ray_matrix | scalar (radians; determinant one required) |
 | matrix | `propagation` | `distance` | `ray_matrix` |
 | matrix | `thin_lens` | `focal_length` | `ray_matrix` |
 | matrix | `curved_mirror` | `curvature` | `ray_matrix` |

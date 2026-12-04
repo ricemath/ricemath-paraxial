@@ -298,51 +298,45 @@ export!("Secondary spectrum in the unit of the focal length; partials and Abbe n
 export!("Stop-shifted Seidel sums; e is dimensionless.", rm_paraxial_stop_shift_seidel, rm_paraxial_stop_shift_seidel_f32, seidel::stop_shift_seidel, (sums: SeidelSums, e: T) -> SeidelSums);
 export!("Seidel sums of a thin lens; power inverse length, height and position in length units.", rm_paraxial_thin_lens_seidel, rm_paraxial_thin_lens_seidel_f32, seidel::thin_lens_seidel, (power: T, lens_index: T, shape: T, position: T, height: T, lagrange: T) -> SeidelSums);
 export!("Dimensionless shape factor that makes spherical aberration stationary.", rm_paraxial_best_form_shape, rm_paraxial_best_form_shape_f32, seidel::best_form_shape, (lens_index: T, position: T) -> T);
+export!("Power coupling of coaxial beams; q uses common length units.", rm_paraxial_mode_overlap, rm_paraxial_mode_overlap_f32, beam::mode_overlap, (q1: Complex, q2: Complex) -> T);
+export!("System image distance and magnification in matrix length units.", rm_paraxial_system_image, rm_paraxial_system_image_f32, cardinal::system_image, (m: RayMatrix, object_distance: T) -> Image);
+export!("Matrix from inverse length power, principal points and dimensionless indices.", rm_paraxial_matrix_from_cardinal, rm_paraxial_matrix_from_cardinal_f32, cardinal::matrix_from_cardinal, (power: T, front_principal_point: T, back_principal_point: T, index_in: T, index_out: T) -> RayMatrix);
+export!("Dimensionless stable round-trip half trace; determinant one required.", rm_paraxial_round_trip_stability, rm_paraxial_round_trip_stability_f32, cavity::round_trip_stability, (m: RayMatrix) -> T);
+export!("Stable round-trip q in matrix length units; determinant one required.", rm_paraxial_round_trip_q, rm_paraxial_round_trip_q_f32, cavity::round_trip_q, (m: RayMatrix) -> Complex);
+export!("Round-trip Gouy phase in radians; determinant one required.", rm_paraxial_round_trip_gouy, rm_paraxial_round_trip_gouy_f32, cavity::round_trip_gouy, (m: RayMatrix) -> T);
 macro_rules! export_spots {
     ($name:ident, $t:ty) => {
-        /// Mirror intensity radii in input length units, for index 1; curvatures are inverse length.
+        export_spots!($name, $t, cavity::mirror_spot_radii, (length, curvature_1, curvature_2, wavelength), (out_mirror_1, out_mirror_2));
+    };
+    ($name:ident, $t:ty, $module:ident::$core:ident, ($($arg:ident),+), ($first:ident, $second:ident)) => {
+        /// Two result lengths in input length units; all scalar inputs use the core conventions.
         ///
         /// # Safety
         /// Each output must be non-null, aligned and writable for one scalar.
-        /// Outputs may overlap; mirror 2 is written last. `detail` is null or aligned,
+        /// Outputs may overlap; the second is written last. `detail` is null or aligned,
         /// writable for one detail struct, and disjoint from both outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
-            length: $t,
-            curvature_1: $t,
-            curvature_2: $t,
-            wavelength: $t,
-            out_mirror_1: *mut $t,
-            out_mirror_2: *mut $t,
+            $($arg: $t,)+
+            $first: *mut $t,
+            $second: *mut $t,
             detail: *mut RmParaxialErrorDetail,
         ) -> i32 {
-            let names = &[
-                "length",
-                "curvature_1",
-                "curvature_2",
-                "wavelength",
-                "out_mirror_1",
-                "out_mirror_2",
-            ];
+            let names = &[$(stringify!($arg),)+ stringify!($first), stringify!($second)];
             let result = (|| {
-                check_pointer!(Output, out_mirror_1, names);
-                check_pointer!(Output, out_mirror_2, names);
+                check_pointer!(Output, $first, names);
+                check_pointer!(Output, $second, names);
                 let mut pair = (0.0, 0.0);
                 // SAFETY: pair is a live aligned writable local, disjoint from all inputs.
                 unsafe {
                     invoke(&raw mut pair, names, || {
-                        ricemath_paraxial::cavity::mirror_spot_radii(
-                            length,
-                            curvature_1,
-                            curvature_2,
-                            wavelength,
-                        )
+                        ricemath_paraxial::$module::$core($($arg),+)
                     })
                 }?;
                 // SAFETY: both pointers passed null checks and are writable by contract.
-                unsafe { out_mirror_1.write(pair.0) };
+                unsafe { $first.write(pair.0) };
                 // SAFETY: the second output is writable by contract; core call succeeded.
-                unsafe { out_mirror_2.write(pair.1) };
+                unsafe { $second.write(pair.1) };
                 Ok(())
             })();
             // SAFETY: detail is null or a valid disjoint writable struct, by contract.
@@ -352,6 +346,20 @@ macro_rules! export_spots {
 }
 export_spots!(rm_paraxial_mirror_spot_radii, f64);
 export_spots!(rm_paraxial_mirror_spot_radii_f32, f32);
+export_spots!(
+    rm_paraxial_mode_matching_distances,
+    f64,
+    beam::mode_matching_distances,
+    (waist_in, waist_out, focal_length, wavelength, index),
+    (out_distance_in, out_distance_out)
+);
+export_spots!(
+    rm_paraxial_mode_matching_distances_f32,
+    f32,
+    beam::mode_matching_distances,
+    (waist_in, waist_out, focal_length, wavelength, index),
+    (out_distance_in, out_distance_out)
+);
 unsafe fn system<T: Float>(
     elements: *const RmParaxialRayMatrix<T>,
     elements_len: usize,
@@ -609,6 +617,141 @@ mod tests {
             $(assert_eq!(out.$field.to_bits(), expected.$field.to_bits());)+
         }};
     }
+
+    // Given core inputs, each C export preserves bits, reports errors, and rejects null outputs.
+    macro_rules! added_exports {
+        ($test:ident, $t:ty; $overlap:ident, $matching:ident, $image:ident, $from:ident, $stable:ident, $mode:ident, $phase:ident) => {
+            mod $test {
+                use super::*;
+                use ricemath_paraxial::{beam, cardinal, cavity};
+                #[test]
+                fn mode_overlap() {
+                    let q = RmParaxialComplex::<$t> { re: 0.0, im: 1.0 };
+                    let bad_q = RmParaxialComplex { im: 0.0, ..q };
+                    let mut out: $t = 17.0;
+                    let expected = beam::mode_overlap::<$t>(q.into(), q.into()).unwrap();
+                    check!($overlap(&q, &q, &raw mut out) => 0);
+                    assert_eq!([out].map(<$t>::to_bits), [expected].map(<$t>::to_bits));
+                    let marker = [out].map(<$t>::to_bits);
+                    let mut detail = dirty_detail();
+                    check!($overlap(&bad_q, &q, &raw mut out) => 257, &raw mut detail);
+                    assert_eq!(detail.code, 257);
+                    assert_eq!(detail.field, fault_of(&beam::mode_overlap::<$t>(bad_q.into(), q.into()).unwrap_err(), &[]).detail().field);
+                    assert_eq!([out].map(<$t>::to_bits), marker);
+                    check!($overlap(&q, &q, ptr::null_mut()) => 771, &raw mut detail);
+                    assert_eq!(detail.code, 771);
+                    assert_eq!([out].map(<$t>::to_bits), marker);
+                }
+                #[test]
+                fn mode_matching_distances() {
+                    let mut out: ($t, $t) = (17.0, 19.0);
+                    let expected = beam::mode_matching_distances::<$t>(1.0, 1.0, <$t as Float>::PI, 1.0, 1.0).unwrap();
+                    check!($matching(1.0, 1.0, <$t as Float>::PI, 1.0, 1.0, &raw mut out.0, &raw mut out.1) => 0);
+                    assert_eq!([out.0, out.1].map(<$t>::to_bits), [expected.0, expected.1].map(<$t>::to_bits));
+                    let marker = [out.0, out.1].map(<$t>::to_bits);
+                    let mut detail = dirty_detail();
+                    check!($matching(0.0, 1.0, 4.0, 1.0, 1.0, &raw mut out.0, &raw mut out.1) => 257, &raw mut detail);
+                    assert_eq!(detail.code, 257);
+                    assert_eq!(detail.field, fault_of(&beam::mode_matching_distances::<$t>(0.0, 1.0, 4.0, 1.0, 1.0).unwrap_err(), &[]).detail().field);
+                    assert_eq!([out.0, out.1].map(<$t>::to_bits), marker);
+                    check!($matching(1.0, 1.0, <$t as Float>::PI, 1.0, 1.0, &raw mut out.0, ptr::null_mut()) => 1795, &raw mut detail);
+                    assert_eq!(detail.code, 1795);
+                    assert_eq!([out.0, out.1].map(<$t>::to_bits), marker);
+                    check!($matching(1.0, 1.0, 4.0, 1.0, 1.0, ptr::null_mut(), &raw mut out.1) => 1539);
+                }
+                #[test]
+                fn system_image() {
+                    let lens = RmParaxialRayMatrix::<$t> { a: 1.0, b: 0.0, c: -2.0, d: 1.0 };
+                    let bad_m = RmParaxialRayMatrix::<$t> { a: <$t>::NAN, b: 0.0, c: 0.0, d: 1.0 };
+                    let mut out: RmParaxialImage<$t> = RmParaxialImage { distance: 17.0, magnification: 19.0 };
+                    let expected = cardinal::system_image::<$t>(lens.into(), -0.5).unwrap();
+                    check!($image(&lens, -0.5, &raw mut out) => 0);
+                    assert_eq!([out.distance, out.magnification].map(<$t>::to_bits), [expected.distance, expected.magnification].map(<$t>::to_bits));
+                    let marker = [out.distance, out.magnification].map(<$t>::to_bits);
+                    let mut detail = dirty_detail();
+                    check!($image(&bad_m, -0.5, &raw mut out) => 257, &raw mut detail);
+                    assert_eq!(detail.code, 257);
+                    assert_eq!(detail.field, fault_of(&cardinal::system_image::<$t>(bad_m.into(), -0.5).unwrap_err(), &[]).detail().field);
+                    assert_eq!([out.distance, out.magnification].map(<$t>::to_bits), marker);
+                    check!($image(&lens, -0.5, ptr::null_mut()) => 771, &raw mut detail);
+                    assert_eq!(detail.code, 771);
+                    assert_eq!([out.distance, out.magnification].map(<$t>::to_bits), marker);
+                }
+                #[test]
+                fn matrix_from_cardinal() {
+                    let mut out: RmParaxialRayMatrix<$t> = RmParaxialRayMatrix { a: 17.0, b: 19.0, c: 23.0, d: 29.0 };
+                    let expected = cardinal::matrix_from_cardinal::<$t>(2.0, 0.0, 0.0, 1.0, 1.0).unwrap();
+                    check!($from(2.0, 0.0, 0.0, 1.0, 1.0, &raw mut out) => 0);
+                    assert_eq!([out.a, out.b, out.c, out.d].map(<$t>::to_bits), [expected.a, expected.b, expected.c, expected.d].map(<$t>::to_bits));
+                    let marker = [out.a, out.b, out.c, out.d].map(<$t>::to_bits);
+                    let mut detail = dirty_detail();
+                    check!($from(2.0, 0.0, 0.0, 0.0, 1.0, &raw mut out) => 1025, &raw mut detail);
+                    assert_eq!(detail.code, 1025);
+                    assert_eq!(detail.field, fault_of(&cardinal::matrix_from_cardinal::<$t>(2.0, 0.0, 0.0, 0.0, 1.0).unwrap_err(), &[]).detail().field);
+                    assert_eq!([out.a, out.b, out.c, out.d].map(<$t>::to_bits), marker);
+                    check!($from(2.0, 0.0, 0.0, 1.0, 1.0, ptr::null_mut()) => 1539, &raw mut detail);
+                    assert_eq!(detail.code, 1539);
+                    assert_eq!([out.a, out.b, out.c, out.d].map(<$t>::to_bits), marker);
+                }
+                #[test]
+                fn round_trip_stability() {
+                    let m = RmParaxialRayMatrix::<$t> { a: 0.0, b: 1.0, c: -1.0, d: -1.0 };
+                    let bad_m = RmParaxialRayMatrix::<$t> { a: <$t>::NAN, b: 0.0, c: 0.0, d: 1.0 };
+                    let mut out: $t = 17.0;
+                    let expected = cavity::round_trip_stability::<$t>(m.into()).unwrap();
+                    check!($stable(&m, &raw mut out) => 0);
+                    assert_eq!([out].map(<$t>::to_bits), [expected].map(<$t>::to_bits));
+                    let marker = [out].map(<$t>::to_bits);
+                    let mut detail = dirty_detail();
+                    check!($stable(&bad_m, &raw mut out) => 257, &raw mut detail);
+                    assert_eq!(detail.code, 257);
+                    assert_eq!(detail.field, fault_of(&cavity::round_trip_stability::<$t>(bad_m.into()).unwrap_err(), &[]).detail().field);
+                    assert_eq!([out].map(<$t>::to_bits), marker);
+                    check!($stable(&m, ptr::null_mut()) => 515, &raw mut detail);
+                    assert_eq!(detail.code, 515);
+                    assert_eq!([out].map(<$t>::to_bits), marker);
+                }
+                #[test]
+                fn round_trip_q() {
+                    let m = RmParaxialRayMatrix::<$t> { a: 0.0, b: 1.0, c: -1.0, d: -1.0 };
+                    let bad_m = RmParaxialRayMatrix::<$t> { a: <$t>::NAN, b: 0.0, c: 0.0, d: 1.0 };
+                    let mut out: RmParaxialComplex<$t> = RmParaxialComplex { re: 17.0, im: 19.0 };
+                    let expected = cavity::round_trip_q::<$t>(m.into()).unwrap();
+                    check!($mode(&m, &raw mut out) => 0);
+                    assert_eq!([out.re, out.im].map(<$t>::to_bits), [expected.re, expected.im].map(<$t>::to_bits));
+                    let marker = [out.re, out.im].map(<$t>::to_bits);
+                    let mut detail = dirty_detail();
+                    check!($mode(&bad_m, &raw mut out) => 257, &raw mut detail);
+                    assert_eq!(detail.code, 257);
+                    assert_eq!(detail.field, fault_of(&cavity::round_trip_q::<$t>(bad_m.into()).unwrap_err(), &[]).detail().field);
+                    assert_eq!([out.re, out.im].map(<$t>::to_bits), marker);
+                    check!($mode(&m, ptr::null_mut()) => 515, &raw mut detail);
+                    assert_eq!(detail.code, 515);
+                    assert_eq!([out.re, out.im].map(<$t>::to_bits), marker);
+                }
+                #[test]
+                fn round_trip_gouy() {
+                    let m = RmParaxialRayMatrix::<$t> { a: 0.0, b: 1.0, c: -1.0, d: -1.0 };
+                    let bad_m = RmParaxialRayMatrix::<$t> { a: <$t>::NAN, b: 0.0, c: 0.0, d: 1.0 };
+                    let mut out: $t = 17.0;
+                    let expected = cavity::round_trip_gouy::<$t>(m.into()).unwrap();
+                    check!($phase(&m, &raw mut out) => 0);
+                    assert_eq!([out].map(<$t>::to_bits), [expected].map(<$t>::to_bits));
+                    let marker = [out].map(<$t>::to_bits);
+                    let mut detail = dirty_detail();
+                    check!($phase(&bad_m, &raw mut out) => 257, &raw mut detail);
+                    assert_eq!(detail.code, 257);
+                    assert_eq!(detail.field, fault_of(&cavity::round_trip_gouy::<$t>(bad_m.into()).unwrap_err(), &[]).detail().field);
+                    assert_eq!([out].map(<$t>::to_bits), marker);
+                    check!($phase(&m, ptr::null_mut()) => 515, &raw mut detail);
+                    assert_eq!(detail.code, 515);
+                    assert_eq!([out].map(<$t>::to_bits), marker);
+                }
+            }
+        };
+    }
+    added_exports!(added_f64, f64; rm_paraxial_mode_overlap, rm_paraxial_mode_matching_distances, rm_paraxial_system_image, rm_paraxial_matrix_from_cardinal, rm_paraxial_round_trip_stability, rm_paraxial_round_trip_q, rm_paraxial_round_trip_gouy);
+    added_exports!(added_f32, f32; rm_paraxial_mode_overlap_f32, rm_paraxial_mode_matching_distances_f32, rm_paraxial_system_image_f32, rm_paraxial_matrix_from_cardinal_f32, rm_paraxial_round_trip_stability_f32, rm_paraxial_round_trip_q_f32, rm_paraxial_round_trip_gouy_f32);
     macro_rules! optical_tests {
         ($test:ident: $t:ty; $zr:ident, $radius:ident, $curvature:ident, $gouy:ident, $divergence:ident, $from_beam:ident, $q:ident, $after:ident, $g:ident, $waist:ident, $spots:ident, $phase:ident, $matrix:ident, $focal:ident, $image:ident, $cardinal:ident, $seidel:ident) => {
             mod $test {
