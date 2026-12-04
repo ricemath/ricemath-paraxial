@@ -30,6 +30,7 @@ for (const line of readFileSync(process.argv[2] ?? 'target/wasm/fixture_results.
     assert.equal(end, undefined, 'duplicate END');
     assert.match(line, /^END [0-9]+$/);
     end = Number(line.slice(4));
+    assert.ok(Number.isSafeInteger(end) && end > 0, 'positive END count');
     continue;
   }
   assert.equal(end, undefined, 'row after END');
@@ -38,6 +39,8 @@ for (const line of readFileSync(process.argv[2] ?? 'target/wasm/fixture_results.
   const [tag, type, number, label, args, expected, status, field] = cells;
   assert.equal(tag, 'R');
   assert.ok(type === 'f64' || type === 'f32', 'precision');
+  assert.match(number, /^(?:0|[1-9][0-9]*)$/, 'function number');
+  assert.match(status, /^(?:0|[1-9][0-9]*)$/, 'status');
   const name = m.functionNames[Number(number)];
   assert.ok(name, `unknown function ${number}`);
   seen.add(`${type}:${number}`);

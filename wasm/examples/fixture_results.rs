@@ -129,5 +129,6 @@ fn main() -> Result<(), Failure> {
     files!("data"; "chromatic", "grin_power", "m2_beam", "mode_matching", "real_ray",
         "round_trip", "system_image", "system_seidel", "thin_lens_seidel");
     writeln!(writer, "END {count}")?;
+    writer.flush()?;
     Ok(())
 }
