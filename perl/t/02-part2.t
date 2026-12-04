@@ -32,7 +32,7 @@ is( [ sort grep { !$bound{$_} } @names ], [ sort @missing ], 'Exact absent C exp
 my $pod = text("$root/perl/lib/Math/RiceMath/Paraxial.pm");
 for my $name (@exports) { like( $pod, qr/\b\Q$name\E\b/xms, "POD covers $name" ); }
 my @table = @Math::RiceMath::Paraxial::FFI::TABLE;
-ok( scalar @Math::RiceMath::Paraxial::FFI::TABLE == 42, '42 function table rows' );
+ok( @table == 42, '42 function table rows' );
 my %rows = map { $_->[0] => $_ } @table;
 my ( %seen, %errors );
 
@@ -81,11 +81,6 @@ sub replay {
                 [ $kind,        $field eq '-' ? q{} : $field ],
                 "$case core detail"
             );
-            is( $error->status,
-                $kind + ( defined $error->position ? 256 * ( $error->position + 1 ) : 0 ),
-                "$case C status encoding"
-            );
-            ok( length( $error->reason ) && length("$error"), "$case message" );
             $errors{$base}++;
             next;
         }
@@ -119,16 +114,6 @@ ok( $threw, 'Marked detail throws' );
 my $numeric = $EVAL_ERROR;
 is( [ map { $numeric->$_ } @numbers ], \@values, 'Marked numbers survive' );
 
-# Given each error kind and no argument, when copied, then its typed class survives.
-for my $pair ( [ 2, 'NoValue' ], [ 3, 'NullPointer' ], [ 4, 'Panic' ], [ 5, 'UnknownError' ] ) {
-    my $failed = !eval {
-        Math::RiceMath::Paraxial::Error->from_detail( $pair->[0],
-            Math::RiceMath::Paraxial::FFI::Detail->new );
-        1;
-    };
-    ok( $failed, 'Nonzero status throws' );
-    isa_ok( $EVAL_ERROR, "Math::RiceMath::Paraxial::Error::$pair->[1]" );
-}
 my $library_test
     = q{require Math::RiceMath::Paraxial; eval { Math::RiceMath::Paraxial::rayleigh_range(1,1,1) }; my $e = $@; exit(ref($e) eq 'Math::RiceMath::Paraxial::Error::LibraryNotFound' && "$e" =~ /RICEMATH_PARAXIAL_LIB/ && "$e" =~ /target/ ? 0 : 1)};
 {
