@@ -243,6 +243,36 @@ def best_form_shape(lens_index: float, position: float) -> float: ...
 
 best_form_shape_f32 = best_form_shape
 
+def mode_overlap(q1: Complex, q2: Complex) -> float: ...
+
+mode_overlap_f32 = mode_overlap
+
+def system_image(m: RayMatrix, object_distance: float) -> Image: ...
+
+system_image_f32 = system_image
+
+def matrix_from_cardinal(
+    power: float,
+    front_principal_point: float,
+    back_principal_point: float,
+    index_in: float,
+    index_out: float,
+) -> RayMatrix: ...
+
+matrix_from_cardinal_f32 = matrix_from_cardinal
+
+def round_trip_stability(m: RayMatrix) -> float: ...
+
+round_trip_stability_f32 = round_trip_stability
+
+def round_trip_q(m: RayMatrix) -> Complex: ...
+
+round_trip_q_f32 = round_trip_q
+
+def round_trip_gouy(m: RayMatrix) -> float: ...
+
+round_trip_gouy_f32 = round_trip_gouy
+
 def mirror_spot_radii(
     length: float,
     curvature_1: float,
@@ -251,6 +281,16 @@ def mirror_spot_radii(
 ) -> tuple[float, float]: ...
 
 mirror_spot_radii_f32 = mirror_spot_radii
+
+def mode_matching_distances(
+    waist_in: float,
+    waist_out: float,
+    focal_length: float,
+    wavelength: float,
+    index: float,
+) -> tuple[float, float]: ...
+
+mode_matching_distances_f32 = mode_matching_distances
 
 def system_matrix(elements: Sequence[RayMatrix]) -> RayMatrix: ...
 
