@@ -2,15 +2,20 @@ package Replay;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp    qw(croak);
 use English qw(-no_match_vars);
 use Math::RiceMath::Paraxial;
 
 my %fields = (
-    m => [qw(a b c d)], r => [qw(height slope)], z => [qw(re im)],
-    w => [qw(radius position)], i => [qw(distance magnification)],
-    c => [qw(power front_focal_point back_focal_point front_principal_point
-        back_principal_point front_nodal_point back_nodal_point)],
+    m => [qw(a b c d)],
+    r => [qw(height slope)],
+    z => [qw(re im)],
+    w => [qw(radius position)],
+    i => [qw(distance magnification)],
+    c => [
+        qw(power front_focal_point back_focal_point front_principal_point
+            back_principal_point front_nodal_point back_nodal_point)
+    ],
     s => [qw(spherical coma astigmatism petzval distortion)],
 );
 
@@ -74,16 +79,16 @@ my %missing = map { $_ => 1 } qw(achromat_powers divergence_half_angle_m2
 sub decode {
     my ($hex) = @_;
     croak "Invalid transport bits: $hex" if $hex !~ /\A[0-9a-f]{16}\z/xms;
-    return unpack 'd<', pack 'Q<', hex $hex;
+    return unpack 'd<', pack 'Q<', unpack 'Q>', pack 'H*', $hex;
 }
 
 sub bits {
     my ( $value, $precision ) = @_;
-    return sprintf '%08x', unpack 'L<', pack 'f<', $value if $precision eq 'f32';
+    return sprintf '%08x',  unpack 'L<', pack 'f<', $value if $precision eq 'f32';
     return sprintf '%016x', unpack 'Q<', pack 'd<', $value;
 }
 
-sub values {
+sub decode_values {
     my ($text) = @_;
     return () if $text eq '-';
     return map { decode($_) } split /;/xms, $text;
@@ -91,7 +96,7 @@ sub values {
 
 sub arguments {
     my ( $schema, $input ) = @_;
-    my @values = values($input);
+    my @values = decode_values($input);
     my @args;
     if ( $schema eq 'list' ) {
         croak 'Incomplete matrix list' if @values % 4;
@@ -118,19 +123,21 @@ sub arguments {
 }
 
 sub invoke {
-    my ( $row, $precision, $input ) = @_;
-    my ( $name, $schema, $output ) = @{$row};
+    my ( $row,  $precision, $input )  = @_;
+    my ( $name, $schema,    $output ) = @{$row};
     my $call = Math::RiceMath::Paraxial->can( $name . ( $precision eq 'f32' ? '_f32' : q{} ) )
         or croak "Missing public function: $name";
     my $result = eval { $call->( arguments( $schema, $input ) ) };
-    my $error = $EVAL_ERROR;
+    my $error  = $EVAL_ERROR;
     if ($error) {
         croak "Unexpected exception: $error"
             if !ref $error || !$error->isa('Math::RiceMath::Paraxial::Error');
         return ( $error->status, $error->field || '-', '-' );
     }
-    my @out = $output eq 'pair' ? @{$result}
-        : exists $fields{$output} ? @{$result}{ @{ $fields{$output} } } : ($result);
+    my @out
+        = $output eq 'pair'       ? @{$result}
+        : exists $fields{$output} ? @{$result}{ @{ $fields{$output} } }
+        :                           ($result);
     return ( 0, '-', join ';', map { bits( $_, $precision ) } @out );
 }
 
@@ -139,13 +146,17 @@ sub check_row {
     my @cells = split /\t/xms, $line, -1;
     croak 'R column count' if @cells != 8;
     my ( $tag, $precision, $id, $label, $input, $output, $status, $field ) = @cells;
-    croak 'Invalid R header' if $tag ne 'R' || $precision !~ /\Af(?:32|64)\z/xms
-        || $id !~ /\A(?:0|[1-9][0-9]*)\z/xms || $id >= @table
+    croak 'Invalid R header'
+        if $tag ne 'R'
+        || $precision !~ /\Af(?:32|64)\z/xms
+        || $id        !~ /\A(?:0|[1-9][0-9]*)\z/xms
+        || $id >= @table
         || $status !~ /\A(?:0|[1-9][0-9]*)\z/xms;
-    my $row = $table[$id];
+    my $row  = $table[$id];
     my $name = $row->[0];
     $state->{seen}{"$precision:$name"}++;
     $state->{count}++;
+
     if ( $missing{$name} ) {
         $state->{skipped}{$name}++;
         $state->{skip_count}++;
@@ -153,8 +164,10 @@ sub check_row {
     }
     $state->{replayed}++;
     my @actual = invoke( $row, $precision, $input );
-    my $expected_bits = $output eq '-' ? '-'
-        : join ';', map { bits( $_, $precision ) } values($output);
+    my $expected_bits
+        = $output eq '-'
+        ? '-'
+        : join ';', map { bits( $_, $precision ) } decode_values($output);
     return if join( "\t", @actual ) eq join "\t", $status, $field, $expected_bits;
     $state->{differences}++;
     push @{ $state->{messages} },
@@ -165,13 +178,26 @@ sub check_row {
 
 sub run {
     my ($path) = @_;
-    my $state = { count => 0, replayed => 0, skip_count => 0, differences => 0,
-        messages => [], seen => {}, skipped => {} };
-    $state->{missing} = [ sort map { $_->[0] }
-        grep { !Math::RiceMath::Paraxial->can( $_->[0] )
-            && !Math::RiceMath::Paraxial->can( $_->[0] . '_f32' ) } @table ];
+    my $state = {
+        count       => 0,
+        replayed    => 0,
+        skip_count  => 0,
+        differences => 0,
+        messages    => [],
+        seen        => {},
+        skipped     => {}
+    };
+    $state->{missing} = [
+        sort map { $_->[0] }
+            grep {
+                   !Math::RiceMath::Paraxial->can( $_->[0] )
+                && !Math::RiceMath::Paraxial->can( $_->[0] . '_f32' )
+            } @table
+    ];
     open my $fh, '<', $path or croak "Cannot read $path: $OS_ERROR";
-    while ( my $line = <$fh> ) {
+    my @lines = <$fh>;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
+    for my $line (@lines) {
         chomp $line;
         croak 'Row after END' if exists $state->{end};
         if ( $line =~ /\AEND ([1-9][0-9]*)\z/xms ) {
@@ -180,10 +206,12 @@ sub run {
         }
         check_row( $state, $line );
     }
-    close $fh or croak "Cannot close $path: $OS_ERROR";
     croak 'Missing END' if !exists $state->{end};
-    $state->{unseen} = [ grep { !$state->{seen}{$_} }
-        map { my $precision = $_; map { "$precision:$_->[0]" } @table } qw(f64 f32) ];
+    my @required;
+    for my $precision (qw(f64 f32)) {
+        push @required, map { "$precision:$_->[0]" } @table;
+    }
+    $state->{unseen} = [ grep { !$state->{seen}{$_} } @required ];
     return $state;
 }
 1;
