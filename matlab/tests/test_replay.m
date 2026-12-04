@@ -17,6 +17,7 @@ function test_replay()
                    'achromat_powers', 'matrix_power', 'system_seidel'};
     assert(isequal(sort(setdiff(names, bound)), sort(unavailable)), ...
            'Unavailable functions changed: update the binding scope explicitly');
+    header = fileread('capi/include/ricemath_paraxial.h');
     lines = strsplit(strtrim(fileread(path)), '\n');
     seen = false(2, numel(names));
     count = 0;
@@ -41,7 +42,7 @@ function test_replay()
         assert(ismember(cells{2}, {'f32', 'f64'}), 'Invalid precision');
         seen(1 + strcmp(cells{2}, 'f32'), id) = true;
         replayed = replayed + 1;
-        [equal, detail] = replay_row(name, cells);
+        [equal, detail] = replay_row(name, cells, header);
         if ~equal
             differences = differences + 1;
             if differences <= 10
@@ -59,7 +60,7 @@ function test_replay()
     assert(differences == 0, '%d differing replay rows', differences);
 end
 
-function [equal, detail] = replay_row(name, cells)
+function [equal, detail] = replay_row(name, cells, header)
     % Replay_row Compare transport bits and optional core error fields.
     values = decode(cells{5});
     if strcmp(cells{2}, 'f32')
@@ -84,10 +85,28 @@ function [equal, detail] = replay_row(name, cells)
     if ~isempty(result)
         actual = strjoin(cellstr(num2hex(double(result(:)))), ';');
     end
-    equal = status == str2double(cells{7}) && strcmp(field, cells{8}) && ...
+    expected_status = c_status(name, cells, header);
+    equal = status == expected_status && strcmp(field, cells{8}) && ...
             strcmp(actual, expected);
-    detail = sprintf('status %d/%s, field %s/%s, bits %s/%s', ...
-                     status, cells{7}, field, cells{8}, actual, expected);
+    detail = sprintf('status %d/%d, field %s/%s, bits %s/%s', ...
+                     status, expected_status, field, cells{8}, actual, expected);
+end
+
+function status = c_status(name, cells, header)
+    % C_status Encode the native kind and core field with the C argument position.
+    % WASM positions count flattened scalars and omit names of whole structs.
+    % C positions count each struct pointer once, as documented in docs/c-api.md.
+    native = str2double(cells{7});
+    status = bitand(native, 255);
+    signature = regexp(header, ['int32_t rm_paraxial_' name '\(([^;]+)\);'], ...
+                       'tokens', 'once');
+    args = strsplit(signature{1}, ',');
+    names = cellfun(@(arg) regexp(strtrim(arg), '[a-z_0-9]+$', 'match', 'once'), ...
+                    args, 'UniformOutput', false);
+    position = find(strcmp(names, cells{8}));
+    if ~isempty(position)
+        status = status + 256 * position;
+    end
 end
 
 function values = decode(text)
