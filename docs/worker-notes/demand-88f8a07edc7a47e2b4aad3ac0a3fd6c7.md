@@ -15,3 +15,4 @@ The binding exports 84 names from the FFI table. distcheck is MakeMaker fullchec
 - 2026-12-04T18:01:51Z launcher: no commit for 60 s; 637 s elapsed. Files changed so far: docs/worker-notes/demand-88f8a07edc7a47e2b4aad3ac0a3fd6c7.md.
 - 2026-12-04T18:02:51Z launcher: no commit for 60 s; 697 s elapsed. Files changed so far: docs/worker-notes/demand-88f8a07edc7a47e2b4aad3ac0a3fd6c7.md.
 - 2026-12-04T18:03:52Z launcher: no commit for 60 s; 758 s elapsed. Files changed so far: docs/worker-notes/demand-88f8a07edc7a47e2b4aad3ac0a3fd6c7.md.
+- 2026-12-04T18:05:23Z launcher: no commit for 60 s; 850 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-88f8a07edc7a47e2b4aad3ac0a3fd6c7.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
