@@ -2,9 +2,9 @@ use 5.020;
 use strict;
 use warnings;
 
-use English qw(-no_match_vars);
+use English    qw(-no_match_vars);
 use File::Find qw(find);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use Test2::V0;
 
 my $dist = "$Bin/..";
@@ -21,8 +21,7 @@ sub read_text {
 # Given the source dist, when inventoried, then MANIFEST lists exactly its files.
 my @files;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             my $path = $File::Find::name;
@@ -43,7 +42,7 @@ require Math::RiceMath::Paraxial;
 pass 'module loads';
 my ($cargo_version) = read_text("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
 ok defined $cargo_version, 'Cargo package version found';
-is $Math::RiceMath::Paraxial::VERSION, $cargo_version, 'version matches Cargo.toml';
-is \@Math::RiceMath::Paraxial::EXPORT_OK, [], 'initial export list is empty';
+is $Math::RiceMath::Paraxial::VERSION,    $cargo_version, 'version matches Cargo.toml';
+is \@Math::RiceMath::Paraxial::EXPORT_OK, [],             'initial export list is empty';
 
 done_testing;
