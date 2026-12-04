@@ -131,6 +131,11 @@ They are not published; see [docs/wasm.md](docs/wasm.md) for the build steps and
 A pure Go port of every function is in `go/` (package `paraxial`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 - [Excel XLL](docs/excel-xll.md)
 
+## Python
+
+The source package `python/ricemath_paraxial/` calls the C library through standard-library ctypes.
+It is not published; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+
 ## Citations and licence
 
 The [specifications](spec/) record these formula citations with `read: none` and `locator: missing`:
