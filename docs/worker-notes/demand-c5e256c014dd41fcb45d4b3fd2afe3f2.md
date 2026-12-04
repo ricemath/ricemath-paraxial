@@ -4,3 +4,4 @@ Combine compatible test additions, run the focused harness and required gate, an
 Leave git metadata unchanged so the launcher can commit the resolved tree.
 Resolved the sole 4-versus-35 conflict in favor of checking all 35 entries in the merged UDF list; retained parity, invalid-input, coercion, and fixture replay checks. Next run the focused XLL checks and full gate.
 The Windows C harness passes MinGW syntax checking with all gate warning flags; marker/count checks and git diff --check pass. A shell-extracted focused gate invocation failed to parse, so ran the compiler directly and started the full gate. Windows Rust target is absent, which prevents linking and running the Wine harness here.
+The full gate has passed formatting, Clippy, fixture/spec/lint checks, the workspace tests, and validation report comparison; no_std tests are progressing. The resolution remains limited to the conflicting registration-count check.
