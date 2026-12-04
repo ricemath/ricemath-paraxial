@@ -32,7 +32,7 @@ is( [ sort grep { !$bound{$_} } @names ], [ sort @missing ], 'Exact absent C exp
 my $pod = text("$root/perl/lib/Math/RiceMath/Paraxial.pm");
 for my $name (@exports) { like( $pod, qr/\b\Q$name\E\b/xms, "POD covers $name" ); }
 my @table = @Math::RiceMath::Paraxial::FFI::TABLE;
-ok( @table == 42, '42 function table rows' );
+is( scalar @Math::RiceMath::Paraxial::FFI::TABLE, 42, '42 function table rows' );
 my %rows = map { $_->[0] => $_ } @table;
 my ( %seen, %errors );
 
@@ -104,16 +104,18 @@ for my $name (@exports) {
 for my $name (qw(transform_q cardinal_points cavity_waist rayleigh_range)) {
     ok( $errors{$name}, "$name error covered" );
 }
-my @numbers = qw(expected found index expected_value found_value);
-my @values  = ( 64, 65, 3, 1.5, 2.5 );
-my %numbers;
-@numbers{@numbers} = @values;
-my $detail = Math::RiceMath::Paraxial::FFI::Detail->new( set => 31, %numbers );
-my $threw  = !eval { Math::RiceMath::Paraxial::Error->from_detail( 257, $detail ); 1; };
-ok( $threw, 'Marked detail throws' );
-my $numeric = $EVAL_ERROR;
-is( [ map { $numeric->$_ } @numbers ], \@values, 'Marked numbers survive' );
 
+# Fixed synthetic mask values exercise fields not supplied by ordinary core errors.
+#<<<
+my @numbers = qw(expected found index expected_value found_value);
+my @values = (64, 65, 3, 1.5, 2.5);
+my %numbers; @numbers{@numbers} = @values;
+my $detail = Math::RiceMath::Paraxial::FFI::Detail->new(set => 31, %numbers);
+my $threw = !eval { Math::RiceMath::Paraxial::Error->from_detail(257, $detail); 1; };
+my $numeric = $EVAL_ERROR;
+ok($threw, 'Marked detail throws');
+is([map {$numeric->$_} @numbers], \@values, 'Marked numbers survive');
+#>>>
 my $library_test
     = q{require Math::RiceMath::Paraxial; eval { Math::RiceMath::Paraxial::rayleigh_range(1,1,1) }; my $e = $@; exit(ref($e) eq 'Math::RiceMath::Paraxial::Error::LibraryNotFound' && "$e" =~ /RICEMATH_PARAXIAL_LIB/ && "$e" =~ /target/ ? 0 : 1)};
 {
