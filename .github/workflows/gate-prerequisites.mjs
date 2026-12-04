@@ -121,6 +121,37 @@ for (const line of ['  - uses: actions/checkout@v4',
   });
 }
 
+function checkRelease(mutate) {
+  const marker = 'step "release files: CITATION.cff and .zenodo.json"';
+  assert.ok(gate.includes(marker), 'gate contains the release files check');
+  const script = gate.split(marker)[1].split('\nstep "')[0];
+  return temporary((dir) => {
+    for (const name of ['CITATION.cff', '.zenodo.json']) {
+      writeFileSync(join(dir, name), mutate(name, readFileSync(resolve(name), 'utf8')));
+    }
+    return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${script}`], {
+      cwd: dir, encoding: 'utf8', timeout: 5000,
+    });
+  });
+}
+test('Given the real release files, when the release check runs, then it passes', () => {
+  const result = checkRelease((name, text) => text);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+test('Given a filled doi in CITATION.cff, when the release check runs, then it fails', () => {
+  const result = checkRelease((name, text) => (name === 'CITATION.cff' ? `${text}doi: "10.1234/x"\n` : text));
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /CITATION\.cff: doi must be empty/);
+});
+test('Given a filled doi in .zenodo.json, when the release check runs, then it fails', () => {
+  const result = checkRelease((name, text) => (name === '.zenodo.json' ? text.replace('"doi": ""', '"doi": "10.1234/x"') : text));
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /\.zenodo\.json: doi must be empty/);
+});
+
 test('Given optional repository files, when the gate is read, then only file guards can skip', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.ok(skips.length > 0);
