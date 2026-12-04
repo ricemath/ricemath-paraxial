@@ -531,7 +531,7 @@ macro_rules! supplemental {
                 for line in data.lines().filter(|line| !line.starts_with('#')) {
                     let cells: Vec<_> = line.split('\t').collect();
                     let (function, input, error) = match (layout, cells.as_slice()) {
-                        (0, [f, _, a, e, ..]) | (2, [f, _, a, e, ..]) => (*f, *a, *e),
+                        (0 | 2, [f, _, a, e, ..]) => (*f, *a, *e),
                         (1, [f, a, e, ..]) => (*f, *a, *e),
                         _ => panic!("invalid fixture: {line}"),
                     };
