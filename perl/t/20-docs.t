@@ -29,8 +29,8 @@ sub read_text {
 
 sub capture {
     my (@command) = @_;
-    my $err = gensym;
-    my $pid = open3( my $in, my $out, $err, @command );
+    my $err       = gensym;
+    my $pid       = open3( my $in, my $out, $err, @command );
     close $in or croak "Cannot close stdin: $OS_ERROR";
     local $INPUT_RECORD_SEPARATOR = undef;
     my $output = <$out>;
