@@ -508,3 +508,55 @@ table!(
     1324,
     204
 );
+
+// Given supplemental fixtures, C results and error details match the core in both precisions.
+macro_rules! supplemental {
+    ($test:ident, $t:ty, $select:ident, $mode:literal, $image:literal, $trip:literal, $trip_rows:literal) => {
+        #[test]
+        fn $test() {
+            for (data, layout, expected_rows) in [
+                (include_str!($mode), 0, 40), (include_str!($image), 1, 40),
+                (include_str!($trip), 2, $trip_rows),
+            ] {
+                let mut count = 0;
+                for line in data.lines().filter(|line| !line.starts_with('#')) {
+                    let cells: Vec<_> = line.split('\t').collect();
+                    let (function, input, error) = match (layout, cells.as_slice()) {
+                        (0, [f, _, a, e, ..]) | (2, [f, _, a, e, ..]) => (*f, *a, *e),
+                        (1, [f, a, e, ..]) => (*f, *a, *e),
+                        _ => panic!("invalid fixture: {line}"),
+                    };
+                    let error = if error == "-" || error == "NoValue" {
+                        error.to_owned()
+                    } else { format!("InvalidInput:{error}") };
+                    let values: Vec<$t> = input.split(';').map(|v| <$t>::from_f64(v.parse().expect("number"))).collect();
+                    let mut args = values.into_iter();
+                    macro_rules! route {
+                        ($module:ident::$core:ident, $c64:ident, $c32:ident, ($($arg:ident: $kind:ident),+) -> $out:ident) => {{
+                            $(let $arg = input!($kind, args);)+
+                            let result: Result<out_type!($out, $t), Error> = ricemath_paraxial::$module::$core::<$t>($(core_arg!($kind, $arg)),+).map(Into::into);
+                            check(result, names!($out; $($arg),+), "-", &error, |out, detail| {
+                                invoke!($select!($c64, $c32), out, detail; $out; $($kind: $arg),+)
+                            })
+                        }};
+                    }
+                    let ok = match function {
+                        "mode_overlap" => route!(beam::mode_overlap, rm_paraxial_mode_overlap, rm_paraxial_mode_overlap_f32, (q1: Complex, q2: Complex) -> T),
+                        "mode_matching_distances" => route!(beam::mode_matching_distances, rm_paraxial_mode_matching_distances, rm_paraxial_mode_matching_distances_f32, (waist_in: T, waist_out: T, focal_length: T, wavelength: T, index: T) -> Spots),
+                        "system_image" => route!(cardinal::system_image, rm_paraxial_system_image, rm_paraxial_system_image_f32, (m: RayMatrix, object_distance: T) -> RmParaxialImage),
+                        "matrix_from_cardinal" => route!(cardinal::matrix_from_cardinal, rm_paraxial_matrix_from_cardinal, rm_paraxial_matrix_from_cardinal_f32, (power: T, front_principal_point: T, back_principal_point: T, index_in: T, index_out: T) -> RmParaxialRayMatrix),
+                        "round_trip_stability" => route!(cavity::round_trip_stability, rm_paraxial_round_trip_stability, rm_paraxial_round_trip_stability_f32, (m: RayMatrix) -> T),
+                        "round_trip_q" => route!(cavity::round_trip_q, rm_paraxial_round_trip_q, rm_paraxial_round_trip_q_f32, (m: RayMatrix) -> RmParaxialComplex),
+                        "round_trip_gouy" => route!(cavity::round_trip_gouy, rm_paraxial_round_trip_gouy, rm_paraxial_round_trip_gouy_f32, (m: RayMatrix) -> T),
+                        _ => panic!("unexpected function: {function}"),
+                    };
+                    assert!(ok && args.next().is_none(), "{line}");
+                    count += 1;
+                }
+                assert_eq!(count, expected_rows);
+            }
+        }
+    };
+}
+supplemental!(supplemental_f64, f64, select64, "../../tests/data/mode_matching.tsv", "../../tests/data/system_image.tsv", "../../tests/data/round_trip.tsv", 48);
+supplemental!(supplemental_f32, f32, select32, "../../tests/data/mode_matching_f32.tsv", "../../tests/data/system_image_f32.tsv", "../../tests/data/round_trip_f32.tsv", 45);
