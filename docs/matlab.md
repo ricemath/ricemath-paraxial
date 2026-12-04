@@ -147,8 +147,7 @@ checks installed paths and double/single calls, then unloads, uninstalls and rem
 
 ## Example
 
-With the binding on the path, run `matlab/examples/example.m`. These calls cover matrices, Gaussian beams, the q law,
-cavities, imaging and the two-output error form. Printed values use `%.12g`.
+Run `matlab/examples/example.m` with the binding on the path; it prints five optical calls and an error using `%.12g`.
 
 ```matlab
 % Example Use metres for lengths and radians for angles.
