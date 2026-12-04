@@ -123,6 +123,11 @@ The C library `capi/` exposes every function in f64 and f32 with the bits of the
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and calling it.
 
+## JavaScript and WebAssembly
+
+The WebAssembly module and JavaScript wrapper expose every function in f64 and f32 for Node 22 and browsers.
+They are not published; see [docs/wasm.md](docs/wasm.md) for the build steps and a runnable Node example.
+
 A pure Go port of every function is in `go/` (package `paraxial`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
 ## Citations and licence
