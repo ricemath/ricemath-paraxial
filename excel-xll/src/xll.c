@@ -4,7 +4,7 @@
 #include <libloaderapi.h>
 #include "ricemath_paraxial.h"
 #include <stddef.h>
-#include <corecrt.h>
+#include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
 static ExcelCallback callback;

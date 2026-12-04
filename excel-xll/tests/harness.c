@@ -8,7 +8,7 @@
 #include <libloaderapi.h>
 #include "ricemath_paraxial.h"
 #include <stddef.h>
-#include <corecrt.h>
+#include <stdlib.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -73,7 +73,7 @@ static void parity(const XLOPER12 *out, const double *expected, size_t n) {
     for (size_t i = 0; i < n; ++i) { check(out->val.array.lparray[i].xltype == xltypeNum && same_bits(out->val.array.lparray[i].val.num,expected[i])); }
 }
 static void error_is(const XLOPER12 *out, int error) { check(out->xltype == xltypeErr && out->val.err == error); }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): the existing gate links the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
