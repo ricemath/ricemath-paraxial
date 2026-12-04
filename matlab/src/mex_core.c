@@ -7,8 +7,8 @@
 typedef int32_t (*invoke)(const double *, double *, rm_paraxial_error_detail *);
 typedef struct {
     const char *name;
-    mwSize inputs;
-    mwSize outputs;
+    size_t inputs;
+    size_t outputs;
     invoke wide;
     invoke narrow;
 } binding;
@@ -22,11 +22,11 @@ static mxArray *evaluate(const binding *entry, const mxArray *data, bool narrow)
     require(mxIsDouble(data) && !mxIsComplex(data) && !mxIsSparse(data)
             && mxGetNumberOfDimensions(data) == 2 && mxGetN(data) == entry->inputs,
             "Expected a full real double matrix with one column per input field");
-    const mwSize count = mxGetM(data);
+    const size_t count = mxGetM(data);
     mxArray *result = mxCreateDoubleMatrix(count, entry->outputs, mxREAL);
-    for (mwIndex i = 0; i < count; ++i) {
+    for (size_t i = 0; i < count; ++i) {
         double input[32] = {0}, output[16] = {0};
-        for (mwIndex j = 0; j < entry->inputs; ++j) {
+        for (size_t j = 0; j < entry->inputs; ++j) {
             input[j] = mxGetPr(data)[i + j * count];
         }
         rm_paraxial_error_detail detail;
@@ -38,7 +38,7 @@ static mxArray *evaluate(const binding *entry, const mxArray *data, bool narrow)
             mxDestroyArray(result);
             mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
         }
-        for (mwIndex j = 0; j < entry->outputs; ++j) {
+        for (size_t j = 0; j < entry->outputs; ++j) {
             mxGetPr(result)[i + j * count] = output[j];
         }
     }
@@ -55,15 +55,15 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     if (strcmp(name, "functions") == 0) {
         require(nrhs == 1, "functions takes no arguments");
-        plhs[0] = mxCreateCellMatrix((mwSize)(sizeof(bindings) / sizeof(bindings[0])) + 1, 1);
-        for (mwIndex i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
+        plhs[0] = mxCreateCellMatrix((size_t)(sizeof(bindings) / sizeof(bindings[0])) + 1, 1);
+        for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
             mxSetCell(plhs[0], i, mxCreateString(bindings[i].name));
         }
         mxSetCell(plhs[0], sizeof(bindings) / sizeof(bindings[0]), mxCreateString("version"));
         return;
     }
     require(nrhs == 3 && mxIsLogicalScalar(prhs[2]), "Expected data and precision flag");
-    for (mwIndex i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
+    for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
         if (strcmp(name, bindings[i].name) == 0) {
             plhs[0] = evaluate(&bindings[i], prhs[1], mxIsLogicalScalarTrue(prhs[2]));
             return;
