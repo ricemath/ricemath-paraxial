@@ -314,11 +314,11 @@ export!("Matrix from inverse length power, principal points and dimensionless in
 export!("Dimensionless stable round-trip half trace; determinant one required.", rm_paraxial_round_trip_stability, rm_paraxial_round_trip_stability_f32, cavity::round_trip_stability, (m: RayMatrix) -> T);
 export!("Stable round-trip q in matrix length units; determinant one required.", rm_paraxial_round_trip_q, rm_paraxial_round_trip_q_f32, cavity::round_trip_q, (m: RayMatrix) -> Complex);
 export!("Round-trip Gouy phase in radians; determinant one required.", rm_paraxial_round_trip_gouy, rm_paraxial_round_trip_gouy_f32, cavity::round_trip_gouy, (m: RayMatrix) -> T);
-export!("Core `rayleigh_range_m2` result in the input length convention.", rm_paraxial_rayleigh_range_m2, rm_paraxial_rayleigh_range_m2_f32, gaussian::rayleigh_range_m2, (waist_radius: T, wavelength: T, index: T, m2: T) -> T);
-export!("Core `divergence_half_angle_m2` result in the input length convention.", rm_paraxial_divergence_half_angle_m2, rm_paraxial_divergence_half_angle_m2_f32, gaussian::divergence_half_angle_m2, (waist_radius: T, wavelength: T, index: T, m2: T) -> T);
-export!("Core `gouy_phase_hermite_gauss` result in the input length convention.", rm_paraxial_gouy_phase_hermite_gauss, rm_paraxial_gouy_phase_hermite_gauss_f32, gaussian::gouy_phase_hermite_gauss, (rayleigh_range: T, z: T, m: u32, n: u32) -> T);
-export!("Core `gouy_phase_laguerre_gauss` result in the input length convention.", rm_paraxial_gouy_phase_laguerre_gauss, rm_paraxial_gouy_phase_laguerre_gauss_f32, gaussian::gouy_phase_laguerre_gauss, (rayleigh_range: T, z: T, p: u32, l: i32) -> T);
-export!("Core `matrix_power` result in the input length convention.", rm_paraxial_matrix_power, rm_paraxial_matrix_power_f32, matrix::matrix_power, (m: RayMatrix, n: u32) -> RayMatrix);
+export!("M-squared Rayleigh range in input length units; index and m2 are dimensionless.", rm_paraxial_rayleigh_range_m2, rm_paraxial_rayleigh_range_m2_f32, gaussian::rayleigh_range_m2, (waist_radius: T, wavelength: T, index: T, m2: T) -> T);
+export!("M-squared far-field half-angle in radians; input lengths share one unit.", rm_paraxial_divergence_half_angle_m2, rm_paraxial_divergence_half_angle_m2_f32, gaussian::divergence_half_angle_m2, (waist_radius: T, wavelength: T, index: T, m2: T) -> T);
+export!("Hermite-Gauss Gouy phase in radians; lengths share one unit and orders are unsigned.", rm_paraxial_gouy_phase_hermite_gauss, rm_paraxial_gouy_phase_hermite_gauss_f32, gaussian::gouy_phase_hermite_gauss, (rayleigh_range: T, z: T, m: u32, n: u32) -> T);
+export!("Laguerre-Gauss Gouy phase in radians; p is unsigned and l is signed.", rm_paraxial_gouy_phase_laguerre_gauss, rm_paraxial_gouy_phase_laguerre_gauss_f32, gaussian::gouy_phase_laguerre_gauss, (rayleigh_range: T, z: T, p: u32, l: i32) -> T);
+export!("Repeated matrix product; B uses length units and C inverse length units.", rm_paraxial_matrix_power, rm_paraxial_matrix_power_f32, matrix::matrix_power, (m: RayMatrix, n: u32) -> RayMatrix);
 macro_rules! export_spots {
     ($name:ident, $t:ty) => {
         export_spots!($name, $t, cavity::mirror_spot_radii, (length, curvature_1, curvature_2, wavelength), (out_mirror_1, out_mirror_2));
@@ -422,7 +422,7 @@ unsafe fn seidel_system<T: Float>(
         .into_iter()
         .zip(["curvatures_len", "indices_len", "gaps_len"])
     {
-        if len > usize::try_from(isize::MAX).unwrap_or(0) / size_of::<T>() {
+        if len > usize::try_from(isize::MAX).unwrap_or(0) / core::mem::size_of::<T>() {
             return Err(Fault::new(
                 positioned(RM_PARAXIAL_INVALID_INPUT, name, names),
                 name,
@@ -830,6 +830,43 @@ mod tests {
                     texts(&detail, 257, "m", "each element must be finite");
                     assert_eq!(bits(out), bits(expected.into()));
                     check!($pow(&m, 4, ptr::null_mut()) => 771);
+                }
+                #[test]
+                fn system_seidel_pointer_and_length_boundaries() {
+                    let empty: [$t; 0] = [];
+                    let indices: [$t; 1] = [1.0];
+                    let ray = RmParaxialRay { height: 1.0, slope: 0.0 };
+                    let marker = RmParaxialSeidelSums { spherical: 17.0, coma: 17.0, astigmatism: 17.0, petzval: 17.0, distortion: 17.0 };
+                    let mut out = marker;
+                    let mut detail = dirty_detail();
+                    let bits = |v: RmParaxialSeidelSums<$t>| [v.spherical, v.coma, v.astigmatism, v.petzval, v.distortion].map(<$t>::to_bits);
+                    // Given null inputs, reject each pointer before reading arrays or writing outputs.
+                    for (c, i, g, marginal, chief, code, field) in [
+                        (ptr::null(), indices.as_ptr(), empty.as_ptr(), &raw const ray, &raw const ray, 259, "curvatures"),
+                        (empty.as_ptr(), ptr::null(), empty.as_ptr(), &raw const ray, &raw const ray, 771, "indices"),
+                        (empty.as_ptr(), indices.as_ptr(), ptr::null(), &raw const ray, &raw const ray, 1283, "gaps"),
+                        (empty.as_ptr(), indices.as_ptr(), empty.as_ptr(), ptr::null(), &raw const ray, 1795, "marginal"),
+                        (empty.as_ptr(), indices.as_ptr(), empty.as_ptr(), &raw const ray, ptr::null(), 2051, "chief"),
+                    ] {
+                        check!($sys(c, 0, i, 1, g, 0, marginal, chief, &raw mut out) => code, &raw mut detail);
+                        texts(&detail, code, field, "the pointer is null");
+                        assert_eq!(bits(out), bits(marker));
+                    }
+                    // Given impossible byte lengths, reject them before forming a Rust slice.
+                    for (nc, ni, ng, code, field) in [
+                        (usize::MAX, 1, 0, 513, "curvatures_len"),
+                        (0, usize::MAX, 0, 1025, "indices_len"),
+                        (0, 1, usize::MAX, 1537, "gaps_len"),
+                    ] {
+                        check!($sys(empty.as_ptr(), nc, indices.as_ptr(), ni, empty.as_ptr(), ng, &ray, &ray, &raw mut out) => code, &raw mut detail);
+                        texts(&detail, code, field, "slice byte length exceeds isize::MAX");
+                        assert_eq!(bits(out), bits(marker));
+                    }
+                    // Given non-null empty arrays, an empty system has the core result bits.
+                    let expected = seidel::system_seidel(&empty, &indices, &empty, ray.into(), ray.into()).unwrap();
+                    check!($sys(empty.as_ptr(), 0, indices.as_ptr(), 1, empty.as_ptr(), 0, &ray, &ray, &raw mut out) => 0, &raw mut detail);
+                    assert_eq!(bits(out), bits(expected.into()));
+                    assert_eq!(detail, zero_detail());
                 }
                 #[test]
                 fn system_seidel() {
