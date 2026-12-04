@@ -168,6 +168,12 @@ every function to occur in both precisions, reports at most 20 differing rows, a
 named members against `call`. The replay covers 6658 rows. Missing Node or the target prints
 `SKIPPED:`; all other gate checks still run.
 
+The exporter flushes stdout explicitly so a failed write exits with an error. The replay
+rejects malformed function numbers and statuses, an invalid or mismatched `END` count,
+and missing functions in either precision. Failure probes remove a `Functions` member and
+swap the `gouy_phase` arguments only for wasm32: the declaration check and fixture replay
+must fail, respectively. Restore both changes before running the gate.
+
 Function 45 also accepts `-1, nc, nn, ng, curvatures (nc), indices (nn), gaps (ng), marginal (2),
 chief (2)`. Explicit lengths let malformed list fixtures reach core validation. The original
 surface-count encoding and the named JavaScript member remain supported. The native unit test
