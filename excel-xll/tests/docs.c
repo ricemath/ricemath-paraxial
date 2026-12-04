@@ -52,7 +52,7 @@ static void docs_example(HMODULE dll, char lines[DOCS_LINES][DOCS_LINE_MAX]) {
     docs_format(range(-0.001, 1.064e-6, 1.0), value, sizeof(value));
     (void)snprintf(lines[3], DOCS_LINE_MAX, "=PARAXIAL.RAYLEIGH_RANGE(-0.001, 1.064e-06, 1) -> %s", value);
 }
-static void docs_compare(const char *doc, char lines[DOCS_LINES][DOCS_LINE_MAX]) {
+static void docs_compare(const char *doc, const char lines[DOCS_LINES][DOCS_LINE_MAX]) {
     const char *at = strstr(doc, DOCS_MARKER);
     if (at != NULL) { at = strstr(at, DOCS_FENCE); }
     if (at == NULL) { (void)fprintf(stderr, "docs: example block missing in %s\n", DOCS_PATH); check(0); return; }
