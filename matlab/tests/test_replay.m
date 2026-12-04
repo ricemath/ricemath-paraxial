@@ -17,7 +17,7 @@ function test_replay()
                    'achromat_powers', 'matrix_power', 'system_seidel'};
     assert(isequal(sort(setdiff(names, bound)), sort(unavailable)), ...
            'Unavailable functions changed: update the binding scope explicitly');
-    header = fileread('capi/include/ricemath_paraxial.h');
+    signatures = c_arguments(bound);
     lines = strsplit(strtrim(fileread(path)), '\n');
     seen = false(2, numel(names));
     count = 0;
@@ -42,7 +42,7 @@ function test_replay()
         assert(ismember(cells{2}, {'f32', 'f64'}), 'Invalid precision');
         seen(1 + strcmp(cells{2}, 'f32'), id) = true;
         replayed = replayed + 1;
-        [equal, detail] = replay_row(name, cells, header);
+        [equal, detail] = replay_row(name, cells, signatures.(name));
         if ~equal
             differences = differences + 1;
             if differences <= 10
@@ -60,7 +60,7 @@ function test_replay()
     assert(differences == 0, '%d differing replay rows', differences);
 end
 
-function [equal, detail] = replay_row(name, cells, header)
+function [equal, detail] = replay_row(name, cells, c_names)
     % Replay_row Compare transport bits and optional core error fields.
     values = decode(cells{5});
     if strcmp(cells{2}, 'f32')
@@ -73,6 +73,10 @@ function [equal, detail] = replay_row(name, cells, header)
     field = '-';
     if ~isempty(err)
         status = err.status;
+        assert(err.code == status && err.set == 0 && ~isempty(err.reason), ...
+               'Native core errors must retain code, reason and unset numeric details');
+        numeric = {'expected', 'found', 'index', 'expected_value', 'found_value'};
+        assert(~any(isfield(err, numeric)), 'Unset detail fields must be absent');
         if ~isempty(err.field)
             field = err.field;
         end
@@ -85,24 +89,33 @@ function [equal, detail] = replay_row(name, cells, header)
     if ~isempty(result)
         actual = strjoin(cellstr(num2hex(double(result(:)))), ';');
     end
-    expected_status = c_status(name, cells, header);
+    expected_status = c_status(cells, c_names);
     equal = status == expected_status && strcmp(field, cells{8}) && ...
             strcmp(actual, expected);
     detail = sprintf('status %d/%d, field %s/%s, bits %s/%s', ...
                      status, expected_status, field, cells{8}, actual, expected);
 end
 
-function status = c_status(name, cells, header)
+function signatures = c_arguments(bound)
+    % C_arguments Read C argument positions once for the entire replay.
+    header = fileread('capi/include/ricemath_paraxial.h');
+    signatures = struct();
+    for k = 1:numel(bound)
+        name = bound{k};
+        signature = regexp(header, ['int32_t rm_paraxial_' name '\(([^;]+)\);'], ...
+                           'tokens', 'once');
+        args = strsplit(signature{1}, ',');
+        signatures.(name) = cellfun(@(arg) regexp(strtrim(arg), ...
+                                                  '[a-z_0-9]+$', 'match', 'once'), ...
+                                    args, 'UniformOutput', false);
+    end
+end
+
+function status = c_status(cells, names)
     % C_status Encode the native kind and core field with the C argument position.
     % WASM positions count flattened scalars and omit names of whole structs.
     % C positions count each struct pointer once, as documented in docs/c-api.md.
-    native = str2double(cells{7});
-    status = bitand(native, 255);
-    signature = regexp(header, ['int32_t rm_paraxial_' name '\(([^;]+)\);'], ...
-                       'tokens', 'once');
-    args = strsplit(signature{1}, ',');
-    names = cellfun(@(arg) regexp(strtrim(arg), '[a-z_0-9]+$', 'match', 'once'), ...
-                    args, 'UniformOutput', false);
+    status = bitand(str2double(cells{7}), 255);
     position = find(strcmp(names, cells{8}));
     if ~isempty(position)
         status = status + 256 * position;
