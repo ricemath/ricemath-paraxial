@@ -21,24 +21,17 @@ my $root    = "$Bin/../..";
 my $header  = text("$root/capi/include/ricemath_paraxial.h");
 my @exports = $header =~ /int32_t\s+rm_paraxial_(\w+)\(/gxms;
 @exports = grep { $_ ne 'error_kind' } @exports;
-is( [ sort @Math::RiceMath::Paraxial::EXPORT_OK ],
-    [ sort @exports ],
-    'Given C exports, when bound, then all computations are available'
-);
+is( [ sort @Math::RiceMath::Paraxial::EXPORT_OK ], [ sort @exports ], 'All C computations bound' );
 my $source  = text("$root/wasm/src/lib.rs");
 my ($names) = $source =~ /FUNCTION_NAMES.*?=\s*\[(.*?)\];/xms;
 my @names   = $names =~ /c"(\w+)"/gxms;
 my %bound   = map { $_ => 1 } @exports;
 my @missing
     = qw(rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss achromat_powers matrix_power system_seidel);
-is( [ sort grep { !$bound{$_} } @names ],
-    [ sort @missing ],
-    'Exact core functions not yet bound: C exports are missing'
-);
+is( [ sort grep { !$bound{$_} } @names ], [ sort @missing ], 'Exact absent C exports' );
 my $pod = text("$root/perl/lib/Math/RiceMath/Paraxial.pm");
 for my $name (@exports) { like( $pod, qr/\b\Q$name\E\b/xms, "POD covers $name" ); }
-my @table;
-@table = @Math::RiceMath::Paraxial::FFI::TABLE;
+my @table = @Math::RiceMath::Paraxial::FFI::TABLE;
 ok( scalar @Math::RiceMath::Paraxial::FFI::TABLE == 42, '42 function table rows' );
 my %rows = map { $_->[0] => $_ } @table;
 my ( %seen, %errors );
@@ -104,10 +97,7 @@ sub replay {
             :                          ($result);
         my @expected = map { unpack 'd>', pack 'H*', $_ } split /;/xms, $output;
         my $format   = $suffix ? 'f*' : 'd*';
-        is( unpack( 'H*', pack( $format, @actual ) ),
-            unpack( 'H*', pack( $format, @expected ) ),
-            "$name $case Rust bits"
-        );
+        is( pack( $format, @actual ), pack( $format, @expected ), "$name $case bits" );
         $seen{$name}{$input} = 1;
     }
     return;
@@ -119,23 +109,15 @@ for my $name (@exports) {
 for my $name (qw(transform_q cardinal_points cavity_waist rayleigh_range)) {
     ok( $errors{$name}, "$name error covered" );
 }
-my $detail = Math::RiceMath::Paraxial::FFI::Detail->new(
-    set            => 31,
-    expected       => 64,
-    found          => 65,
-    index          => 3,
-    expected_value => 1.5,
-    found_value    => 2.5
-);
-my $threw = !eval { Math::RiceMath::Paraxial::Error->from_detail( 257, $detail ); 1; };
+my @numbers = qw(expected found index expected_value found_value);
+my @values  = ( 64, 65, 3, 1.5, 2.5 );
+my %numbers;
+@numbers{@numbers} = @values;
+my $detail = Math::RiceMath::Paraxial::FFI::Detail->new( set => 31, %numbers );
+my $threw  = !eval { Math::RiceMath::Paraxial::Error->from_detail( 257, $detail ); 1; };
 ok( $threw, 'Marked detail throws' );
 my $numeric = $EVAL_ERROR;
-is( [   $numeric->expected,       $numeric->found, $numeric->index,
-        $numeric->expected_value, $numeric->found_value
-    ],
-    [ 64, 65, 3, 1.5, 2.5 ],
-    'All marked numeric fields survive'
-);
+is( [ map { $numeric->$_ } @numbers ], \@values, 'Marked numbers survive' );
 
 # Given each error kind and no argument, when copied, then its typed class survives.
 for my $pair ( [ 2, 'NoValue' ], [ 3, 'NullPointer' ], [ 4, 'Panic' ], [ 5, 'UnknownError' ] ) {
