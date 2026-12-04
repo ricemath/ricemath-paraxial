@@ -4,18 +4,18 @@ import ast
 import dataclasses
 import inspect
 import os
-from pathlib import Path
 import re
 import struct
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
-
 import ricemath_paraxial as rp
 from ricemath_paraxial import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
+CORE_NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0])
 
 
 def test_exports() -> None:
@@ -30,8 +30,12 @@ def test_exports() -> None:
         ]
     assert set(rp.__all__) <= set(signatures) | {
         node.name for node in stub.body if isinstance(node, ast.ClassDef)
-    } | {alias.asname or alias.name for node in stub.body if isinstance(node, ast.ImportFrom)
-         for alias in node.names}
+    } | {
+        alias.asname or alias.name
+        for node in stub.body
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+    }
     assert f'version = "{rp.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
 
@@ -41,7 +45,9 @@ def test_missing_library() -> None:
     result = subprocess.run(  # The child only imports the local package.
         [sys.executable, "-c", "import ricemath_paraxial"],
         env={**os.environ, "RICEMATH_PARAXIAL_LIB": missing},
-        capture_output=True, text=True, check=False,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert result.returncode != 0
     assert "LibraryNotFoundError" in result.stderr
@@ -51,20 +57,35 @@ def test_missing_library() -> None:
 
 def cases() -> list[list[str]]:
     """Read hex bit patterns produced by one run of the Rust core, never typed values."""
-    return [line.split("\t") for line in Path(os.environ["RICEMATH_PARAXIAL_RESULTS"])
-            .read_text().splitlines() if line.startswith("R\t")]
+    return [
+        line.split("\t")
+        for line in Path(os.environ["RICEMATH_PARAXIAL_RESULTS"]).read_text().splitlines()
+        if line.startswith("R\t")
+    ]
 
 
 @pytest.mark.parametrize("row", cases())
 def test_core_bits(row: list[str]) -> None:
     """Given a core call, when calling Python, then preserve bits or C error details."""
     _, precision, function, _, inputs, outputs, status, field = row
-    name = _functions.CORE_NAMES[int(function)]
+    name = CORE_NAMES[int(function)]
     if name in _functions.SKIPPED:
         return
     name += "_f32" if precision == "f32" else ""
     values = [struct.unpack(">d", bytes.fromhex(v))[0] for v in inputs.split(";")]
-    args = _functions.arguments(name, values)
+    inputs, _, suffix = _native.FUNCTIONS[name]
+    args = []
+    remaining = iter(values)
+    for parameter, kind in inputs:
+        if kind == "size":
+            continue
+        if parameter == "elements":
+            args.append([rp.RayMatrix(*values[i : i + 4]) for i in range(0, len(values), 4)])
+        elif kind == "float":
+            args.append(next(remaining))
+        else:
+            cls = _native.PUBLIC_TYPES[kind]
+            args.append(cls(*(next(remaining) for _ in _native.FIELDS[kind].split())))
     if int(status):
         with pytest.raises(rp.ParaxialError) as caught:
             getattr(rp, name)(*args)
@@ -80,3 +101,26 @@ def test_core_bits(row: list[str]) -> None:
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in outputs.split(";")]
     fmt = "<f" if precision == "f32" else "<d"
     assert [struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in expected]
+
+
+def test_missing_exports() -> None:
+    """Given the fixed scope, when C exports change, then review the missing list."""
+    assert set(CORE_NAMES) - {n.removesuffix("_f32") for n in _functions.FUNCTIONS} == set(
+        _functions.SKIPPED,
+    )
+    assert _functions.SKIPPED == (
+        "mode_overlap",
+        "mode_matching_distances",
+        "system_image",
+        "matrix_from_cardinal",
+        "round_trip_stability",
+        "round_trip_q",
+        "round_trip_gouy",
+        "rayleigh_range_m2",
+        "divergence_half_angle_m2",
+        "gouy_phase_hermite_gauss",
+        "gouy_phase_laguerre_gauss",
+        "achromat_powers",
+        "matrix_power",
+        "system_seidel",
+    )
