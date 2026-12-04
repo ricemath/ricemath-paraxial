@@ -18,7 +18,8 @@ function test_docs(doc)
     got = strsplit(actual, '\n', 'collapsedelimiters', false);
     assert(numel(want) == numel(got), 'Example output line count differs');
     for k = 1:numel(want)
-        assert(strcmp(want{k}, got{k}), 'Example output differs at line %d: expected %s; got %s', ...
+        assert(strcmp(want{k}, got{k}), ...
+               'Example output differs at line %d: expected %s; got %s', ...
                k, want{k}, got{k});
     end
     [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
