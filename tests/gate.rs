@@ -114,7 +114,7 @@ fn javascript_without_node_reports_required_tool_failure() {
     // Given files but no Node, when prerequisites run, then the gate fails before lint.
     let output = javascript_step_output("tools/example.js", false, 0);
     assert_eq!(output.status.code(), Some(1));
-    assert!(output.stdout.is_empty());
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "");
     assert_eq!(
         String::from_utf8_lossy(&output.stderr),
         "gate: ERROR: required tool node is not installed\n"
