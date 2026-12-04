@@ -252,4 +252,43 @@ else
   RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" RICEMATH_PARAXIAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "MATLAB: generated files match the C header"
+MATLAB_START=$SECONDS
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+python3 -I - <<'PY_MATLAB'
+import pathlib
+import re
+import sys
+for path in pathlib.Path('matlab').rglob('*.m'):
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if ('mh:ignore_style' in line and not re.search(r'mh:ignore_style\s+--\s+\S', line)
+            or 'pragma Justify' in line and not re.search(r'Justify\([^,]+,[^,]+,\s*"[^"\s][^"]*"\)', line)):
+            sys.exit(f'{path}:{number}: lint exception requires a reason')
+PY_MATLAB
+for tool in mh_style mh_lint mh_metric; do
+  if have "$tool"; then
+    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/
+    else "$tool" --brief matlab/; fi
+  fi
+done
+step "MATLAB: MEX gateway C lint"
+if have mkoctfile; then
+  MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  MATLAB_SYSTEM=$(mkoctfile -p OCTINCLUDEDIR)
+  MATLAB_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla"
+  if have gcc; then gcc -std=c99 $MATLAB_WARN -fanalyzer $MATLAB_INC -isystem "$MATLAB_SYSTEM" -c matlab/src/mex_core.c -o /dev/null; fi
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_WARN $MATLAB_INC -isystem "$MATLAB_SYSTEM"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --language=c --max-configs=1 --quiet -U__cplusplus '-D__has_builtin(x)=0' $MATLAB_INC -I"$MATLAB_SYSTEM" matlab/src/mex_core.c; fi
+fi
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-paraxial-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_paraxial_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_paraxial_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_PARAXIAL_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+printf 'MATLAB steps: %s seconds\n' "$((SECONDS - MATLAB_START))"
+
 printf '\nGATE GREEN\n'
