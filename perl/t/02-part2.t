@@ -36,7 +36,9 @@ is( scalar @Math::RiceMath::Paraxial::FFI::TABLE, 42, '42 function table rows' )
 my %rows = map { $_->[0] => $_ } @table;
 #>>>
 my ( %seen, %errors );
+
 sub replay {
+
     # Given generated inputs, when called, then bits match one native Rust core run
     # (the gate's fixture_results example), not hand-entered reference values.
     for my $line ( split /\n/xms,
@@ -105,8 +107,7 @@ for my $name (qw(transform_q cardinal_points cavity_waist rayleigh_range)) {
 # Fixed synthetic mask values exercise fields not supplied by ordinary core errors.
 #<<<
 my @numbers = qw(expected found index expected_value found_value);
-my @values = (64, 65, 3, 1.5, 2.5);
-my %numbers; @numbers{@numbers} = @values;
+my @values = (64, 65, 3, 1.5, 2.5); my %numbers; @numbers{@numbers} = @values;
 for my $mask (0, 1, 2, 4, 8, 16, 31) {
     my $detail = Math::RiceMath::Paraxial::FFI::Detail->new(set => $mask, %numbers);
     my $threw = !eval { Math::RiceMath::Paraxial::Error->from_detail(257, $detail); 1; };
