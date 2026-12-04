@@ -7,7 +7,9 @@ import sys
 import ricemath_paraxial as rp
 
 matrix = rp.system_matrix([rp.propagation(0.5), rp.thin_lens(0.5), rp.propagation(0.5)])
-sys.stdout.write(f"system_matrix: {matrix.a:.17g} {matrix.b:.17g} {matrix.c:.17g} {matrix.d:.17g}\n")
+sys.stdout.write(
+    f"system_matrix: {matrix.a:.17g} {matrix.b:.17g} {matrix.c:.17g} {matrix.d:.17g}\n",
+)
 sys.stdout.write(f"rayleigh_range: {rp.rayleigh_range(1e-3, 633e-9, 1.0):.17g}\n")
 waist = rp.cavity_waist(0.5, 1.0, 1.0, 633e-9)
 sys.stdout.write(f"cavity_waist: {waist.radius:.17g} {waist.position:.17g}\n")
