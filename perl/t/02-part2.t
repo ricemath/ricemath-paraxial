@@ -1,0 +1,13 @@
+package main;
+use 5.020;
+use strict;
+use warnings;
+use Carp qw(croak);
+use English qw(-no_match_vars);
+use FindBin qw($Bin);
+require Test2::V0;
+Test2::V0->import;
+require Math::RiceMath::Paraxial;
+ok(Math::RiceMath::Paraxial->can('transform_q'), 'Given C exports, when loaded, then transform_q is bound');
+done_testing();
+1;
