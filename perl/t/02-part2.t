@@ -36,9 +36,7 @@ is( scalar @Math::RiceMath::Paraxial::FFI::TABLE, 42, '42 function table rows' )
 my %rows = map { $_->[0] => $_ } @table;
 #>>>
 my ( %seen, %errors );
-
 sub replay {
-
     # Given generated inputs, when called, then bits match one native Rust core run
     # (the gate's fixture_results example), not hand-entered reference values.
     for my $line ( split /\n/xms,
@@ -114,7 +112,7 @@ for my $mask (0, 1, 2, 4, 8, 16, 31) {
     my $threw = !eval { Math::RiceMath::Paraxial::Error->from_detail(257, $detail); 1; };
     my $numeric = $EVAL_ERROR;
     ok($threw, "Mask $mask throws");
-    is([map {$numeric->$numbers[$_]} 0..$#numbers],
+    is([map {my $field = $numbers[$_]; $numeric->$field} 0..$#numbers],
        [map {$mask & (1 << $_) ? $values[$_] : undef} 0..$#numbers],
        "Only mask $mask numbers survive");
 }
