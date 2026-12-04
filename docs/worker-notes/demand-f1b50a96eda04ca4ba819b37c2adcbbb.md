@@ -8,3 +8,4 @@ Focused Python package tests pass: 5724 tests in 8.04 seconds. Ruff check and fo
 The stream has 6658 rows: 5574 replayed, 1084 skipped only for the seven asserted missing exports. Unset RICEMATH_PARAXIAL_RESULTS fails as required. WebAssembly replays all 6658 rows with equal bits.
 Go lint reports zero issues despite non-fatal cache write warnings in the sandbox. The gate now runs Go tests; no replay or source change has been necessary.
 Go race tests pass. Cross-platform builds are still running; waiting for the XLL harness that caused the retained review finding.
+Full-gate Python tests pass: 5724 tests in 7.10 seconds. Perl and MATLAB checks pass. XLL Windows cross-build passes; lint and Wine harness remain.
