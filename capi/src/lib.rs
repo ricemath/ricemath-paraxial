@@ -445,6 +445,14 @@ unsafe fn seidel_system<T: Float>(
         })
     }
 }
+macro_rules! seidel_result {
+    ($detail:ident, $out:ident; $($array:ident, $len:ident),+; $marginal:ident, $chief:ident) => {{
+        // SAFETY: caller provides documented validity; helper checks nulls and byte lengths.
+        let result = unsafe { seidel_system([$(( $array, $len )),+], ($marginal, $chief), $out) };
+        // SAFETY: caller provides a disjoint writable detail, or null.
+        unsafe { finish(result, $detail) }
+    }};
+}
 /// System Seidel sums in input length units, with dimensionless indices and slopes.
 ///
 /// # Safety
@@ -464,20 +472,7 @@ pub unsafe extern "C" fn rm_paraxial_system_seidel(
     out: *mut RmParaxialSeidelSums<f64>,
     detail: *mut RmParaxialErrorDetail,
 ) -> i32 {
-    // SAFETY: caller provides the documented validity; helper checks nulls and byte lengths.
-    let result = unsafe {
-        seidel_system(
-            [
-                (curvatures, curvatures_len),
-                (indices, indices_len),
-                (gaps, gaps_len),
-            ],
-            (marginal, chief),
-            out,
-        )
-    };
-    // SAFETY: caller provides a disjoint writable detail, or null.
-    unsafe { finish(result, detail) }
+    seidel_result!(detail, out; curvatures, curvatures_len, indices, indices_len, gaps, gaps_len; marginal, chief)
 }
 /// System Seidel sums in input length units, with dimensionless indices and slopes.
 ///
@@ -498,20 +493,7 @@ pub unsafe extern "C" fn rm_paraxial_system_seidel_f32(
     out: *mut RmParaxialSeidelSums<f32>,
     detail: *mut RmParaxialErrorDetail,
 ) -> i32 {
-    // SAFETY: caller provides the documented validity; helper checks nulls and byte lengths.
-    let result = unsafe {
-        seidel_system(
-            [
-                (curvatures, curvatures_len),
-                (indices, indices_len),
-                (gaps, gaps_len),
-            ],
-            (marginal, chief),
-            out,
-        )
-    };
-    // SAFETY: caller provides a disjoint writable detail, or null.
-    unsafe { finish(result, detail) }
+    seidel_result!(detail, out; curvatures, curvatures_len, indices, indices_len, gaps, gaps_len; marginal, chief)
 }
 unsafe fn system<T: Float>(
     elements: *const RmParaxialRayMatrix<T>,
@@ -771,7 +753,6 @@ mod tests {
         }};
     }
 
-    // Given core inputs, each C export preserves bits, reports errors, and rejects null outputs.
     // Given valid, invalid and null-output calls, preserve core bits and caller storage.
     macro_rules! export_case {
         ($test:ident, $t:ty, $c:ident, $core:path, ($($good:expr),*), ($($bad:expr),*), $marker:expr, $bits:expr, $code:expr, $null:expr) => {
