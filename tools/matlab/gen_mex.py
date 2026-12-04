@@ -113,7 +113,8 @@ def wrapper(name: str, inputs: list, input_fields: list, output_fields: list) ->
     metadata = "{" + ", ".join(cell(f) for f in input_fields) + "}"
     usage = ", ".join(n for _, n in inputs)
     return (
-        f"function [result, err] = {name}(varargin)\n% {name.upper()} C library {name}.\n"
+        f"function [result, err] = {name}(varargin)\n"
+        f"% {name.upper()} C library {name}.\n"
         f"% Usage: result = ricemath.paraxial.{name}({usage})\n"
         "% Inputs: real single/double arrays or structs with C field names.\n"
         "% Lengths share units; curvature is inverse length; angles are radians.\n"
