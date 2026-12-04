@@ -1,6 +1,6 @@
 function result = ricemath_paraxial_call(name, fields, outputs, varargin)
-% Ricemath_paraxial_call Broadcast real inputs and preserve native output fields.
-% Copyright (c) 2026 Kevin J. Rice
+    % Ricemath_paraxial_call Broadcast real inputs and preserve native output fields.
+    % Copyright (c) 2026 Kevin J. Rice
 
     assert(numel(varargin) == numel(fields), ...
            'ricemath:paraxial:invalid_input', 'Wrong argument count');
