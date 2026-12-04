@@ -47,5 +47,6 @@ def test_document_sections_and_public_api() -> None:
     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
         require(f"## {section}\n" in document, f"missing section {section}")
     api = document.split("## API\n")[1].split("## Threads\n")[0]
+    api = api.split("Every `ParaxialError`")[0]
     names = set(re.findall(r"^\| `([A-Za-z_0-9]+)` \|", api, re.MULTILINE))
     require(names == set(rp.__all__), "API tables differ from __all__")
