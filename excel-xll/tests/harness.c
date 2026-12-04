@@ -24,6 +24,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args
 #define UDF(c, id, shape, help) if (text_equal(args[1], "xll_" #c)) { ++registered[i]; check(text_equal(args[2], TYPE_##shape) && text_equal(args[3], "PARAXIAL." #id) && text_equal(args[9], help)); } ++i;
 #include "udf_list.h"
 #undef UDF
+        check(i == 4);
         out->xltype = register_failure ? xltypeErr : xltypeNum; out->val.num = 1.0; return xlretSuccess;
     }
     check(0); return 1;
@@ -41,7 +42,7 @@ int main(int argc, char **argv) {
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)fprintf(stderr, "LoadLibrary error %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Lifecycle)(void);
-    typedef XLOPER12 *(WINAPI *Info)(XLOPER12 *);
+    typedef XLOPER12 *(WINAPI *Info)(const XLOPER12 *);
     Lifecycle open = (Lifecycle)(void (*)(void))GetProcAddress(dll, "xlAutoOpen");
     Lifecycle close = (Lifecycle)(void (*)(void))GetProcAddress(dll, "xlAutoClose");
     Info info = (Info)(void (*)(void))GetProcAddress(dll, "xlAddInManagerInfo12");
