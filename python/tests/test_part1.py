@@ -91,7 +91,7 @@ def test_core_bits(row: list[str]) -> None:
         struct.unpack(">d", bytes.fromhex(v))[0]
         for v in (inputs.split(";") if inputs != "-" else [])
     ]
-    inputs, outputs_native, suffix = _native.FUNCTIONS[name]
+    inputs, _outputs_native, _suffix = _native.FUNCTIONS[name]
     args = []
     remaining = iter(values)
     for parameter, kind in inputs:
@@ -186,3 +186,14 @@ def compare_native_error(name: str, args: list[object], error: rp.ParaxialError)
             getattr(error, number)
             == (getattr(detail, number) if detail.set & (1 << bit) else None),
         )
+
+
+def test_public_annotations() -> None:
+    """Given public types and callables, when inspected, then expose usable annotations."""
+    for cls in _native.PUBLIC_TYPES.values():
+        require(all(field.type is float for field in dataclasses.fields(cls)))
+        value = cls(*([1.0] * len(dataclasses.fields(cls))))
+        with pytest.raises(dataclasses.FrozenInstanceError):
+            setattr(value, dataclasses.fields(cls)[0].name, 2.0)
+    for function in _functions.FUNCTIONS.values():
+        require(inspect.signature(function).return_annotation is not inspect.Signature.empty)
