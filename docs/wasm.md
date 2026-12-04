@@ -178,3 +178,14 @@ Function 45 also accepts `-1, nc, nn, ng, curvatures (nc), indices (nn), gaps (n
 chief (2)`. Explicit lengths let malformed list fixtures reach core validation. The original
 surface-count encoding and the named JavaScript member remain supported. The native unit test
 `explicit_seidel_lengths_preserve_legacy_and_core_errors` checks both precisions and encodings.
+
+The acceptance checks are:
+
+- Given Node and the target, when the gate runs, then `wasm/tests/check-types.mjs` reports
+  matching exports and members, and `wasm/tests/replay.mjs` reports equal bits for every row.
+- Given the native example, when it runs, then it emits one `R` record per included fixture
+  row and a matching `END` count; `wasm/tests/replay.mjs` checks the count and function coverage.
+- Given a removed declaration member or a wasm32-only argument swap, when the corresponding
+  script runs, then it exits with failure. These temporary mutations must be restored.
+- Given missing Node or the target, when the gate reaches the WebAssembly step, then it prints
+  `SKIPPED:` and continues to the remaining checks and final `GATE GREEN`.
