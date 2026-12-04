@@ -18,7 +18,7 @@ use IPC::Cmd   qw(can_run);
 require Test2::V0;
 Test2::V0->import;
 
-skip_all 'make is missing' if !can_run('make');
+skip_all('make is missing') if !can_run('make');
 
 my $repo     = File::Spec->rel2abs("$Bin/../..");
 my $source   = File::Spec->rel2abs("$Bin/..");

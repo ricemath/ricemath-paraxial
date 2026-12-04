@@ -8,6 +8,7 @@ use Carp       qw(croak);
 use English    qw(-no_match_vars);
 use FindBin    qw($Bin);
 use IPC::Open3 qw(open3);
+use Symbol     qw(gensym);
 use lib "$Bin/../lib";
 require Test2::V0;
 Test2::V0->import;
@@ -28,7 +29,8 @@ sub read_text {
 
 sub capture {
     my (@command) = @_;
-    my $pid = open3( my $in, my $out, my $err, @command );
+    my $err = gensym;
+    my $pid = open3( my $in, my $out, $err, @command );
     close $in or croak "Cannot close stdin: $OS_ERROR";
     local $INPUT_RECORD_SEPARATOR = undef;
     my $output = <$out>;
