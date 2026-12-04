@@ -23,7 +23,7 @@ a 2x2 range. A ray is `[height, slope]`; a complex q is `[re, im]`.
 
 | Excel name | Arguments | C function |
 |---|---|---|
-| `PARAXIAL.TRANSFORM_Q` | Transform q (length) through ABCD [A,B | `rm_paraxial_transform_q` |
+| `PARAXIAL.TRANSFORM_Q` | m (ABCD), q (length, `[re, im]`) | `rm_paraxial_transform_q` |
 | `PARAXIAL.WAIST_AFTER_SYSTEM` | Output waist [radius,position] (length) | `rm_paraxial_waist_after_system` |
 | `PARAXIAL.CARDINAL_POINTS` | Power (1/length), focal, principal and nodal points (length) | `rm_paraxial_cardinal_points` |
 | `PARAXIAL.G_PARAMETER` | Cavity g (dimensionless) | `rm_paraxial_g_parameter` |
