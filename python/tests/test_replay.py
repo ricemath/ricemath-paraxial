@@ -240,4 +240,4 @@ def test_results_environment_required() -> None:
         except AssertionError as error:
             require("RICEMATH_PARAXIAL_RESULTS" in str(error), "replay check failed")
         else:
-            require(False, "missing RICEMATH_PARAXIAL_RESULTS did not fail")
+            require(value=False, message="missing RICEMATH_PARAXIAL_RESULTS did not fail")
