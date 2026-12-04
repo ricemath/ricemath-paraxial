@@ -15,6 +15,14 @@ LATER = {
 }
 
 
+def parse_argument(argument: str) -> tuple[str, str]:
+    """Parse a C argument, rejecting unsupported declarations."""
+    match = re.fullmatch(r"(.+?)[ *]+(\w+)", argument.strip())
+    if match is None:
+        raise ValueError(argument)
+    return match.group(1), match.group(2)
+
+
 def generate() -> tuple[dict[str, str], list[str]]:
     """Return deterministic generated paths, text and skipped function names."""
     header = (ROOT / "capi/include/ricemath_paraxial.h").read_text()
@@ -28,8 +36,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
         if "size_t" in signature or "callback" in signature:
             skipped.append(name)
             continue
-        args = [re.fullmatch(r"(.+?)[ *]+(\w+)", a.strip()).groups()
-                for a in signature.split(",")]
+        args = [parse_argument(argument) for argument in signature.split(",")]
         inputs = [(t, n) for t, n in args if n != "detail" and not n.startswith("out")]
         outputs = [(t, n) for t, n in args if n.startswith("out")]
         def fields(t: str) -> list[str]:
@@ -39,7 +46,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
         output_fields = [] if len(outputs) == 1 and outputs[0][0] == "double" else output_fields
         count_in = sum(len(f) or 1 for f in input_fields)
         count_out = sum(len(fields(t)) or 1 for t, _ in outputs)
-        for suffix, scalar in [("", "double"), ("_f32", "float")]:
+        for suffix, scalar in (("", "double"), ("_f32", "float")):
             lines, calls, offset = [], [], 0
             for t, n in inputs:
                 base = t.removeprefix("const ")
