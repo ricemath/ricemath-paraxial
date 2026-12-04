@@ -147,7 +147,10 @@ def test_part2_keyword_arguments(name: str, suffix: str) -> None:
         list(inspect.signature(function).parameters)
         == [parameter for parameter, kind in _native.FUNCTIONS[name + suffix][0] if kind != "size"],
     )
-    values = [struct.unpack(">d", bytes.fromhex(v))[0] for v in row[4].split(";")]
+    values = [
+        struct.unpack(">d", bytes.fromhex(v))[0]
+        for v in (row[4].split(";") if row[4] != "-" else [])
+    ]
     remaining = iter(values)
     arguments = {}
     for parameter, kind in _native.FUNCTIONS[name + suffix][0]:
