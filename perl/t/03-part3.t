@@ -146,11 +146,7 @@ for my $suffix ( q{}, '_f32' ) {
                     qw(status kind kind_name position field reason expected found
                     index expected_value found_value)
             ],
-            [   $status, 1,
-                'invalid_input', ( $status >> 8 ) - 1,
-                $field, 'must be greater than 0',
-                (undef) x 5
-            ],
+            [ $status, 1, 'invalid_input', ( $status >> 8 ) - 1, $field, $reason, (undef) x 5 ],
             "$base$suffix complete C detail"
         );
     }
