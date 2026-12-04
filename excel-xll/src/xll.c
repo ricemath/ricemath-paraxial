@@ -1,14 +1,16 @@
 /* Excel entry points over the stateless C library. */
 #include "xll_abi.h"
 #include "ricemath_paraxial.h"
+#include <string.h>
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result, cells[7];
 static int excel(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     return callback == NULL ? -1 : callback(fn, count, args, out);
 }
 static void text(XLOPER12 *out, XCHAR *buffer, const char *s) {
-    size_t n = 0;
-    while (n < 255 && s[n] != '\0') { buffer[n+1] = (XCHAR)(unsigned char)s[n]; ++n; }
+    size_t n = strlen(s);
+    if (n > 255) { n=255; }
+    for (size_t i=0; i<n; ++i) { buffer[i+1] = (XCHAR)(unsigned char)s[i]; }
     buffer[0] = (XCHAR)n; out->xltype = xltypeStr; out->val.str = buffer;
 }
 static XLOPER12 *error(int code) { result.xltype=xltypeErr; result.val.err=code; return &result; }
@@ -57,7 +59,7 @@ static XLOPER12 *shape_qbb(ARGS_QBB) {
     if (!numbers(m,a,4)) { return error(xlerrValue); }
     rm_paraxial_ray_matrix matrix={a[0],a[1],a[2],a[3]}; rm_paraxial_cardinal_points_result out={0};
     int32_t status=rm_paraxial_cardinal_points(&matrix,index_in,index_out,&out,NULL);
-    double values[]={out.power,out.front_focal_point,out.back_focal_point,out.front_principal_point,out.back_principal_point,out.front_nodal_point,out.back_nodal_point}; return output(status,values,7);
+    const double values[]={out.power,out.front_focal_point,out.back_focal_point,out.front_principal_point,out.back_principal_point,out.front_nodal_point,out.back_nodal_point}; return output(status,values,7);
 }
 static XLOPER12 *shape_bb(ARGS_BB) { double value=0; int32_t status=rm_paraxial_g_parameter(length,curvature,&value,NULL); return output(status,&value,1); }
 #define UDF(c, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(ARGS_##shape); \
@@ -66,12 +68,12 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_##c(ARGS_##shape) { return CALL_##sha
 #undef UDF
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 static int register_udf(XLOPER12 *module, const char *function, const char *type, const char *name, const char *help) {
     XCHAR buffers[9][256]; XLOPER12 fields[9], answer={0}; XLOPER12 *args[10]={module};
     const char *strings[]={function,type,name,"","1","ricemath paraxial","","",help};
     for (size_t i=0; i<9; ++i) { text(&fields[i],buffers[i],strings[i]); args[i+1]=&fields[i]; }
-    fields[4].xltype=xltypeNum; fields[4].val.num=1;
+    fields[4]=(XLOPER12){.val.num=1,.xltype=xltypeNum};
     int ok=excel(xlfRegister,&answer,10,args) == xlretSuccess && answer.xltype == xltypeNum;
     XLOPER12 *release[]={&answer}; (void)excel(xlFree,NULL,1,release); return ok;
 }
@@ -86,7 +88,7 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     XLOPER12 *release[]={&module}; (void)excel(xlFree,NULL,1,release); return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1.0) { return error(xlerrValue); }
     text(&result,name,"ricemath paraxial"); return &result;
