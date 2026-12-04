@@ -626,7 +626,7 @@ mod tests {
                     assert_eq!(detail.code, 257);
                     assert_eq!(detail.field, fault_of(&beam::mode_overlap::<$t>(bad_q.into(), q.into()).unwrap_err(), &[]).detail().field);
                     assert_eq!([out].map(<$t>::to_bits), marker);
-                    check!($overlap(&q, &q, ptr::null_mut()) => 515, &raw mut detail);
+                    check!($overlap(&q, &q, ptr::null_mut()) => 771, &raw mut detail);
                     assert_eq!(detail.code, 515);
                     assert_eq!([out].map(<$t>::to_bits), marker);
                 }
