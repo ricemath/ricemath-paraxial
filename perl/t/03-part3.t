@@ -89,7 +89,7 @@ sub replay {
         next if !$requested{$base};
         if ( $missing{$base} ) {
             $skipped{$base}++;
-            skip( "Missing C export: $base ($case)", 1 );
+            SKIP: { skip( "Missing C export: $base ($case)", 1 ); }
             next;
         }
         my $name   = $base . ( $precision eq 'f32' ? '_f32' : q{} );
@@ -166,7 +166,7 @@ for my $suffix ( q{}, '_f32' ) {
                 qw(status kind kind_name position field reason expected found
                 index expected_value found_value)
         ],
-        [   513, 1, 'invalid_input', 1, 'elements_len', 'slice exceeds 64 elements',
+        [   513, 1, 'invalid_input', 1, 'elements_len', 'must not be greater than 64',
             64,  65, (undef) x 3
         ],
         "System$suffix length C detail"
