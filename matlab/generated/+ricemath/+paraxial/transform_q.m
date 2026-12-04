@@ -1,4 +1,4 @@
-function result = transform_q(varargin)
+function [result, err] = transform_q(varargin)
 % TRANSFORM_Q C library transform_q.
 % Usage: result = ricemath.paraxial.transform_q(m, q)
 % Inputs: real single/double arrays or structs with C field names.
@@ -7,7 +7,7 @@ function result = transform_q(varargin)
 % Outputs: numeric array or struct retaining C field names and input shape.
 % Errors: ricemath:paraxial:<kind>, with the C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_paraxial_call('transform_q', ...
+    [result, err] = ricemath_paraxial_call('transform_q', ...
         {{'a', 'b', 'c', 'd'}, {'re', 'im'}}, ...
-        {'re', 'im'}, varargin{:});
+        {'re', 'im'}, nargout, varargin{:});
 end
