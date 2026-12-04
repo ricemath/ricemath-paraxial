@@ -756,7 +756,7 @@ mod tests {
                     let bad = RmParaxialRayMatrix { a: <$t>::NAN, ..m };
                     let mut detail = dirty_detail();
                     check!($pow(&bad, 0, &raw mut out) => 257, &raw mut detail);
-                    texts(&detail, 257, "m", "must be finite");
+                    texts(&detail, 257, "m", "each element must be finite");
                     assert_eq!(bits(out), bits(expected.into()));
                     check!($pow(&m, 4, ptr::null_mut()) => 771);
                 }
