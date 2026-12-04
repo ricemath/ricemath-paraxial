@@ -7,7 +7,7 @@
 | 1 | `wasm/` crate, call exports, 24 calls (beam, cardinal, cavity, gaussian), this file | written |
 | 2 | the other 25 calls (lens, matrix, seidel) | written |
 | 3 | JavaScript wrapper | done |
-| 4 | gate step: types check and fixture replay | open |
+| 4 | gate step: types check and fixture replay | done |
 | 5 | document and example | open |
 
 ## Module ABI
@@ -148,3 +148,44 @@ const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemat
 console.log(m.f64.thinLens(0.5)); // { a: 1, b: 0, c: -2, d: 1 }
 try { m.f64.thinLens(0); } catch (e) { console.log(e instanceof ParaxialError, e.code, e.input); }
 ```
+
+## Tests and proof of equal bits
+
+Given Node and the `wasm32-unknown-unknown` target, running `tools/gate.sh` builds the module
+in release mode and copies it to `target/wasm/`. `wasm/tests/check-types.mjs` checks the
+JavaScript value exports against the declarations, all `Functions` members (including `call`)
+against both runtime precisions, and the private package's lack of dependencies.
+
+`wasm/examples/fixture_results.rs` includes all 20 fixture files and checks each row's success
+or core error before emitting it. Each tab-separated `R` record contains precision, function
+number, source case, arguments, results, status and detail field. Argument and result lists use
+semicolon-separated, 16-digit binary64 hex words (`-` for an empty list); f32 results are widened
+to binary64, as in the ABI. The final `END <count>` records the number of rows.
+
+`wasm/tests/replay.mjs` rejects module imports and compares every status, detail field and result
+bit with the native stream, including signed zero and NaN bits. It requires `END` to match and
+every function to occur in both precisions, reports at most 20 differing rows, and checks three
+named members against `call`. The replay covers 6658 rows. Missing Node or the target prints
+`SKIPPED:`; all other gate checks still run.
+
+The exporter flushes stdout explicitly so a failed write exits with an error. The replay
+rejects malformed function numbers and statuses, an invalid or mismatched `END` count,
+and missing functions in either precision. Failure probes remove a `Functions` member and
+swap the `gouy_phase` arguments only for wasm32: the declaration check and fixture replay
+must fail, respectively. Restore both changes before running the gate.
+
+Function 45 also accepts `-1, nc, nn, ng, curvatures (nc), indices (nn), gaps (ng), marginal (2),
+chief (2)`. Explicit lengths let malformed list fixtures reach core validation. The original
+surface-count encoding and the named JavaScript member remain supported. The native unit test
+`explicit_seidel_lengths_preserve_legacy_and_core_errors` checks both precisions and encodings.
+
+The acceptance checks are:
+
+- Given Node and the target, when the gate runs, then `wasm/tests/check-types.mjs` reports
+  matching exports and members, and `wasm/tests/replay.mjs` reports equal bits for every row.
+- Given the native example, when it runs, then it emits one `R` record per included fixture
+  row and a matching `END` count; `wasm/tests/replay.mjs` checks the count and function coverage.
+- Given a removed declaration member or a wasm32-only argument swap, when the corresponding
+  script runs, then it exits with failure. These temporary mutations must be restored.
+- Given missing Node or the target, when the gate reaches the WebAssembly step, then it prints
+  `SKIPPED:` and continues to the remaining checks and final `GATE GREEN`.
