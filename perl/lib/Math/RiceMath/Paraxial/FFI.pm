@@ -131,12 +131,13 @@ my $default   = File::Spec->rel2abs(
     )
 );
 my $selected = $ENV{RICEMATH_PARAXIAL_LIB} // $default;
-Math::RiceMath::Paraxial::Error::LibraryNotFound->throw({reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default"}) if !-f $selected;
-my $ffi      = FFI::Platypus->new( api => 2 );
-eval { $ffi->lib($selected); $ffi->function( 'rm_paraxial_version', [], 'string' )->call; 1 }
-    or Math::RiceMath::Paraxial::Error::LibraryNotFound->throw(
-    { reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default" } );
-
+my $ffi = FFI::Platypus->new(api => 2);
+sub library {
+    Math::RiceMath::Paraxial::Error::LibraryNotFound->throw({reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default"}) if !-f $selected;
+    eval { $ffi->lib($selected); $ffi->function('rm_paraxial_version', [], 'string')->call; 1 }
+        or Math::RiceMath::Paraxial::Error::LibraryNotFound->throw({reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default"});
+    return $ffi;
+}
 sub kind_type {
     my ( $kind, $suffix, $scalar ) = @_;
     return $scalar  if $kind eq 'f';
@@ -152,7 +153,9 @@ sub binding {
     my $scalar  = $suffix ? 'float' : 'double';
     my @types
         = map { $_->[0] eq 'elements' ? 'opaque' : kind_type( $_->[1], $suffix, $scalar ) } @inputs;
-    my $native = $ffi->function(
+    my $native;
+    return sub {
+    $native //= library()->function(
         "rm_paraxial_$name$suffix",
         [   @types,
             ( map { $_ eq 'f' ? "$scalar*" : kind_type( $_, $suffix, $scalar ) } @outputs ),
@@ -160,7 +163,6 @@ sub binding {
         ],
         'sint32'
     );
-    return sub {
         my @args = @_;
         croak "Wrong argument count for $name$suffix"
             if @args != @inputs - ( $name eq 'system_matrix' ? 1 : 0 );

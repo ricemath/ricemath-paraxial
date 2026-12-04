@@ -148,7 +148,7 @@ for my $pair ( [ 2, 'NoValue' ], [ 3, 'NullPointer' ], [ 4, 'Panic' ], [ 5, 'Unk
     isa_ok( $EVAL_ERROR, "Math::RiceMath::Paraxial::Error::$pair->[1]" );
 }
 my $library_test
-    = q{eval { require Math::RiceMath::Paraxial::FFI }; my $e = $@; exit(ref($e) eq 'Math::RiceMath::Paraxial::Error::LibraryNotFound' && "$e" =~ /RICEMATH_PARAXIAL_LIB/ && "$e" =~ /target/ ? 0 : 1)};
+    = q{require Math::RiceMath::Paraxial; eval { Math::RiceMath::Paraxial::rayleigh_range(1,1,1) }; my $e = $@; exit(ref($e) eq 'Math::RiceMath::Paraxial::Error::LibraryNotFound' && "$e" =~ /RICEMATH_PARAXIAL_LIB/ && "$e" =~ /target/ ? 0 : 1)};
 {
     local $ENV{RICEMATH_PARAXIAL_LIB} = "$root/target/nonexistent-paraxial-library";
     is( system( $EXECUTABLE_NAME, '-I', "$root/perl/lib", '-e', $library_test ),
