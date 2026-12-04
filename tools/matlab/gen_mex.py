@@ -13,6 +13,8 @@ COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 LATER = {
     "mode_overlap", "system_image", "matrix_from_cardinal", "round_trip_stability",
     "round_trip_q", "round_trip_gouy", "mode_matching_distances",
+    "rayleigh_range_m2", "divergence_half_angle_m2", "gouy_phase_hermite_gauss",
+    "gouy_phase_laguerre_gauss", "achromat_powers", "matrix_power", "system_seidel",
 }
 
 SYSTEM_MATRIX = """function result = system_matrix(elements)
