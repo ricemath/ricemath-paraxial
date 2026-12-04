@@ -275,6 +275,27 @@ exports! {
 mod tests {
     use super::*;
 
+    #[test]
+    fn explicit_seidel_lengths_preserve_legacy_and_core_errors() {
+        let legacy = [1.0, 0.1, 1.0, 1.5, 1.0, 0.0, 0.0, 0.5];
+        let explicit = [-1.0, 1.0, 2.0, 0.0, 0.1, 1.0, 1.5, 1.0, 0.0, 0.0, 0.5];
+        fn check<T: Float>(legacy: &[f64], explicit: &[f64]) {
+            let (mut a, mut b) = (Vec::new(), Vec::new());
+            assert!(call::<T>(45, legacy, &mut a).is_ok());
+            assert!(call::<T>(45, explicit, &mut b).is_ok());
+            assert_eq!(a.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), b.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
+            let malformed = [-1.0, 1.0, 0.0, 0.0, 0.1, 1.0, 0.0, 0.0, 0.5];
+            let Err(Fault::Core(fault)) = call::<T>(45, &malformed, &mut b) else { panic!("expected core list error"); };
+            assert_eq!(fault.detail().code & 255, 1);
+            assert!(b.is_empty());
+            for header in [[-1.0, 1.5, 0.0, 0.0], [-1.0, 1e30, 0.0, 0.0], [-1.0, 0.0, 0.0, 0.0]] {
+                assert!(matches!(call::<T>(45, &header, &mut b), Err(Fault::BadCall(_))));
+            }
+        }
+        check::<f64>(&legacy, &explicit);
+        check::<f32>(&legacy, &explicit);
+    }
+
     /// The call `function` with `args` gives the bits of the direct core call.
     fn case<T: Float, R: AsRef<[T]>, const N: usize>(function: u32, args: [f64; N], direct: impl FnOnce([T; N]) -> Result<R, Error>) {
         let expected = direct(args.map(T::from_f64));
