@@ -35,7 +35,7 @@ static char *docs_read(void) {
     (void)fclose(file);
     return buffer;
 }
-static void docs_example(HMODULE dll, DocsLines *out_lines) {
+static void docs_example(HMODULE dll, DocsLines *lines) {
     typedef XLOPER12 *(WINAPI *F1)(double);
     typedef XLOPER12 *(WINAPI *F2)(double, double);
     typedef XLOPER12 *(WINAPI *F3)(double, double, double);
