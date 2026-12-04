@@ -1,7 +1,0 @@
-PARAXIAL-WASM-3-JAVASCRIPT-WRAPPER-AND-TYPES: JavaScript wrapper, declarations, package.json
-
-Adds wasm/js/paraxial.js (one table of 49 members), paraxial.d.ts, package.json and the
-docs/wasm.md section. tools/gate.sh: GATE GREEN. The Node run of the criteria was not done in
-this session (the tool refused the node command); the wasm module builds.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
