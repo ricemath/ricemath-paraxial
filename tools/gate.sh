@@ -51,6 +51,7 @@ for workflow in .github/workflows/*.yml; do
     if [[ "$line" =~ ^[[:space:]]*(-[[:space:]]+)?uses: ]]; then
       pin='^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[[:xdigit:]]{40} # [^[:space:]]+([[:space:]].*)?$'
       [[ "$line" =~ $pin ]] || fail "$workflow:$number: workflow actions must use a full commit hash and # TAG"
+    fi
   done < "$workflow"
 done
 
@@ -117,7 +118,9 @@ cargo build --offline --locked $J --release -p ricemath-paraxial-capi
 mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_paraxial_capi.a -ldl -lpthread -lm -o target/capi/smoke
-target/capi/smokestep "C library: no_std static library for thumbv7em-none-eabihf"
+target/capi/smoke
+
+step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-paraxial-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_paraxial_capi.a
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
@@ -141,7 +144,6 @@ cp target/wasm32-unknown-unknown/release/ricemath_paraxial_wasm.wasm target/wasm
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
-fi
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_paraxial_wasm.wasm > target/wasm/example.actual
@@ -153,7 +155,6 @@ awk '
 ' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
-fi
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 export STATICCHECK_CACHE="${STATICCHECK_CACHE:-$PWD/target/staticcheck}"
@@ -163,19 +164,14 @@ test ! -e go/go.sum
 (cd go && go build ./... && go vet ./...)
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
-    out=$("$tool" -l go)
-    if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-  fi
+  out=$("$tool" -l go)
+  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
 (cd go && golangci-lint run ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
-else
-echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-(cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
-fi
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
@@ -184,7 +180,6 @@ done
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
-fi
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/python/fixture_results.tsv
@@ -219,20 +214,17 @@ for name in sys.argv[1:]:
             sys.exit(f"{name}:{number}: no critic requires a named policy and -- reason")
 PY_PERL_CRITIC
 perlcritic --profile perl/.perlcriticrc --severity 3 "${PERL_FILES[@]}"
-fi
 
 step "Perl: perltidy -st shows no change"
 for f in "${PERL_FILES[@]}"; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
-fi
 
 step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-paraxial-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" RICEMATH_PARAXIAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
-fi
 
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS
@@ -259,14 +251,12 @@ MATLAB_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Ws
 gcc -std=c99 $MATLAB_WARN -fanalyzer $MATLAB_INC -isystem "$MATLAB_SYSTEM" -c matlab/src/mex_core.c -o /dev/null
 clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_WARN $MATLAB_INC -isystem "$MATLAB_SYSTEM"
 cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --language=c --max-configs=1 --quiet -U__cplusplus '-D__has_builtin(x)=0' $MATLAB_INC -I"$MATLAB_SYSTEM" matlab/src/mex_core.c
-fi
 step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-paraxial-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_paraxial_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_paraxial_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_PARAXIAL_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-fi
 printf 'MATLAB steps: %s seconds\n' "$((SECONDS - MATLAB_START))"
 
 XLL_CC=x86_64-w64-mingw32-gcc
@@ -275,7 +265,6 @@ XLL_START=$SECONDS
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
 cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-paraxial-capi
-fi
 step "XLL: cross build with -Werror"
 mkdir -p target/xll
 XLL_LIB="target/$XLL_TARGET/release/libricemath_paraxial_capi.a"
@@ -285,16 +274,13 @@ NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 # Keep the XLL loadable without a separate MinGW GCC runtime DLL.
 "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_paraxial.xll
 "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-fi
 step "XLL: clang-tidy and cppcheck"
 XLL_INCLUDE="$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include"
 clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 $XLL_FLAGS -isystem "$XLL_INCLUDE"
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --language=c --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
-fi
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_paraxial.xll target/xll/fixture_results.tsv tests/fixtures
-fi
 printf 'XLL steps: %s seconds\n' "$((SECONDS - XLL_START))"
 
 printf '\nGATE GREEN\n'
