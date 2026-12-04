@@ -379,8 +379,9 @@ mod tests {
     fn the_name_table_has_the_c_export_lines() {
         let source = include_str!("../../capi/src/lib.rs");
         let names: Vec<&str> = source.lines().filter_map(|l| l.strip_prefix("export!(\"")).filter_map(|r| r.split("\", ").nth(1)).filter_map(|r| r.split(", ").nth(2)).filter_map(|p| p.split("::").nth(1)).collect();
-        assert_eq!(names.len(), 23);
-        for (k, name) in names.iter().enumerate() {
+        // The first 23 lines give the numbers 0 to 22; later lines add functions after them.
+        assert_eq!(names.len(), 33);
+        for (k, name) in names.iter().take(23).enumerate() {
             assert_eq!(FUNCTION_NAMES.get(k).map(|n| n.to_bytes()), Some(name.as_bytes()), "export line {k}");
         }
         assert_eq!(rm_paraxial_wasm_function_count(), 49);

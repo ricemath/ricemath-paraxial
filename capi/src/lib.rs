@@ -288,6 +288,16 @@ export!("Effective focal length in input length units; curvatures are inverse le
 export!("Image distance in input length units and dimensionless magnification.", rm_paraxial_thin_lens_image, rm_paraxial_thin_lens_image_f32, lens::thin_lens_image, (focal_length: T, object_distance: T) -> Image);
 export!("Cardinal points in matrix length units and inverse length power; indices dimensionless.", rm_paraxial_cardinal_points, rm_paraxial_cardinal_points_f32, cardinal::cardinal_points, (m: RayMatrix, index_in: T, index_out: T) -> CardinalPoints);
 export!("Seidel sums in length units; curvature inverse length, indices and ray slopes dimensionless.", rm_paraxial_surface_seidel, rm_paraxial_surface_seidel_f32, seidel::surface_seidel, (curvature: T, index_before: T, index_after: T, marginal: Ray, chief: Ray) -> SeidelSums);
+export!("Graded-index medium matrix; length in length units, gradient in inverse squared length.", rm_paraxial_grin_medium, rm_paraxial_grin_medium_f32, matrix::grin_medium, (length: T, gradient: T) -> RayMatrix);
+export!("Refracted real ray; curvature inverse length, indices dimensionless, height in length units.", rm_paraxial_real_refract, rm_paraxial_real_refract_f32, matrix::real_refract, (curvature: T, index_before: T, index_after: T, ray: Ray) -> Ray);
+export!("Real ray after a straight path of the given length.", rm_paraxial_real_transfer, rm_paraxial_real_transfer_f32, matrix::real_transfer, (distance: T, ray: Ray) -> Ray);
+export!("Dimensionless Abbe number from the indices at the d, F and C lines.", rm_paraxial_abbe_number, rm_paraxial_abbe_number_f32, lens::abbe_number, (index_d: T, index_f: T, index_c: T) -> T);
+export!("Dimensionless relative partial dispersion; all four indices are dimensionless.", rm_paraxial_partial_dispersion, rm_paraxial_partial_dispersion_f32, lens::partial_dispersion, (index_short: T, index_long: T, index_f: T, index_c: T) -> T);
+export!("Axial colour in the unit of the focal length; the Abbe number is dimensionless.", rm_paraxial_axial_colour, rm_paraxial_axial_colour_f32, lens::axial_colour, (focal_length: T, abbe: T) -> T);
+export!("Secondary spectrum in the unit of the focal length; partials and Abbe numbers are dimensionless.", rm_paraxial_secondary_spectrum, rm_paraxial_secondary_spectrum_f32, lens::secondary_spectrum, (focal_length: T, partial_1: T, abbe_1: T, partial_2: T, abbe_2: T) -> T);
+export!("Stop-shifted Seidel sums; e is dimensionless.", rm_paraxial_stop_shift_seidel, rm_paraxial_stop_shift_seidel_f32, seidel::stop_shift_seidel, (sums: SeidelSums, e: T) -> SeidelSums);
+export!("Seidel sums of a thin lens; power inverse length, height and position in length units.", rm_paraxial_thin_lens_seidel, rm_paraxial_thin_lens_seidel_f32, seidel::thin_lens_seidel, (power: T, lens_index: T, shape: T, position: T, height: T, lagrange: T) -> SeidelSums);
+export!("Dimensionless shape factor that makes spherical aberration stationary.", rm_paraxial_best_form_shape, rm_paraxial_best_form_shape_f32, seidel::best_form_shape, (lens_index: T, position: T) -> T);
 macro_rules! export_spots {
     ($name:ident, $t:ty) => {
         /// Mirror intensity radii in input length units, for index 1; curvatures are inverse length.
