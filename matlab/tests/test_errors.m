@@ -54,3 +54,16 @@ end
 %! assert(isempty(result) && err.status == 257);
 %! [result, err] = ricemath.paraxial.g_parameter(single([1; 2]), [0, 0.5]);
 %! assert(isa(result, 'single') && isequal(size(result), [2, 2]) && isempty(err));
+
+%!test
+%! % Given single inputs, when either error form runs, then status and message persist.
+%! [result, err] = ricemath.paraxial.thin_lens(single(0));
+%! assert(isempty(result) && err.status == 257 && err.position == 0);
+%! assert(strcmp(err.reason, 'must not be 0'));
+%! try
+%!     ricemath.paraxial.thin_lens(single(0));
+%!     error('test:missing_error', 'Expected an error');
+%! catch fault
+%!     assert(strcmp(fault.identifier, 'ricemath:paraxial:invalid_input'));
+%!     assert(strcmp(fault.message, err.message));
+%! end
