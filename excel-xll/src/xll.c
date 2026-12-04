@@ -1,6 +1,9 @@
 /* Excel entry points over the stateless C library. */
 #include "xll_abi.h"
 #include "ricemath_paraxial.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #include <string.h>
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result, cells[7];
@@ -21,11 +24,11 @@ static XLOPER12 *output(int32_t status, const double *values, int32_t count) {
     result.xltype=xltypeMulti; result.val.array.lparray=cells; result.val.array.rows=1; result.val.array.columns=count; return &result;
 }
 static int numbers(XLOPER12 *input, double *values, int32_t count) {
-    XLOPER12 converted = {0}, type = {.val.w=xltypeMulti,.xltype=xltypeInt};
+    XLOPER12 converted = {0}; XLOPER12 type = {.val.w=xltypeMulti,.xltype=xltypeInt};
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || excel(xlCoerce,&converted,2,args) != xlretSuccess) { return 0; }
     int ok = (converted.xltype & 0xfffU) == xltypeMulti && converted.val.array.lparray != NULL;
-    if (ok) { int32_t rows=converted.val.array.rows, cols=converted.val.array.columns;
+    if (ok) { int32_t rows=converted.val.array.rows; int32_t cols=converted.val.array.columns;
         ok = rows > 0 && cols > 0 && rows <= count && cols <= count && rows*cols == count;
     }
     if (ok) { for (int32_t i=0; i<count; ++i) {
@@ -43,15 +46,15 @@ static int numbers(XLOPER12 *input, double *values, int32_t count) {
 #define CALL_QBB shape_qbb(m,index_in,index_out)
 #define CALL_BB shape_bb(length,curvature)
 static XLOPER12 *shape_qq(ARGS_QQ) {
-    double a[4], b[2], values[2];
+    double a[4]; double b[2]; double values[2];
     if (!numbers(m,a,4) || !numbers(q,b,2)) { return error(xlerrValue); }
-    rm_paraxial_ray_matrix matrix={a[0],a[1],a[2],a[3]}; rm_paraxial_complex input={b[0],b[1]}, out={0};
+    rm_paraxial_ray_matrix matrix={a[0],a[1],a[2],a[3]}; rm_paraxial_complex input={b[0],b[1]}; rm_paraxial_complex out={0};
     int32_t status=rm_paraxial_transform_q(&matrix,&input,&out,NULL); values[0]=out.re; values[1]=out.im; return output(status,values,2);
 }
 static XLOPER12 *shape_qqbbb(ARGS_QQBBB) {
-    double a[4], b[2], values[2];
+    double a[4]; double b[2]; double values[2];
     if (!numbers(m,a,4) || !numbers(q,b,2)) { return error(xlerrValue); }
-    rm_paraxial_ray_matrix matrix={a[0],a[1],a[2],a[3]}; rm_paraxial_waist input={b[0],b[1]}, out={0};
+    rm_paraxial_ray_matrix matrix={a[0],a[1],a[2],a[3]}; rm_paraxial_waist input={b[0],b[1]}; rm_paraxial_waist out={0};
     int32_t status=rm_paraxial_waist_after_system(&matrix,&input,wavelength,index_in,index_out,&out,NULL); values[0]=out.radius; values[1]=out.position; return output(status,values,2);
 }
 static XLOPER12 *shape_qbb(ARGS_QBB) {
@@ -70,7 +73,7 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 static int register_udf(XLOPER12 *module, const char *function, const char *type, const char *name, const char *help) {
-    XCHAR buffers[9][256]; XLOPER12 fields[9], answer={0}; XLOPER12 *args[10]={module};
+    XCHAR buffers[9][256]; XLOPER12 fields[9]; XLOPER12 answer={0}; XLOPER12 *args[10]={module};
     const char *strings[]={function,type,name,"","1","ricemath paraxial","","",help};
     for (size_t i=0; i<9; ++i) { text(&fields[i],buffers[i],strings[i]); args[i+1]=&fields[i]; }
     fields[4]=(XLOPER12){.val.num=1,.xltype=xltypeNum};

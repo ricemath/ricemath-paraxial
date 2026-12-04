@@ -1,6 +1,9 @@
 /* Registration and bitwise C parity checks for the Windows XLL. */
 #include "xll_abi.h"
 #include "ricemath_paraxial.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #include <stdio.h>
 #include <string.h>
 static unsigned failures, registered[4], frees;
@@ -12,13 +15,7 @@ static int text_equal(const XLOPER12 *v, const char *s) {
     for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (XCHAR)(unsigned char)s[i]) { return 0; } }
     return 1;
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
-__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
-    static XCHAR name[] = {7, 't', 'e', 's', 't', '.', 'x', 'l'};
-    if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
-    if (fn == xlFree) { ++frees; return xlretSuccess; }
-    if (fn == xlCoerce) { if (coerce_failure) { return 1; } check(count == 2 && args[1]->val.w == xltypeMulti); *out = *args[0]; return xlretSuccess; }
-    if (fn == xlfRegister) {
+static int registration(int count, XLOPER12 **args, XLOPER12 *out) {
         check(count == 10 && text_equal(args[7], "ricemath paraxial"));
         unsigned i = 0;
 #define UDF(c, id, shape, help) if (text_equal(args[1], "xll_" #c)) { ++registered[i]; check(text_equal(args[2], TYPE_##shape) && text_equal(args[3], "PARAXIAL." #id) && text_equal(args[9], help)); } ++i;
@@ -26,7 +23,14 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args
 #undef UDF
         check(i == 4);
         out->xltype = register_failure ? xltypeErr : xltypeNum; out->val.num = 1.0; return xlretSuccess;
-    }
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
+    static XCHAR name[] = {7, 't', 'e', 's', 't', '.', 'x', 'l'};
+    if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
+    if (fn == xlFree) { ++frees; return xlretSuccess; }
+    if (fn == xlCoerce) { if (coerce_failure) { return 1; } check(count == 2 && args[1]->val.w == xltypeMulti); *out = *args[0]; return xlretSuccess; }
+    if (fn == xlfRegister) { return registration(count,args,out); }
     check(0); return 1;
 }
 static void parity(const XLOPER12 *out, const double *expected, size_t n) {
@@ -63,10 +67,10 @@ int main(int argc, char **argv) {
     Cardinal cardinal = (Cardinal)(void (*)(void))GetProcAddress(dll, "xll_cardinal_points");
     G g = (G)(void (*)(void))GetProcAddress(dll, "xll_g_parameter");
     if (transform == NULL || waist == NULL || cardinal == NULL || g == NULL) { return 1; }
-    rm_paraxial_complex cin = {0.1,0.3}, cout; double values[7];
+    rm_paraxial_complex cin = {0.1,0.3}; rm_paraxial_complex cout; double values[7];
     check(rm_paraxial_transform_q(&matrix,&cin,&cout,NULL) == 0); values[0]=cout.re; values[1]=cout.im; parity(transform(&m,&q),values,2);
     pair[1].val.num=-1; error_is(transform(&m,&q),xlerrNum); pair[1].val.num=0.3;
-    rm_paraxial_waist win = {0.1,0.3}, wout;
+    rm_paraxial_waist win = {0.1,0.3}; rm_paraxial_waist wout;
     check(rm_paraxial_waist_after_system(&matrix,&win,0.001,1,1,&wout,NULL) == 0); values[0]=wout.radius; values[1]=wout.position; parity(waist(&m,&q,0.001,1,1),values,2); error_is(waist(&m,&q,-1,1,1),xlerrNum);
     rm_paraxial_cardinal_points_result cp;
     check(rm_paraxial_cardinal_points(&matrix,1,1,&cp,NULL) == 0);
