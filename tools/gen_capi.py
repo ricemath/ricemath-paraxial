@@ -153,9 +153,17 @@ def macro_exports(tag: int, match: re.Match[str], templates: list[re.Match[str]]
     """Expand export macro shapes from their actual Rust signatures."""
     lines = []
     if tag == 3:
-        name, scalar = split_args(match[1])
-        template = next(m for m in templates if "out_mirror_1" in m[2])
-        return [declaration(name, template[2].replace("$t", scalar), template[3].strip(), models)]
+        name, scalar, *shape = split_args(match[1])
+        if shape:
+            _, inputs, outputs = shape
+            inputs, outputs = split_args(inputs[1:-1]), split_args(outputs[1:-1])
+        else:
+            inputs = ["length", "curvature_1", "curvature_2", "wavelength"]
+            outputs = ["out_mirror_1", "out_mirror_2"]
+        args = [f"{arg}: {scalar}" for arg in inputs]
+        args.extend(f"{arg}: *mut {scalar}" for arg in outputs)
+        args.append("detail: *mut RmParaxialErrorDetail")
+        return [declaration(name, ", ".join(args), "i32", models)]
     _, f64, f32, core, shape = split_args(match[1])
     group = core.split("::")[0]
     if group not in groups:
