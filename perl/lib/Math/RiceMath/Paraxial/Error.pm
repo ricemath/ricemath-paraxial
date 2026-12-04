@@ -4,7 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 use Symbol qw(qualify_to_ref);
-use Carp ();
+use Carp   ();
 use overload '""' => 'message', fallback => 1;
 sub throw { my ( $class, $fields ) = @_; Carp::croak( bless $fields, $class ); }
 
@@ -37,31 +37,25 @@ for my $name (
 {
     no strict 'refs'
         ;   ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the fixed accessor list.
-    *{qualify_to_ref($name, __PACKAGE__)} = sub { return $_[0]->{$name}; };
+    *{ qualify_to_ref( $name, __PACKAGE__ ) } = sub { return $_[0]->{$name}; };
 }
 
-package Math::RiceMath::Paraxial::Error::InvalidInput
-    ;
+package Math::RiceMath::Paraxial::Error::InvalidInput;
 use parent -norequire, 'Math::RiceMath::Paraxial::Error';
 
-package Math::RiceMath::Paraxial::Error::NoValue
-    ;
+package Math::RiceMath::Paraxial::Error::NoValue;
 use parent -norequire, 'Math::RiceMath::Paraxial::Error';
 
-package Math::RiceMath::Paraxial::Error::NullPointer
-    ;
+package Math::RiceMath::Paraxial::Error::NullPointer;
 use parent -norequire, 'Math::RiceMath::Paraxial::Error';
 
-package Math::RiceMath::Paraxial::Error::Panic
-    ;
+package Math::RiceMath::Paraxial::Error::Panic;
 use parent -norequire, 'Math::RiceMath::Paraxial::Error';
 
-package Math::RiceMath::Paraxial::Error::UnknownError
-    ;
+package Math::RiceMath::Paraxial::Error::UnknownError;
 use parent -norequire, 'Math::RiceMath::Paraxial::Error';
 
-package Math::RiceMath::Paraxial::Error::LibraryNotFound
-    ;
+package Math::RiceMath::Paraxial::Error::LibraryNotFound;
 use parent -norequire, 'Math::RiceMath::Paraxial::Error';
 1;
 __END__

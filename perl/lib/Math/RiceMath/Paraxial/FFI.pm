@@ -11,78 +11,62 @@ use FFI::Platypus::Record ();
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Paraxial::Error;
 
-package Math::RiceMath::Paraxial::FFI::ray_matrix
-    ;
+package Math::RiceMath::Paraxial::FFI::ray_matrix;
 FFI::Platypus::Record::record_layout_1(qw(double a double b double c double d));
 
-package Math::RiceMath::Paraxial::FFI::ray_matrix_f32
-    ;
+package Math::RiceMath::Paraxial::FFI::ray_matrix_f32;
 FFI::Platypus::Record::record_layout_1(qw(float a float b float c float d));
 
-package Math::RiceMath::Paraxial::FFI::ray
-    ;
+package Math::RiceMath::Paraxial::FFI::ray;
 FFI::Platypus::Record::record_layout_1(qw(double height double slope));
 
-package Math::RiceMath::Paraxial::FFI::ray_f32
-    ;
+package Math::RiceMath::Paraxial::FFI::ray_f32;
 FFI::Platypus::Record::record_layout_1(qw(float height float slope));
 
-package Math::RiceMath::Paraxial::FFI::complex
-    ;
+package Math::RiceMath::Paraxial::FFI::complex;
 FFI::Platypus::Record::record_layout_1(qw(double re double im));
 
-package Math::RiceMath::Paraxial::FFI::complex_f32
-    ;
+package Math::RiceMath::Paraxial::FFI::complex_f32;
 FFI::Platypus::Record::record_layout_1(qw(float re float im));
 
-package Math::RiceMath::Paraxial::FFI::waist
-    ;
+package Math::RiceMath::Paraxial::FFI::waist;
 FFI::Platypus::Record::record_layout_1(qw(double radius double position));
 
-package Math::RiceMath::Paraxial::FFI::waist_f32
-    ;
+package Math::RiceMath::Paraxial::FFI::waist_f32;
 FFI::Platypus::Record::record_layout_1(qw(float radius float position));
 
-package Math::RiceMath::Paraxial::FFI::image
-    ;
+package Math::RiceMath::Paraxial::FFI::image;
 FFI::Platypus::Record::record_layout_1(qw(double distance double magnification));
 
-package Math::RiceMath::Paraxial::FFI::image_f32
-    ;
+package Math::RiceMath::Paraxial::FFI::image_f32;
 FFI::Platypus::Record::record_layout_1(qw(float distance float magnification));
 
-package Math::RiceMath::Paraxial::FFI::cardinal_points_result
-    ;
+package Math::RiceMath::Paraxial::FFI::cardinal_points_result;
 FFI::Platypus::Record::record_layout_1(
     qw(double power double front_focal_point double back_focal_point double front_principal_point double back_principal_point double front_nodal_point double back_nodal_point)
 );
 
-package Math::RiceMath::Paraxial::FFI::cardinal_points_result_f32
-    ;
+package Math::RiceMath::Paraxial::FFI::cardinal_points_result_f32;
 FFI::Platypus::Record::record_layout_1(
     qw(float power float front_focal_point float back_focal_point float front_principal_point float back_principal_point float front_nodal_point float back_nodal_point)
 );
 
-package Math::RiceMath::Paraxial::FFI::seidel_sums
-    ;
+package Math::RiceMath::Paraxial::FFI::seidel_sums;
 FFI::Platypus::Record::record_layout_1(
     qw(double spherical double coma double astigmatism double petzval double distortion));
 
-package Math::RiceMath::Paraxial::FFI::seidel_sums_f32
-    ;
+package Math::RiceMath::Paraxial::FFI::seidel_sums_f32;
 FFI::Platypus::Record::record_layout_1(
     qw(float spherical float coma float astigmatism float petzval float distortion));
 
-package Math::RiceMath::Paraxial::FFI::Detail
-    ;
+package Math::RiceMath::Paraxial::FFI::Detail;
 FFI::Platypus::Record::record_layout_1(
     qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value),
     'string(32)'  => 'field',
     'string(128)' => 'reason'
 );
 
-package Math::RiceMath::Paraxial::FFI
-    ;
+package Math::RiceMath::Paraxial::FFI;
 our %FIELDS = (
     ray_matrix             => [qw(a b c d)],
     ray                    => [qw(height slope)],
