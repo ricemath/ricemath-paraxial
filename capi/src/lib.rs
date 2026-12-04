@@ -298,51 +298,45 @@ export!("Secondary spectrum in the unit of the focal length; partials and Abbe n
 export!("Stop-shifted Seidel sums; e is dimensionless.", rm_paraxial_stop_shift_seidel, rm_paraxial_stop_shift_seidel_f32, seidel::stop_shift_seidel, (sums: SeidelSums, e: T) -> SeidelSums);
 export!("Seidel sums of a thin lens; power inverse length, height and position in length units.", rm_paraxial_thin_lens_seidel, rm_paraxial_thin_lens_seidel_f32, seidel::thin_lens_seidel, (power: T, lens_index: T, shape: T, position: T, height: T, lagrange: T) -> SeidelSums);
 export!("Dimensionless shape factor that makes spherical aberration stationary.", rm_paraxial_best_form_shape, rm_paraxial_best_form_shape_f32, seidel::best_form_shape, (lens_index: T, position: T) -> T);
+export!("Power coupling of coaxial beams; q uses common length units.", rm_paraxial_mode_overlap, rm_paraxial_mode_overlap_f32, beam::mode_overlap, (q1: Complex, q2: Complex) -> T);
+export!("System image distance and magnification in matrix length units.", rm_paraxial_system_image, rm_paraxial_system_image_f32, cardinal::system_image, (m: RayMatrix, object_distance: T) -> Image);
+export!("Matrix from inverse length power, principal points and dimensionless indices.", rm_paraxial_matrix_from_cardinal, rm_paraxial_matrix_from_cardinal_f32, cardinal::matrix_from_cardinal, (power: T, front_principal_point: T, back_principal_point: T, index_in: T, index_out: T) -> RayMatrix);
+export!("Dimensionless stable round-trip half trace; determinant one required.", rm_paraxial_round_trip_stability, rm_paraxial_round_trip_stability_f32, cavity::round_trip_stability, (m: RayMatrix) -> T);
+export!("Stable round-trip q in matrix length units; determinant one required.", rm_paraxial_round_trip_q, rm_paraxial_round_trip_q_f32, cavity::round_trip_q, (m: RayMatrix) -> Complex);
+export!("Round-trip Gouy phase in radians; determinant one required.", rm_paraxial_round_trip_gouy, rm_paraxial_round_trip_gouy_f32, cavity::round_trip_gouy, (m: RayMatrix) -> T);
 macro_rules! export_spots {
     ($name:ident, $t:ty) => {
-        /// Mirror intensity radii in input length units, for index 1; curvatures are inverse length.
+        export_spots!($name, $t, cavity::mirror_spot_radii, (length, curvature_1, curvature_2, wavelength), (out_mirror_1, out_mirror_2));
+    };
+    ($name:ident, $t:ty, $module:ident::$core:ident, ($($arg:ident),+), ($first:ident, $second:ident)) => {
+        /// Two result lengths in input length units; all scalar inputs use the core conventions.
         ///
         /// # Safety
         /// Each output must be non-null, aligned and writable for one scalar.
-        /// Outputs may overlap; mirror 2 is written last. `detail` is null or aligned,
+        /// Outputs may overlap; the second is written last. `detail` is null or aligned,
         /// writable for one detail struct, and disjoint from both outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
-            length: $t,
-            curvature_1: $t,
-            curvature_2: $t,
-            wavelength: $t,
-            out_mirror_1: *mut $t,
-            out_mirror_2: *mut $t,
+            $($arg: $t,)+
+            $first: *mut $t,
+            $second: *mut $t,
             detail: *mut RmParaxialErrorDetail,
         ) -> i32 {
-            let names = &[
-                "length",
-                "curvature_1",
-                "curvature_2",
-                "wavelength",
-                "out_mirror_1",
-                "out_mirror_2",
-            ];
+            let names = &[$(stringify!($arg),)+ stringify!($first), stringify!($second)];
             let result = (|| {
-                check_pointer!(Output, out_mirror_1, names);
-                check_pointer!(Output, out_mirror_2, names);
+                check_pointer!(Output, $first, names);
+                check_pointer!(Output, $second, names);
                 let mut pair = (0.0, 0.0);
                 // SAFETY: pair is a live aligned writable local, disjoint from all inputs.
                 unsafe {
                     invoke(&raw mut pair, names, || {
-                        ricemath_paraxial::cavity::mirror_spot_radii(
-                            length,
-                            curvature_1,
-                            curvature_2,
-                            wavelength,
-                        )
+                        ricemath_paraxial::$module::$core($($arg),+)
                     })
                 }?;
                 // SAFETY: both pointers passed null checks and are writable by contract.
-                unsafe { out_mirror_1.write(pair.0) };
+                unsafe { $first.write(pair.0) };
                 // SAFETY: the second output is writable by contract; core call succeeded.
-                unsafe { out_mirror_2.write(pair.1) };
+                unsafe { $second.write(pair.1) };
                 Ok(())
             })();
             // SAFETY: detail is null or a valid disjoint writable struct, by contract.
@@ -352,6 +346,8 @@ macro_rules! export_spots {
 }
 export_spots!(rm_paraxial_mirror_spot_radii, f64);
 export_spots!(rm_paraxial_mirror_spot_radii_f32, f32);
+export_spots!(rm_paraxial_mode_matching_distances, f64, beam::mode_matching_distances, (waist_in, waist_out, focal_length, wavelength, index), (out_distance_in, out_distance_out));
+export_spots!(rm_paraxial_mode_matching_distances_f32, f32, beam::mode_matching_distances, (waist_in, waist_out, focal_length, wavelength, index), (out_distance_in, out_distance_out));
 unsafe fn system<T: Float>(
     elements: *const RmParaxialRayMatrix<T>,
     elements_len: usize,
