@@ -20,21 +20,33 @@ FIELDS = {
     "CardinalPoints": "power front_focal_point back_focal_point front_principal_point back_principal_point front_nodal_point back_nodal_point",
     "SeidelSums": "spherical coma astigmatism petzval distortion",
 }
-PUBLIC_TYPES = {name: make_dataclass(name, [(f, float) for f in fields.split()],
-                                   frozen=True) for name, fields in FIELDS.items()}
-STRUCTS = {(name, suffix): type(name + suffix, (ct.Structure,),
-           {"_fields_": [(f, scalar) for f in fields.split()]})
-           for name, fields in FIELDS.items()
-           for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float))}
+PUBLIC_TYPES = {
+    name: make_dataclass(name, [(f, float) for f in fields.split()], frozen=True)
+    for name, fields in FIELDS.items()
+}
+STRUCTS = {
+    (name, suffix): type(
+        name + suffix, (ct.Structure,), {"_fields_": [(f, scalar) for f in fields.split()]}
+    )
+    for name, fields in FIELDS.items()
+    for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float))
+}
 
 
 class Detail(ct.Structure):
     """Caller-owned, zero-initialized error detail from the C header."""
 
-    _fields_ = [("code", ct.c_int32), ("set", ct.c_uint32),
-                ("expected", ct.c_uint64), ("found", ct.c_uint64), ("index", ct.c_uint64),
-                ("expected_value", ct.c_double), ("found_value", ct.c_double),
-                ("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
+    _fields_ = [
+        ("code", ct.c_int32),
+        ("set", ct.c_uint32),
+        ("expected", ct.c_uint64),
+        ("found", ct.c_uint64),
+        ("index", ct.c_uint64),
+        ("expected_value", ct.c_double),
+        ("found_value", ct.c_double),
+        ("field", ct.c_char * 32),
+        ("reason", ct.c_char * 128),
+    ]
 
 
 # Each line is name, inputs (name:kind), output kinds; outputs and detail are last.
@@ -83,22 +95,30 @@ for line in TABLE.splitlines():
     base, parameters, returns = line.split()
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
         inputs = [pair.split(":") for pair in parameters.split(",")]
-        kinds = {"float": scalar, "size": ct.c_size_t,
-                 **{n: ct.POINTER(STRUCTS[n, suffix]) for n in FIELDS}}
-        outputs = [scalar if n == "float" else STRUCTS[n, suffix]
-                   for n in returns.split(",")]
+        kinds = {
+            "float": scalar,
+            "size": ct.c_size_t,
+            **{n: ct.POINTER(STRUCTS[n, suffix]) for n in FIELDS},
+        }
+        outputs = [scalar if n == "float" else STRUCTS[n, suffix] for n in returns.split(",")]
         FUNCTIONS[base + suffix] = (inputs, outputs, suffix)
-        PROTOTYPES[base + suffix] = (ct.c_int32, [kinds[k] for _, k in inputs]
-                                  + [ct.POINTER(t) for t in outputs] + [ct.POINTER(Detail)])
-PROTOTYPES.update(error_kind=(ct.c_int32, [ct.c_int32]),
-                  error_kind_name=(ct.c_char_p, [ct.c_int32]), version=(ct.c_char_p, []))
+        PROTOTYPES[base + suffix] = (
+            ct.c_int32,
+            [kinds[k] for _, k in inputs] + [ct.POINTER(t) for t in outputs] + [ct.POINTER(Detail)],
+        )
+PROTOTYPES.update(
+    error_kind=(ct.c_int32, [ct.c_int32]),
+    error_kind_name=(ct.c_char_p, [ct.c_int32]),
+    version=(ct.c_char_p, []),
+)
 
 
 def load() -> ct.CDLL:
     """Load the explicit override, or the repository release library."""
-    filename = {"darwin": "libricemath_paraxial_capi.dylib",
-                "win32": "ricemath_paraxial_capi.dll"}.get(sys.platform,
-                "libricemath_paraxial_capi.so")
+    filename = {
+        "darwin": "libricemath_paraxial_capi.dylib",
+        "win32": "ricemath_paraxial_capi.dll",
+    }.get(sys.platform, "libricemath_paraxial_capi.so")
     default = Path(__file__).resolve().parents[2] / "target/release" / filename
     selected = os.environ.get("RICEMATH_PARAXIAL_LIB")
     try:
