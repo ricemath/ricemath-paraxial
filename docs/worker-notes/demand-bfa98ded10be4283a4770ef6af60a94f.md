@@ -8,3 +8,4 @@ Generalized the existing tuple macro and extended header generation for five-inp
 Focused C API suite passes: 38 unit tests, eight replay tests and two thread tests; supplemental replay covers 253 fixture rows.
 Generated the fourteen declarations and added C smoke checks and function documentation. Full gate is running.
 Gate passed Rust lint; C lint required separate smoke helper functions and single-variable declarations. Fixed without exceptions.
+C lint now passes without exceptions; workspace tests are compiling. Header generator also handles rustfmt multiline tuple invocations.
