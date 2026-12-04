@@ -32,8 +32,10 @@ function [result, err] = ricemath_paraxial_call(name, fields, outputs, requested
     end
     data = zeros(numel(shape), numel(values));
     for k = 1:numel(values)
-        value = bsxfun(@plus, double(values{k}), zeros(size(shape)));
-        data(:, k) = value(:);
+        indices = reshape(1:numel(values{k}), size(values{k}));
+        indices = bsxfun(@plus, indices, zeros(size(shape)));
+        value = double(values{k});
+        data(:, k) = value(indices(:));
     end
     [data, err] = ricemath_paraxial_mex(name, data, narrow);
     if ~isempty(err)
