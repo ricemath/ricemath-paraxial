@@ -13,9 +13,9 @@ static int Excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     return callback == NULL ? -1 : callback(fn, count, args, out);
 }
 static void text(XLOPER12 *out, XCHAR *buffer, const char *s) {
-    size_t n = strlen(s);
+    uint64_t n = strlen(s);
     if (n > 255) { n=255; }
-    for (size_t i=0; i<n; ++i) { buffer[i+1] = (XCHAR)(unsigned char)s[i]; }
+    for (uint64_t i=0; i<n; ++i) { buffer[i+1] = (XCHAR)(unsigned char)s[i]; }
     buffer[0] = (XCHAR)n; out->xltype = xltypeStr; out->val.str = buffer;
 }
 static XLOPER12 *error(int code) { result.xltype=xltypeErr; result.val.err=code; return &result; }
@@ -145,11 +145,11 @@ static XLOPER12 *shape_BBBB_PAIR(int32_t (*fn)(double, double, double, double, d
 #define TYPE_Q_SYSTEM "QQ$"
 #define ARGS_Q_SYSTEM XLOPER12 * x0
 #define CALL_Q_SYSTEM(c) shape_Q_SYSTEM(rm_paraxial_##c,x0)
-static XLOPER12 *shape_Q_SYSTEM(int32_t (*fn)(const rm_paraxial_ray_matrix *, size_t, rm_paraxial_ray_matrix *, rm_paraxial_error_detail *), ARGS_Q_SYSTEM) {
+static XLOPER12 *shape_Q_SYSTEM(int32_t (*fn)(const rm_paraxial_ray_matrix *, uint64_t, rm_paraxial_ray_matrix *, rm_paraxial_error_detail *), ARGS_Q_SYSTEM) {
     double a[256]; int32_t count=256; rm_paraxial_ray_matrix input[64];
     int ok=read_numbers(x0,a,&count,1); if (ok != 1) { return error(ok < 0 ? xlerrNum : xlerrValue); }
-    memcpy(input,a,(size_t)count*sizeof(double));
-    rm_paraxial_ray_matrix out={0}; double values[4]; int32_t status=fn(input,(size_t)count/4,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,4); }
+    memcpy(input,a,(uint64_t)count*sizeof(double));
+    rm_paraxial_ray_matrix out={0}; double values[4]; int32_t status=fn(input,(uint64_t)count/4,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,4); }
 #define TYPE_BBBB_DOUBLE "QBBBB$"
 #define ARGS_BBBB_DOUBLE double x0, double x1, double x2, double x3
 #define CALL_BBBB_DOUBLE(c) shape_BBBB_DOUBLE(rm_paraxial_##c,x0,x1,x2,x3)
@@ -193,7 +193,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *acti
 static int register_udf(XLOPER12 *module, const char *function, const char *type, const char *name, const char *help) {
     XCHAR buffers[9][256]; XLOPER12 fields[9]; XLOPER12 answer={0}; XLOPER12 *args[10]={module};
     const char *strings[]={function,type,name,"","1","ricemath paraxial","","",help};
-    for (size_t i=0; i<9; ++i) {
+    for (uint64_t i=0; i<9; ++i) {
         if (i == 4) { fields[i]=(XLOPER12){.val.num=1,.xltype=xltypeNum}; }
         else { text(&fields[i],buffers[i],strings[i]); }
         args[i+1]=&fields[i];
@@ -210,7 +210,7 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
 #define UDF(c, id, shape, help) {"xll_" #c,TYPE_##shape,"PARAXIAL." #id,help},
 #include "udf_list.h"
 #undef UDF
-    }; for (size_t i=0; i<sizeof(rows)/sizeof(rows[0]); ++i) { ok &= register_udf(&module,rows[i].function,rows[i].type,rows[i].name,rows[i].help); }
+    }; for (uint64_t i=0; i<sizeof(rows)/sizeof(rows[0]); ++i) { ok &= register_udf(&module,rows[i].function,rows[i].type,rows[i].name,rows[i].help); }
     XLOPER12 *release[]={&module}; (void)Excel12v(xlFree,NULL,1,release); return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void) { return 1; }

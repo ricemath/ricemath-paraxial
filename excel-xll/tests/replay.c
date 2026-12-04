@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <limits.h>
-typedef struct { HMODULE dll; double a[256]; size_t n; XLOPER12 cells[256]; XLOPER12 q[2]; double c_values[7]; size_t c_count; int32_t c_status; } ReplayInput;
+typedef struct { HMODULE dll; double a[256]; uint64_t n; XLOPER12 cells[256]; XLOPER12 q[2]; double c_values[7]; uint64_t c_count; int32_t c_status; } ReplayInput;
 static XLOPER12 *replay_propagation(ReplayInput *r) {
     if (r->n != 1) { return NULL; } rm_paraxial_ray_matrix value={0};         typedef XLOPER12 *(WINAPI *Fn)(double); Fn fn=(Fn)(void (*)(void))GetProcAddress(r->dll,"xll_propagation");         r->c_status=rm_paraxial_propagation(r->a[0],&value,NULL); r->c_count=4; memcpy(r->c_values,&value,sizeof(value)); return fn == NULL ? NULL : fn(r->a[0]);
 }
@@ -125,14 +125,14 @@ static int listed_udf(const char *name) {
 #define UDF(c, id, shape, help) #c,
 #include "udf_list.h"
 #undef UDF
-    }; for (size_t i=0; i<sizeof(names)/sizeof(names[0]); ++i) { if (strcmp(name,names[i]) == 0) { return 1; } } return 0;
+    }; for (uint64_t i=0; i<sizeof(names)/sizeof(names[0]); ++i) { if (strcmp(name,names[i]) == 0) { return 1; } } return 0;
 }
 static unsigned decimal(const char *s) {
     char *end=NULL; errno=0; unsigned long value=strtoul(s,&end,10);
     if (*s < '0' || *s > '9' || *end != 0 || errno != 0 || value >= UINT_MAX) { return UINT_MAX; } return (unsigned)value;
 }
-static size_t decode_bits(char *s, double *values, size_t capacity) {
-    if (strcmp(s,"-") == 0) { return 0; } size_t n=0; const char *token=strtok(s,";");
+static uint64_t decode_bits(char *s, double *values, uint64_t capacity) {
+    if (strcmp(s,"-") == 0) { return 0; } uint64_t n=0; const char *token=strtok(s,";");
     while (token != NULL) {
         char *end=NULL; errno=0; uint64_t bits=strtoull(token,&end,16);
         if (strlen(token) != 16 || end == token || *end != 0 || errno != 0 || n == capacity) { return SIZE_MAX; }
@@ -140,16 +140,16 @@ static size_t decode_bits(char *s, double *values, size_t capacity) {
     } return n;
 }
 typedef struct { ReplayInput input; unsigned rows; unsigned total; unsigned skipped; unsigned diffs; unsigned seen[49]; unsigned end_count; int ended; } ReplayState;
-static int replay_parity(const XLOPER12 *out, const double *expected, size_t count) {
+static int replay_parity(const XLOPER12 *out, const double *expected, uint64_t count) {
     if (out == NULL || count == 0) { return 0; }
     if (count == 1) { return out->xltype == xltypeNum && same_bits(out->val.num,*expected); }
     if (out->xltype != xltypeMulti || out->val.array.rows != 1 || out->val.array.columns != (int32_t)count || out->val.array.lparray == NULL) { return 0; }
-    for (size_t i=0; i<count; ++i) { const XLOPER12 *cell=&out->val.array.lparray[i]; if (cell->xltype != xltypeNum || !same_bits(cell->val.num,expected[i])) { return 0; } } return 1;
+    for (uint64_t i=0; i<count; ++i) { const XLOPER12 *cell=&out->val.array.lparray[i]; if (cell->xltype != xltypeNum || !same_bits(cell->val.num,expected[i])) { return 0; } } return 1;
 }
 static int replay_result(ReplayState *s, char **f, unsigned id, unsigned status) {
-    double expected[7]; size_t count=decode_bits(f[5],expected,7); s->input.n=decode_bits(f[4],s->input.a,256);
+    double expected[7]; uint64_t count=decode_bits(f[5],expected,7); s->input.n=decode_bits(f[4],s->input.a,256);
     if (s->input.n == SIZE_MAX || count == SIZE_MAX) { return 0; }
-    for (size_t i=0; i<s->input.n; ++i) { s->input.cells[i]=(XLOPER12){.val.num=s->input.a[i],.xltype=xltypeNum}; }
+    for (uint64_t i=0; i<s->input.n; ++i) { s->input.cells[i]=(XLOPER12){.val.num=s->input.a[i],.xltype=xltypeNum}; }
     const XLOPER12 *out=replay_cases[id].call(&s->input); ++s->rows;
     if (out == NULL) { return 0; }
     if (status != 0) { int32_t kind=rm_paraxial_error_kind((int32_t)status); int error=kind == 1 || kind == 2 ? xlerrNum : xlerrValue; return count == 0 && out->xltype == xltypeErr && out->val.err == error; }
@@ -158,7 +158,7 @@ static int replay_result(ReplayState *s, char **f, unsigned id, unsigned status)
 static int replay_line(ReplayState *s, char *line) {
     line[strcspn(line,"\r\n")]=0;
     if (strncmp(line,"END ",4) == 0) { if (s->ended) { return 0; } s->ended=1; s->end_count=decimal(line+4); return s->end_count != UINT_MAX; }
-    ++s->total; if (s->ended) { return 0; } char *f[8]; char *cursor=line; size_t fields=0;
+    ++s->total; if (s->ended) { return 0; } char *f[8]; char *cursor=line; uint64_t fields=0;
     while (fields<8) { f[fields++]=cursor; char *tab=strchr(cursor,'\t'); if (tab == NULL) { break; } *tab=0; cursor=tab+1; }
     if (fields != 8 || strcmp(f[0],"R") != 0) { return 0; } unsigned id=decimal(f[2]); unsigned status=decimal(f[6]);
     if (id>=49 || status>INT32_MAX) { return 0; }
