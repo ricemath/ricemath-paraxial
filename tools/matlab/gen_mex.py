@@ -44,7 +44,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
             for t, n in inputs:
                 base = t.removeprefix("const ")
                 size = len(fields(t)) or 1
-                values = [f"({scalar})input[{offset + j}]" for j in range(size)]
+                values = [f"{'(float)' if suffix else ''}input[{offset + j}]" for j in range(size)]
                 ctype = scalar if base == "double" else base + suffix
                 value = values[0] if base == "double" else "{" + ", ".join(values) + "}"
                 lines.append(f"    const {ctype} {n} = {value};")
@@ -57,7 +57,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
                          + ", ".join([*calls, "detail"]) + ");")
             expressions = [n + "." + f if fields(t) else n
                            for t, n in outputs for f in (fields(t) or [""])]
-            lines.extend(f"        output[{j}] = (double){e};" for j, e in enumerate(expressions))
+            lines.extend(f"        output[{j}] = {'(double)' if suffix else ''}{e};" 
+                         for j, e in enumerate(expressions))
             lines.insert(len(lines) - len(expressions), "    if (status == 0) {")
             lines.extend(["    }", "    return status;", "}"])
             adapters.append(f"static int32_t call_{name}{suffix}(const double *input, "
