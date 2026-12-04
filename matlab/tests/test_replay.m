@@ -63,7 +63,7 @@ function equal = replay_row(name, cells)
     if strcmp(cells{2}, 'f32')
         values = single(values);
     end
-    args = arguments(name, values);
+    args = make_args(name, values);
     call = str2func(['ricemath.paraxial.' name]);
     [result, err] = call(args{:});
     status = 0;
@@ -97,8 +97,8 @@ function values = decode(text)
     end
 end
 
-function args = arguments(name, values)
-    % Arguments Reassemble C structs from the flattened transport arguments.
+function args = make_args(name, values)
+    % Make_args Reassemble C structs from the flattened transport arguments.
     matrix = {'a', 'b', 'c', 'd'};
     ray = {'height', 'slope'};
     groups = {};
