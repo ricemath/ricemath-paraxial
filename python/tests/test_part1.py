@@ -130,12 +130,19 @@ def test_core_bits(row: list[str]) -> None:
         )
         require(
             (error.status, error.name, error.reason)
-            == (code, detail.field.decode(), detail.reason.decode())
+            == (code, detail.field.decode(), detail.reason.decode()),
         )
         require(isinstance(error, ValueError if code & 255 == 1 else ArithmeticError))
         require(error.kind == int(status) & 255)
         require(error.name == ("" if field == "-" else field))
         require(error.reason)
+        for bit, number in enumerate(
+            ["expected", "found", "index", "expected_value", "found_value"]
+        ):
+            require(
+                getattr(error, number)
+                == (getattr(detail, number) if detail.set & (1 << bit) else None)
+            )
         require(error.position == ((error.status >> 8) - 1 if error.status >> 8 else None))
         return
     result = getattr(rp, name)(*args)

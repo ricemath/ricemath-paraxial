@@ -22,16 +22,38 @@ class ParaxialError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-EXCEPTIONS = {"ParaxialError": ParaxialError, "ErrorKind": ErrorKind}
-for name, parent in (
-    ("InvalidInputError", ValueError),
-    ("NoValueError", ArithmeticError),
-    ("NullPointerError", Exception),
-    ("PanicError", Exception),
-    ("UnknownError", Exception),
-):
-    EXCEPTIONS[name] = type(name, (ParaxialError, parent), {"__module__": __name__})
-globals().update(EXCEPTIONS)
+class InvalidInputError(ParaxialError, ValueError):
+    """An input is outside its domain."""
+
+
+class NoValueError(ParaxialError, ArithmeticError):
+    """Valid inputs have no finite result."""
+
+
+class NullPointerError(ParaxialError):
+    """A required C pointer is null."""
+
+
+class PanicError(ParaxialError):
+    """The native library caught an internal panic."""
+
+
+class UnknownError(ParaxialError):
+    """The native library reported an unrecognized core failure."""
+
+
+EXCEPTIONS = {
+    cls.__name__: cls
+    for cls in (
+        ParaxialError,
+        ErrorKind,
+        InvalidInputError,
+        NoValueError,
+        NullPointerError,
+        PanicError,
+        UnknownError,
+    )
+}
 
 
 def check(code: int, detail: Detail) -> None:
