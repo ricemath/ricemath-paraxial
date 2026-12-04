@@ -346,8 +346,20 @@ macro_rules! export_spots {
 }
 export_spots!(rm_paraxial_mirror_spot_radii, f64);
 export_spots!(rm_paraxial_mirror_spot_radii_f32, f32);
-export_spots!(rm_paraxial_mode_matching_distances, f64, beam::mode_matching_distances, (waist_in, waist_out, focal_length, wavelength, index), (out_distance_in, out_distance_out));
-export_spots!(rm_paraxial_mode_matching_distances_f32, f32, beam::mode_matching_distances, (waist_in, waist_out, focal_length, wavelength, index), (out_distance_in, out_distance_out));
+export_spots!(
+    rm_paraxial_mode_matching_distances,
+    f64,
+    beam::mode_matching_distances,
+    (waist_in, waist_out, focal_length, wavelength, index),
+    (out_distance_in, out_distance_out)
+);
+export_spots!(
+    rm_paraxial_mode_matching_distances_f32,
+    f32,
+    beam::mode_matching_distances,
+    (waist_in, waist_out, focal_length, wavelength, index),
+    (out_distance_in, out_distance_out)
+);
 unsafe fn system<T: Float>(
     elements: *const RmParaxialRayMatrix<T>,
     elements_len: usize,
@@ -627,7 +639,7 @@ mod tests {
                     assert_eq!(detail.field, fault_of(&beam::mode_overlap::<$t>(bad_q.into(), q.into()).unwrap_err(), &[]).detail().field);
                     assert_eq!([out].map(<$t>::to_bits), marker);
                     check!($overlap(&q, &q, ptr::null_mut()) => 771, &raw mut detail);
-                    assert_eq!(detail.code, 515);
+                    assert_eq!(detail.code, 771);
                     assert_eq!([out].map(<$t>::to_bits), marker);
                 }
                 #[test]
