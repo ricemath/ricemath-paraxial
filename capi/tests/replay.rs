@@ -527,7 +527,23 @@ macro_rules! supplemental {
                 (include_str!($mode), 0, 40), (include_str!($image), 1, 40),
                 (include_str!($trip), 2, $trip_rows),
             ] {
+                assert_eq!($test::replay(data, layout), (expected_rows, 0));
+            }
+        }
+        mod $test {
+            use super::*;
+
+            #[test]
+            fn later_functions_are_skipped() {
+                let data = include_str!($mode)
+                    .replace("mode_overlap", "future_overlap")
+                    .replace("mode_matching_distances", "future_matching");
+                assert_eq!(replay(&data, 0), (0, 40));
+            }
+
+            pub(super) fn replay(data: &str, layout: u8) -> (usize, usize) {
                 let mut count = 0;
+                let skipped = 0;
                 for line in data.lines().filter(|line| !line.starts_with('#')) {
                     let cells: Vec<_> = line.split('\t').collect();
                     let (function, input, error) = match (layout, cells.as_slice()) {
@@ -553,7 +569,7 @@ macro_rules! supplemental {
                     assert!(ok && args.next().is_none(), "{line}");
                     count += 1;
                 }
-                assert_eq!(count, expected_rows);
+                (count, skipped)
             }
         }
     };
