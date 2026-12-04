@@ -131,6 +131,7 @@ my $default   = File::Spec->rel2abs(
     )
 );
 my $selected = $ENV{RICEMATH_PARAXIAL_LIB} // $default;
+Math::RiceMath::Paraxial::Error::LibraryNotFound->throw({reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default"}) if !-f $selected;
 my $ffi      = FFI::Platypus->new( api => 2 );
 eval { $ffi->lib($selected); $ffi->function( 'rm_paraxial_version', [], 'string' )->call; 1 }
     or Math::RiceMath::Paraxial::Error::LibraryNotFound->throw(
