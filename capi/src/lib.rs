@@ -755,19 +755,19 @@ mod tests {
 
     // Given valid, invalid and null-output calls, preserve core bits and caller storage.
     macro_rules! export_case {
-        ($test:ident, $t:ty, $c:ident, $core:path, ($($good:expr),*), ($($bad:expr),*), $marker:expr, $bits:expr, $code:expr, $null:expr) => {
+        ($test:ident, $t:ty, $c:ident, $core:expr, ($($good:expr),*), ($($bad:expr),*), $marker:expr, $bits:expr, $code:expr, $null:expr) => {
             #[test]
             fn $test() {
                 let mut out = $marker;
                 let bits = $bits;
-                let expected = $core($($good),*).unwrap();
+                let expected = ($core)($($good),*).unwrap();
                 check!($c($($good,)* &raw mut out) => 0);
                 assert_eq!(bits(out), bits(expected.into()));
                 let marker = bits(out);
                 let mut detail = dirty_detail();
                 check!($c($($bad,)* &raw mut out) => $code, &raw mut detail);
                 assert_eq!(detail.code, $code);
-                assert_eq!(detail.field, fault_of(&$core($($bad),*).unwrap_err(), &[]).detail().field);
+                assert_eq!(detail.field, fault_of(&($core)($($bad),*).unwrap_err(), &[]).detail().field);
                 assert_eq!(bits(out), marker);
                 check!($c($($good,)* ptr::null_mut()) => $null, &raw mut detail);
                 assert_eq!(detail.code, $null);
@@ -797,21 +797,12 @@ mod tests {
                     check!($ach(1.0, 60.0, 30.0, ptr::null_mut(), &raw mut out.1) => 1027);
                     check!($ach(1.0, 60.0, 30.0, &raw mut out.0, ptr::null_mut()) => 1283);
                 }
-                #[test]
-                fn matrix_power() {
-                    let m = RmParaxialRayMatrix::from(matrix::propagation::<$t>(0.5).unwrap());
-                    let mut out = m;
-                    check!($pow(&m, 4, &raw mut out) => 0);
-                    let expected = matrix::matrix_power(m.into(), 4).unwrap();
-                    let bits = |v: RmParaxialRayMatrix<$t>| [v.a, v.b, v.c, v.d].map(<$t>::to_bits);
-                    assert_eq!(bits(out), bits(expected.into()));
-                    let bad = RmParaxialRayMatrix { a: <$t>::NAN, ..m };
-                    let mut detail = dirty_detail();
-                    check!($pow(&bad, 0, &raw mut out) => 257, &raw mut detail);
-                    texts(&detail, 257, "m", "each element must be finite");
-                    assert_eq!(bits(out), bits(expected.into()));
-                    check!($pow(&m, 4, ptr::null_mut()) => 771);
-                }
+                export_case!(matrix_power, $t, $pow,
+                    |m: &RmParaxialRayMatrix<$t>, n| matrix::matrix_power::<$t>((*m).into(), n),
+                    (&RmParaxialRayMatrix::from(matrix::propagation::<$t>(0.5).unwrap()), 4),
+                    (&RmParaxialRayMatrix { a: <$t>::NAN, b: 0.0, c: 0.0, d: 1.0 }, 0),
+                    RmParaxialRayMatrix::from(matrix::propagation::<$t>(0.5).unwrap()),
+                    |v: RmParaxialRayMatrix<$t>| [v.a, v.b, v.c, v.d].map(<$t>::to_bits), 257, 771);
                 #[test]
                 fn system_seidel_pointer_and_length_boundaries() {
                     let empty: [$t; 0] = [];
