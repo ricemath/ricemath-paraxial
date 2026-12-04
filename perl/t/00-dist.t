@@ -1,20 +1,24 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
 
+use Carp       qw(croak);
 use English    qw(-no_match_vars);
 use File::Find qw(find);
 use FindBin    qw($Bin);
-use Test2::V0;
+require Test2::V0;
+Test2::V0->import;
 
 my $dist = "$Bin/..";
 
 sub read_text {
     my ($path) = @_;
-    open my $handle, '<', $path or die "Cannot open $path: $OS_ERROR";
+    open my $handle, '<', $path or croak "Cannot open $path: $OS_ERROR";
     local $INPUT_RECORD_SEPARATOR = undef;
     my $text = <$handle>;
-    close $handle or die "Cannot close $path: $OS_ERROR";
+    close $handle or croak "Cannot close $path: $OS_ERROR";
     return $text;
 }
 
@@ -32,17 +36,19 @@ find(
     $dist,
 );
 my @manifest = split /\n/xms, read_text("$dist/MANIFEST");
-is [ sort @files ], [ sort @manifest ], 'MANIFEST lists every distribution file once';
+is( [ sort @files ], [ sort @manifest ], 'MANIFEST lists every distribution file once' );
 for my $path (@manifest) {
-    ok -f "$dist/$path", "MANIFEST entry exists: $path";
+    ok( -f "$dist/$path", "MANIFEST entry exists: $path" );
 }
 
 # Given the source module, when loaded, then its version matches the Rust package.
 require Math::RiceMath::Paraxial;
-pass 'module loads';
+pass('module loads');
 my ($cargo_version) = read_text("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
-ok defined $cargo_version, 'Cargo package version found';
+ok( defined $cargo_version, 'Cargo package version found' );
 is $Math::RiceMath::Paraxial::VERSION,    $cargo_version, 'version matches Cargo.toml';
 is \@Math::RiceMath::Paraxial::EXPORT_OK, [],             'initial export list is empty';
 
-done_testing;
+done_testing();
+
+1;
