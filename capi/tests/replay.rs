@@ -612,19 +612,12 @@ macro_rules! text_input {
     (T, $a:ident, $t:ty) => {
         <$t>::from_f64($a.next().expect("scalar").parse().expect("number"))
     };
-    (u32, $a:ident, $t:ty) => {
-        $a.next().expect("order").parse::<u32>().expect("u32")
-    };
-    (i32, $a:ident, $t:ty) => {
-        $a.next().expect("order").parse::<i32>().expect("i32")
-    };
-    (RayMatrix, $a:ident, $t:ty) => {
-        RmParaxialRayMatrix {
-            a: text_input!(T, $a, $t),
-            b: text_input!(T, $a, $t),
-            c: text_input!(T, $a, $t),
-            d: text_input!(T, $a, $t),
-        }
+    (RayMatrix, $a:ident, $t:ty) => {{
+        let [a, b, c, d] = core::array::from_fn(|_| text_input!(T, $a, $t));
+        RmParaxialRayMatrix { a, b, c, d }
+    }};
+    ($kind:ty, $a:ident, $t:ty) => {
+        $a.next().expect("order").parse::<$kind>().expect("integer")
     };
 }
 macro_rules! text_route {
