@@ -23,7 +23,7 @@ static mxArray *evaluate(const binding *entry, const mxArray *data, bool narrow)
             && mxGetNumberOfDimensions(data) == 2 && mxGetN(data) == entry->inputs,
             "Expected a full real double matrix with one column per input field");
     const size_t count = mxGetM(data);
-    mxArray *result = mxCreateDoubleMatrix(count, entry->outputs, mxREAL);
+    mxArray *result = mxCreateDoubleMatrix((mwSize)count, (mwSize)entry->outputs, mxREAL);
     for (size_t i = 0; i < count; ++i) {
         double input[32] = {0}, output[16] = {0};
         for (size_t j = 0; j < entry->inputs; ++j) {
@@ -57,7 +57,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         require(nrhs == 1, "functions takes no arguments");
         plhs[0] = mxCreateCellMatrix((size_t)(sizeof(bindings) / sizeof(bindings[0])) + 1, 1);
         for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-            mxSetCell(plhs[0], i, mxCreateString(bindings[i].name));
+            mxSetCell(plhs[0], (mwIndex)i, mxCreateString(bindings[i].name));
         }
         mxSetCell(plhs[0], sizeof(bindings) / sizeof(bindings[0]), mxCreateString("version"));
         return;

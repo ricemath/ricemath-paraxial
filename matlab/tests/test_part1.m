@@ -9,13 +9,13 @@ end
 %! % when three modules are called, then their typecast bits agree.
 %! rows = strsplit(fileread(getenv('RICEMATH_PARAXIAL_RESULTS')), '\n');
 %! names = {'propagation', 'beam_radius', 'g_parameter'};
-%! ids = [0, 9, 16];
+%! ids = [0, 8, 15];
 %! for k = 1:numel(names)
 %!     for precision = {'f64', 'f32'}
 %!         prefix = sprintf('R\t%s\t%d\t', precision{1}, ids(k));
 %!         row = rows{find(strncmp(rows, prefix, length(prefix)), 1)};
 %!         cells = strsplit(row, '\t');
-%!         args = cellfun(@(s) typecast(uint64(sscanf(s, '%16lx')), 'double'), ...
+%!         args = cellfun(@hex2num, ...
 %!                        strsplit(cells{5}, ';'), 'UniformOutput', false);
 %!         if strcmp(precision{1}, 'f32')
 %!             args = cellfun(@single, args, 'UniformOutput', false);
@@ -24,7 +24,7 @@ end
 %!         if isstruct(result)
 %!             result = cell2mat(struct2cell(result));
 %!         end
-%!         expected = cellfun(@(s) typecast(uint64(sscanf(s, '%16lx')), 'double'), ...
+%!         expected = cellfun(@hex2num, ...
 %!                            strsplit(cells{6}, ';'));
 %!         assert(isequal(typecast(double(result(:)), 'uint64'), ...
 %!                        typecast(expected(:), 'uint64')));
