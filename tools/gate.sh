@@ -276,10 +276,10 @@ step "MATLAB: MEX gateway C lint"
 if have mkoctfile; then
   MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
   MATLAB_SYSTEM=$(mkoctfile -p OCTINCLUDEDIR)
-  MATLAB_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
-  if have gcc; then gcc -std=c99 $MATLAB_WARN $MATLAB_INC -isystem "$MATLAB_SYSTEM" -c matlab/src/mex_core.c -o /dev/null; fi
+  MATLAB_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla"
+  if have gcc; then gcc -std=c99 $MATLAB_WARN -fanalyzer $MATLAB_INC -isystem "$MATLAB_SYSTEM" -c matlab/src/mex_core.c -o /dev/null; fi
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_WARN $MATLAB_INC -isystem "$MATLAB_SYSTEM"; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC -isystem "$MATLAB_SYSTEM" matlab/src/mex_core.c; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -U__cplusplus '-D__has_builtin(x)=0' $MATLAB_INC -isystem "$MATLAB_SYSTEM" matlab/src/mex_core.c; fi
 fi
 step "MATLAB: mkoctfile --mex build and Octave tests"
 if have octave && have mkoctfile; then

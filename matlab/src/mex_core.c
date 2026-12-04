@@ -25,7 +25,8 @@ static mxArray *evaluate(const binding *entry, const mxArray *data, bool narrow)
     const size_t count = mxGetM(data);
     mxArray *result = mxCreateDoubleMatrix((mwSize)count, (mwSize)entry->outputs, mxREAL);
     for (size_t i = 0; i < count; ++i) {
-        double input[32] = {0}, output[16] = {0};
+        double input[32] = {0};
+        double output[16] = {0};
         for (size_t j = 0; j < entry->inputs; ++j) {
             input[j] = mxGetPr(data)[i + j * count];
         }
