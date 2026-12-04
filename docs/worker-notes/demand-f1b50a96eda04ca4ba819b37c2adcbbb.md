@@ -12,3 +12,4 @@ Full-gate Python tests pass: 5724 tests in 7.10 seconds. Perl and MATLAB checks 
 The gate reached Wine but the sandbox denies /run/user/1001/wine. Retrying the same harness with XDG_RUNTIME_DIR in target/xll/runtime; this changes only process environment, not project settings.
 Wine ignores XDG_RUNTIME_DIR for its compiled /run/user path. A private bwrap mount supplies a writable Wine runtime directory without changing host services or project configuration; the focused harness is running.
 Focused XLL harness passes: 35 registrations, 2666 registered f64 fixture rows, 670 unregistered rows, zero differences and zero failures. Rerun the full gate in the same private runtime mount.
+- 2026-12-04T15:57:25Z launcher: no commit for 60 s; 395 s elapsed. Files changed so far: docs/worker-notes/demand-f1b50a96eda04ca4ba819b37c2adcbbb.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/lint/baseline.txt.
