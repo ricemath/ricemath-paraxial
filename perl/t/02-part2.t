@@ -22,7 +22,11 @@ my $root    = "$Bin/../..";
 my $header  = text("$root/capi/include/ricemath_paraxial.h");
 my @header_names = $header =~ /int32_t\s+rm_paraxial_(\w+)\(/gxms;
 my @deferred = qw(rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss achromat_powers matrix_power system_seidel);
-my %deferred = map { $_ => 1, "${_}_f32" => 1 } @deferred;
+my %deferred;
+for my $name (@deferred) {
+    $deferred{$name} = 1;
+    $deferred{"${name}_f32"} = 1;
+}
 my @exports = grep { $_ ne 'error_kind' && !$deferred{$_} } @header_names;
 is( [ sort @Math::RiceMath::Paraxial::EXPORT_OK ], [ sort @exports ], 'Bound C computations exclude seven deferred exports' );
 my $source  = text("$root/wasm/src/lib.rs");
