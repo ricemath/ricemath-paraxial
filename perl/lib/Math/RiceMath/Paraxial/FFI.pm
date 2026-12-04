@@ -135,7 +135,13 @@ sub binding {
             my ( $parameter, $kind ) = @{$input};
             my $value = shift @args;
             if ( $parameter eq 'elements' ) {
-                my @values = map { @{$_}{ @{ $FIELDS{ray_matrix} } } } @{$value};
+
+                # C checks the 64-element limit before reading any matrix. Keep a non-null
+                # placeholder for rejected lengths and let C supply the complete detail.
+                my @values
+                    = @{$value} > 64
+                    ? ()
+                    : map { @{$_}{ @{ $FIELDS{ray_matrix} } } } @{$value};
                 $buffer = pack( ( $suffix ? 'f*' : 'd*' ), @values ? @values : ( 0, 0, 0, 0 ) );
                 push @converted, ( scalar_to_buffer($buffer) )[0], scalar @{$value};
                 last;
