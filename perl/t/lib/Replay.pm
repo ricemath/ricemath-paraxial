@@ -200,7 +200,7 @@ sub run {
     for my $line (@lines) {
         chomp $line;
         croak 'Row after END' if exists $state->{end};
-        if ( $line =~ /\AEND ([1-9][0-9]*)\z/xms ) {
+        if ( $line =~ /\AEND[ ]([1-9][0-9]*)\z/xms ) {
             $state->{end} = 0 + $1;
             next;
         }
