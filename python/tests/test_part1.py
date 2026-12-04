@@ -41,6 +41,7 @@ def test_exports() -> None:
     require(
         set(rp.__all__)
         <= set(signatures)
+        | {name + "_f32" for name in signatures}
         | {node.name for node in stub.body if isinstance(node, ast.ClassDef)}
         | {
             alias.asname or alias.name
