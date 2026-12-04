@@ -6,12 +6,6 @@ function test_pkg(folder)
     original_path = path();
     path_cleanup = onCleanup(@() path(original_path));
     addpath(fullfile(root, 'matlab', 'pkg'));
-    [prefix, archprefix] = pkg('prefix');
-    local_list = pkg('local_list');
-    global_list = pkg('global_list');
-    prefix_cleanup = onCleanup(@() pkg('prefix', prefix, archprefix));
-    local_cleanup = onCleanup(@() pkg('local_list', local_list));
-    global_cleanup = onCleanup(@() pkg('global_list', global_list));
     pkg('prefix', fullfile(folder, 'installed'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'local-list'));
     pkg('global_list', fullfile(folder, 'global-list'));
@@ -20,7 +14,7 @@ function test_pkg(folder)
     pkg('install', '-local', archive);
     uninstall_cleanup = onCleanup(@() pkg('uninstall', '-local', 'ricemath-paraxial'));
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-            fileparts(which('ricemath_paraxial_mex')));
+           fileparts(which('ricemath_paraxial_mex')));
     clear ricemath_paraxial_mex;
     pkg('load', 'ricemath-paraxial');
     unload_cleanup = onCleanup(@() pkg('unload', 'ricemath-paraxial'));
@@ -31,7 +25,7 @@ function test_pkg(folder)
     assert(isa(ricemath.paraxial.g_parameter(single(1), 0.5), 'single'));
     clear unload_cleanup uninstall_cleanup;
     assert(isempty(pkg('list')));
-    clear global_cleanup local_cleanup prefix_cleanup path_cleanup;
+    clear path_cleanup;
 end
 
 %!test
