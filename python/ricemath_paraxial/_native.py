@@ -25,7 +25,7 @@ FIELDS = {
     "SeidelSums": "spherical coma astigmatism petzval distortion",
 }
 PUBLIC_TYPES = {
-    name: make_dataclass(name, [(f, f) for f in fields.split()], frozen=True)
+    name: make_dataclass(name, [(f, float) for f in fields.split()], frozen=True)
     for name, fields in FIELDS.items()
 }
 STRUCTS = {

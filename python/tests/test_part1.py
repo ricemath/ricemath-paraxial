@@ -11,6 +11,7 @@ import re
 import struct
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,7 @@ def require(value: object) -> None:
         raise AssertionError
 
 
+MIN_VALID_CASES = 2
 ROOT = Path(__file__).resolve().parents[2]
 CORE_NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0])
 
@@ -75,7 +77,7 @@ def cases() -> list[list[str]]:
     return [
         line.split("\t")
         for line in Path(os.environ["RICEMATH_PARAXIAL_RESULTS"]).read_text().splitlines()
-        if line.startswith("R\t")
+        if line.startswith("R\t") and CORE_NAMES[int(line.split("\t")[2])] not in _functions.SKIPPED
     ]
 
 
@@ -84,8 +86,6 @@ def test_core_bits(row: list[str]) -> None:
     """Given a core call, when calling Python, then preserve bits or C error details."""
     _, precision, function, _, inputs, outputs, status, field = row
     name = CORE_NAMES[int(function)]
-    if name in _functions.SKIPPED:
-        return
     name += "_f32" if precision == "f32" else ""
     values = [
         struct.unpack(">d", bytes.fromhex(v))[0]
@@ -197,3 +197,14 @@ def test_public_annotations() -> None:
             setattr(value, dataclasses.fields(cls)[0].name, 2.0)
     for function in _functions.FUNCTIONS.values():
         require(inspect.signature(function).return_annotation is not inspect.Signature.empty)
+
+
+def test_core_coverage() -> None:
+    """Given Rust replay inputs, when counted, then every binding has two valid cases."""
+    counts = Counter(
+        CORE_NAMES[int(row[2])] + ("_f32" if row[1] == "f32" else "")
+        for row in cases()
+        if row[6] == "0"
+    )
+    require(set(counts) == set(_functions.FUNCTIONS))
+    require(min(counts.values()) >= MIN_VALID_CASES)
