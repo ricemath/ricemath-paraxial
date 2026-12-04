@@ -6,6 +6,7 @@ import inspect
 import math
 import struct
 from collections import Counter
+from itertools import chain
 
 import pytest
 import ricemath_paraxial as rp
@@ -73,7 +74,7 @@ ROWS = replay_rows()
 
 def test_part2_scope() -> None:
     """Given current C exports, when binding, then only the named three remain missing."""
-    requested = {name for names in MODULES.values() for name in names}
+    requested = set(chain.from_iterable(MODULES.values()))
     exported = {name.removesuffix("_f32") for name in _native.PROTOTYPES}
     require(requested - exported == set(MISSING_C_EXPORTS))
     for name in requested:
