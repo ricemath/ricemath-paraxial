@@ -51,6 +51,23 @@ paired outputs use array references. system_matrix accepts up to 64 matrix hashe
     round_trip_gouy(m), round_trip_gouy_f32;     mirror_spot_radii(length, curvature_1, curvature_2, wavelength), mirror_spot_radii_f32
     mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index), mode_matching_distances_f32;     system_matrix(elements), system_matrix_f32
 
+=head2 Lens, matrix and Seidel records
+
+Matrix inputs and outputs use C<a>, C<b>, C<c>, C<d>; rays use C<height>
+and C<slope>. C<thin_lens_image> returns C<distance> and C<magnification>.
+Seidel sums use C<spherical>, C<coma>, C<astigmatism>, C<petzval> and
+C<distortion>. The same hash keys apply to every C<_f32> twin.
+
+C<compose(second, first)> applies C<first> before C<second>.
+C<system_matrix(elements)> takes an array reference in light-travel order;
+an empty array returns the identity. More than 64 elements throws
+C<InvalidInput> with field C<elements_len>, expected 64 and found equal to
+the array length, before inspecting any matrix. No input hash is modified.
+
+C<achromat_powers>, C<matrix_power> and C<system_seidel> (including their
+C<_f32> twins) are unavailable because the C library does not export them.
+The part 3 test asserts this exact list and skips only their replay rows.
+
 =head1 ERRORS
 
 Nonzero statuses throw L<Math::RiceMath::Paraxial::Error> subclasses with C details.

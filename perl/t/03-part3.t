@@ -48,8 +48,10 @@ for my $name (@Math::RiceMath::Paraxial::EXPORT_OK) {
 my $source       = text("$root/wasm/src/lib.rs");
 my ($name_table) = $source =~ /FUNCTION_NAMES.*?=\s*\[(.*?)\];/xms;
 my @names        = $name_table =~ /c"(\w+)"/gxms;
-my %requested    = map { $_      => 1 } @requested;
-my %rows         = map { $_->[0] => $_ } @Math::RiceMath::Paraxial::FFI::TABLE;
+my %requested    = map { $_ => 1 } @requested;
+my @table        = @Math::RiceMath::Paraxial::FFI::TABLE;
+is( scalar @Math::RiceMath::Paraxial::FFI::TABLE, 42, 'C table remains complete' );
+my %rows = map { $_->[0] => $_ } @table;
 my ( %seen, %skipped );
 
 sub arguments {
@@ -89,7 +91,7 @@ sub replay {
         next if !$requested{$base};
         if ( $missing{$base} ) {
             $skipped{$base}++;
-            SKIP: { skip( "Missing C export: $base ($case)", 1 ); }
+        SKIP: { skip( "Missing C export: $base ($case)", 1 ); }
             next;
         }
         my $name   = $base . ( $precision eq 'f32' ? '_f32' : q{} );
@@ -130,12 +132,12 @@ for my $base ( grep { !$missing{$_} } @requested ) {
 # Given invalid lens, matrix and Seidel inputs, when called, then all C fields survive.
 for my $suffix ( q{}, '_f32' ) {
     for my $case (
-        [ thick_lens_matrix => [ 1, -1, 1, 0, 1 ], 1025, 'lens_index' ],
-        [ thin_lens         => [0],                257,  'focal_length' ],
-        [ best_form_shape   => [ 0, 0 ],           257,  'lens_index' ]
+        [ thick_lens_matrix => [ 1, -1, 1, 0, 1 ], 1025, 'lens_index',   'must be greater than 0' ],
+        [ thin_lens         => [0],                257,  'focal_length', 'must not be 0' ],
+        [ best_form_shape   => [ 0, 0 ],           257,  'lens_index',   'must be greater than 1' ]
         )
     {
-        my ( $base, $args, $status, $field ) = @{$case};
+        my ( $base, $args, $status, $field, $reason ) = @{$case};
         my $failed = !eval { Math::RiceMath::Paraxial->can("$base$suffix")->( @{$args} ); 1; };
         my $error  = $EVAL_ERROR;
         ok( $failed, "$base$suffix fails" );
