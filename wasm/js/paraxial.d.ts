@@ -44,6 +44,7 @@ export declare class ParaxialError extends Error {
 }
 
 export interface Functions {
+  call(name: string, args: readonly Arg[]): number[];
   propagation(...args: Arg[]): Matrix;
   thinLens(...args: Arg[]): Matrix;
   curvedMirror(...args: Arg[]): Matrix;
@@ -96,7 +97,7 @@ export interface Functions {
 }
 
 /** One precision: the members of `Functions` and `call` by function name. */
-export type Precision = Readonly<Functions & { call(name: string, args: readonly Arg[]): number[] }>;
+export type Precision = Readonly<Functions>;
 
 export interface Paraxial {
   readonly version: string;

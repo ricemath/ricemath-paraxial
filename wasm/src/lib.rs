@@ -277,8 +277,6 @@ mod tests {
 
     #[test]
     fn explicit_seidel_lengths_preserve_legacy_and_core_errors() {
-        let legacy = [1.0, 0.1, 1.0, 1.5, 1.0, 0.0, 0.0, 0.5];
-        let explicit = [-1.0, 1.0, 2.0, 0.0, 0.1, 1.0, 1.5, 1.0, 0.0, 0.0, 0.5];
         fn check<T: Float>(legacy: &[f64], explicit: &[f64]) {
             let (mut a, mut b) = (Vec::new(), Vec::new());
             assert!(call::<T>(45, legacy, &mut a).is_ok());
@@ -287,11 +285,13 @@ mod tests {
             let malformed = [-1.0, 1.0, 0.0, 0.0, 0.1, 1.0, 0.0, 0.0, 0.5];
             let Err(Fault::Core(fault)) = call::<T>(45, &malformed, &mut b) else { panic!("expected core list error"); };
             assert_eq!(fault.detail().code & 255, 1);
-            assert!(b.is_empty());
+            assert_eq!(b.len(), 0);
             for header in [[-1.0, 1.5, 0.0, 0.0], [-1.0, 1e30, 0.0, 0.0], [-1.0, 0.0, 0.0, 0.0]] {
                 assert!(matches!(call::<T>(45, &header, &mut b), Err(Fault::BadCall(_))));
             }
         }
+        let legacy = [1.0, 0.1, 1.0, 1.5, 1.0, 0.0, 0.0, 0.5];
+        let explicit = [-1.0, 1.0, 2.0, 0.0, 0.1, 1.0, 1.5, 1.0, 0.0, 0.0, 0.5];
         check::<f64>(&legacy, &explicit);
         check::<f32>(&legacy, &explicit);
     }
