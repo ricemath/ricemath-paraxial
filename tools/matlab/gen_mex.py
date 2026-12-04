@@ -57,7 +57,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
                          + ", ".join([*calls, "detail"]) + ");")
             expressions = [n + "." + f if fields(t) else n
                            for t, n in outputs for f in (fields(t) or [""])]
-            lines.extend(f"        output[{j}] = {'(double)' if suffix else ''}{e};" 
+            lines.extend(f"        output[{j}] = {'(double)' if suffix else ''}{e};"
                          for j, e in enumerate(expressions))
             lines.insert(len(lines) - len(expressions), "    if (status == 0) {")
             lines.extend(["    }", "    return status;", "}"])
