@@ -41,10 +41,12 @@ function test_replay()
         assert(ismember(cells{2}, {'f32', 'f64'}), 'Invalid precision');
         seen(1 + strcmp(cells{2}, 'f32'), id) = true;
         replayed = replayed + 1;
-        if ~replay_row(name, cells)
+        [equal, detail] = replay_row(name, cells);
+        if ~equal
             differences = differences + 1;
             if differences <= 10
-                fprintf(2, 'Replay difference: line %d, %s (%s)\n', line, name, cells{4});
+                fprintf(2, 'Replay difference: line %d, %s (%s): %s\n', ...
+                        line, name, cells{4}, detail);
             end
         end
     end
@@ -57,7 +59,7 @@ function test_replay()
     assert(differences == 0, '%d differing replay rows', differences);
 end
 
-function equal = replay_row(name, cells)
+function [equal, detail] = replay_row(name, cells)
     % Replay_row Compare transport bits and optional core error fields.
     values = decode(cells{5});
     if strcmp(cells{2}, 'f32')
@@ -84,6 +86,8 @@ function equal = replay_row(name, cells)
     end
     equal = status == str2double(cells{7}) && strcmp(field, cells{8}) && ...
             strcmp(actual, expected);
+    detail = sprintf('status %d/%s, field %s/%s, bits %s/%s', ...
+                     status, cells{7}, field, cells{8}, actual, expected);
 end
 
 function values = decode(text)
