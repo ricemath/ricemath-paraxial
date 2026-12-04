@@ -1,4 +1,4 @@
-function result = secondary_spectrum(varargin)
+function [result, err] = secondary_spectrum(varargin)
 % SECONDARY_SPECTRUM C library secondary_spectrum.
 % Usage: result = ricemath.paraxial.secondary_spectrum(focal_length, partial_1, abbe_1, partial_2, abbe_2)
 % Inputs: real single/double arrays or structs with C field names.
@@ -7,7 +7,7 @@ function result = secondary_spectrum(varargin)
 % Outputs: numeric array or struct retaining C field names and input shape.
 % Errors: ricemath:paraxial:<kind>, with the C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_paraxial_call('secondary_spectrum', ...
+    [result, err] = ricemath_paraxial_call('secondary_spectrum', ...
         {{}, {}, {}, {}, {}}, ...
-        {}, varargin{:});
+        {}, nargout, varargin{:});
 end

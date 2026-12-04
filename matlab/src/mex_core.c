@@ -18,13 +18,53 @@ static void require(bool valid, const char *message) {
         mexErrMsgIdAndTxt("ricemath:paraxial:invalid_input", "%s", message);
     }
 }
-static void fail(int32_t status, const rm_paraxial_error_detail *detail) {
-    char identifier[96];
-    (void)snprintf(identifier, sizeof(identifier), "ricemath:paraxial:%s",
-                   rm_paraxial_error_kind_name(status));
-    mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+static mxArray *failure(int32_t status, const rm_paraxial_error_detail *detail) {
+    const char *fields[] = {"status", "kind_name", "message", "code", "set", "position",
+                            "field", "reason"};
+    mxArray *error = mxCreateStructMatrix(1, 1, 8, fields);
+    char message[256];
+    const int32_t kind = rm_paraxial_error_kind(status);
+    if (kind == 1) {
+        (void)snprintf(message, sizeof(message), "invalid input %s: %s",
+                       detail->field, detail->reason);
+    } else if (kind == 2) {
+        (void)snprintf(message, sizeof(message), "no value: %s", detail->reason);
+    } else {
+        (void)snprintf(message, sizeof(message), "%s: %s",
+                       rm_paraxial_error_kind_name(status), detail->reason);
+    }
+    mxSetField(error, 0, "status", mxCreateDoubleScalar((double)status));
+    mxSetField(error, 0, "kind_name", mxCreateString(rm_paraxial_error_kind_name(status)));
+    mxSetField(error, 0, "message", mxCreateString(message));
+    mxSetField(error, 0, "code", mxCreateDoubleScalar((double)detail->code));
+    mxSetField(error, 0, "set", mxCreateDoubleScalar((double)detail->set));
+    mxSetField(error, 0, "position", status >> 8
+               ? mxCreateDoubleScalar((double)((status >> 8) - 1))
+               : mxCreateDoubleMatrix(0, 0, mxREAL));
+    mxSetField(error, 0, "field", mxCreateString(detail->field));
+    mxSetField(error, 0, "reason", mxCreateString(detail->reason));
+    const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {detail->expected, detail->found, detail->index};
+    const double reals[] = {detail->expected_value, detail->found_value};
+    for (unsigned int i = 0; i < 5; ++i) {
+        if ((detail->set & (1U << i)) != 0) {
+            mxArray *value;
+            if (i < 3) {
+                value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+                *(uint64_t *)mxGetData(value) = integers[i];
+            } else {
+                value = mxCreateDoubleScalar(reals[i - 3]);
+            }
+            (void)mxAddField(error, numbers[i]);
+            mxSetField(error, 0, numbers[i], value);
+        }
+    }
+    return error;
 }
-static mxArray *system_matrix(const mxArray *data, bool narrow) {
+static void fail(int32_t status, const rm_paraxial_error_detail *detail, mxArray **error) {
+    *error = failure(status, detail);
+}
+static mxArray *system_matrix(const mxArray *data, bool narrow, mxArray **error) {
     require(mxIsDouble(data) && !mxIsComplex(data) && !mxIsSparse(data)
             && mxGetNumberOfDimensions(data) == 2 && mxGetN(data) == 4,
             "Expected a full real double matrix with columns a, b, c, d");
@@ -65,13 +105,14 @@ static mxArray *system_matrix(const mxArray *data, bool narrow) {
         result[3] = out.d;
     }
     if (status != 0) {
-        fail(status, &detail);
+        fail(status, &detail, error);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
     }
     mxArray *output = mxCreateDoubleMatrix(1, 4, mxREAL);
     (void)memcpy(mxGetPr(output), result, sizeof(result));
     return output;
 }
-static mxArray *evaluate(const binding *entry, const mxArray *data, bool narrow) {
+static mxArray *evaluate(const binding *entry, const mxArray *data, bool narrow, mxArray **error) {
     require(mxIsDouble(data) && !mxIsComplex(data) && !mxIsSparse(data)
             && mxGetNumberOfDimensions(data) == 2 && mxGetN(data) == entry->inputs,
             "Expected a full real double matrix with one column per input field");
@@ -87,7 +128,8 @@ static mxArray *evaluate(const binding *entry, const mxArray *data, bool narrow)
         const int32_t status = (narrow ? entry->narrow : entry->wide)(input, output, &detail);
         if (status != 0) {
             mxDestroyArray(result);
-            fail(status, &detail);
+            fail(status, &detail, error);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
         for (size_t j = 0; j < entry->outputs; ++j) {
             mxGetPr(result)[i + j * count] = output[j];
@@ -97,7 +139,7 @@ static mxArray *evaluate(const binding *entry, const mxArray *data, bool narrow)
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
-    require(nlhs <= 1 && nrhs >= 1 && mxIsChar(prhs[0]), "Expected a command name");
+    require(nlhs <= 2 && nrhs >= 1 && mxIsChar(prhs[0]), "Expected a command name");
     require(mxGetString(prhs[0], name, sizeof(name)) == 0, "Command name too long");
     if (strcmp(name, "version") == 0) {
         require(nrhs == 1, "version takes no arguments");
@@ -116,15 +158,30 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         return;
     }
     require(nrhs == 3 && mxIsLogicalScalar(prhs[2]), "Expected data and precision flag");
+    mxArray *error = NULL;
+    bool found = false;
     if (strcmp(name, "system_matrix") == 0) {
-        plhs[0] = system_matrix(prhs[1], mxIsLogicalScalarTrue(prhs[2]));
-        return;
-    }
-    for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-        if (strcmp(name, bindings[i].name) == 0) {
-            plhs[0] = evaluate(&bindings[i], prhs[1], mxIsLogicalScalarTrue(prhs[2]));
-            return;
+        plhs[0] = system_matrix(prhs[1], mxIsLogicalScalarTrue(prhs[2]), &error);
+        found = true;
+    } else {
+        for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
+            if (strcmp(name, bindings[i].name) == 0) {
+                plhs[0] = evaluate(&bindings[i], prhs[1], mxIsLogicalScalarTrue(prhs[2]), &error);
+                found = true;
+                break;
+            }
         }
     }
-    mexErrMsgIdAndTxt("ricemath:paraxial:invalid_input", "Unknown function: %s", name);
+    require(found, "Unknown function");
+    if (nlhs == 2) {
+        plhs[1] = error != NULL ? error : mxCreateDoubleMatrix(0, 0, mxREAL);
+    } else if (error != NULL) {
+        char identifier[96], message[256];
+        char kind[32];
+        (void)mxGetString(mxGetField(error, 0, "kind_name"), kind, sizeof(kind));
+        (void)mxGetString(mxGetField(error, 0, "message"), message, sizeof(message));
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:paraxial:%s", kind);
+        mxDestroyArray(error);
+        mexErrMsgIdAndTxt(identifier, "%s", message);
+    }
 }

@@ -1,4 +1,4 @@
-function result = system_matrix(elements)
+function [result, err] = system_matrix(elements)
 % SYSTEM_MATRIX Multiply ray matrices in the order that the light meets them.
 % Usage: result = ricemath.paraxial.system_matrix(elements)
 % Inputs: struct with real vectors a, b, c, d of one length (empty is the identity).
@@ -24,7 +24,14 @@ function result = system_matrix(elements)
                'ricemath:paraxial:invalid_input', 'Fields differ in length');
         count = numel(value);
     end
-    data = ricemath_paraxial_mex('system_matrix', [columns{:}], narrow);
+    [data, err] = ricemath_paraxial_mex('system_matrix', [columns{:}], narrow);
+    if ~isempty(err)
+        result = [];
+        if nargout < 2
+            error(['ricemath:paraxial:' err.kind_name], '%s', err.message);
+        end
+        return;
+    end
     result = struct();
     for k = 1:4
         result.(names{k}) = data(k);

@@ -1,4 +1,4 @@
-function result = divergence_half_angle(varargin)
+function [result, err] = divergence_half_angle(varargin)
 % DIVERGENCE_HALF_ANGLE C library divergence_half_angle.
 % Usage: result = ricemath.paraxial.divergence_half_angle(waist_radius, wavelength, index)
 % Inputs: real single/double arrays or structs with C field names.
@@ -7,7 +7,7 @@ function result = divergence_half_angle(varargin)
 % Outputs: numeric array or struct retaining C field names and input shape.
 % Errors: ricemath:paraxial:<kind>, with the C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_paraxial_call('divergence_half_angle', ...
+    [result, err] = ricemath_paraxial_call('divergence_half_angle', ...
         {{}, {}, {}}, ...
-        {}, varargin{:});
+        {}, nargout, varargin{:});
 end
