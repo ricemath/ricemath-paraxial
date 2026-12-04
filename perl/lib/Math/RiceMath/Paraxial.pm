@@ -24,11 +24,10 @@ Math::RiceMath::Paraxial - Paraxial optics through the RiceMath C library
 
 =head1 FUNCTIONS
 
-Import names with C<use Math::RiceMath::Paraxial qw(rayleigh_range)>.
-Arguments are positional. Lengths share units; angles are radians; curvature is
-inverse radius. Structures are hash references with C field names; paired
-outputs are array references in C order. system_matrix accepts up to 64 matrix
-hashes in an array reference. The _f32 twins use binary32 inputs and outputs.
+Import functions with C<use Math::RiceMath::Paraxial qw(rayleigh_range)>.
+Arguments are positional; _f32 uses binary32. Lengths share units, angles are
+radians and curvature is inverse radius. Structures use C-named hash fields;
+paired outputs use array references. system_matrix accepts up to 64 matrix hashes.
 
     propagation(distance), propagation_f32
     thin_lens(focal_length), thin_lens_f32
@@ -75,14 +74,10 @@ hashes in an array reference. The _f32 twins use binary32 inputs and outputs.
 
 =head1 ERRORS
 
-Nonzero C statuses throw L<Math::RiceMath::Paraxial::Error> subclasses with
-C detail fields and argument position. Each call owns its detail record.
-RICEMATH_PARAXIAL_LIB selects a shared library; otherwise the repository's
-target/release library is used (.dylib on macOS, .so elsewhere). Failure throws
-Math::RiceMath::Paraxial::Error::LibraryNotFound and names both locations.
-The C library does not yet export rayleigh_range_m2, divergence_half_angle_m2,
-gouy_phase_hermite_gauss, gouy_phase_laguerre_gauss, achromat_powers, matrix_power
-or system_seidel. These functions are not bound.
+Nonzero statuses throw L<Math::RiceMath::Paraxial::Error> subclasses with C details.
+RICEMATH_PARAXIAL_LIB selects the library, else target/release under the repository
+root (.dylib on macOS, .so elsewhere). Missing libraries throw LibraryNotFound
+on first call, naming both locations. Each call owns its detail record.
 
 =head1 LICENSE
 

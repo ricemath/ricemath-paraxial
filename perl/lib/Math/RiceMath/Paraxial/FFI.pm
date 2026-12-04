@@ -30,17 +30,16 @@ package Math::RiceMath::Paraxial::FFI::seidel_sums_f32; FFI::Platypus::Record::r
 package Math::RiceMath::Paraxial::FFI::Detail; FFI::Platypus::Record::record_layout_1( qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value), 'string(32)' => 'field', 'string(128)' => 'reason' );
 #>>>
 package Math::RiceMath::Paraxial::FFI;
-our %FIELDS = (
-    ray_matrix             => [qw(a b c d)],
-    ray                    => [qw(height slope)],
-    complex                => [qw(re im)],
-    waist                  => [qw(radius position)],
-    image                  => [qw(distance magnification)],
-    cardinal_points_result => [
-        qw(power front_focal_point back_focal_point front_principal_point back_principal_point front_nodal_point back_nodal_point)
-    ],
-    seidel_sums => [qw(spherical coma astigmatism petzval distortion)],
+#<<<
+our %FIELDS = ( ray_matrix => [qw(a b c d)],
+ray => [qw(height slope)],
+complex => [qw(re im)],
+waist => [qw(radius position)],
+image => [qw(distance magnification)],
+cardinal_points_result => [ qw(power front_focal_point back_focal_point front_principal_point back_principal_point front_nodal_point back_nodal_point) ],
+seidel_sums => [qw(spherical coma astigmatism petzval distortion)],
 );
+#>>>
 our @TABLE = map { [ split /\s+/xms ] } split /\n/xms, <<'TABLE';
 propagation distance:f ray_matrix
 thin_lens focal_length:f ray_matrix
@@ -86,17 +85,11 @@ mode_matching_distances waist_in:f,waist_out:f,focal_length:f,wavelength:f,index
 system_matrix elements:ray_matrix,elements_len:size ray_matrix
 TABLE
 my $extension = $^O eq 'darwin' ? 'dylib' : 'so';
-my $default   = File::Spec->rel2abs(
-    File::Spec->catfile(
-        dirname(__FILE__), ('..') x 5,
-        'target', 'release',
-        "libricemath_paraxial_capi.$extension"
-    )
-);
+my $root      = dirname(__FILE__);
+$root = dirname($root) for 1 .. 5;
+my $default  = File::Spec->rel2abs("$root/target/release/libricemath_paraxial_capi.$extension");
 my $selected = $ENV{RICEMATH_PARAXIAL_LIB} // $default;
 my $ffi      = FFI::Platypus->new( api => 2 );
-my @handles;
-END { ${$_} = undef for @handles; undef $ffi; }
 my $missing
     = { reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default" };
 
@@ -124,7 +117,6 @@ sub binding {
     my @types
         = map { $_->[0] eq 'elements' ? 'opaque' : kind_type( $_->[1], $suffix, $scalar ) } @inputs;
     my $native;
-    push @handles, \$native;
     return sub {
         $native //= library()->function(
             "rm_paraxial_$name$suffix",

@@ -48,11 +48,10 @@ Math::RiceMath::Paraxial::Error - C status and caller-owned error details
 
 =head1 DESCRIPTION
 
-Errors stringify to their message. Accessors return status, kind, kind_name,
-field, reason, position (zero based, or undef), and numeric fields marked by
-C's set mask: expected, found, index, expected_value and found_value. Unset
-numbers return undef. throw accepts a hash reference and throws a typed object.
-Subclasses are InvalidInput, NoValue, NullPointer, Panic, UnknownError and
-LibraryNotFound under this package. Each call copies its own detail record.
+Errors stringify to their message. Accessors expose status, kind, kind_name,
+field, reason, position (zero based or undef), expected, found, index,
+expected_value and found_value. Unset numbers return undef. throw takes a hash
+reference. Subclasses: InvalidInput, NoValue, NullPointer, Panic, UnknownError,
+LibraryNotFound. Details are copied for each error.
 
 =cut
