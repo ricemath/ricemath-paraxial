@@ -218,10 +218,10 @@ ADDED(_f32, float)
 
 /* Given exact cases and invalid inputs, all seven paired exports preserve the C contract. */
 #define REMAINING(S, T) static void remaining##S(void) { \
-    T value = 17, second = 19; \
-    T c[] = {0}, indices[] = {1, 1}, gaps[] = {0}; \
+    T value = 17; T second = 19; \
+    T c[] = {0}; T indices[] = {1, 1}; T gaps[] = {0}; \
     rm_paraxial_ray##S ray = {0, 0}; \
-    rm_paraxial_ray_matrix##S m = {1, (T)0.5, 0, 1}, out; \
+    rm_paraxial_ray_matrix##S m = {1, (T)0.5, 0, 1}; rm_paraxial_ray_matrix##S out; \
     rm_paraxial_seidel_sums##S sums; \
     check(rm_paraxial_rayleigh_range_m2##S(1, (T)3.141592653589793, 1, 1, &value, NULL) == 0 && value == 1, "M2 range" #S); \
     check(rm_paraxial_rayleigh_range_m2##S(1, 1, 1, 0, &value, NULL) == 1025, "M2 range error" #S); \

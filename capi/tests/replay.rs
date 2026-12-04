@@ -638,12 +638,12 @@ macro_rules! text_route {
 }
 // Given the later fixture formats, replay only the seven named functions; count other rows as skipped.
 macro_rules! remaining_replay {
-    ($test:ident, $t:ty, $select:ident, $m2:literal, $chromatic:literal, $power:literal, $system:literal) => {
+    ($test:ident, $t:ty, $select:ident, $suffix:literal) => {
         #[test]
         fn $test() {
             let mut counts = std::collections::BTreeMap::new();
             let mut skipped = 0;
-            for (data, layout) in [(include_str!($m2), 0), (include_str!($chromatic), 0), (include_str!($power), 1), (include_str!($system), 2)] {
+            for (data, layout) in [(include_str!(concat!("../../tests/data/m2_beam", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/chromatic", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/grin_power", $suffix, ".tsv")), 1), (include_str!(concat!("../../tests/data/system_seidel", $suffix, ".tsv")), 2)] {
                 for line in data.lines().filter(|l| !l.starts_with('#')) {
                     let cells: Vec<_> = line.split('\t').collect();
                     let function = *cells.first().expect("function");
@@ -693,21 +693,5 @@ macro_rules! remaining_replay {
         }
     };
 }
-remaining_replay!(
-    remaining_f64,
-    f64,
-    select64,
-    "../../tests/data/m2_beam.tsv",
-    "../../tests/data/chromatic.tsv",
-    "../../tests/data/grin_power.tsv",
-    "../../tests/data/system_seidel.tsv"
-);
-remaining_replay!(
-    remaining_f32,
-    f32,
-    select32,
-    "../../tests/data/m2_beam_f32.tsv",
-    "../../tests/data/chromatic_f32.tsv",
-    "../../tests/data/grin_power_f32.tsv",
-    "../../tests/data/system_seidel_f32.tsv"
-);
+remaining_replay!(remaining_f64, f64, select64, "");
+remaining_replay!(remaining_f32, f32, select32, "_f32");
