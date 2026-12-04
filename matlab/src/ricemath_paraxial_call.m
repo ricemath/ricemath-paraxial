@@ -1,4 +1,4 @@
-function result = ricemath_paraxial_call(name, fields, outputs, varargin)
+function [result, err] = ricemath_paraxial_call(name, fields, outputs, requested, varargin)
     % Ricemath_paraxial_call Broadcast real inputs and preserve native output fields.
     % Copyright (c) 2026 Kevin J. Rice
 
@@ -35,7 +35,14 @@ function result = ricemath_paraxial_call(name, fields, outputs, varargin)
         value = bsxfun(@plus, double(values{k}), zeros(size(shape)));
         data(:, k) = value(:);
     end
-    data = ricemath_paraxial_mex(name, data, narrow);
+    [data, err] = ricemath_paraxial_mex(name, data, narrow);
+    if ~isempty(err)
+        result = [];
+        if requested < 2
+            error(['ricemath:paraxial:' err.kind_name], '%s', err.message);
+        end
+        return;
+    end
     if narrow
         data = single(data);
     end

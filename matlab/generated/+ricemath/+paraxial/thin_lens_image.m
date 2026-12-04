@@ -1,4 +1,4 @@
-function result = thin_lens_image(varargin)
+function [result, err] = thin_lens_image(varargin)
 % THIN_LENS_IMAGE C library thin_lens_image.
 % Usage: result = ricemath.paraxial.thin_lens_image(focal_length, object_distance)
 % Inputs: real single/double arrays or structs with C field names.
@@ -7,7 +7,7 @@ function result = thin_lens_image(varargin)
 % Outputs: numeric array or struct retaining C field names and input shape.
 % Errors: ricemath:paraxial:<kind>, with the C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_paraxial_call('thin_lens_image', ...
+    [result, err] = ricemath_paraxial_call('thin_lens_image', ...
         {{}, {}}, ...
-        {'distance', 'magnification'}, varargin{:});
+        {'distance', 'magnification'}, nargout, varargin{:});
 end

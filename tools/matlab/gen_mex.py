@@ -15,7 +15,7 @@ LATER = {
     "round_trip_q", "round_trip_gouy", "mode_matching_distances",
 }
 
-SYSTEM_MATRIX = """function result = system_matrix(elements)
+SYSTEM_MATRIX = """function [result, err] = system_matrix(elements)
 % SYSTEM_MATRIX Multiply ray matrices in the order that the light meets them.
 % Usage: result = ricemath.paraxial.system_matrix(elements)
 % Inputs: struct with real vectors a, b, c, d of one length (empty is the identity).
@@ -40,7 +40,14 @@ SYSTEM_MATRIX = """function result = system_matrix(elements)
                'ricemath:paraxial:invalid_input', 'Fields differ in length');
         count = numel(value);
     end
-    data = ricemath_paraxial_mex('system_matrix', [columns{:}], narrow);
+    [data, err] = ricemath_paraxial_mex('system_matrix', [columns{:}], narrow);
+    if ~isempty(err)
+        result = [];
+        if nargout < 2
+            error(['ricemath:paraxial:' err.kind_name], '%s', err.message);
+        end
+        return;
+    end
     result = struct();
     for k = 1:4
         result.(names{k}) = data(k);
@@ -106,15 +113,15 @@ def wrapper(name: str, inputs: list, input_fields: list, output_fields: list) ->
     metadata = "{" + ", ".join(cell(f) for f in input_fields) + "}"
     usage = ", ".join(n for _, n in inputs)
     return (
-        f"function result = {name}(varargin)\n% {name.upper()} C library {name}.\n"
+        f"function [result, err] = {name}(varargin)\n% {name.upper()} C library {name}.\n"
         f"% Usage: result = ricemath.paraxial.{name}({usage})\n"
         "% Inputs: real single/double arrays or structs with C field names.\n"
         "% Lengths share units; curvature is inverse length; angles are radians.\n"
         "% Indices, magnification and matrix a,d are dimensionless.\n"
         "% Outputs: numeric array or struct retaining C field names and input shape.\n"
         "% Errors: ricemath:paraxial:<kind>, with the C field and reason.\n" + COPYRIGHT
-        + f"    result = ricemath_paraxial_call('{name}', ...\n"
-        + f"        {metadata}, ...\n        {cell(output_fields)}, varargin{{:}});\nend\n")
+        + f"    [result, err] = ricemath_paraxial_call('{name}', ...\n"
+        + f"        {metadata}, ...\n        {cell(output_fields)}, nargout, varargin{{:}});\nend\n")
 
 
 def bind(name: str, signature: str, structs: dict) -> tuple[list[str], str, str]:
