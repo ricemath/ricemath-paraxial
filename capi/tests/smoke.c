@@ -186,12 +186,44 @@ DETAIL_ERRORS(_f32, float)
 VALID_OPTICS(, double)
 VALID_OPTICS(_f32, float)
 
+/* Given valid inputs or domain errors, exercise all added exports in both precisions. */
+#define ADDED(S, T) static void added##S(void) { \
+    rm_paraxial_complex##S q = {0, 1}; \
+    rm_paraxial_complex##S bad = {0, 0}; \
+    rm_paraxial_ray_matrix##S m = {0, 1, -1, 0}; \
+    rm_paraxial_ray_matrix##S lens = {1, 0, -2, 1}; \
+    rm_paraxial_ray_matrix##S out; \
+    rm_paraxial_image##S image; \
+    T value = 17; \
+    T first = 17; \
+    T second = 19; \
+    check(rm_paraxial_mode_overlap##S(&q, &q, &value, NULL) == 0 && value == 1, "overlap" #S); \
+    check(rm_paraxial_mode_overlap##S(&bad, &q, &value, NULL) == 257, "overlap error" #S); \
+    check(rm_paraxial_mode_matching_distances##S(1, 1, (T)3.141592653589793, 1, 1, &first, &second, NULL) == 0 && first == (T)3.141592653589793 && second == first, "matching" #S); \
+    check(rm_paraxial_mode_matching_distances##S(0, 1, 4, 1, 1, &first, &second, NULL) == 257, "matching error" #S); \
+    check(rm_paraxial_system_image##S(&lens, (T)-0.5, &image, NULL) == 0 && image.distance == (T)0.25 && image.magnification == (T)0.5, "system image" #S); \
+    check(rm_paraxial_system_image##S(&lens, (T)0.5, &image, NULL) == 2, "system image error" #S); \
+    check(rm_paraxial_matrix_from_cardinal##S(2, 0, 0, 1, 1, &out, NULL) == 0 && out.a == 1 && out.b == 0 && out.c == -2 && out.d == 1, "inverse cardinal" #S); \
+    check(rm_paraxial_matrix_from_cardinal##S(0, 0, 0, 1, 1, &out, NULL) == 2, "inverse cardinal error" #S); \
+    check(rm_paraxial_round_trip_stability##S(&m, &value, NULL) == 0 && value == 0, "round trip stability" #S); \
+    check(rm_paraxial_round_trip_stability##S(&lens, &value, NULL) == 2, "round trip stability error" #S); \
+    check(rm_paraxial_round_trip_q##S(&m, &q, NULL) == 0 && q.re == 0 && q.im == 1, "round trip q" #S); \
+    check(rm_paraxial_round_trip_q##S(&lens, &q, NULL) == 2, "round trip q error" #S); \
+    check(rm_paraxial_round_trip_gouy##S(&m, &value, NULL) == 0 && value == (T)1.5707963267948966, "round trip gouy" #S); \
+    check(rm_paraxial_round_trip_gouy##S(&lens, &value, NULL) == 2, "round trip gouy error" #S); \
+}
+
+ADDED(, double)
+ADDED(_f32, float)
+
 int main(void)
 {
     static const char *const names[] = {
         "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"
     };
     int32_t code;
+    added();
+    added_f32();
     detail_layout();
     detail_errors();
     detail_errors_f32();
