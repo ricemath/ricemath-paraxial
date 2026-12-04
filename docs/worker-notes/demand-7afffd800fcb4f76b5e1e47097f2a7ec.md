@@ -2,3 +2,4 @@ I will add regression tests for missing gate prerequisites and workflow action p
 I will make tools/gate.sh check all required tools and targets before builds.
 I will remove optional tool/target skips while retaining repository-file guards.
 I will run the focused Node tests and the declared project gate, and record results.
+Added 45 failing Node regression tests first; updated gate prerequisite checks, workflow pin check, and mandatory language checks; validating shell syntax and focused tests.
