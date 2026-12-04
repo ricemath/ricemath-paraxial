@@ -129,6 +129,13 @@ The WebAssembly module and JavaScript wrapper expose every function in f64 and f
 They are not published; see [docs/wasm.md](docs/wasm.md) for the build steps and a runnable Node example.
 
 A pure Go port of every function is in `go/` (package `paraxial`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+- [Excel XLL](docs/excel-xll.md)
+- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
+
+## Python
+
+The source package `python/ricemath_paraxial/` calls the C library through standard-library ctypes.
+It is not published; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 ## Citations and licence
 
@@ -144,3 +151,5 @@ The validation descriptions name numpy 2.5.5 for route X; its licence is BSD-3-C
 See [PROVENANCE.md](PROVENANCE.md) for source use and [NOTICE](NOTICE) for third-party notices.
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
+
+- [Excel XLL](docs/excel-xll.md)

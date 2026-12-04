@@ -1,4 +1,4 @@
-function result = thick_lens_matrix(varargin)
+function [result, err] = thick_lens_matrix(varargin)
 % THICK_LENS_MATRIX C library thick_lens_matrix.
 % Usage: result = ricemath.paraxial.thick_lens_matrix(curvature_1, curvature_2, thickness, lens_index, medium_index)
 % Inputs: real single/double arrays or structs with C field names.
@@ -7,7 +7,7 @@ function result = thick_lens_matrix(varargin)
 % Outputs: numeric array or struct retaining C field names and input shape.
 % Errors: ricemath:paraxial:<kind>, with the C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_paraxial_call('thick_lens_matrix', ...
+    [result, err] = ricemath_paraxial_call('thick_lens_matrix', ...
         {{}, {}, {}, {}, {}}, ...
-        {'a', 'b', 'c', 'd'}, varargin{:});
+        {'a', 'b', 'c', 'd'}, nargout, varargin{:});
 end
