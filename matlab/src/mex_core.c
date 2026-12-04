@@ -176,7 +176,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nlhs == 2) {
         plhs[1] = error != NULL ? error : mxCreateDoubleMatrix(0, 0, mxREAL);
     } else if (error != NULL) {
-        char identifier[96], message[256];
+        char identifier[96];
+        char message[256];
         char kind[32];
         (void)mxGetString(mxGetField(error, 0, "kind_name"), kind, sizeof(kind));
         (void)mxGetString(mxGetField(error, 0, "message"), message, sizeof(message));
