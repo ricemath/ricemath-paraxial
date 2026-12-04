@@ -3,7 +3,7 @@
 #[rustfmt::skip]
 mod imp {
 use core::{cell::RefCell, ffi::CStr, marker::PhantomData};
-use ricemath_paraxial::{Complex, Error, Float, RayMatrix, Waist, beam, cardinal, cavity, gaussian};
+use ricemath_paraxial::{Complex, Error, Float, Ray, RayMatrix, SeidelSums, Waist, beam, cardinal, cavity, gaussian, lens, matrix, seidel};
 use ricemath_paraxial_capi::{Fault as CoreFault, RmParaxialErrorDetail, fault_of};
 
 /// Status of a call that the module refused before it called the core.
@@ -45,6 +45,9 @@ impl<T: Float> Reader<'_, T> {
     fn matrix(&mut self) -> RayMatrix<T> { RayMatrix { a: self.t(), b: self.t(), c: self.t(), d: self.t() } }
     fn complex(&mut self) -> Complex<T> { Complex { re: self.t(), im: self.t() } }
     fn waist(&mut self) -> Waist<T> { Waist { radius: self.t(), position: self.t() } }
+    fn ray(&mut self) -> Ray<T> { Ray { height: self.t(), slope: self.t() } }
+    fn sums(&mut self) -> SeidelSums<T> { SeidelSums { spherical: self.t(), coma: self.t(), astigmatism: self.t(), petzval: self.t(), distortion: self.t() } }
+    fn list(&mut self, n: usize) -> Vec<T> { (0..n).map(|_| self.t()).collect() }
     fn unsigned(&mut self) -> u32 { let v = self.raw(); self.whole(v) }
     fn signed(&mut self) -> i32 {
         let v = self.raw();
@@ -71,6 +74,25 @@ fn finish<T: Float, R: AsRef<[T]>>(args: &[f64], names: &[&str], out: &mut Vec<f
     let value = result.map_err(|e| Fault::Core(fault_of(&e, names)))?;
     out.extend(value.as_ref().iter().map(|x| x.to_f64()));
     Ok(())
+}
+
+/// A function with a list argument: `args.len()` is not fixed, so `f` checks it and sets `bad`
+/// (through `Reader::bad`) before it reads a list.
+fn finish_list<T: Float, R: AsRef<[T]>>(args: &[f64], names: &[&str], out: &mut Vec<f64>, f: impl FnOnce(&mut Reader<'_, T>) -> Result<R, Error>) -> Result<(), Fault> {
+    let mut reader = Reader { values: args, next: 0, bad: false, kind: PhantomData };
+    let result = f(&mut reader);
+    if reader.bad || reader.next != args.len() { return Err(Fault::BadCall("wrong argument count")); }
+    let value = result.map_err(|e| Fault::Core(fault_of(&e, names)))?;
+    out.extend(value.as_ref().iter().map(|x| x.to_f64()));
+    Ok(())
+}
+
+/// The surface count `s` of `system_seidel` (first argument), or `None` when the count of values is wrong.
+fn seidel_count(args: &[f64]) -> Option<usize> {
+    let s = args.first().copied().filter(|s| *s >= 0.0 && *s <= 1e7 && s.fract().to_bits() << 1 == 0)?;
+    let mut count = 0_usize;
+    while f64::from(u32::try_from(count).ok()?) < s { count += 1; }
+    (args.len() == 2 * count + count.saturating_sub(1) + 6).then_some(count)
 }
 
 /// Call the function with the number `function`. The core runs in `T`; each float argument is
