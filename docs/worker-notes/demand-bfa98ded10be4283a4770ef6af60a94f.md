@@ -9,3 +9,6 @@ Focused C API suite passes: 38 unit tests, eight replay tests and two thread tes
 Generated the fourteen declarations and added C smoke checks and function documentation. Full gate is running.
 Gate passed Rust lint; C lint required separate smoke helper functions and single-variable declarations. Fixed without exceptions.
 C lint now passes without exceptions; workspace tests are compiling. Header generator also handles rustfmt multiline tuple invocations.
+Gate blocker: wasm/src/lib.rs::the_name_table_has_the_c_export_lines expects 33 lines, now 39; wasm/ is explicitly forbidden. No protected file was edited.
+Owner decision recorded in NEEDS_OWNER.json: recommend permission to update only that assertion, keeping the WebAssembly API unchanged.
+Final verification: standalone C99 smoke passes (269 checks); generated header check passes. All seven exports and twins are implemented; full gate awaits the protected WebAssembly assertion decision.
