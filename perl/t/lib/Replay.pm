@@ -197,7 +197,7 @@ sub run {
         sort map { $_->[0] }
             grep {
                    !Math::RiceMath::Paraxial->can( $_->[0] )
-                && !Math::RiceMath::Paraxial->can( $_->[0] . '_f32' )
+                || !Math::RiceMath::Paraxial->can( $_->[0] . '_f32' )
             } @table
     ];
     open my $fh, '<', $path or croak "Cannot read $path: $OS_ERROR";

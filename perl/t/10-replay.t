@@ -47,5 +47,40 @@ note(
     "Rows: $replay->{count}; replayed: $replay->{replayed}; skipped: $replay->{skip_count}; differences: $replay->{differences}"
 );
 is( $replay->{differences}, 0, 'All available rows have equal status, bits and detail field' );
+
+# Given changed transport results, when compared, then each mismatch kind is reported.
+open my $fh, '<', $path or croak "Cannot read $path: $OS_ERROR";
+my %examples;
+while ( my $line = <$fh> ) {
+    chomp $line;
+    my @cells = split /\t/xms, $line;
+    next if $cells[0] ne 'R' || $cells[2] ne '0';
+    $examples{ $cells[1] }{ $cells[6] ? 'error' : 'success' } //= \@cells;
+}
+close $fh or croak "Cannot close $path: $OS_ERROR";
+for my $precision (qw(f64 f32)) {
+    for my $kind (qw(bit status field)) {
+        my @cells = @{ $examples{$precision}{ $kind eq 'bit' ? 'success' : 'error' } };
+        if ( $kind eq 'bit' ) {
+            my @values  = Replay::decode_values( $cells[5] );
+            my $format  = $precision eq 'f32' ? 'f<' : 'd<';
+            my $integer = $precision eq 'f32' ? 'L<' : 'Q<';
+            $values[0] = unpack $format, pack $integer,
+                ( unpack $integer, pack $format, $values[0] ) ^ 1;
+            $cells[5] = join ';', map { Replay::bits( $_, 'f64' ) } @values;
+        }
+        elsif ( $kind eq 'status' ) {
+            $cells[6] += 256;
+        }
+        else {
+            $cells[7] = 'incorrect_field';
+        }
+        my %changed = ( %{$replay}, seen => {}, messages => [] );
+        Replay::check_row( \%changed, join "\t", @cells );
+        is( $changed{differences},              1, "$precision detects changed $kind" );
+        is( $changed{ $kind . '_differences' }, 1, "$precision counts changed $kind" );
+        like( $changed{messages}[0], qr/\Q$cells[3]\E/xms, 'Difference names the fixture row' );
+    }
+}
 done_testing();
 1;
