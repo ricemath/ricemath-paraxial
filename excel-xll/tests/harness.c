@@ -73,7 +73,8 @@ static void parity(const XLOPER12 *out, const double *expected, uint64_t n) {
 }
 static void error_is(const XLOPER12 *out, int error) { check(out->xltype == xltypeErr && out->val.err == error); }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): Share harness checks through the existing single translation unit.
-#include "docs.c"
+#define DOCS_UNIT "docs.c"
+#include DOCS_UNIT
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
