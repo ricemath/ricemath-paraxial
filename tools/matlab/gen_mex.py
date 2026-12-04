@@ -122,7 +122,8 @@ def wrapper(name: str, inputs: list, input_fields: list, output_fields: list) ->
         "% Outputs: numeric array or struct retaining C field names and input shape.\n"
         "% Errors: ricemath:paraxial:<kind>, with the C field and reason.\n" + COPYRIGHT
         + f"    [result, err] = ricemath_paraxial_call('{name}', ...\n"
-        + f"        {metadata}, ...\n        {cell(output_fields)}, nargout, varargin{{:}});\nend\n")
+        + f"        {metadata}, ...\n"
+        + f"        {cell(output_fields)}, nargout, varargin{{:}});\nend\n")
 
 
 def bind(name: str, signature: str, structs: dict) -> tuple[list[str], str, str]:
