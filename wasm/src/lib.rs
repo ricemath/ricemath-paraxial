@@ -412,7 +412,7 @@ mod tests {
         let source = include_str!("../../capi/src/lib.rs");
         let names: Vec<&str> = source.lines().filter_map(|l| l.strip_prefix("export!(\"")).filter_map(|r| r.split("\", ").nth(1)).filter_map(|r| r.split(", ").nth(2)).filter_map(|p| p.split("::").nth(1)).collect();
         // The first 23 lines give the numbers 0 to 22; later lines add functions after them.
-        assert_eq!(names.len(), 33);
+        assert_eq!(names.len(), 39);
         for (k, name) in names.iter().take(23).enumerate() {
             assert_eq!(FUNCTION_NAMES.get(k).map(|n| n.to_bytes()), Some(name.as_bytes()), "export line {k}");
         }
