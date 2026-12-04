@@ -2,3 +2,4 @@ Resolve the merge conflict in excel-xll/tests/harness.c while keeping both branc
 Read the repository plan and provenance, then inspect the conflict and its surrounding harness.
 Combine compatible test additions, run the focused harness and required gate, and check for markers.
 Leave git metadata unchanged so the launcher can commit the resolved tree.
+Resolved the sole 4-versus-35 conflict in favor of checking all 35 entries in the merged UDF list; retained parity, invalid-input, coercion, and fixture replay checks. Next run the focused XLL checks and full gate.
