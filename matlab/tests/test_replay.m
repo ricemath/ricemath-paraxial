@@ -13,11 +13,8 @@ function test_replay()
     unavailable = {'mode_overlap', 'mode_matching_distances', 'system_image', ...
                    'matrix_from_cardinal', 'round_trip_stability', 'round_trip_q', ...
                    'round_trip_gouy', 'rayleigh_range_m2', 'divergence_half_angle_m2', ...
-                   'gouy_phase_hermite_gauss', 'gouy_phase_laguerre_gauss', 'abbe_number', ...
-                   'partial_dispersion', 'axial_colour', 'achromat_powers', ...
-                   'secondary_spectrum', 'grin_medium', 'matrix_power', 'real_refract', ...
-                   'real_transfer', 'system_seidel', 'stop_shift_seidel', ...
-                   'thin_lens_seidel', 'best_form_shape'};
+                   'gouy_phase_hermite_gauss', 'gouy_phase_laguerre_gauss', ...
+                   'achromat_powers', 'matrix_power', 'system_seidel'};
     assert(isequal(sort(setdiff(names, bound)), sort(unavailable)), ...
            'Unavailable functions changed: update the binding scope explicitly');
     lines = strsplit(strtrim(fileread(path)), '\n');
@@ -85,8 +82,8 @@ function equal = replay_row(name, cells)
     if ~isempty(result)
         actual = strjoin(cellstr(num2hex(double(result(:)))), ';');
     end
-    equal = status == str2double(cells{7}) && strcmp(field, cells{8}) ...
-            && strcmp(actual, expected);
+    equal = status == str2double(cells{7}) && strcmp(field, cells{8}) && ...
+            strcmp(actual, expected);
 end
 
 function values = decode(text)
@@ -94,8 +91,8 @@ function values = decode(text)
     values = [];
     if ~strcmp(text, '-')
         hex = strsplit(text, ';');
-        assert(all(cellfun(@(part) ~isempty(regexp(part, ...
-               '^[0-9a-f]{16}$', 'once')), hex)), 'Invalid transport bits');
+        valid = cellfun(@(part) ~isempty(regexp(part, '^[0-9a-f]{16}$', 'once')), hex);
+        assert(all(valid), 'Invalid transport bits');
         values = hex2num(char(hex)).';
     end
 end
@@ -118,6 +115,12 @@ function args = arguments(name, values)
             groups = {matrix, {'radius', 'position'}};
         case 'surface_seidel'
             groups = {{}, {}, {}, ray, ray};
+        case 'real_transfer'
+            groups = {{}, ray};
+        case 'real_refract'
+            groups = {{}, {}, {}, ray};
+        case 'stop_shift_seidel'
+            groups = {{'spherical', 'coma', 'astigmatism', 'petzval', 'distortion'}};
         case 'system_matrix'
             data = reshape(values, 4, []);
             args = {cell2struct(num2cell(data, 2), matrix, 1)};
