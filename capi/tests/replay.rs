@@ -189,6 +189,8 @@ macro_rules! core_arg {
     };
 }
 macro_rules! c_arg {
+    (u32, $a:ident) => { $a };
+    (i32, $a:ident) => { $a };
     (T, $a:ident) => {
         $a
     };
@@ -601,3 +603,78 @@ supplemental!(
     "../../tests/data/round_trip_f32.tsv",
     45
 );
+
+macro_rules! text_input {
+    (T, $a:ident, $t:ty) => { <$t>::from_f64($a.next().expect("scalar").parse().expect("number")) };
+    (u32, $a:ident, $t:ty) => { $a.next().expect("order").parse::<u32>().expect("u32") };
+    (i32, $a:ident, $t:ty) => { $a.next().expect("order").parse::<i32>().expect("i32") };
+    (RayMatrix, $a:ident, $t:ty) => { RmParaxialRayMatrix { a: text_input!(T, $a, $t), b: text_input!(T, $a, $t), c: text_input!(T, $a, $t), d: text_input!(T, $a, $t) } };
+}
+macro_rules! text_route {
+    ($args:ident, $t:ty, $select:ident, $error:expr; $module:ident::$core:ident, $c64:ident, $c32:ident, ($($arg:ident: $kind:ident),+) -> $out:ident) => {{
+        $(let $arg = text_input!($kind, $args, $t);)+
+        let result: Result<out_type!($out, $t), Error> = ricemath_paraxial::$module::$core::<$t>($(core_arg!($kind, $arg)),+).map(Into::into);
+        check(result, names!($out; $($arg),+), "-", $error, |out, detail| {
+            invoke!($select!($c64, $c32), out, detail; $out; $($kind: $arg),+)
+        })
+    }};
+}
+// Given the later fixture formats, replay only the seven named functions; count other rows as skipped.
+macro_rules! remaining_replay {
+    ($test:ident, $t:ty, $select:ident, $m2:literal, $chromatic:literal, $power:literal, $system:literal) => {
+        #[test]
+        fn $test() {
+            let mut counts = std::collections::BTreeMap::new();
+            let mut skipped = 0;
+            for (data, layout) in [(include_str!($m2), 0), (include_str!($chromatic), 0), (include_str!($power), 1), (include_str!($system), 2)] {
+                for line in data.lines().filter(|l| !l.starts_with('#')) {
+                    let cells: Vec<_> = line.split('\t').collect();
+                    let function = *cells.first().expect("function");
+                    if !matches!(function, "rayleigh_range_m2" | "divergence_half_angle_m2" | "gouy_phase_hermite_gauss" | "gouy_phase_laguerre_gauss" | "achromat_powers" | "matrix_power" | "system_seidel") {
+                        skipped += 1;
+                        continue;
+                    }
+                    let (input, error) = if layout == 1 { (*cells.get(1).unwrap(), *cells.get(3).unwrap()) } else { (*cells.get(2).unwrap(), *cells.get(3).unwrap()) };
+                    let error = if error == "-" || error == "NoValue" { error.to_owned() } else { format!("InvalidInput:{error}") };
+                    let mut args = input.split(';');
+                    let ok = match function {
+                        "rayleigh_range_m2" => text_route!(args, $t, $select, &error; gaussian::rayleigh_range_m2, rm_paraxial_rayleigh_range_m2, rm_paraxial_rayleigh_range_m2_f32, (waist_radius: T, wavelength: T, index: T, m2: T) -> T),
+                        "divergence_half_angle_m2" => text_route!(args, $t, $select, &error; gaussian::divergence_half_angle_m2, rm_paraxial_divergence_half_angle_m2, rm_paraxial_divergence_half_angle_m2_f32, (waist_radius: T, wavelength: T, index: T, m2: T) -> T),
+                        "gouy_phase_hermite_gauss" => text_route!(args, $t, $select, &error; gaussian::gouy_phase_hermite_gauss, rm_paraxial_gouy_phase_hermite_gauss, rm_paraxial_gouy_phase_hermite_gauss_f32, (rayleigh_range: T, z: T, m: u32, n: u32) -> T),
+                        "gouy_phase_laguerre_gauss" => text_route!(args, $t, $select, &error; gaussian::gouy_phase_laguerre_gauss, rm_paraxial_gouy_phase_laguerre_gauss, rm_paraxial_gouy_phase_laguerre_gauss_f32, (rayleigh_range: T, z: T, p: u32, l: i32) -> T),
+                        "achromat_powers" => text_route!(args, $t, $select, &error; lens::achromat_powers, rm_paraxial_achromat_powers, rm_paraxial_achromat_powers_f32, (power: T, abbe_1: T, abbe_2: T) -> Spots),
+                        "matrix_power" => {
+                            let m = text_input!(RayMatrix, args, $t);
+                            let n: u32 = cells.get(2).unwrap().parse().unwrap();
+                            check(ricemath_paraxial::matrix::matrix_power::<$t>(m.into(), n).map(RmParaxialRayMatrix::from), &["m", "n", "out"], "-", &error, |out, detail| {
+                                // SAFETY: input and outputs are live aligned disjoint locals.
+                                unsafe { $select!(rm_paraxial_matrix_power, rm_paraxial_matrix_power_f32)(&m, n, out, detail) }
+                            })
+                        }
+                        "system_seidel" => {
+                            let parse = |s: &str| -> Vec<$t> { if s.is_empty() { Vec::new() } else { s.split(',').map(|v| <$t>::from_f64(v.parse().unwrap())).collect() } };
+                            let c = parse(args.next().unwrap());
+                            let indices = parse(args.next().unwrap());
+                            let gaps = parse(args.next().unwrap());
+                            let ray = |s| { let v = parse(s); RmParaxialRay { height: *v.first().unwrap(), slope: *v.get(1).unwrap() } };
+                            let marginal = ray(args.next().unwrap());
+                            let chief = ray(args.next().unwrap());
+                            check(ricemath_paraxial::seidel::system_seidel(&c, &indices, &gaps, marginal.into(), chief.into()).map(RmParaxialSeidelSums::from), &["curvatures", "curvatures_len", "indices", "indices_len", "gaps", "gaps_len", "marginal", "chief", "out"], "-", &error, |out, detail| {
+                                // SAFETY: arrays and rays are initialized and readable; outputs are disjoint locals.
+                                unsafe { $select!(rm_paraxial_system_seidel, rm_paraxial_system_seidel_f32)(c.as_ptr(), c.len(), indices.as_ptr(), indices.len(), gaps.as_ptr(), gaps.len(), &marginal, &chief, out, detail) }
+                            })
+                        }
+                        _ => unreachable!(),
+                    };
+                    assert!(ok && args.next().is_none(), "{line}");
+                    *counts.entry(function).or_insert(0) += 1;
+                }
+            }
+            assert_eq!(counts.len(), 7);
+            assert!(skipped > 0);
+            eprintln!("{counts:?}; {skipped} skipped");
+        }
+    };
+}
+remaining_replay!(remaining_f64, f64, select64, "../../tests/data/m2_beam.tsv", "../../tests/data/chromatic.tsv", "../../tests/data/grin_power.tsv", "../../tests/data/system_seidel.tsv");
+remaining_replay!(remaining_f32, f32, select32, "../../tests/data/m2_beam_f32.tsv", "../../tests/data/chromatic_f32.tsv", "../../tests/data/grin_power_f32.tsv", "../../tests/data/system_seidel_f32.tsv");
