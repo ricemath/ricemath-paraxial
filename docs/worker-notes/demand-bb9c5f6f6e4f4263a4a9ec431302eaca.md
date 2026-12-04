@@ -10,3 +10,4 @@ C microcontroller static library and static/shared examples passed. WASM types a
 Go lint reports zero issues; Go race tests and benchmarks pass. Gate continues cross builds; cache write warnings are sandbox-only and have not failed checks.
 Go cross builds and all 5,719 Python binding tests passed. Perl syntax and POD checks passed; gate is validating Perl lint and replay, including corrected C-availability expectations.
 Perl passed all 19,661 checks with corrected expectations; MATLAB generation, lint, MEX build and Octave checks passed. Final XLL cross-build and harness checks remain.
+Gate stopped in pre-existing merged XLL source: misc-include-cleaner rejects size_t in xll.c and harness.c although stddef.h is included. Investigating include order in temporary copies; XLL source is outside packet scope.
