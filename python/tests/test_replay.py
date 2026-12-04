@@ -5,7 +5,7 @@
 import os
 import re
 import struct
-from dataclasses import astuple, dataclass, is_dataclass
+from dataclasses import astuple, dataclass, is_dataclass, replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -225,6 +225,12 @@ def test_fixture_rows_replay() -> None:
 
 def test_every_function_covered() -> None:
     """Given the stream, when counted, then cover every function and match END."""
+    source = Path(__file__).resolve().parents[2] / "wasm/src/lib.rs"
+    registry = source.read_text().split("];", 1)[0]
+    require(
+        tuple(re.findall(r'c"(\w+)"', registry)) == tuple(name for name, _, _ in TABLE),
+        "replay table differs from the native function registry",
+    )
     rows, count = replay_rows()
     require(len(rows) == count, "replay check failed")
     require(
@@ -253,3 +259,18 @@ def test_results_environment_required() -> None:
             require("RICEMATH_PARAXIAL_RESULTS" in str(error), "replay check failed")
         else:
             require(value=False, message="missing RICEMATH_PARAXIAL_RESULTS did not fail")
+
+
+def test_comparison_detects_differences() -> None:
+    """Given a valid row, when bits or error details differ, then report the mismatch."""
+    rows, _ = replay_rows()
+    valid = next(row for row in rows if row.status == 0 and row.name not in MISSING_C_EXPORTS)
+    changed_bits = (f"{int(valid.expected[0], 16) ^ 1:016x}", *valid.expected[1:])
+    invalid = next(row for row in rows if row.status and row.name not in MISSING_C_EXPORTS)
+    for row in (
+        replace(valid, expected=changed_bits),
+        replace(invalid, status=invalid.status + 256),
+        replace(invalid, field="incorrect_field"),
+    ):
+        difference = compare_call(row)
+        require(difference and row.label in difference, "comparison missed a changed row")
