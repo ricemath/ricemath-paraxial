@@ -68,7 +68,7 @@ impl<T: Float> Reader<'_, T> {
 
 // Structured transport values occupy several slots but one C argument position.
 // Keep transport arity checks separate from the names used by the C error encoder.
-fn error_arguments(function: u32, transport: &[&'static str]) -> &[&'static str] {
+fn error_arguments<'a>(function: u32, transport: &'a [&'static str]) -> &'a [&'static str] {
     match function {
         4 => &["second", "first"],
         5 => &["m", "ray"],
