@@ -5,7 +5,7 @@
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | `wasm/` crate, call exports, 24 calls (beam, cardinal, cavity, gaussian), this file | written |
-| 2 | the other calls | open |
+| 2 | the other 25 calls (lens, matrix, seidel) | written |
 | 3 | JavaScript wrapper | open |
 | 4 | gate step: types check and fixture replay | open |
 | 5 | document and example | open |
@@ -86,5 +86,21 @@ Function numbers (numbers 0 to 24 are the C library order; part 1 gives calls fo
 | 33 | `divergence_half_angle_m2` | waist_radius, wavelength, index, m2 | 1 |
 | 34 | `gouy_phase_hermite_gauss` | rayleigh_range, z, m, n | 1 |
 | 35 | `gouy_phase_laguerre_gauss` | rayleigh_range, z, p, l | 1 |
+| 36 | `abbe_number` | index_d, index_f, index_c | 1 |
+| 37 | `partial_dispersion` | index_short, index_long, index_f, index_c | 1 |
+| 38 | `axial_colour` | focal_length, abbe | 1 |
+| 39 | `achromat_powers` | power, abbe_1, abbe_2 | 2 |
+| 40 | `secondary_spectrum` | focal_length, partial_1, abbe_1, partial_2, abbe_2 | 1 |
+| 41 | `grin_medium` | length, gradient | matrix (4) |
+| 42 | `matrix_power` | matrix (4), n | matrix (4) |
+| 43 | `real_refract` | curvature, index_before, index_after, ray (2) | ray (2) |
+| 44 | `real_transfer` | distance, ray (2) | ray (2) |
+| 45 | `system_seidel` | s, curvatures (s), indices (s + 1), gaps (s - 1, none for s = 0), marginal (2), chief (2) | sums (5) |
+| 46 | `stop_shift_seidel` | sums (5), e | sums (5) |
+| 47 | `thin_lens_seidel` | power, lens_index, shape, position, height, lagrange | sums (5) |
+| 48 | `best_form_shape` | lens_index, position | 1 |
 
-The numbers not listed (0 to 6, 18 to 20, 22, 24, 36 to 48) are in `FUNCTION_NAMES` and give 100 until part 2.
+A ray is `height, slope`. Seidel sums are `spherical, coma, astigmatism, petzval, distortion`.
+Numbers 24 and 45 take a list: a wrong count of values gives 100.
+
+Every number 0 to 48 has a call.
