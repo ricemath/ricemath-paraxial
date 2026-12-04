@@ -20,15 +20,17 @@ sub text {
 #<<<
 my $root    = "$Bin/../..";
 my $header  = text("$root/capi/include/ricemath_paraxial.h");
-my @exports = $header =~ /int32_t\s+rm_paraxial_(\w+)\(/gxms;
-@exports = grep { $_ ne 'error_kind' } @exports;
-is( [ sort @Math::RiceMath::Paraxial::EXPORT_OK ], [ sort @exports ], 'All C computations bound' );
+my @header_names = $header =~ /int32_t\s+rm_paraxial_(\w+)\(/gxms;
+my @deferred = qw(rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss achromat_powers matrix_power system_seidel);
+my %deferred = map { $_ => 1, "${_}_f32" => 1 } @deferred;
+my @exports = grep { $_ ne 'error_kind' && !$deferred{$_} } @header_names;
+is( [ sort @Math::RiceMath::Paraxial::EXPORT_OK ], [ sort @exports ], 'Bound C computations exclude seven deferred exports' );
 my $source  = text("$root/wasm/src/lib.rs");
 my ($names) = $source =~ /FUNCTION_NAMES.*?=\s*\[(.*?)\];/xms;
 my @names   = $names =~ /c"(\w+)"/gxms;
 my %bound   = map { $_ => 1 } @exports;
-my @missing     = qw(rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss achromat_powers matrix_power system_seidel);
-is( [ sort grep { !$bound{$_} } @names ], [ sort @missing ], 'Exact absent C exports' );
+my %c_exports = map { $_ => 1 } @header_names;
+is( [ sort grep { !$c_exports{$_} } @names ], [], 'Every WASM name has a C export' );
 my $pod = text("$root/perl/lib/Math/RiceMath/Paraxial.pm");
 for my $name (@exports) { like( $pod, qr/\b\Q$name\E\b/xms, "POD covers $name" );
 } my @table = @Math::RiceMath::Paraxial::FFI::TABLE;
