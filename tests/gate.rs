@@ -64,6 +64,13 @@ fn clean_lint_and_self_test_allow_later_steps() {
 
 fn javascript_step_output(files: &str, node_installed: bool, node_status: u8) -> Output {
     let gate = include_str!("../tools/gate.sh");
+    let prerequisites = gate
+        .split_once("fail()")
+        .unwrap()
+        .1
+        .split_once("for tool in")
+        .unwrap()
+        .0;
     let javascript_step = gate
         .split_once("step \"JavaScript lint v1\"")
         .unwrap()
@@ -71,17 +78,15 @@ fn javascript_step_output(files: &str, node_installed: bool, node_status: u8) ->
         .split_once("step \"Python lint v1\"")
         .unwrap()
         .0;
-    // Run the real step with deterministic file discovery and optional-tool availability.
+    // Run the real prerequisite and step with deterministic tool and file discovery.
     let script = format!(
         r#"set -euo pipefail
 find() {{
     if [ "$1" = wasm ]; then printf '%s' '{files}'; fi
 }}
-have() {{
-    if [ "$1" = node ] && {node_installed}; then return 0; fi
-    printf 'SKIPPED: %s is not installed\n' "$1"
-    return 1
-}}
+command() {{ {node_installed}; }}
+fail(){prerequisites}
+require_tool node
 node() {{ printf 'checked: %s\n' "$2"; return {node_status}; }}
 {javascript_step}
 printf 'continued\n'
@@ -105,13 +110,14 @@ fn javascript_without_files_reports_skip() {
 }
 
 #[test]
-fn javascript_without_node_reports_skip_and_continues() {
-    // Given files but no Node, when lint runs, then it explains the skip and continues.
+fn javascript_without_node_reports_required_tool_failure() {
+    // Given files but no Node, when prerequisites run, then the gate fails before lint.
     let output = javascript_step_output("tools/example.js", false, 0);
-    assert!(output.status.success());
+    assert_eq!(output.status.code(), Some(1));
+    assert!(output.stdout.is_empty());
     assert_eq!(
-        String::from_utf8_lossy(&output.stdout),
-        "SKIPPED: node is not installed\ncontinued\n"
+        String::from_utf8_lossy(&output.stderr),
+        "gate: ERROR: required tool node is not installed\n"
     );
 }
 
