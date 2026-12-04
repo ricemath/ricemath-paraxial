@@ -1,4 +1,3 @@
-## no critic (Modules::ProhibitMultiplePackages) -- Authorized file owns these related C types.
 package Math::RiceMath::Paraxial::Error;
 use 5.020;
 use strict;
@@ -38,23 +37,9 @@ for my $name (
     *{ qualify_to_ref( $name, __PACKAGE__ ) } = sub { return $_[0]->{$name}; };
 }
 
-package Math::RiceMath::Paraxial::Error::InvalidInput;
-use parent -norequire, 'Math::RiceMath::Paraxial::Error';
-
-package Math::RiceMath::Paraxial::Error::NoValue;
-use parent -norequire, 'Math::RiceMath::Paraxial::Error';
-
-package Math::RiceMath::Paraxial::Error::NullPointer;
-use parent -norequire, 'Math::RiceMath::Paraxial::Error';
-
-package Math::RiceMath::Paraxial::Error::Panic;
-use parent -norequire, 'Math::RiceMath::Paraxial::Error';
-
-package Math::RiceMath::Paraxial::Error::UnknownError;
-use parent -norequire, 'Math::RiceMath::Paraxial::Error';
-
-package Math::RiceMath::Paraxial::Error::LibraryNotFound;
-use parent -norequire, 'Math::RiceMath::Paraxial::Error';
+for my $name (qw(InvalidInput NoValue NullPointer Panic UnknownError LibraryNotFound)) {
+    *{ qualify_to_ref( "Math::RiceMath::Paraxial::Error::$name" . '::ISA' ) } = [__PACKAGE__];
+}
 1;
 __END__
 =head1 NAME
