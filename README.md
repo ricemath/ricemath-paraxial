@@ -130,6 +130,7 @@ They are not published; see [docs/wasm.md](docs/wasm.md) for the build steps and
 
 A pure Go port of every function is in `go/` (package `paraxial`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 - [Excel XLL](docs/excel-xll.md)
+- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
 
 ## Python
 
