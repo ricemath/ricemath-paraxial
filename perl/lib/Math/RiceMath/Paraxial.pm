@@ -22,18 +22,13 @@ __END__
 
 Math::RiceMath::Paraxial - Paraxial optics through the RiceMath C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Paraxial qw(rayleigh_range);
-    my $range = rayleigh_range(0.001, 633e-9, 1);
-
 =head1 FUNCTIONS
 
-Functions accept positional arguments in the order below. Lengths share units;
-angles are radians, curvature is inverse radius. Structured inputs and outputs
-are hash references with C field names. Paired scalar outputs are array references
-in C output order. system_matrix accepts an array reference of matrix hashes
-(up to 64). Each _f32 twin rounds inputs and results to binary32.
+Import names with C<use Math::RiceMath::Paraxial qw(rayleigh_range)>.
+Arguments are positional. Lengths share units; angles are radians; curvature is
+inverse radius. Structures are hash references with C field names; paired
+outputs are array references in C order. system_matrix accepts up to 64 matrix
+hashes in an array reference. The _f32 twins use binary32 inputs and outputs.
 
     propagation(distance), propagation_f32
     thin_lens(focal_length), thin_lens_f32
@@ -80,7 +75,7 @@ in C output order. system_matrix accepts an array reference of matrix hashes
 
 =head1 ERRORS
 
-Nonzero C statuses throw L<Math::RiceMath::Paraxial::Error> subclasses, retaining
+Nonzero C statuses throw L<Math::RiceMath::Paraxial::Error> subclasses with
 C detail fields and argument position. Each call owns its detail record.
 RICEMATH_PARAXIAL_LIB selects a shared library; otherwise the repository's
 target/release library is used (.dylib on macOS, .so elsewhere). Failure throws

@@ -95,14 +95,14 @@ my $default   = File::Spec->rel2abs(
 );
 my $selected = $ENV{RICEMATH_PARAXIAL_LIB} // $default;
 my $ffi      = FFI::Platypus->new( api => 2 );
+my $missing
+    = { reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default" };
 
 sub library {
-    Math::RiceMath::Paraxial::Error::LibraryNotFound->throw(
-        { reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default" } )
+    Math::RiceMath::Paraxial::Error::LibraryNotFound->throw($missing)
         if !-f $selected;
     eval { $ffi->lib($selected); $ffi->function( 'rm_paraxial_version', [], 'string' )->call; 1 }
-        or Math::RiceMath::Paraxial::Error::LibraryNotFound->throw(
-        { reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default" } );
+        or Math::RiceMath::Paraxial::Error::LibraryNotFound->throw($missing);
     return $ffi;
 }
 
@@ -137,7 +137,6 @@ sub binding {
         my ( @converted, $buffer );
         for my $input (@inputs) {
             my ( $parameter, $kind ) = @{$input};
-            if ( $kind eq 'size' ) { push @converted, scalar @{ $args[0] }; next; }
             my $value = shift @args;
             if ( $parameter eq 'elements' ) {
                 my @values = map { @{$_}{ @{ $FIELDS{ray_matrix} } } } @{$value};
