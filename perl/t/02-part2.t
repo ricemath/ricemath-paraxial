@@ -113,7 +113,7 @@ for my $mask (0, 1, 2, 4, 8, 16, 31) {
     my $threw = !eval { Math::RiceMath::Paraxial::Error->from_detail(257, $detail); 1; };
     my $numeric = $EVAL_ERROR;
     ok($threw, "Mask $mask throws");
-    is([map {my $field = $numbers[$_]; $numeric->$field} 0..$#numbers],
+    is([map {$numeric->$_} @numbers],
        [map {$mask & (1 << $_) ? $values[$_] : undef} 0..$#numbers],
        "Only mask $mask numbers survive");
 }
