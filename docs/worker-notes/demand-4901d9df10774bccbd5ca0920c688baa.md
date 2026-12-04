@@ -9,3 +9,5 @@ New boundary tests pass in f64/f32. Gate reached WASM build; reverted an unneces
 Final source passes formatting, clippy, lint baselines and generated-header checks. Full gate is running; no wrapper compatibility edits have been necessary.
 Gate passed Rust workspace/no_std tests, C smoke (297 checks), generated header and WASM replay (6658 rows with equal bits); continuing remaining language checks.
 Go lint reports zero issues despite read-only cache warnings. Gate is now running Go race tests and benchmarks; no source changes remain planned.
+Gate stopped at python/tests/test_part1.py::test_exports: header exports differ from Python prototypes; 5718 other Python tests passed. The packet forbids python/ changes, so NEEDS_OWNER.json records two scope options.
+Stopped with all seven existing C export pairs verified, added f64/f32 boundary tests passing, unit documentation corrected, and header regeneration checked. GATE GREEN remains blocked by Python export compatibility; no protected paths edited.
