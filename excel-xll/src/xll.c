@@ -24,28 +24,30 @@ static XLOPER12 *output(int32_t status, const double *values, int32_t count) {
     for (int32_t i=0; i<count && i<7; ++i) { cells[i].xltype=xltypeNum; cells[i].val.num=values[i]; }
     result.xltype=xltypeMulti; result.val.array.lparray=cells; result.val.array.rows=1; result.val.array.columns=count; return &result;
 }
-static int numbers(XLOPER12 *input, double *values, int32_t count) {
+static int read_numbers(XLOPER12 *input, double *values, int32_t *count, int slice) {
     XLOPER12 converted = {0}; XLOPER12 type = {.val.w=xltypeMulti,.xltype=xltypeInt};
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || Excel12v(xlCoerce,&converted,2,args) != xlretSuccess) { return 0; }
     int ok = (converted.xltype & 0xfffU) == xltypeMulti && converted.val.array.lparray != NULL;
     if (ok) { int32_t rows=converted.val.array.rows; int32_t cols=converted.val.array.columns;
-        ok = rows > 0 && cols > 0 && rows <= count && cols <= count && rows*cols == count;
+        if (slice && rows > 64 && cols == 4) { ok=-1; }
+        else { ok = rows >= (slice ? 0 : 1) && cols > 0 && rows <= *count && cols <= *count && (slice ? cols == 4 : rows*cols == *count); if (ok) { *count=rows*cols; } }
     }
-    if (ok) { for (int32_t i=0; i<count; ++i) {
+    if (ok == 1) { for (int32_t i=0; i<*count; ++i) {
         const XLOPER12 *cell=&converted.val.array.lparray[i];
         if (cell->xltype != xltypeNum) { ok=0; break; } values[i]=cell->val.num;
     } }
     XLOPER12 *release[] = {&converted}; (void)Excel12v(xlFree,NULL,1,release); return ok;
 }
+static int numbers(XLOPER12 *input, double *values, int32_t count) { return read_numbers(input,values,&count,0); }
 #define ARGS_QQ XLOPER12 *m, XLOPER12 *q
 #define ARGS_QQBBB XLOPER12 *m, XLOPER12 *q, double wavelength, double index_in, double index_out
 #define ARGS_QBB XLOPER12 *m, double index_in, double index_out
 #define ARGS_BB double length, double curvature
-#define CALL_QQ shape_qq(m,q)
-#define CALL_QQBBB shape_qqbbb(m,q,wavelength,index_in,index_out)
-#define CALL_QBB shape_qbb(m,index_in,index_out)
-#define CALL_BB shape_bb(length,curvature)
+#define CALL_QQ(c) shape_qq(m,q)
+#define CALL_QQBBB(c) shape_qqbbb(m,q,wavelength,index_in,index_out)
+#define CALL_QBB(c) shape_qbb(m,index_in,index_out)
+#define CALL_BB(c) shape_bb(length,curvature)
 static XLOPER12 *shape_qq(ARGS_QQ) {
     double a[4]; double b[2]; double values[2];
     if (!numbers(m,a,4) || !numbers(q,b,2)) { return error(xlerrValue); }
@@ -66,8 +68,141 @@ static XLOPER12 *shape_qbb(ARGS_QBB) {
     const double values[]={out.power,out.front_focal_point,out.back_focal_point,out.front_principal_point,out.back_principal_point,out.front_nodal_point,out.back_nodal_point}; return output(status,values,7);
 }
 static XLOPER12 *shape_bb(ARGS_BB) { double value=0; int32_t status=rm_paraxial_g_parameter(length,curvature,&value,NULL); return output(status,&value,1); }
+#define TYPE_B_RAY_MATRIX "QB$"
+#define ARGS_B_RAY_MATRIX double x0
+#define CALL_B_RAY_MATRIX(c) shape_B_RAY_MATRIX(rm_paraxial_##c,x0)
+static XLOPER12 *shape_B_RAY_MATRIX(int32_t (*fn)(double, rm_paraxial_ray_matrix *, rm_paraxial_error_detail *), ARGS_B_RAY_MATRIX) {
+    rm_paraxial_ray_matrix out={0}; double values[4]; int32_t status=fn(x0,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,4);
+}
+#define TYPE_BBB_RAY_MATRIX "QBBB$"
+#define ARGS_BBB_RAY_MATRIX double x0, double x1, double x2
+#define CALL_BBB_RAY_MATRIX(c) shape_BBB_RAY_MATRIX(rm_paraxial_##c,x0,x1,x2)
+static XLOPER12 *shape_BBB_RAY_MATRIX(int32_t (*fn)(double, double, double, rm_paraxial_ray_matrix *, rm_paraxial_error_detail *), ARGS_BBB_RAY_MATRIX) {
+    rm_paraxial_ray_matrix out={0}; double values[4]; int32_t status=fn(x0,x1,x2,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,4);
+}
+#define TYPE_QQ_RAY_MATRIX "QQQ$"
+#define ARGS_QQ_RAY_MATRIX XLOPER12 * x0, XLOPER12 * x1
+#define CALL_QQ_RAY_MATRIX(c) shape_QQ_RAY_MATRIX(rm_paraxial_##c,x0,x1)
+static XLOPER12 *shape_QQ_RAY_MATRIX(int32_t (*fn)(const rm_paraxial_ray_matrix *, const rm_paraxial_ray_matrix *, rm_paraxial_ray_matrix *, rm_paraxial_error_detail *), ARGS_QQ_RAY_MATRIX) {
+    double a0[4]; rm_paraxial_ray_matrix input0; if (!numbers(x0,a0,4)) { return error(xlerrValue); } memcpy(&input0,a0,sizeof(input0));
+    double a1[4]; rm_paraxial_ray_matrix input1; if (!numbers(x1,a1,4)) { return error(xlerrValue); } memcpy(&input1,a1,sizeof(input1));
+    rm_paraxial_ray_matrix out={0}; double values[4]; int32_t status=fn(&input0,&input1,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,4);
+}
+#define TYPE_QQ_RAY "QQQ$"
+#define ARGS_QQ_RAY XLOPER12 * x0, XLOPER12 * x1
+#define CALL_QQ_RAY(c) shape_QQ_RAY(rm_paraxial_##c,x0,x1)
+static XLOPER12 *shape_QQ_RAY(int32_t (*fn)(const rm_paraxial_ray_matrix *, const rm_paraxial_ray *, rm_paraxial_ray *, rm_paraxial_error_detail *), ARGS_QQ_RAY) {
+    double a0[4]; rm_paraxial_ray_matrix input0; if (!numbers(x0,a0,4)) { return error(xlerrValue); } memcpy(&input0,a0,sizeof(input0));
+    double a1[2]; rm_paraxial_ray input1; if (!numbers(x1,a1,2)) { return error(xlerrValue); } memcpy(&input1,a1,sizeof(input1));
+    rm_paraxial_ray out={0}; double values[2]; int32_t status=fn(&input0,&input1,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,2);
+}
+#define TYPE_Q_DOUBLE "QQ$"
+#define ARGS_Q_DOUBLE XLOPER12 * x0
+#define CALL_Q_DOUBLE(c) shape_Q_DOUBLE(rm_paraxial_##c,x0)
+static XLOPER12 *shape_Q_DOUBLE(int32_t (*fn)(const rm_paraxial_ray_matrix *, double *, rm_paraxial_error_detail *), ARGS_Q_DOUBLE) {
+    double a0[4]; rm_paraxial_ray_matrix input0; if (!numbers(x0,a0,4)) { return error(xlerrValue); } memcpy(&input0,a0,sizeof(input0));
+    double out={0}; double values[1]; int32_t status=fn(&input0,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,1);
+}
+#define TYPE_BBB_DOUBLE "QBBB$"
+#define ARGS_BBB_DOUBLE double x0, double x1, double x2
+#define CALL_BBB_DOUBLE(c) shape_BBB_DOUBLE(rm_paraxial_##c,x0,x1,x2)
+static XLOPER12 *shape_BBB_DOUBLE(int32_t (*fn)(double, double, double, double *, rm_paraxial_error_detail *), ARGS_BBB_DOUBLE) {
+    double out={0}; double values[1]; int32_t status=fn(x0,x1,x2,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,1);
+}
+#define TYPE_BB_DOUBLE "QBB$"
+#define ARGS_BB_DOUBLE double x0, double x1
+#define CALL_BB_DOUBLE(c) shape_BB_DOUBLE(rm_paraxial_##c,x0,x1)
+static XLOPER12 *shape_BB_DOUBLE(int32_t (*fn)(double, double, double *, rm_paraxial_error_detail *), ARGS_BB_DOUBLE) {
+    double out={0}; double values[1]; int32_t status=fn(x0,x1,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,1);
+}
+#define TYPE_BBBB_WAIST "QBBBB$"
+#define ARGS_BBBB_WAIST double x0, double x1, double x2, double x3
+#define CALL_BBBB_WAIST(c) shape_BBBB_WAIST(rm_paraxial_##c,x0,x1,x2,x3)
+static XLOPER12 *shape_BBBB_WAIST(int32_t (*fn)(double, double, double, double, rm_paraxial_waist *, rm_paraxial_error_detail *), ARGS_BBBB_WAIST) {
+    rm_paraxial_waist out={0}; double values[2]; int32_t status=fn(x0,x1,x2,x3,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,2);
+}
+#define TYPE_BBBBB_RAY_MATRIX "QBBBBB$"
+#define ARGS_BBBBB_RAY_MATRIX double x0, double x1, double x2, double x3, double x4
+#define CALL_BBBBB_RAY_MATRIX(c) shape_BBBBB_RAY_MATRIX(rm_paraxial_##c,x0,x1,x2,x3,x4)
+static XLOPER12 *shape_BBBBB_RAY_MATRIX(int32_t (*fn)(double, double, double, double, double, rm_paraxial_ray_matrix *, rm_paraxial_error_detail *), ARGS_BBBBB_RAY_MATRIX) {
+    rm_paraxial_ray_matrix out={0}; double values[4]; int32_t status=fn(x0,x1,x2,x3,x4,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,4);
+}
+#define TYPE_BBBBB_DOUBLE "QBBBBB$"
+#define ARGS_BBBBB_DOUBLE double x0, double x1, double x2, double x3, double x4
+#define CALL_BBBBB_DOUBLE(c) shape_BBBBB_DOUBLE(rm_paraxial_##c,x0,x1,x2,x3,x4)
+static XLOPER12 *shape_BBBBB_DOUBLE(int32_t (*fn)(double, double, double, double, double, double *, rm_paraxial_error_detail *), ARGS_BBBBB_DOUBLE) {
+    double out={0}; double values[1]; int32_t status=fn(x0,x1,x2,x3,x4,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,1);
+}
+#define TYPE_BB_IMAGE "QBB$"
+#define ARGS_BB_IMAGE double x0, double x1
+#define CALL_BB_IMAGE(c) shape_BB_IMAGE(rm_paraxial_##c,x0,x1)
+static XLOPER12 *shape_BB_IMAGE(int32_t (*fn)(double, double, rm_paraxial_image *, rm_paraxial_error_detail *), ARGS_BB_IMAGE) {
+    rm_paraxial_image out={0}; double values[2]; int32_t status=fn(x0,x1,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,2);
+}
+#define TYPE_BBBQQ_SEIDEL_SUMS "QBBBQQ$"
+#define ARGS_BBBQQ_SEIDEL_SUMS double x0, double x1, double x2, XLOPER12 * x3, XLOPER12 * x4
+#define CALL_BBBQQ_SEIDEL_SUMS(c) shape_BBBQQ_SEIDEL_SUMS(rm_paraxial_##c,x0,x1,x2,x3,x4)
+static XLOPER12 *shape_BBBQQ_SEIDEL_SUMS(int32_t (*fn)(double, double, double, const rm_paraxial_ray *, const rm_paraxial_ray *, rm_paraxial_seidel_sums *, rm_paraxial_error_detail *), ARGS_BBBQQ_SEIDEL_SUMS) {
+    double a3[2]; rm_paraxial_ray input3; if (!numbers(x3,a3,2)) { return error(xlerrValue); } memcpy(&input3,a3,sizeof(input3));
+    double a4[2]; rm_paraxial_ray input4; if (!numbers(x4,a4,2)) { return error(xlerrValue); } memcpy(&input4,a4,sizeof(input4));
+    rm_paraxial_seidel_sums out={0}; double values[5]; int32_t status=fn(x0,x1,x2,&input3,&input4,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,5);
+}
+#define TYPE_BBBB_PAIR "QBBBB$"
+#define ARGS_BBBB_PAIR double x0, double x1, double x2, double x3
+#define CALL_BBBB_PAIR(c) shape_BBBB_PAIR(rm_paraxial_##c,x0,x1,x2,x3)
+static XLOPER12 *shape_BBBB_PAIR(int32_t (*fn)(double, double, double, double, double *, double *, rm_paraxial_error_detail *), ARGS_BBBB_PAIR) {
+    double out[2]={0}; double values[2]; int32_t status=fn(x0,x1,x2,x3,out,out+1,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,2);
+}
+#define TYPE_Q_SYSTEM "QQ$"
+#define ARGS_Q_SYSTEM XLOPER12 * x0
+#define CALL_Q_SYSTEM(c) shape_Q_SYSTEM(rm_paraxial_##c,x0)
+static XLOPER12 *shape_Q_SYSTEM(int32_t (*fn)(const rm_paraxial_ray_matrix *, size_t, rm_paraxial_ray_matrix *, rm_paraxial_error_detail *), ARGS_Q_SYSTEM) {
+    double a[256]; int32_t count=256; rm_paraxial_ray_matrix input[64];
+    int ok=read_numbers(x0,a,&count,1); if (ok != 1) { return error(ok < 0 ? xlerrNum : xlerrValue); }
+    memcpy(input,a,(size_t)count*sizeof(double));
+    rm_paraxial_ray_matrix out={0}; double values[4]; int32_t status=fn(input,(size_t)count/4,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,4);
+}
+#define TYPE_BBBB_DOUBLE "QBBBB$"
+#define ARGS_BBBB_DOUBLE double x0, double x1, double x2, double x3
+#define CALL_BBBB_DOUBLE(c) shape_BBBB_DOUBLE(rm_paraxial_##c,x0,x1,x2,x3)
+static XLOPER12 *shape_BBBB_DOUBLE(int32_t (*fn)(double, double, double, double, double *, rm_paraxial_error_detail *), ARGS_BBBB_DOUBLE) {
+    double out={0}; double values[1]; int32_t status=fn(x0,x1,x2,x3,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,1);
+}
+#define TYPE_BB_RAY_MATRIX "QBB$"
+#define ARGS_BB_RAY_MATRIX double x0, double x1
+#define CALL_BB_RAY_MATRIX(c) shape_BB_RAY_MATRIX(rm_paraxial_##c,x0,x1)
+static XLOPER12 *shape_BB_RAY_MATRIX(int32_t (*fn)(double, double, rm_paraxial_ray_matrix *, rm_paraxial_error_detail *), ARGS_BB_RAY_MATRIX) {
+    rm_paraxial_ray_matrix out={0}; double values[4]; int32_t status=fn(x0,x1,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,4);
+}
+#define TYPE_BBBQ_RAY "QBBBQ$"
+#define ARGS_BBBQ_RAY double x0, double x1, double x2, XLOPER12 * x3
+#define CALL_BBBQ_RAY(c) shape_BBBQ_RAY(rm_paraxial_##c,x0,x1,x2,x3)
+static XLOPER12 *shape_BBBQ_RAY(int32_t (*fn)(double, double, double, const rm_paraxial_ray *, rm_paraxial_ray *, rm_paraxial_error_detail *), ARGS_BBBQ_RAY) {
+    double a3[2]; rm_paraxial_ray input3; if (!numbers(x3,a3,2)) { return error(xlerrValue); } memcpy(&input3,a3,sizeof(input3));
+    rm_paraxial_ray out={0}; double values[2]; int32_t status=fn(x0,x1,x2,&input3,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,2);
+}
+#define TYPE_BQ_RAY "QBQ$"
+#define ARGS_BQ_RAY double x0, XLOPER12 * x1
+#define CALL_BQ_RAY(c) shape_BQ_RAY(rm_paraxial_##c,x0,x1)
+static XLOPER12 *shape_BQ_RAY(int32_t (*fn)(double, const rm_paraxial_ray *, rm_paraxial_ray *, rm_paraxial_error_detail *), ARGS_BQ_RAY) {
+    double a1[2]; rm_paraxial_ray input1; if (!numbers(x1,a1,2)) { return error(xlerrValue); } memcpy(&input1,a1,sizeof(input1));
+    rm_paraxial_ray out={0}; double values[2]; int32_t status=fn(x0,&input1,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,2);
+}
+#define TYPE_QB_SEIDEL_SUMS "QQB$"
+#define ARGS_QB_SEIDEL_SUMS XLOPER12 * x0, double x1
+#define CALL_QB_SEIDEL_SUMS(c) shape_QB_SEIDEL_SUMS(rm_paraxial_##c,x0,x1)
+static XLOPER12 *shape_QB_SEIDEL_SUMS(int32_t (*fn)(const rm_paraxial_seidel_sums *, double, rm_paraxial_seidel_sums *, rm_paraxial_error_detail *), ARGS_QB_SEIDEL_SUMS) {
+    double a0[5]; rm_paraxial_seidel_sums input0; if (!numbers(x0,a0,5)) { return error(xlerrValue); } memcpy(&input0,a0,sizeof(input0));
+    rm_paraxial_seidel_sums out={0}; double values[5]; int32_t status=fn(&input0,x1,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,5);
+}
+#define TYPE_BBBBBB_SEIDEL_SUMS "QBBBBBB$"
+#define ARGS_BBBBBB_SEIDEL_SUMS double x0, double x1, double x2, double x3, double x4, double x5
+#define CALL_BBBBBB_SEIDEL_SUMS(c) shape_BBBBBB_SEIDEL_SUMS(rm_paraxial_##c,x0,x1,x2,x3,x4,x5)
+static XLOPER12 *shape_BBBBBB_SEIDEL_SUMS(int32_t (*fn)(double, double, double, double, double, double, rm_paraxial_seidel_sums *, rm_paraxial_error_detail *), ARGS_BBBBBB_SEIDEL_SUMS) {
+    rm_paraxial_seidel_sums out={0}; double values[5]; int32_t status=fn(x0,x1,x2,x3,x4,x5,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,5);
+}
 #define UDF(c, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##c(ARGS_##shape); \
-__declspec(dllexport) XLOPER12 *WINAPI xll_##c(ARGS_##shape) { return CALL_##shape; }
+__declspec(dllexport) XLOPER12 *WINAPI xll_##c(ARGS_##shape) { return CALL_##shape(c); }
 #include "udf_list.h"
 #undef UDF
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
