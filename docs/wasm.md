@@ -4,11 +4,56 @@
 
 | Part | Content | State |
 | --- | --- | --- |
-| 1 | `wasm/` crate, call exports, 24 calls (beam, cardinal, cavity, gaussian), this file | written |
-| 2 | the other 25 calls (lens, matrix, seidel) | written |
+| 1 | `wasm/` crate, call exports, 24 calls (beam, cardinal, cavity, gaussian), this file | done |
+| 2 | the other 25 calls (lens, matrix, seidel) | done |
 | 3 | JavaScript wrapper | done |
 | 4 | gate step: types check and fixture replay | done |
-| 5 | document and example | open |
+| 5 | document and example | done |
+
+## Build
+
+From the repository root, with Rust and Node 22 available, build the module in release mode.
+Installing the target is an owner step, done once:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Then build with the installed target:
+
+```sh
+cargo build --offline --locked -j 2 --release -p ricemath-paraxial-wasm --target wasm32-unknown-unknown
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_paraxial_wasm.wasm`.
+The gate also copies it to `target/wasm/ricemath_paraxial_wasm.wasm`.
+
+## Use from Node
+
+Run the complete example from the repository root, passing the module path as the first argument:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_paraxial_wasm.wasm
+```
+
+Import `load` from `wasm/js/paraxial.js` and pass the bytes read with `node:fs`, as in the
+JavaScript wrapper example below. `load` accepts bytes or a compiled `WebAssembly.Module`,
+not a path. Use the returned `f64` or `f32` members; catch `ParaxialError` to read
+`status`, `code`, `input` and `reason`.
+
+## Rules
+
+- Use one module instance per thread. Its argument, result and error buffers are shared by calls
+  on that instance; finish a call and read its results before the next call.
+- The WebAssembly import list is empty (`[]`): no WASI or host functions are required.
+  The wrapper has no imports; the Node example imports only `node:fs` and the local wrapper.
+- `f32` rounds floating-point inputs to f32 in the module, computes in f32, and widens results
+  to JavaScript numbers (f64). Integer arguments still require whole numbers in range.
+- An argument list may contain at most 16,777,216 values. A longer list gives status 100
+  (`bad_call`); wrong argument counts and unknown functions also give `bad_call`.
+- A panic traps as a `WebAssembly.RuntimeError`; ordinary input errors throw `ParaxialError`.
+- The JavaScript package is private and has no dependencies. Neither it nor the WebAssembly
+  crate is published; use the local checkout.
 
 ## Module ABI
 
@@ -43,10 +88,9 @@ back_principal_point, front_nodal_point, back_nodal_point`.
 Status codes: 0 is success. A core error gives the code of the C library (`docs/c-api.md`: kind in
 the low byte, one-based argument position times 256). 100 (`RM_PARAXIAL_WASM_BAD_CALL`, name
 `bad_call`) is a wrong argument count, an unknown function number, a list above 16777216 values,
-or an integer argument (`m`, `n`, `p`, `l`) that is not a whole number in range. A function
-number that a later part adds also gives 100 until that part.
+or an integer argument (`m`, `n`, `p`, `l`) that is not a whole number in range.
 
-Function numbers (numbers 0 to 24 are the C library order; part 1 gives calls for the rows marked):
+Function numbers (numbers 0 to 24 are the C library order):
 
 | No | Function | Arguments | Result |
 | --- | --- | --- | --- |
@@ -148,6 +192,27 @@ const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemat
 console.log(m.f64.thinLens(0.5)); // { a: 1, b: 0, c: -2, d: 1 }
 try { m.f64.thinLens(0); } catch (e) { console.log(e instanceof ParaxialError, e.code, e.input); }
 ```
+
+## Example
+
+The complete program is [wasm/js/example.mjs](../wasm/js/example.mjs). It calls five members
+from matrix, gaussian, beam, cavity and lens, then prints a core input error.
+Every printed number comes from the module. The gate runs the program and compares its
+output with this block:
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+systemMatrix: {"a":0,"b":0.5,"c":-2,"d":1}
+rayleighRange (f32): 4.963022232055664
+transformQ: {"re":-0.4,"im":0.2}
+cavityWaist: {"radius":0.00029537738183635283,"position":0.25}
+thinLensImage: {"distance":0.7499999999999999,"magnification":-0.5}
+thinLens error: 257 invalid_input focal_length must not be 0
+```
+
+Given Node and the target, when the gate runs the example step, then its output must equal
+this block. Given one changed number in this block, when the step runs, then `diff -u`
+must fail; restore the change before the full gate run.
 
 ## Tests and proof of equal bits
 
