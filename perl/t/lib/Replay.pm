@@ -169,6 +169,9 @@ sub check_row {
         ? '-'
         : join ';', map { bits( $_, $precision ) } decode_values($output);
     return if join( "\t", @actual ) eq join "\t", $status, $field, $expected_bits;
+    $state->{status_differences}++ if $actual[0] != $status;
+    $state->{field_differences}++  if $actual[1] ne $field;
+    $state->{bit_differences}++    if $actual[2] ne $expected_bits;
     $state->{differences}++;
     push @{ $state->{messages} },
         "$precision $name $label: got @actual; expected $status $field $expected_bits"
@@ -179,13 +182,16 @@ sub check_row {
 sub run {
     my ($path) = @_;
     my $state = {
-        count       => 0,
-        replayed    => 0,
-        skip_count  => 0,
-        differences => 0,
-        messages    => [],
-        seen        => {},
-        skipped     => {}
+        count              => 0,
+        replayed           => 0,
+        skip_count         => 0,
+        differences        => 0,
+        status_differences => 0,
+        field_differences  => 0,
+        bit_differences    => 0,
+        messages           => [],
+        seen               => {},
+        skipped            => {}
     };
     $state->{missing} = [
         sort map { $_->[0] }
@@ -209,7 +215,7 @@ sub run {
     croak 'Missing END' if !exists $state->{end};
     my @required;
     for my $precision (qw(f64 f32)) {
-        push @required, map { "$precision:$_->[0]" } @table;
+        push @required, map {"$precision:$_->[0]"} @table;
     }
     $state->{unseen} = [ grep { !$state->{seen}{$_} } @required ];
     return $state;
