@@ -6,11 +6,13 @@ use Exporter qw(import);
 use Math::RiceMath::Paraxial::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
+
 for my $row (@Math::RiceMath::Paraxial::FFI::TABLE) {
-    for my $suffix ('', '_f32') {
+    for my $suffix ( '', '_f32' ) {
         my $name = $row->[0] . $suffix;
-        no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined public functions.
-        *{$name} = Math::RiceMath::Paraxial::FFI::binding($row, $suffix);
+        no strict 'refs'
+            ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined public functions.
+        *{$name} = Math::RiceMath::Paraxial::FFI::binding( $row, $suffix );
         push @EXPORT_OK, $name;
     }
 }

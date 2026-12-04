@@ -2,54 +2,98 @@ package Math::RiceMath::Paraxial::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
 use FFI::Platypus::Record ();
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Paraxial::Error;
-package Math::RiceMath::Paraxial::FFI::ray_matrix;
+
+package Math::RiceMath::Paraxial::FFI::ray_matrix
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
 FFI::Platypus::Record::record_layout_1(qw(double a double b double c double d));
-package Math::RiceMath::Paraxial::FFI::ray_matrix_f32;
+
+package Math::RiceMath::Paraxial::FFI::ray_matrix_f32
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
 FFI::Platypus::Record::record_layout_1(qw(float a float b float c float d));
-package Math::RiceMath::Paraxial::FFI::ray;
+
+package Math::RiceMath::Paraxial::FFI::ray
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
 FFI::Platypus::Record::record_layout_1(qw(double height double slope));
-package Math::RiceMath::Paraxial::FFI::ray_f32;
+
+package Math::RiceMath::Paraxial::FFI::ray_f32
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
 FFI::Platypus::Record::record_layout_1(qw(float height float slope));
-package Math::RiceMath::Paraxial::FFI::complex;
+
+package Math::RiceMath::Paraxial::FFI::complex
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
 FFI::Platypus::Record::record_layout_1(qw(double re double im));
-package Math::RiceMath::Paraxial::FFI::complex_f32;
+
+package Math::RiceMath::Paraxial::FFI::complex_f32
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
 FFI::Platypus::Record::record_layout_1(qw(float re float im));
-package Math::RiceMath::Paraxial::FFI::waist;
+
+package Math::RiceMath::Paraxial::FFI::waist
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
 FFI::Platypus::Record::record_layout_1(qw(double radius double position));
-package Math::RiceMath::Paraxial::FFI::waist_f32;
+
+package Math::RiceMath::Paraxial::FFI::waist_f32
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
 FFI::Platypus::Record::record_layout_1(qw(float radius float position));
-package Math::RiceMath::Paraxial::FFI::image;
+
+package Math::RiceMath::Paraxial::FFI::image
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
 FFI::Platypus::Record::record_layout_1(qw(double distance double magnification));
-package Math::RiceMath::Paraxial::FFI::image_f32;
+
+package Math::RiceMath::Paraxial::FFI::image_f32
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
 FFI::Platypus::Record::record_layout_1(qw(float distance float magnification));
-package Math::RiceMath::Paraxial::FFI::cardinal_points_result;
-FFI::Platypus::Record::record_layout_1(qw(double power double front_focal_point double back_focal_point double front_principal_point double back_principal_point double front_nodal_point double back_nodal_point));
-package Math::RiceMath::Paraxial::FFI::cardinal_points_result_f32;
-FFI::Platypus::Record::record_layout_1(qw(float power float front_focal_point float back_focal_point float front_principal_point float back_principal_point float front_nodal_point float back_nodal_point));
-package Math::RiceMath::Paraxial::FFI::seidel_sums;
-FFI::Platypus::Record::record_layout_1(qw(double spherical double coma double astigmatism double petzval double distortion));
-package Math::RiceMath::Paraxial::FFI::seidel_sums_f32;
-FFI::Platypus::Record::record_layout_1(qw(float spherical float coma float astigmatism float petzval float distortion));
-package Math::RiceMath::Paraxial::FFI::Detail;
-FFI::Platypus::Record::record_layout_1(qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value), 'string(32)' => 'field', 'string(128)' => 'reason');
-package Math::RiceMath::Paraxial::FFI;
+
+package Math::RiceMath::Paraxial::FFI::cardinal_points_result
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
+FFI::Platypus::Record::record_layout_1(
+    qw(double power double front_focal_point double back_focal_point double front_principal_point double back_principal_point double front_nodal_point double back_nodal_point)
+);
+
+package Math::RiceMath::Paraxial::FFI::cardinal_points_result_f32
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
+FFI::Platypus::Record::record_layout_1(
+    qw(float power float front_focal_point float back_focal_point float front_principal_point float back_principal_point float front_nodal_point float back_nodal_point)
+);
+
+package Math::RiceMath::Paraxial::FFI::seidel_sums
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
+FFI::Platypus::Record::record_layout_1(
+    qw(double spherical double coma double astigmatism double petzval double distortion));
+
+package Math::RiceMath::Paraxial::FFI::seidel_sums_f32
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
+FFI::Platypus::Record::record_layout_1(
+    qw(float spherical float coma float astigmatism float petzval float distortion));
+
+package Math::RiceMath::Paraxial::FFI::Detail
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
+FFI::Platypus::Record::record_layout_1(
+    qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value),
+    'string(32)'  => 'field',
+    'string(128)' => 'reason'
+);
+
+package Math::RiceMath::Paraxial::FFI
+    ; ## no critic (Modules::ProhibitMultiplePackages) -- C records belong to the authorized FFI file.
 our %FIELDS = (
-ray_matrix => [qw(a b c d)],
-ray => [qw(height slope)],
-complex => [qw(re im)],
-waist => [qw(radius position)],
-image => [qw(distance magnification)],
-cardinal_points_result => [qw(power front_focal_point back_focal_point front_principal_point back_principal_point front_nodal_point back_nodal_point)],
-seidel_sums => [qw(spherical coma astigmatism petzval distortion)],
-) ;
-our @TABLE = map { [split /\s+/xms] } split /\n/xms, <<'TABLE';
+    ray_matrix             => [qw(a b c d)],
+    ray                    => [qw(height slope)],
+    complex                => [qw(re im)],
+    waist                  => [qw(radius position)],
+    image                  => [qw(distance magnification)],
+    cardinal_points_result => [
+        qw(power front_focal_point back_focal_point front_principal_point back_principal_point front_nodal_point back_nodal_point)
+    ],
+    seidel_sums => [qw(spherical coma astigmatism petzval distortion)],
+);
+our @TABLE = map { [ split /\s+/xms ] } split /\n/xms, <<'TABLE';
 propagation distance:f ray_matrix
 thin_lens focal_length:f ray_matrix
 curved_mirror curvature:f ray_matrix
@@ -94,50 +138,69 @@ mode_matching_distances waist_in:f,waist_out:f,focal_length:f,wavelength:f,index
 system_matrix elements:ray_matrix,elements_len:size ray_matrix
 TABLE
 my $extension = $^O eq 'darwin' ? 'dylib' : 'so';
-my $default = File::Spec->rel2abs(File::Spec->catfile(dirname(__FILE__), ('..') x 5, 'target', 'release', "libricemath_paraxial_capi.$extension"));
+my $default   = File::Spec->rel2abs(
+    File::Spec->catfile(
+        dirname(__FILE__), ('..') x 5,
+        'target', 'release',
+        "libricemath_paraxial_capi.$extension"
+    )
+);
 my $selected = $ENV{RICEMATH_PARAXIAL_LIB} // $default;
-my $ffi = FFI::Platypus->new(api => 2);
-eval { $ffi->lib($selected); $ffi->function('rm_paraxial_version', [], 'string')->call; 1 }
-    or Math::RiceMath::Paraxial::Error::LibraryNotFound->throw({reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default"});
+my $ffi      = FFI::Platypus->new( api => 2 );
+eval { $ffi->lib($selected); $ffi->function( 'rm_paraxial_version', [], 'string' )->call; 1 }
+    or Math::RiceMath::Paraxial::Error::LibraryNotFound->throw(
+    { reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default" } );
+
 sub kind_type {
-    my ($kind, $suffix, $scalar) = @_;
-    return $scalar if $kind eq 'f';
+    my ( $kind, $suffix, $scalar ) = @_;
+    return $scalar  if $kind eq 'f';
     return 'size_t' if $kind eq 'size';
     return "record(Math::RiceMath::Paraxial::FFI::$kind$suffix)*";
 }
+
 sub binding {
-    my ($row, $suffix) = @_;
-    my ($name, $parameters, $result) = @{$row};
-    my @inputs = map { [split /:/xms] } split /,/xms, $parameters;
+    my ( $row, $suffix ) = @_;
+    my ( $name, $parameters, $result ) = @{$row};
+    my @inputs  = map { [ split /:/xms ] } split /,/xms, $parameters;
     my @outputs = split /,/xms, $result;
-    my $scalar = $suffix ? 'float' : 'double';
-    my @types = map { $_->[0] eq 'elements' ? 'opaque' : kind_type($_->[1], $suffix, $scalar) } @inputs;
-    my $native = $ffi->function("rm_paraxial_$name$suffix", [@types, (map { $_ eq 'f' ? "$scalar*" : kind_type($_, $suffix, $scalar) } @outputs), 'record(Math::RiceMath::Paraxial::FFI::Detail)*'], 'sint32');
+    my $scalar  = $suffix ? 'float' : 'double';
+    my @types
+        = map { $_->[0] eq 'elements' ? 'opaque' : kind_type( $_->[1], $suffix, $scalar ) } @inputs;
+    my $native = $ffi->function(
+        "rm_paraxial_$name$suffix",
+        [   @types,
+            ( map { $_ eq 'f' ? "$scalar*" : kind_type( $_, $suffix, $scalar ) } @outputs ),
+            'record(Math::RiceMath::Paraxial::FFI::Detail)*'
+        ],
+        'sint32'
+    );
     return sub {
         my @args = @_;
-        croak "Wrong argument count for $name$suffix" if @args != @inputs - ($name eq 'system_matrix' ? 1 : 0);
-        my (@converted, $buffer);
+        croak "Wrong argument count for $name$suffix"
+            if @args != @inputs - ( $name eq 'system_matrix' ? 1 : 0 );
+        my ( @converted, $buffer );
         for my $input (@inputs) {
-            my ($parameter, $kind) = @{$input};
-            if ($kind eq 'size') { push @converted, scalar @{$args[0]}; next; }
+            my ( $parameter, $kind ) = @{$input};
+            if ( $kind eq 'size' ) { push @converted, scalar @{ $args[0] }; next; }
             my $value = shift @args;
-            if ($parameter eq 'elements') {
-                my @values = map { @{$_}{@{$FIELDS{ray_matrix}}} } @{$value};
-                $buffer = pack(($suffix ? 'f*' : 'd*'), @values ? @values : (0,0,0,0));
-                push @converted, (scalar_to_buffer($buffer))[0], scalar @{$value};
+            if ( $parameter eq 'elements' ) {
+                my @values = map { @{$_}{ @{ $FIELDS{ray_matrix} } } } @{$value};
+                $buffer = pack( ( $suffix ? 'f*' : 'd*' ), @values ? @values : ( 0, 0, 0, 0 ) );
+                push @converted, ( scalar_to_buffer($buffer) )[0], scalar @{$value};
                 last;
             }
-            $value = "Math::RiceMath::Paraxial::FFI::$kind$suffix"->new($value) if exists $FIELDS{$kind};
+            $value = "Math::RiceMath::Paraxial::FFI::$kind$suffix"->new($value)
+                if exists $FIELDS{$kind};
             push @converted, $value;
         }
         my @out = map { $_ eq 'f' ? 0 : "Math::RiceMath::Paraxial::FFI::$_$suffix"->new } @outputs;
         my @pointers = map { $outputs[$_] eq 'f' ? \$out[$_] : $out[$_] } 0 .. $#outputs;
-        my $detail = Math::RiceMath::Paraxial::FFI::Detail->new;
-        my $status = $native->call(@converted, @pointers, $detail);
-        Math::RiceMath::Paraxial::Error->from_detail($status, $detail) if $status;
-        return [@out] if @out > 1;
-        return $out[0] if $outputs[0] eq 'f';
-        return {map { $_ => $out[0]->$_ } @{$FIELDS{$outputs[0]}}};
+        my $detail   = Math::RiceMath::Paraxial::FFI::Detail->new;
+        my $status   = $native->call( @converted, @pointers, $detail );
+        Math::RiceMath::Paraxial::Error->from_detail( $status, $detail ) if $status;
+        return [@out]                                                    if @out > 1;
+        return $out[0]                                                   if $outputs[0] eq 'f';
+        return { map { $_ => $out[0]->$_ } @{ $FIELDS{ $outputs[0] } } };
     };
 }
 1;
