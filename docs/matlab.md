@@ -16,8 +16,6 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_paraxial_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_paraxial_mex.mex
 ```
 
-In Octave, with the repository root as the current directory:
-
 ```matlab
 root = pwd();
 addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
