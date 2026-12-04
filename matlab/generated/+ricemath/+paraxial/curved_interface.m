@@ -1,4 +1,4 @@
-function result = curved_interface(varargin)
+function [result, err] = curved_interface(varargin)
 % CURVED_INTERFACE C library curved_interface.
 % Usage: result = ricemath.paraxial.curved_interface(curvature, index_before, index_after)
 % Inputs: real single/double arrays or structs with C field names.
@@ -7,7 +7,7 @@ function result = curved_interface(varargin)
 % Outputs: numeric array or struct retaining C field names and input shape.
 % Errors: ricemath:paraxial:<kind>, with the C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_paraxial_call('curved_interface', ...
+    [result, err] = ricemath_paraxial_call('curved_interface', ...
         {{}, {}, {}}, ...
-        {'a', 'b', 'c', 'd'}, varargin{:});
+        {'a', 'b', 'c', 'd'}, nargout, varargin{:});
 end

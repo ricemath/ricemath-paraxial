@@ -1,4 +1,4 @@
-function result = determinant(varargin)
+function [result, err] = determinant(varargin)
 % DETERMINANT C library determinant.
 % Usage: result = ricemath.paraxial.determinant(m)
 % Inputs: real single/double arrays or structs with C field names.
@@ -7,7 +7,7 @@ function result = determinant(varargin)
 % Outputs: numeric array or struct retaining C field names and input shape.
 % Errors: ricemath:paraxial:<kind>, with the C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_paraxial_call('determinant', ...
+    [result, err] = ricemath_paraxial_call('determinant', ...
         {{'a', 'b', 'c', 'd'}}, ...
-        {}, varargin{:});
+        {}, nargout, varargin{:});
 end

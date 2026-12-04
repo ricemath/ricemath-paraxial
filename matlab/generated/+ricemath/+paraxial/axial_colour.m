@@ -1,4 +1,4 @@
-function result = axial_colour(varargin)
+function [result, err] = axial_colour(varargin)
 % AXIAL_COLOUR C library axial_colour.
 % Usage: result = ricemath.paraxial.axial_colour(focal_length, abbe)
 % Inputs: real single/double arrays or structs with C field names.
@@ -7,7 +7,7 @@ function result = axial_colour(varargin)
 % Outputs: numeric array or struct retaining C field names and input shape.
 % Errors: ricemath:paraxial:<kind>, with the C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_paraxial_call('axial_colour', ...
+    [result, err] = ricemath_paraxial_call('axial_colour', ...
         {{}, {}}, ...
-        {}, varargin{:});
+        {}, nargout, varargin{:});
 end

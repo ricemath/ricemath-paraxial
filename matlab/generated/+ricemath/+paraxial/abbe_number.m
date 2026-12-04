@@ -1,4 +1,4 @@
-function result = abbe_number(varargin)
+function [result, err] = abbe_number(varargin)
 % ABBE_NUMBER C library abbe_number.
 % Usage: result = ricemath.paraxial.abbe_number(index_d, index_f, index_c)
 % Inputs: real single/double arrays or structs with C field names.
@@ -7,7 +7,7 @@ function result = abbe_number(varargin)
 % Outputs: numeric array or struct retaining C field names and input shape.
 % Errors: ricemath:paraxial:<kind>, with the C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_paraxial_call('abbe_number', ...
+    [result, err] = ricemath_paraxial_call('abbe_number', ...
         {{}, {}, {}}, ...
-        {}, varargin{:});
+        {}, nargout, varargin{:});
 end
