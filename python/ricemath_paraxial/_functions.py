@@ -12,13 +12,6 @@ from ._native import LIB, PUBLIC_TYPES, STRUCTS, Detail
 
 # Core functions without C exports; deliberately not synthesized in Python.
 SKIPPED = [
-    "mode_overlap",
-    "mode_matching_distances",
-    "system_image",
-    "matrix_from_cardinal",
-    "round_trip_stability",
-    "round_trip_q",
-    "round_trip_gouy",
     "rayleigh_range_m2",
     "divergence_half_angle_m2",
     "gouy_phase_hermite_gauss",

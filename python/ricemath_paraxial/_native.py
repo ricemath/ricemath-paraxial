@@ -106,7 +106,14 @@ secondary_spectrum focal_length:f,partial_1:f,abbe_1:f,partial_2:f,abbe_2:f f
 stop_shift_seidel sums:SeidelSums,e:f SeidelSums
 thin_lens_seidel power:f,lens_index:f,shape:f,position:f,height:f,lagrange:f SeidelSums
 best_form_shape lens_index:f,position:f f
+mode_overlap q1:Complex,q2:Complex f
+system_image m:RayMatrix,object_distance:f Image
+matrix_from_cardinal power:f,front_principal_point:f,back_principal_point:f,index_in:f,index_out:f RayMatrix
+round_trip_stability m:RayMatrix f
+round_trip_q m:RayMatrix Complex
+round_trip_gouy m:RayMatrix f
 mirror_spot_radii length:f,curvature_1:f,curvature_2:f,wavelength:f f,f
+mode_matching_distances waist_in:f,waist_out:f,focal_length:f,wavelength:f,index:f f,f
 system_matrix elements:RayMatrix,elements_len:size RayMatrix
 """
 FUNCTIONS = {}
