@@ -4,3 +4,4 @@ Regenerate dependent headers and wrappers, then run focused C tests and the proj
 Existing head contains all seven exports and their unit, smoke and replay tests; checking inherited implementation and compatibility gates.
 Focused C tests passed: 54 unit, 12 replay, 2 thread tests. Found stale Perl test expecting three C symbols to be absent; updated only C availability expectations and deferred-binding wording.
 Regenerated the C header. MATLAB generator has no --write option; its default write mode succeeds and --check passes without generated changes. Full gate continues.
+Gate has passed fixture checks, lint, workspace tests and C unit/replay/thread tests; continuing no_std and language checks.
