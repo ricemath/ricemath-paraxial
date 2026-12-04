@@ -10,7 +10,7 @@ end
 %!          @() ricemath.paraxial.thin_lens_image(1, 1)};
 %! kinds = {'invalid_input', 'no_value'};
 %! messages = {'invalid input focal_length: must not be 0', ...
-%!             'no value: the object is in the focal plane'};
+%!             'no value: a field of the result is not a finite value of the type'};
 %! for k = 1:numel(calls)
 %!     [result, err] = calls{k}();
 %!     assert(isempty(result) && strcmp(err.kind_name, kinds{k}));
