@@ -17,6 +17,7 @@ sub text {
     close $fh or croak "Cannot close $path: $OS_ERROR";
     return $value;
 }
+#<<<
 my $root    = "$Bin/../..";
 my $header  = text("$root/capi/include/ricemath_paraxial.h");
 my @exports = $header =~ /int32_t\s+rm_paraxial_(\w+)\(/gxms;
@@ -26,14 +27,14 @@ my $source  = text("$root/wasm/src/lib.rs");
 my ($names) = $source =~ /FUNCTION_NAMES.*?=\s*\[(.*?)\];/xms;
 my @names   = $names =~ /c"(\w+)"/gxms;
 my %bound   = map { $_ => 1 } @exports;
-my @missing
-    = qw(rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss achromat_powers matrix_power system_seidel);
+my @missing     = qw(rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss achromat_powers matrix_power system_seidel);
 is( [ sort grep { !$bound{$_} } @names ], [ sort @missing ], 'Exact absent C exports' );
 my $pod = text("$root/perl/lib/Math/RiceMath/Paraxial.pm");
-for my $name (@exports) { like( $pod, qr/\b\Q$name\E\b/xms, "POD covers $name" ); }
-my @table = @Math::RiceMath::Paraxial::FFI::TABLE;
+for my $name (@exports) { like( $pod, qr/\b\Q$name\E\b/xms, "POD covers $name" );
+} my @table = @Math::RiceMath::Paraxial::FFI::TABLE;
 is( scalar @Math::RiceMath::Paraxial::FFI::TABLE, 42, '42 function table rows' );
 my %rows = map { $_->[0] => $_ } @table;
+#>>>
 my ( %seen, %errors );
 
 sub replay {

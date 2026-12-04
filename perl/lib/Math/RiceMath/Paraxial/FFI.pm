@@ -103,9 +103,10 @@ sub library {
 
 sub kind_type {
     my ( $kind, $suffix, $scalar ) = @_;
-    return $scalar  if $kind eq 'f';
-    return 'size_t' if $kind eq 'size';
-    return "record(Math::RiceMath::Paraxial::FFI::$kind$suffix)*";
+    return
+          $kind eq 'f'    ? $scalar
+        : $kind eq 'size' ? 'size_t'
+        :                   "record(Math::RiceMath::Paraxial::FFI::$kind$suffix)*";
 }
 
 sub binding {
