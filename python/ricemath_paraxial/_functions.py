@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Public functions generated from the explicit native prototype table."""
 
 import ctypes as ct
@@ -10,7 +11,7 @@ from ._native import FUNCTIONS as NATIVE_FUNCTIONS
 from ._native import LIB, PUBLIC_TYPES, STRUCTS, Detail
 
 # Core functions without C exports; deliberately not synthesized in Python.
-SKIPPED = (
+SKIPPED = [
     "mode_overlap",
     "mode_matching_distances",
     "system_image",
@@ -25,7 +26,7 @@ SKIPPED = (
     "achromat_powers",
     "matrix_power",
     "system_seidel",
-)
+]
 
 
 def factory(name: str) -> Callable[..., object]:
@@ -36,11 +37,11 @@ def factory(name: str) -> Callable[..., object]:
             inspect.Parameter(
                 n,
                 inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=float if k == "float" else object,
+                annotation=float if k == "f" else object,
             )
             for n, k in inputs
             if k != "size"
-        ]
+        ],
     )
 
     def call(*args: object, **kwargs: object) -> object:
@@ -51,7 +52,7 @@ def factory(name: str) -> Callable[..., object]:
                 converted.append(len(converted[-1]))
                 continue
             value = bound.arguments[parameter]
-            if kind not in {"float", "size"}:
+            if kind not in {"f", "size"}:
                 native = STRUCTS[kind, suffix]
                 if parameter == "elements":
                     value = (native * len(value))(*(native(*astuple(v)) for v in value))
@@ -61,23 +62,18 @@ def factory(name: str) -> Callable[..., object]:
         result, detail = [t() for t in outputs], Detail()
         check(
             getattr(LIB, "rm_paraxial_" + name)(
-                *converted, *(ct.byref(v) for v in result), ct.byref(detail)
+                *converted,
+                *(ct.byref(v) for v in result),
+                ct.byref(detail),
             ),
             detail,
         )
-        values = [
-            PUBLIC_TYPES[type(v).__name__.removesuffix("_f32")](
-                *(
-                    getattr(v, f)
-                    for f in PUBLIC_TYPES[
-                        type(v).__name__.removesuffix("_f32")
-                    ].__dataclass_fields__
-                )
+        values = []
+        for value in result:
+            cls = PUBLIC_TYPES.get(type(value).__name__.removesuffix("_f32"))
+            values.append(
+                cls(*(getattr(value, f) for f in cls.__dataclass_fields__)) if cls else value.value,
             )
-            if isinstance(v, ct.Structure)
-            else v.value
-            for v in result
-        ]
         return values[0] if len(values) == 1 else tuple(values)
 
     call.__name__, call.__doc__ = name, f"Call {name}; lengths share units; angles are radians."

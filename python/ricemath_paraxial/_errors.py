@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Typed exceptions preserve every C detail field for the current call."""
 
 from enum import IntEnum
@@ -15,35 +16,29 @@ class ParaxialError(Exception):
         self.status, self.kind = status, ErrorKind(status & 255)
         self.kind_name = LIB.rm_paraxial_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >> 8 else None
         for bit, name in enumerate(["expected", "found", "index", "expected_value", "found_value"]):
             setattr(self, name, getattr(detail, name) if detail.set & (1 << bit) else None)
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-class InvalidInputError(ParaxialError, ValueError):
-    """An input is outside its domain."""
-
-
-class NoValueError(ParaxialError, ArithmeticError):
-    """Valid inputs have no finite result."""
-
-
-class NullPointerError(ParaxialError):
-    """A required C pointer is null."""
-
-
-class PanicError(ParaxialError):
-    """The native library caught an internal panic."""
-
-
-class UnknownError(ParaxialError):
-    """The native library reported an unrecognized core failure."""
+EXCEPTIONS = {"ParaxialError": ParaxialError, "ErrorKind": ErrorKind}
+for name, parent in (
+    ("InvalidInputError", ValueError),
+    ("NoValueError", ArithmeticError),
+    ("NullPointerError", Exception),
+    ("PanicError", Exception),
+    ("UnknownError", Exception),
+):
+    EXCEPTIONS[name] = type(name, (ParaxialError, parent), {"__module__": __name__})
+globals().update(EXCEPTIONS)
 
 
 def check(code: int, detail: Detail) -> None:
     """Raise the exception corresponding to a nonzero C status."""
     if code:
-        raise (InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError)[
-            (code & 255) - 1
+        raise EXCEPTIONS[
+            ("InvalidInputError", "NoValueError", "NullPointerError", "PanicError", "UnknownError")[
+                (code & 255) - 1
+            ]
         ](code, detail)
