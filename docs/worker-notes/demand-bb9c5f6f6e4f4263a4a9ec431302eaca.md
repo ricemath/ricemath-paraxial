@@ -9,3 +9,4 @@ C99 smoke passed 297 checks; generated header matches and no_std microcontroller
 C microcontroller static library and static/shared examples passed. WASM types and 6,658-row bit replay passed; gate now checks Go and remaining bindings.
 Go lint reports zero issues; Go race tests and benchmarks pass. Gate continues cross builds; cache write warnings are sandbox-only and have not failed checks.
 Go cross builds and all 5,719 Python binding tests passed. Perl syntax and POD checks passed; gate is validating Perl lint and replay, including corrected C-availability expectations.
+Perl passed all 19,661 checks with corrected expectations; MATLAB generation, lint, MEX build and Octave checks passed. Final XLL cross-build and harness checks remain.
