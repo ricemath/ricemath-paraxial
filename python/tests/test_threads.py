@@ -8,7 +8,16 @@ from dataclasses import astuple, is_dataclass
 from time import monotonic
 
 import ricemath_paraxial as rp
-from test_replay import FUNCTIONS, MISSING_C_EXPORTS, ReplayRow, call_arguments, replay_rows, require
+from test_replay import (
+    FUNCTIONS,
+    MISSING_C_EXPORTS,
+    ReplayRow,
+    call_arguments,
+    replay_rows,
+    require,
+)
+
+THREAD_LIMIT_SECONDS = 20
 
 
 def outcome(row: ReplayRow) -> tuple[object, ...]:
@@ -37,4 +46,4 @@ def test_threads_equal_serial_bits() -> None:
     with ThreadPoolExecutor(max_workers=8) as executor:
         concurrent = list(executor.map(outcome, available * 4))
     require(concurrent == serial * 4, "concurrent bits or error class/status/name differ")
-    require(monotonic() - started < 20, "thread replay exceeded 20 seconds")
+    require(monotonic() - started < THREAD_LIMIT_SECONDS, "thread replay exceeded 20 seconds")
