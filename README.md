@@ -129,6 +129,7 @@ The WebAssembly module and JavaScript wrapper expose every function in f64 and f
 They are not published; see [docs/wasm.md](docs/wasm.md) for the build steps and a runnable Node example.
 
 A pure Go port of every function is in `go/` (package `paraxial`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+- [Excel XLL](docs/excel-xll.md)
 
 ## Citations and licence
 
