@@ -1,0 +1,4 @@
+I will extend the fresh-point generator and verification tests for the nine extension specs.
+I will inspect the existing oracle routes and D4 properties before changing the tests.
+I will generate reference rows from the approved oracle and check f64 and f32 tolerances.
+I will run the focused Rust tests and the configured project gate.
