@@ -8,3 +8,4 @@ Generated 1,150 fresh rows using the installed oracle interpreter; added both-pr
 Focused tests exposed a discrete-exponent column error and property bounds that ignored cancellation or the finite phase limit; corrected the encoding and used appropriate propagated bounds and reference-plane direction.
 All 29 focused tests pass in 3.86 seconds, including D4.1-D4.23 in f64/f32; final gate is running. Reviewing generated coverage and deterministic regeneration before handoff.
 Strengthened coverage to require every output component and compare numeric input tuples against tests/data, including discrete exponents. The gate has passed formatting, workspace Clippy and lint checks and is running workspace tests.
+- 2026-12-06T23:59:01Z launcher: no commit for 68 s; 636 s elapsed. Files changed so far: docs/worker-notes/demand-9b010fb7a7854dc4bd7c30f4d8c87c8f.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
