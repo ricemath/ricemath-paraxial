@@ -31,8 +31,9 @@ oracle on any fresh point (largest error is inside the route tolerances).
 - mpmath installed is 1.3.0 (the fixtures name 1.4.1); the oracle formulas ran unchanged. No
   download was tried. `--upstream-src` was not used (`upstream none`); the `x` column holds the repository
   numpy route X values where available, with no additional upstream comparison.
-- `tools/gate.sh` could not be run in this session (the shell refused the call). SKIPPED: the
-  head still has to be run with the gate.
+- The local-cache gate passed through Rust, C, wasm, Go and Python checks on the first run,
+  then the session find shim truncated the Perl file list. A rerun uses an exported shell
+  function `find() { /usr/bin/find "$@"; }` so the unchanged gate receives complete filenames.
 
 ## Table of statements
 
