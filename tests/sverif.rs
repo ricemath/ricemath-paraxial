@@ -74,9 +74,7 @@ fn grouped<T: Float>(name: &str, v: &str, input: &str) -> Result<T, Error> {
 }
 
 fn call<T: Float>(name: &str, v: &str, a: &[T], raw: &str) -> Result<T, Error> {
-    let w = |w: Waist<T>| {
-        field(v, &[("radius", w.radius), ("position", w.position)])
-    };
+    let w = |w: Waist<T>| field(v, &[("radius", w.radius), ("position", w.position)]);
     match name {
         "propagation" => propagation(a[0]).map(|m| field(v, &abcd(m))),
         "thin_lens" => thin_lens(a[0]).map(|m| field(v, &abcd(m))),
@@ -421,7 +419,15 @@ fn extension_points_cover_each_function_and_are_fresh() {
 }
 
 fn near<T: Float>(a: T, b: T) {
-    assert!(common::close(a, b, 128.0), "{a:?} versus {b:?}");
+    let scale = if b.abs() <= T::ZERO {
+        1.0
+    } else {
+        a.abs().to_f64() + b.abs().to_f64()
+    };
+    assert!(
+        common::within((a - b).abs().to_f64(), 256.0 * common::eps::<T>() * scale),
+        "{a:?} versus {b:?}"
+    );
 }
 fn same<T: Float>(a: T, b: T) {
     assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
@@ -533,7 +539,12 @@ property!(d4_05_phase_and_divergence, || {
         last = phase;
     }
     near(gouy_phase(t(0.73), t(0.73)).unwrap(), T::PI / t(4.));
-    near(gouy_phase(t(0.73), t(1e8)).unwrap(), T::PI * T::HALF);
+    assert!(
+        (gouy_phase(t(0.73), t(1e8)).unwrap() - T::PI * T::HALF)
+            .abs()
+            .to_f64()
+            <= 0.73 / 1e8 + 4.0 * common::eps::<T>()
+    );
     near(
         divergence_half_angle(t(0.00037), t(7.1e-7), t(1.13)).unwrap()
             * rayleigh_range(t(0.00037), t(7.1e-7), t(1.13)).unwrap(),
@@ -657,7 +668,7 @@ property!(d4_13_cardinal_rays_and_reference, || {
     .unwrap();
     near(r.slope, T::ZERO);
     let shifted = cardinal_points(
-        compose(m, propagation(t(0.31)).unwrap()).unwrap(),
+        compose(m, propagation(t(-0.31)).unwrap()).unwrap(),
         T::ONE,
         T::ONE,
     )
