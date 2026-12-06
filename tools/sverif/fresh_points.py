@@ -10,8 +10,8 @@ Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD [--upstream-src PATH
 import argparse
 import importlib.util
 import pathlib
-import random
 import sys
+from types import ModuleType
 
 import mpmath as mp
 import numpy as np
@@ -21,7 +21,7 @@ ORACLE = ROOT / "tools" / "oracle"
 PER_FUNCTION = 5
 
 
-def load(name: str):
+def load(name: str) -> ModuleType:
     """Load a module of tools/oracle by path."""
     sys.path.insert(0, str(ORACLE))
     spec = importlib.util.spec_from_file_location(name, ORACLE / f"{name}.py")
@@ -37,7 +37,7 @@ def fixture_inputs(name: str) -> tuple[dict[str, list[list[float]]], set[tuple[s
     seen: set[tuple[str, tuple]] = set()
     path = ROOT / "tests" / "fixtures" / name
     for line in path.read_text(encoding="utf-8").splitlines():
-        if line.startswith("#") or line.startswith("function\t"):
+        if line.startswith(("#", "function\t")):
             continue
         f = line.split("\t")
         a = [float(v) for v in f[2].split(";")] if f[2] != "-" else []
@@ -48,7 +48,7 @@ def fixture_inputs(name: str) -> tuple[dict[str, list[list[float]]], set[tuple[s
 
 
 def extra_rows() -> dict[str, list[list[float]]]:
-    """Inputs on each side of a regime change (inputs only, never a result)."""
+    """Return inputs on each side of a regime change, never reference results."""
     rows: dict[str, list[list[float]]] = {}
     for g in (1 - 3e-6, 1 + 3e-6, 3e-6, -3e-6):  # edges of the stable region, g1 = g2 = g
         c = (1 - g) / 1.3
@@ -80,13 +80,16 @@ def main() -> None:
         seen_r = {(n, tuple(typ.r(v) for v in a)) for n, a in seen}
         extra = extra_rows()
         gen = gf.Gen(typ)
-        rng = random.Random(20261206)
+        rng = np.random.default_rng(20261206)
         for name, spec in specs.items():
             base = valid.get(name, [])
             cands = []
             for a in base:
                 u = [rng.uniform(0.55, 1.8) for _ in a]
-                cands.append([v * k if v != 0 else rng.choice([-1, 1]) * 1e-3 for v, k in zip(a, u)])
+                cands.append([
+                    v * k if v != 0 else rng.choice([-1, 1]) * 1e-3
+                    for v, k in zip(a, u, strict=True)
+                ])
             rng.shuffle(cands)
             cands = extra.get(name, [])[:4] + cands
             chosen = []
