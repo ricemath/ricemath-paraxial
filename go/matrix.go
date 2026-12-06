@@ -39,21 +39,21 @@ func CurvedMirror[T Float](curvature T) (RayMatrix[T], error) {
 	return matrixValue(NewRayMatrix(T(1), T(0), -(curvature*T(2)), T(1)), checkFinite("curvature", curvature))
 }
 
-// CurvedInterface returns [[1,0],[(n1-n2)*c/n2,n1/n2]]: c is inverse length (centre after surface positive), n dimensionless.
+// CurvedInterface returns [[1,0],[(n1-n2)*c/n2,n1/n2]]: c is inverse length (center after surface positive), n dimensionless.
 // Nonfinite curvature or nonpositive/nonfinite indices give ErrInvalidInput; overflow gives ErrNoValue.
-func CurvedInterface[T Float](curvature T, indexBefore T, indexAfter T) (RayMatrix[T], error) {
+func CurvedInterface[T Float](curvature, indexBefore, indexAfter T) (RayMatrix[T], error) {
 	return matrixValue(NewRayMatrix(T(1), T(0), T((indexBefore-indexAfter)*curvature)/indexAfter, indexBefore/indexAfter), checkFinite("curvature", curvature), checkPositive("index_before", indexBefore), checkPositive("index_after", indexAfter))
 }
 
 // Compose returns second*first, with first met first. A/D are dimensionless, B length, C inverse length.
 // Nonfinite inputs give ErrInvalidInput (second before first); nonfinite outputs give ErrNoValue.
-func Compose[T Float](second RayMatrix[T], first RayMatrix[T]) (RayMatrix[T], error) {
+func Compose[T Float](second, first RayMatrix[T]) (RayMatrix[T], error) {
 	return matrixValue(product(second, first), checkMatrix("second", second), checkMatrix("first", first))
 }
 
 // GrinMedium returns [[cos(gL),L*sinc(gL)],[-g*sin(gL),cos(gL)]]: L is length, g nonnegative inverse length.
 // Nonfinite inputs/negative g give ErrInvalidInput; nonfinite gL/output gives ErrNoValue; g=0 gives propagation.
-func GrinMedium[T Float](length T, gradient T) (RayMatrix[T], error) {
+func GrinMedium[T Float](length, gradient T) (RayMatrix[T], error) {
 	if e := cmp.Or(checkFinite("length", length), checkFinite("gradient", gradient), invalidWhen(gradient < 0, "gradient", "must be nonnegative")); e != nil {
 		return RayMatrix[T]{}, e
 	}
@@ -119,7 +119,7 @@ func TraceRay[T Float](m RayMatrix[T], ray Ray[T]) (Ray[T], error) {
 // Curvature is inverse length, indices dimensionless, height length, slope tan(U). Nonfinite inputs
 // or nonpositive indices give ErrInvalidInput in argument order; missed near sphere branch,
 // total internal reflection, backward incidence/output or nonfinite results give ErrNoValue.
-func RealRefract[T Float](curvature T, indexBefore T, indexAfter T, ray Ray[T]) (Ray[T], error) {
+func RealRefract[T Float](curvature, indexBefore, indexAfter T, ray Ray[T]) (Ray[T], error) {
 	if e := cmp.Or(checkFinite("curvature", curvature), checkPositive("index_before", indexBefore), checkPositive("index_after", indexAfter), checkRay("ray", ray)); e != nil {
 		return Ray[T]{}, e
 	}
