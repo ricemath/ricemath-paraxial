@@ -8,15 +8,17 @@ mod common;
 
 use common::{abcd, args, complex, eps, field, matrices, matrix, num, opt, ray, waist, within};
 use ricemath_paraxial::{
-    beam_radius, cardinal_points, cavity_waist, compose, curved_interface, curved_mirror,
-    determinant, divergence_half_angle, g_parameter, gouy_phase, gouy_phase_one_pass,
-    mirror_spot_radii, propagation, rayleigh_range, surface_seidel, system_matrix, thick_lens_focal_length,
-    thick_lens_matrix, thin_lens, thin_lens_image, trace_ray, transform_q, waist_after_system,
-    waist_from_beam, wavefront_curvature, Error, Float,
+    Error, Float, beam_radius, cardinal_points, cavity_waist, compose, curved_interface,
+    curved_mirror, determinant, divergence_half_angle, g_parameter, gouy_phase,
+    gouy_phase_one_pass, mirror_spot_radii, propagation, rayleigh_range, surface_seidel,
+    system_matrix, thick_lens_focal_length, thick_lens_matrix, thin_lens, thin_lens_image,
+    trace_ray, transform_q, waist_after_system, waist_from_beam, wavefront_curvature,
 };
 
 fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
-    let w = |w: ricemath_paraxial::Waist<T>| field(v, &[("radius", w.radius), ("position", w.position)]);
+    let w = |w: ricemath_paraxial::Waist<T>| {
+        field(v, &[("radius", w.radius), ("position", w.position)])
+    };
     match name {
         "propagation" => propagation(a[0]).map(|m| field(v, &abcd(m))),
         "thin_lens" => thin_lens(a[0]).map(|m| field(v, &abcd(m))),
@@ -47,8 +49,12 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
             thick_lens_matrix(a[0], a[1], a[2], a[3], a[4]).map(|m| field(v, &abcd(m)))
         }
         "thick_lens_focal_length" => thick_lens_focal_length(a[0], a[1], a[2], a[3], a[4]),
-        "thin_lens_image" => thin_lens_image(a[0], a[1])
-            .map(|i| field(v, &[("distance", i.distance), ("magnification", i.magnification)])),
+        "thin_lens_image" => thin_lens_image(a[0], a[1]).map(|i| {
+            field(
+                v,
+                &[("distance", i.distance), ("magnification", i.magnification)],
+            )
+        }),
         "cardinal_points" => cardinal_points(matrix(&a[0..4]), a[4], a[5]).map(|c| {
             field(
                 v,
@@ -83,7 +89,10 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Result<T, Error> {
 
 /// Replays the rows of one type of the generated file; returns the failures and the row count.
 fn fresh<T: Float>(kind: &str, only: Option<&str>) -> (Vec<String>, usize) {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let _columns = lines.next().expect("column line");
@@ -100,7 +109,9 @@ fn fresh<T: Float>(kind: &str, only: Option<&str>) -> (Vec<String>, usize) {
         let got = call::<T>(f[1], f[2], &a);
         if f[4] != "-" {
             let ok = match f[4].strip_prefix("InvalidInput:") {
-                Some(name) => matches!(&got, Err(Error::InvalidInput { name: n, .. }) if *n == name),
+                Some(name) => {
+                    matches!(&got, Err(Error::InvalidInput { name: n, .. }) if *n == name)
+                }
                 None => matches!(got, Err(Error::NoValue { .. })),
             };
             if !ok {
@@ -114,7 +125,9 @@ fn fresh<T: Float>(kind: &str, only: Option<&str>) -> (Vec<String>, usize) {
             Ok(y) => {
                 let y = y.to_f64();
                 if !within((y - o).abs(), bound) {
-                    failures.push(format!("{at}: route O: got {y:e}, oracle {o:e}, bound {bound:e}"));
+                    failures.push(format!(
+                        "{at}: route O: got {y:e}, oracle {o:e}, bound {bound:e}"
+                    ));
                 }
                 if let Some(x) = opt(f[8]) {
                     if !within((y - x).abs(), bound + (x - o).abs()) {
@@ -145,27 +158,48 @@ fn fresh_points_f32() {
 
 #[test]
 fn fresh_points_are_not_fixture_rows() {
-    let fx = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv"))
-        .unwrap();
-    let fx32 = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values_f32.tsv"))
-        .unwrap();
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let fx = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/values.tsv"
+    ))
+    .unwrap();
+    let fx32 = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/values_f32.tsv"
+    ))
+    .unwrap();
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = std::fs::read_to_string(path).unwrap();
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py 2"));
     for l in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = l.split('\t').collect();
         let hay = if f[0] == "f32" { &fx32 } else { &fx };
         let key = format!("{}\t{}\t{}\t", f[1], f[2], f[3]);
-        assert!(!hay.contains(&key) && !hay.contains(&format!("{}\t-\t{}\t", f[1], f[3])), "{l}");
+        assert!(
+            !hay.contains(&key) && !hay.contains(&format!("{}\t-\t{}\t", f[1], f[3])),
+            "{l}"
+        );
     }
 }
 
 #[test]
 fn error_variants_of_bad_inputs() {
     let nan = f64::NAN;
-    assert!(matches!(thin_lens(0.0_f64), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        thin_lens(0.0_f64),
+        Err(Error::InvalidInput { .. })
+    ));
     assert!(matches!(propagation(nan), Err(Error::InvalidInput { .. })));
-    assert!(matches!(rayleigh_range(1.0_f64, 0.0, 1.0), Err(Error::InvalidInput { .. })));
-    assert!(matches!(g_parameter(-1.0_f64, 0.5), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        rayleigh_range(1.0_f64, 0.0, 1.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        g_parameter(-1.0_f64, 0.5),
+        Err(Error::InvalidInput { .. })
+    ));
     assert!(matches!(thin_lens(nan), Err(Error::InvalidInput { .. })));
 }
