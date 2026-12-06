@@ -681,7 +681,7 @@ macro_rules! remaining_replay {
                 }
             }
             assert_eq!(counts.len(), 7);
-            assert!(skipped > 0);
+            assert_eq!(skipped, 0, "every fixture function must be replayed");
             eprintln!("{counts:?}; {skipped} skipped");
         }
     };
