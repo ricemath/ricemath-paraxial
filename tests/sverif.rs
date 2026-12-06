@@ -203,3 +203,43 @@ fn error_variants_of_bad_inputs() {
     ));
     assert!(matches!(thin_lens(nan), Err(Error::InvalidInput { .. })));
 }
+
+const EXTENSIONS: &[&str] = &[
+    "mode_overlap", "mode_matching_distances", "system_image", "matrix_from_cardinal",
+    "round_trip_stability", "round_trip_q", "round_trip_gouy", "rayleigh_range_m2",
+    "divergence_half_angle_m2", "gouy_phase_hermite_gauss", "gouy_phase_laguerre_gauss",
+    "abbe_number", "partial_dispersion", "axial_colour", "achromat_powers",
+    "secondary_spectrum", "grin_medium", "matrix_power", "real_refract", "real_transfer",
+    "system_seidel", "stop_shift_seidel", "thin_lens_seidel", "best_form_shape",
+];
+
+#[test]
+fn extension_points_cover_each_function_and_are_fresh() {
+    let fresh = include_str!("sverif/generated/fresh_points.tsv");
+    for kind in ["f64", "f32"] {
+        let suffix = if kind == "f32" { "_f32" } else { "" };
+        let data: Vec<String> = ["mode_matching", "system_image", "round_trip", "m2_beam",
+            "chromatic", "grin_power", "real_ray", "system_seidel", "thin_lens_seidel"]
+            .iter().map(|name| std::fs::read_to_string(format!(
+                "{}/tests/data/{name}{suffix}.tsv", env!("CARGO_MANIFEST_DIR")
+            )).unwrap()).collect();
+        for name in EXTENSIONS {
+            let mut inputs = std::collections::BTreeSet::new();
+            for line in fresh.lines().filter(|l| !l.starts_with('#')).skip(1) {
+                let c: Vec<_> = line.split('\t').collect();
+                if c[0] != kind || c[1] != *name { continue; }
+                assert_eq!(c[4], "-", "valid extension input: {line}");
+                inputs.insert(c[3]);
+                for text in &data {
+                    for old in text.lines().filter(|l| !l.starts_with('#')) {
+                        let f: Vec<_> = old.split('\t').collect();
+                        if f[0] != *name { continue; }
+                        let old_input = if matches!(*name, "system_image" | "matrix_from_cardinal" | "grin_medium" | "matrix_power") { f[1] } else { f[2] };
+                        assert_ne!(c[3], old_input, "fresh input: {line}");
+                    }
+                }
+            }
+            assert!((3..=6).contains(&inputs.len()), "{kind} {name}: {} inputs", inputs.len());
+        }
+    }
+}

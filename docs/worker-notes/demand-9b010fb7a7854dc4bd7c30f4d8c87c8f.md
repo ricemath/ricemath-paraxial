@@ -2,3 +2,4 @@ I will extend the fresh-point generator and verification tests for the nine exte
 I will inspect the existing oracle routes and D4 properties before changing the tests.
 I will generate reference rows from the approved oracle and check f64 and f32 tolerances.
 I will run the focused Rust tests and the configured project gate.
+Inspected all nine extension oracle formats and D4.1-D4.23; extending the shared replay with grouped Seidel inputs and component coverage assertions first.
