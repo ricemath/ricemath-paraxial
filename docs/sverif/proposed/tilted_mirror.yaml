@@ -1,0 +1,28 @@
+# Draft spec (not checked by tools/check_specs.py). Candidate 8 of docs/sverif/expansion.md.
+name: tilted_mirror
+module: matrix
+status: proposed
+row: TILTED-MIRROR-POWERS
+functions: [tilted_mirror_power_tangential, tilted_mirror_power_sagittal]
+signatures: |
+  pub fn tilted_mirror_power_tangential<T: Float>(curvature: T, incidence_angle: T) -> Result<T, Error>
+  pub fn tilted_mirror_power_sagittal<T: Float>(curvature: T, incidence_angle: T) -> Result<T, Error>
+summary: "the effective power of a curved mirror used at an angle of incidence, in the plane of incidence and across it"
+fixture: "none yet; a later row adds values from tools/oracle (no hand-typed value)"
+formula: "tangential power = 2 c / cos(theta); sagittal power = 2 c cos(theta); c the curvature of the mirror (C2 in PLAN.md); cos through libm"
+range_note: "curvature finite (0 gives power 0); incidence_angle finite with abs < pi/2 (else InvalidInput with the name); NoValue for a result that is not finite"
+citations:
+  - source: "H. Kogelnik and T. Li, Laser beams and resonators (paper)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits"
+    test: tests/matrix.rs
+  - route: X
+    what: "numpy float64"
+    test: tests/matrix.rs
+  - route: P
+    what: "at angle 0 both powers equal 2 c, the power of curved_mirror; the product of the two powers is 4 c^2; the powers are even in the angle; f32 agrees with f64"
+    test: tests/matrix.rs
+types: [f32, f64]

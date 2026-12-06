@@ -1,0 +1,28 @@
+# Draft spec (not checked by tools/check_specs.py). Candidate 5 of docs/sverif/expansion.md.
+name: lensmaker
+module: lens
+status: proposed
+row: LENSMAKER-FORMS
+functions: [lensmaker_power, lensmaker_second_curvature]
+signatures: |
+  pub fn lensmaker_power<T: Float>(index: T, curvature1: T, curvature2: T) -> Result<T, Error>
+  pub fn lensmaker_second_curvature<T: Float>(index: T, curvature1: T, power: T) -> Result<T, Error>
+summary: "the power of a thin lens in air from its index and surface curvatures, and the second curvature for a wanted power"
+fixture: "none yet; a later row adds values from tools/oracle (no hand-typed value)"
+formula: "power = (n - 1)(c1 - c2) with the curvature sign rule of C2 in PLAN.md; c2 = c1 - power / (n - 1)"
+range_note: "index finite and > 0 (else InvalidInput with the name); curvatures and power finite; index = 1 gives NoValue for the second curvature; NoValue for a result that is not finite"
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics (book)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits"
+    test: tests/lens.rs
+  - route: X
+    what: "numpy float64"
+    test: tests/lens.rs
+  - route: P
+    what: "the second curvature of the power gives back c2; for a thin lens of small thickness, 1 / thick_lens_focal_length agrees with the power within the thickness term; a symmetric biconvex lens has positive power"
+    test: tests/lens.rs
+types: [f32, f64]

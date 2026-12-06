@@ -1,0 +1,27 @@
+# Draft spec (not checked by tools/check_specs.py). Candidate 7 of docs/sverif/expansion.md.
+name: lagrange_invariant
+module: cardinal
+status: proposed
+row: LAGRANGE-INVARIANT
+functions: [lagrange_invariant]
+signatures: |
+  pub fn lagrange_invariant<T: Float>(marginal: Ray<T>, chief: Ray<T>, index: T) -> Result<T, Error>
+summary: "the Lagrange (optical) invariant of a marginal ray and a chief ray at one plane"
+fixture: "none yet; a later row adds values from tools/oracle (no hand-typed value)"
+formula: "H = n (y_m u_c - y_c u_m), with the heights y and the slopes u in the medium of index n (C2 in PLAN.md)"
+range_note: "rays finite (else InvalidInput, name marginal or chief); index finite and > 0; NoValue for a result that is not finite"
+citations:
+  - source: "M. Born and E. Wolf, Principles of Optics (book)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits"
+    test: tests/cardinal.rs
+  - route: X
+    what: "numpy float64"
+    test: tests/cardinal.rs
+  - route: P
+    what: "H is the same after propagation, a thin lens and a refracting surface (trace both rays with trace_ray and the new index); H changes sign when the two rays swap"
+    test: tests/cardinal.rs
+types: [f32, f64]
