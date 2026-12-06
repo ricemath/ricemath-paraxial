@@ -49,13 +49,12 @@ O (mpmath, 60 digits), X (numpy, float64), P (properties of the crate).
 
 ## Draft specs
 
-Six drafts with `status: proposed` are in `docs/sverif/proposed/`. They are not in `spec/`, so
+Five drafts with `status: proposed` are in `docs/sverif/proposed/`. They are not in `spec/`, so
 `tools/check_specs.py` does not read them.
 
 - `gaussian_inverse.yaml`: candidates 1, 2, 3 (group G1).
 - `beam_width_convert.yaml`: candidate 4.
 - `lensmaker.yaml`: candidate 5.
-- `trace_ray_path.yaml`: candidate 6.
 - `lagrange_invariant.yaml`: candidate 7.
 - `tilted_mirror.yaml`: candidate 8.
 
@@ -68,12 +67,10 @@ Six drafts with `status: proposed` are in `docs/sverif/proposed/`. They are not 
    `thin_lens` in `matrix` should get a power-based entry.
 3. `beam_width_convert` (4): 1 core row. Decide: the constant `sqrt(2 ln 2)` is computed through `libm`,
    and whether D4-sigma and 10/90 widths are in scope.
-4. `trace_ray_path` (6): 1 core row, no oracle needed beyond `trace_ray`. Decide: the error for an `out` slice of
-   the wrong length (name `out`), and the C ABI form of a caller buffer.
-5. `lagrange_invariant` (7): 1 core row. Decide: the sign rule for the pair (marginal, chief), and the
+4. `lagrange_invariant` (7): 1 core row. Decide: the sign rule for the pair (marginal, chief), and the
    use of the slope in the medium (C2), not the reduced slope.
-6. `tilted_mirror` (8): 1 core row. Decide: one function with two results (needs a type) or two
+5. `tilted_mirror` (8): 1 core row. Decide: one function with two results (needs a type) or two
    functions (as drafted), and the sign of the angle (only `cos` is used).
 
-Not drafted, in order of value: 13 (pupils), 14 (diffraction formulas, owner check), 9 and 10 (new types:
+Not drafted, in order of value: 6 (batch `trace_ray_path`; decide the error for a wrong `out` length), 13 (pupils), 14 (diffraction formulas, owner check), 9 and 10 (new types:
 owner must allow a type row first), 11 (scope of real tracing), 16 and 15 (other crates), 12 (owner decision).
