@@ -226,7 +226,7 @@ export async function load(source) {
   let instance;
   if (source instanceof WebAssembly.Module) instance = await WebAssembly.instantiate(source, {});
   else instance = (await WebAssembly.instantiate(/** @type {BufferSource} */ (source), {})).instance;
-  const exports = /** @type {WasmExports} */ (instance.exports);
+  const { exports } = /** @type {{exports: WasmExports}} */ (instance);
   /** @param {number} address */
   const text = (address) => readText(exports.memory, address);
   const count = exports.rm_paraxial_wasm_function_count();
