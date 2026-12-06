@@ -534,7 +534,7 @@ macro_rules! supplemental {
                 (include_str!($trip), 2, $trip_rows),
             ] {
                 let (replayed, skipped) = $test::replay(data, layout);
-                assert!(replayed >= expected_rows, "missing baseline fixture rows");
+                assert_eq!((replayed, skipped), (expected_rows, 0), "every fixture row must be replayed");
                 eprintln!("{}: {replayed} replayed, {skipped} skipped", stringify!($test));
             }
         }
@@ -542,25 +542,18 @@ macro_rules! supplemental {
             use super::*;
 
             #[test]
-            fn later_functions_are_skipped() {
+            fn unknown_functions_are_rejected() {
                 let data = include_str!($mode)
                     .replace("mode_overlap", "future_overlap")
                     .replace("mode_matching_distances", "future_matching");
-                assert_eq!(replay(&data, 0), (0, 40));
+                assert!(std::panic::catch_unwind(|| replay(&data, 0)).is_err());
             }
 
             pub(super) fn replay(data: &str, layout: u8) -> (usize, usize) {
                 let mut count = 0;
-                let mut skipped = 0;
+
                 for line in data.lines().filter(|line| !line.starts_with('#')) {
                     let cells: Vec<_> = line.split('\t').collect();
-                    if !matches!(cells.first().copied(),
-                        Some("mode_overlap" | "mode_matching_distances" | "system_image" |
-                             "matrix_from_cardinal" | "round_trip_stability" |
-                             "round_trip_q" | "round_trip_gouy")) {
-                        skipped += 1;
-                        continue;
-                    }
                     let (function, input, error) = match (layout, cells.as_slice()) {
                         (0 | 2, [f, _, a, e, ..]) => (*f, *a, *e),
                         (1, [f, a, e, ..]) => (*f, *a, *e),
@@ -584,7 +577,7 @@ macro_rules! supplemental {
                     assert!(ok && args.next().is_none(), "{line}");
                     count += 1;
                 }
-                (count, skipped)
+                (count, 0)
             }
         }
     };
@@ -613,12 +606,17 @@ macro_rules! text_input {
         <$t>::from_f64($a.next().expect("scalar").parse().expect("number"))
     };
     (Ray, $a:ident, $t:ty) => {
-        RmParaxialRay { height: text_input!(T, $a, $t), slope: text_input!(T, $a, $t) }
+        RmParaxialRay {
+            height: text_input!(T, $a, $t),
+            slope: text_input!(T, $a, $t),
+        }
     };
     (SeidelSums, $a:ident, $t:ty) => {
         RmParaxialSeidelSums {
-            spherical: text_input!(T, $a, $t), coma: text_input!(T, $a, $t),
-            astigmatism: text_input!(T, $a, $t), petzval: text_input!(T, $a, $t),
+            spherical: text_input!(T, $a, $t),
+            coma: text_input!(T, $a, $t),
+            astigmatism: text_input!(T, $a, $t),
+            petzval: text_input!(T, $a, $t),
             distortion: text_input!(T, $a, $t),
         }
     };
@@ -645,7 +643,7 @@ macro_rules! remaining_replay {
         #[test]
         fn $test() {
             let mut counts = std::collections::BTreeMap::new();
-            for (data, layout) in [(include_str!(concat!("../../tests/data/m2_beam", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/chromatic", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/grin_power", $suffix, ".tsv")), 1), (include_str!(concat!("../../tests/data/system_seidel", $suffix, ".tsv")), 2)] {
+            for (data, layout) in [(include_str!(concat!("../../tests/data/m2_beam", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/chromatic", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/grin_power", $suffix, ".tsv")), 1), (include_str!(concat!("../../tests/data/system_seidel", $suffix, ".tsv")), 2), (include_str!(concat!("../../tests/data/real_ray", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/thin_lens_seidel", $suffix, ".tsv")), 0)] {
                 for line in data.lines().filter(|l| !l.starts_with('#')) {
                     let cells: Vec<_> = line.split('\t').collect();
                     let function = *cells.first().expect("function");
