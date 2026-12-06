@@ -339,78 +339,78 @@ macro_rules! property {
 }
 
 property!(d4_01_products_and_order, || {
-    let p = propagation(T::from_f64(.37)).unwrap();
-    let q = propagation(T::from_f64(-.19)).unwrap();
-    let l = thin_lens(T::from_f64(.61)).unwrap();
-    matrix_near(compose(p,q).unwrap(), propagation(T::from_f64(.18)).unwrap());
+    let p = propagation(T::from_f64(0.37)).unwrap();
+    let q = propagation(T::from_f64(-0.19)).unwrap();
+    let l = thin_lens(T::from_f64(0.61)).unwrap();
+    matrix_near(compose(p,q).unwrap(), propagation(T::from_f64(0.18)).unwrap());
     matrix_near(system_matrix::<T>(&[]).unwrap(), RayMatrix::identity());
     matrix_near(compose(l,compose(p,q).unwrap()).unwrap(), compose(compose(l,p).unwrap(),q).unwrap());
-    let r = Ray::new(T::from_f64(.23), T::from_f64(-.17));
+    let r = Ray::new(T::from_f64(0.23), T::from_f64(-0.17));
     let a = trace_ray(compose(l,p).unwrap(),r).unwrap();
     let b = trace_ray(l,trace_ray(p,r).unwrap()).unwrap();
     near(a.height,b.height); near(a.slope,b.slope);
 });
 property!(d4_02_determinants, || {
     let t = T::from_f64;
-    let m = curved_interface(t(-.31),t(1.07),t(1.61)).unwrap();
+    let m = curved_interface(t(-0.31),t(1.07),t(1.61)).unwrap();
     near(determinant(m).unwrap(),t(1.07)/t(1.61));
-    for p in [propagation(t(.37)).unwrap(),thin_lens(t(-.71)).unwrap(),curved_mirror(t(.29)).unwrap()] {
+    for p in [propagation(t(0.37)).unwrap(),thin_lens(t(-0.71)).unwrap(),curved_mirror(t(0.29)).unwrap()] {
         near(determinant(p).unwrap(),T::ONE);
         near(determinant(compose(m,p).unwrap()).unwrap(),determinant(m).unwrap()*determinant(p).unwrap());
     }
 });
 property!(d4_03_focus_and_mirror, || {
     let t = T::from_f64;
-    for c in [-.37,.61] {
+    for c in [-0.37,0.61] {
         let f = T::ONE/(T::TWO*t(c));
         let lens = thin_lens(f).unwrap();
         matrix_near(lens,curved_mirror(t(c)).unwrap());
-        near(trace_ray(compose(propagation(f).unwrap(),lens).unwrap(),Ray::new(t(.29),T::ZERO)).unwrap().height,T::ZERO);
+        near(trace_ray(compose(propagation(f).unwrap(),lens).unwrap(),Ray::new(t(0.29),T::ZERO)).unwrap().height,T::ZERO);
     }
 });
 property!(d4_04_gaussian_symmetries_and_curvature_maximum, || {
     let t = T::from_f64;
-    for z in [.23,.73,1.91] {
-        near(beam_radius(t(.17),t(.73),t(z)).unwrap(),beam_radius(t(.17),t(.73),t(-z)).unwrap());
-        near(wavefront_curvature(t(.73),t(z)).unwrap(),-wavefront_curvature(t(.73),t(-z)).unwrap());
+    for z in [0.23,0.73,1.91] {
+        near(beam_radius(t(0.17),t(0.73),t(z)).unwrap(),beam_radius(t(0.17),t(0.73),t(-z)).unwrap());
+        near(wavefront_curvature(t(0.73),t(z)).unwrap(),-wavefront_curvature(t(0.73),t(-z)).unwrap());
     }
-    near(beam_radius(t(.17),t(.73),t(.73)).unwrap(),t(.17)*T::TWO.sqrt());
-    let curvature = |z| wavefront_curvature(t(.73),t(z)).unwrap();
-    assert!(curvature(.36)<curvature(.72) && curvature(.72)<=curvature(.73));
-    assert!(curvature(.73)>=curvature(.74) && curvature(.74)>curvature(1.46));
+    near(beam_radius(t(0.17),t(0.73),t(0.73)).unwrap(),t(0.17)*T::TWO.sqrt());
+    let curvature = |z| wavefront_curvature(t(0.73),t(z)).unwrap();
+    assert!(curvature(0.36)<curvature(0.72) && curvature(0.72)<=curvature(0.73));
+    assert!(curvature(0.73)>=curvature(0.74) && curvature(0.74)>curvature(1.46));
 });
 property!(d4_05_phase_and_divergence, || {
     let t = T::from_f64;
     let mut last = -T::PI;
-    for z in [-1e8,-2.7,-.73,0.,.73,2.7,1e8] {
-        let phase = gouy_phase(t(.73),t(z)).unwrap();
-        near(phase,-gouy_phase(t(.73),t(-z)).unwrap());
+    for z in [-1e8,-2.7,-0.73,0.,0.73,2.7,1e8] {
+        let phase = gouy_phase(t(0.73),t(z)).unwrap();
+        near(phase,-gouy_phase(t(0.73),t(-z)).unwrap());
         assert!(phase>=last); last=phase;
     }
-    near(gouy_phase(t(.73),t(.73)).unwrap(),T::PI/t(4.));
-    near(gouy_phase(t(.73),t(1e8)).unwrap(),T::PI*T::HALF);
-    near(divergence_half_angle(t(.00037),t(7.1e-7),t(1.13)).unwrap()*rayleigh_range(t(.00037),t(7.1e-7),t(1.13)).unwrap(),t(.00037));
+    near(gouy_phase(t(0.73),t(0.73)).unwrap(),T::PI/t(4.));
+    near(gouy_phase(t(0.73),t(1e8)).unwrap(),T::PI*T::HALF);
+    near(divergence_half_angle(t(0.00037),t(7.1e-7),t(1.13)).unwrap()*rayleigh_range(t(0.00037),t(7.1e-7),t(1.13)).unwrap(),t(0.00037));
 });
 property!(d4_06_reconstruct_waist, || {
     let t=T::from_f64;
-    let (w,lam,n)=(t(.00037),t(7.1e-7),t(1.13));
+    let (w,lam,n)=(t(0.00037),t(7.1e-7),t(1.13));
     let zr=rayleigh_range(w,lam,n).unwrap();
-    for z in [-.91,0.,.43] {
+    for z in [-0.91,0.,0.43] {
         let z=t(z);
         let out=waist_from_beam(beam_radius(w,zr,z).unwrap(),wavefront_curvature(zr,z).unwrap(),lam,n).unwrap();
         near(out.radius,w); near(out.position,-z);
     }
 });
 property!(d4_07_q_composition, || {
-    let t=T::from_f64; let q=Complex::new(t(-.31),t(.73));
+    let t=T::from_f64; let q=Complex::new(t(-0.31),t(0.73));
     let id=transform_q(RayMatrix::identity(),q).unwrap(); near(id.re,q.re);near(id.im,q.im);
-    let p=propagation(t(.29)).unwrap(); let m=curved_interface(t(.37),t(1.07),t(1.63)).unwrap();
-    let a=transform_q(p,q).unwrap();near(a.re,q.re+t(.29));near(a.im,q.im);
+    let p=propagation(t(0.29)).unwrap(); let m=curved_interface(t(0.37),t(1.07),t(1.63)).unwrap();
+    let a=transform_q(p,q).unwrap();near(a.re,q.re+t(0.29));near(a.im,q.im);
     let a=transform_q(compose(m,p).unwrap(),q).unwrap();let b=transform_q(m,transform_q(p,q).unwrap()).unwrap();
     near(a.re,b.re);near(a.im,b.im);
 });
 property!(d4_08_lens_at_waist, || {
-    let t=T::from_f64;let (w,lam)=(t(.00037),t(7.1e-7));let f=rayleigh_range(w,lam,T::ONE).unwrap();
+    let t=T::from_f64;let (w,lam)=(t(0.00037),t(7.1e-7));let f=rayleigh_range(w,lam,T::ONE).unwrap();
     let m=thin_lens(f).unwrap();let out=waist_after_system(m,Waist::new(w,T::ZERO),lam,T::ONE,T::ONE).unwrap();
     near(out.position,f*T::HALF);
     let q=transform_q(m,Complex::new(T::ZERO,f)).unwrap(); near(out.position,-q.re);
@@ -418,7 +418,7 @@ property!(d4_08_lens_at_waist, || {
 });
 property!(d4_09_cavity_exchange, || {
     let t=T::from_f64;
-    for (c,d) in [(.23,.41),(1.31,1.57)] {
+    for (c,d) in [(0.23,0.41),(1.31,1.57)] {
         let w=cavity_waist(T::ONE,t(c),t(d),t(7.1e-7)).unwrap();
         let v=cavity_waist(T::ONE,t(d),t(c),t(7.1e-7)).unwrap();
         near(w.radius,v.radius);near(v.position,T::ONE-w.position);
@@ -430,7 +430,7 @@ property!(d4_09_cavity_exchange, || {
 });
 property!(d4_10_confocal_limit, || {
     let t=T::from_f64;
-    for c in [1.,.999,1.001] {
+    for c in [1.,0.999,1.001] {
         let w=cavity_waist(T::ONE,t(c),t(c),t(7.1e-7)).unwrap();near(w.position,T::HALF);
         if c.to_bits()==1_f64.to_bits() {
             near(w.radius,(t(7.1e-7)/(T::TWO*T::PI)).sqrt());
@@ -440,36 +440,159 @@ property!(d4_10_confocal_limit, || {
 });
 property!(d4_11_thick_lens_reduction, || {
     let t=T::from_f64;
-    for (c,d) in [(.37,-.61),(-.29,.43)] {
+    for (c,d) in [(0.37,-0.61),(-0.29,0.43)] {
         let m=thick_lens_matrix(t(c),t(d),T::ZERO,t(1.53),T::ONE).unwrap();
         matrix_near(m,thin_lens(T::ONE/((t(1.53)-T::ONE)*(t(c)-t(d)))).unwrap());
-        let m=thick_lens_matrix(t(c),t(d),t(.13),t(1.53),T::ONE).unwrap();near(determinant(m).unwrap(),T::ONE);
+        let m=thick_lens_matrix(t(c),t(d),t(0.13),t(1.53),T::ONE).unwrap();near(determinant(m).unwrap(),T::ONE);
     }
 });
 property!(d4_12_image_reversibility, || {
     let t=T::from_f64;
-    for f in [-.73,.41] {
-        for s in [-1.31,.19,2.17] {
+    for f in [-0.73,0.41] {
+        for s in [-1.31,0.19,2.17] {
             let i=thin_lens_image(t(f),t(s)).unwrap();near(thin_lens_image(t(f),i.distance).unwrap().distance,t(s));
         }
         let i=thin_lens_image(t(f),t(2.*f)).unwrap();near(i.distance,t(2.*f));near(i.magnification,-T::ONE);
     }
 });
 property!(d4_13_cardinal_rays_and_reference, || {
-    let t=T::from_f64;let f=t(.73);let m=thin_lens(f).unwrap();let c=cardinal_points(m,T::ONE,T::ONE).unwrap();
+    let t=T::from_f64;let f=t(0.73);let m=thin_lens(f).unwrap();let c=cardinal_points(m,T::ONE,T::ONE).unwrap();
     near(c.front_principal_point,T::ZERO);near(c.back_principal_point,T::ZERO);
     near(c.front_focal_point,-f);near(c.back_focal_point,f);
     near(c.front_nodal_point,c.front_principal_point);near(c.back_nodal_point,c.back_principal_point);
-    let r=trace_ray(compose(m,propagation(-c.front_focal_point).unwrap()).unwrap(),Ray::new(T::ZERO,t(.17))).unwrap();near(r.slope,T::ZERO);
-    let shifted=cardinal_points(compose(m,propagation(t(.31)).unwrap()).unwrap(),T::ONE,T::ONE).unwrap();
-    near(shifted.front_focal_point,c.front_focal_point-t(.31));near(shifted.front_principal_point,c.front_principal_point-t(.31));
+    let r=trace_ray(compose(m,propagation(-c.front_focal_point).unwrap()).unwrap(),Ray::new(T::ZERO,t(0.17))).unwrap();near(r.slope,T::ZERO);
+    let shifted=cardinal_points(compose(m,propagation(t(0.31)).unwrap()).unwrap(),T::ONE,T::ONE).unwrap();
+    near(shifted.front_focal_point,c.front_focal_point-t(0.31));near(shifted.front_principal_point,c.front_principal_point-t(0.31));
 });
 property!(d4_14_surface_seidel_identities, || {
-    let t=T::from_f64;let marginal=Ray::new(t(.37),t(-.017));let chief=Ray::new(t(.11),t(.031));
-    let zero=surface_seidel(t(.23),t(1.37),t(1.37),marginal,chief).unwrap();for v in seidel_values(zero) {near(v,T::ZERO);}
+    let t=T::from_f64;let marginal=Ray::new(t(0.37),t(-0.017));let chief=Ray::new(t(0.11),t(0.031));
+    let zero=surface_seidel(t(0.23),t(1.37),t(1.37),marginal,chief).unwrap();for v in seidel_values(zero) {near(v,T::ZERO);}
     near(surface_seidel(T::ZERO,T::ONE,t(1.53),marginal,chief).unwrap().petzval,T::ZERO);
-    let central=surface_seidel(t(.23),T::ONE,t(1.53),marginal,Ray::new(T::ZERO,T::ZERO)).unwrap();
+    let central=surface_seidel(t(0.23),T::ONE,t(1.53),marginal,Ray::new(T::ZERO,T::ZERO)).unwrap();
     near(central.coma,T::ZERO);near(central.astigmatism,T::ZERO);near(central.distortion,T::ZERO);
-    let s=surface_seidel(t(.23),T::ONE,t(1.53),marginal,chief).unwrap();let e=(chief.slope+t(.23)*chief.height)/(marginal.slope+t(.23)*marginal.height);
+    let s=surface_seidel(t(0.23),T::ONE,t(1.53),marginal,chief).unwrap();let e=(chief.slope+t(0.23)*chief.height)/(marginal.slope+t(0.23)*marginal.height);
     near(s.coma,e*s.spherical);near(s.astigmatism,e*e*s.spherical);
+});
+property!(d4_15_overlap_and_matching, || {
+    let t=T::from_f64;
+    for (q,p) in [(Complex::new(t(-0.37),t(0.61)),Complex::new(t(0.23),t(1.17))),
+        (Complex::new(T::ZERO,t(1e-30)),Complex::new(t(1e30),t(1e-30)))] {
+        let o=mode_overlap(q,p).unwrap();near(o,mode_overlap(p,q).unwrap());
+        assert!(o>=T::ZERO && o<=T::ONE+T::EPSILON*t(8.));near(mode_overlap(q,q).unwrap(),T::ONE);
+    }
+    let (w,v,f,lam)=(t(0.00023),t(0.00017),t(3.7),t(7.3e-7));
+    let (a,b)=mode_matching_distances(w,v,f,lam,T::ONE).unwrap();
+    for (a,b) in [(a,b),(T::TWO*f-a,T::TWO*f-b)] {
+        let m=system_matrix(&[propagation(a).unwrap(),thin_lens(f).unwrap(),propagation(b).unwrap()]).unwrap();
+        let q=transform_q(m,Complex::new(T::ZERO,rayleigh_range(w,lam,T::ONE).unwrap())).unwrap();
+        near(q.re,T::ZERO);near(q.im,rayleigh_range(v,lam,T::ONE).unwrap());
+    }
+});
+property!(d4_16_system_image_and_inverse_cardinal, || {
+    let t=T::from_f64;
+    for p in [-0.71,0.37] {
+        for s in [-1.13,0.29,3.17] {
+            let a=system_image(thin_lens(T::ONE/t(p)).unwrap(),t(s)).unwrap();let b=thin_lens_image(T::ONE/t(p),t(s)).unwrap();
+            near(a.distance,b.distance);near(a.magnification,b.magnification);
+        }
+        let m=matrix_from_cardinal(t(p),t(-0.13),t(0.21),t(1.07),t(1.43)).unwrap();
+        let c=cardinal_points(m,t(1.07),t(1.43)).unwrap();near(c.power,t(p));
+        near(c.front_principal_point,t(-0.13));near(c.back_principal_point,t(0.21));near(determinant(m).unwrap(),t(1.07)/t(1.43));
+    }
+});
+property!(d4_17_round_trip_fixed_point_and_cavity, || {
+    let t=T::from_f64;
+    for (c,d) in [(0.23,0.41),(1.31,1.57)] {
+        let p=propagation(T::ONE).unwrap();
+        let m=system_matrix(&[p,curved_mirror(t(d)).unwrap(),p,curved_mirror(t(c)).unwrap()]).unwrap();
+        near(determinant(m).unwrap(),T::ONE);let q=round_trip_q(m).unwrap();let v=transform_q(m,q).unwrap();near(q.re,v.re);near(q.im,v.im);
+        let w=cavity_waist(T::ONE,t(c),t(d),T::ONE).unwrap();near(q.re,-w.position);near(q.im,T::PI*w.radius*w.radius);
+        near(round_trip_gouy(m).unwrap(),T::TWO*gouy_phase_one_pass(T::ONE,t(c),t(d)).unwrap());
+    }
+});
+property!(d4_18_mode_reductions_and_orders, || {
+    let t=T::from_f64;
+    for w in [0.00037,1e-17,1e9] {
+        same(rayleigh_range_m2(t(w),t(7.1e-7),t(1.13),T::ONE).unwrap(),rayleigh_range(t(w),t(7.1e-7),t(1.13)).unwrap());
+        same(divergence_half_angle_m2(t(w),t(7.1e-7),t(1.13),T::ONE).unwrap(),divergence_half_angle(t(w),t(7.1e-7),t(1.13)).unwrap());
+    }
+    for z in [-1e17,-0.37,-0.,0.,0.61,1e17] {
+        let phase=gouy_phase(t(0.73),t(z)).unwrap();same(gouy_phase_hermite_gauss(t(0.73),t(z),0,0).unwrap(),phase);
+        same(gouy_phase_laguerre_gauss(t(0.73),t(z),0,0).unwrap(),phase);
+        for (p,l) in [(3,-7),(0,i32::MIN)] {
+            same(gouy_phase_laguerre_gauss(t(0.73),t(z),p,l).unwrap(),gouy_phase_hermite_gauss(t(0.73),t(z),2*p,l.unsigned_abs()).unwrap());
+        }
+        same(gouy_phase_hermite_gauss(t(0.73),t(z),u32::MAX,u32::MAX).unwrap(),t(8_589_934_591.)*phase);
+        same(gouy_phase_laguerre_gauss(t(0.73),t(z),u32::MAX,i32::MIN).unwrap(),t(10_737_418_239.)*phase);
+    }
+});
+property!(d4_19_chromatic_identities, || {
+    let t=T::from_f64;
+    for p in [-0.73,0.37] {
+        let (v,w)=(t(67.),t(29.));let (a,b)=achromat_powers(t(p),v,w).unwrap();near(a+b,t(p));near(a/v+b/w,T::ZERO);
+        near(secondary_spectrum(t(p),t(0.31),v,t(0.31),w).unwrap(),T::ZERO);near(axial_colour(t(p),v).unwrap()*v,t(p));
+    }
+    let (d,f,c,s,l)=(t(1.43),t(1.49),t(1.41),t(1.46),t(1.42));
+    near(abbe_number(d,f,c).unwrap()*(f-c),d-T::ONE);
+    near(partial_dispersion(s,l,f,c).unwrap()*(f-c),s-l);
+});
+property!(d4_20_grin_and_power_identities, || {
+    let t=T::from_f64;
+    for l in [-0.27,0.,0.41] {
+        for g in [0.,1e-7,0.73] {
+            let m=grin_medium(t(l),t(g)).unwrap();near(determinant(m).unwrap(),T::ONE);
+            matrix_near(compose(m,grin_medium(t(0.19),t(g)).unwrap()).unwrap(),grin_medium(t(l)+t(0.19),t(g)).unwrap());
+            matrix_near(matrix_power(m,7).unwrap(),compose(matrix_power(m,3).unwrap(),matrix_power(m,4).unwrap()).unwrap());
+            for ((_,a),(_,b)) in abcd(matrix_power(m,1).unwrap()).into_iter().zip(abcd(m)) {same(a,b);}
+        }
+        for ((_,a),(_,b)) in abcd(grin_medium(t(l),T::ZERO).unwrap()).into_iter().zip(abcd(propagation(t(l)).unwrap())) {same(a,b);}
+    }
+});
+property!(d4_21_real_ray_limits_and_reversal, || {
+    let t=T::from_f64;
+    for c in [-0.31,0.47] {
+        let m=curved_interface(t(c),t(1.07),t(1.63)).unwrap();
+        let mut previous=f64::INFINITY;
+        for scale in [0.1,0.01,0.001] {
+            let r=Ray::new(t(0.37*scale),t(-0.17*scale));let exact=real_refract(t(c),t(1.07),t(1.63),r).unwrap();let paraxial=trace_ray(m,r).unwrap();
+            let error=(exact.slope-paraxial.slope).abs().to_f64()/scale;assert!(error<previous);previous=error;
+        }
+        let r=Ray::new(t(0.19),t(-0.13));let a=real_refract(t(c),t(1.07),t(1.63),r).unwrap();
+        let b=real_refract(t(-c),t(1.63),t(1.07),Ray::new(a.height,-a.slope)).unwrap();near(b.height,r.height);near(b.slope,-r.slope);
+        let back=real_transfer(t(-0.73),real_transfer(t(0.73),r).unwrap()).unwrap();near(back.height,r.height);same(back.slope,r.slope);
+    }
+    let sin=|x:T| x/(T::ONE+x*x).sqrt();let slope=t(0.37);let r=real_refract(T::ZERO,t(1.07),t(1.63),Ray::new(t(0.19),slope)).unwrap();
+    near(t(1.63)*sin(r.slope),t(1.07)*sin(slope));near(r.height,t(0.19));
+});
+property!(d4_22_system_seidel_and_inverse_shift, || {
+    let t=T::from_f64;let r=Ray::new(t(0.37),t(-0.017));let chief=Ray::new(t(-0.11),t(0.031));
+    let s=system_seidel(&[t(0.23)],&[t(1.07),t(1.63)],&[],r,chief).unwrap();
+    sums_near(s,surface_seidel(t(0.23),t(1.07),t(1.63),r,chief).unwrap());
+    for v in seidel_values(system_seidel(&[],&[T::ONE],&[],r,chief).unwrap()) {near(v,T::ZERO);}
+    for e in [-1.37,0.29] {sums_near(s,stop_shift_seidel(stop_shift_seidel(s,t(e)).unwrap(),t(-e)).unwrap());}
+    let a=curved_interface(t(0.23),t(1.07),t(1.63)).unwrap();
+    let r2=trace_ray(propagation(t(-0.19)).unwrap(),trace_ray(a,r).unwrap()).unwrap();
+    let c2=trace_ray(propagation(t(-0.19)).unwrap(),trace_ray(a,chief).unwrap()).unwrap();
+    let second=surface_seidel(t(-0.31),t(1.63),T::ONE,r2,c2).unwrap();
+    let total=system_seidel(&[t(0.23),t(-0.31)],&[t(1.07),t(1.63),T::ONE],&[t(-0.19)],r,chief).unwrap();
+    for ((a,b),v) in seidel_values(s).into_iter().zip(seidel_values(second)).zip(seidel_values(total)) {near(a+b,v);}
+});
+property!(d4_23_thin_lens_surface_sum_and_stationarity, || {
+    let t=T::from_f64;
+    for power in [-0.17,0.17] {
+        let (p,n,y,h,lag)=(t(power),t(1.57),t(-0.41),t(0.61),t(-0.13));
+        let x=best_form_shape(n,y).unwrap();
+        let derivative=T::TWO*(n+t(2.))/(n*(n-T::ONE)*(n-T::ONE))*x+t(4.)*(n+T::ONE)/(n*(n-T::ONE))*y;
+        near(derivative,T::ZERO);
+        let value=|x| thin_lens_seidel(p,n,x,y,h,lag).unwrap();let s=value(x);near(s.distortion,T::ZERO);
+        near(value(x-t(0.37)).spherical,value(x+t(0.37)).spherical);
+        let factor=p/(T::TWO*(n-T::ONE));let c1=(x+T::ONE)*factor;let c2=(x-T::ONE)*factor;
+        let a=Ray::new(h,h*p*(T::ONE+y)*T::HALF);let b=Ray::new(T::ZERO,lag/h);
+        let first=surface_seidel(c1,T::ONE,n,a,b).unwrap();let m=curved_interface(c1,T::ONE,n).unwrap();
+        let second=surface_seidel(c2,n,T::ONE,trace_ray(m,a).unwrap(),trace_ray(m,b).unwrap()).unwrap();
+        let total=system_seidel(&[c1,c2],&[T::ONE,n,T::ONE],&[T::ZERO],a,b).unwrap();
+        for (((o,v),a),b) in seidel_values(s).into_iter().zip(seidel_values(total)).zip(seidel_values(first)).zip(seidel_values(second)) {
+            let scale=o.abs()+a.abs()+b.abs();assert!((o-v).abs()<=t(128.)*T::EPSILON*scale);
+        }
+    }
 });
