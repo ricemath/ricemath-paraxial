@@ -4,3 +4,4 @@ I will generate reference rows from the approved oracle and check f64 and f32 to
 I will run the focused Rust tests and the configured project gate.
 Inspected all nine extension oracle formats and D4.1-D4.23; extending the shared replay with grouped Seidel inputs and component coverage assertions first.
 The new coverage test fails as intended on missing extension points. System Python lacks mpmath; locating an offline oracle environment while implementing dispatch and D4 properties.
+Generated 1,150 fresh rows using the installed oracle interpreter; added both-precision replay dispatch and 23 D4 property tests. First gate run reached formatting; applying formatting and checking focused failures next.

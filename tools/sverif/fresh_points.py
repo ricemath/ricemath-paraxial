@@ -10,8 +10,8 @@ Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD [--upstream-src PATH
 import argparse
 import importlib.util
 import math
-import platform
 import pathlib
+import platform
 import sys
 from types import ModuleType
 
@@ -64,6 +64,22 @@ def extra_rows() -> dict[str, list[list[float]]]:
     return rows
 
 
+def chromatic_rows(j: int, scalar: object) -> None:
+    """Synthetic chromatic cases, using the extension generator definitions."""
+    u = j + 1
+    for name, a, formula, fields in (
+        ("abbe_number", [1.43+.013*j, 1.47+.012*j, 1.41+.011*j],
+         lambda a: [(a[0]-1)/(a[1]-a[2])], ["value"]),
+        ("partial_dispersion", [1.46+.012*j, 1.42+.011*j, 1.49+.013*j, 1.40+.01*j],
+         lambda a: [(a[0]-a[1])/(a[2]-a[3])], ["value"]),
+        ("axial_colour", [(-1)**j*.73*u, 37+3*j], lambda a: [a[0]/a[1]], ["value"]),
+        ("achromat_powers", [(-1)**j*.37*u, 63+2*j, 27+3*j],
+         lambda a: [a[0]*a[1]/(a[1]-a[2]), -a[0]*a[2]/(a[1]-a[2])], ["p1", "p2"]),
+        ("secondary_spectrum", [.79*u, .31+.02*j, 67+j, .29, 29+j],
+         lambda a: [a[0]*(a[1]-a[3])/(a[2]-a[4])], ["value"])):
+        scalar(name, a, formula, fields)
+
+
 def extension_rows(dtype: type) -> list[str]:
     """Five new input sets per extension function; reuse the extension oracle routes.
 
@@ -86,7 +102,7 @@ def extension_rows(dtype: type) -> list[str]:
         o, y = formula(a), formula([dtype(float(v)) for v in a])
         x = formula([np.float64(float(v)) for v in a])
         for i, value in enumerate(o):
-            scale = abs(value) + sum(abs(v * mp.diff(lambda z, j=j: formula(
+            scale = abs(value) + sum(abs(v * mp.diff(lambda z, j=j, i=i: formula(
                 [z if k == j else w for k, w in enumerate(a)])[i], v))
                 for j, v in enumerate(a))
             scale = max(scale, mp.mpf("1e-100"))
@@ -118,7 +134,8 @@ def extension_rows(dtype: type) -> list[str]:
             a = [.00031*u, 8.7e-7, 1.21, 1.3+.4*j] if name in m2.FUNCTIONS[:2] else [
                 .73*u, -.29*u, j+2, j+1 if name == m2.FUNCTIONS[2] else -j-1]
             c9([m2.row(name, "value", tuple(a), dtype)])
-        c9(rr.row_data("fresh", list(map(mp.mpf, [.17*(-1)**j, 1.07, 1.63, .11*u, -.023*u])), dtype))
+        c9(rr.row_data("fresh", list(map(mp.mpf, [
+            .17*(-1)**j, 1.07, 1.63, .11*u, -.023*u])), dtype))
         scalar("real_transfer", [.43*u, -.19*u, .071*u],
                lambda a: [a[1]+a[0]*a[2], a[2]], ["height", "slope"])
         for i, name in enumerate(["system_image", "matrix_from_cardinal"]):
@@ -127,22 +144,12 @@ def extension_rows(dtype: type) -> list[str]:
             scalar(name, a, lambda a, i=i: si.closed(i, a),
                    ["distance", "magnification"] if i == 0 else ["a", "b", "c", "d"])
         # Chromatic closed forms from gen_chromatic's synthetic-index definitions.
-        for name, a, formula, fields in (
-            ("abbe_number", [1.43+.013*j, 1.47+.012*j, 1.41+.011*j],
-             lambda a: [(a[0]-1)/(a[1]-a[2])], ["value"]),
-            ("partial_dispersion", [1.46+.012*j, 1.42+.011*j, 1.49+.013*j, 1.40+.01*j],
-             lambda a: [(a[0]-a[1])/(a[2]-a[3])], ["value"]),
-            ("axial_colour", [(-1)**j*.73*u, 37+3*j], lambda a: [a[0]/a[1]], ["value"]),
-            ("achromat_powers", [(-1)**j*.37*u, 63+2*j, 27+3*j],
-             lambda a: [a[0]*a[1]/(a[1]-a[2]), -a[0]*a[2]/(a[1]-a[2])], ["p1", "p2"]),
-            ("secondary_spectrum", [.79*u, .31+.02*j, 67+j, .29, 29+j],
-             lambda a: [a[0]*(a[1]-a[3])/(a[2]-a[4])], ["value"])):
-            scalar(name, a, formula, fields)
+        chromatic_rows(j, scalar)
         length, gradient = -.27*u, .41*u
         def grin(a: list) -> list:
-            l, g = a
-            x = l*g
-            sin, cos = (mp.sin, mp.cos) if isinstance(l, mp.mpf) else (np.sin, np.cos)
+            length, g = a
+            x = length*g
+            sin, cos = (mp.sin, mp.cos) if isinstance(length, mp.mpf) else (np.sin, np.cos)
             return [cos(x), sin(x)/g, -g*sin(x), cos(x)]
         scalar("grin_medium", [length, gradient], grin, ["a", "b", "c", "d"])
         def power(a: list, n: int = j+2) -> list:
@@ -220,9 +227,11 @@ def main() -> None:
             kind = "f32" if typ.is_f32 else "f64"
             out.extend(kind + "\t" + row for row in extension_rows(typ.d))
     head = (f"# generator: tools/sverif/fresh_points.py {opt.date} mpmath {mp.__version__}"
-            f" numpy {np.__version__} Python {platform.python_version()} O 60 digits upstream {upstream}\n"
+            f" numpy {np.__version__} Python {platform.python_version()} O 60 digits"
+            f" upstream {upstream}\n"
             "# Extension rows: five inputs/function/type; scalar output fields; k eps scale; "
-            "C8 continuous derivative scales, k>=16 and >=4x typed mirror error; X independent of Rust.\n"
+            "C8 continuous derivative scales, k>=16 and >=4x typed mirror error; "
+            "X independent of Rust.\n"
             "# Extension oracle generators: mode_matching, system_image, round_trip, m2_beam, "
             "chromatic, grin_power, real_ray, system_seidel, thin_lens_seidel.")
     cols = "type\tfunction\tvariant\targs\terror\to\tscale\tk\tx"
