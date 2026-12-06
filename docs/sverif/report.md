@@ -23,12 +23,14 @@ Every function name of `spec/*.yaml` is a `pub fn` in `src/`.
 
 No finding of grade C, D or F was found, so there is no ignored test. No result differed from the
 oracle on any fresh point (largest error is inside the route tolerances).
+`cargo test --offline --test sverif -- --ignored` reports zero tests: there are no ignored tests.
 
 ## Tools that were missing or not run
 
 - `cargo public-api`: SKIPPED, not installed. `cargo llvm-cov`: SKIPPED, not installed.
 - mpmath installed is 1.3.0 (the fixtures name 1.4.1); the oracle formulas ran unchanged. No
-  download was tried. `--upstream-src` was not used: the upstream column is `-` (`upstream none`).
+  download was tried. `--upstream-src` was not used (`upstream none`); the `x` column holds the repository
+  numpy route X values where available, with no additional upstream comparison.
 - `tools/gate.sh` could not be run in this session (the shell refused the call). SKIPPED: the
   head still has to be run with the gate.
 
