@@ -153,7 +153,7 @@ oracle on any fresh point (largest error is inside the route tolerances).
 | D7.3 | SKIPPED | tolerances of the other tests not compared |
 | D7.4 | SKIPPED | test labels not audited |
 | D7.5 | yes | `fresh_points_are_not_fixture_rows` passes; header names the script, date, mpmath |
-| D7.6 | SKIPPED | no-default-feature build not run |
+| D7.6 | SKIPPED | host and microcontroller no_std builds pass; core constraint audit not repeated |
 | D7.7 | SKIPPED | gate not run in this session |
 
 SVERIF: B 2026-12-06 3174dbc
