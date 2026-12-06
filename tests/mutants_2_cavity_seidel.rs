@@ -10,7 +10,10 @@ use ricemath_paraxial::{Error, Float, RayMatrix};
 fn confocal_boundary<T: Float>() {
     // Given exact confocal mirrors, when evaluated, then the phase is pi/2.
     let phase = gouy_phase_one_pass(T::ONE, T::ONE, T::ONE).unwrap();
-    assert_eq!(phase.to_f64().to_bits(), (T::PI * T::HALF).to_f64().to_bits());
+    assert_eq!(
+        phase.to_f64().to_bits(),
+        (T::PI * T::HALF).to_f64().to_bits()
+    );
 
     // Given only one confocal mirror, then both adjacent edges are unstable.
     for other in [T::HALF, T::TWO] {
@@ -43,11 +46,12 @@ fn round_trip_boundary<T: Float>() {
         ));
     }
     // Given quarter-turn matrices with either sign of B, then the branch is observable.
-    let positive = round_trip_gouy(RayMatrix::new(T::ZERO, T::ONE, -T::ONE, T::ZERO))
-        .unwrap();
-    let negative = round_trip_gouy(RayMatrix::new(T::ZERO, -T::ONE, T::ONE, T::ZERO))
-        .unwrap();
-    assert_eq!(positive.to_f64().to_bits(), (T::PI * T::HALF).to_f64().to_bits());
+    let positive = round_trip_gouy(RayMatrix::new(T::ZERO, T::ONE, -T::ONE, T::ZERO)).unwrap();
+    let negative = round_trip_gouy(RayMatrix::new(T::ZERO, -T::ONE, T::ONE, T::ZERO)).unwrap();
+    assert_eq!(
+        positive.to_f64().to_bits(),
+        (T::PI * T::HALF).to_f64().to_bits()
+    );
     assert!(common::close(
         negative.to_f64(),
         (T::PI + T::PI * T::HALF).to_f64(),
@@ -64,8 +68,7 @@ fn round_trip_zero_b_and_phase_branches_in_both_precisions() {
 fn symmetric_lens<T: Float>() {
     // Given index two, unit power and height, and zero shape and position,
     // when the thin-lens sums are evaluated, then the spherical sum is exactly one.
-    let sums = thin_lens_seidel(T::ONE, T::TWO, T::ZERO, T::ZERO, T::ONE, T::ONE)
-        .unwrap();
+    let sums = thin_lens_seidel(T::ONE, T::TWO, T::ZERO, T::ZERO, T::ONE, T::ONE).unwrap();
     for (actual, expected) in [
         (sums.spherical, T::ONE),
         (sums.coma, T::ZERO),
