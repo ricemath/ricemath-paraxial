@@ -17,8 +17,8 @@ Every function name of `spec/*.yaml` is a `pub fn` in `src/`.
   `gen_m2_beam.py`, `gen_chromatic.py`, `gen_grin_power.py`, `gen_real_ray.py`,
   `gen_system_image.py`, `gen_system_seidel.py`, `gen_thin_lens_seidel.py`) are not driven by
   `fresh_points.py`; (b) the binding replay tests (capi, wasm, Go, cgo, Python) were not read
-  function by function; (c) `cargo public-api`, `cargo llvm-cov` and the gate were not run (see
-  Tools); (d) the properties of D4 were not given new tests. No statement is marked yes without a
+  function by function; (c) `cargo public-api` and `cargo llvm-cov` were unavailable, and the final Wine
+  harness could not start (see Tools); (d) the properties of D4 were not given new tests. No statement is marked yes without a
   test or command that ran.
 
 No finding of grade C, D or F was found, so there is no ignored test. No result differed from the
@@ -37,6 +37,10 @@ oracle on any fresh point (largest error is inside the route tolerances).
   Octave also needs a temporary directory outside the checkout: its packaging tests reject
   in-tree output. An exported `octave` function sets that process's `TMPDIR` accordingly;
   the gate otherwise retains the requested local temporary and cache folders.
+- The rerun passed every stage through MATLAB tests and XLL compilation/lint. The final XLL
+  harness could not start: `wineserver: mkdir <runtime>/wine/server-…: Read-only file system`
+  (exit 1). Writable `TMPDIR` and `XDG_RUNTIME_DIR` overrides did not change Wine's selected
+  runtime path. No gate check was disabled; `GATE GREEN` was not reached on this environment.
 
 ## Table of statements
 
@@ -158,6 +162,6 @@ oracle on any fresh point (largest error is inside the route tolerances).
 | D7.4 | SKIPPED | test labels not audited |
 | D7.5 | yes | `fresh_points_are_not_fixture_rows` passes; header names the script, date, mpmath |
 | D7.6 | SKIPPED | host and microcontroller no_std builds pass; core constraint audit not repeated |
-| D7.7 | SKIPPED | gate not run in this session |
+| D7.7 | SKIPPED | 117 unique DoD rows; gate ran, but Wine runtime directory is read-only (Tools) |
 
 SVERIF: B 2026-12-06 3174dbc
