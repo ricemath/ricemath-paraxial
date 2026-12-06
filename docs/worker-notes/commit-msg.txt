@@ -1,6 +1,0 @@
-PARAXIAL-SVERIF-3-EXPAND: cut to 6 new files for the bloat budget
-
-Drop the trace_ray_path draft spec; candidate 6 stays in the table and is
-listed as not drafted. Five drafts remain, within the 3 to 8 limit.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
