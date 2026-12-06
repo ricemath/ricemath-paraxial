@@ -80,6 +80,49 @@ def chromatic_rows(j: int, scalar: object) -> None:
         scalar(name, a, formula, fields)
 
 
+def matching_rows(mm: ModuleType, j: int, dtype: type, out: list[str]) -> None:
+    """Normalize matching outputs and verify the independent reconstructed waist."""
+    u = j + 1
+    for name, a in (
+        ("mode_overlap", [-.37*u, .61*u, .23*u, 1.17*u]),
+        ("mode_matching_distances", [.00023*u, .00017*u, 3.7*u*u, 7.3e-7, 1.13])):
+        f = mm.row(name, j, tuple(a), dtype).split("\t")
+        if name == "mode_matching_distances":
+            # X gives reconstructed radius/position, not the distances.
+            am = list(map(mp.mpf, map(float, map(dtype, a))))
+            check = mm.independent(am, mm.oracle(am))
+            assert abs(check[0] - am[1]) < mp.mpf("1e-45")
+            assert abs(check[1]) < mp.mpf("1e-45")
+        for i, field in enumerate(["value"] if name == "mode_overlap" else ["d1", "d2"]):
+            x = f[7].split(";")[i] if name == "mode_overlap" else "-"
+            out.append("\t".join([name, field, f[2], f[3], f[4].split(";")[i],
+                f[5].split(";")[i], f[6], x]))
+
+
+def grin_power_rows(j: int, scalar: object, out: list[str]) -> None:
+    """Fresh GRIN matrices and repeated products with discrete exponents."""
+    u = j + 1
+    length, gradient = -.27*u, .41*u
+    def grin(a: list) -> list:
+        length, g = a
+        x = length*g
+        sin, cos = (mp.sin, mp.cos) if isinstance(length, mp.mpf) else (np.sin, np.cos)
+        return [cos(x), sin(x)/g, -g*sin(x), cos(x)]
+    scalar("grin_medium", [length, gradient], grin, ["a", "b", "c", "d"])
+    def power(a: list, n: int = j+2) -> list:
+        m = [a[:2], a[2:]]
+        r = [[1, 0], [0, 1]]
+        for _ in range(n):
+            r = [[sum(m[i][k]*r[k][h] for k in range(2)) for h in range(2)] for i in range(2)]
+        return [v for row in r for v in row]
+    start = len(out)
+    scalar("matrix_power", [1, .037*u, -.029*u, 1-.037*.029*u*u], power, ["a", "b", "c", "d"])
+    for i in range(start, len(out)):
+        f = out[i].split("\t")
+        f[2] += ";" + str(j+2)
+        out[i] = "\t".join(f)
+
+
 def extension_rows(dtype: type) -> list[str]:
     """Five new input sets per extension function; reuse the extension oracle routes.
 
@@ -114,20 +157,7 @@ def extension_rows(dtype: type) -> list[str]:
     for j in range(5):
         u = j + 1
         # Both signs, unequal indices, asymmetric modes and nonzero ray slopes.
-        for name, a in (
-            ("mode_overlap", [-.37*u, .61*u, .23*u, 1.17*u]),
-            ("mode_matching_distances", [.00023*u, .00017*u, 3.7*u*u, 7.3e-7, 1.13])):
-            f = mm.row(name, j, tuple(a), dtype).split("\t")
-            if name == "mode_matching_distances":
-                # X gives reconstructed radius/position, not the distances.
-                am = list(map(mp.mpf, map(float, map(dtype, a))))
-                check = mm.independent(am, mm.oracle(am))
-                assert abs(check[0] - am[1]) < mp.mpf("1e-45")
-                assert abs(check[1]) < mp.mpf("1e-45")
-            for i, field in enumerate(["value"] if name == "mode_overlap" else ["d1", "d2"]):
-                x = f[7].split(";")[i] if name == "mode_overlap" else "-"
-                out.append("\t".join([name, field, f[2], f[3], f[4].split(";")[i],
-                    f[5].split(";")[i], f[6], x]))
+        matching_rows(mm, j, dtype, out)
         t, b = mp.mpf(".13") * u, mp.mpf(".73") * (-1)**j
         c9(rt.row_data("fresh", [t, b, (t*t-1)/b, t], dtype))
         for name in m2.FUNCTIONS:
@@ -145,25 +175,7 @@ def extension_rows(dtype: type) -> list[str]:
                    ["distance", "magnification"] if i == 0 else ["a", "b", "c", "d"])
         # Chromatic closed forms from gen_chromatic's synthetic-index definitions.
         chromatic_rows(j, scalar)
-        length, gradient = -.27*u, .41*u
-        def grin(a: list) -> list:
-            length, g = a
-            x = length*g
-            sin, cos = (mp.sin, mp.cos) if isinstance(length, mp.mpf) else (np.sin, np.cos)
-            return [cos(x), sin(x)/g, -g*sin(x), cos(x)]
-        scalar("grin_medium", [length, gradient], grin, ["a", "b", "c", "d"])
-        def power(a: list, n: int = j+2) -> list:
-            m = [a[:2], a[2:]]
-            r = [[1, 0], [0, 1]]
-            for _ in range(n):
-                r = [[sum(m[i][k]*r[k][h] for k in range(2)) for h in range(2)] for i in range(2)]
-            return [v for row in r for v in row]
-        start = len(out)
-        scalar("matrix_power", [1, .037*u, -.029*u, 1-.037*.029*u*u], power, ["a", "b", "c", "d"])
-        for i in range(start, len(out)):
-            f = out[i].split("\t")
-            f[3] += ";" + str(j+2)
-            out[i] = "\t".join(f)
+        grin_power_rows(j, scalar, out)
         c9(ss.rows([[.013*u, -.019*u], [1.07, 1.53, 1.11], [-.23*u],
                     [.37, -.017*u], [-.11, .031*u]], "system_seidel", dtype))
         c9(ss.rows([[.13*u, -.17, .23, -.31, .41], [-.27*u]], "stop_shift_seidel", dtype))
