@@ -167,5 +167,5 @@ fn error_variants_of_bad_inputs() {
     assert!(matches!(propagation(nan), Err(Error::InvalidInput { .. })));
     assert!(matches!(rayleigh_range(1.0_f64, 0.0, 1.0), Err(Error::InvalidInput { .. })));
     assert!(matches!(g_parameter(-1.0_f64, 0.5), Err(Error::InvalidInput { .. })));
-    assert!(matches!(system_matrix::<f64>(&[]), Ok(_) | Err(_)));
+    assert!(matches!(thin_lens(nan), Err(Error::InvalidInput { .. })));
 }
