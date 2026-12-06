@@ -7,6 +7,20 @@
  * @typedef {{radius: number, position: number}} WaistResult
  * @typedef {{re: number, im: number}} ComplexResult
  * @typedef {{distance: number, magnification: number}} ImageResult
+ * @typedef {keyof SHAPES | 'S' | 'P'} ShapeKind
+ * @typedef {WebAssembly.Exports & {
+ *   memory: WebAssembly.Memory,
+ *   rm_paraxial_wasm_status_name: (status: number) => number,
+ *   rm_paraxial_wasm_args: (length: number) => number,
+ *   rm_paraxial_wasm_call: (number: number) => number,
+ *   rm_paraxial_wasm_call_f32: (number: number) => number,
+ *   rm_paraxial_wasm_error_ptr: () => number,
+ *   rm_paraxial_wasm_result_len: () => number,
+ *   rm_paraxial_wasm_result_ptr: () => number,
+ *   rm_paraxial_wasm_function_count: () => number,
+ *   rm_paraxial_wasm_function_name: (number: number) => number,
+ *   rm_paraxial_wasm_version: () => number
+ * }} WasmExports
  */
 
 /** Status codes: the kinds of the C library and the status of a refused call. */
@@ -54,6 +68,7 @@ const GAUSS = 'waist_radius,wavelength,index';
 const SUMS = 'spherical,coma,astigmatism,petzval,distortion';
 
 // The one table: member, function name, argument names, result shape (S scalar, P pair).
+/** @type {Array<[string, string, string, ShapeKind]>} */
 const TABLE = [
   ['propagation', 'propagation', 'distance', 'M'],
   ['thinLens', 'thin_lens', 'focal_length', 'M'],
@@ -106,7 +121,11 @@ const TABLE = [
   ['bestFormShape', 'best_form_shape', 'lens_index,position', 'S'],
 ];
 
-/** Flat list of numbers from numbers, arrays and result objects. */
+/**
+ * Flat list of numbers from numbers, arrays and result objects.
+ * @param {readonly unknown[]} values
+ * @returns {number[]}
+ */
 function flatten(values) {
   const out = [];
   for (const v of values) {
@@ -118,6 +137,10 @@ function flatten(values) {
   return out;
 }
 
+/**
+ * @param {WebAssembly.Memory} memory
+ * @param {number} address
+ */
 function readText(memory, address) {
   const bytes = new Uint8Array(memory.buffer);
   let end = address;
@@ -125,6 +148,10 @@ function readText(memory, address) {
   return new TextDecoder().decode(bytes.subarray(address, end));
 }
 
+/**
+ * @param {ShapeKind} kind
+ * @param {number[]} values
+ */
 function shape(kind, values) {
   if (kind === 'S') return values[0];
   if (kind === 'P') return Object.freeze(values.slice());
@@ -132,11 +159,26 @@ function shape(kind, values) {
   return Object.freeze(Object.fromEntries(names.map((name, k) => [name, values[k]])));
 }
 
+/**
+ * @param {WasmExports} exports
+ * @param {Map<string, number>} numbers
+ * @param {'rm_paraxial_wasm_call' | 'rm_paraxial_wasm_call_f32'} callName
+ */
 function makeApi(exports, numbers, callName) {
   const memory = exports.memory;
+  /** @param {number} status */
   const statusName = (status) => readText(memory, exports.rm_paraxial_wasm_status_name(status));
+  /**
+   * @param {number} status
+   * @param {string} input
+   * @param {string} reason
+   */
   const fail = (status, input, reason) => new ParaxialError(status, statusName(status), input, reason);
 
+  /**
+   * @param {string} name
+   * @param {readonly unknown[]} args
+   */
   function call(name, args) {
     const number = numbers.get(name);
     if (number === undefined) throw fail(STATUS.BAD_CALL, '', `unknown function ${String(name)}`);
@@ -159,15 +201,17 @@ function makeApi(exports, numbers, callName) {
     return length === 0 ? [] : Array.from(new Float64Array(memory.buffer, pointer, length));
   }
 
+  /** @type {{call: typeof call, [member: string]: unknown}} */
   const api = { call };
   for (const [member, name, names, kind] of TABLE) {
     const order = names.split(',');
+    /** @param {...unknown} args */
     api[member] = (...args) => {
       let list = args;
-      if (args.length === 1 && args[0] !== null && typeof args[0] === 'object' && !Array.isArray(args[0]) && order.every((key) => key in args[0])) {
-        list = order.map((key) => args[0][key]);
+      if (args.length === 1 && args[0] !== null && typeof args[0] === 'object' && !Array.isArray(args[0]) && order.every((key) => key in /** @type {object} */ (args[0]))) {
+        list = order.map((key) => /** @type {Record<string, unknown>} */ (args[0])[key]);
       }
-      if (name === 'system_seidel') list = [list[0].length, ...list];
+      if (name === 'system_seidel') list = [/** @type {readonly unknown[]} */ (list[0]).length, ...list];
       return shape(kind, call(name, list));
     };
   }
@@ -181,8 +225,9 @@ function makeApi(exports, numbers, callName) {
 export async function load(source) {
   let instance;
   if (source instanceof WebAssembly.Module) instance = await WebAssembly.instantiate(source, {});
-  else instance = (await WebAssembly.instantiate(source, {})).instance;
-  const { exports } = instance;
+  else instance = (await WebAssembly.instantiate(/** @type {BufferSource} */ (source), {})).instance;
+  const { exports } = /** @type {{exports: WasmExports}} */ (instance);
+  /** @param {number} address */
   const text = (address) => readText(exports.memory, address);
   const count = exports.rm_paraxial_wasm_function_count();
   const names = [];
