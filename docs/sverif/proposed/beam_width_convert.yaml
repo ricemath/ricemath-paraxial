@@ -1,0 +1,28 @@
+# Draft spec (not checked by tools/check_specs.py). Candidate 4 of docs/sverif/expansion.md.
+name: beam_width_convert
+module: gaussian
+status: proposed
+row: BEAM-WIDTH-CONVERT
+functions: [radius_from_fwhm, fwhm_from_radius]
+signatures: |
+  pub fn radius_from_fwhm<T: Float>(fwhm: T) -> Result<T, Error>
+  pub fn fwhm_from_radius<T: Float>(radius: T) -> Result<T, Error>
+summary: "convert between the full width at half maximum of the intensity and the 1/e^2 radius of a Gaussian beam"
+fixture: "none yet; a later row adds values from tools/oracle (no hand-typed value)"
+formula: "I = exp(-2 r^2 / w^2); fwhm = w sqrt(2 ln 2); w = fwhm / sqrt(2 ln 2); ln and sqrt through libm"
+range_note: "argument finite and > 0 (else InvalidInput with the name); NoValue for a result that is not finite"
+citations:
+  - source: "Textbook relation of the Gaussian profile (A. E. Siegman, Lasers (book))"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits"
+    test: tests/gaussian.rs
+  - route: X
+    what: "numpy float64"
+    test: tests/gaussian.rs
+  - route: P
+    what: "the two functions are inverse; the intensity at fwhm / 2 from the axis is one half of the peak; f32 agrees with f64"
+    test: tests/gaussian.rs
+types: [f32, f64]

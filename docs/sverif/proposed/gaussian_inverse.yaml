@@ -1,0 +1,29 @@
+# Draft spec (not checked by tools/check_specs.py). Candidates 1, 2, 3 of docs/sverif/expansion.md.
+name: gaussian_inverse
+module: gaussian
+status: proposed
+row: GAUSSIAN-INVERSE-FORMS
+functions: [waist_from_divergence, waist_from_rayleigh_range, distance_for_radius]
+signatures: |
+  pub fn waist_from_divergence<T: Float>(half_angle: T, wavelength: T, index: T) -> Result<T, Error>
+  pub fn waist_from_rayleigh_range<T: Float>(rayleigh_range: T, wavelength: T, index: T) -> Result<T, Error>
+  pub fn distance_for_radius<T: Float>(waist_radius: T, rayleigh_range: T, radius: T) -> Result<T, Error>
+summary: "inverse forms of the Gaussian beam: the waist from the far-field half-angle, the waist from the Rayleigh range, and the distance from the waist at which the beam has a given radius"
+fixture: "none yet; a later row adds values from tools/oracle (no hand-typed value)"
+formula: "w0 = lambda0 / (pi n theta); w0 = sqrt(zR lambda0 / (pi n)) as sqrt(zR) sqrt(lambda0 / (pi n)); z = zR sqrt((w - w0)(w + w0)) / w0 (magnitude; the planes are at +z and -z)"
+range_note: "all arguments finite and > 0 (else InvalidInput with the name); distance_for_radius: NoValue when radius < waist_radius; radius = waist_radius gives 0; NoValue for a result that is not finite"
+citations:
+  - source: "A. E. Siegman, Lasers (book); H. Kogelnik and T. Li, Laser beams and resonators (paper)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, same method as spec/gaussian.yaml; error rows"
+    test: tests/gaussian.rs
+  - route: X
+    what: "numpy float64 of the textbook forms"
+    test: tests/gaussian.rs
+  - route: P
+    what: "waist_from_divergence of divergence_half_angle gives back w0; waist_from_rayleigh_range of rayleigh_range gives back w0; beam_radius at distance_for_radius gives back the radius; f32 agrees with f64"
+    test: tests/gaussian.rs
+types: [f32, f64]
