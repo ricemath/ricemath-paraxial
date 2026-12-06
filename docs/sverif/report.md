@@ -34,6 +34,9 @@ oracle on any fresh point (largest error is inside the route tolerances).
 - The local-cache gate passed through Rust, C, wasm, Go and Python checks on the first run,
   then the session find shim truncated the Perl file list. A rerun uses an exported shell
   function `find() { /usr/bin/find "$@"; }` so the unchanged gate receives complete filenames.
+  Octave also needs a temporary directory outside the checkout: its packaging tests reject
+  in-tree output. An exported `octave` function sets that process's `TMPDIR` accordingly;
+  the gate otherwise retains the requested local temporary and cache folders.
 
 ## Table of statements
 
