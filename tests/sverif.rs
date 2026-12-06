@@ -139,6 +139,12 @@ fn call<T: Float>(name: &str, v: &str, a: &[T], raw: &str) -> Result<T, Error> {
                 )
             })
         }
+        _ => call_extension(name, v, a, raw),
+    }
+}
+
+fn call_extension<T: Float>(name: &str, v: &str, a: &[T], raw: &str) -> Result<T, Error> {
+    match name {
         "mode_overlap" => mode_overlap(complex(&a[..2]), complex(&a[2..4])),
         "mode_matching_distances" => mode_matching_distances(a[0], a[1], a[2], a[3], a[4])
             .map(|(x, y)| if v == "d1" { x } else { y }),
@@ -153,9 +159,13 @@ fn call<T: Float>(name: &str, v: &str, a: &[T], raw: &str) -> Result<T, Error> {
         }
         "round_trip_stability" => round_trip_stability(matrix(a)),
         "round_trip_gouy" => round_trip_gouy(matrix(a)),
-        "round_trip_q" => {
-            round_trip_q(matrix(a)).map(|q| if v.ends_with(".re") { q.re } else { q.im })
-        }
+        "round_trip_q" => round_trip_q(matrix(a)).map(|q| {
+            if v.rsplit('.').next() == Some("re") {
+                q.re
+            } else {
+                q.im
+            }
+        }),
         "rayleigh_range_m2" => rayleigh_range_m2(a[0], a[1], a[2], a[3]),
         "divergence_half_angle_m2" => divergence_half_angle_m2(a[0], a[1], a[2], a[3]),
         "gouy_phase_hermite_gauss" | "gouy_phase_laguerre_gauss" => {
@@ -202,7 +212,7 @@ fn call<T: Float>(name: &str, v: &str, a: &[T], raw: &str) -> Result<T, Error> {
             thin_lens_seidel(a[0], a[1], a[2], a[3], a[4], a[5]).map(|s| seidel_field(v, s))
         }
         "best_form_shape" => best_form_shape(a[0], a[1]),
-        _ => panic!("unknown function {name}"),
+        _ => panic!("unknown extension {name}"),
     }
 }
 
@@ -425,7 +435,7 @@ fn near<T: Float>(a: T, b: T) {
         a.abs().to_f64() + b.abs().to_f64()
     };
     assert!(
-        common::within((a - b).abs().to_f64(), 256.0 * common::eps::<T>() * scale),
+        within((a - b).abs().to_f64(), 256.0 * eps::<T>() * scale),
         "{a:?} versus {b:?}"
     );
 }
@@ -543,7 +553,7 @@ property!(d4_05_phase_and_divergence, || {
         (gouy_phase(t(0.73), t(1e8)).unwrap() - T::PI * T::HALF)
             .abs()
             .to_f64()
-            <= 0.73 / 1e8 + 4.0 * common::eps::<T>()
+            <= 0.73 / 1e8 + 4.0 * eps::<T>()
     );
     near(
         divergence_half_angle(t(0.00037), t(7.1e-7), t(1.13)).unwrap()
