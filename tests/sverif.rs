@@ -364,6 +364,18 @@ const EXTENSIONS: &[&str] = &[
     "best_form_shape",
 ];
 
+fn input_key(input: &str) -> Vec<Vec<u64>> {
+    input
+        .split(';')
+        .map(|g| {
+            g.split(',')
+                .filter(|s| !s.is_empty())
+                .map(|s| num(s).to_bits())
+                .collect()
+        })
+        .collect()
+}
+
 #[test]
 fn extension_points_cover_each_function_and_are_fresh() {
     let fresh = include_str!("sverif/generated/fresh_points.tsv");
@@ -397,7 +409,26 @@ fn extension_points_cover_each_function_and_are_fresh() {
                     continue;
                 }
                 assert_eq!(c[4], "-", "valid extension input: {line}");
-                inputs.insert(c[3]);
+                inputs.insert(input_key(c[3]));
+                let expected = match *name {
+                    "matrix_from_cardinal" | "grin_medium" | "matrix_power" => 4,
+                    "system_seidel" | "stop_shift_seidel" | "thin_lens_seidel" => 5,
+                    "mode_matching_distances"
+                    | "system_image"
+                    | "round_trip_q"
+                    | "real_refract"
+                    | "real_transfer" => 2,
+                    _ => 1,
+                };
+                let components: std::collections::BTreeSet<_> = fresh
+                    .lines()
+                    .filter(|l| !l.starts_with('#'))
+                    .skip(1)
+                    .map(|l| l.split('\t').collect::<Vec<_>>())
+                    .filter(|row| row[0] == kind && row[1] == *name && row[3] == c[3])
+                    .map(|row| row[2])
+                    .collect();
+                assert_eq!(components.len(), expected, "all output fields: {line}");
                 for text in &data {
                     for old in text.lines().filter(|l| !l.starts_with('#')) {
                         let f: Vec<_> = old.split('\t').collect();
@@ -415,7 +446,16 @@ fn extension_points_cover_each_function_and_are_fresh() {
                         } else {
                             f[2]
                         };
-                        assert_ne!(c[3], old_input, "fresh input: {line}");
+                        let old_input = if *name == "matrix_power" {
+                            format!("{old_input};{}", f[2])
+                        } else {
+                            old_input.to_owned()
+                        };
+                        assert_ne!(
+                            input_key(c[3]),
+                            input_key(&old_input),
+                            "fresh input: {line}"
+                        );
                     }
                 }
             }
@@ -627,6 +667,11 @@ property!(d4_10_confocal_limit, || {
     for c in [1., 0.999, 1.001] {
         let w = cavity_waist(T::ONE, t(c), t(c), t(7.1e-7)).unwrap();
         near(w.position, T::HALF);
+        let limit = (t(7.1e-7) / (T::TWO * T::PI)).sqrt();
+        assert!(
+            (w.radius / limit - T::ONE).abs().to_f64()
+                <= (c - 1.0) * (c - 1.0) + 256.0 * eps::<T>()
+        );
         if c.to_bits() == 1_f64.to_bits() {
             near(w.radius, (t(7.1e-7) / (T::TWO * T::PI)).sqrt());
             near(
