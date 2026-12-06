@@ -23,7 +23,7 @@ func lensPowers[T Float](c1, c2, t, n, n0 T) (T, T, T) {
 // Curvatures are inverse lengths, thickness a nonnegative length, and indices
 // positive and dimensionless. Nonfinite or out-of-domain inputs give
 // ErrInvalidInput; nonfinite matrix elements give ErrNoValue. Zero power is allowed.
-func ThickLensMatrix[T Float](curvature1 T, curvature2 T, thickness T, lensIndex T, mediumIndex T) (RayMatrix[T], error) {
+func ThickLensMatrix[T Float](curvature1, curvature2, thickness, lensIndex, mediumIndex T) (RayMatrix[T], error) {
 	if e := checkLens(curvature1, curvature2, thickness, lensIndex, mediumIndex); e != nil {
 		return RayMatrix[T]{}, e
 	}
@@ -38,7 +38,7 @@ func ThickLensMatrix[T Float](curvature1 T, curvature2 T, thickness T, lensIndex
 // share a length unit; curvatures are inverse lengths and indices positive,
 // dimensionless. Nonfinite or out-of-domain inputs give ErrInvalidInput;
 // zero power or a nonfinite result gives ErrNoValue.
-func ThickLensFocalLength[T Float](curvature1 T, curvature2 T, thickness T, lensIndex T, mediumIndex T) (T, error) {
+func ThickLensFocalLength[T Float](curvature1, curvature2, thickness, lensIndex, mediumIndex T) (T, error) {
 	if e := checkLens(curvature1, curvature2, thickness, lensIndex, mediumIndex); e != nil {
 		return 0, e
 	}
@@ -51,7 +51,7 @@ func ThickLensFocalLength[T Float](curvature1 T, curvature2 T, thickness T, lens
 // magnification is dimensionless. A real object before the lens has positive s.
 // Nonfinite inputs or zero f give ErrInvalidInput. An image at infinity (s=f)
 // or nonfinite result fields give ErrNoValue.
-func ThinLensImage[T Float](focalLength T, objectDistance T) (Image[T], error) {
+func ThinLensImage[T Float](focalLength, objectDistance T) (Image[T], error) {
 	if e := cmp.Or(checkNonZero("focal_length", focalLength), checkFinite("object_distance", objectDistance)); e != nil {
 		return Image[T]{}, e
 	}
@@ -69,7 +69,7 @@ func ThinLensImage[T Float](focalLength T, objectDistance T) (Image[T], error) {
 // Indices must be positive and finite; either dispersion sign is accepted.
 // Invalid indices or equal F/C indices (index_c) give ErrInvalidInput;
 // a nonfinite result gives ErrNoValue.
-func AbbeNumber[T Float](indexD T, indexF T, indexC T) (T, error) {
+func AbbeNumber[T Float](indexD, indexF, indexC T) (T, error) {
 	if e := checkNamed(checkPositive[T], "index_d index_f index_c", indexD, indexF, indexC); e != nil {
 		return 0, e
 	}
@@ -83,7 +83,7 @@ func AbbeNumber[T Float](indexD T, indexF T, indexC T) (T, error) {
 // Indices must be positive and finite; short and long may be equal.
 // Invalid indices or equal F/C indices (index_c) give ErrInvalidInput;
 // a nonfinite result gives ErrNoValue.
-func PartialDispersion[T Float](indexShort T, indexLong T, indexF T, indexC T) (T, error) {
+func PartialDispersion[T Float](indexShort, indexLong, indexF, indexC T) (T, error) {
 	if e := checkNamed(checkPositive[T], "index_short index_long index_f index_c", indexShort, indexLong, indexF, indexC); e != nil {
 		return 0, e
 	}
@@ -96,7 +96,7 @@ func PartialDispersion[T Float](indexShort T, indexLong T, indexF T, indexC T) (
 // AxialColour returns fC-fF=focalLength/abbe in the focal length unit.
 // Both arguments must be finite and nonzero (either sign is accepted).
 // Invalid inputs give ErrInvalidInput; a nonfinite result gives ErrNoValue.
-func AxialColour[T Float](focalLength T, abbe T) (T, error) {
+func AxialColour[T Float](focalLength, abbe T) (T, error) {
 	if e := checkNamed(checkNonZero[T], "focal_length abbe", focalLength, abbe); e != nil {
 		return 0, e
 	}
@@ -107,7 +107,7 @@ func AxialColour[T Float](focalLength T, abbe T) (T, error) {
 // Power and results are inverse lengths; Abbe numbers are dimensionless.
 // Nonfinite/zero arguments or equal Abbe numbers (abbe_2) give ErrInvalidInput;
 // nonfinite component powers give ErrNoValue. Either Abbe sign is accepted.
-func AchromatPowers[T Float](power T, abbe1 T, abbe2 T) (T, T, error) {
+func AchromatPowers[T Float](power, abbe1, abbe2 T) (T, T, error) {
 	if e := checkNamed(checkNonZero[T], "power abbe_1 abbe_2", power, abbe1, abbe2); e != nil {
 		return 0, 0, e
 	}
@@ -122,7 +122,7 @@ func AchromatPowers[T Float](power T, abbe1 T, abbe2 T) (T, T, error) {
 // in the focal length unit; partial dispersions and Abbe numbers are dimensionless.
 // Nonfinite inputs, zero focal length/Abbe numbers, or equal Abbe numbers
 // (abbe_2) give ErrInvalidInput; a nonfinite result gives ErrNoValue.
-func SecondarySpectrum[T Float](focalLength T, partial1 T, abbe1 T, partial2 T, abbe2 T) (T, error) {
+func SecondarySpectrum[T Float](focalLength, partial1, abbe1, partial2, abbe2 T) (T, error) {
 	if e := cmp.Or(checkNonZero("focal_length", focalLength), checkFinite("partial_1", partial1), checkNonZero("abbe_1", abbe1), checkFinite("partial_2", partial2), checkNonZero("abbe_2", abbe2)); e != nil {
 		return 0, e
 	}
