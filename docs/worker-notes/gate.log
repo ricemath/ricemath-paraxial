@@ -1527,3 +1527,8 @@ MATLAB steps: 34 seconds
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-89316-b3496dc2b7d6472cb5b21043e699be49/demand-a2a2f36b1cb2468297ae8b1b9f0dc933-20261206-211235/work/target/xll/wine'
+XLL replay: 2666 registered f64 rows, 670 unregistered f64 rows, 0 differences
+XLL: 35 registrations, C bit parity, invalid inputs and coercion: 0 failures
+XLL steps: 37 seconds
+
+GATE GREEN
