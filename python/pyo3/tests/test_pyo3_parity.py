@@ -107,7 +107,8 @@ def test_public_names_have_the_same_signature() -> None:
     )
     for name, cls in _native.PUBLIC_TYPES.items():
         require(
-            [f.name for f in fields(getattr(NATIVE, name))] == [f.name for f in fields(cls)], name,
+            [f.name for f in fields(getattr(NATIVE, name))] == [f.name for f in fields(cls)],
+            name,
         )
     for name in _errors.EXCEPTIONS:
         require(hasattr(NATIVE, name), name)
@@ -119,7 +120,8 @@ def test_functions_raise_the_same_error_classes(scalar: float) -> None:
     errors = 0
     for name, function in _functions.FUNCTIONS.items():
         expected = outcome(
-            function, *arguments(name, SimpleNamespace(**_native.PUBLIC_TYPES), scalar),
+            function,
+            *arguments(name, SimpleNamespace(**_native.PUBLIC_TYPES), scalar),
         )
         found = outcome(getattr(NATIVE, name), *arguments(name, NATIVE, scalar))
         require(found == expected, f"{name}({scalar}): {found} != {expected}")
@@ -132,7 +134,8 @@ def test_too_many_elements_has_the_same_detail() -> None:
     """More than 64 elements raises the same error with the same expected and found numbers."""
     for suffix in ("", "_f32"):
         found = outcome(
-            getattr(NATIVE, "system_matrix" + suffix), [NATIVE.RayMatrix(1, 0, 0, 1)] * 65,
+            getattr(NATIVE, "system_matrix" + suffix),
+            [NATIVE.RayMatrix(1, 0, 0, 1)] * 65,
         )
         expected = outcome(
             _functions.FUNCTIONS["system_matrix" + suffix],
