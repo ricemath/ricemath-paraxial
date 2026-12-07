@@ -288,6 +288,13 @@ int main(void)
         check(rm_paraxial_error_kind(code) == code, names[code]);
         check(strcmp(rm_paraxial_error_kind_name(code), names[code]) == 0, names[code]);
     }
+    /* Given positioned rare statuses, decoding retains the header kind and name. */
+    check(rm_paraxial_error_kind(259) == RM_PARAXIAL_NULL_POINTER, "positioned null kind");
+    check(strcmp(rm_paraxial_error_kind_name(259), "null_pointer") == 0, "positioned null name");
+    check(rm_paraxial_error_kind(260) == RM_PARAXIAL_PANIC, "positioned panic kind");
+    check(strcmp(rm_paraxial_error_kind_name(260), "panic") == 0, "positioned panic name");
+    check(rm_paraxial_error_kind(261) == RM_PARAXIAL_UNKNOWN_ERROR, "positioned unknown kind");
+    check(strcmp(rm_paraxial_error_kind_name(261), "unknown_error") == 0, "positioned unknown name");
     check(strcmp(rm_paraxial_error_kind_name(99), "unknown") == 0, "unknown name");
     check(rm_paraxial_version()[0] != '\0', "version");
     (void)printf("%u checks\n", checks);

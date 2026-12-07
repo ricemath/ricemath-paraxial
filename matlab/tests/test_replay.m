@@ -17,6 +17,7 @@ function test_replay()
                    'achromat_powers', 'matrix_power', 'system_seidel'};
     assert(isequal(sort(setdiff(names, bound)), sort(unavailable)), ...
            'Unavailable functions changed: update the binding scope explicitly');
+    rare_status_codes_decode();
     signatures = c_arguments(bound);
     lines = strsplit(strtrim(fileread(path)), '\n');
     seen = false(2, numel(names));
@@ -192,3 +193,64 @@ end
 %! catch fault
 %!     assert(~isempty(strfind(fault.message, 'RICEMATH_PARAXIAL_RESULTS')));
 %! end
+
+function rare_status_codes_decode()
+    % Rare_status_codes_decode Exercise the production MEX decoder with synthetic C statuses.
+    % Given rare C codes, when decoded, then kind, position and detail match the header.
+    started = tic();
+    folder = tempname();
+    mkdir(folder);
+    restore = onCleanup(@() clean_status_decoder(folder));
+    source = fullfile(folder, 'status_replay_mex.c');
+    file = fopen(source, 'w');
+    assert(file >= 0, 'Cannot create test decoder');
+    fprintf(file, '#define mexFunction replay_original_mexFunction\n');
+    fprintf(file, '#include "%s"\n', fullfile(pwd, 'matlab/src/mex_core.c'));
+    fprintf(file, '#undef mexFunction\n');
+    fprintf(file, ['void mexFunction(int n, mxArray **out, int m, const mxArray **in) {\n' ...
+                   '(void)n; (void)m; rm_paraxial_error_detail d = {0};\n' ...
+                   'd.code = (int32_t)mxGetScalar(in[0]);\n' ...
+                   'strcpy(d.field, "out"); strcpy(d.reason, "synthetic failure");\n' ...
+                   'out[0] = failure(d.code, &d); }\n']);
+    fclose(file);
+    fprintf('Building rare-status MEX decoder\n');
+    mex('-Icapi/include', '-Imatlab/generated', source, ...
+        'target/release/libricemath_paraxial_capi.a', '-ldl', '-lpthread', '-lm', ...
+        '-output', fullfile(folder, 'status_replay_mex'));
+    fprintf('Replaying rare-status MEX codes\n');
+    addpath(folder);
+    header = fileread('capi/include/ricemath_paraxial.h');
+    constants = {'NULL_POINTER', 'PANIC', 'UNKNOWN_ERROR'};
+    names = {'null_pointer', 'panic', 'unknown_error'};
+    for k = 1:numel(constants)
+        value = regexp(header, ['#define RM_PARAXIAL_' constants{k} ' ([0-9]+)'], ...
+                       'tokens', 'once');
+        assert(~isempty(value), 'Missing header status');
+        kind = str2double(value{1});
+        for position = [0, 1, 7]
+            status = kind + 256 * position;
+            err = status_replay_mex(status);
+            assert(err.status == status && err.code == status && err.set == 0);
+            assert(strcmp(err.kind_name, names{k}));
+            assert(strcmp(err.field, 'out') && strcmp(err.reason, 'synthetic failure'));
+            assert(strcmp(err.message, [names{k} ': synthetic failure']));
+            assert(~any(isfield(err, {'expected', 'found', 'index', ...
+                                      'expected_value', 'found_value'})));
+            if position == 0
+                assert(isempty(err.position));
+            else
+                assert(err.position == position - 1);
+            end
+        end
+    end
+    fprintf('Rare-status decoder: 9 codes passed in %.3f seconds\n', toc(started));
+end
+
+function clean_status_decoder(folder)
+    % Clean_status_decoder Release the temporary test MEX and its source.
+    clear status_replay_mex;
+    if any(strcmp(strsplit(path, pathsep), folder))
+        rmpath(folder);
+    end
+    rmdir(folder, 's');
+end
