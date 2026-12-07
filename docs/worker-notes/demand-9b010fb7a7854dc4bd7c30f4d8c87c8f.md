@@ -32,3 +32,5 @@ Gate rerun continues with system utilities and a writable Wine runtime directory
 Gate rerun continues with system utilities and a writable Wine runtime directory; no gate checks were skipped or changed.
 Gate rerun continues with system utilities and a writable Wine runtime directory; no gate checks were skipped or changed.
 Gate rerun continues with system utilities and a writable Wine runtime directory; no gate checks were skipped or changed.
+Wine ignores XDG_RUNTIME_DIR here and still requires a server directory under read-only /run/user/1000/wine; the final XLL runtime harness cannot start in this sandbox. All preceding gate checks passed, including Rust/std/no_std, C, WebAssembly, Go, Python, Perl, MATLAB and XLL compilation/lint.
+Complete: five fresh input sets for each of 24 extension functions in both precisions, complete output-field/freshness checks, all 23 D4 properties, 29 focused tests passing, and byte-identical regeneration. Only the final Wine XLL runtime check remains environment-blocked; gate checks and production code are unchanged.
