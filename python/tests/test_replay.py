@@ -296,10 +296,11 @@ def test_comparison_detects_differences() -> None:
 def test_rare_status_codes_decode() -> None:
     """Given C rare statuses, when checked, then preserve exception type and details."""
     header = (Path(__file__).resolve().parents[2] / "capi/include/ricemath_paraxial.h").read_text()
+    # The ctypes layer raises its own classes; with the pyo3 module in use, rp names pyo3 classes.
     for constant, kind_name, exception in (
-        ("NULL_POINTER", "null_pointer", rp.NullPointerError),
-        ("PANIC", "panic", rp.PanicError),
-        ("UNKNOWN_ERROR", "unknown_error", rp.UnknownError),
+        ("NULL_POINTER", "null_pointer", _errors.EXCEPTIONS["NullPointerError"]),
+        ("PANIC", "panic", _errors.EXCEPTIONS["PanicError"]),
+        ("UNKNOWN_ERROR", "unknown_error", _errors.EXCEPTIONS["UnknownError"]),
     ):
         match = re.search(rf"#define RM_PARAXIAL_{constant} (\d+)", header)
         require(match is not None, constant)
@@ -310,9 +311,9 @@ def test_rare_status_codes_decode() -> None:
             detail.code, detail.field, detail.reason = status, b"out", b"synthetic failure"
             try:
                 _errors.check(status, detail)
-            except rp.ParaxialError as error:
+            except _errors.EXCEPTIONS["ParaxialError"] as error:
                 require(type(error) is exception, constant)
-                require(isinstance(error, rp.ParaxialError), constant)
+                require(type(error).__name__ == type(getattr(rp, type(error).__name__))("").__class__.__name__)
                 require(
                     (error.status, int(error.kind), error.kind_name) == (status, kind, kind_name),
                 )
