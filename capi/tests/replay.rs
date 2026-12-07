@@ -113,7 +113,11 @@ fn check<O: Output>(
     match expected {
         Ok(expected) => {
             let fields = expected.fields();
+            let mut without_detail = O::marker();
+            let null_code = call(&mut without_detail, ptr::null_mut());
             code == 0
+                && null_code == 0
+                && without_detail.fields() == fields
                 && error == "-"
                 && out.fields() == fields
                 && (variant == "-" || fields.iter().any(|(name, _)| *name == variant))
@@ -142,6 +146,28 @@ fn check<O: Output>(
         }
     }
 }
+
+#[test]
+fn success_without_detail_must_preserve_result() {
+    // Given a binding that changes its result for null detail, when replayed, then reject it.
+    assert!(!check(
+        Ok(1.0_f64),
+        &["distance", "out"],
+        "-",
+        "-",
+        |out, target| {
+            *out = 1.0;
+            if target.is_null() {
+                *out = 2.0;
+            } else {
+                // SAFETY: check supplies a writable local detail for the duration of the call.
+                unsafe { target.write(detail(0)) };
+            }
+            0
+        }
+    ));
+}
+
 macro_rules! input {
     (T, $a:ident) => {
         $a.next().expect("scalar")
@@ -360,7 +386,7 @@ macro_rules! validation {
                         // system_matrix has a non-floating length; poison each field of its last element.
                         let start = if stringify!($core) == "system_matrix" { width - 4 } else { 0 };
                         for field in start..width {
-                            for bad in [<$t>::NAN, <$t>::INFINITY] {
+                            for bad in [<$t>::NAN, <$t>::INFINITY, <$t>::NEG_INFINITY] {
                                 let mut changed = values.clone();
                                 changed[offset + field] = bad;
                                 let mut args = changed.into_iter();
@@ -382,7 +408,7 @@ macro_rules! validation {
                     }
                 })+
                 eprintln!("{}: {count} input checks, {:?}", stringify!($test), started.elapsed());
-                assert_eq!(count, 196);
+                assert_eq!(count, 294);
             }
             #[test]
             fn null_pointers() {
@@ -534,7 +560,7 @@ macro_rules! supplemental {
                 (include_str!($trip), 2, $trip_rows),
             ] {
                 let (replayed, skipped) = $test::replay(data, layout);
-                assert!(replayed >= expected_rows, "missing baseline fixture rows");
+                assert_eq!((replayed, skipped), (expected_rows, 0), "every fixture row must be replayed");
                 eprintln!("{}: {replayed} replayed, {skipped} skipped", stringify!($test));
             }
         }
@@ -542,25 +568,18 @@ macro_rules! supplemental {
             use super::*;
 
             #[test]
-            fn later_functions_are_skipped() {
+            fn unknown_functions_are_rejected() {
                 let data = include_str!($mode)
                     .replace("mode_overlap", "future_overlap")
                     .replace("mode_matching_distances", "future_matching");
-                assert_eq!(replay(&data, 0), (0, 40));
+                assert!(std::panic::catch_unwind(|| replay(&data, 0)).is_err());
             }
 
             pub(super) fn replay(data: &str, layout: u8) -> (usize, usize) {
                 let mut count = 0;
-                let mut skipped = 0;
+
                 for line in data.lines().filter(|line| !line.starts_with('#')) {
                     let cells: Vec<_> = line.split('\t').collect();
-                    if !matches!(cells.first().copied(),
-                        Some("mode_overlap" | "mode_matching_distances" | "system_image" |
-                             "matrix_from_cardinal" | "round_trip_stability" |
-                             "round_trip_q" | "round_trip_gouy")) {
-                        skipped += 1;
-                        continue;
-                    }
                     let (function, input, error) = match (layout, cells.as_slice()) {
                         (0 | 2, [f, _, a, e, ..]) => (*f, *a, *e),
                         (1, [f, a, e, ..]) => (*f, *a, *e),
@@ -584,7 +603,7 @@ macro_rules! supplemental {
                     assert!(ok && args.next().is_none(), "{line}");
                     count += 1;
                 }
-                (count, skipped)
+                (count, 0)
             }
         }
     };
@@ -612,6 +631,21 @@ macro_rules! text_input {
     (T, $a:ident, $t:ty) => {
         <$t>::from_f64($a.next().expect("scalar").parse().expect("number"))
     };
+    (Ray, $a:ident, $t:ty) => {
+        RmParaxialRay {
+            height: text_input!(T, $a, $t),
+            slope: text_input!(T, $a, $t),
+        }
+    };
+    (SeidelSums, $a:ident, $t:ty) => {
+        RmParaxialSeidelSums {
+            spherical: text_input!(T, $a, $t),
+            coma: text_input!(T, $a, $t),
+            astigmatism: text_input!(T, $a, $t),
+            petzval: text_input!(T, $a, $t),
+            distortion: text_input!(T, $a, $t),
+        }
+    };
     (RayMatrix, $a:ident, $t:ty) => {{
         let [a, b, c, d] = core::array::from_fn(|_| text_input!(T, $a, $t));
         RmParaxialRayMatrix { a, b, c, d }
@@ -629,25 +663,49 @@ macro_rules! text_route {
         })
     }};
 }
-// Given the later fixture formats, replay only the seven named functions; count other rows as skipped.
+// Given every later fixture row, replay every exported function without missing-function skips.
 macro_rules! remaining_replay {
     ($test:ident, $t:ty, $select:ident, $suffix:literal) => {
         #[test]
         fn $test() {
+            $test::replay();
+        }
+        mod $test {
+            use super::*;
+
+            #[test]
+            fn mismatched_error_is_rejected() {
+                let data = include_str!(concat!("../../tests/data/chromatic", $suffix, ".tsv"));
+                let row = data.lines().find(|line| !line.starts_with('#')).expect("value row");
+                let cells: Vec<_> = row.split('\t').collect();
+                assert_eq!(cells[0], "abbe_number");
+                let mut args = cells[2].split(';');
+                assert!(!text_route!(args, $t, $select, "NoValue"; lens::abbe_number,
+                    rm_paraxial_abbe_number, rm_paraxial_abbe_number_f32,
+                    (index_d: T, index_f: T, index_c: T) -> T));
+            }
+
+            pub(super) fn replay() {
             let mut counts = std::collections::BTreeMap::new();
-            let mut skipped = 0;
-            for (data, layout) in [(include_str!(concat!("../../tests/data/m2_beam", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/chromatic", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/grin_power", $suffix, ".tsv")), 1), (include_str!(concat!("../../tests/data/system_seidel", $suffix, ".tsv")), 2)] {
+            for (data, layout) in [(include_str!(concat!("../../tests/data/m2_beam", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/chromatic", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/grin_power", $suffix, ".tsv")), 1), (include_str!(concat!("../../tests/data/system_seidel", $suffix, ".tsv")), 2), (include_str!(concat!("../../tests/data/real_ray", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/thin_lens_seidel", $suffix, ".tsv")), 0)] {
                 for line in data.lines().filter(|l| !l.starts_with('#')) {
                     let cells: Vec<_> = line.split('\t').collect();
                     let function = *cells.first().expect("function");
-                    if !matches!(function, "rayleigh_range_m2" | "divergence_half_angle_m2" | "gouy_phase_hermite_gauss" | "gouy_phase_laguerre_gauss" | "achromat_powers" | "matrix_power" | "system_seidel") {
-                        skipped += 1;
-                        continue;
-                    }
                     let (input, error) = if layout == 1 { (*cells.get(1).unwrap(), *cells.get(3).unwrap()) } else { (*cells.get(2).unwrap(), *cells.get(3).unwrap()) };
                     let error = if error == "-" || error == "NoValue" { error.to_owned() } else { format!("InvalidInput:{error}") };
-                    let mut args = input.split(';');
+                    let flattened = if function == "stop_shift_seidel" { input.replace(',', ";") } else { input.to_owned() };
+                    let mut args = flattened.split(';');
                     let ok = match function {
+                        "abbe_number" => text_route!(args, $t, $select, &error; lens::abbe_number, rm_paraxial_abbe_number, rm_paraxial_abbe_number_f32, (index_d: T, index_f: T, index_c: T) -> T),
+                        "partial_dispersion" => text_route!(args, $t, $select, &error; lens::partial_dispersion, rm_paraxial_partial_dispersion, rm_paraxial_partial_dispersion_f32, (index_short: T, index_long: T, index_f: T, index_c: T) -> T),
+                        "axial_colour" => text_route!(args, $t, $select, &error; lens::axial_colour, rm_paraxial_axial_colour, rm_paraxial_axial_colour_f32, (focal_length: T, abbe: T) -> T),
+                        "secondary_spectrum" => text_route!(args, $t, $select, &error; lens::secondary_spectrum, rm_paraxial_secondary_spectrum, rm_paraxial_secondary_spectrum_f32, (focal_length: T, partial_1: T, abbe_1: T, partial_2: T, abbe_2: T) -> T),
+                        "grin_medium" => text_route!(args, $t, $select, &error; matrix::grin_medium, rm_paraxial_grin_medium, rm_paraxial_grin_medium_f32, (length: T, gradient: T) -> RmParaxialRayMatrix),
+                        "real_refract" => text_route!(args, $t, $select, &error; matrix::real_refract, rm_paraxial_real_refract, rm_paraxial_real_refract_f32, (curvature: T, index_before: T, index_after: T, ray: Ray) -> RmParaxialRay),
+                        "real_transfer" => text_route!(args, $t, $select, &error; matrix::real_transfer, rm_paraxial_real_transfer, rm_paraxial_real_transfer_f32, (distance: T, ray: Ray) -> RmParaxialRay),
+                        "stop_shift_seidel" => text_route!(args, $t, $select, &error; seidel::stop_shift_seidel, rm_paraxial_stop_shift_seidel, rm_paraxial_stop_shift_seidel_f32, (sums: SeidelSums, e: T) -> RmParaxialSeidelSums),
+                        "thin_lens_seidel" => text_route!(args, $t, $select, &error; seidel::thin_lens_seidel, rm_paraxial_thin_lens_seidel, rm_paraxial_thin_lens_seidel_f32, (power: T, lens_index: T, shape: T, position: T, height: T, lagrange: T) -> RmParaxialSeidelSums),
+                        "best_form_shape" => text_route!(args, $t, $select, &error; seidel::best_form_shape, rm_paraxial_best_form_shape, rm_paraxial_best_form_shape_f32, (lens_index: T, position: T) -> T),
                         "rayleigh_range_m2" => text_route!(args, $t, $select, &error; gaussian::rayleigh_range_m2, rm_paraxial_rayleigh_range_m2, rm_paraxial_rayleigh_range_m2_f32, (waist_radius: T, wavelength: T, index: T, m2: T) -> T),
                         "divergence_half_angle_m2" => text_route!(args, $t, $select, &error; gaussian::divergence_half_angle_m2, rm_paraxial_divergence_half_angle_m2, rm_paraxial_divergence_half_angle_m2_f32, (waist_radius: T, wavelength: T, index: T, m2: T) -> T),
                         "gouy_phase_hermite_gauss" => text_route!(args, $t, $select, &error; gaussian::gouy_phase_hermite_gauss, rm_paraxial_gouy_phase_hermite_gauss, rm_paraxial_gouy_phase_hermite_gauss_f32, (rayleigh_range: T, z: T, m: u32, n: u32) -> T),
@@ -680,9 +738,9 @@ macro_rules! remaining_replay {
                     *counts.entry(function).or_insert(0) += 1;
                 }
             }
-            assert_eq!(counts.len(), 7);
-            assert!(skipped > 0);
-            eprintln!("{counts:?}; {skipped} skipped");
+            assert_eq!(counts.len(), 17);
+            eprintln!("{counts:?}; no skipped functions");
+            }
         }
     };
 }
