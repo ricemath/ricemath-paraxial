@@ -642,6 +642,24 @@ macro_rules! remaining_replay {
     ($test:ident, $t:ty, $select:ident, $suffix:literal) => {
         #[test]
         fn $test() {
+            $test::replay();
+        }
+        mod $test {
+            use super::*;
+
+            #[test]
+            fn mismatched_error_is_rejected() {
+                let data = include_str!(concat!("../../tests/data/chromatic", $suffix, ".tsv"));
+                let row = data.lines().find(|line| !line.starts_with('#')).expect("value row");
+                let cells: Vec<_> = row.split('\t').collect();
+                let values = cells[2].split(';').map(|v| <$t>::from_f64(v.parse().expect("number"))).collect::<Vec<_>>();
+                let mut args = values.into_iter();
+                assert!(!text_route!(args, $t, $select, "NoValue"; lens::abbe_number,
+                    rm_paraxial_abbe_number, rm_paraxial_abbe_number_f32,
+                    (index_d: T, index_f: T, index_c: T) -> T));
+            }
+
+            pub(super) fn replay() {
             let mut counts = std::collections::BTreeMap::new();
             for (data, layout) in [(include_str!(concat!("../../tests/data/m2_beam", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/chromatic", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/grin_power", $suffix, ".tsv")), 1), (include_str!(concat!("../../tests/data/system_seidel", $suffix, ".tsv")), 2), (include_str!(concat!("../../tests/data/real_ray", $suffix, ".tsv")), 0), (include_str!(concat!("../../tests/data/thin_lens_seidel", $suffix, ".tsv")), 0)] {
                 for line in data.lines().filter(|l| !l.starts_with('#')) {
@@ -696,6 +714,7 @@ macro_rules! remaining_replay {
             }
             assert_eq!(counts.len(), 17);
             eprintln!("{counts:?}; no skipped functions");
+            }
         }
     };
 }
