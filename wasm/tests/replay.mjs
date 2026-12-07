@@ -1,7 +1,7 @@
 // Replay the native transport stream through the public JavaScript call API.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { load, ParaxialError } from '../js/paraxial.js';
+import { load, ParaxialError, STATUS } from '../js/paraxial.js';
 
 const module = new WebAssembly.Module(readFileSync(process.argv[3] ?? 'target/wasm/ricemath_paraxial_wasm.wasm'));
 assert.deepEqual(WebAssembly.Module.imports(module), [], 'module imports');
@@ -17,6 +17,27 @@ function bits(value) {
   return view.getBigUint64(0).toString(16).padStart(16, '0');
 }
 const list = (text) => text === '-' ? [] : text.split(';');
+// D5.3: each named member gives the bits of the generic call (the route tolerance is zero).
+const memberOf = new Map();
+for (const member of Object.keys(m.f64)) {
+  if (member !== 'call') memberOf.set(member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`), member);
+}
+assert.deepEqual([...memberOf.keys()].sort(), [...m.functionNames].sort(), 'one named member per function');
+const memberRows = new Map();
+function memberParity(type, name, values, expectedBits, label) {
+  const member = memberOf.get(name);
+  let input = values;
+  if (name === 'system_seidel') {
+    // Member form: (curvatures, indices, gaps, marginal_height, marginal_slope, chief_height, chief_slope).
+    const n = values[0];
+    if (!(Number.isInteger(n) && n > 0 && values.length === 3 * n + 5)) return;
+    input = [values.slice(1, 1 + n), values.slice(1 + n, 2 + 2 * n), values.slice(2 + 2 * n, 1 + 3 * n), ...values.slice(1 + 3 * n)];
+  }
+  const result = m[type][member](...input);
+  const got = (typeof result === 'number' ? [result] : Object.values(result)).map(bits);
+  memberRows.set(`${type}:${name}`, (memberRows.get(`${type}:${name}`) ?? 0) + 1);
+  if (got.join(';') !== expectedBits.join(';')) difference(`${type}.${member} ${label}: member bits ${got} differ from call bits ${expectedBits}`);
+}
 let count = 0;
 let end;
 let differences = 0;
@@ -55,6 +76,7 @@ for (const line of readFileSync(process.argv[2] ?? 'target/wasm/fixture_results.
     gotField = error.input || '-';
   }
   const actualBits = actual.map(bits);
+  if (gotStatus === 0) memberParity(type, name, list(args).map(decode), actualBits, label);
   if (gotStatus !== Number(status) || gotField !== field || actualBits.join(';') !== list(expected).join(';')) {
     difference(`${type} ${name} ${label}: status ${gotStatus}/${status}, field ${gotField}/${field}, bits ${actualBits}/${expected}`);
   }
@@ -72,5 +94,39 @@ for (const type of ['f64', 'f32']) {
     assert.deepEqual(values.map(bits), m[type].call(name, args).map(bits), `${type}.${member}`);
   }
 }
+for (const type of ['f64', 'f32']) {
+  for (const name of m.functionNames) assert.ok(memberRows.get(`${type}:${name}`) > 0, `no member parity row for ${type}.${name}`);
+}
+
+// D5.4: refused calls give BAD_CALL; the rare codes decode to their names.
+for (const type of ['f64', 'f32']) {
+  const api = m[type];
+  const refused = (f, input, why) => assert.throws(f, (error) => error instanceof ParaxialError && error.status === STATUS.BAD_CALL && error.code === 'bad_call' && error.input === input, `${type} ${why}`);
+  refused(() => api.call('no_such_function', [1]), '', 'unknown name');
+  refused(() => api.call('thin_lens', []), '', 'too few values');
+  refused(() => api.call('thin_lens', [1, 2]), '', 'too many values for the function');
+  refused(() => api.call('gouy_phase_hermite_gauss', [1, 2, 0.5, 1]), '', 'mode index not whole');
+  refused(() => api.call('system_seidel', [2, 1]), '', 'wrong seidel list length');
+  refused(() => api.thinLens(), '', 'member with no argument');
+  refused(() => api.thinLens(null, null), '', 'member with null arguments');
+  assert.throws(() => api.call('thin_lens', null), TypeError, `${type} null argument list`);
+  const raw = type === 'f64' ? m.exports.rm_paraxial_wasm_call : m.exports.rm_paraxial_wasm_call_f32;
+  m.exports.rm_paraxial_wasm_args(1);
+  assert.equal(raw(m.functionNames.length), STATUS.BAD_CALL, `${type} unknown function number`);
+  assert.equal(raw(0xFFFFFFFF), STATUS.BAD_CALL, `${type} largest function number`);
+  // A null pointer of the module: an unknown function number has no name (address 0).
+  assert.equal(m.exports.rm_paraxial_wasm_function_name(m.functionNames.length), 0, 'null name address');
+  assert.equal(m.exports.rm_paraxial_wasm_args(0x7FFFFFFF), 0, 'null argument address for too many values');
+}
+const statusText = (status) => {
+  const bytes = new Uint8Array(m.exports.memory.buffer);
+  let end = m.exports.rm_paraxial_wasm_status_name(status);
+  const start = end;
+  while (bytes[end] !== 0) end += 1;
+  return new TextDecoder().decode(bytes.subarray(start, end));
+};
+for (const [status, name] of [[STATUS.OK, 'ok'], [STATUS.INVALID_INPUT, 'invalid_input'], [STATUS.NO_VALUE, 'no_value'], [STATUS.NULL_POINTER, 'null_pointer'], [STATUS.PANIC, 'panic'], [STATUS.BAD_CALL, 'bad_call'], [99, 'unknown_error']]) {
+  assert.equal(statusText(status), name, `status name ${status}`);
+}
 if (differences) throw new Error(`${differences} differing rows`);
-console.log(`wasm replay: ${count} fixture rows with equal bits`);
+console.log(`wasm replay: ${count} fixture rows with equal bits; ${[...memberRows.values()].reduce((a, b) => a + b, 0)} named member rows equal`);
