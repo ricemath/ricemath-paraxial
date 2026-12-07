@@ -64,6 +64,17 @@ def extra_rows() -> dict[str, list[list[float]]]:
     return rows
 
 
+def overflow_rows() -> dict[str, list[float]]:
+    """Finite typed answers where direct f32 squares/products overflow."""
+    return {
+        "beam_radius": [.0023, .7, 1e23],
+        "wavefront_curvature": [1e23, 1e23],
+        "transform_q": [1, 0, -.4, 1, 1e23, 1e23],
+        "thin_lens_image": [1e13, 1e29],
+        "waist_from_beam": [2e-20, 1e33, 1e-6, 1.1],
+    }
+
+
 def chromatic_rows(j: int, scalar: object) -> None:
     """Synthetic chromatic cases, using the extension generator definitions."""
     u = j + 1
@@ -225,6 +236,10 @@ def main() -> None:
                     break
             for ar in chosen:
                 gen.add(name, spec, ar)
+        for name, raw in overflow_rows().items():
+            ar = [typ.r(v) for v in raw]
+            assert (name, tuple(ar)) not in seen_r
+            gen.add(name, specs[name], ar)
         for row in gen.rows:
             row.k = 16 if row.o is None else max(16, 2 ** int(np.ceil(np.log2(
                 max(1.0, 4 * gen.mirror_err[row.function])))))
