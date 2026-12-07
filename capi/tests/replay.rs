@@ -342,6 +342,8 @@ fn null_check<O: Output>(
     }
     let mut out = O::marker();
     let mut actual = detail(85);
+    // Given a null base argument, when called, then retain its NULL_POINTER kind.
+    assert_eq!(rm_paraxial_error_kind(code), RM_PARAXIAL_NULL_POINTER);
     assert_eq!(call(&mut out, &raw mut actual), code, "{name}");
     assert!(same_detail(actual, expected), "{name}: {actual:?}");
     assert_eq!(out.fields(), O::marker().fields(), "{name}");
@@ -746,3 +748,21 @@ macro_rules! remaining_replay {
 }
 remaining_replay!(remaining_f64, f64, select64, "");
 remaining_replay!(remaining_f32, f32, select32, "_f32");
+
+#[test]
+fn rare_status_codes_decode() {
+    // Given C status codes, when decoded, then kinds and names match the header.
+    for (kind, name) in [
+        (RM_PARAXIAL_NULL_POINTER, c"null_pointer"),
+        (RM_PARAXIAL_PANIC, c"panic"),
+        (RM_PARAXIAL_UNKNOWN_ERROR, c"unknown_error"),
+    ] {
+        for position in [0, 1, 7] {
+            let code = kind + 256 * position;
+            assert_eq!(rm_paraxial_error_kind(code), kind);
+            // SAFETY: the decoder returns a static, NUL-terminated string.
+            let actual = unsafe { core::ffi::CStr::from_ptr(rm_paraxial_error_kind_name(code)) };
+            assert_eq!(actual, name);
+        }
+    }
+}
