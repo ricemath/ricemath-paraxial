@@ -23,7 +23,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
+  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -33,6 +33,10 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+# maturin: the program on PATH (pipx, cargo install, pip) or else the Python module.
+command -v maturin >/dev/null 2>&1 || python3 -c 'import maturin' >/dev/null 2>&1 \
+  || fail "required Python module maturin is missing (no maturin program on PATH either)"
+run_maturin() { command -v maturin >/dev/null 2>&1 && { maturin "$@"; return; }; python3 -m maturin "$@"; }
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -309,7 +313,7 @@ mkdir -p python/pyrmparaxial/_lib
 cp target/release/libricemath_paraxial_capi.so python/pyrmparaxial/_lib/
 cp LICENSE-MIT LICENSE-APACHE python/
 # The wheel name is fixed, so a new build replaces the wheel of an earlier run.
-(cd python && CARGO_BUILD_JOBS=2 maturin build --release --offline --locked --quiet \
+(cd python && CARGO_BUILD_JOBS=2 run_maturin build --release --offline --locked --quiet \
   --target-dir ../target/pyo3 --out ../target/pyo3-wheels)
 mapfile -t WHEELS < <(find target/pyo3-wheels -maxdepth 1 -name 'pyrmparaxial-*.whl' | sort)
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmparaxial wheel, found ${#WHEELS[@]}"
