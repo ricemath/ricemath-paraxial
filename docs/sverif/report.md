@@ -85,8 +85,7 @@ Both R3 fix rows merged. `tests/sverif.rs` has no `#[ignore]`, so no test was tu
   elliptical beams; ring cavities; glass dispersion (other crate); unit types; Python package; calculator
   pages. Outdated text: PLAN.md adjustment 2 (lines 53-54) and the "Later, not in 0.1" list (lines 61-63)
   still call these extensions later, but PLAN.md line 28 states 49 functions. No scoped function is missing.
-- D7.7: this row ran the gate with the run-local temporary and cache folders (result in the Gate line
-  below). `docs/sverif/dod.md` has 117 rows D1-D7 with unique ids, under 400 lines (131). D7.7 is yes.
+- D7.7: this row ran the gate with the run-local temporary and cache folders (exit 0, last line GATE GREEN). `docs/sverif/dod.md` has 117 rows D1-D7 with unique ids, under 400 lines (131). D7.7 is yes.
 - D2.19: tried again in part. `tests/sverif.rs` (`fresh` replay) always checks route O, also when the X
   value is omitted (`-`). The coarse threshold of the X omissions in `tools/oracle/` was not audited,
   so D2.19 stays SKIPPED.
@@ -102,7 +101,7 @@ No code was found wrong.
 - mpmath: the generator and fixtures name 1.4.1. If `python3 -I -c 'import mpmath'` fails, use the
   `sverif` virtual environment interpreter with `-I`. Recheck 2 regenerated the table with that interpreter.
 - The final XLL harness of the gate could not start in the earlier row (read-only runtime folder of
-  Wine). This row did not repeat that check, so D7.7 stays SKIPPED.
+  Wine). Recheck 2 did not repeat that check; recheck 3 ran the gate, and D7.7 is yes.
 
 ## Table of statements
 
@@ -160,6 +159,8 @@ No code was found wrong.
 | D7.4 | SKIPPED | test labels not audited |
 | D7.5 | yes | `fresh_points_are_not_fixture_rows` passes; header names script, date, mpmath |
 | D7.6 | yes | Cargo.toml holds only libm; src/lib.rs forbids unsafe; gate builds no_std targets |
-| D7.7 | SKIPPED | gate XLL harness not repeated (see Tools) |
+| D7.7 | yes | recheck 3 ran the gate with run-local temporary and cache folders: exit 0, last line GATE GREEN; dod.md has 117 unique rows, 131 lines |
 
-SVERIF: B 2026-12-06 77c512059e1ac5f59c56c02b8459c57d6f58f4be
+SVERIF: B 2026-12-06 77c512059e1ac5f59c56c02b8459c57d6f58f4be (recheck 2)
+
+SVERIF: B 2026-12-07 4f1139b803b23535a4dd6eb3a641df2c4b11d9be
