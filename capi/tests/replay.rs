@@ -343,8 +343,9 @@ fn null_check<O: Output>(
     let mut out = O::marker();
     let mut actual = detail(85);
     // Given a null base argument, when called, then retain its NULL_POINTER kind.
-    assert_eq!(rm_paraxial_error_kind(code), RM_PARAXIAL_NULL_POINTER);
-    assert_eq!(call(&mut out, &raw mut actual), code, "{name}");
+    let status = call(&mut out, &raw mut actual);
+    assert_eq!(rm_paraxial_error_kind(status), RM_PARAXIAL_NULL_POINTER);
+    assert_eq!(status, code, "{name}");
     assert!(same_detail(actual, expected), "{name}: {actual:?}");
     assert_eq!(out.fields(), O::marker().fields(), "{name}");
     assert_eq!(call(&mut out, ptr::null_mut()), code, "{name}");
