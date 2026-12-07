@@ -48,7 +48,7 @@ workflow file (an owner step), a speed measurement, a 1.85 toolchain build for t
 `Cargo.toml` has an `include` list, and the gate step `crates.io package: file list and size` checks the
 file list of `cargo package --list --allow-dirty --offline` and the size of its gzip archive.
 
-- Output line of the gate step: `crates.io package: 93 files, archive 367752 bytes`.
+- Output line of the gate step: `crates.io package: 93 files, archive 367754 bytes`.
 - Extra paths (the tuple `EXTRA` of the gate step) and the test that reads each:
   - `tools/gate.sh`: `tests/gate.rs` (`include_str!`).
   - `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs` (runs it with `python3`).
