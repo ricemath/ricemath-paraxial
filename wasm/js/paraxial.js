@@ -218,11 +218,34 @@ function makeApi(exports, numbers, callName) {
   return Object.freeze(api);
 }
 
+/** File name of the module packaged next to this file (wasm/build-npm.sh copies it). */
+const WASM_FILE = 'paraxial.wasm';
+
 /**
- * Load the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Bytes of the packaged module: Node reads the file, a browser fetches it.
+ * @returns {Promise<ArrayBuffer | Uint8Array>}
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Module names in variables: the type check of this file has no Node declarations.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return /** @type {Uint8Array} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Load the module. With no argument, load the .wasm file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   let instance;
   if (source instanceof WebAssembly.Module) instance = await WebAssembly.instantiate(source, {});
   else instance = (await WebAssembly.instantiate(/** @type {BufferSource} */ (source), {})).instance;
