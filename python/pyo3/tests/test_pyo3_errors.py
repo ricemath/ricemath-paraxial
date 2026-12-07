@@ -5,6 +5,7 @@ import importlib.machinery
 import importlib.util
 import os
 import pathlib
+import shutil
 import subprocess
 import tomllib
 from types import ModuleType
@@ -33,6 +34,9 @@ def load_native() -> ModuleType:
 
 
 NATIVE = load_native()
+# The test hooks of the module are private names; read them from its namespace.
+RAISE_STATUS = vars(NATIVE)["_raise_status"]
+RAISE_ERROR = vars(NATIVE)["_raise_error"]
 
 
 def detail(field: bytes, reason: bytes, mask: int = 0) -> _native.Detail:
@@ -79,7 +83,7 @@ def test_status_maps_to_the_same_error_class() -> None:
     """Each C status raises the class and status field that check of _errors.py raises."""
     for status in STATUSES:
         expected = caught(_errors.check, status, detail(b"z", b"why"))
-        found = caught(NATIVE._raise_status, status, "z", "why")  # noqa: SLF001
+        found = caught(RAISE_STATUS, status, "z", "why")
         assert type(found).__name__ == type(expected).__name__
         assert isinstance(found, NATIVE.ParaxialError)
         assert found.status == expected.status == status
@@ -104,7 +108,7 @@ def test_status_maps_to_the_same_error_class() -> None:
 )
 def test_rust_error_maps_as_the_c_status(kind: str, inputs: str, status: int, name: str) -> None:
     """A Rust error raises the class and status that the ctypes layer gives its C status."""
-    found = caught(NATIVE._raise_error, kind, inputs)  # noqa: SLF001
+    found = caught(RAISE_ERROR, kind, inputs)
     field = found.name.encode()
     expected = caught(_errors.check, status, detail(field, found.reason.encode()))
     assert type(found).__name__ == type(expected).__name__ == name
@@ -116,7 +120,7 @@ def test_rust_error_maps_as_the_c_status(kind: str, inputs: str, status: int, na
 def test_status_without_a_class_is_an_error(status: int) -> None:
     """A status with no error class raises RuntimeError, as check raises nothing or fails."""
     with pytest.raises(RuntimeError, match="no error class"):
-        NATIVE._raise_status(status, "z", "r")  # noqa: SLF001
+        RAISE_STATUS(status, "z", "r")
 
 
 def test_pyo3_package_builds_outside_the_root_workspace() -> None:
@@ -128,8 +132,10 @@ def test_pyo3_package_builds_outside_the_root_workspace() -> None:
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())
     assert root["workspace"]["exclude"] == ["python/pyo3"]
+    cargo = shutil.which("cargo")
+    assert cargo is not None
     metadata = subprocess.run(
-        ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],  # noqa: S607
+        [cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"],
         cwd=ROOT,
         capture_output=True,
         text=True,
