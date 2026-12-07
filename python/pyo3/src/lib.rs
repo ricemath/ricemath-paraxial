@@ -9,6 +9,8 @@ use pyo3::sync::PyOnceLock;
 use pyo3::types::PyDict;
 use ricemath_paraxial::Error;
 
+mod functions;
+
 /// Kind of `Error::InvalidInput`, as `RM_PARAXIAL_INVALID_INPUT` of the C library.
 pub const INVALID_INPUT: i32 = 1;
 /// Kind of `Error::NoValue`, as `RM_PARAXIAL_NO_VALUE`.
@@ -33,6 +35,7 @@ const CLASSES: [&str; 5] = [
 /// The Python source of the classes. They are Python classes because an exception class of the
 /// ctypes layer has two bases (for example `ParaxialError` and `ValueError`).
 const CLASS_SOURCE: &core::ffi::CStr = cr#"
+from dataclasses import make_dataclass
 from enum import IntEnum
 
 ErrorKind = IntEnum("ErrorKind", "INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR")
@@ -76,6 +79,24 @@ class PanicError(ParaxialError):
 
 class UnknownError(ParaxialError):
     """The native library reported an unrecognized core failure."""
+
+
+_FIELDS = {
+    "RayMatrix": "a b c d",
+    "Ray": "height slope",
+    "Complex": "re im",
+    "Waist": "radius position",
+    "Image": "distance magnification",
+    "CardinalPoints": (
+        "power front_focal_point back_focal_point front_principal_point "
+        "back_principal_point front_nodal_point back_nodal_point"
+    ),
+    "SeidelSums": "spherical coma astigmatism petzval distortion",
+}
+for _name, _fields in _FIELDS.items():
+    globals()[_name] = make_dataclass(
+        _name, [(f, float) for f in _fields.split()], frozen=True, module="pyrmparaxial"
+    )
 "#;
 
 /// The module made from `CLASS_SOURCE`, made once.
@@ -127,6 +148,21 @@ pub fn fields(error: &Error) -> (&'static str, &'static str) {
 /// # Errors
 /// A Python error when the module has no class for the status (status 0 or a kind above 5).
 pub fn status_error(py: Python<'_>, status: i32, field: &str, reason: &str) -> PyResult<PyErr> {
+    detail_error(py, status, field, reason, None, None)
+}
+
+/// The exception of a C status with the optional `expected` and `found` numbers of the C detail.
+///
+/// # Errors
+/// A Python error when the module has no class for the status (status 0 or a kind above 5).
+pub fn detail_error(
+    py: Python<'_>,
+    status: i32,
+    field: &str,
+    reason: &str,
+    expected: Option<u64>,
+    found: Option<u64>,
+) -> PyResult<PyErr> {
     let kind = usize::try_from(status & 255).unwrap_or(0);
     let Some(class) = kind.checked_sub(1).and_then(|k| CLASSES.get(k)) else {
         return Err(PyRuntimeError::new_err(format!(
@@ -140,7 +176,12 @@ pub fn status_error(py: Python<'_>, status: i32, field: &str, reason: &str) -> P
             let kwargs = PyDict::new(py);
             kwargs.set_item("field", field)?;
             kwargs.set_item("reason", reason)?;
-            kwargs.set_item("set", 0)?;
+            kwargs.set_item(
+                "set",
+                u32::from(expected.is_some()) | (u32::from(found.is_some()) << 1),
+            )?;
+            kwargs.set_item("expected", expected.unwrap_or(0))?;
+            kwargs.set_item("found", found.unwrap_or(0))?;
             kwargs
         }),
     )?;
@@ -199,5 +240,5 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_error, module)?)?;
-    Ok(())
+    functions::add(module)
 }
