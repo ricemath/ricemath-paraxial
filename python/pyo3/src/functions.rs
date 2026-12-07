@@ -287,7 +287,7 @@ fn elements<T: Scalar>(value: &Bound<'_, PyAny>) -> PyResult<Vec<RayMatrix<T>>> 
     }
     let bytes = view.call_method0("tobytes")?;
     let bytes: &[u8] = bytes.cast::<PyBytes>()?.as_bytes();
-    let size = core::mem::size_of::<T>();
+    let size = size_of::<T>();
     if bytes.len() % (4 * size) != 0 {
         return Err(PyValueError::new_err(
             "elements: the buffer size must be a multiple of four items",
@@ -297,25 +297,24 @@ fn elements<T: Scalar>(value: &Bound<'_, PyAny>) -> PyResult<Vec<RayMatrix<T>>> 
         .chunks_exact(size)
         .map(|chunk| {
             if size == 8 {
-                chunk.try_into().map(f64::from_ne_bytes).unwrap_or(f64::NAN)
+                chunk.try_into().map_or(f64::NAN, f64::from_ne_bytes)
             } else {
                 chunk
                     .try_into()
-                    .map(|b| f64::from(f32::from_ne_bytes(b)))
-                    .unwrap_or(f64::NAN)
+                    .map_or(f64::NAN, |b| f64::from(f32::from_ne_bytes(b)))
             }
         })
         .collect();
     Ok(floats
         .chunks_exact(4)
-        .map(|m| match m {
-            [a, b, c, d] => RayMatrix {
+        .filter_map(|m| match m {
+            [a, b, c, d] => Some(RayMatrix {
                 a: T::from_f64(*a),
                 b: T::from_f64(*b),
                 c: T::from_f64(*c),
                 d: T::from_f64(*d),
-            },
-            _ => RayMatrix::identity(),
+            }),
+            _ => None,
         })
         .collect())
 }
