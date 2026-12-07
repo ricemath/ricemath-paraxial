@@ -3,6 +3,74 @@
 //! tests of statements of `docs/sverif/dod.md` that had no test. Ignored tests name a finding
 //! of `docs/sverif/report.md`.
 
+//!
+//! Binding replay audit (D5, current declarations; names below omit precision suffixes):
+//! - C (`capi/tests/replay.rs`): no missing numerical function; all 49 replay in both
+//!   precisions. InvalidInput and NoValue fixture rows check field, reason, argument
+//!   position, preserved outputs and optional detail. Base-field probes additionally
+//!   cover NaN and both infinities; null probes cover all base pointer positions.
+//!   Success now also replays without detail. PANIC and UNKNOWN_ERROR have no generated
+//!   replay rows; `capi/tests/smoke.c` checks their decoding, not panic execution.
+//! - wasm (`wasm/tests/replay.mjs`): no missing numerical function in generic `call`;
+//!   all 49 in both precisions check native bits, InvalidInput and NoValue status/field.
+//!   Named members are sampled only for thinLens, beamRadius and realTransfer; the
+//!   type checker checks the remaining signatures, not numerical named-member parity.
+//!   NULL_POINTER, PANIC and BAD_CALL are absent from the fixture replay stream.
+//! - Pure Go (`go/replay_test.go` and module tests): no missing numerical function;
+//!   both precisions check O/X, InvalidInput names and NoValue. Reason and validation
+//!   order have separate property tests, not assertions on every fixture row.
+//! - Go cgo (`go/cgo/paraxialcgo_test.go`): no missing currently exposed numerical
+//!   function; all 25 replay at both precisions with O bounds and pure-Go agreement.
+//!   The 24 extensions beyond values.tsv are unavailable on this surface, not skipped
+//!   public calls. InvalidInput and NoValue replay; null, panic and unknown statuses
+//!   have metadata checks only, not generated failure replay.
+//! - Python (`python/tests/test_replay.py`) and Perl (`perl/t/10-replay.t` with
+//!   `perl/t/lib/Replay.pm`): no missing available numerical function. Unavailable:
+//!   rayleigh_range_m2, divergence_half_angle_m2, gouy_phase_hermite_gauss,
+//!   gouy_phase_laguerre_gauss, achromat_powers, matrix_power, system_seidel.
+//!   Both precisions replay InvalidInput/NoValue status and field plus success bits;
+//!   null-pointer, panic and unknown-error variants have no generated replay rows.
+//! - MATLAB (`matlab/tests/test_replay.m`): no missing available numerical function.
+//!   Unavailable: the same seven plus mode_overlap, mode_matching_distances,
+//!   system_image, matrix_from_cardinal, round_trip_stability, round_trip_q,
+//!   round_trip_gouy. Both precisions check success bits and InvalidInput/NoValue
+//!   fields, code, reason presence and unset numeric details. Null-pointer, panic,
+//!   unknown-error variants have no generated replay rows.
+//! - XLL (`excel-xll/tests/replay.c`, included by the harness): no missing registered
+//!   numerical function; its 35 f64 calls replay C parity. The 14 functions absent
+//!   from MATLAB are also unregistered here; f32 is unavailable. Core errors map to
+//!   Excel errors, so InvalidInput and NoValue detail distinctions are not preserved.
+//!   NULL_POINTER, PANIC and UNKNOWN_ERROR have no generated replay rows.
+//! - pyo3: unavailable on this checkout; do not grade an absent surface as a defect.
+//!
+//! D6 documentation audit (a section-heading pass is not a semantic documentation pass):
+//! - D6.1: no. All numerical item docs were read in src/{matrix,gaussian,beam,cavity,
+//!   lens,cardinal,seidel}.rs. Core units/ranges/signs are detailed, but e.g.
+//!   grin_medium omits the nonnegative gradient domain and units; abbe_number does
+//!   not explicitly say dimensionless. Citations live in spec/*.yaml, not every item.
+//! - D6.2: no. `check_fn_docs.py` passes and cargo doctests compile fenced examples,
+//!   but grin_medium, matrix_power and abbe_number have prose-only examples, which
+//!   rustdoc does not compile. Most examples use f64; no claim of full f32 examples.
+//! - D6.3: no. Float documents sealed f32/f64 support and docs/wasm.md explains
+//!   input rounding, but every item does not state caller-type versus f64 evaluation;
+//!   grin_medium's f64 libm sin/cos followed by conversion is not described there.
+//! - D6.4: yes. src/lib.rs conventions, src/types.rs and README units state common
+//!   lengths, vacuum wavelength, inverse curvature, non-reduced slope and radians;
+//!   gaussian item docs specify 1/e^2 intensity radii. Cavity docs explicitly require
+//!   vacuum wavelength / index outside index one, rather than silently changing units.
+//! - D6.5: yes. Waist docs and waist_from_beam/waist_after_system define negative
+//!   upstream positions; cardinal_points identifies input/output reference planes;
+//!   thin_lens_image/system_image give signed object/image conventions; cavity_waist
+//!   specifies mirror 1 as its reference.
+//! - D6.6: yes. PROVENANCE.md and spec citations disclose unread sources without
+//!   claiming a read locator; README states small-angle limits, seidel module docs
+//!   identify third order, and real_refract/real_transfer explicitly identify exact rays.
+//! - D6.7: no. PLAN.md and src/lib.rs retain the original 25-function wording while
+//!   check_specs.py and the C/wasm declarations have 49. Binding gaps listed above
+//!   are unavailable surface extensions, not evidence that all binding work is done.
+//! These documentation findings are recorded here because product docs are outside
+//! this row's allowed paths. No documentation defect is silently marked as passed.
+
 #[cfg(test)]
 mod common;
 
