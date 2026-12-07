@@ -70,13 +70,13 @@ No finding of grade C, D or F. No code was found wrong. No ignored test exists, 
 | D3.23-D3.26 | SKIPPED | not written |
 | D4.1-D4.23 | yes | tests `d4_01_...` to `d4_23_...` in `tests/sverif.rs` pass |
 | D5.1-D5.12 | no | audit written in the header of `tests/sverif.rs`; gaps listed in F2 stay open |
-| D6.1 | no | F2 |
-| D6.2 | no | F2 |
-| D6.3 | no | F2 |
+| D6.1 | yes | matrix_power and abbe_number docs have a Units section |
+| D6.2 | yes | grin_medium and matrix_power examples are compiled doctests |
+| D6.3 | yes | grin_medium, matrix_power and abbe_number docs have a Precision section |
 | D6.4 | yes | read of src/lib.rs, src/types.rs, README (units, conventions) |
 | D6.5 | yes | read of waist, cardinal, thin lens and cavity docs (sign conventions) |
 | D6.6 | yes | PROVENANCE.md and spec citations disclose unread sources |
-| D6.7 | no | F2 |
+| D6.7 | yes | src/lib.rs and PLAN.md state 49 functions |
 | D7.1 | yes | `tools/check_fixtures.py` passes for the manifest entries |
 | D7.2 | SKIPPED | no upstream package comparison available |
 | D7.3 | SKIPPED | tolerances of the other tests not compared with the oracle header |

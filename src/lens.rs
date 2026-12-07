@@ -202,6 +202,10 @@ pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<
 /// Abbe number `V = (n_d - 1)/(n_F - n_C)` from caller-supplied indices.
 /// # Usage
 /// Indices are positive and finite. Either dispersion sign is accepted; `index_d=1` gives zero.
+/// # Units
+/// All three indices are refractive indices without unit; the Abbe number has no unit.
+/// # Precision
+/// Evaluated in the caller type (`f32` or `f64`) with no `f64` intermediate.
 /// # Errors
 /// [`Error::InvalidInput`] for invalid indices or equal F/C indices (`index_c`).
 /// [`Error::NoValue`] for a nonfinite result.

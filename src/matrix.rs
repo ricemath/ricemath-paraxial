@@ -260,8 +260,18 @@ pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<Ra
 /// Signed `length`, nonnegative inverse-length `gradient`: `[[cos(gL), L sinc(gL)], [-g sin(gL), cos(gL)]]`.
 /// # Errors
 /// Invalid finite-domain inputs name `length` or `gradient`; nonfinite results give [`Error::NoValue`].
+/// # Units
+/// `length` is in the length unit of the caller; `gradient` is in 1 / (that unit). The matrix has `a`, `d`
+/// without unit, `b` in the length unit and `c` in 1 / (length unit).
+/// # Precision
+/// `sin` and `cos` are evaluated in `f64` through `libm` and rounded to the caller type; the other
+/// operations run in the caller type (`f32` or `f64`).
 /// # Examples
-/// `grin_medium(2.0_f64, 0.0)?.b` is `2.0`.
+/// ```
+/// use ricemath_paraxial::grin_medium;
+/// assert_eq!(grin_medium(2.0_f64, 0.0)?.b, 2.0);
+/// # Ok::<(), ricemath_paraxial::Error>(())
+/// ```
 /// # See also
 /// [`propagation`], [`matrix_power`].
 pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Error> {
@@ -288,8 +298,17 @@ pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Err
 /// Repeated passes: finite entries required even for `n = 0` (identity); `n = 1` returns `m` exactly.
 /// # Errors
 /// [`Error::InvalidInput`] names `m` for nonfinite input; [`Error::NoValue`] for nonfinite products.
+/// # Units
+/// Input and output are ray matrices in the units of the caller: `a`, `d` without unit, `b` in a
+/// length unit, `c` in 1 / (length unit). `n` is a count without unit. The result has the same units.
+/// # Precision
+/// All products run in the caller type (`f32` or `f64`); there is no `f64` evaluation for `f32`.
 /// # Examples
-/// `matrix_power(propagation(0.5_f64)?, 4)?.b` is `2.0`.
+/// ```
+/// use ricemath_paraxial::{matrix_power, propagation};
+/// assert_eq!(matrix_power(propagation(0.5_f64)?, 4)?.b, 2.0);
+/// # Ok::<(), ricemath_paraxial::Error>(())
+/// ```
 /// # See also
 /// [`compose`], [`system_matrix`].
 pub fn matrix_power<T: Float>(m: RayMatrix<T>, n: u32) -> Result<RayMatrix<T>, Error> {
