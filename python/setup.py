@@ -14,6 +14,7 @@ from setuptools import Distribution, setup
 from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
 
+BUILD_ARGUMENTS = ("build", "--release", "--locked", "-p", "ricemath-paraxial-capi")
 ROOT = Path(__file__).resolve().parent.parent
 LIBRARY = {
     "darwin": "libricemath_paraxial_capi.dylib",
@@ -41,7 +42,7 @@ class BuildPyWithLibrary(build_py):
         # The manifest of the repository root selects the workspace and its target folder.
         manifest = str(ROOT / "Cargo.toml")
         self.spawn(
-            [*BUILD_COMMAND, "--manifest-path", manifest] if False else [cargo, *BUILD_COMMAND, "--manifest-path", manifest],
+            [cargo, *BUILD_ARGUMENTS, "--manifest-path", manifest],
         )
         source = release_folder() / LIBRARY
         if not source.is_file():
