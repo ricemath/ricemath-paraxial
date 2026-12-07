@@ -240,12 +240,37 @@ ADDED(_f32, float)
 REMAINING(, double)
 REMAINING(_f32, float)
 
+/* Given the ten functions formerly absent from replay, C99 declarations link in both widths. */
+#define REPLAY_GAPS(S, T) static void replay_gaps##S(void) { \
+    rm_paraxial_error_detail d; \
+    rm_paraxial_ray##S ray = {1, (T)0.1}; \
+    rm_paraxial_ray##S result; \
+    rm_paraxial_ray_matrix##S matrix; \
+    rm_paraxial_seidel_sums##S sums = {1, 2, 3, 4, 5}; \
+    rm_paraxial_seidel_sums##S shifted; \
+    T value = 0; \
+    VALID_CALL(rm_paraxial_abbe_number##S((T)1.5, (T)1.6, (T)1.4, &value, &d), isfinite(value)); \
+    VALID_CALL(rm_paraxial_partial_dispersion##S((T)1.6, (T)1.4, (T)1.6, (T)1.4, &value, &d), isfinite(value)); \
+    VALID_CALL(rm_paraxial_axial_colour##S(1, 50, &value, &d), isfinite(value)); \
+    VALID_CALL(rm_paraxial_secondary_spectrum##S(1, (T)0.5, 50, (T)0.4, 30, &value, &d), isfinite(value)); \
+    VALID_CALL(rm_paraxial_grin_medium##S(1, (T)0.5, &matrix, &d), FINITE_M(matrix)); \
+    VALID_CALL(rm_paraxial_real_refract##S(0, 1, (T)1.5, &ray, &result, &d), isfinite(result.height) && isfinite(result.slope)); \
+    VALID_CALL(rm_paraxial_real_transfer##S(1, &ray, &result, &d), isfinite(result.height) && isfinite(result.slope)); \
+    VALID_CALL(rm_paraxial_stop_shift_seidel##S(&sums, (T)0.5, &shifted, &d), isfinite(shifted.distortion)); \
+    VALID_CALL(rm_paraxial_thin_lens_seidel##S(1, (T)1.5, 0, 0, 1, 1, &shifted, &d), isfinite(shifted.spherical)); \
+    VALID_CALL(rm_paraxial_best_form_shape##S((T)1.5, 0, &value, &d), isfinite(value)); \
+}
+REPLAY_GAPS(, double)
+REPLAY_GAPS(_f32, float)
+
 int main(void)
 {
     static const char *const names[] = {
         "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"
     };
     int32_t code;
+    replay_gaps();
+    replay_gaps_f32();
     remaining();
     remaining_f32();
     added();

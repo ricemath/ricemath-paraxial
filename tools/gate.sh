@@ -168,6 +168,8 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-paraxial-capi
 mkdir -p target/capi
+step "C library: optimized fixture replay and error contracts"
+cargo test --offline --locked $J --release -p ricemath-paraxial-capi --test replay
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_paraxial_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
