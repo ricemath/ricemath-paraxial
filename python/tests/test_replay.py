@@ -10,7 +10,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import ricemath_paraxial as rp
-from ricemath_paraxial import _functions
+from ricemath_paraxial import _errors, _functions
+from ricemath_paraxial._native import Detail
 
 
 def require(value: object, message: str = "replay check failed") -> None:
@@ -274,3 +275,32 @@ def test_comparison_detects_differences() -> None:
     ):
         difference = compare_call(row)
         require(difference and row.label in difference, "comparison missed a changed row")
+
+
+def test_rare_status_codes_decode() -> None:
+    """Given C rare statuses, when checked, then preserve exception type and details."""
+    header = (Path(__file__).resolve().parents[2] / "capi/include/ricemath_paraxial.h").read_text()
+    for constant, kind_name, exception in (
+        ("NULL_POINTER", "null_pointer", rp.NullPointerError),
+        ("PANIC", "panic", rp.PanicError),
+        ("UNKNOWN_ERROR", "unknown_error", rp.UnknownError),
+    ):
+        match = re.search(rf"#define RM_PARAXIAL_{constant} (\d+)", header)
+        require(match is not None, constant)
+        kind = int(match[1])
+        for position in (0, 1, 7):
+            status = kind + 256 * position
+            detail = Detail()
+            detail.code, detail.field, detail.reason = status, b"out", b"synthetic failure"
+            try:
+                _errors.check(status, detail)
+            except rp.ParaxialError as error:
+                require(type(error) is exception, constant)
+                require(isinstance(error, rp.ParaxialError), constant)
+                require((error.status, int(error.kind), error.kind_name) == (status, kind, kind_name))
+                require(error.position == (position - 1 if position else None))
+                require((error.name, error.reason) == ("out", "synthetic failure"))
+                require(error.expected is None and error.found is None and error.index is None)
+                require(error.expected_value is None and error.found_value is None)
+            else:
+                raise AssertionError(f"{constant} did not raise")

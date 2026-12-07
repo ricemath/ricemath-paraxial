@@ -82,5 +82,40 @@ for my $precision (qw(f64 f32)) {
         like( $changed{messages}[0], qr/\Q$cells[3]\E/xms, 'Difference names the fixture row' );
     }
 }
+# Given C rare statuses, when decoded, then preserve the exception class and details.
+open my $header_fh, '<', "$Bin/../../capi/include/ricemath_paraxial.h"
+    or croak "Cannot read C header: $OS_ERROR";
+my $header = do { local $INPUT_RECORD_SEPARATOR = undef; <$header_fh> };
+close $header_fh or croak "Cannot close C header: $OS_ERROR";
+for my $row (
+    [ 'NULL_POINTER', 'null_pointer', 'NullPointer' ],
+    [ 'PANIC', 'panic', 'Panic' ],
+    [ 'UNKNOWN_ERROR', 'unknown_error', 'UnknownError' ]
+) {
+    my ( $constant, $name, $class ) = @{$row};
+    my ($kind) = $header =~ /\#define\s+RM_PARAXIAL_\Q$constant\E\s+(\d+)/xms;
+    ok( defined $kind, "$constant exists in C header" );
+    for my $position ( 0, 1, 7 ) {
+        my $status = $kind + 256 * $position;
+        my $detail = Math::RiceMath::Paraxial::FFI::Detail->new;
+        $detail->code($status);
+        $detail->set(0);
+        $detail->field('out');
+        $detail->reason('synthetic failure');
+        my $returned = eval { Math::RiceMath::Paraxial::Error->from_detail( $status, $detail ) };
+        my $error = $EVAL_ERROR;
+        ok( !defined $returned, "$constant throws" );
+        isa_ok( $error, 'Math::RiceMath::Paraxial::Error::' . $class );
+        isa_ok( $error, 'Math::RiceMath::Paraxial::Error' );
+        is( [ $error->status, $error->kind, $error->kind_name ],
+            [ $status, $kind, $name ], "$constant status and kind" );
+        is( $error->position, $position ? $position - 1 : undef, "$constant position" );
+        is( [ $error->field, $error->reason ], [ 'out', 'synthetic failure' ],
+            "$constant detail text" );
+        is( [ $error->expected, $error->found, $error->index,
+                $error->expected_value, $error->found_value ],
+            [ undef, undef, undef, undef, undef ], "$constant unset numbers" );
+    }
+}
 done_testing();
 1;
