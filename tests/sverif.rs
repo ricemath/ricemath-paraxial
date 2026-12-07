@@ -21,8 +21,13 @@
 //!   order have separate property tests, not assertions on every fixture row.
 //! - Go cgo (`go/cgo/paraxialcgo_test.go`): no missing currently exposed numerical
 //!   function; all 25 replay at both precisions with O bounds and pure-Go agreement.
-//!   The 24 extensions beyond values.tsv are unavailable on this surface, not skipped
-//!   public calls. InvalidInput and NoValue replay; null, panic and unknown statuses
+//!   Unavailable extensions: mode_overlap, mode_matching_distances, system_image,
+//!   matrix_from_cardinal, round_trip_stability, round_trip_q, round_trip_gouy,
+//!   rayleigh_range_m2, divergence_half_angle_m2, gouy_phase_hermite_gauss,
+//!   gouy_phase_laguerre_gauss, abbe_number, partial_dispersion, axial_colour,
+//!   achromat_powers, secondary_spectrum, grin_medium, matrix_power, real_refract,
+//!   real_transfer, system_seidel, stop_shift_seidel, thin_lens_seidel, best_form_shape.
+//!   InvalidInput and NoValue replay; null, panic and unknown statuses
 //!   have metadata checks only, not generated failure replay.
 //! - Python (`python/tests/test_replay.py`) and Perl (`perl/t/10-replay.t` with
 //!   `perl/t/lib/Replay.pm`): no missing available numerical function. Unavailable:
