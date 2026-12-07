@@ -14,8 +14,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import pytest
 import pyrmparaxial as rp
+import pytest
 from pyrmparaxial import _functions, _native
 
 

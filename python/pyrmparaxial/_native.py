@@ -156,10 +156,8 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / filename
     default = here.parents[1] / "target/release" / filename
     selected = os.environ.get("RICEMATH_PARAXIAL_LIB")
-    if selected:
-        candidate = Path(selected).resolve()
-    else:
-        candidate = bundled if bundled.is_file() else default
+    wheel_or_default = bundled if bundled.is_file() else default
+    candidate = Path(selected).resolve() if selected else wheel_or_default
     try:
         library = ct.CDLL(str(candidate))
     except OSError as error:

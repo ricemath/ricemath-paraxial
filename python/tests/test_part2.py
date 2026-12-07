@@ -8,8 +8,8 @@ import struct
 from collections import Counter
 from itertools import chain
 
-import pytest
 import pyrmparaxial as rp
+import pytest
 from pyrmparaxial import _functions, _native
 from test_part1 import CORE_NAMES, cases, compare_native_error, require
 from test_part1 import test_core_bits as check_core_bits
