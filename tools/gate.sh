@@ -241,7 +241,7 @@ cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixt
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" RICEMATH_PARAXIAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build, install and replay"
 # The wheel name is fixed, so a new build replaces the wheel of an earlier run.
-CARGO_BUILD_JOBS=2 python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels python
+CARGO_BUILD_JOBS=2 python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
 mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmparaxial-*.whl' | sort)
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmparaxial wheel, found ${#WHEELS[@]}"
 WHEEL=${WHEELS[0]}

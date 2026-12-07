@@ -20,7 +20,7 @@ A wheel is built for one platform (`py3-none-<platform>`); it is never `-any`.
 To build a wheel from this repository (it runs the release cargo build of the C library):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
 ```
 
 ## Why ctypes
