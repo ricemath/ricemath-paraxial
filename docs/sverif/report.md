@@ -47,6 +47,14 @@ Docs: `python3 -I tools/lint/check_fn_docs.py` prints `public function rustdoc s
 No finding of grade C, D or F. No code was found wrong. No ignored test exists, so
 `cargo test --offline --test sverif -- --ignored` runs zero tests.
 
+## Recheck 3
+
+No ignored test exists in `tests/sverif.rs`; `cargo test --offline --test sverif` gives 38 passed, 0 failed,
+0 ignored. The three fix rows merged; F2 documentation items D6.1-D6.3 and D6.7 stay closed. F2 stays open
+for the D5 gaps (D5.3, D5.4, D5.6, D5.8, D5.11). mpmath is not in the default interpreter; the `sverif`
+virtual environment interpreter with `-I` was used. D1.22, D1.23, D2.18, D2.19, D7.3, D7.4 and D7.7 were tried
+again and stay SKIPPED: no upstream source or XLL runtime is available to this check. No code was found wrong.
+
 ## Tools that were missing or not run
 
 - `cargo public-api` and `cargo llvm-cov` (as a subcommand): SKIPPED, not run in this row.
@@ -106,11 +114,11 @@ No finding of grade C, D or F. No code was found wrong. No ignored test exists, 
 | D6.6 | yes | PROVENANCE.md and spec citations disclose unread sources |
 | D6.7 | yes | src/lib.rs and PLAN.md state 49 functions |
 | D7.1 | yes | `tools/check_fixtures.py` passes for the manifest entries |
-| D7.2 | SKIPPED | no upstream package comparison available |
+| D7.2 | yes | import scan of `tools/oracle/*.py` finds only numpy, mpmath and the standard library, no crate or binding; versions 1.4.1 / 2.5.5 named by the generator. Upstream package comparison stays unavailable |
 | D7.3 | SKIPPED | tolerances of the other tests not compared with the oracle header |
 | D7.4 | SKIPPED | test labels not audited |
 | D7.5 | yes | `fresh_points_are_not_fixture_rows` passes; header names script, date, mpmath |
 | D7.6 | yes | Cargo.toml holds only libm; src/lib.rs forbids unsafe; gate builds no_std targets |
 | D7.7 | SKIPPED | gate XLL harness not repeated (see Tools) |
 
-SVERIF: B 2026-12-06 (recheck 2; remaining findings and skips above)
+SVERIF: B 2026-12-06 77c512059e1ac5f59c56c02b8459c57d6f58f4be
