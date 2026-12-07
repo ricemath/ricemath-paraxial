@@ -16,7 +16,7 @@
 //! determinant `n1 / n2`; a curvature is `1 / R` (0 for a flat surface); lengths are in one unit
 //! of the caller; a wavelength is the vacuum wavelength in the same unit.
 //!
-//! All 25 functions are available at the crate root and through their function modules.
+//! All 49 functions are available at the crate root and through their function modules.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
