@@ -144,17 +144,29 @@ PROTOTYPES.update(
 
 
 def load() -> ct.CDLL:
-    """Load the explicit override, or the repository release library."""
+    """Load the explicit override, the library of an installed wheel, or the repository build.
+
+    An explicit ``RICEMATH_PARAXIAL_LIB`` is the only candidate when it is set.
+    """
     filename = {
         "darwin": "libricemath_paraxial_capi.dylib",
         "win32": "ricemath_paraxial_capi.dll",
     }.get(sys.platform, "libricemath_paraxial_capi.so")
-    default = Path(__file__).resolve().parents[2] / "target/release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    default = here.parents[1] / "target/release" / filename
     selected = os.environ.get("RICEMATH_PARAXIAL_LIB")
+    if selected:
+        candidate = Path(selected).resolve()
+    else:
+        candidate = bundled if bundled.is_file() else default
     try:
-        library = ct.CDLL(str(Path(selected).resolve() if selected else default))
+        library = ct.CDLL(str(candidate))
     except OSError as error:
-        msg = f"Cannot load RICEMATH_PARAXIAL_LIB={selected!r}; default location: {default}"
+        msg = (
+            f"Cannot load RICEMATH_PARAXIAL_LIB={selected!r}; "
+            f"wheel location: {bundled}; default location: {default}"
+        )
         raise LibraryNotFoundError(msg) from error
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_paraxial_" + name)

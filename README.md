@@ -135,8 +135,8 @@ A pure Go port of every function is in `go/` (package `paraxial`, standard libra
 
 ## Python
 
-The source package `python/ricemath_paraxial/` calls the C library through standard-library ctypes.
-It is not published; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+The package `python/pyrmparaxial/` calls the C library through standard-library ctypes.
+The PyPI package is `pyrmparaxial` (platform wheels with the C library inside); see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 ## Citations and licence
 

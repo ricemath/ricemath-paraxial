@@ -2,9 +2,26 @@
 
 ## Status
 
-`python/ricemath_paraxial/` is a source package, not published. There is no wheel
-or installation from a package index. It uses the Python standard library only
-at runtime and loads the shared C library from this repository.
+`python/pyrmparaxial/` is the import package `pyrmparaxial`. Platform wheels with
+the same name hold the shared C library in `pyrmparaxial/_lib/`. It uses the
+Python standard library only at runtime.
+
+## Install
+
+```sh
+pip install pyrmparaxial
+```
+
+```python
+import pyrmparaxial
+```
+
+A wheel is built for one platform (`py3-none-<platform>`); it is never `-any`.
+To build a wheel from this repository (it runs the release cargo build of the C library):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+```
 
 ## Why ctypes
 
@@ -32,13 +49,15 @@ PYTHONPATH=python RICEMATH_PARAXIAL_LIB=/absolute/path/libricemath_paraxial_capi
 ```
 
 The override is resolved at import time. An unavailable library raises
-`LibraryNotFoundError` with the override and default lookup location.
-`ricemath_paraxial.__version__` reports the loaded C library's version.
+`LibraryNotFoundError` with the override, the wheel location and the default
+lookup location. The lookup order is `RICEMATH_PARAXIAL_LIB` (when set, the only
+candidate), then `_lib/` next to `_native.py` (installed wheel), then `target/release/`.
+`pyrmparaxial.__version__` reports the loaded C library's version.
 The [C library document](c-api.md) describes its build modes and ABI.
 
 ## API
 
-Import with `import ricemath_paraxial as rp`. Functions accept positional or
+Import with `import pyrmparaxial as rp`. Functions accept positional or
 keyword arguments with the names in their Python signatures. Use consistent
 length units, inverse length for curvature, radians for angles, and vacuum
 wavelength unless the function's core convention says otherwise. Light travels
@@ -221,7 +240,7 @@ It prints the same lines and numeric formats as the
 [C example](../capi/examples/example.c). `python/tests/test_example.py` runs the
 Python program in a subprocess and compares its complete output with this
 nonempty block and with the C document's output block. It also checks that the
-API tables above contain every name in `ricemath_paraxial.__all__`.
+API tables above contain every name in `pyrmparaxial.__all__`.
 
 <!-- expected output of python/examples/example.py -->
 ```text
