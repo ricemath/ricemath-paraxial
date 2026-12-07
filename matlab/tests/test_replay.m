@@ -212,9 +212,11 @@ function rare_status_codes_decode()
                    'strcpy(d.field, "out"); strcpy(d.reason, "synthetic failure");\n' ...
                    'out[0] = failure(d.code, &d); }\n']);
     fclose(file);
+    fprintf('Building rare-status MEX decoder\n');
     mex('-Icapi/include', '-Imatlab/generated', source, ...
         'target/release/libricemath_paraxial_capi.a', '-ldl', '-lpthread', '-lm', ...
         '-output', fullfile(folder, 'status_replay_mex'));
+    fprintf('Replaying rare-status MEX codes\n');
     addpath(folder);
     header = fileread('capi/include/ricemath_paraxial.h');
     constants = {'NULL_POINTER', 'PANIC', 'UNKNOWN_ERROR'};
