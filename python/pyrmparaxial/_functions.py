@@ -7,8 +7,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import astuple
 
 from ._errors import check
-from ._native import FUNCTIONS as NATIVE_FUNCTIONS
 from ._native import FIELDS, LIB, PUBLIC_TYPES, STRUCTS, Detail
+from ._native import FUNCTIONS as NATIVE_FUNCTIONS
 
 # Core functions without C exports; deliberately not synthesized in Python.
 SKIPPED = [
