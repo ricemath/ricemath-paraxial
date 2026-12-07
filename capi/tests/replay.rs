@@ -113,7 +113,11 @@ fn check<O: Output>(
     match expected {
         Ok(expected) => {
             let fields = expected.fields();
+            let mut without_detail = O::marker();
+            let null_code = call(&mut without_detail, ptr::null_mut());
             code == 0
+                && null_code == 0
+                && without_detail.fields() == fields
                 && error == "-"
                 && out.fields() == fields
                 && (variant == "-" || fields.iter().any(|(name, _)| *name == variant))
@@ -360,7 +364,7 @@ macro_rules! validation {
                         // system_matrix has a non-floating length; poison each field of its last element.
                         let start = if stringify!($core) == "system_matrix" { width - 4 } else { 0 };
                         for field in start..width {
-                            for bad in [<$t>::NAN, <$t>::INFINITY] {
+                            for bad in [<$t>::NAN, <$t>::INFINITY, <$t>::NEG_INFINITY] {
                                 let mut changed = values.clone();
                                 changed[offset + field] = bad;
                                 let mut args = changed.into_iter();
@@ -382,7 +386,7 @@ macro_rules! validation {
                     }
                 })+
                 eprintln!("{}: {count} input checks, {:?}", stringify!($test), started.elapsed());
-                assert_eq!(count, 196);
+                assert_eq!(count, 294);
             }
             #[test]
             fn null_pointers() {
