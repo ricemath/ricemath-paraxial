@@ -335,6 +335,9 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_paraxial.xll target/xll/fixture_results.tsv tests/fixtures
+step "XLL: status decoder under wine (rare statuses)"
+"$XLL_CC" $XLL_FLAGS -static-libgcc capi/tests/xll_status.c "$XLL_LIB" $NATIVE -o target/xll/xll_status.exe
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/xll_status.exe
 printf 'XLL steps: %s seconds\n' "$((SECONDS - XLL_START))"
 
 printf '\nGATE GREEN\n'
