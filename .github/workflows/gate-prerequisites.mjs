@@ -158,3 +158,75 @@ test('Given optional repository files, when the gate is read, then only file gua
   for (const line of skips) assert.match(line, /SKIPPED: no (C|JavaScript) files/);
   assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|if .*command -v|if .*rustup target/);
 });
+
+function checkPackage(listing, status = 0) {
+  const marker = 'step "crates.io package: file list and size"';
+  assert.ok(gate.includes(marker), 'gate contains the crates.io package check');
+  const script = gate.split(marker)[1].split('\nstep "')[0];
+  return temporary((dir) => {
+    const bin = join(dir, 'bin');
+    mkdirSync(bin);
+    writeFileSync(join(dir, 'list.txt'), listing.map((path) => `${path}\n`).join(''));
+    writeFileSync(join(bin, 'cargo'), `#!/bin/bash\ncat '${join(dir, 'list.txt')}'\nexit ${status}\n`, { mode: 0o755 });
+    return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${script}`], {
+      cwd: dir, encoding: 'utf8', timeout: 5000, env: { PATH: `${bin}:${process.env.PATH}` },
+    });
+  });
+}
+function repositoryPackage() {
+  const result = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+    encoding: 'utf8', timeout: 60000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout.split('\n').filter((line) => line !== '');
+}
+test('Given the package list of this repository, when the crates.io check runs, then it passes', () => {
+  const result = checkPackage(repositoryPackage());
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+});
+test('Given an extra path, when the crates.io check runs, then it fails and names the path', () => {
+  // tools/gate.sh is an allowed extra path (tests/gate.rs reads it), so another tools file is used.
+  const result = checkPackage([...repositoryPackage(), 'tools/check_specs.py']);
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /gate: ERROR: .*not allowed.*tools\/check_specs\.py/);
+});
+test('Given no LICENSE-MIT, when the crates.io check runs, then it fails', () => {
+  const result = checkPackage(repositoryPackage().filter((path) => path !== 'LICENSE-MIT'));
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /gate: ERROR: .*missing.*LICENSE-MIT/);
+});
+test('Given a failing cargo, when the crates.io check runs, then it fails', () => {
+  const result = checkPackage(['Cargo.toml'], 1);
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /gate: ERROR: .*cargo package --list failed/);
+});
+
+test('Given release.yml, when read, then the trigger, permissions, jobs and pins are safe', () => {
+  const text = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
+  assert.match(text, /^name: release$/m);
+  assert.match(text, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\n/m);
+  assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule|branches/);
+  assert.doesNotMatch(text, /secrets\./);
+  const [top, jobs] = text.split(/^jobs:\n/m);
+  assert.doesNotMatch(top, /id-token/);
+  const [check, publish] = jobs.split(/^ {2}publish-crate:\n/m);
+  assert.match(check, /^ {2}check:\n/);
+  assert.doesNotMatch(check, /id-token|environment/);
+  assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  assert.match(check, /cargo publish --dry-run --locked/);
+  assert.match(publish, /^ {4}needs: check$/m);
+  assert.match(publish, /^ {4}environment: crates-io$/m);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write\n/m);
+  assert.match(publish, /^ {6}- uses: rust-lang\/crates-io-auth-action@[0-9a-f]{40} # v1\.0\.6\n {8}id: auth\n {8}if: steps\.exists\.outputs\.found == 'false'$/m);
+  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.equal(text.split('id-token: write').length, 2);
+  const uses = text.split('\n').filter((line) => /^\s*-?\s*uses:/.test(line));
+  assert.ok(uses.length > 0);
+  for (const line of uses) assert.match(line, /uses: [\w.\/-]+@[0-9a-f]{40} # v\S+$/);
+});
