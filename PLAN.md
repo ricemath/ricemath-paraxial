@@ -1,6 +1,6 @@
 # PLAN: ricemath-paraxial
 
-Status 2026-12-01: 0.1.0 ready for the owner's publish (all 25 functions, report and release checklist
+Status 2026-12-01: 0.1.0 ready for the owner's publish (all 49 functions, report and release checklist
 written; nothing is published). The rows below are drafted for the SkyBuild
 project of this repository; a row key is written here by its tail (the service adds the project prefix
 `PARAXIAL-`). Nothing is published. Plan source: the owner's `ricemathplan` directory
@@ -25,7 +25,7 @@ project of this repository; a row key is written here by its tail (the service a
 
 ## Scope of release 0.1
 
-Paraxial optics for `f32` and `f64` (25 functions):
+Paraxial optics for `f32` and `f64` (49 functions):
 
 - `matrix` (seed): the ABCD matrices of free propagation, a thin lens, a curved mirror (unfolded) and a
   curved or flat refracting surface; the product of two matrices and of a slice; the trace of a ray;
@@ -75,8 +75,8 @@ matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
 | C5 | Shared types in `src/types.rs`: `RayMatrix { a, b, c, d }`, `Ray { height, slope }`, `Complex { re, im }`, `Waist { radius, position }` (position: the waist relative to the reference plane, negative when the waist lies before it), `Image { distance, magnification }`, `CardinalPoints` (power and six points), `SeidelSums` (five sums). Data only. |
 | C6 | No allocation: values and slices in, values out. |
 | C7 | Stable forms, each stated in the stub doc: `hypot` for `sqrt(1 + x^2)` and for `z^2 + zR^2` (Gaussian beam); Smith's division for the q law; `1 - g1 g2 = u1 + u2 - u1 u2` with `u = L c` and `atan2` for the Gouy phase (cavity); a branch of the lens equation by `|s|` against `|f|`; `S_V` without the division by `A` (Seidel); `sqrt(a) * sqrt(b)` where `a b` underflows `f32`. |
-| C8 | Accuracy. Each fixture row holds its bound: `|y - o| <= k eps scale` (`eps = 2^-52` or `2^-23`). `scale` is `|o| + sum of |a do/da|` over the numeric arguments (for the complex result of `transform_q`: `|z| + sum |a| |dz/da|`, the same for both parts). `k` is the smallest power of two at least 4 times the largest error of a float mirror of the stated method (`tools/oracle/mirror.py`, numpy, same type), at least 16, per function (all 25 functions have `k = 16`). The textbook forms fail the bounds in the hard cases (`tests/replay_guard.rs`). |
-| C9 | Fixtures: one file pair `tests/fixtures/values.tsv` and `values_f32.tsv` for all 25 functions, columns `function variant args error o o_dec scale k x`; `args` holds the numeric arguments in the order of the signature (`;` between them; a matrix `a;b;c;d`, a ray `height;slope`, a complex number `re;im`, a waist `radius;position`, a slice of matrices spread out); the variant names the field of a structured result, `-` for a scalar result or an error row. |
+| C8 | Accuracy. Each fixture row holds its bound: `|y - o| <= k eps scale` (`eps = 2^-52` or `2^-23`). `scale` is `|o| + sum of |a do/da|` over the numeric arguments (for the complex result of `transform_q`: `|z| + sum |a| |dz/da|`, the same for both parts). `k` is the smallest power of two at least 4 times the largest error of a float mirror of the stated method (`tools/oracle/mirror.py`, numpy, same type), at least 16, per function (all 49 functions have `k = 16`). The textbook forms fail the bounds in the hard cases (`tests/replay_guard.rs`). |
+| C9 | Fixtures: one file pair `tests/fixtures/values.tsv` and `values_f32.tsv` for all 49 functions, columns `function variant args error o o_dec scale k x`; `args` holds the numeric arguments in the order of the signature (`;` between them; a matrix `a;b;c;d`, a ray `height;slope`, a complex number `re;im`, a waist `radius;position`, a slice of matrices spread out); the variant names the field of a structured result, `-` for a scalar result or an error row. |
 | C10 | One public module per row (`gaussian`, `beam`, `cavity`, `lens`, `cardinal`, `seidel`), declared in the seed. A stub holds only its doc (row, signatures, spec name, method). Only the seed functions are re-exported at the crate root now; the report row adds the other re-exports, so no function row edits `src/lib.rs`. No dev-dependency; `tests/common/mod.rs` has one test that names every helper. |
 | C11 | Paraxial (first-order) optics, with the Seidel sums as third-order terms: the README says where the paraxial relations stop being valid (large angles, a far-field angle that is not small). |
 
@@ -122,7 +122,7 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 | SEIDEL-SURFACE-SUMS | `seidel`: 1 function | - | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
-| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 25 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 49 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
 | WASM-1 to -5 | WebAssembly module `wasm/`, private JavaScript wrapper, types check, fixture replay with native bits, Node example and docs/wasm.md | C-LIBRARY-1 to -7 | done |
 | PYTHON-1 to -4 | Python ctypes source package, API, fixture replay with native bits, thread test, example and docs/python.md (not published, no wheel) | C-LIBRARY-1 to -7 | done |
 
