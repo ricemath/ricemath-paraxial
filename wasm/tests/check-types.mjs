@@ -19,7 +19,9 @@ const members = names(functions[1], /^\s+(\w+)\(/gm);
 const m = await wrapper.load(readFileSync(process.argv[2] ?? 'target/wasm/ricemath_paraxial_wasm.wasm'));
 assert.deepEqual(sorted(members), sorted(Object.keys(m.f64)), 'Functions members');
 assert.deepEqual(sorted(members), sorted(Object.keys(m.f32)), 'f32 members');
-assert.equal(pkg.private, true, 'package is private');
+// The package is published as @ricemath/paraxial (wasm/tests/package.mjs checks the packed files).
+assert.equal('private' in pkg, false, 'package is not private');
+assert.equal(pkg.publishConfig?.access, 'public', 'package is public');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }
