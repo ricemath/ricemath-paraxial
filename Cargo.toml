@@ -10,17 +10,11 @@ keywords = ["optics", "paraxial", "gaussian-beam", "abcd", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-paraxial-rust"
 # The crates.io package holds the crate and its release files only (gate step "crates.io package").
-# Extra paths: tools/gate.sh (tests/gate.rs), tools/lint/check_fn_docs.py (tests/fn_docs.rs); the
-# rest are read by tests/doc_examples.rs (include_str!, docs/metadata.toml, and the README and guide
-# link targets of readme_and_guide_links_resolve).
+# The "!" entries leave out tests that check the repository, not the crate (docs/release-checklist-0.1.md).
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    "/docs/guide/**", "/docs/metadata.toml", "/tools/gate.sh", "/PLAN.md",
-    "/docs/validation-report.json", "/docs/c-api.md", "/docs/excel-xll.md", "/docs/go.md",
-    "/docs/matlab.md", "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
-    "/spec/cardinal.yaml", "/spec/lens.yaml", "/spec/seidel.yaml", "/tools/lint/check_fn_docs.py",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
