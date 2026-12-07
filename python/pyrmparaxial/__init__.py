@@ -24,5 +24,6 @@ else:
     _PUBLIC = PUBLIC_TYPES | FUNCTIONS | _errors.EXCEPTIONS
 
 # The names are built at import time; __init__.pyi lists them for type checkers.
-__all__ = sorted(_PUBLIC) + ["LibraryNotFoundError"]  # pyright: ignore[reportUnsupportedDunderAll]
+__all__ = list(_PUBLIC)  # pyright: ignore[reportUnsupportedDunderAll]
+__all__ += ["LibraryNotFoundError"]  # pyright: ignore[reportUnsupportedDunderAll]
 globals().update(_PUBLIC)

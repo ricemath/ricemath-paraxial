@@ -9,7 +9,6 @@ from pathlib import Path
 
 from ._library import LibraryNotFoundError
 
-
 FIELDS = {
     "RayMatrix": "a b c d",
     "Ray": "height slope",

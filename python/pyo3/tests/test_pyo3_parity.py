@@ -1,6 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Given the pyo3 module, its functions match the ctypes layer: names, signatures, results,
-errors, buffer inputs, the import fallback of the package and the .pyi stubs.
+"""Given the pyo3 module, its functions match the ctypes layer.
+
+The checks cover names, signatures, results, errors, buffer inputs, the import fallback of the
+package and the .pyi stubs.
 """
 
 import ast
@@ -55,11 +57,16 @@ NATIVE = load_native()
 
 
 def outcome(call: Callable[..., object], *args: object) -> tuple[object, ...]:
-    """The result of a call as plain values, or the class and fields of its exception."""
+    """Return the result of a call as plain values, or the class and fields of its exception."""
     try:
         result = call(*args)
     except (_errors.ParaxialError, NATIVE.ParaxialError) as error:
-        return ("error", type(error).__name__, str(error), *(getattr(error, f) for f in ERROR_FIELDS))
+        return (
+            "error",
+            type(error).__name__,
+            str(error),
+            *(getattr(error, f) for f in ERROR_FIELDS),
+        )
     except (TypeError, ValueError) as error:
         return ("python error", type(error).__name__, str(error))
     plain = astuple(result) if hasattr(result, "__dataclass_fields__") else result
@@ -67,7 +74,7 @@ def outcome(call: Callable[..., object], *args: object) -> tuple[object, ...]:
 
 
 def arguments(name: str, module: object, scalar: float) -> list[object]:
-    """Arguments of one ctypes function: each scalar is ``scalar``, each struct has it in every field."""
+    """Make the arguments of a function: each float and each struct field is ``scalar``."""
     inputs, _, _ = _native.FUNCTIONS[name]
     values: list[object] = []
     for parameter, kind in inputs:
@@ -86,12 +93,22 @@ def test_public_names_have_the_same_signature() -> None:
     """Each public name of the ctypes layer exists in the pyo3 module with the same signature."""
     for name, function in _functions.FUNCTIONS.items():
         ours = getattr(NATIVE, name)
-        expected = [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
+        expected = [
+            (p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()
+        ]
         found = [(p.name, p.kind, p.default) for p in inspect.signature(ours).parameters.values()]
         require(found == expected, f"{name}: {found} != {expected}")
-    require(all(name + "_f32" in _functions.FUNCTIONS for name in _functions.FUNCTIONS if not name.endswith("_f32")))
+    require(
+        all(
+            name + "_f32" in _functions.FUNCTIONS
+            for name in _functions.FUNCTIONS
+            if not name.endswith("_f32")
+        ),
+    )
     for name, cls in _native.PUBLIC_TYPES.items():
-        require([f.name for f in fields(getattr(NATIVE, name))] == [f.name for f in fields(cls)], name)
+        require(
+            [f.name for f in fields(getattr(NATIVE, name))] == [f.name for f in fields(cls)], name,
+        )
     for name in _errors.EXCEPTIONS:
         require(hasattr(NATIVE, name), name)
 
@@ -101,7 +118,9 @@ def test_functions_raise_the_same_error_classes(scalar: float) -> None:
     """Each function gives the same value, or raises the same class, status and message."""
     errors = 0
     for name, function in _functions.FUNCTIONS.items():
-        expected = outcome(function, *arguments(name, SimpleNamespace(**_native.PUBLIC_TYPES), scalar))
+        expected = outcome(
+            function, *arguments(name, SimpleNamespace(**_native.PUBLIC_TYPES), scalar),
+        )
         found = outcome(getattr(NATIVE, name), *arguments(name, NATIVE, scalar))
         require(found == expected, f"{name}({scalar}): {found} != {expected}")
         errors += expected[0] == "error"
@@ -112,7 +131,9 @@ def test_functions_raise_the_same_error_classes(scalar: float) -> None:
 def test_too_many_elements_has_the_same_detail() -> None:
     """More than 64 elements raises the same error with the same expected and found numbers."""
     for suffix in ("", "_f32"):
-        found = outcome(getattr(NATIVE, "system_matrix" + suffix), [NATIVE.RayMatrix(1, 0, 0, 1)] * 65)
+        found = outcome(
+            getattr(NATIVE, "system_matrix" + suffix), [NATIVE.RayMatrix(1, 0, 0, 1)] * 65,
+        )
         expected = outcome(
             _functions.FUNCTIONS["system_matrix" + suffix],
             [_native.PUBLIC_TYPES["RayMatrix"](1, 0, 0, 1)] * 65,
@@ -125,7 +146,10 @@ def test_too_many_elements_has_the_same_detail() -> None:
 def test_slice_inputs_use_the_buffer_protocol(suffix: str, item: str) -> None:
     """A bytes object, an array.array and a memoryview give the ctypes result."""
     data = array(item, [1.0, 0.5, 0.0, 1.0, 1.0, 0.0, -0.25, 1.0, 0.5, 0.25, -1.0, 1.5])
-    ours, theirs = getattr(NATIVE, "system_matrix" + suffix), _functions.FUNCTIONS["system_matrix" + suffix]
+    ours, theirs = (
+        getattr(NATIVE, "system_matrix" + suffix),
+        _functions.FUNCTIONS["system_matrix" + suffix],
+    )
     for value in (data.tobytes(), bytearray(data.tobytes()), data, memoryview(data), array(item)):
         found, expected = outcome(ours, value), outcome(theirs, value)
         require(found == expected, f"{value!r}: {found} != {expected}")
@@ -137,7 +161,10 @@ def test_slice_inputs_use_the_buffer_protocol(suffix: str, item: str) -> None:
 @pytest.mark.parametrize(("suffix", "item", "other"), [("", "d", "f"), ("_f32", "f", "d")])
 def test_bad_buffer_is_rejected(suffix: str, item: str, other: str) -> None:
     """A wrong item type, a non-contiguous buffer or a partial matrix raise the ctypes error."""
-    ours, theirs = getattr(NATIVE, "system_matrix" + suffix), _functions.FUNCTIONS["system_matrix" + suffix]
+    ours, theirs = (
+        getattr(NATIVE, "system_matrix" + suffix),
+        _functions.FUNCTIONS["system_matrix" + suffix],
+    )
     data = array(item, [1.0, 0.0, 0.0, 1.0] * 2)
     for value in (
         array(other, [1.0, 0.0, 0.0, 1.0]),
