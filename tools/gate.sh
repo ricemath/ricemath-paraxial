@@ -336,7 +336,7 @@ target/wheel-venv/bin/python -m pip install --no-deps --no-index --force-reinsta
 REPO=$PWD
 mkdir -p target/wheel-run
 (cd target/wheel-run && env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-  "$REPO/target/wheel-venv/bin/python" - <<'PY_PYO3' && \
+  "$REPO/target/wheel-venv/bin/python" - <<'PY_PYO3'
 import sys
 
 import pyrmparaxial
@@ -349,7 +349,8 @@ if backend is None or name != "pyrmparaxial._native_pyo3" or "wheel-venv" not in
     sys.exit(f"the pyo3 module is not in use: {backend!r}, spec name {name!r}, origin {origin!r}")
 print(f"import pyrmparaxial uses {name} from {origin}")
 PY_PYO3
-  env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMPARAXIAL_REQUIRE_PYO3=1 \
+)
+(cd target/wheel-run && env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMPARAXIAL_REQUIRE_PYO3=1 \
   RICEMATH_PARAXIAL_RESULTS="$REPO/target/python/fixture_results.tsv" \
   "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$REPO/python/tests/test_replay.py")
 mapfile -d '' PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
