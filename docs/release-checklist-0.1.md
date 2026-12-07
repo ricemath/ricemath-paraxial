@@ -42,3 +42,31 @@ workflow file (an owner step), a speed measurement, a 1.85 toolchain build for t
   lists `MANIFEST`, `values.tsv` and `values_f32.tsv`, the only files in that folder; none is git-ignored
   (`tests/common/mod.rs` reads `values.tsv` and `values_f32.tsv`). So cargo packages all of them.
   This is a reading of the rules, not a result of the command.
+
+## crates.io package
+
+`Cargo.toml` has an `include` list, and the gate step `crates.io package: file list and size` checks the
+file list of `cargo package --list --allow-dirty --offline` and the size of its gzip archive.
+
+- Output line of the gate step: `crates.io package: 68 files, archive 313464 bytes`.
+- Extra paths (the tuple `EXTRA` of the gate step): none. No test of the crate's functions reads a
+  file outside the `include` list of step 1.
+- Left-out files (the `"!/tests/<file>.rs"` entries at the end of `include`, owner answer 2026-12-07).
+  Each checks the repository, not the crate, and does not build or pass in the packed copy:
+  - `tests/doc_examples.rs`: reads `docs/guide/` pages and `docs/metadata.toml`, checks the README and
+    guide link targets in the repository, and reads the `Cargo.toml` that `cargo package` writes again.
+  - `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`.
+  - `tests/gate.rs`: reads `tools/gate.sh`.
+- Trusted publishing, after the first publish by hand (owner steps):
+  1. crates.io: crate `ricemath-paraxial`, Settings, Trusted Publishing, add a GitHub publisher:
+     repository `ricemath/ricemath-paraxial-rust`, workflow `release.yml`, environment `crates-io`.
+  2. GitHub: repository Settings, Environments, add the environment `crates-io` with required reviewers.
+  3. Later versions: set the version in `Cargo.toml`, `Cargo.lock` and `CITATION.cff`, then push the tag
+     `v<version>`. `.github/workflows/release.yml` runs the gate, checks that the tag matches the version,
+     and publishes only when that version is not on crates.io.
+- Proof run in this row (not a gate step):
+  - `cargo package --allow-dirty --offline`: exit 0, last line
+    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.20s``.
+  - `cargo test --offline` in a copy of `package/ricemath-paraxial-0.1.0/` of the cargo target folder,
+    in a temporary folder outside the repository (removed after the run): exit 0, all test results
+    `ok`, last line `all doctests ran in 0.69s; merged doctests compilation took 0.64s`.

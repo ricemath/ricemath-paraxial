@@ -9,6 +9,14 @@ readme = "README.md"
 keywords = ["optics", "paraxial", "gaussian-beam", "abcd", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-paraxial-rust"
+# The crates.io package holds the crate and its release files only (gate step "crates.io package").
+# The "!" entries leave out tests that check the repository, not the crate (docs/release-checklist-0.1.md).
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/gate.rs",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
