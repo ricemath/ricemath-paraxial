@@ -17,6 +17,12 @@ FIELDS = ("expected", "found", "index", "expected_value", "found_value")
 STATUSES = (1, 1 + 256, 1 + 3 * 256, 2, 3, 3 + 2 * 256, 4, 5)
 
 
+def require(value: object, message: str = "pyo3 check failed") -> None:
+    """Keep checks active under optimized Python and the project lints."""
+    if not value:
+        raise AssertionError(message)
+
+
 def load_native() -> ModuleType:
     """Load the built extension under its package name pyrmparaxial._native_pyo3."""
     path = os.environ.get("PYRMPARAXIAL_PYO3_LIB")
@@ -25,7 +31,9 @@ def load_native() -> ModuleType:
     name = "pyrmparaxial._native_pyo3"
     loader = importlib.machinery.ExtensionFileLoader(name, path)
     spec = importlib.util.spec_from_file_location(name, path, loader=loader)
-    assert spec is not None
+    require(
+        spec is not None,
+    )
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
     return module
@@ -57,22 +65,31 @@ def test_error_classes_match_the_ctypes_layer() -> None:
     """Each class has the same name, base class names and fields as in _errors.py."""
     for name, cls in _errors.EXCEPTIONS.items():
         ours = getattr(NATIVE, name)
-        assert ours.__name__ == name
-        assert [base.__name__ for base in ours.__bases__] == [
-            base.__name__ for base in cls.__bases__
-        ]
-    assert [(k.name, k.value) for k in NATIVE.ErrorKind] == [
-        (k.name, k.value) for k in _errors.ErrorKind
-    ]
+        require(
+            ours.__name__ == name,
+        )
+        require(
+            [base.__name__ for base in ours.__bases__] == [base.__name__ for base in cls.__bases__],
+        )
+    require(
+        [(k.name, k.value) for k in NATIVE.ErrorKind]
+        == [(k.name, k.value) for k in _errors.ErrorKind],
+    )
     for cls in (*_errors.EXCEPTIONS.values(),):
         if not issubclass(cls, Exception):
             continue
         for mask in (0, 0b11111, 0b10101):
             expected = vars(cls(1 + 256, detail(b"z", b"r", mask)))
             found = vars(getattr(NATIVE, cls.__name__)(1 + 256, detail(b"z", b"r", mask)))
-            assert {k: str(v) for k, v in found.items()} == {k: str(v) for k, v in expected.items()}
-    assert issubclass(NATIVE.InvalidInputError, ValueError)
-    assert issubclass(NATIVE.NoValueError, ArithmeticError)
+            require(
+                {k: str(v) for k, v in found.items()} == {k: str(v) for k, v in expected.items()},
+            )
+    require(
+        issubclass(NATIVE.InvalidInputError, ValueError),
+    )
+    require(
+        issubclass(NATIVE.NoValueError, ArithmeticError),
+    )
 
 
 def test_status_maps_to_the_same_error_class() -> None:
@@ -80,16 +97,27 @@ def test_status_maps_to_the_same_error_class() -> None:
     for status in STATUSES:
         expected = caught(_errors.check, status, detail(b"z", b"why"))
         found = caught(RAISE_STATUS, status, "z", "why")
-        assert type(found).__name__ == type(expected).__name__
-        assert isinstance(found, NATIVE.ParaxialError)
-        assert found.status == expected.status == status
-        assert (found.kind_name, found.position, found.name, found.reason) == (
-            expected.kind_name,
-            expected.position,
-            expected.name,
-            expected.reason,
+        require(
+            type(found).__name__ == type(expected).__name__,
         )
-        assert str(found) == str(expected)
+        require(
+            isinstance(found, NATIVE.ParaxialError),
+        )
+        require(
+            found.status == expected.status == status,
+        )
+        require(
+            (found.kind_name, found.position, found.name, found.reason)
+            == (
+                expected.kind_name,
+                expected.position,
+                expected.name,
+                expected.reason,
+            ),
+        )
+        require(
+            str(found) == str(expected),
+        )
 
 
 @pytest.mark.parametrize(
@@ -107,9 +135,15 @@ def test_rust_error_maps_as_the_c_status(kind: str, inputs: str, status: int, na
     found = caught(RAISE_ERROR, kind, inputs)
     field = found.name.encode()
     expected = caught(_errors.check, status, detail(field, found.reason.encode()))
-    assert type(found).__name__ == type(expected).__name__ == name
-    assert found.status == expected.status == status
-    assert found.position == expected.position
+    require(
+        type(found).__name__ == type(expected).__name__ == name,
+    )
+    require(
+        found.status == expected.status == status,
+    )
+    require(
+        found.position == expected.position,
+    )
 
 
 @pytest.mark.parametrize("status", [0, 6, 255, 256])
@@ -122,20 +156,34 @@ def test_status_without_a_class_is_an_error(status: int) -> None:
 def test_pyo3_package_builds_outside_the_root_workspace() -> None:
     """The package has its own Cargo.lock and the root workspace excludes it."""
     package = ROOT / "python" / "pyo3"
-    assert (package / "Cargo.lock").is_file()
+    require(
+        (package / "Cargo.lock").is_file(),
+    )
     manifest = tomllib.loads((package / "Cargo.toml").read_text())
-    assert "workspace" in manifest
-    assert manifest["lib"]["crate-type"] == ["cdylib"]
+    require(
+        "workspace" in manifest,
+    )
+    require(
+        manifest["lib"]["crate-type"] == ["cdylib"],
+    )
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())
-    assert root["workspace"]["exclude"] == ["python/pyo3"]
+    require(
+        root["workspace"]["exclude"] == ["python/pyo3"],
+    )
     members = root["workspace"].get("members", [])
     pyo3 = pathlib.PurePosixPath("python/pyo3")
-    assert not any(pyo3.match(member) for member in members)
+    require(
+        not any(pyo3.match(member) for member in members),
+    )
 
 
 def test_pyo3_crate_has_no_unsafe() -> None:
     """The pyo3 crate forbids unsafe code and has no unsafe block."""
     package = ROOT / "python" / "pyo3"
     for source in (package / "src").rglob("*.rs"):
-        assert "unsafe" not in source.read_text()
-    assert 'unsafe_code = "forbid"' in (package / "Cargo.toml").read_text()
+        require(
+            "unsafe" not in source.read_text(),
+        )
+    require(
+        'unsafe_code = "forbid"' in (package / "Cargo.toml").read_text(),
+    )
