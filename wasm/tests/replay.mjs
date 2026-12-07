@@ -29,9 +29,11 @@ function memberParity(type, name, values, expectedBits, label) {
   let input = values;
   if (name === 'system_seidel') {
     // Member form: (curvatures, indices, gaps, marginal_height, marginal_slope, chief_height, chief_slope).
-    const n = values[0];
-    if (!(Number.isInteger(n) && n > 0 && values.length === 3 * n + 5)) return;
-    input = [values.slice(1, 1 + n), values.slice(1 + n, 2 + 2 * n), values.slice(2 + 2 * n, 1 + 3 * n), ...values.slice(1 + 3 * n)];
+    // Stream form: -1, the three list lengths, the lists, then the two rays.
+    const [nc, nn, ng] = values.slice(1, 4);
+    if (!(values[0] === -1 && nc > 0 && nn === nc + 1 && ng === nc - 1 && values.length === 8 + nc + nn + ng)) return;
+    const at = [4, 4 + nc, 4 + nc + nn, 4 + nc + nn + ng];
+    input = [values.slice(at[0], at[1]), values.slice(at[1], at[2]), values.slice(at[2], at[3]), ...values.slice(at[3])];
   }
   const result = m[type][member](...input);
   const got = (typeof result === 'number' ? [result] : Object.values(result)).map(bits);
