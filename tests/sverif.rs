@@ -376,6 +376,20 @@ fn input_key(input: &str) -> Vec<Vec<u64>> {
         .collect()
 }
 
+fn output_count(name: &str) -> usize {
+    match name {
+        "matrix_from_cardinal" | "grin_medium" | "matrix_power" => 4,
+        "system_seidel" | "stop_shift_seidel" | "thin_lens_seidel" => 5,
+        "mode_matching_distances"
+        | "system_image"
+        | "round_trip_q"
+        | "real_refract"
+        | "real_transfer"
+        | "achromat_powers" => 2,
+        _ => 1,
+    }
+}
+
 #[test]
 fn extension_points_cover_each_function_and_are_fresh() {
     let fresh = include_str!("sverif/generated/fresh_points.tsv");
@@ -410,16 +424,6 @@ fn extension_points_cover_each_function_and_are_fresh() {
                 }
                 assert_eq!(c[4], "-", "valid extension input: {line}");
                 inputs.insert(input_key(c[3]));
-                let expected = match *name {
-                    "matrix_from_cardinal" | "grin_medium" | "matrix_power" => 4,
-                    "system_seidel" | "stop_shift_seidel" | "thin_lens_seidel" => 5,
-                    "mode_matching_distances"
-                    | "system_image"
-                    | "round_trip_q"
-                    | "real_refract"
-                    | "real_transfer" => 2,
-                    _ => 1,
-                };
                 let components: std::collections::BTreeSet<_> = fresh
                     .lines()
                     .filter(|l| !l.starts_with('#'))
@@ -428,7 +432,11 @@ fn extension_points_cover_each_function_and_are_fresh() {
                     .filter(|row| row[0] == kind && row[1] == *name && row[3] == c[3])
                     .map(|row| row[2])
                     .collect();
-                assert_eq!(components.len(), expected, "all output fields: {line}");
+                assert_eq!(
+                    components.len(),
+                    output_count(name),
+                    "all output fields: {line}"
+                );
                 for text in &data {
                     for old in text.lines().filter(|l| !l.starts_with('#')) {
                         let f: Vec<_> = old.split('\t').collect();
@@ -668,10 +676,7 @@ property!(d4_10_confocal_limit, || {
         let w = cavity_waist(T::ONE, t(c), t(c), t(7.1e-7)).unwrap();
         near(w.position, T::HALF);
         let limit = (t(7.1e-7) / (T::TWO * T::PI)).sqrt();
-        assert!(
-            (w.radius / limit - T::ONE).abs().to_f64()
-                <= (c - 1.0) * (c - 1.0) + 256.0 * eps::<T>()
-        );
+        assert!((w.radius / limit - T::ONE).abs().to_f64() <= (c - 1.0).abs() + 256.0 * eps::<T>());
         if c.to_bits() == 1_f64.to_bits() {
             near(w.radius, (t(7.1e-7) / (T::TWO * T::PI)).sqrt());
             near(
