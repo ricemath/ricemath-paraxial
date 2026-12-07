@@ -4,11 +4,11 @@
 import ctypes as ct
 import inspect
 from collections.abc import Callable, Sequence
-from dataclasses import astuple, is_dataclass
+from dataclasses import astuple
 
 from ._errors import check
 from ._native import FUNCTIONS as NATIVE_FUNCTIONS
-from ._native import LIB, PUBLIC_TYPES, STRUCTS, Detail
+from ._native import FIELDS, LIB, PUBLIC_TYPES, STRUCTS, Detail
 
 # Core functions without C exports; deliberately not synthesized in Python.
 SKIPPED = [
@@ -57,8 +57,9 @@ def factory(name: str) -> Callable[..., object]:
                 if parameter == "elements":
                     value = (native * len(value))(*(native(*astuple(v)) for v in value))
                 else:
-                    plain = is_dataclass(value) and not isinstance(value, type)
-                    value = native(*(astuple(value) if plain else value))
+                    names = FIELDS[kind].split()
+                    plain = isinstance(value, PUBLIC_TYPES[kind])
+                    value = native(*([getattr(value, n) for n in names] if plain else value))
             converted.append(value)
         result, detail = [t() for t in outputs], Detail()
         check(

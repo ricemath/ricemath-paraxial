@@ -75,6 +75,9 @@ class BinaryDistribution(Distribution):
 # Keep build output out of python/: it goes to the cargo target folder of the repository.
 BUILD = ROOT / "target" / "python-build"
 BUILD.mkdir(parents=True, exist_ok=True)
+# pyproject.toml names the licence files; they are kept once, in the repository root.
+for licence in ("LICENSE-MIT", "LICENSE-APACHE"):
+    shutil.copy2(ROOT / licence, Path(__file__).resolve().parent / licence)
 setup(
     distclass=BinaryDistribution,
     options={"build": {"build_base": str(BUILD)}, "egg_info": {"egg_base": str(BUILD)}},
