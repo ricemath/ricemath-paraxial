@@ -95,10 +95,7 @@ for my $precision (qw(f64 f32)) {
     }
 }
 
-rare_status_codes_decode();
-done_testing();
-
-sub rare_status_codes_decode {
+my $rare_status_codes_decode = sub {
 
 # Given C rare statuses, when decoded, then preserve the exception class and details.
     open my $header_fh, '<', "$Bin/../../capi/include/ricemath_paraxial.h"
@@ -157,5 +154,7 @@ sub rare_status_codes_decode {
         }
     }
     return;
-}
+};
+$rare_status_codes_decode->();
+done_testing();
 1;
