@@ -1,0 +1,4 @@
+# Worker notes: PARAXIAL-SVERIF-FIX-R3-2-CGO-XLL-RARE-STATUS
+Plan: add rare-status (PANIC, UNKNOWN_ERROR, NULL_POINTER) decode checks for cgo and XLL,
+then update D5.8 / D5.11 in docs/sverif/report.md. Scope lists capi/tests, report, gate.sh.
+Keep tools/gate.sh green.
