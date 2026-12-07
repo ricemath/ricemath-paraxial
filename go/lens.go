@@ -12,9 +12,9 @@ func checkLens[T Float](c1, c2, thickness, n, n0 T) error {
 	return checkNamed(checkPositive[T], "lens_index medium_index", n, n0)
 }
 
-func lensPowers[T Float](c1, c2, t, n, n0 T) (T, T, T) {
-	p1, p2 := (n-n0)*c1, (n0-n)*c2
-	p := T(p1+p2) - T(T(t*p1)*p2)/n
+func lensPowers[T Float](c1, c2, t, n, n0 T) (p1, p2, p T) {
+	p1, p2 = (n-n0)*c1, (n0-n)*c2
+	p = T(p1+p2) - T(T(t*p1)*p2)/n
 	return p1, p2, p
 }
 

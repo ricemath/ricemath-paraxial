@@ -4,7 +4,7 @@ import "cmp"
 
 // NewCardinalPoints returns P=-nOut*C, F=D/C, FPrime=-A/C,
 // H=(D-nIn/nOut)/C, HPrime=(1-A)/C, N=(D-1)/C, NPrime=(nIn/nOut-A)/C. Coordinates are lengths along propagation from their respective planes; power is inverse length, indices dimensionless. Invalid inputs give ErrInvalidInput; C=0 or nonfinite results give ErrNoValue.
-func NewCardinalPoints[T Float](m RayMatrix[T], indexIn T, indexOut T) (CardinalPoints[T], error) {
+func NewCardinalPoints[T Float](m RayMatrix[T], indexIn, indexOut T) (CardinalPoints[T], error) {
 	if e := cmp.Or(checkMatrix("m", m), checkNamed(checkPositive[T], "index_in index_out", indexIn, indexOut)); e != nil {
 		return CardinalPoints[T]{}, e
 	}
@@ -32,7 +32,7 @@ func SystemImage[T Float](m RayMatrix[T], objectDistance T) (Image[T], error) {
 
 // MatrixFromCardinal returns C=-P/nOut, A=1-C*HPrime, D=nIn/nOut+C*H,
 // B=(A*D-nIn/nOut)/C. Points use length units, power inverse length, indices dimensionless. Invalid inputs give ErrInvalidInput; zero power or nonfinite results give ErrNoValue.
-func MatrixFromCardinal[T Float](power T, frontPrincipalPoint T, backPrincipalPoint T, indexIn T, indexOut T) (RayMatrix[T], error) {
+func MatrixFromCardinal[T Float](power, frontPrincipalPoint, backPrincipalPoint, indexIn, indexOut T) (RayMatrix[T], error) {
 	if e := cmp.Or(checkNamed(checkFinite[T], "power front_principal_point back_principal_point", power, frontPrincipalPoint, backPrincipalPoint), checkNamed(checkPositive[T], "index_in index_out", indexIn, indexOut)); e != nil {
 		return RayMatrix[T]{}, e
 	}
