@@ -1515,3 +1515,15 @@ MATLAB steps: 34 seconds
    Compiling libm v0.2.16
    Compiling ricemath-paraxial v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-89316-b3496dc2b7d6472cb5b21043e699be49/demand-a2a2f36b1cb2468297ae8b1b9f0dc933-20261206-211235/work)
    Compiling ricemath-paraxial-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-89316-b3496dc2b7d6472cb5b21043e699be49/demand-a2a2f36b1cb2468297ae8b1b9f0dc933-20261206-211235/work/capi)
+    Finished `release` profile [optimized] target(s) in 4.68s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-89316-b3496dc2b7d6472cb5b21043e699be49/demand-a2a2f36b1cb2468297ae8b1b9f0dc933-20261206-211235/work/excel-xll/src/xll.c.
+77912 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-89316-b3496dc2b7d6472cb5b21043e699be49/demand-a2a2f36b1cb2468297ae8b1b9f0dc933-20261206-211235/work/excel-xll/tests/harness.c.
+158821 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-89316-b3496dc2b7d6472cb5b21043e699be49/demand-a2a2f36b1cb2468297ae8b1b9f0dc933-20261206-211235/work/target/xll/wine'
