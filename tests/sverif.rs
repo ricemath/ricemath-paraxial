@@ -1243,3 +1243,147 @@ fn d3_18_validation_precedes_arithmetic_both_types() {
     validation_order::<f64>();
     validation_order::<f32>();
 }
+
+#[test]
+fn d3_20_f32_textbook_overflow_has_fresh_oracle_rows() {
+    let cases: &[(&str, &[f64])] = &[
+        ("beam_radius", &[0.0023, 0.7, 1e23]),
+        ("wavefront_curvature", &[1e23, 1e23]),
+        ("transform_q", &[1.0, 0.0, -0.4, 1.0, 1e23, 1e23]),
+        ("thin_lens_image", &[1e13, 1e29]),
+        ("waist_from_beam", &[2e-20, 1e33, 1e-6, 1.1]),
+    ];
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    for (name, input) in cases {
+        // These direct textbook intermediates overflow only in f32.
+        let large = if *name == "thin_lens_image" { input[0] * input[1] }
+            else { input.iter().map(|v| v.abs()).fold(0.0_f64, f64::max).powi(2) };
+        assert!(large.is_finite() && large > f64::from(f32::MAX));
+        for kind in ["f32", "f64"] {
+            let expected: Vec<_> = input.iter().map(|v| {
+                if kind == "f32" { f64::from(<f32 as Float>::from_f64(*v)).to_bits() }
+                else { v.to_bits() }
+            }).collect();
+            let count = text.lines().filter(|l| !l.starts_with('#')).skip(1)
+                .map(|l| l.split('\t').collect::<Vec<_>>())
+                .filter(|f| f[0] == kind && f[1] == *name
+                    && input_key(f[3]).into_iter().flatten().collect::<Vec<_>>() == expected)
+                .inspect(|f| assert_eq!(f[4], "-", "finite oracle answer"))
+                .count();
+            assert!(count > 0, "{kind} {name}: missing overflow oracle");
+        }
+        let (failures, _) = fresh::<f32>("f32", Some(name));
+        common::finish(name, &failures);
+        let (failures, _) = fresh::<f64>("f64", Some(name));
+        common::finish(name, &failures);
+    }
+}
+
+property!(d2_17_unequal_indices_independent_trace, || {
+    let t = T::from_f64;
+    let (n1, n2, c, h, u, distance) = (1.125, 1.625, 0.25, 0.125, 0.0625, 0.375);
+    let m = curved_interface(t(c), t(n1), t(n2)).unwrap();
+    let slope = (n1 * u - (n2 - n1) * c * h) / n2;
+    let refracted = trace_ray(m, Ray::new(t(h), t(u))).unwrap();
+    near(refracted.height, t(h));
+    near(refracted.slope, t(slope));
+    near(determinant(m).unwrap(), t(n1 / n2));
+    let propagated = trace_ray(propagation(t(distance)).unwrap(), refracted).unwrap();
+    near(propagated.height, t(h + distance * slope));
+    // Independently divide the complex numerator and denominator in f64.
+    let (re, im) = (0.3125, 0.6875);
+    let (cc, dd) = (-(n2 - n1) * c / n2, n1 / n2);
+    let (dr, di) = (cc * re + dd, cc * im);
+    let norm = dr * dr + di * di;
+    let q = transform_q(m, Complex::new(t(re), t(im))).unwrap();
+    near(q.re, t((re * dr + im * di) / norm));
+    near(q.im, t((im * dr - re * di) / norm));
+    let mirror = trace_ray(curved_mirror(t(c)).unwrap(), Ray::new(t(h), t(u))).unwrap();
+    near(mirror.height, t(h));
+    near(mirror.slope, t(u - 2.0 * c * h));
+});
+
+property!(d3_23_center_of_curvature_polynomial, || {
+    // Dyadic h,c,u make A = n(hc+u) exactly zero in both precisions.
+    let t = T::from_f64;
+    let (h, c, hb, ub, n, n2) = (0.25, 0.5, 0.125, 0.0625, 1.25, 1.75);
+    let out = surface_seidel(t(c), t(n), t(n2), Ray::new(t(h), t(-h*c)),
+        Ray::new(t(hb), t(ub))).unwrap();
+    let ab = n * (hb * c + ub);
+    // At A=0: S_V = 2 h hbar c Abar^2 delta(1/n) - h Abar^3 delta(1/n^2).
+    let expected = 2.0*h*hb*c*ab*ab*(1.0/n2-1.0/n)
+        - h*ab*ab*ab*(1.0/(n2*n2)-1.0/(n*n));
+    same(out.spherical, T::ZERO);
+    same(out.coma, T::ZERO);
+    near(out.distortion, t(expected));
+    assert!(out.distortion.abs() > T::ZERO);
+});
+
+property!(d3_24_integer_and_sequence_extremes, || {
+    let t = T::from_f64;
+    let m = RayMatrix::new(t(1.25), t(0.25), t(-0.5), t(0.7));
+    matrix_near(matrix_power(m, 0).unwrap(), RayMatrix::identity());
+    for ((_, got), (_, expected)) in abcd(matrix_power(m, 1).unwrap()).into_iter().zip(abcd(m)) {
+        same(got, expected);
+    }
+    matrix_near(matrix_power(RayMatrix::<T>::identity(), u32::MAX).unwrap(), RayMatrix::identity());
+    assert!(matches!(matrix_power(RayMatrix::new(t(2.0), T::ZERO, T::ZERO, t(2.0)), u32::MAX),
+        Err(Error::NoValue { .. })));
+    invalid_named(matrix_power(RayMatrix::new(T::NAN, T::ZERO, T::ZERO, T::ONE), 0), "m", "zero power validates");
+    let phase = core::f64::consts::FRAC_PI_4;
+    for order in [0, 1, u32::MAX] {
+        near(gouy_phase_hermite_gauss(T::ONE, T::ONE, order, order).unwrap(),
+            t((2.0*f64::from(order)+1.0)*phase));
+        for l in [i32::MIN, -1, 0, 1, i32::MAX] {
+            near(gouy_phase_laguerre_gauss(T::ONE, T::ONE, order, l).unwrap(),
+                t((2.0*f64::from(order)+f64::from(l.unsigned_abs())+1.0)*phase));
+        }
+    }
+    matrix_near(system_matrix::<T>(&[]).unwrap(), RayMatrix::identity());
+    matrix_near(system_matrix(&[m]).unwrap(), m);
+    let p = RayMatrix::new(T::ONE, t(0.125), T::ZERO, T::ONE);
+    matrix_near(system_matrix(&[p; 1024]).unwrap(), RayMatrix::new(T::ONE, t(128.0), T::ZERO, T::ONE));
+    let r = Ray::new(t(0.1), t(0.02));
+    let zero = system_seidel(&[], &[T::ONE], &[], r, r).unwrap();
+    for value in seidel_values(zero) { same(value, T::ZERO); }
+    invalid_named(system_seidel(&[t(0.2)], &[T::ONE], &[], r, r), "indices", "short indices");
+    invalid_named(system_seidel(&[t(0.2)], &[T::ONE, t(1.5), T::ONE], &[], r, r), "indices", "long indices");
+    invalid_named(system_seidel(&[t(0.2), t(-0.2)], &[T::ONE, t(1.5), T::ONE], &[], r, r), "gaps", "short gaps");
+    invalid_named(system_seidel(&[t(0.2)], &[T::ONE, t(1.5)], &[T::ONE], r, r), "gaps", "long gaps");
+});
+
+property!(d3_25_matching_and_real_ray_boundaries, || {
+    let t = T::from_f64;
+    let f0 = T::PI; // w1=w2=lambda=n=1, so the threshold is the typed pi.
+    let below = f0 - T::EPSILON * f0;
+    let above = f0 + T::EPSILON * f0;
+    assert!(matches!(mode_matching_distances(T::ONE, T::ONE, below, T::ONE, T::ONE), Err(Error::NoValue { .. })));
+    let (d1, d2) = mode_matching_distances(T::ONE, T::ONE, f0, T::ONE, T::ONE).unwrap();
+    same(d1, f0);
+    same(d2, f0);
+    let (d1, d2) = mode_matching_distances(T::ONE, T::ONE, above, T::ONE, T::ONE).unwrap();
+    assert!(d1 > above && d2 > above);
+    // Normal incidence just inside the tangent sphere succeeds at equal indices.
+    assert!(real_refract(T::ONE, T::ONE, T::ONE, Ray::new(T::ONE-T::EPSILON, T::ZERO)).is_ok());
+    for y in [T::ONE, T::ONE+T::EPSILON] {
+        assert!(matches!(real_refract(T::ONE, T::ONE, T::ONE, Ray::new(y, T::ZERO)), Err(Error::NoValue { .. })));
+    }
+    // For a flat n1=2 -> n2=1 interface tan(critical angle)=1/sqrt(3).
+    let critical = t(1.0/3.0_f64.sqrt());
+    let margin = t(32.0)*T::EPSILON;
+    assert!(real_refract(T::ZERO, t(2.0), T::ONE, Ray::new(T::ZERO, critical*(T::ONE-margin))).is_ok());
+    assert!(matches!(real_refract(T::ZERO, t(2.0), T::ONE, Ray::new(T::ZERO, critical*(T::ONE+margin))), Err(Error::NoValue { .. })));
+    assert!(matches!(real_refract(T::ONE, T::ONE, t(1.5), Ray::new(t(2.0), T::ONE)), Err(Error::NoValue { .. })));
+});
+
+#[test]
+fn d3_26_underflow_and_f32_rounded_boundaries() {
+    // A positive exact overlap may round to zero, which is allowed.
+    same(mode_overlap(Complex::new(-1e30_f32, 1e-20), Complex::new(1e30, 1e-20)).unwrap(), 0.0);
+    same(mode_overlap(Complex::new(-1e200_f64, 1e-200), Complex::new(1e200, 1e-200)).unwrap(), 0.0);
+    let separation = 1.0 + f64::from(f32::EPSILON)/4.0;
+    assert!(thin_lens_image(1.0_f64, separation).is_ok());
+    assert!(matches!(thin_lens_image(1.0_f32, <f32 as Float>::from_f64(separation)), Err(Error::NoValue { .. })));
+    assert!(curved_mirror(f64::from(f32::MAX)).is_ok());
+    assert!(matches!(curved_mirror(f32::MAX), Err(Error::NoValue { .. })));
+}
