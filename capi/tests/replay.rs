@@ -146,6 +146,28 @@ fn check<O: Output>(
         }
     }
 }
+
+#[test]
+fn success_without_detail_must_preserve_result() {
+    // Given a binding that changes its result for null detail, when replayed, then reject it.
+    assert!(!check(
+        Ok(1.0_f64),
+        &["distance", "out"],
+        "-",
+        "-",
+        |out, target| {
+            *out = 1.0;
+            if target.is_null() {
+                *out = 2.0;
+            } else {
+                // SAFETY: check supplies a writable local detail for the duration of the call.
+                unsafe { target.write(detail(0)) };
+            }
+            0
+        }
+    ));
+}
+
 macro_rules! input {
     (T, $a:ident) => {
         $a.next().expect("scalar")
