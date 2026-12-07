@@ -97,7 +97,6 @@ for my $precision (qw(f64 f32)) {
 
 rare_status_codes_decode();
 done_testing();
-1;
 
 sub rare_status_codes_decode {
 
@@ -157,4 +156,6 @@ sub rare_status_codes_decode {
             );
         }
     }
+    return;
 }
+1;
