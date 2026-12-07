@@ -5,7 +5,7 @@
 //! number is the C status: the kind in the low byte and the one-based argument position above it.
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
-use pyo3::sync::GILOnceCell;
+use pyo3::sync::PyOnceLock;
 use pyo3::types::PyDict;
 use ricemath_paraxial::Error;
 
@@ -79,14 +79,19 @@ class UnknownError(ParaxialError):
 "#;
 
 /// The module made from `CLASS_SOURCE`, made once.
-static CLASS_MODULE: GILOnceCell<Py<PyModule>> = GILOnceCell::new();
+static CLASS_MODULE: PyOnceLock<Py<PyModule>> = PyOnceLock::new();
 
 /// The module that holds the exception classes.
 fn classes(py: Python<'_>) -> PyResult<&Bound<'_, PyModule>> {
     CLASS_MODULE
         .get_or_try_init(py, || {
-            PyModule::from_code(py, CLASS_SOURCE, c"_native_pyo3.py", c"pyrmparaxial._native_pyo3")
-                .map(Bound::unbind)
+            PyModule::from_code(
+                py,
+                CLASS_SOURCE,
+                c"_native_pyo3.py",
+                c"pyrmparaxial._native_pyo3",
+            )
+            .map(Bound::unbind)
         })
         .map(|module| module.bind(py))
 }
@@ -124,7 +129,9 @@ pub fn fields(error: &Error) -> (&'static str, &'static str) {
 pub fn status_error(py: Python<'_>, status: i32, field: &str, reason: &str) -> PyResult<PyErr> {
     let kind = usize::try_from(status & 255).unwrap_or(0);
     let Some(class) = kind.checked_sub(1).and_then(|k| CLASSES.get(k)) else {
-        return Err(PyRuntimeError::new_err(format!("status {status} has no error class")));
+        return Err(PyRuntimeError::new_err(format!(
+            "status {status} has no error class"
+        )));
     };
     let module = classes(py)?;
     let detail = py.import("types")?.getattr("SimpleNamespace")?.call(
@@ -153,20 +160,31 @@ pub fn to_pyerr(py: Python<'_>, error: &Error, inputs: &[&str]) -> PyResult<PyEr
 
 /// Raise the exception of a C status (test hook of the mapping by status).
 #[pyfunction]
-fn _raise_status(py: Python<'_>, status: i32, field: &str, reason: &str) -> PyResult<()> {
+#[pyo3(name = "_raise_status")]
+fn raise_status(py: Python<'_>, status: i32, field: &str, reason: &str) -> PyResult<()> {
     Err(status_error(py, status, field, reason)?)
 }
 
 /// Raise the exception of a Rust error (test hook): `kind` is `"invalid_input"` (argument `z`)
-/// or `"no_value"`; `inputs` are the argument names of the C function.
+/// or `"no_value"`; `inputs` are the argument names of the C function, separated by commas.
 #[pyfunction]
-fn _raise_error(py: Python<'_>, kind: &str, inputs: Vec<String>) -> PyResult<()> {
+#[pyo3(name = "_raise_error")]
+fn raise_error(py: Python<'_>, kind: &str, inputs: &str) -> PyResult<()> {
     let error = match kind {
-        "invalid_input" => Error::InvalidInput { name: "z", reason: "must be finite" },
-        "no_value" => Error::NoValue { reason: "the cavity is not stable" },
-        _ => return Err(PyRuntimeError::new_err(format!("no Rust error of kind {kind}"))),
+        "invalid_input" => Error::InvalidInput {
+            name: "z",
+            reason: "must be finite",
+        },
+        "no_value" => Error::NoValue {
+            reason: "the cavity is not stable",
+        },
+        _ => {
+            return Err(PyRuntimeError::new_err(format!(
+                "no Rust error of kind {kind}"
+            )));
+        }
     };
-    let names: Vec<&str> = inputs.iter().map(String::as_str).collect();
+    let names: Vec<&str> = inputs.split(',').collect();
     Err(to_pyerr(py, &error, &names)?)
 }
 
@@ -179,7 +197,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     for name in ["ErrorKind", "ParaxialError"].iter().chain(CLASSES.iter()) {
         module.add(*name, classes.getattr(*name)?)?;
     }
-    module.add_function(wrap_pyfunction!(_raise_status, module)?)?;
-    module.add_function(wrap_pyfunction!(_raise_error, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_status, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_error, module)?)?;
     Ok(())
 }
