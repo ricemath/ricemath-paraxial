@@ -126,6 +126,7 @@ EXTRA = (
     "docs/guide/", "docs/metadata.toml", "tools/gate.sh", "PLAN.md", "docs/validation-report.json",
     "docs/c-api.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/perl.md",
     "docs/python.md", "docs/wasm.md", "spec/cardinal.yaml", "spec/lens.yaml", "spec/seidel.yaml",
+    "tools/lint/check_fn_docs.py",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
