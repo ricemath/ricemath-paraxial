@@ -1196,7 +1196,7 @@ fn probe<T: Float>(case: &(&str, &str, &str, &str), changes: &[(usize, T)]) -> R
     }
 }
 
-fn invalid_named<T: Float>(got: Result<T, Error>, expected: &str, context: &str) {
+fn invalid_named<T: core::fmt::Debug>(got: Result<T, Error>, expected: &str, context: &str) {
     // The system-Seidel spec explicitly classifies nonfinite input sums as NoValue.
     if expected == "sums" {
         assert!(matches!(got, Err(Error::NoValue { .. })), "{context}: {got:?}");
