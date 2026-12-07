@@ -214,7 +214,7 @@ function rare_status_codes_decode()
     fclose(file);
     mex('-Icapi/include', '-Imatlab/generated', source, ...
         'target/release/libricemath_paraxial_capi.a', '-ldl', '-lpthread', '-lm', ...
-        '-outdir', folder, '-output', 'status_replay_mex');
+        '-output', fullfile(folder, 'status_replay_mex'));
     addpath(folder);
     header = fileread('capi/include/ricemath_paraxial.h');
     constants = {'NULL_POINTER', 'PANIC', 'UNKNOWN_ERROR'};
