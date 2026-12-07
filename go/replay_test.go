@@ -209,7 +209,7 @@ func each[T any](values []T, f func(T)) {
 var errorCalls = map[string]string{
 	"transform_q": "beam", "waist_after_system": "beam",
 	"cardinal_points": "cardinal",
-	"g_parameter": "cavity", "cavity_waist": "cavity", "mirror_spot_radii": "cavity", "gouy_phase_one_pass": "cavity",
+	"g_parameter":     "cavity", "cavity_waist": "cavity", "mirror_spot_radii": "cavity", "gouy_phase_one_pass": "cavity",
 	"rayleigh_range": "gaussian", "beam_radius": "gaussian", "wavefront_curvature": "gaussian", "gouy_phase": "gaussian",
 	"divergence_half_angle": "gaussian", "waist_from_beam": "gaussian",
 	"thick_lens_matrix": "lens", "thick_lens_focal_length": "lens", "thin_lens_image": "lens",
