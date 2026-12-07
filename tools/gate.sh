@@ -122,7 +122,11 @@ FILES = (
 )
 FOLDERS = ("src/", "tests/", "examples/")
 # The extra include paths of Cargo.toml that a test reads; a path that ends in "/" is a folder.
-EXTRA = ("docs/guide/", "docs/metadata.toml", "tools/gate.sh")
+EXTRA = (
+    "docs/guide/", "docs/metadata.toml", "tools/gate.sh", "PLAN.md", "docs/validation-report.json",
+    "docs/c-api.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/perl.md",
+    "docs/python.md", "docs/wasm.md", "spec/cardinal.yaml", "spec/lens.yaml", "spec/seidel.yaml",
+)
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
 
