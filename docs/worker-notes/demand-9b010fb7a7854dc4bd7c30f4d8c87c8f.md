@@ -29,3 +29,4 @@ Final gate rerun is in progress using system find; all source and generated refe
 Final gate rerun is in progress using system find; all source and generated reference files remain unchanged.
 Gate passed Perl and MATLAB; Wine could not create its server directory in read-only /run/user/1000. Rerunning unchanged gate with XDG_RUNTIME_DIR in target/runtime, a writable private runtime directory.
 Gate rerun continues with system utilities and a writable Wine runtime directory; no gate checks were skipped or changed.
+Gate rerun continues with system utilities and a writable Wine runtime directory; no gate checks were skipped or changed.
