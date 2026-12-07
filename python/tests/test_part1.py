@@ -15,8 +15,8 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-import ricemath_paraxial as rp
-from ricemath_paraxial import _functions, _native
+import pyrmparaxial as rp
+from pyrmparaxial import _functions, _native
 
 
 def require(value: object) -> None:
@@ -38,7 +38,7 @@ def test_exports() -> None:
     deferred = {name + suffix for name in _functions.SKIPPED for suffix in ("", "_f32")}
     require(deferred <= set(names))
     require([name for name in names if name not in deferred] == list(_native.PROTOTYPES))
-    stub = ast.parse((ROOT / "python/ricemath_paraxial/__init__.pyi").read_text())
+    stub = ast.parse((ROOT / "python/pyrmparaxial/__init__.pyi").read_text())
     signatures = {node.name: node for node in stub.body if isinstance(node, ast.FunctionDef)}
     for node in stub.body:
         if isinstance(node, ast.Assign) and isinstance(node.value, ast.Name):
@@ -69,7 +69,7 @@ def test_missing_library() -> None:
     """Given an explicit missing library, when importing, then name both lookup places."""
     missing = str(ROOT / "target/nonexistent-python-library")
     result = subprocess.run(  # The child only imports the local package.
-        [sys.executable, "-c", "import ricemath_paraxial"],
+        [sys.executable, "-c", "import pyrmparaxial"],
         env={**os.environ, "RICEMATH_PARAXIAL_LIB": missing},
         capture_output=True,
         text=True,
