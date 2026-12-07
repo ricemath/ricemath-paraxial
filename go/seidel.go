@@ -52,7 +52,7 @@ func checkSeidelSystem[T Float](curvatures, indices, gaps []T, marginal, chief R
 	return cmp.Or(checkRay("marginal", marginal), checkRay("chief", chief))
 }
 
-func advanceSeidelRays[T Float](c, n, n2, gap T, marginal, chief Ray[T]) (Ray[T], Ray[T], error) {
+func advanceSeidelRays[T Float](c, n, n2, gap T, marginal, chief Ray[T]) (nextMarginal, nextChief Ray[T], err error) {
 	m, e := CurvedInterface(c, n, n2)
 	space, spaceError := Propagation(gap)
 	e = cmp.Or(e, spaceError)
