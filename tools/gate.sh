@@ -33,7 +33,11 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-python3 -c 'import maturin' >/dev/null 2>&1 || fail "required Python module maturin is missing"
+# maturin: the standalone program (pipx, cargo install) or the Python module.
+if command -v maturin >/dev/null 2>&1; then MATURIN=(maturin)
+elif python3 -c 'import maturin' >/dev/null 2>&1; then MATURIN=(python3 -m maturin)
+else fail "required tool maturin is missing (program maturin or Python module maturin)"
+fi
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -310,7 +314,7 @@ mkdir -p python/pyrmparaxial/_lib
 cp target/release/libricemath_paraxial_capi.so python/pyrmparaxial/_lib/
 cp LICENSE-MIT LICENSE-APACHE python/
 # The wheel name is fixed, so a new build replaces the wheel of an earlier run.
-(cd python && CARGO_BUILD_JOBS=2 python3 -m maturin build --release --offline --locked --quiet \
+(cd python && CARGO_BUILD_JOBS=2 "${MATURIN[@]}" build --release --offline --locked --quiet \
   --target-dir ../target/pyo3 --out ../target/pyo3-wheels)
 mapfile -t WHEELS < <(find target/pyo3-wheels -maxdepth 1 -name 'pyrmparaxial-*.whl' | sort)
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmparaxial wheel, found ${#WHEELS[@]}"
