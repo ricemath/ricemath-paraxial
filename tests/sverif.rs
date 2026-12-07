@@ -1392,7 +1392,7 @@ fn probe<T: Float>(case: &(&str, &str, &str, &str), changes: &[(usize, T)]) -> R
     }
 }
 
-fn invalid_named<T: core::fmt::Debug>(got: Result<T, Error>, expected: &str, context: &str) {
+fn invalid_named<T: core::fmt::Debug + Copy>(got: Result<T, Error>, expected: &str, context: &str) {
     // The system-Seidel spec explicitly classifies nonfinite input sums as NoValue.
     if expected == "sums" {
         assert!(
@@ -1717,9 +1717,7 @@ fn finite_field_domain(function: &str, name: &str, i: usize, x: f64) -> bool {
     match name {
         "m2" => x >= 1.0,
         "thickness" | "gradient" => x >= 0.0,
-        "lens_index" if matches!(function, "thin_lens_seidel" | "best_form_shape") => {
-            x > 0.0 && (x - 1.0).abs() > 0.0
-        }
+        "lens_index" if matches!(function, "thin_lens_seidel" | "best_form_shape") => x > 1.0,
         "waist" => i != 4 || x > 0.0,
         "q" => i != 5 || x > 0.0,
         "q1" => i != 1 || x > 0.0,
