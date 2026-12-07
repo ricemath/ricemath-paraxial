@@ -257,10 +257,13 @@ if not any(n.startswith("pyrmparaxial/_lib/") and "ricemath_paraxial_capi" in n 
 PY_WHEEL
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --no-deps --no-index --force-reinstall --quiet "$WHEEL"
+  REPO=$PWD
   mkdir -p target/wheel-run
   (cd target/wheel-run && env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-    RICEMATH_PARAXIAL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
+    RICEMATH_PARAXIAL_RESULTS="$REPO/target/python/fixture_results.tsv" \
+    ../wheel-venv/bin/python -c "import pyrmparaxial, sys; sys.exit(0 if \"wheel-venv\" in pyrmparaxial.__file__ else pyrmparaxial.__file__)" && \
+    env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_PARAXIAL_RESULTS="$REPO/target/python/fixture_results.tsv" \
+    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$REPO/python/tests/test_replay.py")
 else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
