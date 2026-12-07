@@ -1,0 +1,54 @@
+[build-system]
+# setuptools 77 reads the SPDX licence expression and license-files (PEP 639).
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmparaxial"
+version = "0.1.0"
+description = "Paraxial optics (ABCD matrices, Gaussian beams, cavities, lenses, Seidel sums) over the ricemath-paraxial C library."
+readme = {content-type = "text/markdown", text = """
+# pyrmparaxial
+
+Paraxial optics for Python: ABCD ray transfer matrices, Gaussian beams and the q law, two-mirror laser
+cavities, lenses, cardinal points and Seidel aberrations. The package calls the ricemath-paraxial C library
+through standard-library ctypes; each platform wheel holds that library in `pyrmparaxial/_lib/`.
+
+```sh
+pip install pyrmparaxial
+```
+
+```python
+import pyrmparaxial as rp
+```
+
+Licence: MIT OR Apache-2.0. Source, API and examples: https://github.com/ricemath/ricemath-paraxial-rust
+(file `docs/python.md`).
+"""}
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["optics", "paraxial", "gaussian-beam", "abcd"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-paraxial-rust"
+
+[tool.setuptools]
+packages = ["pyrmparaxial"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+pyrmparaxial = ["_lib/*", "py.typed", "*.pyi"]

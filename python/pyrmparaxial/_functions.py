@@ -4,11 +4,11 @@
 import ctypes as ct
 import inspect
 from collections.abc import Callable, Sequence
-from dataclasses import astuple, is_dataclass
+from dataclasses import astuple
 
 from ._errors import check
+from ._native import FIELDS, LIB, PUBLIC_TYPES, STRUCTS, Detail
 from ._native import FUNCTIONS as NATIVE_FUNCTIONS
-from ._native import LIB, PUBLIC_TYPES, STRUCTS, Detail
 
 # Core functions without C exports; deliberately not synthesized in Python.
 SKIPPED = [
@@ -57,7 +57,9 @@ def factory(name: str) -> Callable[..., object]:
                 if parameter == "elements":
                     value = (native * len(value))(*(native(*astuple(v)) for v in value))
                 else:
-                    value = native(*(astuple(value) if is_dataclass(value) else value))
+                    names = FIELDS[kind].split()
+                    plain = isinstance(value, PUBLIC_TYPES[kind])
+                    value = native(*([getattr(value, n) for n in names] if plain else value))
             converted.append(value)
         result, detail = [t() for t in outputs], Detail()
         check(
@@ -76,12 +78,17 @@ def factory(name: str) -> Callable[..., object]:
             )
         return values[0] if len(values) == 1 else tuple(values)
 
-    call.__name__, call.__doc__ = name, f"Call {name}; lengths share units; angles are radians."
-    call.__signature__ = signature
-    call.__annotations__ = {
-        **{p.name: p.annotation for p in signature.parameters.values()},
-        "return": signature.return_annotation,
+    metadata = {
+        "__name__": name,
+        "__doc__": f"Call {name}; lengths share units; angles are radians.",
+        "__signature__": signature,
+        "__annotations__": {
+            **{p.name: p.annotation for p in signature.parameters.values()},
+            "return": signature.return_annotation,
+        },
     }
+    for attribute, value in metadata.items():
+        setattr(call, attribute, value)  # inspect and help() read these attributes.
     return call
 
 

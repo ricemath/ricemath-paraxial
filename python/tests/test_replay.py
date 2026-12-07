@@ -9,9 +9,9 @@ from dataclasses import astuple, dataclass, is_dataclass, replace
 from pathlib import Path
 from unittest.mock import patch
 
-import ricemath_paraxial as rp
-from ricemath_paraxial import _errors, _functions
-from ricemath_paraxial._native import Detail
+import pyrmparaxial as rp
+from pyrmparaxial import _errors, _functions
+from pyrmparaxial._native import Detail
 
 
 def require(value: object, message: str = "replay check failed") -> None:

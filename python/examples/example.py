@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_paraxial as rp
+import pyrmparaxial as rp
 
 matrix = rp.system_matrix([rp.propagation(0.5), rp.thin_lens(0.5), rp.propagation(0.5)])
 sys.stdout.write(
