@@ -1332,3 +1332,159 @@ All checks passed!
 11 files already formatted
 
 == Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+........................................                                 [100%]
+5728 passed in 8.57s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Paraxial/Error.pm syntax OK
+perl/lib/Math/RiceMath/Paraxial/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Paraxial/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Paraxial/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Paraxial.pm syntax OK
+perl/lib/Math/RiceMath/Paraxial.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Paraxial/Error.pm source OK
+perl/lib/Math/RiceMath/Paraxial/FFI.pm source OK
+perl/lib/Math/RiceMath/Paraxial.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/00-dist.t .... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/02-part2.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/03-part3.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/10-replay.t .. ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=19858,  5 wallclock secs ( 1.53 usr  0.13 sys +  4.48 cusr  0.59 csys =  6.73 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 36 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 36 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 36 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
