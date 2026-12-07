@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: INP001  # setup.py is a build script, not a module of a package.
 """Build a platform wheel of pyrmparaxial that holds the C library of ``capi/``.
 
 The metadata is in ``pyproject.toml``. This file adds the release cargo build of the C library
@@ -39,7 +40,7 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             msg = "cargo is required to build the pyrmparaxial wheel"
             raise RuntimeError(msg)
-        subprocess.run(  # The command is fixed; only the cargo path comes from PATH.
+        subprocess.run(  # noqa: S603  # The command is fixed; only the cargo path comes from PATH.
             [cargo, "build", "--release", "--locked", "-p", "ricemath-paraxial-capi"],
             cwd=ROOT,
             check=True,
