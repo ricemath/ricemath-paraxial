@@ -224,6 +224,22 @@ def test_fixture_rows_replay() -> None:
     )
 
 
+def test_backend_is_pyo3_when_required() -> None:
+    """Given PYRMPARAXIAL_REQUIRE_PYO3=1, when imported, then the replay runs through pyo3."""
+    backend = rp._backend  # noqa: SLF001
+    if os.environ.get("PYRMPARAXIAL_REQUIRE_PYO3") != "1":
+        require(backend is None or backend.__name__ == "pyrmparaxial._native_pyo3")
+        return
+    require(backend is not None, "the pyo3 module pyrmparaxial._native_pyo3 is not in use")
+    require(backend.__name__ == "pyrmparaxial._native_pyo3", backend.__name__)
+    # Every public function of the replay is the pyo3 function, not a ctypes wrapper.
+    for name, (twins, _, _) in FUNCTIONS.items():
+        for function in twins:
+            if function is not None:
+                require(function is getattr(backend, function.__name__), name)
+                require(type(function).__name__ == "builtin_function_or_method", name)
+
+
 def test_every_function_covered() -> None:
     """Given the stream, when counted, then cover every function and match END."""
     source = Path(__file__).resolve().parents[2] / "wasm/src/lib.rs"
