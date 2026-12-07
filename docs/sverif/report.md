@@ -55,6 +55,15 @@ for the D5 gaps (D5.3, D5.4, D5.6, D5.8, D5.11). mpmath is not in the default in
 virtual environment interpreter with `-I` was used. D1.22, D1.23, D2.18, D2.19, D7.3, D7.4 and D7.7 were tried
 again and stay SKIPPED: no upstream source or XLL runtime is available to this check. No code was found wrong.
 
+## Fix R3-2: cgo and XLL rare statuses
+
+- cgo: `TestRareStatusDecode` in `go/cgo/rare_status_test.go` reads the `RM_PARAXIAL_*` defines of
+  `capi/include/ricemath_paraxial.h` and decodes each rare code at positions 0, 1, 2 and 7. D5.8 is yes.
+- XLL: `capi/tests/xll_status.c` includes `excel-xll/src/xll.c` and checks its status decoder; `tools/gate.sh`
+  builds it with MinGW and runs it under wine. The rare statuses give #VALUE!. The XLL document names only
+  the #NUM! and #VALUE! causes for domain and argument errors, not the rare statuses; that text is outside
+  this tests-only row. D5.11 stays a remaining gap for the wasm items.
+
 ## Tools that were missing or not run
 
 - `cargo public-api` and `cargo llvm-cov` (as a subcommand): SKIPPED, not run in this row.
@@ -101,10 +110,10 @@ again and stay SKIPPED: no upstream source or XLL runtime is available to this c
 | D5.5 | yes | pure Go replay covers the declared numerical functions in both precisions |
 | D5.6 | remaining gap | Go reason and validation order are sampled by property tests, not checked for each call |
 | D5.7 | yes | cgo replays all 25 base functions in both precisions; extensions remain pending |
-| D5.8 | remaining gap | cgo rare-status handling lacks replay coverage |
+| D5.8 | yes | `go/cgo/rare_status_test.go` `TestRareStatusDecode`: NULL_POINTER, PANIC and UNKNOWN_ERROR, unpositioned and positioned, decode to the kind and name of the C header defines and to a non-core error |
 | D5.9 | yes | Python replays all available base functions; deferred exports are explicitly asserted |
 | D5.10 | yes | Python fixture errors plus `test_rare_status_codes_decode` preserve exception type, status, kind, position and detail |
-| D5.11 | remaining gap | scoped binding replays pass; wasm/XLL rare statuses and named wasm member parity remain open; Perl/MATLAB now decode all three rare statuses |
+| D5.11 | remaining gap | scoped binding replays pass; Perl/MATLAB decode all three rare statuses; `capi/tests/xll_status.c` (gate, under wine) maps INVALID_INPUT/NO_VALUE to #NUM! and NULL_POINTER, PANIC, UNKNOWN_ERROR to #VALUE!. Open: wasm rare statuses (D5.4), named wasm member parity (D5.3), and `docs/excel-xll.md` does not name the cell error of the rare statuses |
 | D5.12 | yes | audit explicitly records absent surfaces and extension functions as pending |
 | D6.1 | yes | matrix_power and abbe_number docs have a Units section |
 | D6.2 | yes | grin_medium and matrix_power examples are compiled doctests |
