@@ -228,10 +228,10 @@ def test_backend_is_pyo3_when_required() -> None:
     """Given PYRMPARAXIAL_REQUIRE_PYO3=1, when imported, then the replay runs through pyo3."""
     backend = vars(rp)["_backend"]
     if os.environ.get("PYRMPARAXIAL_REQUIRE_PYO3") != "1":
-        require(backend is None or backend.__name__ == "pyrmparaxial._native_pyo3")
+        require(backend is None or backend.__spec__.name == "pyrmparaxial._native_pyo3")
         return
     require(backend is not None, "the pyo3 module pyrmparaxial._native_pyo3 is not in use")
-    require(backend.__name__ == "pyrmparaxial._native_pyo3", backend.__name__)
+    require(backend.__spec__.name == "pyrmparaxial._native_pyo3", backend.__spec__.name)
     # Every public function of the replay is the pyo3 function, not a ctypes wrapper.
     for name, (twins, _, _) in FUNCTIONS.items():
         for function in twins:

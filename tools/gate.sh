@@ -336,7 +336,7 @@ target/wheel-venv/bin/python -m pip install --no-deps --no-index --force-reinsta
 REPO=$PWD
 mkdir -p target/wheel-run
 (cd target/wheel-run && env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-  "$REPO/target/wheel-venv/bin/python" -c "import pyrmparaxial as p, sys; b = p._backend; sys.exit(0 if b is not None and b.__name__ == 'pyrmparaxial._native_pyo3' and 'wheel-venv' in b.__file__ else f'the pyo3 module is not in use: {b}')" && \
+  "$REPO/target/wheel-venv/bin/python" -c "import pyrmparaxial as p, sys; b = p._backend; sys.exit(0 if b is not None and b.__spec__.name == 'pyrmparaxial._native_pyo3' and 'wheel-venv' in b.__file__ else f'the pyo3 module is not in use: {b}')" && \
   env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMPARAXIAL_REQUIRE_PYO3=1 \
   RICEMATH_PARAXIAL_RESULTS="$REPO/target/python/fixture_results.tsv" \
   "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$REPO/python/tests/test_replay.py")
