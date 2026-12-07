@@ -1,0 +1,638 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: Given no c++, when the gate runs, then it fails before cargo
+ok 1 - Given no c++, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 19.521047
+  type: 'test'
+  ...
+# Subtest: Given no cargo, when the gate runs, then it fails before cargo
+ok 2 - Given no cargo, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.479659
+  type: 'test'
+  ...
+# Subtest: Given no cc, when the gate runs, then it fails before cargo
+ok 3 - Given no cc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.12525
+  type: 'test'
+  ...
+# Subtest: Given no clang-tidy, when the gate runs, then it fails before cargo
+ok 4 - Given no clang-tidy, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.00525
+  type: 'test'
+  ...
+# Subtest: Given no cppcheck, when the gate runs, then it fails before cargo
+ok 5 - Given no cppcheck, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.810811
+  type: 'test'
+  ...
+# Subtest: Given no g++, when the gate runs, then it fails before cargo
+ok 6 - Given no g++, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.774901
+  type: 'test'
+  ...
+# Subtest: Given no gcc, when the gate runs, then it fails before cargo
+ok 7 - Given no gcc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.501289
+  type: 'test'
+  ...
+# Subtest: Given no go, when the gate runs, then it fails before cargo
+ok 8 - Given no go, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 17.831507
+  type: 'test'
+  ...
+# Subtest: Given no gofumpt, when the gate runs, then it fails before cargo
+ok 9 - Given no gofumpt, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 16.552573
+  type: 'test'
+  ...
+# Subtest: Given no goimports, when the gate runs, then it fails before cargo
+ok 10 - Given no goimports, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.117982
+  type: 'test'
+  ...
+# Subtest: Given no golangci-lint, when the gate runs, then it fails before cargo
+ok 11 - Given no golangci-lint, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.97003
+  type: 'test'
+  ...
+# Subtest: Given no mh_lint, when the gate runs, then it fails before cargo
+ok 12 - Given no mh_lint, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 16.532281
+  type: 'test'
+  ...
+# Subtest: Given no mh_metric, when the gate runs, then it fails before cargo
+ok 13 - Given no mh_metric, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.500042
+  type: 'test'
+  ...
+# Subtest: Given no mh_style, when the gate runs, then it fails before cargo
+ok 14 - Given no mh_style, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.667127
+  type: 'test'
+  ...
+# Subtest: Given no mkoctfile, when the gate runs, then it fails before cargo
+ok 15 - Given no mkoctfile, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 16.0153
+  type: 'test'
+  ...
+# Subtest: Given no node, when the gate runs, then it fails before cargo
+ok 16 - Given no node, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.850924
+  type: 'test'
+  ...
+# Subtest: Given no octave, when the gate runs, then it fails before cargo
+ok 17 - Given no octave, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 25.038897
+  type: 'test'
+  ...
+# Subtest: Given no perl, when the gate runs, then it fails before cargo
+ok 18 - Given no perl, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 22.281472
+  type: 'test'
+  ...
+# Subtest: Given no perlcritic, when the gate runs, then it fails before cargo
+ok 19 - Given no perlcritic, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 24.527813
+  type: 'test'
+  ...
+# Subtest: Given no perltidy, when the gate runs, then it fails before cargo
+ok 20 - Given no perltidy, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.117253
+  type: 'test'
+  ...
+# Subtest: Given no prove, when the gate runs, then it fails before cargo
+ok 21 - Given no prove, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 18.831124
+  type: 'test'
+  ...
+# Subtest: Given no python3, when the gate runs, then it fails before cargo
+ok 22 - Given no python3, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 22.163608
+  type: 'test'
+  ...
+# Subtest: Given no ruff, when the gate runs, then it fails before cargo
+ok 23 - Given no ruff, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 21.071459
+  type: 'test'
+  ...
+# Subtest: Given no rustup, when the gate runs, then it fails before cargo
+ok 24 - Given no rustup, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 17.077764
+  type: 'test'
+  ...
+# Subtest: Given no staticcheck, when the gate runs, then it fails before cargo
+ok 25 - Given no staticcheck, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.439982
+  type: 'test'
+  ...
+# Subtest: Given no tsc, when the gate runs, then it fails before cargo
+ok 26 - Given no tsc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.869
+  type: 'test'
+  ...
+# Subtest: Given no wine, when the gate runs, then it fails before cargo
+ok 27 - Given no wine, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.537744
+  type: 'test'
+  ...
+# Subtest: Given no x86_64-w64-mingw32-gcc, when the gate runs, then it fails before cargo
+ok 28 - Given no x86_64-w64-mingw32-gcc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.709131
+  type: 'test'
+  ...
+# Subtest: Given no thumbv7em-none-eabihf, when the gate runs, then it fails before cargo
+ok 29 - Given no thumbv7em-none-eabihf, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.141266
+  type: 'test'
+  ...
+# Subtest: Given no wasm32-unknown-unknown, when the gate runs, then it fails before cargo
+ok 30 - Given no wasm32-unknown-unknown, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 22.134178
+  type: 'test'
+  ...
+# Subtest: Given no x86_64-pc-windows-gnu, when the gate runs, then it fails before cargo
+ok 31 - Given no x86_64-pc-windows-gnu, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 23.194242
+  type: 'test'
+  ...
+# Subtest: Given failing rustup, when targets are checked, then the gate reports the failure
+ok 32 - Given failing rustup, when targets are checked, then the gate reports the failure
+  ---
+  duration_ms: 15.785944
+  type: 'test'
+  ...
+# Subtest: Given missing Perl FFI::Platypus, when the gate runs, then it fails before cargo
+ok 33 - Given missing Perl FFI::Platypus, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 21.706515
+  type: 'test'
+  ...
+# Subtest: Given missing Perl Test2::V0, when the gate runs, then it fails before cargo
+ok 34 - Given missing Perl Test2::V0, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 31.313718
+  type: 'test'
+  ...
+# Subtest: Given missing Python pytest, when the gate runs, then it fails before cargo
+ok 35 - Given missing Python pytest, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 34.902185
+  type: 'test'
+  ...
+# Subtest: Given missing rustfmt, when the gate runs, then it fails before builds
+ok 36 - Given missing rustfmt, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 31.013707
+  type: 'test'
+  ...
+# Subtest: Given missing clippy, when the gate runs, then it fails before builds
+ok 37 - Given missing clippy, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 38.679038
+  type: 'test'
+  ...
+# Subtest: Given absent workflows, when workflow pins are checked, then they pass
+ok 38 - Given absent workflows, when workflow pins are checked, then they pass
+  ---
+  duration_ms: 6.049239
+  type: 'test'
+  ...
+# Subtest: Given no workflow files, when workflow pins are checked, then they pass
+ok 39 - Given no workflow files, when workflow pins are checked, then they pass
+  ---
+  duration_ms: 4.722295
+  type: 'test'
+  ...
+# Subtest: Given full hash and tag, when workflow pins are checked, then they pass
+ok 40 - Given full hash and tag, when workflow pins are checked, then they pass
+  ---
+  duration_ms: 7.4058
+  type: 'test'
+  ...
+# Subtest: Given nested action path, when workflow pins are checked, then they pass
+ok 41 - Given nested action path, when workflow pins are checked, then they pass
+  ---
+  duration_ms: 7.547476
+  type: 'test'
+  ...
+# Subtest: Given - uses: actions/checkout@v4, when workflow pins are checked, then they fail
+ok 42 - Given - uses: actions/checkout@v4, when workflow pins are checked, then they fail
+  ---
+  duration_ms: 6.918808
+  type: 'test'
+  ...
+# Subtest: Given - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, when workflow pins are checked, then they fail
+ok 43 - Given - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, when workflow pins are checked, then they fail
+  ---
+  duration_ms: 6.364732
+  type: 'test'
+  ...
+# Subtest: Given - uses: actions/checkout@abc \# v4, when workflow pins are checked, then they fail
+ok 44 - Given - uses: actions/checkout@abc \# v4, when workflow pins are checked, then they fail
+  ---
+  duration_ms: 5.978125
+  type: 'test'
+  ...
+# Subtest: Given the real release files, when the release check runs, then it passes
+ok 45 - Given the real release files, when the release check runs, then it passes
+  ---
+  duration_ms: 45.652218
+  type: 'test'
+  ...
+# Subtest: Given a filled doi in CITATION.cff, when the release check runs, then it fails
+ok 46 - Given a filled doi in CITATION.cff, when the release check runs, then it fails
+  ---
+  duration_ms: 44.176543
+  type: 'test'
+  ...
+# Subtest: Given a filled doi in .zenodo.json, when the release check runs, then it fails
+ok 47 - Given a filled doi in .zenodo.json, when the release check runs, then it fails
+  ---
+  duration_ms: 59.925421
+  type: 'test'
+  ...
+# Subtest: Given optional repository files, when the gate is read, then only file guards can skip
+ok 48 - Given optional repository files, when the gate is read, then only file guards can skip
+  ---
+  duration_ms: 1.035361
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1066.492286
+
+== workflow actions are pinned by full commit hash
+
+== release files: CITATION.cff and .zenodo.json
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 16 specs, 49 functions, 49 implemented, all consistent
+
+== public function rustdoc sections (standard-library check)
+public function rustdoc sections: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+
+== lint standard v1
+lint standard v1: ok, 3 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.07s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-89316-b3496dc2b7d6472cb5b21043e699be49/demand-a2a2f36b1cb2468297ae8b1b9f0dc933-20261206-211235/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-89316-b3496dc2b7d6472cb5b21043e699be49/demand-a2a2f36b1cb2468297ae8b1b9f0dc933-20261206-211235/work/capi/tests/smoke.c.
+5611 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/ricemath-paraxial/9313e553d921ecd5/out/ricemath_paraxial-9313e553d921ecd5)
+
+running 10 tests
+test error::tests::errors_display ... ok
+test error::tests::checks ... ok
+test error::tests::structured_checks ... ok
+test float::tests::constants ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test matrix::tests::errors ... ok
+test matrix::tests::product_order ... ok
+test tests::version_is_set ... ok
+test types::tests::constructors ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/beam.rs (target/debug/build/ricemath-paraxial/2ab4d49c2f8f1c05/out/beam-2ab4d49c2f8f1c05)
+
+running 9 tests
+test errors_name_q_and_reject_a_negative_determinant ... ok
+test f32_agrees_with_f64 ... ok
+test identity_keeps_q ... ok
+test propagation_adds_distance ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+test thin_lens_at_a_matched_waist ... ok
+test transform_of_a_product_is_two_transforms ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cardinal.rs (target/debug/build/ricemath-paraxial/24404ee60fd63f84/out/cardinal-24404ee60fd63f84)
+
+running 10 tests
+test afocal_and_nonfinite_results_have_no_value ... ok
+test f32_agrees_with_f64 ... ok
+test focal_lengths_in_different_media ... ok
+test front_focus_emits_parallel_ray_and_nodal_equals_principal ... ok
+test input_propagation_shifts_only_front_points ... ok
+test invalid_inputs_are_checked_in_argument_order ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test thin_lens_cardinal_points ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cavity.rs (target/debug/build/ricemath-paraxial/ab1e34c0ef7df015/out/cavity-ab1e34c0ef7df015)
+
+running 9 tests
+test confocal_limit_matches_closed_forms ... ok
+test exchanging_mirrors_exchanges_spots_and_waist ... ok
+test f32_agrees_with_f64 ... ok
+test flat_concentric_and_negative_g_product_have_no_value ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+test symmetric_cavity_waist_is_centred_and_spots_match ... ok
+test waist_is_no_larger_than_either_spot ... ok
+test replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/chromatic.rs (target/debug/build/ricemath-paraxial/e926165c074a63ba/out/chromatic-e926165c074a63ba)
+
+running 2 tests
+test replay_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-paraxial/3acbe34e577fdc41/out/doc_examples-3acbe34e577fdc41)
+
+running 13 tests
+test gaussian_beam_radius_and_curvature_block_1 ... ok
+test gaussian_beam_through_optical_system_block_1 ... ok
+test guide_blocks_match_their_tests ... ok
+test guide_index_covers_readme_tasks_and_questions ... ok
+test lens_images_and_cardinal_points_block_1 ... ok
+test package_and_repository_search_metadata ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_block_1 ... ok
+test readme_has_sections_root_functions_and_matching_examples ... ok
+test seidel_surface_aberration_sums_block_1 ... ok
+test trace_rays_through_abcd_matrices_block_1 ... ok
+test two_mirror_laser_cavity_modes_block_1 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-paraxial/9abe222a2debbf4d/out/fixtures-9abe222a2debbf4d)
+
+running 4 tests
+test common::common_helpers_are_used ... ok
+test both_files_hold_the_plan ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_hard_cases_have_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-paraxial/8da3f4595f3b0b97/out/fn_docs-8da3f4595f3b0b97)
+
+running 3 tests
+test common::common_helpers_are_used ... ok
+test public_function_docs_require_sections ... ok
+test crate_public_function_docs_pass ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/gate.rs (target/debug/build/ricemath-paraxial/a15c1e16f773aadd/out/gate-a15c1e16f773aadd)
+
+running 8 tests
+test clean_lint_and_self_test_allow_later_steps ... ok
+test javascript_checks_every_discovered_file ... ok
+test javascript_fault_stops_later_steps ... ok
+test common::common_helpers_are_used ... ok
+test javascript_without_files_reports_skip ... ok
+test javascript_without_node_reports_required_tool_failure ... ok
+test lint_fault_stops_before_self_test_and_later_steps ... ok
+test self_test_fault_stops_before_later_steps ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/gaussian.rs (target/debug/build/ricemath-paraxial/d0b8f285365ce858/out/gaussian-d0b8f285365ce858)
+
+running 10 tests
+test curvature_is_odd_and_peaks_at_rayleigh_range ... ok
+test divergence_times_range_is_waist_radius ... ok
+test f32_agrees_with_f64 ... ok
+test gouy_phase_at_range_and_in_far_field ... ok
+test radius_at_rayleigh_range ... ok
+test recover_waist_from_propagated_beam ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test zero_waist_is_invalid ... ok
+test replay_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/grin_power.rs (target/debug/build/ricemath-paraxial/0a4887f90d2d9667/out/grin_power-0a4887f90d2d9667)
+
+running 3 tests
+test identities_both_precisions ... ok
+test replay_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/lens.rs (target/debug/build/ricemath-paraxial/9faad0938a22a3fa/out/lens-9faad0938a22a3fa)
+
+running 8 tests
+test f32_agrees_with_f64 ... ok
+test image_of_image_is_object ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test symmetric_image_and_errors ... ok
+test thick_lens_matches_surface_product ... ok
+test zero_thickness_focal_length ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/m2_beam.rs (target/debug/build/ricemath-paraxial/c774b422b8b208e7/out/m2_beam-c774b422b8b208e7)
+
+running 2 tests
+test replay_both_precisions ... ok
+test reductions_and_mode_equivalence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/matrix.rs (target/debug/build/ricemath-paraxial/e348b30f1ff1545d/out/matrix-e348b30f1ff1545d)
+
+running 7 tests
+test determinants_multiply ... ok
+test equivalences_and_f32 ... ok
+test errors_name_the_argument ... ok
+test propagation_adds_and_a_lens_focuses ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/mode_matching.rs (target/debug/build/ricemath-paraxial/cf21f3437cf6e50f/out/mode_matching-cf21f3437cf6e50f)
+
+running 2 tests
+test oracle_and_properties ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_1_beam_matrix.rs (target/debug/build/ricemath-paraxial/eb89a59c2469dead/out/mutants_1_beam_matrix-eb89a59c2469dead)
+
+running 7 tests
+test grin_sinc_switches_at_one_ten_thousandth ... ok
+test matrix_power_does_not_square_after_the_last_bit ... ok
+test mode_matching_threshold_uses_the_index ... ok
+test mode_overlap_halves_when_the_real_difference_overflows ... ok
+test real_refract_accepts_exactly_the_critical_angle ... ok
+test real_refract_reports_each_rejection_with_its_own_reason ... ok
+test thin_lens_image_branches_at_extreme_ratios ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_cavity_seidel.rs (target/debug/build/ricemath-paraxial/75bc57e901668b6b/out/mutants_2_cavity_seidel-75bc57e901668b6b)
+
+running 4 tests
+test confocal_phase_and_nonconfocal_edges_in_both_precisions ... ok
+test round_trip_zero_b_and_phase_branches_in_both_precisions ... ok
+test symmetric_unit_lens_has_exact_sums_in_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/real_ray.rs (target/debug/build/ricemath-paraxial/f0781c763cf45a38/out/real_ray-f0781c763cf45a38)
+
+running 5 tests
+test paraxial_limit ... ok
+test plane_obeys_snell ... ok
+test reversed_ray_traces_back ... ok
+test transfer_returns ... ok
+test replay_both_precisions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-paraxial/29a240d4a29c3c34/out/replay_guard-29a240d4a29c3c34)
+
+running 16 tests
+test common::common_helpers_are_used ... ok
+test helpers_accept_the_f64_oracle ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_textbook_beam_radius - should panic ... ok
+test replay_rejects_the_textbook_cavity_waist - should panic ... ok
+test helpers_accept_the_f32_oracle ... ok
+test replay_rejects_the_textbook_gouy_phase_of_a_cavity - should panic ... ok
+test replay_rejects_the_textbook_distortion - should panic ... ok
+test replay_rejects_the_textbook_thin_lens_image - should panic ... ok
+test replay_rejects_the_textbook_q_law - should panic ... ok
+test replay_rejects_the_textbook_waist_from_beam - should panic ... ok
+test variants_parse ... ok
+test replay_rejects_the_textbook_wavefront_curvature - should panic ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/round_trip.rs (target/debug/build/ricemath-paraxial/5e9d223f1d073f94/out/round_trip-5e9d223f1d073f94)
+
+running 2 tests
+test two_mirror_consistency ... ok
+test replay_both_precisions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/seidel.rs (target/debug/build/ricemath-paraxial/5d55bab2b6ff1f90/out/seidel-5d55bab2b6ff1f90)
+
+running 11 tests
+test chief_through_centre_gives_zero_coma_astigmatism_distortion ... ok
+test equal_indices_give_zero_sums ... ok
+test f32_agrees_with_f64 ... ok
+test flat_surface_has_zero_petzval ... ok
+test invalid_inputs_are_checked_in_argument_order ... ok
+test marginal_through_centre_keeps_distortion_finite ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+test stop_shift_relations ... ok
+test thin_lens_sums_are_finite_and_petzval_matches ... ok
+test replay_f64 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-paraxial/3992ac47ee176e9f/out/sverif-3992ac47ee176e9f)
+
+running 29 tests
+test d4_01_products_and_order ... ok
+test d4_02_determinants ... ok
+test d4_03_focus_and_mirror ... ok
+test d4_04_gaussian_symmetries_and_curvature_maximum ... ok
+test d4_05_phase_and_divergence ... ok
+test d4_06_reconstruct_waist ... ok
+test d4_07_q_composition ... ok
+test d4_08_lens_at_waist ... ok
+test d4_09_cavity_exchange ... ok
+test d4_10_confocal_limit ... ok
+test d4_11_thick_lens_reduction ... ok
+test d4_12_image_reversibility ... ok
+test d4_13_cardinal_rays_and_reference ... ok
+test d4_14_surface_seidel_identities ... ok
+test d4_15_overlap_and_matching ... ok
+test d4_16_system_image_and_inverse_cardinal ... ok
+test d4_17_round_trip_fixed_point_and_cavity ... ok
+test d4_18_mode_reductions_and_orders ... ok
+test d4_19_chromatic_identities ... ok
+test d4_20_grin_and_power_identities ... ok
+test d4_21_real_ray_limits_and_reversal ... ok
+test d4_22_system_seidel_and_inverse_shift ... ok
+test d4_23_thin_lens_surface_sum_and_stationarity ... ok
+test error_variants_of_bad_inputs ... ok
+test common::common_helpers_are_used ... ok
