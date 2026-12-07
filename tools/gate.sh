@@ -238,6 +238,32 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" RICEMATH_PARAXIAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  # The wheel name is fixed, so a new build replaces the wheel of an earlier run.
+  CARGO_BUILD_JOBS=2 python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels python
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmparaxial-*.whl' | sort)
+  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmparaxial wheel, found ${#WHEELS[@]}"
+  WHEEL=${WHEELS[0]}
+  [[ "$(basename "$WHEEL")" =~ ^pyrmparaxial-0\.1\.0-py3-none-[A-Za-z0-9_.]+\.whl$ ]] || fail "unexpected wheel name $WHEEL"
+  [[ "$WHEEL" != *-any.whl ]] || fail "the wheel is pure (-any): $WHEEL"
+  python3 -I - "$WHEEL" <<'PY_WHEEL'
+import sys
+import zipfile
+
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+if not any(n.startswith("pyrmparaxial/_lib/") and "ricemath_paraxial_capi" in n for n in names):
+    sys.exit(f"{sys.argv[1]}: no C library in pyrmparaxial/_lib/")
+PY_WHEEL
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --no-deps --no-index --force-reinstall --quiet "$WHEEL"
+  mkdir -p target/wheel-run
+  (cd target/wheel-run && env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_PARAXIAL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 mapfile -d '' PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
 step "Perl: perl -c and podchecker (perl/)"
