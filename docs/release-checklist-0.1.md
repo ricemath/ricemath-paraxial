@@ -48,16 +48,15 @@ workflow file (an owner step), a speed measurement, a 1.85 toolchain build for t
 `Cargo.toml` has an `include` list, and the gate step `crates.io package: file list and size` checks the
 file list of `cargo package --list --allow-dirty --offline` and the size of its gzip archive.
 
-- Output line of the gate step: `crates.io package: 93 files, archive 367754 bytes`.
-- Extra paths (the tuple `EXTRA` of the gate step) and the test that reads each:
-  - `tools/gate.sh`: `tests/gate.rs` (`include_str!`).
-  - `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs` (runs it with `python3`).
-  - `docs/guide/` (folder): `tests/doc_examples.rs` (`include_str!` of the guide pages, `read_dir`).
-  - `docs/metadata.toml`: `tests/doc_examples.rs`, `package_and_repository_search_metadata`.
-  - `PLAN.md`, `docs/validation-report.json`, `docs/c-api.md`, `docs/excel-xll.md`, `docs/go.md`,
-    `docs/matlab.md`, `docs/perl.md`, `docs/python.md`, `docs/wasm.md`, `spec/cardinal.yaml`,
-    `spec/lens.yaml`, `spec/seidel.yaml`: `tests/doc_examples.rs`, `readme_and_guide_links_resolve`
-    (each is a link target of `README.md` or of a guide page; the test checks that it exists).
+- Output line of the gate step: `crates.io package: 68 files, archive 313464 bytes`.
+- Extra paths (the tuple `EXTRA` of the gate step): none. No test of the crate's functions reads a
+  file outside the `include` list of step 1.
+- Left-out files (the `"!/tests/<file>.rs"` entries at the end of `include`, owner answer 2026-12-07).
+  Each checks the repository, not the crate, and does not build or pass in the packed copy:
+  - `tests/doc_examples.rs`: reads `docs/guide/` pages and `docs/metadata.toml`, checks the README and
+    guide link targets in the repository, and reads the `Cargo.toml` that `cargo package` writes again.
+  - `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`.
+  - `tests/gate.rs`: reads `tools/gate.sh`.
 - Trusted publishing, after the first publish by hand (owner steps):
   1. crates.io: crate `ricemath-paraxial`, Settings, Trusted Publishing, add a GitHub publisher:
      repository `ricemath/ricemath-paraxial-rust`, workflow `release.yml`, environment `crates-io`.
@@ -67,11 +66,7 @@ file list of `cargo package --list --allow-dirty --offline` and the size of its 
      and publishes only when that version is not on crates.io.
 - Proof run in this row (not a gate step):
   - `cargo package --allow-dirty --offline`: exit 0, last line
-    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.77s``.
-  - `cargo test --offline --no-fail-fast` in a copy of `package/ricemath-paraxial-0.1.0/` of the cargo
-    target folder, in a temporary folder outside the repository (removed after the run): exit 101, last
-    line ``    `--test doc_examples` ``. One test fails: `package_and_repository_search_metadata`
-    (`tests/doc_examples.rs:200`). It reads `include_str!("../Cargo.toml")` and needs `keywords = [...]`
-    on one line, but `cargo package` writes the packed `Cargo.toml` again with one array item on each
-    line. No include path corrects this; the test must change, and that change is outside this row
-    (open owner point). All other tests pass in the packed copy.
+    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.20s``.
+  - `cargo test --offline` in a copy of `package/ricemath-paraxial-0.1.0/` of the cargo target folder,
+    in a temporary folder outside the repository (removed after the run): exit 0, all test results
+    `ok`, last line `all doctests ran in 0.69s; merged doctests compilation took 0.64s`.
