@@ -390,12 +390,8 @@ fn output_count(name: &str) -> usize {
     }
 }
 
-#[test]
-fn extension_points_cover_each_function_and_are_fresh() {
-    let fresh = include_str!("sverif/generated/fresh_points.tsv");
-    for kind in ["f64", "f32"] {
-        let suffix = if kind == "f32" { "_f32" } else { "" };
-        let data: Vec<String> = [
+fn extension_data(suffix: &str) -> Vec<String> {
+    [
             "mode_matching",
             "system_image",
             "round_trip",
@@ -414,7 +410,15 @@ fn extension_points_cover_each_function_and_are_fresh() {
             ))
             .unwrap()
         })
-        .collect();
+        .collect()
+}
+
+#[test]
+fn extension_points_cover_each_function_and_are_fresh() {
+    let fresh = include_str!("sverif/generated/fresh_points.tsv");
+    for kind in ["f64", "f32"] {
+        let suffix = if kind == "f32" { "_f32" } else { "" };
+        let data = extension_data(suffix);
         for name in EXTENSIONS {
             let mut inputs = std::collections::BTreeSet::new();
             for line in fresh.lines().filter(|l| !l.starts_with('#')).skip(1) {
