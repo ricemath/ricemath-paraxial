@@ -9,7 +9,7 @@ version = "0.1.0"
 description = "Paraxial optics (ABCD matrices, Gaussian beams, cavities, lenses, Seidel sums) over the ricemath-paraxial C library."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = []
 keywords = ["optics", "paraxial", "gaussian-beam", "abcd"]

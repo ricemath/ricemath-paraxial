@@ -56,13 +56,11 @@ class BuildPyWithLibrary(build_py):
 class PlatformWheel(bdist_wheel):
     """Tag the wheel ``py3-none-<platform>``: no Python ABI, one native library."""
 
-    def finalize_options(self) -> None:
-        """Mark the wheel as not pure."""
-        super().finalize_options()
-        self.root_is_pure = False
-
     def get_tag(self) -> tuple[str, str, str]:
         """Keep the platform tag and drop the interpreter and ABI tags."""
+        if not self.distribution.has_ext_modules():
+            msg = "the pyrmparaxial wheel must be platform specific"
+            raise RuntimeError(msg)
         return ("py3", "none", super().get_tag()[2])
 
 
@@ -74,7 +72,11 @@ class BinaryDistribution(Distribution):
         return True
 
 
+# Keep build output out of python/: it goes to the cargo target folder of the repository.
+BUILD = ROOT / "target" / "python-build"
+BUILD.mkdir(parents=True, exist_ok=True)
 setup(
     distclass=BinaryDistribution,
+    options={"build": {"build_base": str(BUILD)}, "egg_info": {"egg_base": str(BUILD)}},
     cmdclass={"build_py": BuildPyWithLibrary, "bdist_wheel": PlatformWheel},
 )

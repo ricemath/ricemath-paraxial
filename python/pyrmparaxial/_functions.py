@@ -57,7 +57,8 @@ def factory(name: str) -> Callable[..., object]:
                 if parameter == "elements":
                     value = (native * len(value))(*(native(*astuple(v)) for v in value))
                 else:
-                    value = native(*(astuple(value) if is_dataclass(value) else value))
+                    plain = is_dataclass(value) and not isinstance(value, type)
+                    value = native(*(astuple(value) if plain else value))
             converted.append(value)
         result, detail = [t() for t in outputs], Detail()
         check(
@@ -76,12 +77,17 @@ def factory(name: str) -> Callable[..., object]:
             )
         return values[0] if len(values) == 1 else tuple(values)
 
-    call.__name__, call.__doc__ = name, f"Call {name}; lengths share units; angles are radians."
-    call.__signature__ = signature
-    call.__annotations__ = {
-        **{p.name: p.annotation for p in signature.parameters.values()},
-        "return": signature.return_annotation,
+    metadata = {
+        "__name__": name,
+        "__doc__": f"Call {name}; lengths share units; angles are radians.",
+        "__signature__": signature,
+        "__annotations__": {
+            **{p.name: p.annotation for p in signature.parameters.values()},
+            "return": signature.return_annotation,
+        },
     }
+    for attribute, value in metadata.items():
+        setattr(call, attribute, value)  # inspect and help() read these attributes.
     return call
 
 

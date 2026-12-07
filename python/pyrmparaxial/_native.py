@@ -28,7 +28,7 @@ PUBLIC_TYPES = {
     name: make_dataclass(name, [(f, float) for f in fields.split()], frozen=True)
     for name, fields in FIELDS.items()
 }
-STRUCTS = {
+STRUCTS: dict[tuple[str, str], type[ct.Structure]] = {
     (name, suffix): type(
         name + suffix,
         (ct.Structure,),
@@ -168,7 +168,8 @@ def load() -> ct.CDLL:
         raise LibraryNotFoundError(msg) from error
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_paraxial_" + name)
-        function.restype, function.argtypes = result, arguments
+        for attribute, value in (("restype", result), ("argtypes", arguments)):
+            setattr(function, attribute, value)  # ctypes reads these attributes at call time.
     return library
 
 
