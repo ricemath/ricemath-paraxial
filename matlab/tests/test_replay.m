@@ -197,6 +197,7 @@ end
 function rare_status_codes_decode()
     % Rare_status_codes_decode Exercise the production MEX decoder with synthetic C statuses.
     % Given rare C codes, when decoded, then kind, position and detail match the header.
+    started = tic();
     folder = tempname();
     mkdir(folder);
     restore = onCleanup(@() clean_status_decoder(folder));
@@ -242,6 +243,7 @@ function rare_status_codes_decode()
             end
         end
     end
+    fprintf('Rare-status decoder: 9 codes passed in %.3f seconds\n', toc(started));
 end
 
 function clean_status_decoder(folder)
