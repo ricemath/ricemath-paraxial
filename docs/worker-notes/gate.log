@@ -1376,4 +1376,237 @@ All checks passed!
 ........................................................................ [ 52%]
 ........................................................................ [ 54%]
 ........................................................................ [ 55%]
-.........................
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+........................................                                 [100%]
+5728 passed in 11.63s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Paraxial/Error.pm syntax OK
+perl/lib/Math/RiceMath/Paraxial/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Paraxial/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Paraxial/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Paraxial.pm syntax OK
+perl/lib/Math/RiceMath/Paraxial.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Paraxial/Error.pm source OK
+perl/lib/Math/RiceMath/Paraxial/FFI.pm source OK
+perl/lib/Math/RiceMath/Paraxial.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+--- perl/t/10-replay.t	2026-12-06 21:12:40.258168310 -0600
++++ -	2026-12-06 21:18:31.446261632 -0600
+@@ -13,8 +13,7 @@
+ require Replay;
+ 
+ my $path = $ENV{RICEMATH_PARAXIAL_RESULTS}
+-  or croak
+-  "RICEMATH_PARAXIAL_RESULTS must name the native fixture results file";
++    or croak "RICEMATH_PARAXIAL_RESULTS must name the native fixture results file";
+ 
+ # Given no results variable, when this test runs, then it fails and names the variable.
+ {
+@@ -28,41 +27,33 @@
+     close $stdout or croak "Cannot close child stdout: $OS_ERROR";
+     waitpid $pid, 0;
+     ok( $CHILD_ERROR != 0, 'Unset results variable fails' );
+-    like(
+-        $error,
+-        qr/RICEMATH_PARAXIAL_RESULTS/xms,
+-        'Failure names the results variable'
+-    );
++    like( $error, qr/RICEMATH_PARAXIAL_RESULTS/xms, 'Failure names the results variable' );
+ }
+ my $replay = Replay::run($path);
+ 
+ # Given the catalog, when inspected, then only the owner-listed exports are absent.
+-is(
+-    $replay->{missing},
+-    [
+-        sort qw(achromat_powers divergence_half_angle_m2
+-          gouy_phase_hermite_gauss gouy_phase_laguerre_gauss matrix_power rayleigh_range_m2
+-          system_seidel)
++is( $replay->{missing},
++    [   sort qw(achromat_powers divergence_half_angle_m2
++            gouy_phase_hermite_gauss gouy_phase_laguerre_gauss matrix_power rayleigh_range_m2
++            system_seidel)
+     ],
+     'Exact missing public functions'
+ );
+-is( [ sort keys %{ $replay->{skipped} } ],
+-    $replay->{missing}, 'Only listed functions skipped' );
++is( [ sort keys %{ $replay->{skipped} } ], $replay->{missing}, 'Only listed functions skipped' );
+ 
+ # Given the transport, when read, then END counts all R lines and every function has both precisions.
+ is( $replay->{count},  $replay->{end}, 'R count equals END' );
+-is( $replay->{unseen}, [], 'Every function has a row in both precisions' );
++is( $replay->{unseen}, [],             'Every function has a row in both precisions' );
+ 
+ # Given each available row, when called publicly, then status, bits and field match Rust.
+ note($_) for @{ $replay->{messages} };
+ note(
+-"Status differences: $replay->{status_differences}; bit differences: $replay->{bit_differences}; field differences: $replay->{field_differences}"
++    "Status differences: $replay->{status_differences}; bit differences: $replay->{bit_differences}; field differences: $replay->{field_differences}"
+ );
+ note(
+-"Rows: $replay->{count}; replayed: $replay->{replayed}; skipped: $replay->{skip_count}; differences: $replay->{differences}"
++    "Rows: $replay->{count}; replayed: $replay->{replayed}; skipped: $replay->{skip_count}; differences: $replay->{differences}"
+ );
+-is( $replay->{differences},
+-    0, 'All available rows have equal status, bits and detail field' );
++is( $replay->{differences}, 0, 'All available rows have equal status, bits and detail field' );
+ 
+ # Given changed transport results, when compared, then each mismatch kind is reported.
+ open my $fh, '<', $path or croak "Cannot read $path: $OS_ERROR";
+@@ -76,14 +67,13 @@
+ close $fh or croak "Cannot close $path: $OS_ERROR";
+ for my $precision (qw(f64 f32)) {
+     for my $kind (qw(bit status field)) {
+-        my @cells =
+-          @{ $examples{$precision}{ $kind eq 'bit' ? 'success' : 'error' } };
++        my @cells = @{ $examples{$precision}{ $kind eq 'bit' ? 'success' : 'error' } };
+         if ( $kind eq 'bit' ) {
+             my @values  = Replay::decode_values( $cells[5] );
+             my $format  = $precision eq 'f32' ? 'f<' : 'd<';
+             my $integer = $precision eq 'f32' ? 'L<' : 'Q<';
+             $values[0] = unpack $format, pack $integer,
+-              ( unpack $integer, pack $format, $values[0] ) ^ 1;
++                ( unpack $integer, pack $format, $values[0] ) ^ 1;
+             $cells[5] = join ';', map { Replay::bits( $_, 'f64' ) } @values;
+         }
+         elsif ( $kind eq 'status' ) {
+@@ -94,11 +84,9 @@
+         }
+         my %changed = ( %{$replay}, seen => {}, messages => [] );
+         Replay::check_row( \%changed, join "\t", @cells );
+-        is( $changed{differences}, 1, "$precision detects changed $kind" );
+-        is( $changed{ $kind . '_differences' },
+-            1, "$precision counts changed $kind" );
+-        like( $changed{messages}[0],
+-            qr/\Q$cells[3]\E/xms, 'Difference names the fixture row' );
++        is( $changed{differences},              1, "$precision detects changed $kind" );
++        is( $changed{ $kind . '_differences' }, 1, "$precision counts changed $kind" );
++        like( $changed{messages}[0], qr/\Q$cells[3]\E/xms, 'Difference names the fixture row' );
+     }
+ }
+ 
+@@ -107,20 +95,19 @@
+ 
+ sub rare_status_codes_decode {
+ 
+-# Given C rare statuses, when decoded, then preserve the exception class and details.
++    # Given C rare statuses, when decoded, then preserve the exception class and details.
+     open my $header_fh, '<', "$Bin/../../capi/include/ricemath_paraxial.h"
+-      or croak "Cannot read C header: $OS_ERROR";
++        or croak "Cannot read C header: $OS_ERROR";
+     my $header = do { local $INPUT_RECORD_SEPARATOR = undef; <$header_fh> };
+     close $header_fh or croak "Cannot close C header: $OS_ERROR";
+     for my $row (
+         [ 'NULL_POINTER',  'null_pointer',  'NullPointer' ],
+         [ 'PANIC',         'panic',         'Panic' ],
+         [ 'UNKNOWN_ERROR', 'unknown_error', 'UnknownError' ]
+-      )
++        )
+     {
+         my ( $constant, $name, $class ) = @{$row};
+-        my ($kind) =
+-          $header =~ /\#define\s+RM_PARAXIAL_\Q$constant\E\s+(\d+)/xms;
++        my ($kind) = $header =~ /\#define\s+RM_PARAXIAL_\Q$constant\E\s+(\d+)/xms;
+         ok( defined $kind, "$constant exists in C header" );
+         for my $position ( 0, 1, 7 ) {
+             my $status = $kind + 256 * $position;
+@@ -129,34 +116,23 @@
+             $detail->set(0);
+             $detail->field('out');
+             $detail->reason('synthetic failure');
+-            my $returned = eval {
+-                Math::RiceMath::Paraxial::Error->from_detail( $status,
+-                    $detail );
+-            };
++            my $returned
++                = eval { Math::RiceMath::Paraxial::Error->from_detail( $status, $detail ); };
+             my $error = $EVAL_ERROR;
+             ok( !defined $returned, "$constant throws" );
+             isa_ok( $error, 'Math::RiceMath::Paraxial::Error::' . $class );
+             isa_ok( $error, 'Math::RiceMath::Paraxial::Error' );
+-            is(
+-                [ $error->status, $error->kind, $error->kind_name ],
++            is( [ $error->status, $error->kind, $error->kind_name ],
+                 [ $status,        $kind,        $name ],
+                 "$constant status and kind"
+             );
+-            is(
+-                $error->position,
+-                $position ? $position - 1 : undef,
+-                "$constant position"
+-            );
+-            is(
+-                [ $error->field, $error->reason ],
++            is( $error->position, $position ? $position - 1 : undef, "$constant position" );
++            is( [ $error->field, $error->reason ],
+                 [ 'out',         'synthetic failure' ],
+                 "$constant detail text"
+             );
+-            is(
+-                [
+-                    $error->expected, $error->found,
+-                    $error->index,    $error->expected_value,
+-                    $error->found_value
++            is( [   $error->expected,       $error->found, $error->index,
++                    $error->expected_value, $error->found_value
+                 ],
+                 [ undef, undef, undef, undef, undef ],
+                 "$constant unset numbers"
