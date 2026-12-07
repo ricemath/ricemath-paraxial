@@ -299,6 +299,10 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" RICEMATH_PARAXIAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: pyo3 package build (own Cargo.lock, outside the root workspace) and its tests"
+cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" PYRMPARAXIAL_PYO3_LIB="$PWD/target/pyo3/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 step "Python: wheel build, install and replay"
 # The wheel name is fixed, so a new build replaces the wheel of an earlier run.
 CARGO_BUILD_JOBS=2 python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
