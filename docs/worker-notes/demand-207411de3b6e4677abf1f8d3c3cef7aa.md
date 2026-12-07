@@ -1,3 +1,4 @@
 Plan: read report/followups, run sverif tests, update report+followups per task.
 Recheck done: no ignored tests, 38 pass; report+followups rewritten, grade B.
 - 2026-12-07T03:41:38Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-207411de3b6e4677abf1f8d3c3cef7aa.md.
+- 2026-12-07T03:42:38Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-207411de3b6e4677abf1f8d3c3cef7aa.md.
