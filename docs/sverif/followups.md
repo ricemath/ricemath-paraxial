@@ -1,20 +1,21 @@
-KEY_TAIL: SVERIF-FIX-R3-1-WASM-GO-REPLAY-GAPS
-TITLE: Paraxial SVERIF fix R3-1: wasm and Go replay gaps D5.3, D5.4, D5.6
+KEY_TAIL: SVERIF-FIX-R4-1-XLL-AND-PLAN-DOC-TEXT
+TITLE: Paraxial SVERIF fix R4-1: XLL rare-status cell error and PLAN later list (F2 D5.11, F4 D1.23)
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F2 (D5.3, D5.4, D5.6, D5.11). No ignored test is open; add replay tests for named wasm member parity, wasm rare statuses and per-row Go reason and order. Files it may change: wasm/tests, go/replay_test.go, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Findings F2 (D5.11, documentation item) and F4 (D1.23). No ignored test is open. State in docs/excel-xll.md that NULL_POINTER, PANIC and UNKNOWN_ERROR give #VALUE!, as `capi/tests/xll_status.c` checks. Update the PLAN.md adjustment 2 and the "Later, not in 0.1" list so that the nine present extensions are not called later; keep the remaining exclusions and their reasons. Files it may change: docs/excel-xll.md, PLAN.md, docs/sverif/report.md. Limits: documents only, no code change. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given each named wasm member, when the replay runs, then it equals the generic call result within the route tolerance.
-2. Given a wasm call with a null or bad argument, when the replay runs, then the status is NULL_POINTER or BAD_CALL.
-3. Given each Go replay row with an error, when the test runs, then the reason and the validation order match the fixture.
-4. Given the report, when it is read, then D5.3, D5.4 and D5.6 are yes or list the remaining gap.
+1. Given docs/excel-xll.md, when it is read, then it names #VALUE! as the cell error of NULL_POINTER, PANIC and UNKNOWN_ERROR.
+2. Given PLAN.md, when its later list is read, then real ray tracing, M^2 and higher-order mode phases, chromatic aberration, system and thin-lens Seidel and round-trip analysis are not called later.
+3. Given PLAN.md, when it is read, then ring cavities, astigmatic and elliptical beams, glass dispersion and unit types stay excluded with their reasons.
+4. Given docs/sverif/report.md, when it is read, then D5.11 is yes and F4 is closed with evidence.
 
-KEY_TAIL: SVERIF-FIX-R3-2-CGO-XLL-RARE-STATUS
-TITLE: Paraxial SVERIF fix R3-2: cgo and XLL rare-status replay D5.8, D5.11
+KEY_TAIL: SVERIF-FIX-R4-2-TOLERANCE-LABEL-AUDIT
+TITLE: Paraxial SVERIF fix R4-2: tolerance, label and X-omission audit (D2.19, D7.3, D7.4)
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F2 (D5.8, D5.11). No ignored test is open; add rare-status checks for cgo and XLL. Files it may change: go/cgo tests, capi/tests, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Statements D2.19, D7.3 and D7.4 stay SKIPPED. Audit the X omission threshold of tools/oracle/, the tolerance of each assertion of the test files against the spec and oracle header bounds, and the test labels against their assertions; add a test where an assertion is missing. If an assertion is wider than its bound, record a finding and do not change code. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given a PANIC, UNKNOWN_ERROR or NULL_POINTER code, when the cgo test decodes it, then the error matches the C header.
-2. Given the same codes, when the XLL decoder test runs, then each maps to the documented cell error.
-3. Given the report, when it is read, then D5.8 and D5.11 are yes or list the remaining gap.
+1. Given the oracle generators, when the X omissions are read, then each omitted X value follows the documented coarse threshold, and route O still checks the row.
+2. Given each test assertion, when its bound is compared with the spec and oracle header, then no bound is wider, or a finding names it.
+3. Given each test label, when its body is read, then it checks the named behavior, and every ignore or skip has a reason.
+4. Given docs/sverif/report.md, when it is read, then D2.19, D7.3 and D7.4 are yes, or a finding with evidence names the defect.
