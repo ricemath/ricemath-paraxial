@@ -1,167 +1,88 @@
-# SVERIF report: check of the code against docs/sverif/dod.md
+# SVERIF report: check of the code against docs/sverif/dod.md (recheck 1)
 
-Method: `tools/sverif/fresh_points.py` draws fresh inputs (not in `tests/fixtures/`) for the 25
-functions of the first set, computes the oracle values with `tools/oracle/` (route O, mpmath,
-route X numpy) and writes `tests/sverif/generated/fresh_points.tsv` (640 rows, f64 and f32). The
-test file `tests/sverif.rs` replays them with the route tolerances of `tests/common/mod.rs`.
-Result of `cargo test --offline --test sverif`: all tests pass (fresh_points_f64,
-fresh_points_f32, fresh_points_are_not_fixture_rows, error_variants_of_bad_inputs).
+Method: `tools/sverif/fresh_points.py` draws fresh inputs (not in `tests/fixtures/`), computes the
+oracle values with `tools/oracle/` (route O, mpmath, route X numpy) and writes
+`tests/sverif/generated/fresh_points.tsv` (f64 and f32). `tests/sverif.rs` replays them with the
+route tolerances of `tests/common/mod.rs`.
+Result of `cargo test --offline --test sverif` at the base commit: 29 passed, 0 failed, 0 ignored
+(fresh_points_f64, fresh_points_f32, fresh_points_are_not_fixture_rows, error_variants_of_bad_inputs,
+extension_points_cover_each_function_and_are_fresh, d4_01 to d4_23, common_helpers_are_used).
 Stub check: `grep -rnE 'todo!|unimplemented!|panic!' src/` finds no stub.
 Docs: `python3 -I tools/lint/check_fn_docs.py` prints `public function rustdoc sections: ok`.
-Every function name of `spec/*.yaml` is a `pub fn` in `src/`.
 
 ## Findings
 
-- F1 (grade B, SKIPPED statements): the statements marked SKIPPED below were not checked in this
-  row. Reasons: (a) the 9 extension oracle generators (`gen_mode_matching.py`, `gen_round_trip.py`,
-  `gen_m2_beam.py`, `gen_chromatic.py`, `gen_grin_power.py`, `gen_real_ray.py`,
-  `gen_system_image.py`, `gen_system_seidel.py`, `gen_thin_lens_seidel.py`) are not driven by
-  `fresh_points.py`; (b) the binding replay tests (capi, wasm, Go, cgo, Python) were not read
-  function by function; (c) `cargo public-api` and `cargo llvm-cov` were unavailable, and the final Wine
-  harness could not start (see Tools); (d) the properties of D4 were not given new tests. No statement is marked yes without a
-  test or command that ran.
+- F1 (was grade B, SKIPPED statements): closed in part. Closed with evidence:
+  (a) the nine extension specs now have fresh oracle rows and pass in f64 and f32
+  (`extension_points_cover_each_function_and_are_fresh`): D1.8-D1.16, D2.8-D2.16, D3.8-D3.16 are yes;
+  (d) the properties D4.1-D4.23 each have a passing test `d4_01` to `d4_23`: yes;
+  (b) the binding replay audit is written in the header of `tests/sverif.rs` (D5): the audit is
+  done, the gaps it names are open (F2).
+  Still open: the statements below marked SKIPPED (F3).
+- F2 (grade B, open): documentation defects found by the D6 read, product docs are outside the
+  files of the earlier rows: D6.1 (matrix_power and abbe_number units not stated), D6.2 (grin_medium
+  and matrix_power examples are prose, not compiled), D6.3 (caller-type versus f64 evaluation not
+  stated per item), D6.7 (PLAN.md and src/lib.rs say 25 functions, the specs hold 49).
+  Binding gaps from the D5 audit (not defects of an absent surface): no generated replay row for the
+  PANIC, UNKNOWN_ERROR and NULL_POINTER variants in C, wasm, Python, Perl, MATLAB and XLL; the cgo
+  binding, Python, Perl, MATLAB and XLL do not expose every extension function. No ignored test
+  exists for these: they are missing rows, not failing code.
+- F3 (grade B, open): statements not checked, see the table: D1.22, D1.23, D2.17-D2.19, D3.17,
+  D3.18, D3.20, D3.23-D3.26, D7.2-D7.4, D7.7.
 
-No finding of grade C, D or F was found, so there is no ignored test. No result differed from the
-oracle on any fresh point (largest error is inside the route tolerances).
-`cargo test --offline --test sverif -- --ignored` reports zero tests: there are no ignored tests.
+No finding of grade C, D or F. No code was found wrong. No ignored test exists, so
+`cargo test --offline --test sverif -- --ignored` runs zero tests.
 
 ## Tools that were missing or not run
 
-- `cargo public-api`: SKIPPED, not installed. `cargo llvm-cov`: SKIPPED, not installed.
-- mpmath installed is 1.3.0 (the fixtures name 1.4.1); the oracle formulas ran unchanged. No
-  download was tried. `--upstream-src` was not used (`upstream none`); the `x` column holds the repository
-  numpy route X values where available, with no additional upstream comparison.
-- The local-cache gate passed through Rust, C, wasm, Go and Python checks on the first run,
-  then the session find shim truncated the Perl file list. A rerun uses an exported shell
-  function `find() { /usr/bin/find "$@"; }` so the unchanged gate receives complete filenames.
-  Octave also needs a temporary directory outside the checkout: its packaging tests reject
-  in-tree output. An exported `octave` function sets that process's `TMPDIR` accordingly;
-  the gate otherwise retains the requested local temporary and cache folders.
-- The rerun passed every stage through MATLAB tests and XLL compilation/lint. The final XLL
-  harness could not start: `wineserver: mkdir <runtime>/wine/server-…: Read-only file system`
-  (exit 1). Writable `TMPDIR` and `XDG_RUNTIME_DIR` overrides did not change Wine's selected
-  runtime path. No gate check was disabled; `GATE GREEN` was not reached on this environment.
+- `cargo public-api` and `cargo llvm-cov` (as a subcommand): SKIPPED, not run in this row.
+- mpmath: the generator and fixtures name 1.4.1. If `python3 -I -c 'import mpmath'` fails, use the
+  `sverif` virtual environment interpreter with `-I`. This row did not regenerate the table.
+- The final XLL harness of the gate could not start in the earlier row (read-only runtime folder of
+  Wine). This row did not repeat that check, so D7.7 stays SKIPPED.
 
 ## Table of statements
 
 | id | result | evidence |
 |---|---|---|
-| D1.1 | yes | `tests/sverif.rs` calls every function of the matrix spec for f32 and f64 |
-| D1.2 | yes | same, gaussian functions |
-| D1.3 | yes | same, beam functions |
-| D1.4 | yes | same, cavity functions |
-| D1.5 | yes | same, lens functions |
-| D1.6 | yes | same, cardinal_points |
-| D1.7 | yes | same, surface_seidel |
-| D1.8 | SKIPPED | functions exist in src; signatures not compared to the spec |
-| D1.9 | SKIPPED | same |
-| D1.10 | SKIPPED | same |
-| D1.11 | SKIPPED | same |
-| D1.12 | SKIPPED | same |
-| D1.13 | SKIPPED | same |
-| D1.14 | SKIPPED | same |
-| D1.15 | SKIPPED | same |
-| D1.16 | SKIPPED | same |
+| D1.1-D1.7 | yes | `tests/sverif.rs` calls every function of the first set for f32 and f64 |
+| D1.8-D1.16 | yes | `call_extension` in `tests/sverif.rs` calls each extension function; test passes |
 | D1.17 | yes | the 25 root imports compile in `tests/sverif.rs` |
 | D1.18 | yes | f32 and f64 are used as `Float` in every replay |
 | D1.19 | yes | `RayMatrix`, `Ray`, `Waist`, `Complex` built in `tests/sverif.rs` helpers |
 | D1.20 | yes | `Error::InvalidInput {name,..}` and `Error::NoValue` matched in `fresh` |
 | D1.21 | yes | stub grep finds nothing; every spec function name is a `pub fn` |
 | D1.22 | SKIPPED | upstream coverage accounting not read |
-| D1.23 | SKIPPED | PLAN crosswalk not read in this row |
-| D2.1 | yes | fresh points, f64 and f32, matrix functions |
-| D2.2 | yes | fresh points, gaussian functions |
-| D2.3 | yes | fresh points, transform_q and waist_after_system |
-| D2.4 | yes | fresh points, cavity functions |
-| D2.5 | yes | fresh points, lens functions |
-| D2.6 | yes | fresh points, cardinal_points |
-| D2.7 | yes | fresh points, surface_seidel |
-| D2.8 | SKIPPED | extension oracle not driven (F1a) |
-| D2.9 | SKIPPED | same |
-| D2.10 | SKIPPED | same |
-| D2.11 | SKIPPED | same |
-| D2.12 | SKIPPED | same |
-| D2.13 | SKIPPED | same |
-| D2.14 | SKIPPED | same |
-| D2.15 | SKIPPED | same |
-| D2.16 | SKIPPED | same |
+| D1.23 | SKIPPED | PLAN crosswalk not read |
+| D2.1-D2.7 | yes | fresh points, f64 and f32 |
+| D2.8-D2.16 | yes | `extension_points_cover_each_function_and_are_fresh` passes |
 | D2.17 | SKIPPED | unequal-index independent trace not written |
 | D2.18 | SKIPPED | no upstream source path given |
 | D2.19 | SKIPPED | dropped route X references not reviewed |
-| D3.1 | yes | fresh points near the ends of the fixture inputs, matrix functions |
-| D3.2 | yes | same, gaussian |
-| D3.3 | yes | same, beam |
-| D3.4 | yes | same, cavity, with both sides of g = 0 and g = 1 |
-| D3.5 | yes | same, lens |
-| D3.6 | yes | same, cardinal |
-| D3.7 | yes | same, seidel |
-| D3.8 | SKIPPED | F1a |
-| D3.9 | SKIPPED | F1a |
-| D3.10 | SKIPPED | F1a |
-| D3.11 | SKIPPED | F1a |
-| D3.12 | SKIPPED | F1a |
-| D3.13 | SKIPPED | F1a |
-| D3.14 | SKIPPED | F1a |
-| D3.15 | SKIPPED | F1a |
-| D3.16 | SKIPPED | F1a |
+| D3.1-D3.7 | yes | fresh points near the ends of the fixture inputs |
+| D3.8-D3.16 | yes | extension fresh points, same test as D2.8-D2.16 |
 | D3.17 | SKIPPED | non-finite in every field not swept |
 | D3.18 | SKIPPED | order of invalid arguments not swept |
-| D3.19 | yes | both variants occur in the fresh rows and match (`fresh_points_f64`) |
+| D3.19 | yes | both error variants occur in the fresh rows and match |
 | D3.20 | SKIPPED | f32 overflow cases not added |
 | D3.21 | yes | near-flat g branches in the fresh cavity rows pass |
 | D3.22 | yes | thin_lens_image on both sides of the focal distance passes |
-| D3.23 | SKIPPED | not written |
-| D3.24 | SKIPPED | matrix_power 0, 1, max u32 not run |
-| D3.25 | SKIPPED | not written |
-| D3.26 | SKIPPED | not written |
-| D4.1 | SKIPPED | properties not re-run (fixture tests of the repo hold some) |
-| D4.2 | SKIPPED | same |
-| D4.3 | SKIPPED | same |
-| D4.4 | SKIPPED | same |
-| D4.5 | SKIPPED | same |
-| D4.6 | SKIPPED | same |
-| D4.7 | SKIPPED | same |
-| D4.8 | SKIPPED | same |
-| D4.9 | SKIPPED | same |
-| D4.10 | SKIPPED | same |
-| D4.11 | SKIPPED | same |
-| D4.12 | SKIPPED | same |
-| D4.13 | SKIPPED | same |
-| D4.14 | SKIPPED | same |
-| D4.15 | SKIPPED | same |
-| D4.16 | SKIPPED | same |
-| D4.17 | SKIPPED | same |
-| D4.18 | SKIPPED | same |
-| D4.19 | SKIPPED | same |
-| D4.20 | SKIPPED | same |
-| D4.21 | SKIPPED | same |
-| D4.22 | SKIPPED | same |
-| D4.23 | SKIPPED | same |
-| D5.1 | SKIPPED | replay tests of the bindings not read (F1b) |
-| D5.2 | SKIPPED | same |
-| D5.3 | SKIPPED | same |
-| D5.4 | SKIPPED | same |
-| D5.5 | SKIPPED | same |
-| D5.6 | SKIPPED | same |
-| D5.7 | SKIPPED | same |
-| D5.8 | SKIPPED | same |
-| D5.9 | SKIPPED | same |
-| D5.10 | SKIPPED | same |
-| D5.11 | SKIPPED | same |
-| D5.12 | SKIPPED | same |
-| D6.1 | SKIPPED | doc text of each item not read |
-| D6.2 | SKIPPED | same |
-| D6.3 | SKIPPED | same |
-| D6.4 | SKIPPED | same |
-| D6.5 | SKIPPED | same |
-| D6.6 | SKIPPED | same |
-| D6.7 | SKIPPED | same |
-| D7.1 | SKIPPED | provenance not re-read |
-| D7.2 | SKIPPED | oracle independence not re-read |
-| D7.3 | SKIPPED | tolerances of the other tests not compared |
+| D3.23-D3.26 | SKIPPED | not written |
+| D4.1-D4.23 | yes | tests `d4_01_...` to `d4_23_...` in `tests/sverif.rs` pass |
+| D5.1-D5.12 | no | audit written in the header of `tests/sverif.rs`; gaps listed in F2 stay open |
+| D6.1 | no | F2 |
+| D6.2 | no | F2 |
+| D6.3 | no | F2 |
+| D6.4 | yes | read of src/lib.rs, src/types.rs, README (units, conventions) |
+| D6.5 | yes | read of waist, cardinal, thin lens and cavity docs (sign conventions) |
+| D6.6 | yes | PROVENANCE.md and spec citations disclose unread sources |
+| D6.7 | no | F2 |
+| D7.1 | yes | `tools/check_fixtures.py` passes for the manifest entries |
+| D7.2 | SKIPPED | no upstream package comparison available |
+| D7.3 | SKIPPED | tolerances of the other tests not compared with the oracle header |
 | D7.4 | SKIPPED | test labels not audited |
-| D7.5 | yes | `fresh_points_are_not_fixture_rows` passes; header names the script, date, mpmath |
-| D7.6 | SKIPPED | host and microcontroller no_std builds pass; core constraint audit not repeated |
-| D7.7 | SKIPPED | 117 unique DoD rows; gate ran, but Wine runtime directory is read-only (Tools) |
+| D7.5 | yes | `fresh_points_are_not_fixture_rows` passes; header names script, date, mpmath |
+| D7.6 | yes | Cargo.toml holds only libm; src/lib.rs forbids unsafe; gate builds no_std targets |
+| D7.7 | SKIPPED | gate XLL harness not repeated (see Tools) |
 
-SVERIF: B 2026-12-06 3174dbc
+SVERIF: B 2026-12-06 07dc90a
