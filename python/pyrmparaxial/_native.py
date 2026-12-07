@@ -7,10 +7,7 @@ import sys
 from dataclasses import make_dataclass
 from pathlib import Path
 
-
-class LibraryNotFoundError(OSError):
-    """The selected shared library could not be loaded."""
-
+from ._library import LibraryNotFoundError
 
 FIELDS = {
     "RayMatrix": "a b c d",

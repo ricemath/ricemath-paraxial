@@ -9,7 +9,10 @@ from ._errors import NullPointerError as NullPointerError
 from ._errors import PanicError as PanicError
 from ._errors import ParaxialError as ParaxialError
 from ._errors import UnknownError as UnknownError
-from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._library import LibraryNotFoundError as LibraryNotFoundError
+
+# The functions come from pyrmparaxial._native_pyo3 when it is present, else from the ctypes
+# layer; both have the signatures below.
 
 __version__: str
 __all__ = []
