@@ -2,9 +2,11 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp    qw(croak);
-use English qw(-no_match_vars);
-use FindBin qw($Bin);
+use Carp       qw(croak);
+use English    qw(-no_match_vars);
+use FindBin    qw($Bin);
+use IPC::Open3 qw(open3);
+use Symbol     qw(gensym);
 use lib "$Bin/lib";
 require Test2::V0;
 Test2::V0->import;
@@ -18,9 +20,14 @@ my $path = $ENV{RICEMATH_PARAXIAL_RESULTS}
 {
     local $ENV{RICEMATH_PARAXIAL_RESULTS} = undef;
     delete $ENV{RICEMATH_PARAXIAL_RESULTS};
-    my $returned = do "$Bin/10-replay.t";
-    my $error    = $EVAL_ERROR;
-    ok( !defined $returned, 'Unset results variable fails' );
+    my $stderr = gensym;
+    my $pid    = open3( undef, my $stdout, $stderr, $EXECUTABLE_NAME,
+        '-I', "$Bin/../lib", "$Bin/10-replay.t" );
+    my $error = do { local $INPUT_RECORD_SEPARATOR = undef; <$stderr> };
+    close $stderr or croak "Cannot close child stderr: $OS_ERROR";
+    close $stdout or croak "Cannot close child stdout: $OS_ERROR";
+    waitpid $pid, 0;
+    ok( $CHILD_ERROR != 0, 'Unset results variable fails' );
     like(
         $error,
         qr/RICEMATH_PARAXIAL_RESULTS/xms,
@@ -95,7 +102,10 @@ for my $precision (qw(f64 f32)) {
     }
 }
 
-my $rare_status_codes_decode = sub {
+rare_status_codes_decode();
+done_testing();
+
+sub rare_status_codes_decode {
 
 # Given C rare statuses, when decoded, then preserve the exception class and details.
     open my $header_fh, '<', "$Bin/../../capi/include/ricemath_paraxial.h"
@@ -154,7 +164,5 @@ my $rare_status_codes_decode = sub {
         }
     }
     return;
-};
-$rare_status_codes_decode->();
-done_testing();
+}
 1;
