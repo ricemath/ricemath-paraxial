@@ -188,11 +188,10 @@ test('Given the package list of this repository, when the crates.io check runs, 
   assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
 });
 test('Given an extra path, when the crates.io check runs, then it fails and names the path', () => {
-  // tools/gate.sh is an allowed extra path (tests/gate.rs reads it), so another tools file is used.
-  const result = checkPackage([...repositoryPackage(), 'tools/check_specs.py']);
+  const result = checkPackage([...repositoryPackage(), 'tools/gate.sh']);
   assert.ifError(result.error);
   assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /gate: ERROR: .*not allowed.*tools\/check_specs\.py/);
+  assert.match(result.stderr, /gate: ERROR: .*not allowed.*tools\/gate\.sh/);
 });
 test('Given no LICENSE-MIT, when the crates.io check runs, then it fails', () => {
   const result = checkPackage(repositoryPackage().filter((path) => path !== 'LICENSE-MIT'));
