@@ -1,0 +1,6 @@
+PARAXIAL-REFACTORY-7: clear errcheck and misspell sites in Go
+
+- go/cgo/paraxialcgo_test.go: check the error type assertion in evaluate.
+- go/matrix.go: US spelling "traveling" in the RealRefract NoValue reason.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
