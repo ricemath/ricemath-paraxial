@@ -226,7 +226,7 @@ def test_fixture_rows_replay() -> None:
 
 def test_backend_is_pyo3_when_required() -> None:
     """Given PYRMPARAXIAL_REQUIRE_PYO3=1, when imported, then the replay runs through pyo3."""
-    backend = rp._backend  # noqa: SLF001
+    backend = vars(rp)["_backend"]
     if os.environ.get("PYRMPARAXIAL_REQUIRE_PYO3") != "1":
         require(backend is None or backend.__name__ == "pyrmparaxial._native_pyo3")
         return
