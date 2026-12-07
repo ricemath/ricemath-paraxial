@@ -232,7 +232,7 @@ function rare_status_codes_decode()
             assert(strcmp(err.field, 'out') && strcmp(err.reason, 'synthetic failure'));
             assert(strcmp(err.message, [names{k} ': synthetic failure']));
             assert(~any(isfield(err, {'expected', 'found', 'index', ...
-                                     'expected_value', 'found_value'})));
+                                      'expected_value', 'found_value'})));
             if position == 0
                 assert(isempty(err.position));
             else
