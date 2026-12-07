@@ -1,0 +1,80 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Build a platform wheel of pyrmparaxial that holds the C library of ``capi/``.
+
+The metadata is in ``pyproject.toml``. This file adds the release cargo build of the C library
+and marks the wheel as platform specific (``py3-none-<platform>``, never ``-any``).
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from setuptools import Distribution, setup
+from setuptools.command.bdist_wheel import bdist_wheel
+from setuptools.command.build_py import build_py
+
+ROOT = Path(__file__).resolve().parent.parent
+LIBRARY = {
+    "darwin": "libricemath_paraxial_capi.dylib",
+    "win32": "ricemath_paraxial_capi.dll",
+}.get(sys.platform, "libricemath_paraxial_capi.so")
+
+
+def release_folder() -> Path:
+    """Return the cargo release folder, with ``CARGO_BUILD_TARGET`` and ``CARGO_TARGET_DIR``."""
+    target_dir = Path(os.environ.get("CARGO_TARGET_DIR") or ROOT / "target")
+    triple = os.environ.get("CARGO_BUILD_TARGET")
+    return target_dir / triple / "release" if triple else target_dir / "release"
+
+
+class BuildPyWithLibrary(build_py):
+    """Build the C library with cargo and copy it into ``pyrmparaxial/_lib/``."""
+
+    def run(self) -> None:
+        """Run the normal build, then the cargo build and the library copy."""
+        super().run()
+        cargo = shutil.which("cargo")
+        if cargo is None:
+            msg = "cargo is required to build the pyrmparaxial wheel"
+            raise RuntimeError(msg)
+        subprocess.run(  # The command is fixed; only the cargo path comes from PATH.
+            [cargo, "build", "--release", "--locked", "-p", "ricemath-paraxial-capi"],
+            cwd=ROOT,
+            check=True,
+        )
+        source = release_folder() / LIBRARY
+        if not source.is_file():
+            msg = f"the cargo build did not make {source}"
+            raise FileNotFoundError(msg)
+        destination = Path(self.build_lib) / "pyrmparaxial" / "_lib"
+        destination.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination / LIBRARY)
+
+
+class PlatformWheel(bdist_wheel):
+    """Tag the wheel ``py3-none-<platform>``: no Python ABI, one native library."""
+
+    def finalize_options(self) -> None:
+        """Mark the wheel as not pure."""
+        super().finalize_options()
+        self.root_is_pure = False
+
+    def get_tag(self) -> tuple[str, str, str]:
+        """Keep the platform tag and drop the interpreter and ABI tags."""
+        return ("py3", "none", super().get_tag()[2])
+
+
+class BinaryDistribution(Distribution):
+    """A distribution with a native library, so the wheel is never ``-any``."""
+
+    def has_ext_modules(self) -> bool:
+        """Report a native part."""
+        return True
+
+
+setup(
+    distclass=BinaryDistribution,
+    cmdclass={"build_py": BuildPyWithLibrary, "bdist_wheel": PlatformWheel},
+)
