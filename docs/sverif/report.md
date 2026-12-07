@@ -23,10 +23,15 @@ Docs: `python3 -I tools/lint/check_fn_docs.py` prints `public function rustdoc s
   files of the earlier rows: D6.1 (matrix_power and abbe_number units not stated), D6.2 (grin_medium
   and matrix_power examples are prose, not compiled), D6.3 (caller-type versus f64 evaluation not
   stated per item), D6.7 (PLAN.md and src/lib.rs say 25 functions, the specs hold 49).
-  Binding gaps from the D5 audit (not defects of an absent surface): no generated replay row for the
-  PANIC, UNKNOWN_ERROR and NULL_POINTER variants in C, wasm, Python, Perl, MATLAB and XLL; the cgo
-  binding, Python, Perl, MATLAB and XLL do not expose every extension function. No ignored test
-  exists for these: they are missing rows, not failing code.
+  Binding status checks added in this recheck: C replays all 40 base null-pointer cases per
+  precision (with and without detail, preserving outputs); C, Python, Perl and MATLAB decode
+  NULL_POINTER, PANIC and UNKNOWN_ERROR, both unpositioned and positioned. Python and Perl
+  exercise their exception constructors; MATLAB compiles a temporary harness around the production
+  MEX failure decoder. These are synthetic decoding checks, not generated oracle rows or native
+  panic injection. The existing C unit test `panic_detail` covers panic containment separately.
+  Remaining D5 gaps: wasm and XLL rare-status replay; cgo rare-status handling; named wasm member
+  parity; per-row Go reason/order checks. The cgo binding, Python, Perl, MATLAB and XLL do not
+  expose every extension function; these are pending surfaces, not defects. No ignored test exists.
 - F3 (grade B, closed for this row's statement coverage): D2.17, D3.17, D3.18,
   D3.20 and D3.23-D3.26 now have named tests. D3.17 sweeps every floating field of
   all 49 functions in both types: NaN, both infinities, both signed zeros, a negative
@@ -81,7 +86,18 @@ No finding of grade C, D or F. No code was found wrong. No ignored test exists, 
 | D3.25 | yes | `d3_25_matching_and_real_ray_boundaries`: matching threshold and neighbors, tangent/miss, critical-angle neighbors and backward incidence |
 | D3.26 | yes | `d3_26_underflow_and_f32_rounded_boundaries`: zero overlap, f32 overflow, collapsed focal-distance distinction |
 | D4.1-D4.23 | yes | tests `d4_01_...` to `d4_23_...` in `tests/sverif.rs` pass |
-| D5.1-D5.12 | no | audit written in the header of `tests/sverif.rs`; gaps listed in F2 stay open |
+| D5.1 | yes | C replay covers every base function in f64 and f32 |
+| D5.2 | yes | `capi/tests/replay.rs`: both `null_pointers` sweeps, fixture errors and `rare_status_codes_decode`; C smoke checks header constants |
+| D5.3 | remaining gap | generic wasm calls replay; numerical parity of every named member remains untested |
+| D5.4 | remaining gap | wasm fixture stream lacks NULL_POINTER, PANIC and BAD_CALL |
+| D5.5 | yes | pure Go replay covers the declared numerical functions in both precisions |
+| D5.6 | remaining gap | Go reason and validation order are sampled by property tests, not checked for each call |
+| D5.7 | yes | cgo replays all 25 base functions in both precisions; extensions remain pending |
+| D5.8 | remaining gap | cgo rare-status handling lacks replay coverage |
+| D5.9 | yes | Python replays all available base functions; deferred exports are explicitly asserted |
+| D5.10 | yes | Python fixture errors plus `test_rare_status_codes_decode` preserve exception type, status, kind, position and detail |
+| D5.11 | remaining gap | scoped binding replays pass; wasm/XLL rare statuses and named wasm member parity remain open; Perl/MATLAB now decode all three rare statuses |
+| D5.12 | yes | audit explicitly records absent surfaces and extension functions as pending |
 | D6.1 | yes | matrix_power and abbe_number docs have a Units section |
 | D6.2 | yes | grin_medium and matrix_power examples are compiled doctests |
 | D6.3 | yes | grin_medium, matrix_power and abbe_number docs have a Precision section |

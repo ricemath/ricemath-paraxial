@@ -2,9 +2,11 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp    qw(croak);
-use English qw(-no_match_vars);
-use FindBin qw($Bin);
+use Carp       qw(croak);
+use English    qw(-no_match_vars);
+use FindBin    qw($Bin);
+use IPC::Open3 qw(open3);
+use Symbol     qw(gensym);
 use lib "$Bin/lib";
 require Test2::V0;
 Test2::V0->import;
@@ -17,9 +19,14 @@ my $path = $ENV{RICEMATH_PARAXIAL_RESULTS}
 {
     local $ENV{RICEMATH_PARAXIAL_RESULTS} = undef;
     delete $ENV{RICEMATH_PARAXIAL_RESULTS};
-    my $returned = do "$Bin/10-replay.t";
-    my $error    = $EVAL_ERROR;
-    ok( !defined $returned, 'Unset results variable fails' );
+    my $stderr = gensym;
+    my $pid    = open3( undef, my $stdout, $stderr, $EXECUTABLE_NAME,
+        '-I', "$Bin/../lib", "$Bin/10-replay.t" );
+    my $error = do { local $INPUT_RECORD_SEPARATOR = undef; <$stderr> };
+    close $stderr or croak "Cannot close child stderr: $OS_ERROR";
+    close $stdout or croak "Cannot close child stdout: $OS_ERROR";
+    waitpid $pid, 0;
+    ok( $CHILD_ERROR != 0, 'Unset results variable fails' );
     like( $error, qr/RICEMATH_PARAXIAL_RESULTS/xms, 'Failure names the results variable' );
 }
 my $replay = Replay::run($path);
@@ -82,5 +89,56 @@ for my $precision (qw(f64 f32)) {
         like( $changed{messages}[0], qr/\Q$cells[3]\E/xms, 'Difference names the fixture row' );
     }
 }
+
+rare_status_codes_decode();
 done_testing();
+
+sub rare_status_codes_decode {
+
+    # Given C rare statuses, when decoded, then preserve the exception class and details.
+    open my $header_fh, '<', "$Bin/../../capi/include/ricemath_paraxial.h"
+        or croak "Cannot read C header: $OS_ERROR";
+    my $header = do { local $INPUT_RECORD_SEPARATOR = undef; <$header_fh> };
+    close $header_fh or croak "Cannot close C header: $OS_ERROR";
+    for my $row (
+        [ 'NULL_POINTER',  'null_pointer',  'NullPointer' ],
+        [ 'PANIC',         'panic',         'Panic' ],
+        [ 'UNKNOWN_ERROR', 'unknown_error', 'UnknownError' ]
+        )
+    {
+        my ( $constant, $name, $class ) = @{$row};
+        my ($kind) = $header =~ /\#define\s+RM_PARAXIAL_\Q$constant\E\s+(\d+)/xms;
+        ok( defined $kind, "$constant exists in C header" );
+        for my $position ( 0, 1, 7 ) {
+            my $status = $kind + 256 * $position;
+            my $detail = Math::RiceMath::Paraxial::FFI::Detail->new;
+            $detail->code($status);
+            $detail->set(0);
+            $detail->field('out');
+            $detail->reason('synthetic failure');
+            my $returned
+                = eval { Math::RiceMath::Paraxial::Error->from_detail( $status, $detail ); };
+            my $error = $EVAL_ERROR;
+            ok( !defined $returned, "$constant throws" );
+            isa_ok( $error, 'Math::RiceMath::Paraxial::Error::' . $class );
+            isa_ok( $error, 'Math::RiceMath::Paraxial::Error' );
+            is( [ $error->status, $error->kind, $error->kind_name ],
+                [ $status,        $kind,        $name ],
+                "$constant status and kind"
+            );
+            is( $error->position, $position ? $position - 1 : undef, "$constant position" );
+            is( [ $error->field, $error->reason ],
+                [ 'out',         'synthetic failure' ],
+                "$constant detail text"
+            );
+            is( [   $error->expected,       $error->found, $error->index,
+                    $error->expected_value, $error->found_value
+                ],
+                [ undef, undef, undef, undef, undef ],
+                "$constant unset numbers"
+            );
+        }
+    }
+    return;
+}
 1;
