@@ -51,10 +51,10 @@
 //! D6 documentation audit (a section-heading pass is not a semantic documentation pass):
 //! - D6.1: no. All numerical item docs were read in src/{matrix,gaussian,beam,cavity,
 //!   lens,cardinal,seidel}.rs. Core units/ranges/signs are detailed, but e.g.
-//!   grin_medium omits the nonnegative gradient domain and units; abbe_number does
-//!   not explicitly say dimensionless. Citations live in spec/*.yaml, not every item.
+//!   matrix_power does not state its matrix element units; abbe_number does not
+//!   explicitly say dimensionless. Citations live in spec/*.yaml, not every item.
 //! - D6.2: no. `check_fn_docs.py` passes and cargo doctests compile fenced examples,
-//!   but grin_medium, matrix_power and abbe_number have prose-only examples, which
+//!   but grin_medium and matrix_power have prose-only examples, which
 //!   rustdoc does not compile. Most examples use f64; no claim of full f32 examples.
 //! - D6.3: no. Float documents sealed f32/f64 support and docs/wasm.md explains
 //!   input rounding, but every item does not state caller-type versus f64 evaluation;
@@ -75,6 +75,21 @@
 //!   are unavailable surface extensions, not evidence that all binding work is done.
 //! These documentation findings are recorded here because product docs are outside
 //! this row's allowed paths. No documentation defect is silently marked as passed.
+//!
+//! D7 evidence and limits: PROVENANCE.md was reread; tools/check_fixtures.py passes
+//! for all five manifest entries (D7.1). tools/oracle/{formulas,mirror,gen_fixtures}.py
+//! use mpmath/numpy without the crate; only O/S generate reference values and the
+//! mirror sets bounds. Their headers record versions and 60-digit O/S precision
+//! (150 digits for the cavity route), not independent upstream-package validation
+//! (D7.2). tests/common/mod.rs implements the header's O/X bounds, and C replay checks
+//! exact core bits, not an independent oracle route (D7.3). Replay skips and boundary
+//! status gaps are explicitly listed above; the full repository's property labels
+//! have not been recertified by this binding audit (D7.4 remains incomplete).
+//! Cargo.toml retains only libm and no dev-dependencies; src/lib.rs forbids unsafe,
+//! core code contains no allocating types, and all transcendentals use libm, including
+//! grin_medium's direct calls. The gate checks default/no-default host tests and the
+//! microcontroller build (D7.6). No fixtures, generators, dependencies or core code
+//! were changed by this binding audit.
 
 #[cfg(test)]
 mod common;
