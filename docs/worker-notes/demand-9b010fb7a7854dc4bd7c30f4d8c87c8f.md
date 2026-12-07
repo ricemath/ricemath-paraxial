@@ -31,3 +31,4 @@ Gate passed Perl and MATLAB; Wine could not create its server directory in read-
 Gate rerun continues with system utilities and a writable Wine runtime directory; no gate checks were skipped or changed.
 Gate rerun continues with system utilities and a writable Wine runtime directory; no gate checks were skipped or changed.
 Gate rerun continues with system utilities and a writable Wine runtime directory; no gate checks were skipped or changed.
+Gate rerun continues with system utilities and a writable Wine runtime directory; no gate checks were skipped or changed.
