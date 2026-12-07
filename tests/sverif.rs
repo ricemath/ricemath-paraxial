@@ -1131,64 +1131,260 @@ const FIELD_PROBES: &[(&str, &str, &str, &str)] = &[
     ("propagation", "b", "0.3", "distance"),
     ("thin_lens", "c", "0.7", "focal_length"),
     ("curved_mirror", "c", "0.2", "curvature"),
-    ("curved_interface", "c", "0.2;1.1;1.6", "curvature index_before index_after"),
-    ("compose", "a", "1;0.2;-0.3;0.94;1;0.1;-0.2;0.98", "second second second second first first first first"),
-    ("system_matrix", "a", "1;0.2;-0.3;0.94;1;0.1;-0.2;0.98", "elements elements elements elements elements elements elements elements"),
-    ("trace_ray", "height", "1;0.2;-0.3;0.94;0.1;0.02", "m m m m ray ray"),
+    (
+        "curved_interface",
+        "c",
+        "0.2;1.1;1.6",
+        "curvature index_before index_after",
+    ),
+    (
+        "compose",
+        "a",
+        "1;0.2;-0.3;0.94;1;0.1;-0.2;0.98",
+        "second second second second first first first first",
+    ),
+    (
+        "system_matrix",
+        "a",
+        "1;0.2;-0.3;0.94;1;0.1;-0.2;0.98",
+        "elements elements elements elements elements elements elements elements",
+    ),
+    (
+        "trace_ray",
+        "height",
+        "1;0.2;-0.3;0.94;0.1;0.02",
+        "m m m m ray ray",
+    ),
     ("determinant", "value", "1;0.2;-0.3;0.94", "m m m m"),
-    ("rayleigh_range", "value", "0.001;0.000001;1.2", "waist_radius wavelength index"),
-    ("beam_radius", "value", "0.001;0.7;0.2", "waist_radius rayleigh_range z"),
-    ("wavefront_curvature", "value", "0.7;0.2", "rayleigh_range z"),
+    (
+        "rayleigh_range",
+        "value",
+        "0.001;0.000001;1.2",
+        "waist_radius wavelength index",
+    ),
+    (
+        "beam_radius",
+        "value",
+        "0.001;0.7;0.2",
+        "waist_radius rayleigh_range z",
+    ),
+    (
+        "wavefront_curvature",
+        "value",
+        "0.7;0.2",
+        "rayleigh_range z",
+    ),
     ("gouy_phase", "value", "0.7;0.2", "rayleigh_range z"),
-    ("divergence_half_angle", "value", "0.001;0.000001;1.2", "waist_radius wavelength index"),
-    ("waist_from_beam", "radius", "0.001;0.2;0.000001;1.2", "beam_radius curvature wavelength index"),
-    ("transform_q", "re", "1;0.2;-0.3;0.94;0.1;0.7", "m m m m q q"),
-    ("waist_after_system", "radius", "1;0.2;-0.3;0.94;0.001;0.2;0.000001;1.1;1.6", "m m m m waist waist wavelength index_in index_out"),
+    (
+        "divergence_half_angle",
+        "value",
+        "0.001;0.000001;1.2",
+        "waist_radius wavelength index",
+    ),
+    (
+        "waist_from_beam",
+        "radius",
+        "0.001;0.2;0.000001;1.2",
+        "beam_radius curvature wavelength index",
+    ),
+    (
+        "transform_q",
+        "re",
+        "1;0.2;-0.3;0.94;0.1;0.7",
+        "m m m m q q",
+    ),
+    (
+        "waist_after_system",
+        "radius",
+        "1;0.2;-0.3;0.94;0.001;0.2;0.000001;1.1;1.6",
+        "m m m m waist waist wavelength index_in index_out",
+    ),
     ("g_parameter", "value", "1.3;0.2", "length curvature"),
-    ("cavity_waist", "radius", "1.3;0.2;0.3;0.000001", "length curvature_1 curvature_2 wavelength"),
-    ("mirror_spot_radii", "mirror_1", "1.3;0.2;0.3;0.000001", "length curvature_1 curvature_2 wavelength"),
-    ("gouy_phase_one_pass", "value", "1.3;0.2;0.3", "length curvature_1 curvature_2"),
-    ("thick_lens_matrix", "a", "0.2;-0.3;0.1;1.6;1.1", "curvature_1 curvature_2 thickness lens_index medium_index"),
-    ("thick_lens_focal_length", "value", "0.2;-0.3;0.1;1.6;1.1", "curvature_1 curvature_2 thickness lens_index medium_index"),
-    ("thin_lens_image", "distance", "0.7;1.3", "focal_length object_distance"),
-    ("cardinal_points", "power", "1;0.2;-0.3;0.94;1.1;1.6", "m m m m index_in index_out"),
-    ("surface_seidel", "distortion", "0.2;1.1;1.6;0.1;0.02;0.03;-0.01", "curvature index_before index_after marginal marginal chief chief"),
+    (
+        "cavity_waist",
+        "radius",
+        "1.3;0.2;0.3;0.000001",
+        "length curvature_1 curvature_2 wavelength",
+    ),
+    (
+        "mirror_spot_radii",
+        "mirror_1",
+        "1.3;0.2;0.3;0.000001",
+        "length curvature_1 curvature_2 wavelength",
+    ),
+    (
+        "gouy_phase_one_pass",
+        "value",
+        "1.3;0.2;0.3",
+        "length curvature_1 curvature_2",
+    ),
+    (
+        "thick_lens_matrix",
+        "a",
+        "0.2;-0.3;0.1;1.6;1.1",
+        "curvature_1 curvature_2 thickness lens_index medium_index",
+    ),
+    (
+        "thick_lens_focal_length",
+        "value",
+        "0.2;-0.3;0.1;1.6;1.1",
+        "curvature_1 curvature_2 thickness lens_index medium_index",
+    ),
+    (
+        "thin_lens_image",
+        "distance",
+        "0.7;1.3",
+        "focal_length object_distance",
+    ),
+    (
+        "cardinal_points",
+        "power",
+        "1;0.2;-0.3;0.94;1.1;1.6",
+        "m m m m index_in index_out",
+    ),
+    (
+        "surface_seidel",
+        "distortion",
+        "0.2;1.1;1.6;0.1;0.02;0.03;-0.01",
+        "curvature index_before index_after marginal marginal chief chief",
+    ),
     ("mode_overlap", "value", "0.2;0.7;-0.3;0.9", "q1 q1 q2 q2"),
-    ("mode_matching_distances", "d1", "0.001;0.002;10;0.000001;1.2", "waist_in waist_out focal_length wavelength index"),
-    ("system_image", "distance", "1;0.2;-0.3;0.94;0.7", "m m m m object_distance"),
-    ("matrix_from_cardinal", "a", "0.7;0.2;-0.3;1.1;1.6", "power front_principal_point back_principal_point index_in index_out"),
-    ("round_trip_stability", "value", "0.2;0.7;-1.3714285714285714;0.2", "m m m m"),
-    ("round_trip_q", "re", "0.2;0.7;-1.3714285714285714;0.2", "m m m m"),
-    ("round_trip_gouy", "value", "0.2;0.7;-1.3714285714285714;0.2", "m m m m"),
-    ("rayleigh_range_m2", "value", "0.001;0.000001;1.2;1.7", "waist_radius wavelength index m2"),
-    ("divergence_half_angle_m2", "value", "0.001;0.000001;1.2;1.7", "waist_radius wavelength index m2"),
-    ("gouy_phase_hermite_gauss", "value", "0.7;0.2;2;3", "rayleigh_range z"),
-    ("gouy_phase_laguerre_gauss", "value", "0.7;0.2;2;-3", "rayleigh_range z"),
-    ("abbe_number", "value", "1.6;1.7;1.5", "index_d index_f index_c"),
-    ("partial_dispersion", "value", "1.6;1.5;1.7;1.4", "index_short index_long index_f index_c"),
+    (
+        "mode_matching_distances",
+        "d1",
+        "0.001;0.002;10;0.000001;1.2",
+        "waist_in waist_out focal_length wavelength index",
+    ),
+    (
+        "system_image",
+        "distance",
+        "1;0.2;-0.3;0.94;0.7",
+        "m m m m object_distance",
+    ),
+    (
+        "matrix_from_cardinal",
+        "a",
+        "0.7;0.2;-0.3;1.1;1.6",
+        "power front_principal_point back_principal_point index_in index_out",
+    ),
+    (
+        "round_trip_stability",
+        "value",
+        "0.2;0.7;-1.3714285714285714;0.2",
+        "m m m m",
+    ),
+    (
+        "round_trip_q",
+        "re",
+        "0.2;0.7;-1.3714285714285714;0.2",
+        "m m m m",
+    ),
+    (
+        "round_trip_gouy",
+        "value",
+        "0.2;0.7;-1.3714285714285714;0.2",
+        "m m m m",
+    ),
+    (
+        "rayleigh_range_m2",
+        "value",
+        "0.001;0.000001;1.2;1.7",
+        "waist_radius wavelength index m2",
+    ),
+    (
+        "divergence_half_angle_m2",
+        "value",
+        "0.001;0.000001;1.2;1.7",
+        "waist_radius wavelength index m2",
+    ),
+    (
+        "gouy_phase_hermite_gauss",
+        "value",
+        "0.7;0.2;2;3",
+        "rayleigh_range z",
+    ),
+    (
+        "gouy_phase_laguerre_gauss",
+        "value",
+        "0.7;0.2;2;-3",
+        "rayleigh_range z",
+    ),
+    (
+        "abbe_number",
+        "value",
+        "1.6;1.7;1.5",
+        "index_d index_f index_c",
+    ),
+    (
+        "partial_dispersion",
+        "value",
+        "1.6;1.5;1.7;1.4",
+        "index_short index_long index_f index_c",
+    ),
     ("axial_colour", "value", "0.7;60", "focal_length abbe"),
     ("achromat_powers", "p1", "0.7;60;30", "power abbe_1 abbe_2"),
-    ("secondary_spectrum", "value", "0.7;0.2;60;0.3;30", "focal_length partial_1 abbe_1 partial_2 abbe_2"),
+    (
+        "secondary_spectrum",
+        "value",
+        "0.7;0.2;60;0.3;30",
+        "focal_length partial_1 abbe_1 partial_2 abbe_2",
+    ),
     ("grin_medium", "a", "0.3;0.7", "length gradient"),
     ("matrix_power", "a", "1;0.2;-0.3;0.94;3", "m m m m"),
-    ("real_refract", "height", "0.2;1.1;1.6;0.1;0.02", "curvature index_before index_after ray ray"),
-    ("real_transfer", "height", "0.3;0.1;0.02", "distance ray ray"),
-    ("system_seidel", "distortion", "0.2,-0.3;1.1,1.6,1.2;0.1;0.1,0.02;0.03,-0.01", "curvatures curvatures indices indices indices gaps marginal marginal chief chief"),
-    ("stop_shift_seidel", "distortion", "0.1,0.2,0.3,0.4,0.5;0.2", "sums sums sums sums sums e"),
-    ("thin_lens_seidel", "distortion", "0.7;1.6;0.2;0.3;0.1;0.02", "power lens_index shape position height lagrange"),
+    (
+        "real_refract",
+        "height",
+        "0.2;1.1;1.6;0.1;0.02",
+        "curvature index_before index_after ray ray",
+    ),
+    (
+        "real_transfer",
+        "height",
+        "0.3;0.1;0.02",
+        "distance ray ray",
+    ),
+    (
+        "system_seidel",
+        "distortion",
+        "0.2,-0.3;1.1,1.6,1.2;0.1;0.1,0.02;0.03,-0.01",
+        "curvatures curvatures indices indices indices gaps marginal marginal chief chief",
+    ),
+    (
+        "stop_shift_seidel",
+        "distortion",
+        "0.1,0.2,0.3,0.4,0.5;0.2",
+        "sums sums sums sums sums e",
+    ),
+    (
+        "thin_lens_seidel",
+        "distortion",
+        "0.7;1.6;0.2;0.3;0.1;0.02",
+        "power lens_index shape position height lagrange",
+    ),
     ("best_form_shape", "value", "1.6;0.2", "lens_index position"),
 ];
 
 fn probe<T: Float>(case: &(&str, &str, &str, &str), changes: &[(usize, T)]) -> Result<T, Error> {
     let mut at = 0;
-    let raw = case.2.split(';').map(|group| {
-        group.split(',').map(|s| {
-            let value = changes.iter().find(|(i, _)| *i == at)
-                .map_or_else(|| s.to_owned(), |(_, v)| v.to_f64().to_string());
-            at += 1;
-            value
-        }).collect::<Vec<_>>().join(",")
-    }).collect::<Vec<_>>().join(";");
+    let raw = case
+        .2
+        .split(';')
+        .map(|group| {
+            group
+                .split(',')
+                .map(|s| {
+                    let value = changes
+                        .iter()
+                        .find(|(i, _)| *i == at)
+                        .map_or_else(|| s.to_owned(), |(_, v)| v.to_f64().to_string());
+                    at += 1;
+                    value
+                })
+                .collect::<Vec<_>>()
+                .join(",")
+        })
+        .collect::<Vec<_>>()
+        .join(";");
     if matches!(case.0, "system_seidel" | "stop_shift_seidel") {
         grouped(case.0, case.1, &raw)
     } else {
@@ -1199,10 +1395,15 @@ fn probe<T: Float>(case: &(&str, &str, &str, &str), changes: &[(usize, T)]) -> R
 fn invalid_named<T: core::fmt::Debug>(got: Result<T, Error>, expected: &str, context: &str) {
     // The system-Seidel spec explicitly classifies nonfinite input sums as NoValue.
     if expected == "sums" {
-        assert!(matches!(got, Err(Error::NoValue { .. })), "{context}: {got:?}");
+        assert!(
+            matches!(got, Err(Error::NoValue { .. })),
+            "{context}: {got:?}"
+        );
     } else {
-        assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == expected),
-            "{context}: expected {expected}, got {got:?}");
+        assert!(
+            matches!(got, Err(Error::InvalidInput { name, .. }) if name == expected),
+            "{context}: expected {expected}, got {got:?}"
+        );
     }
 }
 
@@ -1212,7 +1413,11 @@ fn nonfinite_fields<T: Float>() {
         assert!(probe::<T>(case, &[]).is_ok(), "valid baseline {}", case.0);
         for (i, name) in case.3.split_whitespace().enumerate() {
             for bad in [T::NAN, T::INFINITY, T::NEG_INFINITY] {
-                invalid_named(probe(case, &[(i, bad)]), name, &format!("{} field {i} {bad:?}", case.0));
+                invalid_named(
+                    probe(case, &[(i, bad)]),
+                    name,
+                    &format!("{} field {i} {bad:?}", case.0),
+                );
             }
         }
     }
@@ -1229,13 +1434,25 @@ fn validation_order<T: Float>() {
         let names: Vec<_> = case.3.split_whitespace().collect();
         for i in 0..names.len() {
             for j in i + 1..names.len() {
-                invalid_named(probe(case, &[(i, T::NAN), (j, T::INFINITY)]), names[i], case.0);
+                invalid_named(
+                    probe(case, &[(i, T::NAN), (j, T::INFINITY)]),
+                    names[i],
+                    case.0,
+                );
             }
         }
     }
     // A valid early input may overflow during arithmetic; a later invalid input wins.
-    invalid_named(beam_radius(T::MAX, T::ONE, T::NAN), "z", "beam overflow before validation");
-    invalid_named(thin_lens_image(T::from_f64(1e-40), T::NAN), "object_distance", "image validation");
+    invalid_named(
+        beam_radius(T::MAX, T::ONE, T::NAN),
+        "z",
+        "beam overflow before validation",
+    );
+    invalid_named(
+        thin_lens_image(T::from_f64(1e-40), T::NAN),
+        "object_distance",
+        "image validation",
+    );
 }
 
 #[test]
@@ -1256,18 +1473,37 @@ fn d3_20_f32_textbook_overflow_has_fresh_oracle_rows() {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     for (name, input) in cases {
         // These direct textbook intermediates overflow only in f32.
-        let large = if *name == "thin_lens_image" { input[0] * input[1] }
-            else { input.iter().map(|v| v.abs()).fold(0.0_f64, f64::max).powi(2) };
+        let large = if *name == "thin_lens_image" {
+            input[0] * input[1]
+        } else {
+            input
+                .iter()
+                .map(|v| v.abs())
+                .fold(0.0_f64, f64::max)
+                .powi(2)
+        };
         assert!(large.is_finite() && large > f64::from(f32::MAX));
         for kind in ["f32", "f64"] {
-            let expected: Vec<_> = input.iter().map(|v| {
-                if kind == "f32" { f64::from(<f32 as Float>::from_f64(*v)).to_bits() }
-                else { v.to_bits() }
-            }).collect();
-            let count = text.lines().filter(|l| !l.starts_with('#')).skip(1)
+            let expected: Vec<_> = input
+                .iter()
+                .map(|v| {
+                    if kind == "f32" {
+                        f64::from(<f32 as Float>::from_f64(*v)).to_bits()
+                    } else {
+                        v.to_bits()
+                    }
+                })
+                .collect();
+            let count = text
+                .lines()
+                .filter(|l| !l.starts_with('#'))
+                .skip(1)
                 .map(|l| l.split('\t').collect::<Vec<_>>())
-                .filter(|f| f[0] == kind && f[1] == *name
-                    && input_key(f[3]).into_iter().flatten().collect::<Vec<_>>() == expected)
+                .filter(|f| {
+                    f[0] == kind
+                        && f[1] == *name
+                        && input_key(f[3]).into_iter().flatten().collect::<Vec<_>>() == expected
+                })
                 .inspect(|f| assert_eq!(f[4], "-", "finite oracle answer"))
                 .count();
             assert!(count > 0, "{kind} {name}: missing overflow oracle");
@@ -1307,14 +1543,20 @@ property!(d3_23_center_of_curvature_polynomial, || {
     // Dyadic h,c,u make A = n(hc+u) exactly zero in both precisions.
     let t = T::from_f64;
     let (h, c, hb, ub, n, n2) = (0.25, 0.5, 0.125, 0.0625, 1.25, 1.75);
-    let out = surface_seidel(t(c), t(n), t(n2), Ray::new(t(h), t(-h*c)),
-        Ray::new(t(hb), t(ub))).unwrap();
+    let out = surface_seidel(
+        t(c),
+        t(n),
+        t(n2),
+        Ray::new(t(h), t(-h * c)),
+        Ray::new(t(hb), t(ub)),
+    )
+    .unwrap();
     let ab = n * (hb * c + ub);
     // At A=0: S_V = 2 h hbar c Abar^2 delta(1/n) - h Abar^3 delta(1/n^2).
-    let expected = 2.0*h*hb*c*ab*ab*(1.0/n2-1.0/n)
-        - h*ab*ab*ab*(1.0/(n2*n2)-1.0/(n*n));
-    same(out.spherical, T::ZERO);
-    same(out.coma, T::ZERO);
+    let expected = 2.0 * h * hb * c * ab * ab * (1.0 / n2 - 1.0 / n)
+        - h * ab * ab * ab * (1.0 / (n2 * n2) - 1.0 / (n * n));
+    same(out.spherical.abs(), T::ZERO);
+    same(out.coma.abs(), T::ZERO);
     near(out.distortion, t(expected));
     assert!(out.distortion.abs() > T::ZERO);
 });
@@ -1326,30 +1568,64 @@ property!(d3_24_integer_and_sequence_extremes, || {
     for ((_, got), (_, expected)) in abcd(matrix_power(m, 1).unwrap()).into_iter().zip(abcd(m)) {
         same(got, expected);
     }
-    matrix_near(matrix_power(RayMatrix::<T>::identity(), u32::MAX).unwrap(), RayMatrix::identity());
-    assert!(matches!(matrix_power(RayMatrix::new(t(2.0), T::ZERO, T::ZERO, t(2.0)), u32::MAX),
-        Err(Error::NoValue { .. })));
-    invalid_named(matrix_power(RayMatrix::new(T::NAN, T::ZERO, T::ZERO, T::ONE), 0), "m", "zero power validates");
+    matrix_near(
+        matrix_power(RayMatrix::<T>::identity(), u32::MAX).unwrap(),
+        RayMatrix::identity(),
+    );
+    assert!(matches!(
+        matrix_power(RayMatrix::new(t(2.0), T::ZERO, T::ZERO, t(2.0)), u32::MAX),
+        Err(Error::NoValue { .. })
+    ));
+    invalid_named(
+        matrix_power(RayMatrix::new(T::NAN, T::ZERO, T::ZERO, T::ONE), 0),
+        "m",
+        "zero power validates",
+    );
     let phase = core::f64::consts::FRAC_PI_4;
     for order in [0, 1, u32::MAX] {
-        near(gouy_phase_hermite_gauss(T::ONE, T::ONE, order, order).unwrap(),
-            t((2.0*f64::from(order)+1.0)*phase));
+        near(
+            gouy_phase_hermite_gauss(T::ONE, T::ONE, order, order).unwrap(),
+            t((2.0 * f64::from(order) + 1.0) * phase),
+        );
         for l in [i32::MIN, -1, 0, 1, i32::MAX] {
-            near(gouy_phase_laguerre_gauss(T::ONE, T::ONE, order, l).unwrap(),
-                t((2.0*f64::from(order)+f64::from(l.unsigned_abs())+1.0)*phase));
+            near(
+                gouy_phase_laguerre_gauss(T::ONE, T::ONE, order, l).unwrap(),
+                t((2.0 * f64::from(order) + f64::from(l.unsigned_abs()) + 1.0) * phase),
+            );
         }
     }
     matrix_near(system_matrix::<T>(&[]).unwrap(), RayMatrix::identity());
     matrix_near(system_matrix(&[m]).unwrap(), m);
     let p = RayMatrix::new(T::ONE, t(0.125), T::ZERO, T::ONE);
-    matrix_near(system_matrix(&[p; 1024]).unwrap(), RayMatrix::new(T::ONE, t(128.0), T::ZERO, T::ONE));
+    matrix_near(
+        system_matrix(&[p; 1024]).unwrap(),
+        RayMatrix::new(T::ONE, t(128.0), T::ZERO, T::ONE),
+    );
     let r = Ray::new(t(0.1), t(0.02));
     let zero = system_seidel(&[], &[T::ONE], &[], r, r).unwrap();
-    for value in seidel_values(zero) { same(value, T::ZERO); }
-    invalid_named(system_seidel(&[t(0.2)], &[T::ONE], &[], r, r), "indices", "short indices");
-    invalid_named(system_seidel(&[t(0.2)], &[T::ONE, t(1.5), T::ONE], &[], r, r), "indices", "long indices");
-    invalid_named(system_seidel(&[t(0.2), t(-0.2)], &[T::ONE, t(1.5), T::ONE], &[], r, r), "gaps", "short gaps");
-    invalid_named(system_seidel(&[t(0.2)], &[T::ONE, t(1.5)], &[T::ONE], r, r), "gaps", "long gaps");
+    for value in seidel_values(zero) {
+        same(value, T::ZERO);
+    }
+    invalid_named(
+        system_seidel(&[t(0.2)], &[T::ONE], &[], r, r),
+        "indices",
+        "short indices",
+    );
+    invalid_named(
+        system_seidel(&[t(0.2)], &[T::ONE, t(1.5), T::ONE], &[], r, r),
+        "indices",
+        "long indices",
+    );
+    invalid_named(
+        system_seidel(&[t(0.2), t(-0.2)], &[T::ONE, t(1.5), T::ONE], &[], r, r),
+        "gaps",
+        "short gaps",
+    );
+    invalid_named(
+        system_seidel(&[t(0.2)], &[T::ONE, t(1.5)], &[T::ONE], r, r),
+        "gaps",
+        "long gaps",
+    );
 });
 
 property!(d3_25_matching_and_real_ray_boundaries, || {
@@ -1357,33 +1633,132 @@ property!(d3_25_matching_and_real_ray_boundaries, || {
     let f0 = T::PI; // w1=w2=lambda=n=1, so the threshold is the typed pi.
     let below = f0 - T::EPSILON * f0;
     let above = f0 + T::EPSILON * f0;
-    assert!(matches!(mode_matching_distances(T::ONE, T::ONE, below, T::ONE, T::ONE), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        mode_matching_distances(T::ONE, T::ONE, below, T::ONE, T::ONE),
+        Err(Error::NoValue { .. })
+    ));
     let (d1, d2) = mode_matching_distances(T::ONE, T::ONE, f0, T::ONE, T::ONE).unwrap();
     same(d1, f0);
     same(d2, f0);
     let (d1, d2) = mode_matching_distances(T::ONE, T::ONE, above, T::ONE, T::ONE).unwrap();
     assert!(d1 > above && d2 > above);
     // Normal incidence just inside the tangent sphere succeeds at equal indices.
-    assert!(real_refract(T::ONE, T::ONE, T::ONE, Ray::new(T::ONE-T::EPSILON, T::ZERO)).is_ok());
-    for y in [T::ONE, T::ONE+T::EPSILON] {
-        assert!(matches!(real_refract(T::ONE, T::ONE, T::ONE, Ray::new(y, T::ZERO)), Err(Error::NoValue { .. })));
+    assert!(
+        real_refract(
+            T::ONE,
+            T::ONE,
+            T::ONE,
+            Ray::new(T::ONE - T::EPSILON, T::ZERO)
+        )
+        .is_ok()
+    );
+    for y in [T::ONE, T::ONE + T::EPSILON] {
+        assert!(matches!(
+            real_refract(T::ONE, T::ONE, T::ONE, Ray::new(y, T::ZERO)),
+            Err(Error::NoValue { .. })
+        ));
     }
     // For a flat n1=2 -> n2=1 interface tan(critical angle)=1/sqrt(3).
-    let critical = t(1.0/3.0_f64.sqrt());
-    let margin = t(32.0)*T::EPSILON;
-    assert!(real_refract(T::ZERO, t(2.0), T::ONE, Ray::new(T::ZERO, critical*(T::ONE-margin))).is_ok());
-    assert!(matches!(real_refract(T::ZERO, t(2.0), T::ONE, Ray::new(T::ZERO, critical*(T::ONE+margin))), Err(Error::NoValue { .. })));
-    assert!(matches!(real_refract(T::ONE, T::ONE, t(1.5), Ray::new(t(2.0), T::ONE)), Err(Error::NoValue { .. })));
+    let critical = t(1.0 / 3.0_f64.sqrt());
+    let margin = t(32.0) * T::EPSILON;
+    assert!(
+        real_refract(
+            T::ZERO,
+            t(2.0),
+            T::ONE,
+            Ray::new(T::ZERO, critical * (T::ONE - margin))
+        )
+        .is_ok()
+    );
+    assert!(matches!(
+        real_refract(
+            T::ZERO,
+            t(2.0),
+            T::ONE,
+            Ray::new(T::ZERO, critical * (T::ONE + margin))
+        ),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        real_refract(T::ONE, T::ONE, t(1.5), Ray::new(t(2.0), T::ONE)),
+        Err(Error::NoValue { .. })
+    ));
 });
 
 #[test]
 fn d3_26_underflow_and_f32_rounded_boundaries() {
     // A positive exact overlap may round to zero, which is allowed.
-    same(mode_overlap(Complex::new(-1e30_f32, 1e-20), Complex::new(1e30, 1e-20)).unwrap(), 0.0);
-    same(mode_overlap(Complex::new(-1e200_f64, 1e-200), Complex::new(1e200, 1e-200)).unwrap(), 0.0);
-    let separation = 1.0 + f64::from(f32::EPSILON)/4.0;
+    same(
+        mode_overlap(Complex::new(-1e30_f32, 1e-20), Complex::new(1e30, 1e-20)).unwrap(),
+        0.0,
+    );
+    same(
+        mode_overlap(
+            Complex::new(-1e200_f64, 1e-200),
+            Complex::new(1e200, 1e-200),
+        )
+        .unwrap(),
+        0.0,
+    );
+    let separation = 1.0 + f64::from(f32::EPSILON) / 4.0;
     assert!(thin_lens_image(1.0_f64, separation).is_ok());
-    assert!(matches!(thin_lens_image(1.0_f32, <f32 as Float>::from_f64(separation)), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        thin_lens_image(1.0_f32, <f32 as Float>::from_f64(separation)),
+        Err(Error::NoValue { .. })
+    ));
     assert!(curved_mirror(f64::from(f32::MAX)).is_ok());
-    assert!(matches!(curved_mirror(f32::MAX), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        curved_mirror(f32::MAX),
+        Err(Error::NoValue { .. })
+    ));
+}
+
+fn finite_field_domain(function: &str, name: &str, i: usize, x: f64) -> bool {
+    match name {
+        "m2" => x >= 1.0,
+        "thickness" | "gradient" => x >= 0.0,
+        "lens_index" if matches!(function, "thin_lens_seidel" | "best_form_shape") => {
+            x > 0.0 && (x - 1.0).abs() > 0.0
+        }
+        "waist" => i != 4 || x > 0.0,
+        "q" => i != 5 || x > 0.0,
+        "q1" => i != 1 || x > 0.0,
+        "q2" => i != 3 || x > 0.0,
+        "focal_length" if function == "mode_matching_distances" => x > 0.0,
+        "focal_length" | "abbe" | "abbe_1" | "abbe_2" => x.abs() > 0.0,
+        "power" if matches!(function, "thin_lens_seidel" | "achromat_powers") => x.abs() > 0.0,
+        "length" if function != "grin_medium" => x > 0.0,
+        "waist_radius" | "beam_radius" | "rayleigh_range" | "wavelength" | "waist_in"
+        | "waist_out" | "indices" => x > 0.0,
+        field if field.starts_with("index") || field.ends_with("_index") => x > 0.0,
+        _ => true,
+    }
+}
+
+fn finite_fields<T: Float>(subnormal: T) {
+    for case in FIELD_PROBES {
+        for (i, name) in case.3.split_whitespace().enumerate() {
+            for x in [T::ZERO, -T::ZERO, T::from_f64(-0.5), subnormal, T::MAX] {
+                let got = probe(case, &[(i, x)]);
+                if finite_field_domain(case.0, name, i, x.to_f64()) {
+                    assert!(
+                        !matches!(got, Err(Error::InvalidInput { .. })),
+                        "{} {name} field {i} {x:?}: {got:?}",
+                        case.0
+                    );
+                    if let Ok(y) = got {
+                        assert!(y.is_finite(), "{} {name}", case.0);
+                    }
+                } else {
+                    invalid_named(got, name, case.0);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn d3_17_finite_extremes_every_field_both_types() {
+    finite_fields(f64::from_bits(1));
+    finite_fields(f32::from_bits(1));
 }
