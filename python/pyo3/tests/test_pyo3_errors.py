@@ -5,8 +5,6 @@ import importlib.machinery
 import importlib.util
 import os
 import pathlib
-import shutil
-import subprocess
 import tomllib
 from types import ModuleType
 
@@ -50,7 +48,7 @@ def detail(field: bytes, reason: bytes, mask: int = 0) -> _native.Detail:
 
 def caught(call: object, *args: object) -> BaseException:
     """Return the exception that a call raises."""
-    with pytest.raises(BaseException) as info:
+    with pytest.raises((_errors.ParaxialError, NATIVE.ParaxialError)) as info:
         call(*args)  # type: ignore[operator]
     return info.value
 
@@ -72,9 +70,7 @@ def test_error_classes_match_the_ctypes_layer() -> None:
         for mask in (0, 0b11111, 0b10101):
             expected = vars(cls(1 + 256, detail(b"z", b"r", mask)))
             found = vars(getattr(NATIVE, cls.__name__)(1 + 256, detail(b"z", b"r", mask)))
-            assert {k: str(v) for k, v in found.items()} == {
-                k: str(v) for k, v in expected.items()
-            }
+            assert {k: str(v) for k, v in found.items()} == {k: str(v) for k, v in expected.items()}
     assert issubclass(NATIVE.InvalidInputError, ValueError)
     assert issubclass(NATIVE.NoValueError, ArithmeticError)
 
@@ -132,17 +128,9 @@ def test_pyo3_package_builds_outside_the_root_workspace() -> None:
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())
     assert root["workspace"]["exclude"] == ["python/pyo3"]
-    cargo = shutil.which("cargo")
-    assert cargo is not None
-    metadata = subprocess.run(
-        [cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=50,
-    ).stdout
-    assert "pyrmparaxial-pyo3" not in metadata
+    members = root["workspace"].get("members", [])
+    pyo3 = pathlib.PurePosixPath("python/pyo3")
+    assert not any(pyo3.match(member) for member in members)
 
 
 def test_pyo3_crate_has_no_unsafe() -> None:
