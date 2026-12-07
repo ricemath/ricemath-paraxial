@@ -1,3 +1,0 @@
-- Ran `cargo test --offline --test sverif`: 29 passed, 0 ignored. No ignored test to turn on.
-- Rewrote docs/sverif/report.md (closed D1.8-16, D2.8-16, D3.8-16, D4; D5 audit; D6/D7 results) and followups.md (3 rows, grade B).
-- Not run: tools/gate.sh (full gate needs tools such as Wine/Octave that failed in an earlier row).
