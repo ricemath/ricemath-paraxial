@@ -22,6 +22,26 @@ SKIPPED = [
 ]
 
 
+def elements(value: object, native: type[ct.Structure], item: str) -> ct.Array[ct.Structure]:
+    """Read matrices from a C-contiguous buffer of ``item`` or bytes, or from a sequence."""
+    try:
+        view = memoryview(value)  # pyright: ignore[reportArgumentType]
+    except TypeError:
+        values = list(value)  # pyright: ignore[reportArgumentType]
+        return (native * len(values))(*(native(*astuple(v)) for v in values))
+    if not view.c_contiguous:
+        msg = "elements: the buffer must be C-contiguous"
+        raise TypeError(msg)
+    if view.format not in {item, "B"}:
+        msg = f"elements: the buffer item type must be '{item}' or 'B', not \"{view.format}\""
+        raise TypeError(msg)
+    data = view.tobytes()
+    if len(data) % ct.sizeof(native):
+        msg = "elements: the buffer size must be a multiple of four items"
+        raise ValueError(msg)
+    return (native * (len(data) // ct.sizeof(native))).from_buffer_copy(data)
+
+
 def factory(name: str) -> Callable[..., object]:
     """Build one checked callable with the exact public argument names."""
     inputs, outputs, suffix = NATIVE_FUNCTIONS[name]
@@ -55,7 +75,7 @@ def factory(name: str) -> Callable[..., object]:
             if kind not in {"f", "size"}:
                 native = STRUCTS[kind, suffix]
                 if parameter == "elements":
-                    value = (native * len(value))(*(native(*astuple(v)) for v in value))
+                    value = elements(value, native, "f" if suffix else "d")
                 else:
                     names = FIELDS[kind].split()
                     plain = isinstance(value, PUBLIC_TYPES[kind])

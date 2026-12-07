@@ -1,13 +1,28 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Paraxial optics through the standard-library ctypes interface."""
+"""Paraxial optics through the pyo3 module, or else the standard-library ctypes interface."""
 
-from . import _errors
-from ._functions import FUNCTIONS
-from ._native import LIB, PUBLIC_TYPES
-from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._library import LibraryNotFoundError as LibraryNotFoundError
 
-__version__ = LIB.rm_paraxial_version().decode()
+try:
+    from . import _native_pyo3 as _backend
+except ImportError:
+    _backend = None
+
+if _backend is not None:
+    __version__ = _backend.__version__
+    _PUBLIC = {
+        name: value
+        for name, value in vars(_backend).items()
+        if not name.startswith("_") and name not in {"pyrmparaxial", "make_dataclass", "IntEnum"}
+    }
+else:
+    from . import _errors
+    from ._functions import FUNCTIONS
+    from ._native import LIB, PUBLIC_TYPES
+
+    __version__ = LIB.rm_paraxial_version().decode()
+    _PUBLIC = PUBLIC_TYPES | FUNCTIONS | _errors.EXCEPTIONS
+
 # The names are built at import time; __init__.pyi lists them for type checkers.
-__all__ = list(PUBLIC_TYPES) + list(FUNCTIONS) + ["LibraryNotFoundError"]  # pyright: ignore[reportUnsupportedDunderAll]
-__all__ += list(_errors.EXCEPTIONS)  # pyright: ignore[reportUnsupportedDunderAll]
-globals().update(PUBLIC_TYPES | FUNCTIONS | _errors.EXCEPTIONS)
+__all__ = sorted(_PUBLIC) + ["LibraryNotFoundError"]  # pyright: ignore[reportUnsupportedDunderAll]
+globals().update(_PUBLIC)
