@@ -392,25 +392,25 @@ fn output_count(name: &str) -> usize {
 
 fn extension_data(suffix: &str) -> Vec<String> {
     [
-            "mode_matching",
-            "system_image",
-            "round_trip",
-            "m2_beam",
-            "chromatic",
-            "grin_power",
-            "real_ray",
-            "system_seidel",
-            "thin_lens_seidel",
-        ]
-        .iter()
-        .map(|name| {
-            std::fs::read_to_string(format!(
-                "{}/tests/data/{name}{suffix}.tsv",
-                env!("CARGO_MANIFEST_DIR")
-            ))
-            .unwrap()
-        })
-        .collect()
+        "mode_matching",
+        "system_image",
+        "round_trip",
+        "m2_beam",
+        "chromatic",
+        "grin_power",
+        "real_ray",
+        "system_seidel",
+        "thin_lens_seidel",
+    ]
+    .iter()
+    .map(|name| {
+        std::fs::read_to_string(format!(
+            "{}/tests/data/{name}{suffix}.tsv",
+            env!("CARGO_MANIFEST_DIR")
+        ))
+        .unwrap()
+    })
+    .collect()
 }
 
 #[test]
