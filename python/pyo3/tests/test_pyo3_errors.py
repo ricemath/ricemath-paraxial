@@ -24,7 +24,10 @@ def require(value: object, message: str = "pyo3 check failed") -> None:
 
 
 def load_native() -> ModuleType:
-    """Load the built extension under its package name pyrmparaxial._native_pyo3."""
+    """Load the built extension once under its package name pyrmparaxial._native_pyo3."""
+    loaded = sys.modules.get("pyrmparaxial._native_pyo3")
+    if isinstance(loaded, ModuleType):
+        return loaded
     path = os.environ.get("PYRMPARAXIAL_PYO3_LIB")
     if not path:
         pytest.fail("PYRMPARAXIAL_PYO3_LIB names no built pyo3 module")
