@@ -32,7 +32,7 @@ def load_native() -> ModuleType:
     loader = importlib.machinery.ExtensionFileLoader(name, path)
     spec = importlib.util.spec_from_file_location(name, path, loader=loader)
     if spec is None:
-        raise AssertionError("no module spec for the built pyo3 module")
+        pytest.fail("no module spec for the built pyo3 module")
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
     return module
