@@ -1,10 +1,15 @@
-# Python ctypes package
+# Python package (pyo3 module and ctypes layer)
 
 ## Status
 
-`python/pyrmparaxial/` is the import package `pyrmparaxial`. Platform wheels with
-the same name hold the shared C library in `pyrmparaxial/_lib/`. It uses the
-Python standard library only at runtime.
+`python/pyrmparaxial/` is the import package `pyrmparaxial`. The wheel uses the compiled
+pyo3 module: each platform wheel holds the compiled pyo3 module `pyrmparaxial._native_pyo3`
+(built by maturin from `python/pyo3/`, stable ABI `abi3`, CPython 3.11 and later), and
+`import pyrmparaxial` uses it. The wheel also holds the ctypes layer: the Python files
+`_native.py`, `_functions.py` and `_errors.py` and the shared C library in `pyrmparaxial/_lib/`.
+The package uses the ctypes layer only when the pyo3 module cannot be imported (for example a
+source checkout on `PYTHONPATH` without a built module). Both layers have the same public names,
+signatures and error classes. At runtime the package uses the Python standard library only.
 
 ## Install
 
@@ -16,12 +21,21 @@ pip install pyrmparaxial
 import pyrmparaxial
 ```
 
-A wheel is built for one platform (`py3-none-<platform>`); it is never `-any`.
-To build a wheel from this repository (it runs the release cargo build of the C library):
+A wheel is built for one platform (`cp311-abi3-<platform>`); it is never `-any`.
+To build a wheel from this repository, build the C library, copy it and the licence files into
+`python/` (both copies are ignored by git), then run maturin (the same commands as `tools/gate.sh`):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cargo build --offline --locked -p ricemath-paraxial-capi --release
+mkdir -p python/pyrmparaxial/_lib
+cp target/release/libricemath_paraxial_capi.so python/pyrmparaxial/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+(cd python && python3 -m maturin build --release --offline --locked --target-dir ../target/pyo3 --out ../target/pyo3-wheels)
 ```
+
+`.github/workflows/wheels.yml` builds the same wheel with maturin-action for Linux (x86_64,
+aarch64), macOS (x86_64, arm64) and Windows (AMD64), and replays the fixtures through the
+installed pyo3 module. It has no publish step and no secret.
 
 ## Why ctypes
 

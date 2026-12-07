@@ -33,7 +33,10 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
+# maturin: the program on PATH (pipx, cargo install, pip) or else the Python module.
+command -v maturin >/dev/null 2>&1 || python3 -c 'import maturin' >/dev/null 2>&1 \
+  || fail "required Python module maturin is missing (no maturin program on PATH either)"
+run_maturin() { command -v maturin >/dev/null 2>&1 && { maturin "$@"; return; }; python3 -m maturin "$@"; }
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -303,31 +306,56 @@ step "Python: pyo3 package build (own Cargo.lock, outside the root workspace) an
 cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" PYRMPARAXIAL_PYO3_LIB="$PWD/target/pyo3/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
-step "Python: wheel build, install and replay"
+step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyo3"
+# The ctypes layer of the wheel: the Python files and the release C library in pyrmparaxial/_lib/.
+# Both copies are ignored by git (python/.gitignore).
+mkdir -p python/pyrmparaxial/_lib
+cp target/release/libricemath_paraxial_capi.so python/pyrmparaxial/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
 # The wheel name is fixed, so a new build replaces the wheel of an earlier run.
-CARGO_BUILD_JOBS=2 python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmparaxial-*.whl' | sort)
+(cd python && CARGO_BUILD_JOBS=2 run_maturin build --release --offline --locked --quiet \
+  --target-dir ../target/pyo3 --out ../target/pyo3-wheels)
+mapfile -t WHEELS < <(find target/pyo3-wheels -maxdepth 1 -name 'pyrmparaxial-*.whl' | sort)
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmparaxial wheel, found ${#WHEELS[@]}"
 WHEEL=${WHEELS[0]}
-[[ "$(basename "$WHEEL")" =~ ^pyrmparaxial-0\.1\.0-py3-none-[A-Za-z0-9_.]+\.whl$ ]] || fail "unexpected wheel name $WHEEL"
-[[ "$WHEEL" != *-any.whl ]] || fail "the wheel is pure (-any): $WHEEL"
+[[ "$(basename "$WHEEL")" =~ ^pyrmparaxial-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "unexpected wheel name $WHEEL"
 python3 -I - "$WHEEL" <<'PY_WHEEL'
 import sys
 import zipfile
 
 names = zipfile.ZipFile(sys.argv[1]).namelist()
+if not any(n.startswith("pyrmparaxial/_native_pyo3.") for n in names):
+  sys.exit(f"{sys.argv[1]}: no pyo3 module pyrmparaxial/_native_pyo3")
+for n in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "_library.py", "__init__.pyi", "py.typed"):
+  if f"pyrmparaxial/{n}" not in names:
+    sys.exit(f"{sys.argv[1]}: no ctypes layer file pyrmparaxial/{n}")
 if not any(n.startswith("pyrmparaxial/_lib/") and "ricemath_paraxial_capi" in n for n in names):
   sys.exit(f"{sys.argv[1]}: no C library in pyrmparaxial/_lib/")
+if any(n.startswith(("pyrmparaxial/tests", "tests/", "pyo3/")) for n in names):
+  sys.exit(f"{sys.argv[1]}: holds files that are not in the package")
 PY_WHEEL
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index --force-reinstall --quiet "$WHEEL"
 REPO=$PWD
 mkdir -p target/wheel-run
 (cd target/wheel-run && env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+  "$REPO/target/wheel-venv/bin/python" - <<'PY_PYO3'
+import sys
+
+import pyrmparaxial
+
+backend = vars(pyrmparaxial).get("_backend")
+spec = getattr(backend, "__spec__", None)
+name = getattr(spec, "name", None)
+origin = str(getattr(spec, "origin", None))
+if backend is None or name != "pyrmparaxial._native_pyo3" or "wheel-venv" not in origin:
+    sys.exit(f"the pyo3 module is not in use: {backend!r}, spec name {name!r}, origin {origin!r}")
+print(f"import pyrmparaxial uses {name} from {origin}")
+PY_PYO3
+)
+(cd target/wheel-run && env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMPARAXIAL_REQUIRE_PYO3=1 \
   RICEMATH_PARAXIAL_RESULTS="$REPO/target/python/fixture_results.tsv" \
-  ../wheel-venv/bin/python -c "import pyrmparaxial, sys; sys.exit(0 if \"wheel-venv\" in pyrmparaxial.__file__ else pyrmparaxial.__file__)" && \
-  env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_PARAXIAL_RESULTS="$REPO/target/python/fixture_results.tsv" \
-  ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$REPO/python/tests/test_replay.py")
+  "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$REPO/python/tests/test_replay.py")
 mapfile -d '' PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
 step "Perl: perl -c and podchecker (perl/)"
