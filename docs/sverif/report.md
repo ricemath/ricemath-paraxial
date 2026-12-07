@@ -105,15 +105,15 @@ again and stay SKIPPED: no upstream source or XLL runtime is available to this c
 | D4.1-D4.23 | yes | tests `d4_01_...` to `d4_23_...` in `tests/sverif.rs` pass |
 | D5.1 | yes | C replay covers every base function in f64 and f32 |
 | D5.2 | yes | `capi/tests/replay.rs`: both `null_pointers` sweeps, fixture errors and `rare_status_codes_decode`; C smoke checks header constants |
-| D5.3 | remaining gap | generic wasm calls replay; numerical parity of every named member remains untested |
-| D5.4 | remaining gap | wasm fixture stream lacks NULL_POINTER, PANIC and BAD_CALL |
+| D5.3 | yes | `wasm/tests/replay.mjs` calls the named member of each of the 49 functions on every OK fixture row in f64 and f32 and asserts equal bits with the generic call (`system_seidel` through its list form) |
+| D5.4 | yes | `wasm/tests/replay.mjs` gives BAD_CALL for an unknown name, wrong counts, a non-whole mode index, a bad `system_seidel` length, null member arguments and unknown raw function numbers, and decodes all status names. Remaining gap: a wasm call has no pointer argument and a panic aborts the module, so NULL_POINTER and PANIC are checked as decoded names only |
 | D5.5 | yes | pure Go replay covers the declared numerical functions in both precisions |
-| D5.6 | remaining gap | Go reason and validation order are sampled by property tests, not checked for each call |
+| D5.6 | yes | `TestReplayErrorRowsReasonAndOrder` in `go/replay_test.go` checks each error row in f64 and f32: concrete error type, reported input (validation order), a non-empty reason and the display text |
 | D5.7 | yes | cgo replays all 25 base functions in both precisions; extensions remain pending |
 | D5.8 | yes | `go/cgo/rare_status_test.go` `TestRareStatusDecode`: NULL_POINTER, PANIC and UNKNOWN_ERROR, unpositioned and positioned, decode to the kind and name of the C header defines and to a non-core error |
 | D5.9 | yes | Python replays all available base functions; deferred exports are explicitly asserted |
 | D5.10 | yes | Python fixture errors plus `test_rare_status_codes_decode` preserve exception type, status, kind, position and detail |
-| D5.11 | remaining gap | scoped binding replays pass; Perl/MATLAB decode all three rare statuses; `capi/tests/xll_status.c` (gate, under wine) maps INVALID_INPUT/NO_VALUE to #NUM! and NULL_POINTER, PANIC, UNKNOWN_ERROR to #VALUE!. Open: wasm rare statuses (D5.4), named wasm member parity (D5.3), and `docs/excel-xll.md` does not name the cell error of the rare statuses |
+| D5.11 | remaining gap | scoped binding replays pass; named wasm member parity and wasm BAD_CALL now replay (D5.3, D5.4); Perl/MATLAB decode all three rare statuses; `capi/tests/xll_status.c` (gate, under wine) maps INVALID_INPUT/NO_VALUE to #NUM! and NULL_POINTER, PANIC, UNKNOWN_ERROR to #VALUE!. Open: wasm NULL_POINTER and PANIC are checked as decoded names only (D5.4), and `docs/excel-xll.md` does not name the cell error of the rare statuses |
 | D5.12 | yes | audit explicitly records absent surfaces and extension functions as pending |
 | D6.1 | yes | matrix_power and abbe_number docs have a Units section |
 | D6.2 | yes | grin_medium and matrix_power examples are compiled doctests |
