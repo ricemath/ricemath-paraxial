@@ -323,7 +323,7 @@ import zipfile
 names = zipfile.ZipFile(sys.argv[1]).namelist()
 if not any(n.startswith("pyrmparaxial/_native_pyo3.") for n in names):
   sys.exit(f"{sys.argv[1]}: no pyo3 module pyrmparaxial/_native_pyo3")
-for n in ("_native.py", "_functions.py", "_errors.py", "_library.py", "__init__.pyi", "py.typed"):
+for n in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "_library.py", "__init__.pyi", "py.typed"):
   if f"pyrmparaxial/{n}" not in names:
     sys.exit(f"{sys.argv[1]}: no ctypes layer file pyrmparaxial/{n}")
 if not any(n.startswith("pyrmparaxial/_lib/") and "ricemath_paraxial_capi" in n for n in names):
@@ -336,10 +336,10 @@ target/wheel-venv/bin/python -m pip install --no-deps --no-index --force-reinsta
 REPO=$PWD
 mkdir -p target/wheel-run
 (cd target/wheel-run && env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-  ../wheel-venv/bin/python -c "import pyrmparaxial as p, sys; b = p._backend; sys.exit(0 if b is not None and b.__name__ == 'pyrmparaxial._native_pyo3' and 'wheel-venv' in b.__file__ else f'the pyo3 module is not in use: {b}')" && \
+  "$REPO/target/wheel-venv/bin/python" -c "import pyrmparaxial as p, sys; b = p._backend; sys.exit(0 if b is not None and b.__name__ == 'pyrmparaxial._native_pyo3' and 'wheel-venv' in b.__file__ else f'the pyo3 module is not in use: {b}')" && \
   env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMPARAXIAL_REQUIRE_PYO3=1 \
   RICEMATH_PARAXIAL_RESULTS="$REPO/target/python/fixture_results.tsv" \
-  ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$REPO/python/tests/test_replay.py")
+  "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$REPO/python/tests/test_replay.py")
 mapfile -d '' PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
 step "Perl: perl -c and podchecker (perl/)"

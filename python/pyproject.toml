@@ -63,5 +63,4 @@ exclude = [
     { path = "tests/**", format = "wheel" },
     { path = "examples/**", format = "wheel" },
     { path = "pyo3/**", format = "wheel" },
-    { path = "__init__.py", format = "wheel" },
 ]
