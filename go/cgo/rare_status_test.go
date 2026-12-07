@@ -13,10 +13,10 @@ import (
 	p "github.com/ricemath/ricemath-paraxial-rust/go"
 )
 
-// newDetail returns a zeroed detail struct of the type that decode takes,
-// so a test file needs no cgo type name.
-func newDetail[Code, Detail any](_ func(Code, *Detail, string) error) *Detail {
-	return new(Detail)
+// decode calls the status decoder with a zeroed detail struct. The type
+// parameters stand for the cgo types, which a test file cannot name.
+func decode[Code ~int32, Detail any](f func(Code, *Detail, string) error, code int32, names string) error {
+	return f(Code(code), new(Detail), names)
 }
 
 // headerStatus reads the value of one #define of the C header.
@@ -49,8 +49,7 @@ func TestRareStatusDecode(t *testing.T) {
 			if ErrorKind(code) != kind || ErrorKindName(code) != tc.kindName {
 				t.Fatalf("%s position %d: kind %d name %q", tc.header, position, ErrorKind(code), ErrorKindName(code))
 			}
-			detail := newDetail(result)
-			err := result(code, detail, "a b c")
+			err := decode(result, code, "a b c")
 			if err == nil {
 				t.Fatalf("%s position %d: no error", tc.header, position)
 			}
@@ -65,7 +64,7 @@ func TestRareStatusDecode(t *testing.T) {
 			}
 		}
 	}
-	if ok := headerStatus(t, "OK"); result(ok, newDetail(result), "") != nil {
+	if ok := headerStatus(t, "OK"); decode(result, ok, "") != nil {
 		t.Fatal("OK status decoded as an error")
 	}
 }
