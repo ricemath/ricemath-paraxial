@@ -22,3 +22,4 @@ Final gate remains in progress; no production code, oracle fixtures, dependencie
 Final gate remains in progress; no production code, oracle fixtures, dependencies or gate controls changed.
 Final gate remains in progress; no production code, oracle fixtures, dependencies or gate controls changed.
 Gate passed Rust/no_std, C and WebAssembly checks, and Go race tests; awaiting the remaining cross-build and binding checks.
+The gate passed Python's 5,727 tests but Perl received a corrupted filename from the environment's truncating find shim. Rerunning the unchanged gate with /usr/bin first in PATH so filename streams use the system utility.
