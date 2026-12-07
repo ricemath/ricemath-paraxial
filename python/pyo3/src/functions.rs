@@ -34,12 +34,9 @@ impl Scalar for f64 {
 }
 
 impl Scalar for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "ctypes c_float rounds a double the same way"
-    )]
+    /// Rounds to the nearest f32, as a ctypes `c_float` does; the core crate's `Float` does it.
     fn from_f64(value: f64) -> Self {
-        value as f32
+        <f32 as ricemath_paraxial::Float>::from_f64(value)
     }
     fn to_f64(self) -> f64 {
         f64::from(self)
