@@ -297,10 +297,12 @@ def test_rare_status_codes_decode() -> None:
             except rp.ParaxialError as error:
                 require(type(error) is exception, constant)
                 require(isinstance(error, rp.ParaxialError), constant)
-                require((error.status, int(error.kind), error.kind_name) == (status, kind, kind_name))
+                require(
+                    (error.status, int(error.kind), error.kind_name) == (status, kind, kind_name)
+                )
                 require(error.position == (position - 1 if position else None))
                 require((error.name, error.reason) == ("out", "synthetic failure"))
                 require(error.expected is None and error.found is None and error.index is None)
                 require(error.expected_value is None and error.found_value is None)
             else:
-                raise AssertionError(f"{constant} did not raise")
+                require(False, f"{constant} did not raise")
