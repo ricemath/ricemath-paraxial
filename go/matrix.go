@@ -144,7 +144,7 @@ func RealRefract[T Float](curvature, indexBefore, indexAfter T, ray Ray[T]) (Ray
 	g := (T((indexAfter-indexBefore)*(indexAfter+indexBefore)) / T(indexAfter*indexAfter)) / (cosR + T(mu*cosI))
 	dy, dz := T(mu*l)+T(g*ny), T(mu*m)+T(g*nz)
 	if dz <= 0 {
-		return Ray[T]{}, &NoValueError{Reason: "the refracted ray is not travelling forward"}
+		return Ray[T]{}, &NoValueError{Reason: "the refracted ray is not traveling forward"}
 	}
 	slope := dy / dz
 	return rayValue(NewRay(py-T(pz*slope), slope))
