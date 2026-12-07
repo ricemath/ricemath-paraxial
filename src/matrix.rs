@@ -268,7 +268,7 @@ pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<Ra
 /// operations run in the caller type (`f32` or `f64`).
 /// # Examples
 /// ```
-/// use ricemath_paraxial::grin_medium;
+/// use ricemath_paraxial::matrix::grin_medium;
 /// assert_eq!(grin_medium(2.0_f64, 0.0)?.b, 2.0);
 /// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
@@ -305,7 +305,7 @@ pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Err
 /// All products run in the caller type (`f32` or `f64`); there is no `f64` evaluation for `f32`.
 /// # Examples
 /// ```
-/// use ricemath_paraxial::{matrix_power, propagation};
+/// use ricemath_paraxial::matrix::{matrix_power, propagation};
 /// assert_eq!(matrix_power(propagation(0.5_f64)?, 4)?.b, 2.0);
 /// # Ok::<(), ricemath_paraxial::Error>(())
 /// ```
