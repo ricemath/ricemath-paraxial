@@ -5,6 +5,7 @@ import importlib.machinery
 import importlib.util
 import os
 import pathlib
+import sys
 import tomllib
 from types import ModuleType
 
@@ -38,6 +39,7 @@ def load_native() -> ModuleType:
         pytest.fail("no module spec for the built pyo3 module")
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
+    sys.modules[name] = module
     return module
 
 
