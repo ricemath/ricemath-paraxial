@@ -652,8 +652,8 @@ macro_rules! remaining_replay {
                 let data = include_str!(concat!("../../tests/data/chromatic", $suffix, ".tsv"));
                 let row = data.lines().find(|line| !line.starts_with('#')).expect("value row");
                 let cells: Vec<_> = row.split('\t').collect();
-                let values = cells[2].split(';').map(|v| <$t>::from_f64(v.parse().expect("number"))).collect::<Vec<_>>();
-                let mut args = values.into_iter();
+                assert_eq!(cells[0], "abbe_number");
+                let mut args = cells[2].split(';');
                 assert!(!text_route!(args, $t, $select, "NoValue"; lens::abbe_number,
                     rm_paraxial_abbe_number, rm_paraxial_abbe_number_f32,
                     (index_d: T, index_f: T, index_c: T) -> T));
