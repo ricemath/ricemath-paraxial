@@ -1,6 +1,7 @@
 /* XLL status decoder: each C status kind, unpositioned and positioned, maps to its cell error.
  * Includes the XLL source to reach its static decoder; built and run by tools/gate.sh under wine. */
-#include "xll.c"
+#ifdef _WIN64
+#include "../../excel-xll/src/xll.c"
 #include <stdio.h>
 
 static int failures;
@@ -38,3 +39,7 @@ int main(void) {
     (void)printf("xll status decoder: OK\n");
     return 0;
 }
+#else
+/* The C lint step of the gate compiles every capi C file on the host; the XLL is Windows only. */
+typedef int xll_status_needs_windows;
+#endif
