@@ -1,3 +1,5 @@
-# Copied from the repository root by setup.py at build time.
+# Copied from the repository root by the wheel build (tools/gate.sh, wheels.yml).
 /LICENSE-MIT
 /LICENSE-APACHE
+# The C library of the ctypes layer, copied in before maturin packs the wheel.
+/pyrmparaxial/_lib/

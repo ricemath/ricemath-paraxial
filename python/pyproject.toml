@@ -1,18 +1,20 @@
 [build-system]
-# setuptools 77 reads the SPDX licence expression and license-files (PEP 639).
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+# maturin builds the pyo3 module of python/pyo3/ (abi3, CPython 3.11 and later) and packs the
+# ctypes layer (the Python files and, when present, the C library in pyrmparaxial/_lib/).
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmparaxial"
 version = "0.1.0"
-description = "Paraxial optics (ABCD matrices, Gaussian beams, cavities, lenses, Seidel sums) over the ricemath-paraxial C library."
+description = "Paraxial optics (ABCD matrices, Gaussian beams, cavities, lenses, Seidel sums) over the ricemath-paraxial Rust crate."
 readme = {content-type = "text/markdown", text = """
 # pyrmparaxial
 
 Paraxial optics for Python: ABCD ray transfer matrices, Gaussian beams and the q law, two-mirror laser
-cavities, lenses, cardinal points and Seidel aberrations. The package calls the ricemath-paraxial C library
-through standard-library ctypes; each platform wheel holds that library in `pyrmparaxial/_lib/`.
+cavities, lenses, cardinal points and Seidel aberrations. Each platform wheel holds the compiled pyo3
+module `pyrmparaxial._native_pyo3`, which `import pyrmparaxial` uses. The wheel also holds the
+standard-library ctypes layer and its C library in `pyrmparaxial/_lib/`, which is the fallback.
 
 ```sh
 pip install pyrmparaxial
@@ -27,7 +29,8 @@ Licence: MIT OR Apache-2.0. Source, API and examples: https://github.com/ricemat
 """}
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+# The pyo3 module uses the stable ABI of CPython 3.11 (pyo3 feature abi3-py311).
+requires-python = ">=3.11"
 dependencies = []
 keywords = ["optics", "paraxial", "gaussian-beam", "abcd"]
 classifiers = [
@@ -46,9 +49,17 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-paraxial-rust"
 
-[tool.setuptools]
-packages = ["pyrmparaxial"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmparaxial = ["_lib/*", "py.typed", "*.pyi"]
+[tool.maturin]
+bindings = "pyo3"
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmparaxial._native_pyo3"
+python-source = "."
+python-packages = ["pyrmparaxial"]
+locked = true
+# Only the package goes into the wheel: not tests/, examples/ or the pyo3 sources.
+exclude = [
+    { path = "tests/**", format = "wheel" },
+    { path = "examples/**", format = "wheel" },
+    { path = "pyo3/**", format = "wheel" },
+    { path = "__init__.py", format = "wheel" },
+]
