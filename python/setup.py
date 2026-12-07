@@ -1,5 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: INP001  # setup.py is a build script, not a module of a package.
 """Build a platform wheel of pyrmparaxial that holds the C library of ``capi/``.
 
 The metadata is in ``pyproject.toml``. This file adds the release cargo build of the C library
@@ -8,7 +7,6 @@ and marks the wheel as platform specific (``py3-none-<platform>``, never ``-any`
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -40,10 +38,10 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             msg = "cargo is required to build the pyrmparaxial wheel"
             raise RuntimeError(msg)
-        subprocess.run(  # noqa: S603  # The command is fixed; only the cargo path comes from PATH.
-            [cargo, "build", "--release", "--locked", "-p", "ricemath-paraxial-capi"],
-            cwd=ROOT,
-            check=True,
+        # The manifest of the repository root selects the workspace and its target folder.
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn(
+            [*BUILD_COMMAND, "--manifest-path", manifest] if False else [cargo, *BUILD_COMMAND, "--manifest-path", manifest],
         )
         source = release_folder() / LIBRARY
         if not source.is_file():
