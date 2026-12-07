@@ -345,7 +345,7 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
 pub fn round_trip_gouy<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     let t = round_trip_stability(m)?;
     let phase = ((T::ONE - t) * (T::ONE + t)).sqrt().atan2(t);
-    Ok(if m.b >= T::ZERO {
+    Ok(if m.b > T::ZERO {
         phase
     } else {
         T::TWO * T::PI - phase
