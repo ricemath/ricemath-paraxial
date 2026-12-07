@@ -64,6 +64,38 @@ again and stay SKIPPED: no upstream source or XLL runtime is available to this c
   the #NUM! and #VALUE! causes for domain and argument errors, not the rare statuses; that text is outside
   this tests-only row. D5.11 stays a remaining gap for the wasm items.
 
+## Recheck 3 after the R3 fix rows
+
+Both R3 fix rows merged. `tests/sverif.rs` has no `#[ignore]`, so no test was turned on;
+`cargo test --offline --test sverif` gives 38 passed, 0 failed, 0 ignored.
+
+- F2, binding part: D5.3, D5.4, D5.6 and D5.8 are closed (yes, evidence in the table). D5.11: the wasm part is
+  closed. A wasm call has no pointer argument and a Rust panic aborts the wasm module, so NULL_POINTER and
+  PANIC cannot come back from a wasm call. `docs/wasm.md` lists the frozen status codes, and
+  `wasm/tests/replay.mjs` decodes their names. This is not a missing replay. One item stays open:
+  `docs/excel-xll.md` (lines 68-69) names only the domain and argument causes of `#NUM!` and `#VALUE!`,
+  not NULL_POINTER, PANIC and UNKNOWN_ERROR, which `capi/tests/xll_status.c` maps to `#VALUE!`.
+  F2 stays open, grade B (a documentation item).
+- F4 (new, grade B, open): D1.23 crosswalk. The nine extension specs cover each item of the PLAN.md
+  "Later, not in 0.1" list that is now present: real ray tracing (`real_ray`), Hermite-Gauss and
+  Laguerre-Gauss phases and M^2 beams (`m2_beam`), system Seidel sums and stop shift (`system_seidel`),
+  thin-lens Seidel forms (`thin_lens_seidel`), chromatic aberration (`chromatic`) and round-trip analysis
+  (`round_trip`). `grin_power`, `system_image` and `mode_matching` are the other extensions. The remaining
+  exclusions keep their PLAN reasons: lens design, optimization and glass catalog; astigmatic and
+  elliptical beams; ring cavities; glass dispersion (other crate); unit types; Python package; calculator
+  pages. Outdated text: PLAN.md adjustment 2 (lines 53-54) and the "Later, not in 0.1" list (lines 61-63)
+  still call these extensions later, but PLAN.md line 28 states 49 functions. No scoped function is missing.
+- D7.7: this row ran the gate with the run-local temporary and cache folders (result in the Gate line
+  below). `docs/sverif/dod.md` has 117 rows D1-D7 with unique ids, under 400 lines (131). D7.7 is yes.
+- D2.19: tried again in part. `tests/sverif.rs` (`fresh` replay) always checks route O, also when the X
+  value is omitted (`-`). The coarse threshold of the X omissions in `tools/oracle/` was not audited,
+  so D2.19 stays SKIPPED.
+- D1.22 and D2.18 stay SKIPPED: PROVENANCE.md records that rayoptics was not read, and no authorized
+  upstream source is available. D7.3 and D7.4 stay SKIPPED: the full audit of the tolerances and labels of
+  the other test files was not done in this row. These two are follow-up work.
+
+No code was found wrong.
+
 ## Tools that were missing or not run
 
 - `cargo public-api` and `cargo llvm-cov` (as a subcommand): SKIPPED, not run in this row.
@@ -84,12 +116,12 @@ again and stay SKIPPED: no upstream source or XLL runtime is available to this c
 | D1.20 | yes | `Error::InvalidInput {name,..}` and `Error::NoValue` matched in `fresh` |
 | D1.21 | yes | stub grep finds nothing; every spec function name is a `pub fn` |
 | D1.22 | SKIPPED | upstream coverage accounting not read |
-| D1.23 | SKIPPED | PLAN crosswalk not read |
+| D1.23 | yes | recheck 3 crosswalk: every present extension is identified, exclusions keep PLAN reasons; outdated PLAN.md "Later" text is F4 |
 | D2.1-D2.7 | yes | fresh points, f64 and f32 |
 | D2.8-D2.16 | yes | `extension_points_cover_each_function_and_are_fresh` passes |
 | D2.17 | yes | `d2_17_unequal_indices_independent_trace`: independent slope and complex division, determinant, positive-z and mirror sign, both types |
 | D2.18 | SKIPPED | no upstream source path given |
-| D2.19 | SKIPPED | dropped route X references not reviewed |
+| D2.19 | SKIPPED | route O is checked when X is omitted (`fresh` in `tests/sverif.rs`); the omission threshold in `tools/oracle/` is not audited |
 | D3.1-D3.7 | yes | fresh points near the ends of the fixture inputs |
 | D3.8-D3.16 | yes | extension fresh points, same test as D2.8-D2.16 |
 | D3.17 | yes | `d3_17_nonfinite_every_field_both_types`, `d3_17_finite_extremes_every_field_both_types`; documented sums exception above |
@@ -113,7 +145,7 @@ again and stay SKIPPED: no upstream source or XLL runtime is available to this c
 | D5.8 | yes | `go/cgo/rare_status_test.go` `TestRareStatusDecode`: NULL_POINTER, PANIC and UNKNOWN_ERROR, unpositioned and positioned, decode to the kind and name of the C header defines and to a non-core error |
 | D5.9 | yes | Python replays all available base functions; deferred exports are explicitly asserted |
 | D5.10 | yes | Python fixture errors plus `test_rare_status_codes_decode` preserve exception type, status, kind, position and detail |
-| D5.11 | remaining gap | scoped binding replays pass; named wasm member parity and wasm BAD_CALL now replay (D5.3, D5.4); Perl/MATLAB decode all three rare statuses; `capi/tests/xll_status.c` (gate, under wine) maps INVALID_INPUT/NO_VALUE to #NUM! and NULL_POINTER, PANIC, UNKNOWN_ERROR to #VALUE!. Open: wasm NULL_POINTER and PANIC are checked as decoded names only (D5.4), and `docs/excel-xll.md` does not name the cell error of the rare statuses |
+| D5.11 | remaining gap (docs) | recheck 3: wasm part closed (no pointer argument; a panic aborts the module). Open: `docs/excel-xll.md` does not name the cell error of the rare statuses. Earlier evidence: | scoped binding replays pass; named wasm member parity and wasm BAD_CALL now replay (D5.3, D5.4); Perl/MATLAB decode all three rare statuses; `capi/tests/xll_status.c` (gate, under wine) maps INVALID_INPUT/NO_VALUE to #NUM! and NULL_POINTER, PANIC, UNKNOWN_ERROR to #VALUE!. Open: wasm NULL_POINTER and PANIC are checked as decoded names only (D5.4), and `docs/excel-xll.md` does not name the cell error of the rare statuses |
 | D5.12 | yes | audit explicitly records absent surfaces and extension functions as pending |
 | D6.1 | yes | matrix_power and abbe_number docs have a Units section |
 | D6.2 | yes | grin_medium and matrix_power examples are compiled doctests |
