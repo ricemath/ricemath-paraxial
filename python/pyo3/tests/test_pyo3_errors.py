@@ -31,9 +31,8 @@ def load_native() -> ModuleType:
     name = "pyrmparaxial._native_pyo3"
     loader = importlib.machinery.ExtensionFileLoader(name, path)
     spec = importlib.util.spec_from_file_location(name, path, loader=loader)
-    require(
-        spec is not None,
-    )
+    if spec is None:
+        raise AssertionError("no module spec for the built pyo3 module")
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
     return module
