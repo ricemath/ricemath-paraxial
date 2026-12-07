@@ -1,12 +1,12 @@
-# SVERIF report: check of the code against docs/sverif/dod.md (recheck 1)
+# SVERIF report: check of the code against docs/sverif/dod.md (recheck 2)
 
 Method: `tools/sverif/fresh_points.py` draws fresh inputs (not in `tests/fixtures/`), computes the
 oracle values with `tools/oracle/` (route O, mpmath, route X numpy) and writes
 `tests/sverif/generated/fresh_points.tsv` (f64 and f32). `tests/sverif.rs` replays them with the
 route tolerances of `tests/common/mod.rs`.
-Result of `cargo test --offline --test sverif` at the base commit: 29 passed, 0 failed, 0 ignored
-(fresh_points_f64, fresh_points_f32, fresh_points_are_not_fixture_rows, error_variants_of_bad_inputs,
-extension_points_cover_each_function_and_are_fresh, d4_01 to d4_23, common_helpers_are_used).
+Result of `cargo test --offline --locked -j 2 --test sverif`: 38 passed, 0 failed,
+0 ignored. Nine new tests cover the previously untested F3 statements below. Fresh overflow
+inputs for five functions were generated in both precisions (mpmath 1.4.1, numpy 2.5.5).
 Stub check: `grep -rnE 'todo!|unimplemented!|panic!' src/` finds no stub.
 Docs: `python3 -I tools/lint/check_fn_docs.py` prints `public function rustdoc sections: ok`.
 
@@ -18,7 +18,7 @@ Docs: `python3 -I tools/lint/check_fn_docs.py` prints `public function rustdoc s
   (d) the properties D4.1-D4.23 each have a passing test `d4_01` to `d4_23`: yes;
   (b) the binding replay audit is written in the header of `tests/sverif.rs` (D5): the audit is
   done, the gaps it names are open (F2).
-  Still open: the statements below marked SKIPPED (F3).
+  Recheck 2 adds F3 tests; the remaining limitations are recorded below.
 - F2 (grade B, open): documentation defects found by the D6 read, product docs are outside the
   files of the earlier rows: D6.1 (matrix_power and abbe_number units not stated), D6.2 (grin_medium
   and matrix_power examples are prose, not compiled), D6.3 (caller-type versus f64 evaluation not
@@ -27,8 +27,17 @@ Docs: `python3 -I tools/lint/check_fn_docs.py` prints `public function rustdoc s
   PANIC, UNKNOWN_ERROR and NULL_POINTER variants in C, wasm, Python, Perl, MATLAB and XLL; the cgo
   binding, Python, Perl, MATLAB and XLL do not expose every extension function. No ignored test
   exists for these: they are missing rows, not failing code.
-- F3 (grade B, open): statements not checked, see the table: D1.22, D1.23, D2.17-D2.19, D3.17,
-  D3.18, D3.20, D3.23-D3.26, D7.2-D7.4, D7.7.
+- F3 (grade B, closed for this row's statement coverage): D2.17, D3.17, D3.18,
+  D3.20 and D3.23-D3.26 now have named tests. D3.17 sweeps every floating field of
+  all 49 functions in both types: NaN, both infinities, both signed zeros, a negative
+  finite value, the smallest positive subnormal and the largest finite value. D3.18
+  probes every pair of invalid fields and later invalid arguments preceding overflow.
+  The packet's universal InvalidInput wording has one documented exception:
+  `stop_shift_seidel` nonfinite `sums` returns NoValue, as required by
+  `spec/system_seidel.yaml` and its rustdoc; the tests assert this outcome and its
+  precedence over invalid `e`. Changing it is outside this tests-only row.
+  Other previously skipped statements remain outside this row: D1.22, D1.23,
+  D2.18, D2.19, D7.2-D7.4 and D7.7.
 
 No finding of grade C, D or F. No code was found wrong. No ignored test exists, so
 `cargo test --offline --test sverif -- --ignored` runs zero tests.
@@ -37,7 +46,7 @@ No finding of grade C, D or F. No code was found wrong. No ignored test exists, 
 
 - `cargo public-api` and `cargo llvm-cov` (as a subcommand): SKIPPED, not run in this row.
 - mpmath: the generator and fixtures name 1.4.1. If `python3 -I -c 'import mpmath'` fails, use the
-  `sverif` virtual environment interpreter with `-I`. This row did not regenerate the table.
+  `sverif` virtual environment interpreter with `-I`. Recheck 2 regenerated the table with that interpreter.
 - The final XLL harness of the gate could not start in the earlier row (read-only runtime folder of
   Wine). This row did not repeat that check, so D7.7 stays SKIPPED.
 
@@ -56,18 +65,21 @@ No finding of grade C, D or F. No code was found wrong. No ignored test exists, 
 | D1.23 | SKIPPED | PLAN crosswalk not read |
 | D2.1-D2.7 | yes | fresh points, f64 and f32 |
 | D2.8-D2.16 | yes | `extension_points_cover_each_function_and_are_fresh` passes |
-| D2.17 | SKIPPED | unequal-index independent trace not written |
+| D2.17 | yes | `d2_17_unequal_indices_independent_trace`: independent slope and complex division, determinant, positive-z and mirror sign, both types |
 | D2.18 | SKIPPED | no upstream source path given |
 | D2.19 | SKIPPED | dropped route X references not reviewed |
 | D3.1-D3.7 | yes | fresh points near the ends of the fixture inputs |
 | D3.8-D3.16 | yes | extension fresh points, same test as D2.8-D2.16 |
-| D3.17 | SKIPPED | non-finite in every field not swept |
-| D3.18 | SKIPPED | order of invalid arguments not swept |
+| D3.17 | yes | `d3_17_nonfinite_every_field_both_types`, `d3_17_finite_extremes_every_field_both_types`; documented sums exception above |
+| D3.18 | yes | `d3_18_validation_precedes_arithmetic_both_types`: all field pairs, plus overflow-before-validation probes |
 | D3.19 | yes | both error variants occur in the fresh rows and match |
-| D3.20 | SKIPPED | f32 overflow cases not added |
+| D3.20 | yes | `d3_20_f32_textbook_overflow_has_fresh_oracle_rows`: five fresh O/X cases in both types |
 | D3.21 | yes | near-flat g branches in the fresh cavity rows pass |
 | D3.22 | yes | thin_lens_image on both sides of the focal distance passes |
-| D3.23-D3.26 | SKIPPED | not written |
+| D3.23 | yes | `d3_23_center_of_curvature_polynomial`: exact A=0, nonzero finite S_V, both types |
+| D3.24 | yes | `d3_24_integer_and_sequence_extremes`: powers/orders, signed l extremes, empty/one/1024 matrices, mismatched slices |
+| D3.25 | yes | `d3_25_matching_and_real_ray_boundaries`: matching threshold and neighbors, tangent/miss, critical-angle neighbors and backward incidence |
+| D3.26 | yes | `d3_26_underflow_and_f32_rounded_boundaries`: zero overlap, f32 overflow, collapsed focal-distance distinction |
 | D4.1-D4.23 | yes | tests `d4_01_...` to `d4_23_...` in `tests/sverif.rs` pass |
 | D5.1-D5.12 | no | audit written in the header of `tests/sverif.rs`; gaps listed in F2 stay open |
 | D6.1 | no | F2 |
@@ -85,4 +97,4 @@ No finding of grade C, D or F. No code was found wrong. No ignored test exists, 
 | D7.6 | yes | Cargo.toml holds only libm; src/lib.rs forbids unsafe; gate builds no_std targets |
 | D7.7 | SKIPPED | gate XLL harness not repeated (see Tools) |
 
-SVERIF: B 2026-12-06 07dc90a
+SVERIF: B 2026-12-06 (recheck 2; remaining findings and skips above)
