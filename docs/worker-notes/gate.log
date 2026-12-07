@@ -1488,3 +1488,30 @@ MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 36 file(s) ex
 MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 36 file(s) excluded from analysis
 
 == MATLAB: MEX gateway C lint
+2020 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+warning: doc_cache_create: unusable help text found in file 'ricemath_paraxial_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 26 column 5
+
+Building rare-status MEX decoder
+Replaying rare-status MEX codes
+Rare-status decoder: 9 codes passed in 1.701 seconds
+Octave replay: 5321 equal rows, 1337 unavailable rows, 6658 total
+Unavailable functions (later work): mode_overlap, mode_matching_distances, system_image, matrix_from_cardinal, round_trip_stability, round_trip_q, round_trip_gouy, rayleigh_range_m2, divergence_half_angle_m2, gouy_phase_hermite_gauss, gouy_phase_laguerre_gauss, achromat_powers, matrix_power, system_seidel
+MATLAB steps: 34 seconds
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-paraxial v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-89316-b3496dc2b7d6472cb5b21043e699be49/demand-a2a2f36b1cb2468297ae8b1b9f0dc933-20261206-211235/work)
+   Compiling ricemath-paraxial-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-89316-b3496dc2b7d6472cb5b21043e699be49/demand-a2a2f36b1cb2468297ae8b1b9f0dc933-20261206-211235/work/capi)
