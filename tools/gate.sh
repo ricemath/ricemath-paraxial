@@ -59,6 +59,11 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "retired macOS runners (macos-13, macos-14) are not named in workflows"
+# GitHub retired these runners; a workflow that names them never gets a runner.
+retired=$(grep -n -E 'macos-1[34]' .github/workflows/*.yml 2>/dev/null || true)
+if [ -n "$retired" ]; then fail "retired macOS runner named (use macos-15-intel or macos-15): $retired"; fi
+
 step "PyPI publish job: triggers, needs, environment, id-token, version check"
 python3 -I - .github/workflows/wheels.yml <<'PY_PUBLISH'
 import re

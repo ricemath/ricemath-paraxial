@@ -121,6 +121,39 @@ for (const line of ['  - uses: actions/checkout@v4',
   });
 }
 
+function checkRetiredRunners(contents) {
+  const marker = 'step "retired macOS runners (macos-13, macos-14) are not named in workflows"';
+  assert.ok(gate.includes(marker), 'gate contains the retired runner check');
+  const script = gate.split(marker)[1].split('\nstep "')[0];
+  return temporary((dir) => {
+    if (contents !== null) {
+      mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+      writeFileSync(join(dir, '.github/workflows/wheels.yml'), contents);
+    }
+    return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nfail() { echo "gate: ERROR: $*" >&2; exit 1; }\n${script}`], {
+      cwd: dir, encoding: 'utf8', timeout: 5000,
+    });
+  });
+}
+test('Given absent workflows, when the retired runner check runs, then it passes', () => {
+  const result = checkRetiredRunners(null);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+test('Given macos-15-intel and macos-15, when the retired runner check runs, then it passes', () => {
+  const result = checkRetiredRunners('matrix:\n  include:\n    - os: macos-15-intel\n    - os: macos-15\n');
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+for (const runner of ['macos-13', 'macos-14']) {
+  test(`Given a workflow naming ${runner}, when the retired runner check runs, then it fails`, () => {
+    const result = checkRetiredRunners(`matrix:\n  include:\n    - os: ${runner}\n`);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /gate: ERROR: retired macOS runner named/);
+  });
+}
+
 function checkRelease(mutate) {
   const marker = 'step "release files: CITATION.cff and .zenodo.json"';
   assert.ok(gate.includes(marker), 'gate contains the release files check');
