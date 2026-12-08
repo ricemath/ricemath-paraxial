@@ -1,7 +1,6 @@
 {
   "name": "@ricemath/paraxial",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "description": "JavaScript wrapper of the ricemath-paraxial WebAssembly module",
   "main": "paraxial.js",
@@ -11,6 +10,26 @@
       "types": "./paraxial.d.ts",
       "default": "./paraxial.js"
     }
+  },
+  "files": [
+    "paraxial.js",
+    "paraxial.d.ts",
+    "paraxial.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-paraxial-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }

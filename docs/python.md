@@ -1,10 +1,41 @@
-# Python ctypes package
+# Python package (pyo3 module and ctypes layer)
 
 ## Status
 
-`python/ricemath_paraxial/` is a source package, not published. There is no wheel
-or installation from a package index. It uses the Python standard library only
-at runtime and loads the shared C library from this repository.
+`python/pyrmparaxial/` is the import package `pyrmparaxial`. The wheel uses the compiled
+pyo3 module: each platform wheel holds the compiled pyo3 module `pyrmparaxial._native_pyo3`
+(built by maturin from `python/pyo3/`, stable ABI `abi3`, CPython 3.11 and later), and
+`import pyrmparaxial` uses it. The wheel also holds the ctypes layer: the Python files
+`_native.py`, `_functions.py` and `_errors.py` and the shared C library in `pyrmparaxial/_lib/`.
+The package uses the ctypes layer only when the pyo3 module cannot be imported (for example a
+source checkout on `PYTHONPATH` without a built module). Both layers have the same public names,
+signatures and error classes. At runtime the package uses the Python standard library only.
+
+## Install
+
+```sh
+pip install pyrmparaxial
+```
+
+```python
+import pyrmparaxial
+```
+
+A wheel is built for one platform (`cp311-abi3-<platform>`); it is never `-any`.
+To build a wheel from this repository, build the C library, copy it and the licence files into
+`python/` (both copies are ignored by git), then run maturin (the same commands as `tools/gate.sh`):
+
+```sh
+cargo build --offline --locked -p ricemath-paraxial-capi --release
+mkdir -p python/pyrmparaxial/_lib
+cp target/release/libricemath_paraxial_capi.so python/pyrmparaxial/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+(cd python && python3 -m maturin build --release --offline --locked --target-dir ../target/pyo3 --out ../target/pyo3-wheels)
+```
+
+`.github/workflows/wheels.yml` builds the same wheel with maturin-action for Linux (x86_64,
+aarch64), macOS (x86_64, arm64) and Windows (AMD64), and replays the fixtures through the
+installed pyo3 module. It has no publish step and no secret.
 
 ## Why ctypes
 
@@ -32,13 +63,15 @@ PYTHONPATH=python RICEMATH_PARAXIAL_LIB=/absolute/path/libricemath_paraxial_capi
 ```
 
 The override is resolved at import time. An unavailable library raises
-`LibraryNotFoundError` with the override and default lookup location.
-`ricemath_paraxial.__version__` reports the loaded C library's version.
+`LibraryNotFoundError` with the override, the wheel location and the default
+lookup location. The lookup order is `RICEMATH_PARAXIAL_LIB` (when set, the only
+candidate), then `_lib/` next to `_native.py` (installed wheel), then `target/release/`.
+`pyrmparaxial.__version__` reports the loaded C library's version.
 The [C library document](c-api.md) describes its build modes and ABI.
 
 ## API
 
-Import with `import ricemath_paraxial as rp`. Functions accept positional or
+Import with `import pyrmparaxial as rp`. Functions accept positional or
 keyword arguments with the names in their Python signatures. Use consistent
 length units, inverse length for curvature, radians for angles, and vacuum
 wavelength unless the function's core convention says otherwise. Light travels
@@ -221,7 +254,7 @@ It prints the same lines and numeric formats as the
 [C example](../capi/examples/example.c). `python/tests/test_example.py` runs the
 Python program in a subprocess and compares its complete output with this
 nonempty block and with the C document's output block. It also checks that the
-API tables above contain every name in `ricemath_paraxial.__all__`.
+API tables above contain every name in `pyrmparaxial.__all__`.
 
 <!-- expected output of python/examples/example.py -->
 ```text

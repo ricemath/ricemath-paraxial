@@ -9,9 +9,9 @@ from dataclasses import astuple, dataclass, is_dataclass, replace
 from pathlib import Path
 from unittest.mock import patch
 
-import ricemath_paraxial as rp
-from ricemath_paraxial import _errors, _functions
-from ricemath_paraxial._native import Detail
+import pyrmparaxial as rp
+from pyrmparaxial import _errors, _functions
+from pyrmparaxial._native import Detail
 
 
 def require(value: object, message: str = "replay check failed") -> None:
@@ -224,6 +224,22 @@ def test_fixture_rows_replay() -> None:
     )
 
 
+def test_backend_is_pyo3_when_required() -> None:
+    """Given PYRMPARAXIAL_REQUIRE_PYO3=1, when imported, then the replay runs through pyo3."""
+    backend = vars(rp)["_backend"]
+    if os.environ.get("PYRMPARAXIAL_REQUIRE_PYO3") != "1":
+        require(backend is None or backend.__spec__.name == "pyrmparaxial._native_pyo3")
+        return
+    require(backend is not None, "the pyo3 module pyrmparaxial._native_pyo3 is not in use")
+    require(backend.__spec__.name == "pyrmparaxial._native_pyo3", backend.__spec__.name)
+    # Every public function of the replay is the pyo3 function, not a ctypes wrapper.
+    for name, (twins, _, _) in FUNCTIONS.items():
+        for function in twins:
+            if function is not None:
+                require(function is getattr(backend, function.__name__), name)
+                require(type(function).__name__ == "builtin_function_or_method", name)
+
+
 def test_every_function_covered() -> None:
     """Given the stream, when counted, then cover every function and match END."""
     source = Path(__file__).resolve().parents[2] / "wasm/src/lib.rs"
@@ -280,10 +296,11 @@ def test_comparison_detects_differences() -> None:
 def test_rare_status_codes_decode() -> None:
     """Given C rare statuses, when checked, then preserve exception type and details."""
     header = (Path(__file__).resolve().parents[2] / "capi/include/ricemath_paraxial.h").read_text()
+    # The ctypes layer raises its own classes; with the pyo3 module in use, rp names pyo3 classes.
     for constant, kind_name, exception in (
-        ("NULL_POINTER", "null_pointer", rp.NullPointerError),
-        ("PANIC", "panic", rp.PanicError),
-        ("UNKNOWN_ERROR", "unknown_error", rp.UnknownError),
+        ("NULL_POINTER", "null_pointer", _errors.NullPointerError),
+        ("PANIC", "panic", _errors.PanicError),
+        ("UNKNOWN_ERROR", "unknown_error", _errors.UnknownError),
     ):
         match = re.search(rf"#define RM_PARAXIAL_{constant} (\d+)", header)
         require(match is not None, constant)
@@ -294,9 +311,10 @@ def test_rare_status_codes_decode() -> None:
             detail.code, detail.field, detail.reason = status, b"out", b"synthetic failure"
             try:
                 _errors.check(status, detail)
-            except rp.ParaxialError as error:
+            except _errors.ParaxialError as error:
                 require(type(error) is exception, constant)
-                require(isinstance(error, rp.ParaxialError), constant)
+                # The same error class name is public in the package, whichever layer is in use.
+                require(hasattr(rp, type(error).__name__), constant)
                 require(
                     (error.status, int(error.kind), error.kind_name) == (status, kind, kind_name),
                 )

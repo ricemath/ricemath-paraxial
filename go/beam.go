@@ -46,7 +46,7 @@ func TransformQ[T Float](m RayMatrix[T], q Complex[T]) (Complex[T], error) {
 
 // WaistAfterSystem applies the q law to -position+i*pi*n*w0²/wavelength,
 // returning radius=sqrt(wavelength*Im(q')/(pi*nOut)) and position=-Re(q'). Lengths share a unit; wavelength is in vacuum, indices dimensionless. Invalid inputs give ErrInvalidInput; nonphysical/nonfinite results give ErrNoValue.
-func WaistAfterSystem[T Float](m RayMatrix[T], waist Waist[T], wavelength T, indexIn T, indexOut T) (Waist[T], error) {
+func WaistAfterSystem[T Float](m RayMatrix[T], waist Waist[T], wavelength, indexIn, indexOut T) (Waist[T], error) {
 	if e := cmp.Or(checkMatrix("m", m), invalidWhen(!isFinite(waist.Radius) || waist.Radius <= 0, "waist", "the radius must be finite and greater than 0"), invalidWhen(!isFinite(waist.Position), "waist", "the position must be finite"), checkNamed(checkPositive[T], "wavelength index_in index_out", wavelength, indexIn, indexOut)); e != nil {
 		return Waist[T]{}, e
 	}
@@ -64,7 +64,7 @@ func WaistAfterSystem[T Float](m RayMatrix[T], waist Waist[T], wavelength T, ind
 
 // ModeOverlap returns 4*Im(q1)*Im(q2)/|q1-conj(q2)|², dimensionless power
 // coupling for coaxial beams in one medium and length unit. Invalid q1/q2 gives ErrInvalidInput; nonfinite results give ErrNoValue.
-func ModeOverlap[T Float](q1 Complex[T], q2 Complex[T]) (T, error) {
+func ModeOverlap[T Float](q1, q2 Complex[T]) (T, error) {
 	if e := cmp.Or(checkQ("q1", q1), checkQ("q2", q2)); e != nil {
 		return 0, e
 	}
@@ -81,7 +81,7 @@ func ModeOverlap[T Float](q1 Complex[T], q2 Complex[T]) (T, error) {
 
 // ModeMatchingDistances returns (f+(w1/w2)X,f+(w2/w1)X), where
 // X=sqrt((f-f0)(f+f0)), f0=pi*n*w1*w2/wavelength. All lengths share a unit; wavelength is in vacuum. Nonpositive/nonfinite inputs give ErrInvalidInput; f<f0 or nonfinite results give ErrNoValue.
-func ModeMatchingDistances[T Float](waistIn T, waistOut T, focalLength T, wavelength T, index T) (T, T, error) {
+func ModeMatchingDistances[T Float](waistIn, waistOut, focalLength, wavelength, index T) (T, T, error) {
 	if e := checkNamed(checkPositive[T], "waist_in waist_out focal_length wavelength index", waistIn, waistOut, focalLength, wavelength, index); e != nil {
 		return 0, 0, e
 	}

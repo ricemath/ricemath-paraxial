@@ -91,7 +91,11 @@ func inputs(fn any, a []float64) []reflect.Value {
 func evaluate(fn any, a []float64, variant string) (float64, error) {
 	out := reflect.ValueOf(fn).Call(inputs(fn, a))
 	if last := out[len(out)-1]; !last.IsNil() {
-		return 0, last.Interface().(error)
+		err, ok := last.Interface().(error)
+		if !ok {
+			panic("last result is not an error")
+		}
+		return 0, err
 	}
 	v := out[0]
 	if v.Kind() == reflect.Struct {

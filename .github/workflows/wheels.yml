@@ -1,0 +1,86 @@
+# Platform wheels of pyrmparaxial (python/), built with maturin: each wheel holds the pyo3 module
+# pyrmparaxial._native_pyo3 (abi3, CPython 3.11 and later) and the ctypes layer with the C library
+# of capi/ in pyrmparaxial/_lib/.
+# Builds and tests only: the wheels are kept as workflow artifacts. There is no publish step
+# and no secret; the owner uploads to PyPI by hand.
+# Action pins: owner-verified 2026-12-07 with git ls-remote.
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+            library: libricemath_paraxial_capi.so
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+            library: libricemath_paraxial_capi.so
+          - os: macos-13
+            arch: x86_64
+            library: libricemath_paraxial_capi.dylib
+          - os: macos-14
+            arch: arm64
+            library: libricemath_paraxial_capi.dylib
+          - os: windows-2022
+            arch: AMD64
+            library: ricemath_paraxial_capi.dll
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # The ctypes layer: the release C library and the licence files go into python/ before
+      # maturin packs the wheel. The fixture results feed the replay test below.
+      - name: C library, licence files and fixture results
+        run: |
+          cargo build --release --locked -p ricemath-paraxial-capi
+          mkdir -p python/pyrmparaxial/_lib target/python
+          cp "target/release/${{ matrix.library }}" python/pyrmparaxial/_lib/
+          cp LICENSE-MIT LICENSE-APACHE python/
+          cargo run --locked --quiet -p ricemath-paraxial-wasm --example fixture_results \
+            > target/python/fixture_results.tsv
+      # Linux: manylinux_2_28 container; the C library above is built on the runner, so it is
+      # checked with the auditwheel step of maturin. macOS and Windows build on the runner.
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          command: build
+          args: --release --locked --out ../wheelhouse
+          manylinux: "2_28"
+          before-script-linux: |
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            source "$HOME/.cargo/env"
+            cargo build --release --locked -p ricemath-paraxial-capi --manifest-path ../Cargo.toml
+            cp ../target/release/libricemath_paraxial_capi.so pyrmparaxial/_lib/
+      # The replay test, against the installed wheel and through the pyo3 module.
+      - name: Install the wheel and replay the fixtures through pyo3
+        run: |
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python.exe ]; then PY=wheel-venv/Scripts/python.exe; else PY=wheel-venv/bin/python; fi
+          "$PY" -m pip install --quiet pytest
+          "$PY" -m pip install --no-deps --no-index --find-links wheelhouse pyrmparaxial
+          mkdir -p wheel-run
+          cd wheel-run
+          PYRMPARAXIAL_REQUIRE_PYO3=1 RICEMATH_PARAXIAL_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" \
+            "../$PY" -m pytest -q -p no:cacheprovider --rootdir . "$GITHUB_WORKSPACE/python/tests/test_replay.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

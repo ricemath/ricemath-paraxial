@@ -179,7 +179,7 @@ func TestThickLensMatrixInputErrors(t *testing.T) {
 	lensInputErrors[float32](t)
 }
 
-// Given a contact doublet, its powers sum and cancel first-order axial colour.
+// Given a contact doublet, its powers sum and cancel first-order axial color.
 func chromaticProperties[T Float](t *testing.T) {
 	assertClose := func(e, s T) { check(t, within(math.Abs(float64(e)), 16*eps[T]()*float64(s)), e, s) }
 	for i := 20; i < 95; i++ {

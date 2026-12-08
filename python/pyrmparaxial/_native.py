@@ -7,10 +7,7 @@ import sys
 from dataclasses import make_dataclass
 from pathlib import Path
 
-
-class LibraryNotFoundError(OSError):
-    """The selected shared library could not be loaded."""
-
+from ._library import LibraryNotFoundError
 
 FIELDS = {
     "RayMatrix": "a b c d",
@@ -28,7 +25,7 @@ PUBLIC_TYPES = {
     name: make_dataclass(name, [(f, float) for f in fields.split()], frozen=True)
     for name, fields in FIELDS.items()
 }
-STRUCTS = {
+STRUCTS: dict[tuple[str, str], type[ct.Structure]] = {
     (name, suffix): type(
         name + suffix,
         (ct.Structure,),
@@ -144,21 +141,32 @@ PROTOTYPES.update(
 
 
 def load() -> ct.CDLL:
-    """Load the explicit override, or the repository release library."""
+    """Load the explicit override, the library of an installed wheel, or the repository build.
+
+    An explicit ``RICEMATH_PARAXIAL_LIB`` is the only candidate when it is set.
+    """
     filename = {
         "darwin": "libricemath_paraxial_capi.dylib",
         "win32": "ricemath_paraxial_capi.dll",
     }.get(sys.platform, "libricemath_paraxial_capi.so")
-    default = Path(__file__).resolve().parents[2] / "target/release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    default = here.parents[1] / "target/release" / filename
     selected = os.environ.get("RICEMATH_PARAXIAL_LIB")
+    wheel_or_default = bundled if bundled.is_file() else default
+    candidate = Path(selected).resolve() if selected else wheel_or_default
     try:
-        library = ct.CDLL(str(Path(selected).resolve() if selected else default))
+        library = ct.CDLL(str(candidate))
     except OSError as error:
-        msg = f"Cannot load RICEMATH_PARAXIAL_LIB={selected!r}; default location: {default}"
+        msg = (
+            f"Cannot load RICEMATH_PARAXIAL_LIB={selected!r}; "
+            f"wheel location: {bundled}; default location: {default}"
+        )
         raise LibraryNotFoundError(msg) from error
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_paraxial_" + name)
-        function.restype, function.argtypes = result, arguments
+        for attribute, value in (("restype", result), ("argtypes", arguments)):
+            setattr(function, attribute, value)  # ctypes reads these attributes at call time.
     return library
 
 

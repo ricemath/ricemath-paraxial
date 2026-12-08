@@ -107,4 +107,5 @@ export interface Paraxial {
   readonly f32: Precision;
 }
 
-export declare function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Paraxial>;
+/** Load the module; with no argument, the .wasm file packaged next to paraxial.js. */
+export declare function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Paraxial>;

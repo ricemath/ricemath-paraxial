@@ -59,8 +59,6 @@ EXCEPTIONS = {
 def check(code: int, detail: Detail) -> None:
     """Raise the exception corresponding to a nonzero C status."""
     if code:
-        raise EXCEPTIONS[
-            ("InvalidInputError", "NoValueError", "NullPointerError", "PanicError", "UnknownError")[
-                (code & 255) - 1
-            ]
+        raise (InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError)[
+            (code & 255) - 1
         ](code, detail)

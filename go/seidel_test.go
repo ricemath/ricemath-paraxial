@@ -45,7 +45,7 @@ func systemSeidelCall[T Float](name, input string) ([]T, error) {
 }
 
 // Given generated system/thin-lens tables, when replayed, check O, X, errors and surface route P.
-func seidelDataReplay[T Float](t *testing.T, file string, expected int, expectedErrors int) {
+func seidelDataReplay[T Float](t *testing.T, file string, expected, expectedErrors int) {
 	file, rows := replayTable[T](file)
 	r, counts := replayReport{}, map[string]int{}
 	for _, row := range rows {
@@ -104,7 +104,7 @@ func seidelTests[T Float](t *testing.T) {
 	stationarySeidel[T](t)
 }
 
-// Given equal indices, a flat surface or a chief through centre, when summed, the respective terms vanish.
+// Given equal indices, a flat surface or a chief through center, when summed, the respective terms vanish.
 func TestSurfaceSeidelZeroProperties(t *testing.T) {
 	marginal, chief := NewRay(0.02, -0.03), NewRay(0.01, 0.04)
 	for _, c := range []float64{-4, 0, 2} {
@@ -117,7 +117,7 @@ func TestSurfaceSeidelZeroProperties(t *testing.T) {
 	}
 	check(t, abs(must(SurfaceSeidel(0, 1, 1.5, marginal, chief)).Petzval) <= 0, "flat Petzval")
 	s := must(SurfaceSeidel(2, 1, 1.5, NewRay(0.02, -0.04), chief))
-	check(t, isFinite(s.Distortion) && abs(s.Distortion) > 0 && abs(s.Spherical) <= 0, "marginal through centre", s)
+	check(t, isFinite(s.Distortion) && abs(s.Distortion) > 0 && abs(s.Spherical) <= 0, "marginal through center", s)
 	assertWidths(t, "surface_seidel", "2;1;1.5;0.02;-0.03;0.01;0.04", seidelCall[float64], seidelCall[float32])
 }
 
