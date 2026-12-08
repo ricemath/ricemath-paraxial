@@ -7,7 +7,7 @@ same 35 functions as the other bindings, named `PARAXIAL.<ID>`, to Excel.
 
 - 64-bit Excel for Windows only. A 32-bit Excel build does not load it.
 - The add-in is **not signed** and **not published**. Owner decision D55 (2026-12-02): the XLL is never code-signed.
-- Version 0.1.0 is built from a local checkout. There is no download.
+- Version 0.1.1 is built from a local checkout. There is no download.
 
 ## Which route
 
