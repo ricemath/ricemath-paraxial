@@ -1,0 +1,2 @@
+- Plan: replace liboctave-dev with octave-dev in .github/workflows/gate-setup.sh only; run tools/gate.sh.
+- Edited line 7; next run gate.
