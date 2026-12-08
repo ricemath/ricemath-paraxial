@@ -1,5 +1,5 @@
-//! The pyo3 extension module `pyrmparaxial._native_pyo3`: the exception classes of the ctypes
-//! layer (`python/pyrmparaxial/_errors.py`) and one mapping from each Rust error to them.
+//! The pyo3 extension module `pyrmathparaxial._native_pyo3`: the exception classes of the ctypes
+//! layer (`python/pyrmathparaxial/_errors.py`) and one mapping from each Rust error to them.
 //!
 //! A class has the same name, bases, fields and status number as in `_errors.py`. The status
 //! number is the C status: the kind in the low byte and the one-based argument position above it.
@@ -95,7 +95,7 @@ _FIELDS = {
 }
 for _name, _fields in _FIELDS.items():
     globals()[_name] = make_dataclass(
-        _name, [(f, float) for f in _fields.split()], frozen=True, module="pyrmparaxial"
+        _name, [(f, float) for f in _fields.split()], frozen=True, module="pyrmathparaxial"
     )
 "#;
 
@@ -110,7 +110,7 @@ fn classes(py: Python<'_>) -> PyResult<&Bound<'_, PyModule>> {
                 py,
                 CLASS_SOURCE,
                 c"_native_pyo3.py",
-                c"pyrmparaxial._native_pyo3",
+                c"pyrmathparaxial._native_pyo3",
             )
             .map(Bound::unbind)
         })
@@ -229,7 +229,7 @@ fn raise_error(py: Python<'_>, kind: &str, inputs: &str) -> PyResult<()> {
     Err(to_pyerr(py, &error, &names)?)
 }
 
-/// The module `pyrmparaxial._native_pyo3`.
+/// The module `pyrmathparaxial._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {

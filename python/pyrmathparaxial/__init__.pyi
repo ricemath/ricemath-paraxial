@@ -11,7 +11,7 @@ from ._errors import ParaxialError as ParaxialError
 from ._errors import UnknownError as UnknownError
 from ._library import LibraryNotFoundError as LibraryNotFoundError
 
-# The functions come from pyrmparaxial._native_pyo3 when it is present, else from the ctypes
+# The functions come from pyrmathparaxial._native_pyo3 when it is present, else from the ctypes
 # layer; both have the signatures below.
 
 __version__: str

@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmparaxial as rp
+import pyrmathparaxial as rp
 from test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -13,7 +13,7 @@ if _backend is not None:
     _PUBLIC = {
         name: value
         for name, value in vars(_backend).items()
-        if not name.startswith("_") and name not in {"pyrmparaxial", "make_dataclass", "IntEnum"}
+        if not name.startswith("_") and name not in {"pyrmathparaxial", "make_dataclass", "IntEnum"}
     }
 else:
     from . import _errors
