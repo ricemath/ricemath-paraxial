@@ -1,30 +1,34 @@
 # ricemath-paraxial
 
-Compute paraxial optics in Rust for engineers and scientists: ABCD ray transfer matrices, Gaussian beams and the q law, two-mirror laser resonators, lensmaker relations, cardinal points, and Seidel aberration sums.
+This crate calculates paraxial optics in Rust. It is for engineers and scientists who design lenses, laser beams and laser cavities.
+It gives ABCD ray transfer matrices, Gaussian beams and the q law, two-mirror laser resonators, lensmaker relations, cardinal points and Seidel aberration sums.
+It uses the first-order (small-angle) relations of the textbooks below, and the Seidel sums add third-order terms for one surface.
 
-## What you can compute
+- `no_std`: disable the default `std` feature for microcontrollers.
+- No allocation.
+- No unsafe code.
+- `f32` and `f64` through the sealed `Float` trait.
+- Transcendental operations use `libm` in both modes, so the result bits are the same on every platform.
 
-Use the [guide index and question-to-function map](docs/guide/index.md) to choose a function.
+## Install
 
-- [Trace rays through ABCD matrices](docs/guide/trace-rays-through-abcd-matrices.md): propagation, lenses, mirrors, and refracting surfaces.
-- [Compute Gaussian beam radius and curvature](docs/guide/gaussian-beam-radius-and-curvature.md): Rayleigh range, Gouy phase, divergence, and waist recovery.
-- [Propagate a Gaussian beam through an optical system](docs/guide/gaussian-beam-through-optical-system.md): complex q parameter and output waist.
-- [Compute two-mirror laser cavity modes](docs/guide/two-mirror-laser-cavity-modes.md): stability, waist, mirror spots, and one-pass Gouy phase.
-- [Compute lens images and cardinal points](docs/guide/lens-images-and-cardinal-points.md): thick lens matrices and focal lengths, thin lens images, and system reference points.
-- [Compute Seidel surface aberration sums](docs/guide/seidel-surface-aberration-sums.md): spherical aberration, coma, astigmatism, Petzval curvature, and distortion.
-
-## Install and trace a ray
-
-Version 0.1.0 is ready for the owner's publish but is not published. Use a local checkout for now:
-
-```toml
-[dependencies]
-ricemath-paraxial = { path = "../ricemath-paraxial-rust" }
+```sh
+cargo add ricemath-paraxial
 ```
 
-Adjust the path to the checkout. This example traces a parallel ray through a thin lens to its focal plane.
-Run it in a function returning `Result<(), ricemath_paraxial::Error>`; the complete test is
-[`readme_block_1`](tests/doc_examples.rs).
+Or add this line to the `[dependencies]` section of Cargo.toml:
+
+```toml
+ricemath-paraxial = "0.1"
+```
+
+For `no_std`, use `ricemath-paraxial = { version = "0.1", default-features = false }`.
+
+## Example
+
+This example traces a parallel ray through a thin lens to its focal plane.
+Run it in a function that returns `Result<(), ricemath_paraxial::Error>`.
+The complete test is [`readme_block_1`](tests/doc_examples.rs).
 
 ```rust
 use ricemath_paraxial::{Ray, propagation, system_matrix, thin_lens, trace_ray};
@@ -39,16 +43,27 @@ assert!(image_ray.height.abs() < 1e-18);
 Ok(())
 ```
 
+## What you can calculate
+
+Use the [guide index and question-to-function map](docs/guide/index.md) to find a function.
+
+- [Trace rays through ABCD matrices](docs/guide/trace-rays-through-abcd-matrices.md): propagation, lenses, mirrors and refracting surfaces.
+- [Compute Gaussian beam radius and curvature](docs/guide/gaussian-beam-radius-and-curvature.md): Rayleigh range, Gouy phase, divergence and waist recovery.
+- [Propagate a Gaussian beam through an optical system](docs/guide/gaussian-beam-through-optical-system.md): complex q parameter and output waist.
+- [Compute two-mirror laser cavity modes](docs/guide/two-mirror-laser-cavity-modes.md): stability, waist, mirror spots and one-pass Gouy phase.
+- [Compute lens images and cardinal points](docs/guide/lens-images-and-cardinal-points.md): thick lens matrices and focal lengths, thin lens images and system reference points.
+- [Compute Seidel surface aberration sums](docs/guide/seidel-surface-aberration-sums.md): spherical aberration, coma, astigmatism, Petzval curvature and distortion.
+
 ## Function index
 
-All functions below are re-exported at the crate root in [`src/lib.rs`](src/lib.rs).
-Each returns `Result<value, Error>` and accepts either `f32` or `f64` through the sealed `Float` trait.
+The crate root ([`src/lib.rs`](src/lib.rs)) re-exports all the functions below.
+Each function returns `Result<value, Error>` and accepts `f32` or `f64` through the sealed `Float` trait.
 
-Units: choose one length unit, written **L** below (for example metres). Use it for every length and wavelength.
-Curvature is inverse length, **1/L**; refractive indices and magnifications are dimensionless.
-Angles are radians; ray slope is `dy/dz`, a dimensionless ratio equal to the paraxial angle.
-For every ABCD matrix, A and D are dimensionless, B has units L, and C has units 1/L.
-Beam radii are `1/e²` intensity radii. Wavelengths are vacuum wavelengths except for the cavity convention below.
+Units: choose one length unit, written **L** below (for example metres). Use it for all lengths and wavelengths.
+Curvature is inverse length, **1/L**. Refractive indices and magnifications have no dimension.
+Angles are radians. Ray slope is `dy/dz`, a ratio equal to the paraxial angle.
+In each ABCD matrix, A and D have no dimension, B has units L and C has units 1/L.
+Beam radii are `1/e²` intensity radii. Wavelengths are vacuum wavelengths, except for the cavity rule below.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -80,77 +95,88 @@ Beam radii are `1/e²` intensity radii. Wavelengths are vacuum wavelengths excep
 
 ## Errors and input rules
 
-Every function returns the non-exhaustive [`Error`](src/error.rs) type on failure.
-`Error::InvalidInput { name, reason }` identifies the first invalid argument in signature order.
-All numeric inputs must be finite. Radii, wavelengths, Rayleigh ranges, indices, and cavity lengths
-must be positive. Focal lengths must be nonzero; lens thickness must be nonnegative.
-`transform_q` requires finite q with positive imaginary part. Structured inputs use their argument name in errors.
+All functions return the non-exhaustive [`Error`](src/error.rs) type when they fail.
+`Error::InvalidInput { name, reason }` names the first invalid argument in signature order.
+All numeric inputs must be finite. Radii, wavelengths, Rayleigh ranges, indices and cavity lengths must be positive.
+Focal lengths must be nonzero. Lens thickness must be nonnegative.
+`transform_q` requires a finite q with a positive imaginary part. Structured inputs use their argument name in errors.
 
-`Error::NoValue { reason }` means valid inputs have no finite result: an afocal focal length or cardinal
-points, an object in the focal plane, an unstable cavity, a zero q-law denominator, a nonpositive output
-Im q in `waist_after_system`, or a nonfinite computed result. See [`spec/`](spec/) for per-function rules.
-A cavity is stable for `0 < g1 g2 < 1`; other boundary cases return `NoValue`, except the symmetric
-confocal limit at exactly `g1 = g2 = 0`. Cavity functions assume index 1; supply λ0/n in another medium.
+`Error::NoValue { reason }` means that valid inputs have no finite result. Examples: an afocal focal length or afocal cardinal points,
+an object in the focal plane, an unstable cavity, a zero q-law denominator, a nonpositive output Im q in `waist_after_system`,
+or a nonfinite computed result. The [specifications](spec/) give the rules of each function.
+A cavity is stable for `0 < g1 g2 < 1`. Other boundary cases return `NoValue`, except the symmetric confocal limit at exactly `g1 = g2 = 0`.
+Cavity functions assume index 1. In another medium, supply λ0/n.
 
-Light travels along increasing z. Surface curvature is positive when its centre lies after the surface;
-mirror curvature is positive for a concave mirror. Mirrors are unfolded. A negative `Waist.position`
-places the waist before its reference plane. The complex beam parameter is q = z + i zR.
-These are small-angle, first-order relations; Seidel sums add third-order terms for one surface.
-Large angles and a far-field divergence that is not small fall outside the paraxial model.
+Light travels along increasing z. Surface curvature is positive when its centre is after the surface.
+Mirror curvature is positive for a concave mirror. Mirrors are unfolded.
+A negative `Waist.position` puts the waist before its reference plane. The complex beam parameter is q = z + i zR.
+These are small-angle, first-order relations. The Seidel sums add third-order terms for one surface.
+Large angles and a far-field divergence that is not small are outside the paraxial model.
 
-Select the numeric type with an input suffix such as `0.1_f32` or `0.1_f64`; there is no implicit type conversion.
-Disable the default `std` feature for `no_std`:
+## Number types
 
-```toml
-[dependencies]
-ricemath-paraxial = { path = "../ricemath-paraxial-rust", default-features = false }
-```
-
-The crate allocates nothing. Transcendental operations use `libm` through `Float` in both modes.
+Select the number type with an input suffix such as `0.1_f32` or `0.1_f64`. There is no implicit type conversion.
+The crate allocates nothing. Transcendental operations use `libm` through `Float`, with and without `std`.
 
 ## Accuracy and validation
 
 The [validation report](docs/validation-report.json) covers all 25 functions: 1,335 f64 rows (199 error rows) and 1,324 f32 rows (204 error rows).
-Route O compares successful results with mpmath at 60 digits; independent route S calculations check the oracle relations, with higher precision for some cases.
-Route X supplies numpy float64 checks for 938 f64 rows and 934 f32 rows; unavailable or ill-conditioned reference values are excluded.
-Route P checks identities and physical properties in the Rust tests; the report does not count those checks.
-The bound is |y − o| ≤ 16 eps scale, with eps = 2⁻⁵² for f64 and 2⁻²³ for f32; scale includes input sensitivity as defined in [PLAN.md C8](PLAN.md#design-points).
-The largest reported fractions of that bound are 0.927 (f64) and 0.770 (f32); these are fixture results, not a uniform relative-error guarantee.
+Route O compares successful results with mpmath at 60 digits. Independent route S calculations check the oracle relations, some with higher precision.
+Route X supplies numpy float64 checks for 938 f64 rows and 934 f32 rows. It excludes unavailable and ill-conditioned reference values.
+Route P checks identities and physical properties in the Rust tests. The report does not count these checks.
+The bound is |y − o| ≤ 16 eps scale, with eps = 2⁻⁵² for f64 and 2⁻²³ for f32. Scale includes input sensitivity as [PLAN.md C8](PLAN.md#design-points) defines it.
+The largest reported fractions of that bound are 0.927 (f64) and 0.770 (f32). These are fixture results, not a uniform relative-error guarantee.
 
-## C library
+## Other languages
 
-The C library `capi/` exposes every function in f64 and f32 with the bits of the Rust result, also without `std` for microcontrollers.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and calling it.
+### Python
 
-## JavaScript and WebAssembly
-
-The WebAssembly module and JavaScript wrapper expose every function in f64 and f32 for Node 22 and browsers.
-They are not published; see [docs/wasm.md](docs/wasm.md) for the build steps and a runnable Node example.
-
-A pure Go port of every function is in `go/` (package `paraxial`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-- [Excel XLL](docs/excel-xll.md)
-- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
-- Perl binding (FFI::Platypus, not on CPAN): [docs/perl.md](docs/perl.md).
-
-## Python
-
+The repository of this crate also contains a binding over the C library for Python (import package `pyrmathparaxial`).
+Status: partial. See [docs/python.md](docs/python.md).
 The package `python/pyrmathparaxial/` calls the C library through standard-library ctypes.
 The PyPI package is `pyrmathparaxial` (platform wheels with the C library inside); see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
+### C
+
+The repository of this crate also contains a binding over the C library for C: `capi/` exposes each function in f64 and f32 with the bits of the Rust result, also without `std`.
+Only the C boundary uses `unsafe`. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (Node 22 and browsers).
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `paraxial`, standard library only, `float32` and `float64`).
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (Math::RiceMath::Paraxial, through FFI::Platypus).
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (64-bit Excel for Windows).
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (one C MEX gateway).
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+>
 ## Citations and licence
 
 The [specifications](spec/) record these formula citations with `read: none` and `locator: missing`:
 
-- A. E. Siegman, *Lasers*, and H. Kogelnik and T. Li, *Laser beams and resonators*: ABCD matrices, Gaussian beams, q law, and resonators.
+- A. E. Siegman, *Lasers*, and H. Kogelnik and T. Li, *Laser beams and resonators*: ABCD matrices, Gaussian beams, q law and resonators.
 - M. Born and E. Wolf, *Principles of Optics*: lensmaker relations and cardinal points.
 - W. T. Welford, *Aberrations of Optical Systems*: Seidel surface sums.
 
 No source text was read for the formulas. The specs also record mpmath 1.4.1 (BSD-3-Clause),
 `read: none`, locator “routes O and S of the generator; documentation only”.
-The validation descriptions name numpy 2.5.5 for route X; its licence is BSD-3-Clause.
+The validation descriptions name numpy 2.5.5 for route X. Its licence is BSD-3-Clause.
 See [PROVENANCE.md](PROVENANCE.md) for source use and [NOTICE](NOTICE) for third-party notices.
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
-
-- [Excel XLL](docs/excel-xll.md)
