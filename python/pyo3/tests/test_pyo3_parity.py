@@ -19,12 +19,12 @@ from collections.abc import Callable
 from dataclasses import astuple, fields
 from types import ModuleType, SimpleNamespace
 
-import pyrmparaxial
+import pyrmathparaxial
 import pytest
-from pyrmparaxial import _errors, _functions, _native
+from pyrmathparaxial import _errors, _functions, _native
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-NAME = "pyrmparaxial._native_pyo3"
+NAME = "pyrmathparaxial._native_pyo3"
 # Scalar inputs that give results and errors (NaN, zero, negative, out of domain).
 SCALARS = (math.nan, math.inf, 0.0, -1.0, 0.5, 2.0)
 ERROR_FIELDS = ("status", "name", "reason", "position", "expected", "found", "kind_name")
@@ -37,12 +37,12 @@ def require(value: object, message: str = "pyo3 parity check failed") -> None:
 
 
 def load_native() -> ModuleType:
-    """Load the built extension once under its package name pyrmparaxial._native_pyo3."""
+    """Load the built extension once under its package name pyrmathparaxial._native_pyo3."""
     if isinstance(sys.modules.get(NAME), ModuleType):
         return sys.modules[NAME]
-    path = os.environ.get("PYRMPARAXIAL_PYO3_LIB")
+    path = os.environ.get("PYRMATHPARAXIAL_PYO3_LIB")
     if not path:
-        pytest.fail("PYRMPARAXIAL_PYO3_LIB names no built pyo3 module")
+        pytest.fail("PYRMATHPARAXIAL_PYO3_LIB names no built pyo3 module")
     loader = importlib.machinery.ExtensionFileLoader(NAME, path)
     spec = importlib.util.spec_from_file_location(NAME, path, loader=loader)
     if spec is None:
@@ -182,10 +182,10 @@ def test_bad_buffer_is_rejected(suffix: str, item: str, other: str) -> None:
 
 
 def reload_package(native: ModuleType | None) -> ModuleType:
-    """Run ``import pyrmparaxial`` again with the pyo3 module present or absent."""
-    vars(pyrmparaxial).pop("_native_pyo3", None)
+    """Run ``import pyrmathparaxial`` again with the pyo3 module present or absent."""
+    vars(pyrmathparaxial).pop("_native_pyo3", None)
     sys.modules[NAME] = native  # type: ignore[assignment]
-    return importlib.reload(pyrmparaxial)
+    return importlib.reload(pyrmathparaxial)
 
 
 def test_pyo3_module_is_used_when_present() -> None:
@@ -216,7 +216,7 @@ def test_ctypes_fallback_when_pyo3_is_absent() -> None:
 
 def test_stubs_match_the_module() -> None:
     """Each public function of the pyo3 module has a stub with the same parameter names."""
-    tree = ast.parse((ROOT / "python" / "pyrmparaxial" / "__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python" / "pyrmathparaxial" / "__init__.pyi").read_text())
     stubs: dict[str, list[str]] = {}
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):

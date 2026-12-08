@@ -10,7 +10,7 @@ import tomllib
 from types import ModuleType
 
 import pytest
-from pyrmparaxial import _errors, _native
+from pyrmathparaxial import _errors, _native
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 FIELDS = ("expected", "found", "index", "expected_value", "found_value")
@@ -25,14 +25,14 @@ def require(value: object, message: str = "pyo3 check failed") -> None:
 
 
 def load_native() -> ModuleType:
-    """Load the built extension once under its package name pyrmparaxial._native_pyo3."""
-    loaded = sys.modules.get("pyrmparaxial._native_pyo3")
+    """Load the built extension once under its package name pyrmathparaxial._native_pyo3."""
+    loaded = sys.modules.get("pyrmathparaxial._native_pyo3")
     if isinstance(loaded, ModuleType):
         return loaded
-    path = os.environ.get("PYRMPARAXIAL_PYO3_LIB")
+    path = os.environ.get("PYRMATHPARAXIAL_PYO3_LIB")
     if not path:
-        pytest.fail("PYRMPARAXIAL_PYO3_LIB names no built pyo3 module")
-    name = "pyrmparaxial._native_pyo3"
+        pytest.fail("PYRMATHPARAXIAL_PYO3_LIB names no built pyo3 module")
+    name = "pyrmathparaxial._native_pyo3"
     loader = importlib.machinery.ExtensionFileLoader(name, path)
     spec = importlib.util.spec_from_file_location(name, path, loader=loader)
     if spec is None:
