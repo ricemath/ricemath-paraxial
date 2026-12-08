@@ -23,8 +23,9 @@ fn readme_block_1() -> Result<(), ricemath_paraxial::Error> {
 fn readme_has_sections_root_functions_and_matching_examples() {
     let readme = include_str!("../README.md");
     let headings = [
-        "## What you can compute",
-        "## Install and trace a ray",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Function index",
         "## Errors and input rules",
         "## Accuracy and validation",
