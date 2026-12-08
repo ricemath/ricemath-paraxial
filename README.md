@@ -137,7 +137,7 @@ Status: partial. See [docs/python.md](docs/python.md).
 ### C
 
 The repository of this crate also contains a binding over the C library for C: `capi/` exposes each function in f64 and f32 with the bits of the Rust result, also without `std`.
-Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+Only the C boundary uses `unsafe`. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 ### WebAssembly and JavaScript
 
