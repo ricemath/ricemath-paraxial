@@ -7,26 +7,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathparaxial"
 version = "0.1.0"
-description = "Paraxial optics (ABCD matrices, Gaussian beams, cavities, lenses, Seidel sums) over the ricemath-paraxial Rust crate."
-readme = {content-type = "text/markdown", text = """
-# pyrmathparaxial
-
-Paraxial optics for Python: ABCD ray transfer matrices, Gaussian beams and the q law, two-mirror laser
-cavities, lenses, cardinal points and Seidel aberrations. Each platform wheel holds the compiled pyo3
-module `pyrmathparaxial._native_pyo3`, which `import pyrmathparaxial` uses. The wheel also holds the
-standard-library ctypes layer and its C library in `pyrmathparaxial/_lib/`, which is the fallback.
-
-```sh
-pip install pyrmathparaxial
-```
-
-```python
-import pyrmathparaxial as rp
-```
-
-Licence: MIT OR Apache-2.0. Source, API and examples: https://github.com/ricemath/ricemath-paraxial-rust
-(file `docs/python.md`).
-"""}
+description = "Calculate paraxial optics: ray matrices, Gaussian beams, laser cavities, lenses and Seidel aberrations."
+readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 # The pyo3 module uses the stable ABI of CPython 3.11 (pyo3 feature abi3-py311).
@@ -47,7 +29,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-paraxial-rust"
+Homepage = "https://github.com/ricemath/ricemath-paraxial"
+Documentation = "https://github.com/ricemath/ricemath-paraxial/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-paraxial"
+Issues = "https://github.com/ricemath/ricemath-paraxial/issues"
 
 [tool.maturin]
 bindings = "pyo3"
