@@ -1,3 +1,4 @@
 - Plan: replace liboctave-dev with octave-dev in .github/workflows/gate-setup.sh only; run tools/gate.sh.
 - Edited line 7; next run gate.
 - 2026-12-08T22:28:16Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/wheels.yml, docs/mutants/5-cavity-seidel.md, docs/python-wheels.md, docs/worker-notes/demand-4acb890faf6548acb4c923aeb2b2168f.md, tools/gate.sh.
+- 2026-12-08T22:29:16Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/wheels.yml, docs/mutants/5-cavity-seidel.md, docs/python-wheels.md, docs/worker-notes/demand-4acb890faf6548acb4c923aeb2b2168f.md, tools/gate.sh.
