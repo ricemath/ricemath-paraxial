@@ -42,21 +42,20 @@ def test_title_links_and_words(path: str) -> None:
     """Given a document, when read, then it has a title, good links and no work text."""
     text = read(path)
     require(text.startswith("# "), "no title")
-    for link in re.findall(r"\]\(([^)]*)\)", text):
-        if link.startswith(("https://", "#")):
-            continue
-        target = (ROOT / path).parent / link.split("#", 1)[0]
-        require(target.is_file(), f"broken link: {link}")
-    for banned in ("factory-progress", "dev-0", "owner", "path/to/"):
-        require(banned not in text, f"{path} contains {banned!r}")
+    folder = (ROOT / path).parent
+    # The pattern skips https links and anchors in the same page.
+    links = re.findall(r"\]\((?!https://|#)([^)#]*)", text)
+    broken = [link for link in links if not (folder / link).is_file()]
+    require(not broken, f"broken links: {broken}")
+    found = [word for word in ("factory-progress", "dev-0", "owner", "path/to/") if word in text]
+    require(not found, f"{path} contains {found}")
 
 
 def test_project_urls_and_readme_links() -> None:
     """Given pyproject.toml and the README, when read, then both link the documents."""
     urls = tomllib.loads(read("python/pyproject.toml"))["project"]["urls"]
-    expected = dict(DOCS)
-    if (ROOT / "CHANGELOG.md").is_file():
-        expected["Changelog"] = "CHANGELOG.md"
+    changelog = {"Changelog": "CHANGELOG.md"} if (ROOT / "CHANGELOG.md").is_file() else {}
+    expected = DOCS | changelog
     for key, path in expected.items():
         require(urls.get(key) == BASE + path, f"wrong URL {key}")
     readme = read("python/README.md")
