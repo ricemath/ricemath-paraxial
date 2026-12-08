@@ -7,3 +7,4 @@ tests/doc_examples.rs (README contract test) to the new headings. Then run the f
 - Python is partial (docs/python.md: seven core functions have no C export); the others are complete, not yet published.
 - Wrote README and tests/readme_for_users.rs; updated the heading list in doc_examples.rs. Focused tests pass.
 - Gate run 1 failed only on cargo fmt of the new test; applied the fmt diff by hand. Next: rerun gate.
+- 2026-12-08T15:40:44Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-ece3d8cdeb37452c88e15dba71313cb5.md, tests/doc_examples.rs, tests/readme_for_users.rs.
