@@ -43,6 +43,10 @@ except rp.InvalidInputError as error:
 The example prints this output:
 
 ```text
+height: 0.000000 m
+slope: -0.0200 rad
+Rayleigh range: 4.963 m
+error: invalid_input focal_length
 ```
 
 ## What you can calculate
