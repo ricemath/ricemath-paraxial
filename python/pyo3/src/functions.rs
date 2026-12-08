@@ -1,4 +1,4 @@
-//! Every public function of the ctypes layer (`python/pyrmparaxial/_native.py`), in f64 and f32
+//! Every public function of the ctypes layer (`python/pyrmathparaxial/_native.py`), in f64 and f32
 //! forms, grouped by source module. Each function has the same name and parameter names as in
 //! the ctypes layer, releases the GIL around the math, and raises the same error classes.
 use core::panic::AssertUnwindSafe;

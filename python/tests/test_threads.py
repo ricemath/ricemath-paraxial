@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import astuple, is_dataclass
 from time import monotonic
 
-import pyrmparaxial as rp
+import pyrmathparaxial as rp
 from test_replay import (
     FUNCTIONS,
     MISSING_C_EXPORTS,

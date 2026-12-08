@@ -2,4 +2,4 @@
 /LICENSE-MIT
 /LICENSE-APACHE
 # The C library of the ctypes layer, copied in before maturin packs the wheel.
-/pyrmparaxial/_lib/
+/pyrmathparaxial/_lib/

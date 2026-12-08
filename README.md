@@ -131,8 +131,10 @@ The largest reported fractions of that bound are 0.927 (f64) and 0.770 (f32). Th
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (import package `pyrmparaxial`).
+The repository of this crate also contains a binding over the C library for Python (import package `pyrmathparaxial`).
 Status: partial. See [docs/python.md](docs/python.md).
+The package `python/pyrmathparaxial/` calls the C library through standard-library ctypes.
+The PyPI package is `pyrmathparaxial` (platform wheels with the C library inside); see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 ### C
 
@@ -163,7 +165,7 @@ Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
 
 The repository of this crate also contains a binding over the C library for MATLAB and Octave (one C MEX gateway).
 Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
-
+>
 ## Citations and licence
 
 The [specifications](spec/) record these formula citations with `read: none` and `locator: missing`:
