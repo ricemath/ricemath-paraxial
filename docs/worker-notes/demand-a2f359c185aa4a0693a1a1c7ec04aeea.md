@@ -8,3 +8,4 @@ Document any equivalent mutant in docs/mutants/5-cavity-seidel.md. Tests only; n
 - 2026-12-08T21:27:44Z launcher: no commit for 60 s; 462 s elapsed. Files changed so far: docs/mutants/5-cavity-seidel.md, docs/worker-notes/demand-a2f359c185aa4a0693a1a1c7ec04aeea.md, src/cavity.rs, src/seidel.rs.
 - 2026-12-08T21:28:45Z launcher: no commit for 60 s; 523 s elapsed. Files changed so far: docs/mutants/5-cavity-seidel.md, docs/worker-notes/demand-a2f359c185aa4a0693a1a1c7ec04aeea.md, src/cavity.rs, src/seidel.rs.
 - 2026-12-08T21:29:45Z launcher: no commit for 60 s; 583 s elapsed. Files changed so far: docs/mutants/5-cavity-seidel.md, docs/worker-notes/demand-a2f359c185aa4a0693a1a1c7ec04aeea.md, src/cavity.rs, src/seidel.rs.
+- 2026-12-08T21:31:16Z launcher: no commit for 60 s; 674 s elapsed. Files changed so far: docs/mutants/5-cavity-seidel.md, docs/worker-notes/demand-a2f359c185aa4a0693a1a1c7ec04aeea.md.
