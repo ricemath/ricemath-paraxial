@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Keep the PyPI page (python/README.md) runnable and written for Python users."""
 
+import os
 import re
 import subprocess
 import sys
@@ -13,6 +14,7 @@ from test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
+DESCRIPTION_LIMIT = 120
 
 
 def test_example_prints_the_documented_output() -> None:
@@ -21,9 +23,13 @@ def test_example_prints_the_documented_output() -> None:
     if match is None:
         message = "missing python block or output block"
         raise AssertionError(message)
+    # The child imports the same package as this test.
+    environment = os.environ | {"PYTHONPATH": str(Path(rp.__file__).resolve().parents[1])}
     result = subprocess.run(  # Execute only the README example with this interpreter.
-        [sys.executable, "-c", match[1]],
+        [sys.executable, "-"],
+        input=match[1],
         cwd=ROOT,
+        env=environment,
         capture_output=True,
         check=True,
         text=True,
@@ -68,6 +74,6 @@ def test_pyproject_uses_the_readme() -> None:
     with (ROOT / "python/pyproject.toml").open("rb") as stream:
         project = tomllib.load(stream)["project"]
     require(project["readme"] == "README.md", "readme is not README.md")
-    require(len(project["description"]) <= 120, "description is too long")
+    require(len(project["description"]) <= DESCRIPTION_LIMIT, "description is too long")
     keys = {"Homepage", "Documentation", "Repository", "Issues"}
     require(keys <= set(project["urls"]), "missing project URL")
