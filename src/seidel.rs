@@ -307,7 +307,7 @@ pub fn thin_lens_seidel<T: Float>(
     let n = lens_index;
     let d = n - T::ONE;
     let three = T::TWO + T::ONE;
-    let four = T::TWO * T::TWO;
+    let four = T::TWO + T::TWO;
     let ratio = n / d;
     let hp = height * height * power;
     let bracket = ratio * ratio

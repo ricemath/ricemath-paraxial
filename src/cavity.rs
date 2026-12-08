@@ -268,7 +268,7 @@ pub fn gouy_phase_one_pass<T: Float>(
     check_finite("curvature_2", curvature_2)?;
     let t = terms(length, curvature_1, curvature_2)?;
     let root = t.p.sqrt();
-    let signed = if t.g1 < T::ZERO { -root } else { root };
+    let signed = if t.g1 <= T::ZERO { -root } else { root };
     value(t.q.sqrt().atan2(signed))
 }
 
@@ -345,7 +345,7 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
 pub fn round_trip_gouy<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     let t = round_trip_stability(m)?;
     let phase = ((T::ONE - t) * (T::ONE + t)).sqrt().atan2(t);
-    Ok(if m.b > T::ZERO {
+    Ok(if m.b >= T::ZERO {
         phase
     } else {
         T::TWO * T::PI - phase
