@@ -21,9 +21,15 @@ pip install pyrmathparaxial
 import pyrmathparaxial
 ```
 
-A wheel is built for one platform (`cp311-abi3-<platform>`); it is never `-any`.
-To build a wheel from this repository, build the C library, copy it and the licence files into
-`python/` (both copies are ignored by git), then run maturin (the same commands as `tools/gate.sh`):
+The package needs CPython 3.11 or later.
+There are wheels for Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64).
+Each wheel is for one platform (`cp311-abi3-<platform>`). A wheel is never `-any`.
+
+### Build from source
+
+Build the C library. Copy the library and the licence files into `python/`. Then run maturin.
+Git ignores these copies. These are the same commands as in `tools/gate.sh`.
+The library file name in these commands is for Linux.
 
 ```sh
 cargo build --offline --locked -p ricemath-paraxial-capi --release
@@ -33,9 +39,8 @@ cp LICENSE-MIT LICENSE-APACHE python/
 (cd python && python3 -m maturin build --release --offline --locked --target-dir ../target/pyo3 --out ../target/pyo3-wheels)
 ```
 
-`.github/workflows/wheels.yml` builds the same wheel with maturin-action for Linux (x86_64,
-aarch64), macOS (x86_64, arm64) and Windows (AMD64), and replays the fixtures through the
-installed pyo3 module. It has no publish step and no secret.
+`.github/workflows/wheels.yml` builds the same wheel with maturin-action for the platforms above.
+It replays the fixtures through the installed pyo3 module. It has no publish step and no secret.
 
 ## Why ctypes
 
