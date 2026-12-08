@@ -59,6 +59,61 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "PyPI publish job: triggers, needs, environment, id-token, version check"
+python3 -I - .github/workflows/wheels.yml <<'PY_PUBLISH'
+import re
+import sys
+
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+errors = []
+
+# Triggers: the py-v* tag only, and no v* tag (the Rust tag must not start the workflow).
+trigger = re.search(r"^on:\n(.*?)^permissions:", text, re.M | re.S)
+if not trigger:
+    errors.append("no on: block")
+else:
+    tags = re.findall(r'tags:\s*\[(.*?)\]', trigger.group(1))
+    if tags != ['"py-v*"']:
+        errors.append("tag trigger must be exactly py-v*, found %s" % tags)
+    if "workflow_dispatch" not in trigger.group(1):
+        errors.append("workflow_dispatch trigger is missing")
+
+# Split the jobs: each job starts with a two-space key under jobs:.
+jobs_text = text.split("\njobs:\n", 1)[1] if "\njobs:\n" in text else ""
+parts = re.split(r"^  ([A-Za-z0-9_-]+):\n", jobs_text, flags=re.M)
+jobs = {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
+if "publish" not in jobs:
+    errors.append("no job publish")
+else:
+    publish = jobs["publish"]
+    build = [name for name in jobs if name != "publish"]
+    if not build:
+        errors.append("no build job before publish")
+    needs = re.search(r"^    needs:\s*(.*)$", publish, re.M)
+    needed = [n.strip() for n in needs.group(1).strip("[]").split(",")] if needs else []
+    if not needed or not set(needed) <= set(build):
+        errors.append("publish must need the build jobs, found needs %r" % needed)
+    if not re.search(r"^    if:\s*startsWith\(github\.ref, 'refs/tags/py-v'\)", publish, re.M):
+        errors.append("publish must run only on refs/tags/py-v")
+    if not re.search(r"^      name: pypi$", publish, re.M):
+        errors.append("publish environment must be pypi")
+    if "url: https://pypi.org/p/pyrmathparaxial" not in publish:
+        errors.append("publish environment url must be https://pypi.org/p/pyrmathparaxial")
+    if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
+        errors.append("publish must use pypa/gh-action-pypi-publish with packages-dir: dist")
+    if 'expected="${TAG#py-v}"' not in publish or "python/pyproject.toml" not in publish:
+        errors.append("publish must check the version of python/pyproject.toml against the tag")
+    for name, body in jobs.items():
+        has_id_token = re.search(r"id-token:\s*write", body) is not None
+        if has_id_token != (name == "publish"):
+            errors.append("id-token: write must be only in publish (job %s)" % name)
+
+for error in errors:
+    print("gate: ERROR: " + path + ": " + error, file=sys.stderr)
+sys.exit(1 if errors else 0)
+PY_PUBLISH
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
