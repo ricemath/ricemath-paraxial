@@ -20,7 +20,10 @@ fn first_line_is_crate_name_then_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-paraxial"));
     let first_text = lines.find(|line| !line.trim().is_empty()).unwrap();
-    assert!(!first_text.starts_with('#'), "description must follow the title");
+    assert!(
+        !first_text.starts_with('#'),
+        "description must follow the title"
+    );
     assert!(first_text.contains("paraxial optics"));
 }
 
@@ -33,7 +36,10 @@ fn main_headings_are_in_order() {
     assert!(install < example && example < citations);
     assert!(README[install..example].contains("cargo add ricemath-paraxial"));
     if let Some(other) = heading("## Other languages") {
-        assert!(example < other, "## Other languages must come after ## Example");
+        assert!(
+            example < other,
+            "## Other languages must come after ## Example"
+        );
     }
 }
 
@@ -73,12 +79,18 @@ fn other_languages_have_status_and_link() {
     let mut previous = 0;
     for (header, document) in languages {
         let at = heading(header).unwrap_or_else(|| panic!("missing {header}"));
-        assert!(at > start && at < end && at > previous, "{header} out of order");
+        assert!(
+            at > start && at < end && at > previous,
+            "{header} out of order"
+        );
         previous = at;
         let body = section[at - start..].lines().skip(1);
         let body: Vec<_> = body.take_while(|line| !line.starts_with('#')).collect();
         let body = body.join("\n");
-        assert!(body.contains(&format!("[{document}]({document})")), "{header} link");
+        assert!(
+            body.contains(&format!("[{document}]({document})")),
+            "{header} link"
+        );
         assert!(
             body.contains("Status: complete, not yet published.")
                 || body.contains("Status: partial."),
