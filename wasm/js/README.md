@@ -28,7 +28,7 @@ try { m.f64.thinLens(0); } catch (e) { if (e instanceof ParaxialError) console.l
 ## Documentation
 
 All functions, argument names, result shapes and error codes:
-[docs/wasm.md](https://github.com/ricemath/ricemath-paraxial-rust/blob/HEAD/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-paraxial/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
