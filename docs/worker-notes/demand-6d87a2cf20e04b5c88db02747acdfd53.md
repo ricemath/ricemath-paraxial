@@ -1,0 +1,1 @@
+- Start: fix gate finding (ruff ISC003 not in ruff-baseline) for tools/check_npm_workflow.py; read gate.sh, npm.yml, lint tables.
