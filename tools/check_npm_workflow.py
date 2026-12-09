@@ -70,14 +70,14 @@ def publish_errors(lines: list[str], name: str, body: list[int]) -> list[tuple[i
             continue
         where = step[0] + 1
         if TAG_IF not in job_if or NPM_TAG_IF not in job_if:
-            errors.append((where, f"npm publish in job {name} can run on workflow_dispatch: "
-                          "its job if: must require a tag npm-v*"))
+            msg = f"npm publish in job {name} can run on workflow_dispatch: no npm-v* tag if"
+            errors.append((where, msg))
         if not ENVIRONMENT.search(job_text):
             errors.append((where, f"npm publish in job {name} has no environment: npm"))
         if "package.json" not in job_text or (
                 "GITHUB_REF_NAME" not in job_text and "github.ref_name" not in job_text):
-            errors.append((where, f"npm publish in job {name} has no tag/version check "
-                          "against package.json"))
+            msg = f"npm publish in job {name} has no tag/version check against package.json"
+            errors.append((where, msg))
     return errors
 
 
