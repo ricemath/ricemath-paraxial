@@ -1,2 +1,0 @@
-- Start: fix gate finding (ruff ISC003 not in ruff-baseline) for tools/check_npm_workflow.py; read gate.sh, npm.yml, lint tables.
-- Gate: ruff ISC004 now (implicit concat). Replacing message concatenations with single literals.
