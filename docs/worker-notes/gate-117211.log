@@ -385,3 +385,32 @@ public function rustdoc sections: ok
     Checking ricemath-paraxial v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117211-eeff9b6b988140849c01abdcbe8d0494/demand-bf19b256dbe14cc188242d8ef18f8c48-20261208-215952/work)
     Checking ricemath-paraxial-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117211-eeff9b6b988140849c01abdcbe8d0494/demand-bf19b256dbe14cc188242d8ef18f8c48-20261208-215952/work/capi)
     Checking ricemath-paraxial-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117211-eeff9b6b988140849c01abdcbe8d0494/demand-bf19b256dbe14cc188242d8ef18f8c48-20261208-215952/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.45s
+
+== lint standard v1
+lint standard v1: ok, 3 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-paraxial v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117211-eeff9b6b988140849c01abdcbe8d0494/demand-bf19b256dbe14cc188242d8ef18f8c48-20261208-215952/work)
+   Compiling ricemath-paraxial-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117211-eeff9b6b988140849c01abdcbe8d0494/demand-bf19b256dbe14cc188242d8ef18f8c48-20261208-215952/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.07s
+[1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117211-eeff9b6b988140849c01abdcbe8d0494/demand-bf19b256dbe14cc188242d8ef18f8c48-20261208-215952/work/capi/examples/example.c.
+1512 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117211-eeff9b6b988140849c01abdcbe8d0494/demand-bf19b256dbe14cc188242d8ef18f8c48-20261208-215952/work/capi/tests/smoke.c.
+5611 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117211-eeff9b6b988140849c01abdcbe8d0494/demand-bf19b256dbe14cc188242d8ef18f8c48-20261208-215952/work/capi/tests/xll_status.c.
+5611 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-paraxial v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117211-eeff9b6b988140849c01abdcbe8d0494/demand-bf19b256dbe14cc188242d8ef18f8c48-20261208-215952/work)
+   Compiling ricemath-paraxial-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117211-eeff9b6b988140849c01abdcbe8d0494/demand-bf19b256dbe14cc188242d8ef18f8c48-20261208-215952/work/capi)
+   Compiling ricemath-paraxial-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117211-eeff9b6b988140849c01abdcbe8d0494/demand-bf19b256dbe14cc188242d8ef18f8c48-20261208-215952/work/wasm)
