@@ -63,6 +63,10 @@ step "action pins: no known-bad publish pin, every uses: line has a full commit 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "npm workflow: a tag publishes from environment npm, a manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "retired macOS runners (macos-13, macos-14) are not named in workflows"
 # GitHub retired these runners; a workflow that names them never gets a runner.
 retired=$(grep -n -E 'macos-1[34]' .github/workflows/*.yml 2>/dev/null || true)
