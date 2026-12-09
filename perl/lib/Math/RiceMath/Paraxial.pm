@@ -5,7 +5,7 @@ use warnings;
 use Symbol   qw(qualify_to_ref);
 use Exporter qw(import);
 use Math::RiceMath::Paraxial::FFI;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 
 for my $row (@Math::RiceMath::Paraxial::FFI::TABLE) {

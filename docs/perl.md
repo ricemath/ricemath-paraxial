@@ -2,7 +2,7 @@
 
 ## Status
 
-`perl/` contains Math::RiceMath::Paraxial 0.1.0, not published and not on CPAN.
+`perl/` contains Math::RiceMath::Paraxial 0.1.1, not published and not on CPAN.
 It requires Perl 5.20 or newer.
 
 ## Why this route

@@ -14,7 +14,7 @@ function test_pkg(folder)
     assert(isempty(dir(fullfile(folder, 'build', 'oct-*'))));
     unpacked = fullfile(folder, 'unpacked');
     untar(archive, unpacked);
-    package = fullfile(unpacked, 'ricemath-paraxial-0.1.0');
+    package = fullfile(unpacked, 'ricemath-paraxial-0.1.1');
     for name = {'LICENSE-MIT', 'LICENSE-APACHE'}
         assert(strcmp(fileread(fullfile(package, name{1})), ...
                       fileread(fullfile(root, name{1}))));

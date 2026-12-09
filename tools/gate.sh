@@ -64,6 +64,10 @@ step "retired macOS runners (macos-13, macos-14) are not named in workflows"
 retired=$(grep -n -E 'macos-1[34]' .github/workflows/*.yml 2>/dev/null || true)
 if [ -n "$retired" ]; then fail "retired macOS runner named (use macos-15-intel or macos-15): $retired"; fi
 
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "PyPI publish job: triggers, needs, environment, id-token, version check"
 python3 -I - .github/workflows/wheels.yml <<'PY_PUBLISH'
 import re
@@ -381,7 +385,7 @@ cp LICENSE-MIT LICENSE-APACHE python/
 mapfile -t WHEELS < <(find target/pyo3-wheels -maxdepth 1 -name 'pyrmathparaxial-*.whl' | sort)
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathparaxial wheel, found ${#WHEELS[@]}"
 WHEEL=${WHEELS[0]}
-[[ "$(basename "$WHEEL")" =~ ^pyrmathparaxial-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "unexpected wheel name $WHEEL"
+[[ "$(basename "$WHEEL")" =~ ^pyrmathparaxial-0\.1\.1-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "unexpected wheel name $WHEEL"
 python3 -I - "$WHEEL" <<'PY_WHEEL'
 import sys
 import zipfile
