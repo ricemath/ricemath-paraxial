@@ -145,6 +145,7 @@ Only the C boundary uses `unsafe`. Status: complete, not yet published. See [doc
 
 The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (Node 22 and browsers).
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+Install the JavaScript package with `npm install @ricemath/paraxial`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
