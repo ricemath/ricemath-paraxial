@@ -25,9 +25,22 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-paraxial-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-paraxial.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-paraxial/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-paraxial/issues"
+  },
+  "keywords": [
+    "optics",
+    "paraxial",
+    "gaussian-beam",
+    "abcd",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ],
   "engines": {
     "node": ">=22"
   },
