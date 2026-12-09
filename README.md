@@ -1,5 +1,26 @@
 # ricemath-paraxial
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-09 03:34:12 UTC
+Development cycle: 2
+Commits ahead of main: 1
+Commits to the 500 close: 499
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 111 | 0 | 0 | 0 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- None.
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 This crate calculates paraxial optics in Rust. It is for engineers and scientists who design lenses, laser beams and laser cavities.
 It gives ABCD ray transfer matrices, Gaussian beams and the q law, two-mirror laser resonators, lensmaker relations, cardinal points and Seidel aberration sums.
 It uses the first-order (small-angle) relations of the textbooks below, and the Seidel sums add third-order terms for one surface.
