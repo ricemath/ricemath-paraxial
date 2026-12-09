@@ -48,6 +48,18 @@ test('package.json: no private key, version of Cargo.toml, files list', () => {
   assert.deepEqual([...manifest.files].sort(), ['LICENSE-APACHE', 'LICENSE-MIT', 'NOTICE', 'README.md', 'paraxial.d.ts', 'paraxial.js', 'paraxial.wasm']);
 });
 
+const cargoRepository = /^repository = "([^"]+)"/m.exec(readFileSync(join(root, 'Cargo.toml'), 'utf8'))?.[1];
+
+test('package.json: repository, homepage, bugs and keywords name the root Cargo.toml repository', () => {
+  assert.ok(cargoRepository, 'Cargo.toml repository field');
+  assert.equal(manifest.repository?.url, `git+${cargoRepository}.git`, 'repository.url must be "git+" + Cargo.toml repository + ".git"');
+  assert.equal(manifest.repository?.directory, 'wasm/js', 'repository.directory');
+  assert.ok(String(manifest.homepage).startsWith(cargoRepository), 'homepage must start with the Cargo.toml repository');
+  assert.ok(String(manifest.bugs?.url).startsWith(cargoRepository), 'bugs.url must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(manifest.keywords) && manifest.keywords.length > 0, 'keywords must be a non-empty list');
+  assert.equal(manifest.version, cargoVersion, 'version must equal the Cargo.toml version');
+});
+
 test('npm pack tarball installs; load() with no argument and load(bytes) give the fixture bits', { timeout: 60_000 }, async () => {
   execFileSync('bash', [join(root, 'wasm', 'build-npm.sh')], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
   for (const file of ['paraxial.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) assert.ok(existsSync(join(js, file)), `build-npm.sh output ${file}`);
@@ -61,6 +73,12 @@ test('npm pack tarball installs; load() with no argument and load(bytes) give th
     assert.deepEqual(listed, [...manifest.files, 'package.json'].sort(), 'tarball file list');
     assert.ok(listed.includes('paraxial.wasm'), 'tarball holds the .wasm file');
     const tarball = join(work, packed[0].filename);
+    // No file of the tarball may name the old repository (the npm page links to the repository).
+    const oldName = 'ricemath-paraxial-rust';
+    for (const entry of listed) {
+      const text = execFileSync('tar', ['-xOzf', tarball, `package/${entry}`], { encoding: 'latin1', maxBuffer: 1 << 28 });
+      assert.ok(!text.includes(oldName), `tarball file ${entry} must not contain ${oldName}`);
+    }
 
     const app = join(work, 'app');
     mkdirSync(app);
