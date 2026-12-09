@@ -1,14 +1,15 @@
 name: npm
 # Publish @ricemath/paraxial (wasm/js) with npm trusted publishing (OIDC). No token secret.
+# A tag npm-v<version> publishes from the environment npm. A manual run (workflow_dispatch)
+# builds, tests and runs npm publish --dry-run. It never publishes.
 on:
   push:
     tags: ['npm-v*']
   workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -21,8 +22,8 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - name: npm 11 (trusted publishing needs npm 11.5.1 or later)
-        run: npm install -g npm@11
+      - name: npm 11.5.1 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11.5.1
       - name: Build the module and copy it and the licence files into wasm/js
         run: bash wasm/build-npm.sh
       - name: Fixture replay through wasm/js/paraxial.js
@@ -32,6 +33,42 @@ jobs:
           node wasm/tests/replay.mjs target/wasm/fixture_results.tsv wasm/js/paraxial.wasm
       - name: Package test (npm pack, install, load() with no argument)
         run: node --test wasm/tests/package.mjs
-      - name: Publish
+      - name: Dry run of the publish (manual run only, never publishes)
+        if: github.event_name == 'workflow_dispatch'
         working-directory: wasm/js
-        run: npm publish --access public
+        run: npm publish --dry-run --access public
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check that the tag is npm-v plus the version in wasm/js/package.json
+        run: |
+          expected="npm-v$(node -p "require('./wasm/js/package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match $expected from wasm/js/package.json" >&2
+            exit 1
+          fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install the Rust toolchain with the wasm32-unknown-unknown target
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.100.1
+          rustup target add wasm32-unknown-unknown
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm 11.5.1 (trusted publishing needs npm 11.5.1 or later)
+        run: npm install -g npm@11.5.1
+      - name: Build the module and copy it and the licence files into wasm/js
+        run: bash wasm/build-npm.sh
+      - name: Package test (npm pack, install, load() with no argument)
+        run: node --test wasm/tests/package.mjs
+      - name: Publish with provenance
+        working-directory: wasm/js
+        run: npm publish --provenance --access public
