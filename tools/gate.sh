@@ -59,6 +59,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
 step "retired macOS runners (macos-13, macos-14) are not named in workflows"
 # GitHub retired these runners; a workflow that names them never gets a runner.
 retired=$(grep -n -E 'macos-1[34]' .github/workflows/*.yml 2>/dev/null || true)
