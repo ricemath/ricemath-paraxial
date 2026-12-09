@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["optics", "paraxial", "gaussian-beam", "abcd", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-paraxial-rust"
+repository = "https://github.com/ricemath/ricemath-paraxial"
 # The crates.io package holds the crate and its release files only (gate step "crates.io package").
 # The "!" entries leave out tests that check the repository, not the crate (docs/release-checklist-0.1.md).
 include = [

@@ -166,6 +166,7 @@ Only the C boundary uses `unsafe`. Status: complete, not yet published. See [doc
 
 The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (Node 22 and browsers).
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+Install the JavaScript package with `npm install @ricemath/paraxial`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
@@ -201,5 +202,3 @@ The validation descriptions name numpy 2.5.5 for route X. Its licence is BSD-3-C
 See [PROVENANCE.md](PROVENANCE.md) for source use and [NOTICE](NOTICE) for third-party notices.
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
-
-Development cycle 2 (dev-002) starts from the dev-001 close-out (be0d76a1e43d).
