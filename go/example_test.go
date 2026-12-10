@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	paraxial "github.com/ricemath/ricemath-paraxial-rust/go"
+	paraxial "ricemath.com/paraxial"
 )
 
 func ExampleTransformQ() {

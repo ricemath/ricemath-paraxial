@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-paraxial-rust/go/internal/fixture"
+	"ricemath.com/paraxial/internal/fixture"
 )
 
 func sameBits[T Float](t *testing.T, got, want T) {
@@ -65,7 +65,7 @@ func TestRayMatrixComplexWaistFixtureInputs(t *testing.T) {
 
 func replayTypeInputs[T Float](t *testing.T, file string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/" + file)
+	table, err := fixture.Read("testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}

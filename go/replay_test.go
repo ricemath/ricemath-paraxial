@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-paraxial-rust/go/internal/fixture"
+	"ricemath.com/paraxial/internal/fixture"
 )
 
 func opt(s string) (float64, bool) { v, ok, e := fixture.Float(s); return must(v, e), ok }
@@ -191,7 +191,7 @@ func replayTable[T Float](file string) (string, [][]string) {
 	if is32[T]() {
 		file += "_f32"
 	}
-	table := must(fixture.Read("../tests/" + file + ".tsv"))
+	table := must(fixture.Read("testdata/" + file + ".tsv"))
 	rows := table.Rows
 	if strings.HasPrefix(file, "data/") {
 		rows = append([][]string{table.Columns}, rows...)

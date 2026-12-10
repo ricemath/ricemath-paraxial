@@ -14,4 +14,9 @@
 // SecondarySpectrum, SystemImage, MatrixFromCardinal, SystemSeidel,
 // StopShiftSeidel, ThinLensSeidel and BestFormShape. Use paraxial constructors
 // for the shared types. With cgo disabled this package contains only this doc.
+//
+// The tests of this package are for a clone of the repository. They need the C
+// library and the C header, which are not in the module zip. Build the C library
+// first (cargo build --release of the capi crate, as tools/gate.sh does), then run
+// go test -tags ricemath_capi ./cgo/... in go/. It does not work from the module cache.
 package paraxialcgo

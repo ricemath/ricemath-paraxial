@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package paraxialcgo
 
@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	p "github.com/ricemath/ricemath-paraxial-rust/go"
-	"github.com/ricemath/ricemath-paraxial-rust/go/internal/fixture"
+	p "ricemath.com/paraxial"
+	"ricemath.com/paraxial/internal/fixture"
 )
 
 type agreementCase struct {
@@ -137,7 +137,7 @@ func checkWidth(t *testing.T, width int) {
 	if width == 32 {
 		file, epsilon = "values_f32.tsv", 0x1p-23
 	}
-	table, err := fixture.Read("../../tests/fixtures/" + file)
+	table, err := fixture.Read("../testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -225,7 +225,7 @@ func TestConcurrentCalls(t *testing.T) {
 
 func benchmarkArgs(b *testing.B, name string) []float64 {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}
