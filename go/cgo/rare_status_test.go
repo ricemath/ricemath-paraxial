@@ -5,7 +5,6 @@ package paraxialcgo
 import (
 	"errors"
 	"fmt"
-	"os"
 	"regexp"
 	"strconv"
 	"testing"
