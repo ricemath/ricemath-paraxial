@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-paraxial-rust/go
+module ricemath.com/paraxial
 
 go 1.24

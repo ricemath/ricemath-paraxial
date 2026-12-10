@@ -1,16 +1,15 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package paraxialcgo
 
 import (
 	"errors"
 	"fmt"
-	"os"
 	"regexp"
 	"strconv"
 	"testing"
 
-	p "github.com/ricemath/ricemath-paraxial-rust/go"
+	p "ricemath.com/paraxial"
 )
 
 // decode calls the status decoder with a zeroed detail struct. The type
@@ -22,10 +21,7 @@ func decode[Code ~int32, Detail any](f func(Code, *Detail, string) error, code i
 // headerStatus reads the value of one #define of the C header.
 func headerStatus(t *testing.T, name string) int32 {
 	t.Helper()
-	text, err := os.ReadFile("../../capi/include/ricemath_paraxial.h")
-	if err != nil {
-		t.Fatal(err)
-	}
+	text := repoFile(t, "capi/include/ricemath_paraxial.h")
 	match := regexp.MustCompile(`(?m)^#define RM_PARAXIAL_` + name + ` (\d+)$`).FindSubmatch(text)
 	if match == nil {
 		t.Fatalf("header has no RM_PARAXIAL_%s", name)
