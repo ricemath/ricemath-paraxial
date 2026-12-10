@@ -81,7 +81,7 @@ func ModeOverlap[T Float](q1, q2 Complex[T]) (T, error) {
 
 // ModeMatchingDistances returns (f+(w1/w2)X,f+(w2/w1)X), where
 // X=sqrt((f-f0)(f+f0)), f0=pi*n*w1*w2/wavelength. All lengths share a unit; wavelength is in vacuum. Nonpositive/nonfinite inputs give ErrInvalidInput; f<f0 or nonfinite results give ErrNoValue.
-func ModeMatchingDistances[T Float](waistIn, waistOut, focalLength, wavelength, index T) (T, T, error) {
+func ModeMatchingDistances[T Float](waistIn, waistOut, focalLength, wavelength, index T) (first, second T, err error) {
 	if e := checkNamed(checkPositive[T], "waist_in waist_out focal_length wavelength index", waistIn, waistOut, focalLength, wavelength, index); e != nil {
 		return 0, 0, e
 	}

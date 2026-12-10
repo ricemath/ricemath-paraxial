@@ -107,7 +107,7 @@ func AxialColour[T Float](focalLength, abbe T) (T, error) {
 // Power and results are inverse lengths; Abbe numbers are dimensionless.
 // Nonfinite/zero arguments or equal Abbe numbers (abbe_2) give ErrInvalidInput;
 // nonfinite component powers give ErrNoValue. Either Abbe sign is accepted.
-func AchromatPowers[T Float](power, abbe1, abbe2 T) (T, T, error) {
+func AchromatPowers[T Float](power, abbe1, abbe2 T) (first, second T, err error) {
 	if e := checkNamed(checkNonZero[T], "power abbe_1 abbe_2", power, abbe1, abbe2); e != nil {
 		return 0, 0, e
 	}

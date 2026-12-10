@@ -83,7 +83,7 @@ func SystemSeidel[T Float](curvatures, indices, gaps []T, marginal, chief Ray[T]
 			Spherical: total.Spherical + s.Spherical, Coma: total.Coma + s.Coma,
 			Astigmatism: total.Astigmatism + s.Astigmatism, Petzval: total.Petzval + s.Petzval, Distortion: total.Distortion + s.Distortion,
 		}
-		if e = seidelFields(total); e != nil {
+		if e := seidelFields(total); e != nil {
 			return SeidelSums[T]{}, e
 		}
 		if i < len(gaps) {
