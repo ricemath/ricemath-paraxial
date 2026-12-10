@@ -128,7 +128,7 @@ func readGoDoc(t *testing.T) string {
 
 func readModuleFile(t *testing.T, name string) string {
 	t.Helper()
-	return string(must(os.ReadFile(name)))
+	return string(must(os.ReadFile(filepath.Clean(name))))
 }
 
 // firstMarkedExample returns the first docs:start code and the Output lines of its example.
