@@ -17,13 +17,13 @@
 ## Use
 
 Use Go 1.24 or newer; module `ricemath.com/paraxial`, package `paraxial`.
-Standard library only; no C/Rust build is needed. Nothing is published. Clone this repository and add a local replacement
-to your application's `go.mod` (substitute your clone path):
+Standard library only; no C/Rust build is needed. Install from the module proxy:
 
-```go
-require ricemath.com/paraxial v0.0.0
-replace ricemath.com/paraxial => /absolute/path/to/ricemath-paraxial-rust/go
+```sh
+go get ricemath.com/paraxial@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md) for more.
 
 Import `ricemath.com/paraxial` as `paraxial`.
 
