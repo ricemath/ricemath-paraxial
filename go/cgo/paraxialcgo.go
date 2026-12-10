@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package paraxialcgo
 
@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"strings"
 
-	p "github.com/ricemath/ricemath-paraxial-rust/go"
+	p "ricemath.com/paraxial"
 )
 
 // Each invocation owns its output and detail; no pointer is retained by C.

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-paraxial-rust/go/internal/fixture"
+	"ricemath.com/paraxial/internal/fixture"
 )
 
 func opt(s string) (float64, bool) { v, ok, e := fixture.Float(s); return must(v, e), ok }

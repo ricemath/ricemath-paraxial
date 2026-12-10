@@ -16,16 +16,16 @@
 
 ## Use
 
-Use Go 1.24 or newer; module `github.com/ricemath/ricemath-paraxial-rust/go`, package `paraxial`.
+Use Go 1.24 or newer; module `ricemath.com/paraxial`, package `paraxial`.
 Standard library only; no C/Rust build is needed. Nothing is published. Clone this repository and add a local replacement
 to your application's `go.mod` (substitute your clone path):
 
 ```go
-require github.com/ricemath/ricemath-paraxial-rust/go v0.0.0
-replace github.com/ricemath/ricemath-paraxial-rust/go => /absolute/path/to/ricemath-paraxial-rust/go
+require ricemath.com/paraxial v0.0.0
+replace ricemath.com/paraxial => /absolute/path/to/ricemath-paraxial-rust/go
 ```
 
-Import `github.com/ricemath/ricemath-paraxial-rust/go` as `paraxial`.
+Import `ricemath.com/paraxial` as `paraxial`.
 
 ## API
 
@@ -190,7 +190,7 @@ error: invalid input distance: must be finite
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-paraxial-rust/go/cgo` as `paraxialcgo` for the
+Import `ricemath.com/paraxial/cgo` as `paraxialcgo` for the
 Rust results through the C library. Build the host static library from the
 repository root before building or testing this package:
 

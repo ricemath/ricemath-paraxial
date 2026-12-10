@@ -226,7 +226,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"beam", "cardinal", "cavity", "gaussian", "lens", "matrix", "seidel"} {
-		source := strings.SplitN(string(must(fs.ReadFile(os.DirFS("../src"), module+".rs"))), "#[cfg(test)]", 2)[0]
+		source := strings.SplitN(string(must(fs.ReadFile(repoDir(t, "src"), module+".rs"))), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			names[m[1]] = true
 		}

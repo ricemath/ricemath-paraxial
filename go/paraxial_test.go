@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-paraxial-rust/go/internal/fixture"
+	"ricemath.com/paraxial/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
+	data, err := repoFile(t, "Cargo.toml"), error(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,7 +63,7 @@ func TestFixtureTables(t *testing.T) {
 		name string
 		rows int
 	}{{"values.tsv", 1335}, {"values_f32.tsv", 1324}} {
-		table, err := fixture.Read("../tests/fixtures/" + tc.name)
+		table, err := fixture.Read("testdata/fixtures/" + tc.name)
 		if err != nil {
 			t.Fatal(err)
 		}
