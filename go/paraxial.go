@@ -1,7 +1,3 @@
-// Package paraxial provides paraxial optics, porting this repository's Rust
-// crate ricemath-paraxial. Lengths use one caller-chosen unit; vacuum wavelengths
-// use that same unit. Light travels along increasing z, ray slopes are measured
-// in the medium, and curvature is 1/R (zero for a flat surface).
 package paraxial
 
 // Version is the version shared with the Rust crate.
