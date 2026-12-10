@@ -151,7 +151,7 @@ func firstMarkedExample(t *testing.T) (string, []string) {
 			lines[i] = strings.TrimPrefix(lines[i], "\t")
 		}
 		_, expected, _ := strings.Cut(body, "// Output:\n")
-		var output []string
+		output := make([]string, 0, 8)
 		for _, line := range strings.Split(strings.TrimSpace(expected), "\n") {
 			output = append(output, strings.TrimPrefix(strings.TrimSpace(line), "// "))
 		}
@@ -185,7 +185,7 @@ func TestModuleReadmeExample(t *testing.T) {
 		t.Fatal("README.md: no go block")
 	}
 	block, _, _ := strings.Cut(after, "\n```")
-	var kept []string
+	kept := make([]string, 0, 32)
 	inImport := false
 	for _, line := range strings.Split(block, "\n") {
 		switch {
