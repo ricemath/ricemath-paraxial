@@ -150,6 +150,7 @@ Install the JavaScript package with `npm install @ricemath/paraxial`. See [docs/
 ### Go
 
 The repository of this crate also contains a complete port for Go (package `paraxial`, standard library only, `float32` and `float64`).
+Status: complete, not yet published.
 Install it with `go get ricemath.com/paraxial@latest`. Documentation: https://pkg.go.dev/ricemath.com/paraxial and [docs/go.md](docs/go.md).
 
 ### Perl
