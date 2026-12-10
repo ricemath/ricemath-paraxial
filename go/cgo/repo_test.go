@@ -3,7 +3,6 @@
 package paraxialcgo
 
 import (
-	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
@@ -45,14 +44,4 @@ func repoFile(t *testing.T, rel string) []byte {
 		repoMissing(t, rel)
 	}
 	return data
-}
-
-// repoDir opens a folder by its path from the repository root.
-func repoDir(t *testing.T, rel string) fs.FS {
-	t.Helper()
-	path := filepath.Join(repoRoot(t), filepath.FromSlash(rel))
-	if info, err := os.Stat(path); err != nil || !info.IsDir() {
-		repoMissing(t, rel)
-	}
-	return os.DirFS(path)
 }
