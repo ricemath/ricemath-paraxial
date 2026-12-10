@@ -191,7 +191,7 @@ func replayTable[T Float](file string) (string, [][]string) {
 	if is32[T]() {
 		file += "_f32"
 	}
-	table := must(fixture.Read("../tests/" + file + ".tsv"))
+	table := must(fixture.Read("testdata/" + file + ".tsv"))
 	rows := table.Rows
 	if strings.HasPrefix(file, "data/") {
 		rows = append([][]string{table.Columns}, rows...)

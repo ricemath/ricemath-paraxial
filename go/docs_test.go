@@ -121,9 +121,5 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 func readGoDoc(t *testing.T) string {
 	t.Helper()
-	data, err := repoFile(t, "docs/go.md"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
+	return string(repoFile(t, "docs/go.md"))
 }

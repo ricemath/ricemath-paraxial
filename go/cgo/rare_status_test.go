@@ -22,10 +22,7 @@ func decode[Code ~int32, Detail any](f func(Code, *Detail, string) error, code i
 // headerStatus reads the value of one #define of the C header.
 func headerStatus(t *testing.T, name string) int32 {
 	t.Helper()
-	text, err := repoFileOf(t, "capi/include/ricemath_paraxial.h"), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	text := repoFile(t, "capi/include/ricemath_paraxial.h")
 	match := regexp.MustCompile(`(?m)^#define RM_PARAXIAL_` + name + ` (\d+)$`).FindSubmatch(text)
 	if match == nil {
 		t.Fatalf("header has no RM_PARAXIAL_%s", name)
