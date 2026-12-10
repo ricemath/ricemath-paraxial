@@ -10,6 +10,17 @@
 | 4 | gate step: types check and fixture replay | done |
 | 5 | document and example | done |
 
+## Install from npm
+
+Install the package from npm. Use Node 22 or later:
+
+```sh
+npm install @ricemath/paraxial
+```
+
+The npm page is https://www.npmjs.com/package/@ricemath/paraxial.
+The repository is https://github.com/ricemath/ricemath-paraxial.
+
 ## Build
 
 From the repository root, with Rust and Node 22 available, build the module in release mode.

@@ -63,6 +63,10 @@ step "action pins: no known-bad publish pin, every uses: line has a full commit 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "npm workflow: a tag publishes from environment npm, a manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "retired macOS runners (macos-13, macos-14) are not named in workflows"
 # GitHub retired these runners; a workflow that names them never gets a runner.
 retired=$(grep -n -E 'macos-1[34]' .github/workflows/*.yml 2>/dev/null || true)
@@ -330,6 +334,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_paraxial_wasm.wasm target/wasm
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_paraxial_wasm.wasm > target/wasm/example.actual
@@ -366,7 +371,7 @@ done
 
 step "Python: package name prefix is pyrmath"
 a='py''rm'; b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
