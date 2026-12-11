@@ -53,13 +53,12 @@ func CavityWaist[T Float](length, curvature1, curvature2, wavelength T) (Waist[T
 }
 
 // MirrorSpotRadii returns w1=sqrt((lambda*L/pi)*sqrt(g2/(g1*(1-g1*g2)))); w2 exchanges g1 and g2. Lengths share a unit, curvatures use inverse length. Invalid inputs give ErrInvalidInput; instability/nonfinite fields give ErrNoValue. The symmetric confocal limit gives both spots sqrt(lambda*L/pi).
-func MirrorSpotRadii[T Float](length, curvature1, curvature2, wavelength T) (T, T, error) {
+func MirrorSpotRadii[T Float](length, curvature1, curvature2, wavelength T) (x, y T, err error) {
 	t, e := cavityFactors(length, curvature1, curvature2, wavelength)
 	if e != nil {
 		return 0, 0, e
 	}
 	k := T(wavelength*length) / T(math.Pi)
-	var x, y T
 	if t.confocal {
 		x = sqrt(k)
 		y = x

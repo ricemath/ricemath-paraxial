@@ -46,7 +46,7 @@ func TestGParameterCavityWaistReplay(t *testing.T) {
 }
 
 // supplementalReplay retains the nine-column oracle layout and exact mode orders.
-func supplementalReplay[T Float](t *testing.T, file string, expected, errors int, call func(string, string) ([]T, error)) {
+func supplementalReplay[T Float](t *testing.T, file string, expected, errorRows int, call func(string, string) ([]T, error)) {
 	file, rows := replayTable[T](file)
 	report := replayReport{}
 	for _, r := range rows {
@@ -75,7 +75,7 @@ func supplementalReplay[T Float](t *testing.T, file string, expected, errors int
 		}
 
 	}
-	check(t, report.Rows == expected && report.ErrorRows == errors, file, report)
+	check(t, report.Rows == expected && report.ErrorRows == errorRows, file, report)
 	t.Logf("%s: %+v", file, report)
 }
 
