@@ -132,7 +132,7 @@ func readModuleFile(t *testing.T, name string) string {
 }
 
 // firstMarkedExample returns the first docs:start code and the Output lines of its example.
-func firstMarkedExample(t *testing.T) (string, []string) {
+func firstMarkedExample(t *testing.T) (code string, output []string) {
 	t.Helper()
 	source := readModuleFile(t, "example_test.go")
 	file := must(parser.ParseFile(token.NewFileSet(), "example_test.go", source, 0))
@@ -239,7 +239,7 @@ func TestModuleDocLinks(t *testing.T) {
 func TestModuleChangelogTopVersion(t *testing.T) {
 	log := readModuleFile(t, "CHANGELOG.md")
 	match := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
-	if match == nil || match[1] != Version {
+	if len(match) < 2 || match[1] != Version {
 		t.Fatalf("CHANGELOG.md top version: got %v, want %s", match, Version)
 	}
 	if !strings.Contains(log, "go/v<version>") {
