@@ -1,6 +1,6 @@
 //! Pins the boundaries next to three mutants that no test can tell from the real code.
-use ricemath_paraxial::cavity::{gouy_phase_one_pass, round_trip_gouy};
 use ricemath_paraxial::RayMatrix;
+use ricemath_paraxial::cavity::{gouy_phase_one_pass, round_trip_gouy};
 
 #[test]
 fn confocal_one_pass_is_half_pi() {
