@@ -166,9 +166,9 @@ func TestModuleReadmeSections(t *testing.T) {
 	readme := readModuleFile(t, "README.md")
 	pos := 0
 	for _, head := range []string{
-		"# paraxial\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/paraxial.svg)](https://pkg.go.dev/ricemath.com/paraxial)",
-		"## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n",
-		"## Versions\n", "## Documentation\n", "## Licence\n",
+		"# paraxial, for Go\n", "**Languages:**",
+		"## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n", "## Number types\n", "## Accuracy\n",
+		"## Release notes\n", "## Help\n", "## Technical notes\n", "<!-- user-page -->",
 	} {
 		i := strings.Index(readme[pos:], head)
 		if i < 0 {
@@ -229,6 +229,12 @@ func TestModuleDocLinks(t *testing.T) {
 			if strings.HasPrefix(target, "https://") {
 				continue
 			}
+			if name == "README.md" {
+				if !strings.HasPrefix(target, "#") || !strings.Contains(readModuleFile(t, name), "### "+strings.TrimPrefix(target, "#")) && !readmeAnchorExists(readModuleFile(t, name), target) {
+					t.Errorf("%s: invalid page anchor %q", name, target)
+				}
+				continue
+			}
 			if _, err := os.Stat(target); err != nil {
 				t.Errorf("%s: link %q is not https and not a file in go/", name, target)
 			}
@@ -257,4 +263,13 @@ func TestModuleHasNoReplaceLine(t *testing.T) {
 			t.Errorf("%s: has a replace line or the old module path", e.Name())
 		}
 	}
+}
+
+func readmeAnchorExists(page, target string) bool {
+	for _, line := range strings.Split(page, "\n") {
+		if strings.HasPrefix(line, "### ") && "#"+strings.ToLower(strings.TrimPrefix(line, "### ")) == target {
+			return true
+		}
+	}
+	return false
 }

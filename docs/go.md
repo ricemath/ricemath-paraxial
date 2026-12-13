@@ -17,11 +17,16 @@
 ## Use
 
 Use Go 1.24 or newer; module `ricemath.com/paraxial`, package `paraxial`.
-Standard library only; no C/Rust build is needed. Install from the module proxy:
+Standard library only; no C/Rust build is needed. There is no Go registry release as of 2026-12-13.
+Build from a checkout of this repository:
 
 ```sh
-go get ricemath.com/paraxial@latest
+cd go
+go build ./...
+go test ./...
 ```
+
+For a separate program, use the local workspace steps in go/README.md.
 
 See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md) for more.
 
