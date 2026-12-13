@@ -6,6 +6,7 @@ use warnings;
 
 use Carp       qw(croak);
 use English    qw(-no_match_vars);
+use File::Temp ();
 use FindBin    qw($Bin);
 use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
@@ -44,26 +45,33 @@ sub capture {
 my $document = read_text("$root/docs/perl.md");
 my $source   = read_text($script);
 
-# Given the document, when its perl block is read, then it equals the example script.
-my @perl_blocks = $document =~ /```perl\n(.*?)```/gxms;
-is( scalar @perl_blocks, 1,       'one perl block' );
-is( $perl_blocks[0],     $source, 'perl block equals the script' );
-
-# Given the example, when it runs, then each output line matches the document.
+# Given the document, when its example blocks are read, then the checked script equals the script.
+my $pair = qr/```perl\n(.*?)```\n\n(?:\Q$marker\E\n)?```text\n(.*?)```/xms;
+my @examples = $document =~ /$pair/gxms;
+ok( @examples >= 2 * 42, 'the page has an example for each function' );
+my @script_blocks = grep { $_ eq $source } @examples;
+is( scalar @script_blocks, 1, 'one perl block equals the script' );
 my @markers = $document =~ /\Q$marker\E/gxms;
 is( scalar @markers, 1, 'one expected-output marker' );
-my ($expected) = $document =~ /\Q$marker\E\n```text\n(.*?)```/xms;
-ok( defined $expected, 'expected output is a text block' );
-my ( $output, $errors, $status ) = capture( $EXECUTABLE_NAME, $script );
-is( $status, 0,   'example exits 0' ) or diag($errors);
-is( $errors, q{}, 'example writes no stderr' );
-my @got   = split /\n/xms, $output   // q{};
-my @want  = split /\n/xms, $expected // q{};
-my $lines = @got > @want ? @got : @want;
 
-for my $index ( 0 .. $lines - 1 ) {
-    my $number = $index + 1;
-    is( $got[$index], $want[$index], "output line $number" );
+# Given each example block, when it runs, then each output line matches the block after it.
+my $tmp = File::Temp->newdir();
+my $count = 0;
+while ( my ( $code, $expected ) = splice @examples, 0, 2 ) {
+    $count++;
+    my $file = "$tmp/example$count.pl";
+    open my $out_handle, '>', $file or croak "Cannot write $file: $OS_ERROR";
+    print {$out_handle} $code or croak "Cannot write $file: $OS_ERROR";
+    close $out_handle or croak "Cannot close $file: $OS_ERROR";
+    my ( $output, $errors, $status ) = capture( $EXECUTABLE_NAME, "-I$root/perl/lib", $file );
+    is( $status, 0,   "example $count exits 0" ) or diag($errors);
+    is( $errors, q{}, "example $count writes no stderr" );
+    my @got  = split /\n/xms, $output   // q{};
+    my @want = split /\n/xms, $expected // q{};
+    is( scalar @got, scalar @want, "example $count line count" );
+    for my $index ( 0 .. $#want ) {
+        is( $got[$index], $want[$index], "example $count line " . ( $index + 1 ) );
+    }
 }
 
 # Given the document, when export names are read, then every @EXPORT_OK name appears.
