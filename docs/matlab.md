@@ -223,7 +223,7 @@ These functions have no MATLAB or Octave wrapper in this version.
 **Call:** `result = ricemath.paraxial.abbe_number(index_d, index_f, index_c)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -262,7 +262,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.axial_colour(focal_length, abbe)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -300,7 +300,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.beam_radius(waist_radius, rayleigh_range, z)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -339,7 +339,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.best_form_shape(lens_index, position)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -377,7 +377,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.cardinal_points(m, index_in, index_out)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -426,7 +426,7 @@ fprintf('%.12g %.12g %.12g %.12g %.12g %.12g %.12g\n', result.power, result.fron
 **Call:** `result = ricemath.paraxial.cavity_waist(length, curvature_1, curvature_2, wavelength)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -471,7 +471,7 @@ fprintf('%.12g %.12g\n', result.radius, result.position);
 **Call:** `result = ricemath.paraxial.compose(second, first)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -517,7 +517,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 **Call:** `result = ricemath.paraxial.curved_interface(curvature, index_before, index_after)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -563,7 +563,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 **Call:** `result = ricemath.paraxial.curved_mirror(curvature)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -607,7 +607,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 **Call:** `result = ricemath.paraxial.determinant(m)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -644,7 +644,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.divergence_half_angle(waist_radius, wavelength, index)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -683,7 +683,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.g_parameter(length, curvature)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -721,7 +721,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.gouy_phase(rayleigh_range, z)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -759,7 +759,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.gouy_phase_one_pass(length, curvature_1, curvature_2)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -798,7 +798,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.grin_medium(length, gradient)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -843,7 +843,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 **Call:** `result = ricemath.paraxial.mirror_spot_radii(length, curvature_1, curvature_2, wavelength)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -888,7 +888,7 @@ fprintf('%.12g %.12g\n', result.out_mirror_1, result.out_mirror_2);
 **Call:** `result = ricemath.paraxial.partial_dispersion(index_short, index_long, index_f, index_c)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -928,7 +928,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.propagation(distance)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -971,7 +971,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 **Call:** `result = ricemath.paraxial.rayleigh_range(waist_radius, wavelength, index)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1010,7 +1010,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.real_refract(curvature, index_before, index_after, ray)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1055,7 +1055,7 @@ fprintf('%.12g %.12g\n', result.height, result.slope);
 **Call:** `result = ricemath.paraxial.real_transfer(distance, ray)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1098,7 +1098,7 @@ fprintf('%.12g %.12g\n', result.height, result.slope);
 **Call:** `result = ricemath.paraxial.secondary_spectrum(focal_length, partial_1, abbe_1, partial_2, abbe_2)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1139,7 +1139,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.stop_shift_seidel(sums, e)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1186,7 +1186,7 @@ fprintf('%.12g %.12g %.12g %.12g %.12g\n', result.spherical, result.coma, result
 **Call:** `result = ricemath.paraxial.surface_seidel(curvature, index_before, index_after, marginal, chief)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1237,7 +1237,7 @@ fprintf('%.12g %.12g %.12g %.12g %.12g\n', result.spherical, result.coma, result
 **Call:** `result = ricemath.paraxial.system_matrix(elements)`
 
 **Inputs:** Use a scalar struct with full real `double` or `single` vectors of the same length.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1280,7 +1280,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 **Call:** `result = ricemath.paraxial.thick_lens_focal_length(curvature_1, curvature_2, thickness, lens_index, medium_index)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1321,7 +1321,7 @@ fprintf('%.12g\n', result);
 **Call:** `result = ricemath.paraxial.thick_lens_matrix(curvature_1, curvature_2, thickness, lens_index, medium_index)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1369,7 +1369,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 **Call:** `result = ricemath.paraxial.thin_lens(focal_length)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1413,7 +1413,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 **Call:** `result = ricemath.paraxial.thin_lens_image(focal_length, object_distance)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1456,7 +1456,7 @@ fprintf('%.12g %.12g\n', result.distance, result.magnification);
 **Call:** `result = ricemath.paraxial.thin_lens_seidel(power, lens_index, shape, position, height, lagrange)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1506,7 +1506,7 @@ fprintf('%.12g %.12g %.12g %.12g %.12g\n', result.spherical, result.coma, result
 **Call:** `result = ricemath.paraxial.trace_ray(m, ray)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1549,7 +1549,7 @@ fprintf('%.12g %.12g\n', result.height, result.slope);
 **Call:** `result = ricemath.paraxial.transform_q(m, q)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1616,7 +1616,7 @@ fprintf('%s\n', ricemath.paraxial.version());
 **Call:** `result = ricemath.paraxial.waist_after_system(m, waist, wavelength, index_in, index_out)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1662,7 +1662,7 @@ fprintf('%.12g %.12g\n', result.radius, result.position);
 **Call:** `result = ricemath.paraxial.waist_from_beam(beam_radius, curvature, wavelength, index)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1707,7 +1707,7 @@ fprintf('%.12g %.12g\n', result.radius, result.position);
 **Call:** `result = ricemath.paraxial.wavefront_curvature(rayleigh_range, z)`
 
 **Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
-A single argument or field selects single precision for the whole call.
+Any argument or field of class `single` selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
