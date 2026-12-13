@@ -57,6 +57,13 @@ function check_sections(doc)
         end
         assert(~isempty(strfind(section{1}, '```matlab')), ...
                'Missing example for %s', names{k});
+        assert(~isempty(strfind(section{1}, ['ricemath.paraxial.' names{k} '('])), ...
+               'Missing language call for %s', names{k});
+        if ~strcmp(names{k}, 'version')
+            assert(~isempty(strfind(section{1}, ...
+                                    '| Name | Type and size | Unit | Meaning | Limits |')), ...
+                   'Missing input table for %s', names{k});
+        end
     end
     assert(~isempty(strfind(doc, '<!-- user-page -->')), 'Missing page check marker');
 end
