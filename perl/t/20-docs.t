@@ -62,13 +62,14 @@ while ( my ( $code, $expected ) = splice @examples, 0, 2 ) {
     my $file = "$tmp/example$count.pl";
     open my $out_handle, '>', $file or croak "Cannot write $file: $OS_ERROR";
     print {$out_handle} $code or croak "Cannot write $file: $OS_ERROR";
-    close $out_handle or croak "Cannot close $file: $OS_ERROR";
+    close $out_handle         or croak "Cannot close $file: $OS_ERROR";
     my ( $output, $errors, $status ) = capture( $EXECUTABLE_NAME, "-I$root/perl/lib", $file );
     is( $status, 0,   "example $count exits 0" ) or diag($errors);
     is( $errors, q{}, "example $count writes no stderr" );
     my @got  = split /\n/xms, $output   // q{};
     my @want = split /\n/xms, $expected // q{};
     is( scalar @got, scalar @want, "example $count line count" );
+
     for my $index ( 0 .. $#want ) {
         is( $got[$index], $want[$index], "example $count line " . ( $index + 1 ) );
     }
