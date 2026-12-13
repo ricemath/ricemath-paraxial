@@ -78,7 +78,7 @@ fn user_sections_and_function_contracts() {
 #[test]
 fn page_examples_compile_and_match() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-    let directory = root.join("target/capi-user-page");
+    let directory = root.join(format!("target/capi-user-page-{}", std::process::id()));
     fs::create_dir_all(&directory).unwrap();
     let (source, expected) = example_source().unwrap();
     let input = directory.join("examples.c");
