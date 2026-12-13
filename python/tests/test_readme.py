@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Keep the PyPI page (python/README.md) runnable and written for Python users."""
 
+import ast
 import os
 import re
 import subprocess
@@ -9,6 +10,7 @@ import tomllib
 from pathlib import Path
 
 import pyrmathparaxial as rp
+import pytest
 from test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,17 +18,27 @@ README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 DESCRIPTION_LIMIT = 120
 
 
-def test_example_prints_the_documented_output() -> None:
-    """Given the README, when its first example runs, then it prints the block after it."""
-    match = re.search(r"```python\n(.*?)```\n.*?```text\n(.*?)```", README, re.DOTALL)
-    if match is None:
-        message = "missing python block or output block"
-        raise AssertionError(message)
-    # The child imports the same package as this test.
+def examples() -> list[tuple[str, str]]:
+    """Pair every Python example with its immediately following output block."""
+    blocks = re.findall(r"```(\w+)\n(.*?)```", README, re.DOTALL)
+    pairs = []
+    for index, (language, code) in enumerate(blocks):
+        if language == "python":
+            require(index + 1 < len(blocks), "Python example has no output")
+            output_language, output = blocks[index + 1]
+            require(output_language == "text", "Python example needs a text output block")
+            pairs.append((code, output))
+    require(bool(pairs), "no Python examples")
+    return pairs
+
+
+@pytest.mark.parametrize(("code", "output"), examples())
+def test_example_prints_the_documented_output(code: str, output: str) -> None:
+    """Given each README example, when run, then its output matches the next block."""
     environment = os.environ | {"PYTHONPATH": str(Path(rp.__file__).resolve().parents[1])}
     result = subprocess.run(  # Execute only the README example with this interpreter.
         [sys.executable, "-"],
-        input=match[1],
+        input=code,
         cwd=ROOT,
         env=environment,
         capture_output=True,
@@ -34,7 +46,7 @@ def test_example_prints_the_documented_output() -> None:
         text=True,
         timeout=10,
     )
-    require(result.stdout == match[2], f"README example output differs:\n{result.stdout}")
+    require(result.stdout == output, f"README example output differs:\n{result.stdout}")
     require(not result.stderr, result.stderr)
 
 
@@ -43,16 +55,29 @@ def test_sections_and_public_names() -> None:
     require(README.startswith("# pyrmathparaxial\n"), "wrong first line")
     headings = re.findall(r"^## (.+)$", README, re.MULTILINE)
     expected = [
-        "Install",
-        "Example",
-        "What you can calculate",
-        "Errors and number types",
-        "Accuracy",
-        "Rust core",
-        "Licence",
+        "Install", "Quick start", "Functions", "Errors", "Number types",
+        "Accuracy", "Release notes", "Help",
     ]
     require(headings == expected, f"wrong sections: {headings}")
     require("pip install pyrmathparaxial\n" in README, "missing pip command")
+    stub = ast.parse((ROOT / "python/pyrmathparaxial/__init__.pyi").read_text())
+    functions = [node for node in stub.body if isinstance(node, ast.FunctionDef)]
+    sections = dict(re.findall(r"^### (\w+)\n(.*?)(?=^### |^## |\Z)", README,
+                               re.MULTILINE | re.DOTALL))
+    for function in functions:
+        name = function.name
+        require(name in sections, f"missing section {name}")
+        section = sections[name]
+        for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+            require(f"**{label}:**" in section, f"{name}: missing {label}")
+        require(f"[`{name}`](#{name})" in README, f"missing index link {name}")
+        require(f"`{name}_f32`" in section, f"missing f32 form {name}")
+        signature = ast.unparse(function).split(":\n", 1)[0].removeprefix("def ")
+        require(signature in section, f"wrong signature {name}")
+        for argument in function.args.args:
+            require(f"| `{argument.arg}` |" in section, f"{name}: missing input {argument.arg}")
+        require("| Name | Type | Unit | Meaning | Limits |" in section, f"{name}: no input table")
+        require("```python\n" in section, f"{name}: missing example")
     for name in rp.__all__:
         require(f"`{name.removesuffix('_f32')}`" in README, f"missing name {name}")
 
@@ -62,7 +87,7 @@ def test_readme_text_and_links() -> None:
     links = re.findall(r"\]\(([^)]*)\)", README)
     require(bool(links), "no links")
     for link in links:
-        require(link.startswith("https://"), f"link is not absolute: {link}")
+        require(link.startswith(("https://", "#")), f"link is not absolute: {link}")
     require(re.search(r"^\[[^\]]+\]:|href=|src=", README, re.MULTILINE) is None, "other link form")
     for banned in ("factory-progress", "dev-0", "owner", "path/to/"):
         require(banned not in README, f"README contains {banned!r}")
@@ -74,5 +99,17 @@ def test_pyproject_uses_the_readme() -> None:
         project = tomllib.load(stream)["project"]
     require(project["readme"] == "README.md", "readme is not README.md")
     require(len(project["description"]) <= DESCRIPTION_LIMIT, "description is too long")
-    keys = {"Homepage", "Documentation", "Repository", "Issues"}
+    keys = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"}
     require(keys <= set(project["urls"]), "missing project URL")
+
+
+def test_shared_text_and_footer() -> None:
+    """Given the page, when checked, then shared text is exact and the footer ends it."""
+    import runpy  # The page checker is a repository tool, not an installed module.
+
+    checker = runpy.run_path(str(ROOT / "tools/check_pages.py"))
+    reference = (ROOT / "docs/pages/functions.md").read_text()
+    faults = checker["check_page"]("python/README.md", README,
+                                    checker["public_functions"](), reference)
+    require(not faults, str(faults))
+    require(README.endswith(checker["FOOTER"] + checker["MARKER"] + "\n"), "wrong footer")
