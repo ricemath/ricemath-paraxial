@@ -1037,7 +1037,15 @@ All point coordinates increase in the direction of light. Supply a matrix with d
 import pyrmathparaxial as rp
 
 result = rp.cardinal_points(rp.thin_lens(0.1), 1.0, 1.0)
-print(f"power={result.power:.6g}", f"front_focal_point={result.front_focal_point:.6g}", f"back_focal_point={result.back_focal_point:.6g}", f"front_principal_point={result.front_principal_point:.6g}", f"back_principal_point={result.back_principal_point:.6g}", f"front_nodal_point={result.front_nodal_point:.6g}", f"back_nodal_point={result.back_nodal_point:.6g}")
+print(
+    f"power={result.power:.6g}",
+    f"front_focal_point={result.front_focal_point:.6g}",
+    f"back_focal_point={result.back_focal_point:.6g}",
+    f"front_principal_point={result.front_principal_point:.6g}",
+    f"back_principal_point={result.back_principal_point:.6g}",
+    f"front_nodal_point={result.front_nodal_point:.6g}",
+    f"back_nodal_point={result.back_nodal_point:.6g}",
+)
 ```
 
 ```text
@@ -1090,7 +1098,13 @@ The Seidel sums use the ray normalization supplied by the caller. Keep that norm
 import pyrmathparaxial as rp
 
 result = rp.surface_seidel(10.0, 1.0, 1.5, rp.Ray(0.002, 0.0), rp.Ray(0.001, 0.01))
-print(f"spherical={result.spherical:.6g}", f"coma={result.coma:.6g}", f"astigmatism={result.astigmatism:.6g}", f"petzval={result.petzval:.6g}", f"distortion={result.distortion:.6g}")
+print(
+    f"spherical={result.spherical:.6g}",
+    f"coma={result.coma:.6g}",
+    f"astigmatism={result.astigmatism:.6g}",
+    f"petzval={result.petzval:.6g}",
+    f"distortion={result.distortion:.6g}",
+)
 ```
 
 ```text
@@ -1417,7 +1431,13 @@ The [Seidel fields](#surface_seidel) are `spherical`, `coma`, `astigmatism`, `pe
 import pyrmathparaxial as rp
 
 result = rp.stop_shift_seidel(rp.SeidelSums(1e-6, 2e-7, 3e-8, 4e-8, 5e-9), 0.1)
-print(f"spherical={result.spherical:.6g}", f"coma={result.coma:.6g}", f"astigmatism={result.astigmatism:.6g}", f"petzval={result.petzval:.6g}", f"distortion={result.distortion:.6g}")
+print(
+    f"spherical={result.spherical:.6g}",
+    f"coma={result.coma:.6g}",
+    f"astigmatism={result.astigmatism:.6g}",
+    f"petzval={result.petzval:.6g}",
+    f"distortion={result.distortion:.6g}",
+)
 ```
 
 ```text
@@ -1461,7 +1481,13 @@ The [Seidel fields](#surface_seidel) are `spherical`, `coma`, `astigmatism`, `pe
 import pyrmathparaxial as rp
 
 result = rp.thin_lens_seidel(10.0, 1.5, 0.0, -1.0, 0.002, 2e-5)
-print(f"spherical={result.spherical:.6g}", f"coma={result.coma:.6g}", f"astigmatism={result.astigmatism:.6g}", f"petzval={result.petzval:.6g}", f"distortion={result.distortion:.6g}")
+print(
+    f"spherical={result.spherical:.6g}",
+    f"coma={result.coma:.6g}",
+    f"astigmatism={result.astigmatism:.6g}",
+    f"petzval={result.petzval:.6g}",
+    f"distortion={result.distortion:.6g}",
+)
 ```
 
 ```text
