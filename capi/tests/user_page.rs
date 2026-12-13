@@ -1,5 +1,10 @@
 //! The C user page covers the header and its examples reproduce the displayed output.
-use std::{fmt::Write as _, fs, path::Path, process::Command};
+use core::fmt::Write as _;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
 const HEADER: &str = include_str!("../include/ricemath_paraxial.h");
@@ -26,19 +31,18 @@ fn user_sections_and_function_contracts() {
         previous = at;
     }
     assert!(PAGE.ends_with("<!-- user-page -->\n"));
-    for line in HEADER
-        .lines()
-        .filter(|line| line.starts_with("int32_t rm_paraxial_"))
-    {
+    for line in HEADER.lines().filter(|line| {
+        line.starts_with("int32_t rm_paraxial_") || line.starts_with("const char *rm_paraxial_")
+    }) {
         let name = line
             .split('(')
             .next()
             .unwrap()
-            .trim_start_matches("int32_t ");
-        if name.ends_with("_f32") || name == "rm_paraxial_error_kind" {
-            continue;
-        }
-        let short = name.trim_start_matches("rm_paraxial_");
+            .trim_start_matches("int32_t ")
+            .trim_start_matches("const char *");
+        let short = name
+            .trim_start_matches("rm_paraxial_")
+            .trim_end_matches("_f32");
         let heading = format!("### {short}\n");
         let section = PAGE
             .split_once(&heading)
@@ -62,6 +66,11 @@ fn user_sections_and_function_contracts() {
             );
         }
         assert!(section.contains(line), "declaration differs: {short}");
+        assert!(
+            section.contains("```c example\n"),
+            "no runnable example: {short}"
+        );
+        assert!(section.contains(&format!("{name}(")), "no call: {name}");
     }
 }
 
@@ -71,6 +80,66 @@ fn page_examples_compile_and_match() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let directory = root.join("target/capi-user-page");
     fs::create_dir_all(&directory).unwrap();
+    let (source, expected) = example_source();
+    let input = directory.join("examples.c");
+    let binary = directory.join("examples");
+    fs::write(&input, source).unwrap();
+    let archive = static_library();
+    let compile = Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .arg(root.join("capi/include"))
+        .arg(&input)
+        .arg(archive)
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&binary)
+        .output()
+        .unwrap();
+    assert!(
+        compile.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compile.stderr)
+    );
+    let run = Command::new(binary).output().unwrap();
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    assert_eq!(String::from_utf8(run.stdout).unwrap(), expected);
+}
+
+fn static_library() -> PathBuf {
+    let executable = std::env::current_exe().unwrap();
+    let profile = executable
+        .ancestors()
+        .find(|path| {
+            matches!(
+                path.file_name().and_then(|n| n.to_str()),
+                Some("debug" | "release")
+            )
+        })
+        .unwrap();
+    let mut folders = vec![profile.to_path_buf()];
+    let mut archive = None;
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.file_name().unwrap() == "libricemath_paraxial_capi.a" {
+                archive = Some(path);
+                break;
+            }
+            if path.is_dir() {
+                folders.push(path);
+            }
+        }
+        if archive.is_some() {
+            break;
+        }
+    }
+    archive.expect("cargo builds the C static library alongside the test")
+}
+
+fn example_source() -> (String, String) {
     let mut source = String::from(
         "#include <stdio.h>\n#include <inttypes.h>\n#include \"ricemath_paraxial.h\"\n",
     );
@@ -113,56 +182,5 @@ fn page_examples_compile_and_match() {
         writeln!(source, "if (example_{index}() != 0) return 1;").unwrap();
     }
     source.push_str("return 0;\n}\n");
-    let input = directory.join("examples.c");
-    let binary = directory.join("examples");
-    fs::write(&input, source).unwrap();
-    let executable = std::env::current_exe().unwrap();
-    let profile = executable
-        .ancestors()
-        .find(|path| {
-            matches!(
-                path.file_name().and_then(|n| n.to_str()),
-                Some("debug" | "release")
-            )
-        })
-        .unwrap();
-    let mut folders = vec![profile.to_path_buf()];
-    let mut archive = None;
-    while let Some(folder) = folders.pop() {
-        for entry in fs::read_dir(folder).unwrap() {
-            let path = entry.unwrap().path();
-            if path.file_name().unwrap() == "libricemath_paraxial_capi.a" {
-                archive = Some(path);
-                break;
-            }
-            if path.is_dir() {
-                folders.push(path);
-            }
-        }
-        if archive.is_some() {
-            break;
-        }
-    }
-    let archive = archive.expect("cargo builds the C static library alongside the test");
-    let compile = Command::new("cc")
-        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
-        .arg(root.join("capi/include"))
-        .arg(&input)
-        .arg(archive)
-        .args(["-ldl", "-lpthread", "-lm", "-o"])
-        .arg(&binary)
-        .output()
-        .unwrap();
-    assert!(
-        compile.status.success(),
-        "{}",
-        String::from_utf8_lossy(&compile.stderr)
-    );
-    let run = Command::new(binary).output().unwrap();
-    assert!(
-        run.status.success(),
-        "{}",
-        String::from_utf8_lossy(&run.stderr)
-    );
-    assert_eq!(String::from_utf8(run.stdout).unwrap(), expected);
+    (source, expected)
 }
