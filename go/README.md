@@ -211,6 +211,13 @@ Words used below:
 - **Aberration:** an error that makes an image blurred or bent.
 
 
+- **Aperture stop:** the opening that limits the width of a ray bundle.
+- **Spherical error:** rays near the edge focus at a different place from rays near the axis.
+- **Coma:** an image error that makes a point look like a comet.
+- **Astigmatism:** an image error with different focus positions in two directions.
+- **Field curvature:** the best image lies on a curved surface instead of a plane.
+- **Distortion:** the image scale changes across the field, so straight lines can bend.
+
 ### Propagation
 
 **In plain words:** Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
