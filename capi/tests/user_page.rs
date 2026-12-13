@@ -116,16 +116,39 @@ fn page_examples_compile_and_match() {
     let input = directory.join("examples.c");
     let binary = directory.join("examples");
     fs::write(&input, source).unwrap();
-    let dependencies = std::env::current_exe()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .to_path_buf();
+    let executable = std::env::current_exe().unwrap();
+    let profile = executable
+        .ancestors()
+        .find(|path| {
+            matches!(
+                path.file_name().and_then(|n| n.to_str()),
+                Some("debug" | "release")
+            )
+        })
+        .unwrap();
+    let mut folders = vec![profile.to_path_buf()];
+    let mut archive = None;
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.file_name().unwrap() == "libricemath_paraxial_capi.a" {
+                archive = Some(path);
+                break;
+            }
+            if path.is_dir() {
+                folders.push(path);
+            }
+        }
+        if archive.is_some() {
+            break;
+        }
+    }
+    let archive = archive.expect("cargo builds the C static library alongside the test");
     let compile = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root.join("capi/include"))
         .arg(&input)
-        .arg(dependencies.join("libricemath_paraxial_capi.a"))
+        .arg(archive)
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&binary)
         .output()

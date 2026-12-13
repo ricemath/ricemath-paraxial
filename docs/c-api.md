@@ -46,7 +46,7 @@ Build from a checkout with Rust 1.85 or later and a C99 compiler.
 The header also works in C++ (C++11 or later).
 The host commands below use Linux.
 The library also builds for Windows and macOS with their native link settings.
-The gate exercises Linux, Windows through Wine, and the ARM target below.
+The repository checks Linux, Windows through Wine, and the ARM target below.
 
 From the repository root, build the static and shared host libraries:
 
@@ -54,9 +54,11 @@ From the repository root, build the static and shared host libraries:
 cargo build --release -p ricemath-paraxial-capi
 ```
 
-For a no_std static library, with the Rust target installed:
+A build without `std` does not need the Rust standard library.
+For that static library, first install the Rust target:
 
 ```sh
+rustup target add thumbv7em-none-eabihf
 cargo rustc --release -p ricemath-paraxial-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
 ```
 
@@ -135,6 +137,7 @@ kind: invalid_input; argument: 0; field: focal_length; reason: must not be 0
 
 A name below links to its call, inputs, result and examples.
 The C prefix is `rm_paraxial_`. Each calculation also has an `_f32` version.
+The three helpers are [`error_kind`](#error_kind), [`error_kind_name`](#error_kind_name), and [`version`](#version).
 
 | Module | Function | Inputs in order | Result |
 |---|---|---|---|
@@ -193,6 +196,7 @@ The C prefix is `rm_paraxial_`. Each calculation also has an `_f32` version.
 
 All calculation functions return an `int32_t` status.
 Zero means success. Read the output pointers only after success.
+A NUL-terminated string ends with a zero byte.
 `L` means your one length unit. `1/L` means inverse length. `1` means no unit.
 The examples use metres and vacuum wavelengths.
 All input and output memory belongs to the caller. The library keeps no pointer.
@@ -201,6 +205,7 @@ Every pointer is required except `detail`, which may be `NULL`.
 A required pointer must be aligned and valid for its stated type and length.
 Keep `detail` separate from all other arguments.
 Use separate locations for two output values.
+Every output pointer is non-null, aligned and writable for its listed type.
 Struct fields and their units are repeated in each result table.
 See [Errors](#errors) for the shared pointer and status rules.
 
@@ -217,6 +222,7 @@ Each example below is a body for `int main(void)`.
 Include `<stdio.h>` and `"ricemath_paraxial.h"`, then finish with `return 0;`.
 The first call uses `double`. The second call uses `float`.
 Their printed fields follow the order in the result table.
+For the helper examples, also include `<inttypes.h>` to print `int32_t`.
 
 ### propagation
 
@@ -242,7 +248,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray_matrix *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray_matrix *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->a` | `double` | 1 | height per height. |
 | `out->b` | `double` | L | height per slope. |
 | `out->c` | `double` | 1/L | slope per height. |
@@ -302,7 +308,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray_matrix *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray_matrix *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->a` | `double` | 1 | height per height. |
 | `out->b` | `double` | L | height per slope. |
 | `out->c` | `double` | 1/L | slope per height. |
@@ -311,7 +317,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: `focal_length` is 0, nan or infinite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The reciprocal focal length is too large. Use a larger magnitude focal length or `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -363,7 +369,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray_matrix *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray_matrix *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->a` | `double` | 1 | height per height. |
 | `out->b` | `double` | L | height per slope. |
 | `out->c` | `double` | 1/L | slope per height. |
@@ -372,7 +378,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: `curvature` is nan or infinite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: Twice the curvature is too large. Use a smaller magnitude curvature or `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -426,7 +432,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray_matrix *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray_matrix *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->a` | `double` | 1 | height per height. |
 | `out->b` | `double` | L | height per slope. |
 | `out->c` | `double` | 1/L | slope per height. |
@@ -435,7 +441,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: `curvature` is not finite, or an index is not finite or is not above 0. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: An index ratio or matrix element is not finite. Change the indices or curvature, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -488,7 +494,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray_matrix *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray_matrix *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->a` | `double` | 1 | height per height. |
 | `out->b` | `double` | L | height per slope. |
 | `out->c` | `double` | 1/L | slope per height. |
@@ -497,7 +503,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An element is not finite, or the result is too large for the number type. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: A matrix product element is not finite. Change the scale or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -554,14 +560,14 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->height` | `double` | L | height above the axis. |
 | `out->slope` | `double` | 1 | slope in the medium. |
 
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: The matrix or the ray is not finite, or the result is too large for the number type. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: A new height or slope is not finite. Change the ray or matrix scale, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -622,7 +628,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An element is not finite, or the result is too large for the number type. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The determinant is not finite. Change the matrix scale or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -683,7 +689,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite or is not above 0, or the result is too large for the number type. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The Rayleigh range is not finite. Change the radius or wavelength scale, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -742,7 +748,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: `waist_radius` or `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The computed beam radius is not finite. Change the distance or beam scale, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -800,7 +806,6 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: `rayleigh_range` is not finite or not above 0, or `z` is not finite. Use a system with a finite result, or change the scale or number type.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -858,7 +863,6 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: `rayleigh_range` is not finite or not above 0, or `z` is not finite. Use a system with a finite result, or change the scale or number type.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -917,7 +921,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite or is not above 0. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The half angle is not finite. Change the radius or wavelength scale, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -972,14 +976,14 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_waist *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_waist *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->radius` | `double` | L | radius of the waist. |
 | `out->position` | `double` | L | waist position from the reference plane; negative before it. |
 
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite or is not above 0 where it must be, or the result is too large. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: A waist field is not finite. Change the beam scale or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1032,14 +1036,14 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_complex *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_complex *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->re` | `double` | L | real part of q (plane position minus waist position). |
 | `out->im` | `double` | L | imaginary part of q (Rayleigh range for a physical beam). |
 
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An element of `m` or a part of `q` is not finite, or the result has no finite value. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: `C*q + D` is zero, or a result part is not finite. Change the matrix or input beam, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1099,14 +1103,14 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_waist *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_waist *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->radius` | `double` | L | radius of the waist. |
 | `out->position` | `double` | L | waist position from the reference plane; negative before it. |
 
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite or is not above 0 where it must be, or the result has no finite value. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The q transform fails, the new imaginary part is not positive, or a waist field is not finite. Use a matrix that preserves a physical beam and a representable scale.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1168,7 +1172,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: `length` is not finite or not above 0, or `curvature` is not finite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The g number is not finite. Change the length or curvature scale, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1224,14 +1228,14 @@ The stability rule is `0 < g1*g2 < 1`. The exact symmetric confocal case `g1 = g
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_waist *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_waist *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->radius` | `double` | L | radius of the waist. |
 | `out->position` | `double` | L | waist position from the reference plane; negative before it. |
 
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not valid, or the cavity is not stable and has no steady beam. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The cavity has no stable mode, or a waist field is not finite. Change the mirror curvatures or separation to meet the stability rule.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1291,7 +1295,7 @@ The stability rule is `0 < g1*g2 < 1`. The exact symmetric confocal case `g1 = g
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not valid, or the cavity is not stable. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The cavity has no stable mode. Change the mirror curvatures or separation to meet the stability rule.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1317,7 +1321,7 @@ double: 1.0471975512
 f32: 1.04719758
 ```
 
-**Method:** The arc cosine of the signed square root of the product of the two g numbers.
+**Method:** The two g numbers give the phase through a stable `atan2` form of the arc cosine.
 
 ### thick_lens_matrix
 
@@ -1348,7 +1352,7 @@ Thickness must be at least zero.
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray_matrix *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray_matrix *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->a` | `double` | 1 | height per height. |
 | `out->b` | `double` | L | height per slope. |
 | `out->c` | `double` | 1/L | slope per height. |
@@ -1357,7 +1361,7 @@ Thickness must be at least zero.
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not valid, or an element of the result is too large. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: A matrix field is not finite. Change the lens scale or indices, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1419,7 +1423,7 @@ Thickness must be at least zero.
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not valid, or the lens has no power (it is afocal) so the focal length is infinite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The lens has zero power, or its focal length is not finite. Use a lens with nonzero power and a representable scale.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1445,7 +1449,7 @@ double: 0.100840336134
 f32: 0.10084033
 ```
 
-**Method:** The focal length is minus one divided by the C element of the thick lens matrix, times the medium index.
+**Method:** The lensmaker power is computed from the two curvatures, thickness and relative index, and its reciprocal gives the focal length.
 
 ### thin_lens_image
 
@@ -1472,14 +1476,14 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_image *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_image *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->distance` | `double` | L | image distance after the output plane; negative for a virtual image. |
 | `out->magnification` | `double` | 1 | transverse image size divided by object size. |
 
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite, `focal_length` is 0, or the object is in the focal plane so the image is at infinity. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The object is at the focal plane, or an image field is not finite. Move the object away from that plane or change the scale.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1533,7 +1537,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_cardinal_points_result *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_cardinal_points_result *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->power` | `double` | 1/L | optical power. |
 | `out->front_focal_point` | `double` | L | front focal point from the input plane; positive along light travel. |
 | `out->back_focal_point` | `double` | L | back focal point from the output plane; positive along light travel. |
@@ -1545,7 +1549,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not valid, or the system has no power (an afocal system has no finite points). Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: `m->c` is zero, or a point is not finite. Use a system with nonzero power and a representable scale.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1603,7 +1607,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_seidel_sums *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_seidel_sums *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->spherical` | `double` | L | spherical aberration. |
 | `out->coma` | `double` | L | coma. |
 | `out->astigmatism` | `double` | L | astigmatism. |
@@ -1613,7 +1617,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite, an index is not above 0, or a sum is not finite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: A sum is not finite. Change the rays or surface scale, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1671,7 +1675,7 @@ The gradient must be at least zero.
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray_matrix *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray_matrix *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->a` | `double` | 1 | height per height. |
 | `out->b` | `double` | L | height per slope. |
 | `out->c` | `double` | 1/L | slope per height. |
@@ -1680,7 +1684,7 @@ The gradient must be at least zero.
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite, or the result is too large for the number type. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: A matrix element is not finite. Change the length or gradient scale, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1735,14 +1739,14 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->height` | `double` | L | height above the axis. |
 | `out->slope` | `double` | 1 | slope in the medium. |
 
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite, an index is not above 0, or the ray does not leave the surface (total internal reflection). Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The ray misses the sphere, has total internal reflection, has no forward transmitted direction, or gives a nonfinite result. Change its height or direction, the curvature, or the indices.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1797,14 +1801,14 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->height` | `double` | L | height above the axis. |
 | `out->slope` | `double` | 1 | slope in the medium. |
 
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite, or the result is too large for the number type. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The new height is not finite. Change the ray or distance scale, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1866,7 +1870,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An index is not valid, `index_f` equals `index_c`, or the result is not finite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The Abbe number is not finite. Use indices with a representable ratio or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1927,7 +1931,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An index is not valid, `index_f` equals `index_c`, or the result is not finite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The ratio is not finite. Use indices with a representable ratio or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -1985,7 +1989,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite or is 0, or the result is not finite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The focus shift is not finite. Change the focal length or Abbe number, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2047,7 +2051,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not valid, the two abbe numbers are equal, or the result is not finite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The focus shift is not finite. Change the focal length or glass values, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2100,7 +2104,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_seidel_sums *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_seidel_sums *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->spherical` | `double` | L | spherical aberration. |
 | `out->coma` | `double` | L | coma. |
 | `out->astigmatism` | `double` | L | astigmatism. |
@@ -2110,7 +2114,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite, or a result is not finite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: A new sum is not finite. Change the input sums or stop shift, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2169,7 +2173,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_seidel_sums *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_seidel_sums *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->spherical` | `double` | L | spherical aberration. |
 | `out->coma` | `double` | L | coma. |
 | `out->astigmatism` | `double` | L | astigmatism. |
@@ -2179,7 +2183,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not valid, or a sum is not finite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: A sum is not finite. Change the lens or ray scale, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2237,7 +2241,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite, `lens_index` is not above 1, or the result is not finite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The shape is not finite. Change the index or position factor, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2295,7 +2299,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: `q1` or `q2` is not valid, or the result is too large. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The computed coupling is not finite. Change the beam scale or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2352,14 +2356,14 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_image *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_image *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->distance` | `double` | L | image distance after the output plane; negative for a virtual image. |
 | `out->magnification` | `double` | 1 | transverse image size divided by object size. |
 
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite, or the image is at infinity. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The image is at infinity, or a result is not finite. Change the object distance or system matrix.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2417,7 +2421,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray_matrix *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray_matrix *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->a` | `double` | 1 | height per height. |
 | `out->b` | `double` | L | height per slope. |
 | `out->c` | `double` | 1/L | slope per height. |
@@ -2426,7 +2430,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not valid, the power is 0, or a result is not finite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The power is zero, or a matrix field is not finite. Supply nonzero power and representable point positions.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2485,7 +2489,7 @@ It must have `b != 0` and `abs((a + d) / 2) < 1`.
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An element of `m` is not finite, or the result is too large. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: `b` is zero or the absolute half trace is at least 1. Supply a stable round-trip matrix.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2541,14 +2545,14 @@ It must have `b != 0` and `abs((a + d) / 2) < 1`.
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_complex *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_complex *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->re` | `double` | L | real part of q (plane position minus waist position). |
 | `out->im` | `double` | L | imaginary part of q (Rayleigh range for a physical beam). |
 
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An element of `m` is not finite, or the cavity is not stable. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The round trip is not stable, `b` is zero, or the mode has no finite parts with positive imaginary part. Supply a stable matrix and a representable scale.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2609,7 +2613,7 @@ It must have `b != 0` and `abs((a + d) / 2) < 1`.
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An element of `m` is not finite, or the cavity is not stable. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: `b` is zero or the absolute half trace is at least 1. Supply a stable round-trip matrix.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2637,7 +2641,7 @@ double: 1.57079632679
 f32: 1.57079637
 ```
 
-**Method:** The arc cosine of half of the sum of A and D.
+**Method:** The half trace gives an angle through `atan2`, and the sign of B selects its branch in `[0, 2*pi)`.
 
 ### rayleigh_range_m2
 
@@ -2671,7 +2675,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite or is not above 0, or `m2` is below 1. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The Rayleigh range is not finite. Change the beam scale or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2731,7 +2735,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite or is not above 0, or `m2` is below 1. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The half angle is not finite. Change the beam scale or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2791,7 +2795,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The phase is not finite. Use smaller mode orders or `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2851,7 +2855,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The phase is not finite. Use smaller mode orders or `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2904,7 +2908,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray_matrix *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray_matrix *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->a` | `double` | 1 | height per height. |
 | `out->b` | `double` | L | height per slope. |
 | `out->c` | `double` | 1/L | slope per height. |
@@ -2913,7 +2917,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An element of `m` is not finite, or a product is too large for the number type. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: A repeated matrix product is not finite. Use fewer passes, change the matrix, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2941,7 +2945,7 @@ double: 1 0 -40 1
 f32: 1 0 -40 1
 ```
 
-**Method:** The matrix is multiplied by itself `n` times.
+**Method:** Exponentiation by squaring computes the matrix raised to the power `n`.
 
 ### mirror_spot_radii
 
@@ -2977,7 +2981,7 @@ The stability rule is `0 < g1*g2 < 1`. The exact symmetric confocal case `g1 = g
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not valid, or the cavity is not stable. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The cavity has no stable mode, or a radius is not finite. Change the mirror curvatures or separation to meet the stability rule.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -3042,7 +3046,7 @@ The lens focal length must be at least the square root of the product of the two
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite or is not above 0, or the focal length is too short for this pair of waists. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: The focal length is too short for the two waists, or a distance is not finite. Increase the focal length or change the waists or scale.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -3105,7 +3109,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An input is not finite or is 0, the two abbe numbers are equal, or a result is not finite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: A component power is not finite. Change the total power or Abbe numbers, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -3169,7 +3173,7 @@ An empty system has one index and returns zero sums.
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_seidel_sums *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_seidel_sums *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->spherical` | `double` | L | spherical aberration. |
 | `out->coma` | `double` | L | coma. |
 | `out->astigmatism` | `double` | L | astigmatism. |
@@ -3179,7 +3183,7 @@ An empty system has one index and returns zero sums.
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: The lists have lengths that do not fit, an input is not valid, or a sum is not finite. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: A surface sum, running sum, transfer matrix or traced ray is not finite. Change the optical system or scale, or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -3243,7 +3247,7 @@ Use light-travel order. Length 0 gives the identity. The pointer must still be n
 
 | Output or field | C type (`double` version) | Unit | Meaning |
 |---|---|---|---|
-| `out` | `rm_paraxial_ray_matrix *` | per field | Caller-owned result struct. |
+| `out` | `rm_paraxial_ray_matrix *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->a` | `double` | 1 | height per height. |
 | `out->b` | `double` | L | height per slope. |
 | `out->c` | `double` | 1/L | slope per height. |
@@ -3252,7 +3256,7 @@ Use light-travel order. Length 0 gives the identity. The pointer must still be n
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
-- `RM_PARAXIAL_NO_VALUE`: An element is not finite, or a product is too large for the number type. Use a system with a finite result, or change the scale or number type.
+- `RM_PARAXIAL_NO_VALUE`: A matrix product is not finite. Change the element scale or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
