@@ -3455,6 +3455,38 @@ run concurrently on any thread. Callers must synchronize access to shared
 writable memory and give each call in progress its own detail struct. Error
 strings returned by the helpers are immutable and may be shared.
 
+### Empty lists and null pointers
+
+An empty matrix list still needs a non-null pointer.
+This example also checks that an error leaves the result unchanged.
+
+```c example
+rm_paraxial_ray_matrix element = {1.0, 0.0, 0.0, 1.0};
+rm_paraxial_ray_matrix out = {7.0, 8.0, 9.0, 10.0};
+rm_paraxial_error_detail detail;
+int32_t code = rm_paraxial_system_matrix(NULL, 0, &out, &detail);
+if (rm_paraxial_error_kind(code) != RM_PARAXIAL_NULL_POINTER) return 1;
+printf("null list: %s; unchanged a: %.0f\n",
+       rm_paraxial_error_kind_name(code), out.a);
+code = rm_paraxial_system_matrix(&element, 0, &out, &detail);
+if (code != RM_PARAXIAL_OK || detail.code != RM_PARAXIAL_OK) return 1;
+printf("empty list: %.0f %.0f %.0f %.0f; detail: %" PRId32 "\n",
+       out.a, out.b, out.c, out.d, detail.code);
+code = rm_paraxial_system_matrix(&element, RM_PARAXIAL_MAX_ELEMENTS + 1,
+                                 &out, &detail);
+if (rm_paraxial_error_kind(code) != RM_PARAXIAL_INVALID_INPUT) return 1;
+printf("long list: %s; expected: %" PRIu64 "; found: %" PRIu64 "\n",
+       detail.field, detail.expected, detail.found);
+printf("unknown kind: %s\n", rm_paraxial_error_kind_name(255));
+```
+
+```text
+null list: null_pointer; unchanged a: 7
+empty list: 1 0 0 1; detail: 0
+long list: elements_len; expected: 64; found: 65
+unknown kind: unknown
+```
+
 ## Number types
 
 Use `double` for 64-bit floating-point values (about 15 to 16 decimal digits).
