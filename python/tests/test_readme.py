@@ -4,6 +4,7 @@
 import ast
 import os
 import re
+import runpy
 import subprocess
 import sys
 import tomllib
@@ -112,8 +113,6 @@ def test_pyproject_uses_the_readme() -> None:
 
 def test_shared_text_and_footer() -> None:
     """Given the page, when checked, then shared text is exact and the footer ends it."""
-    import runpy  # The page checker is a repository tool, not an installed module.
-
     checker = runpy.run_path(str(ROOT / "tools/check_pages.py"))
     reference = (ROOT / "docs/pages/functions.md").read_text()
     faults = checker["check_page"](

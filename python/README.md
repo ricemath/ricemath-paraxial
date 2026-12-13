@@ -11,7 +11,6 @@ For example, you have a lens with a focal length of 0.1 metres and an object 0.2
 The function `thin_lens_image` tells you where the image forms and how big it is.
 Each function takes plain numbers and gives back a number or a clear error.
 
-
 ## Install
 
 ```sh
@@ -23,6 +22,8 @@ pip install pyrmathparaxial
 - A wheel has no runtime dependency. It uses only the Python standard library.
 
 Read the [install guide](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/python-wheels.md), the [Python notes](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/python-notes.md).
+
+The [Python technical notes](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/python.md) explain how the package works.
 
 Import the package with `import pyrmathparaxial as rp`.
 
@@ -116,7 +117,6 @@ Paraxial formulas require small angles. They do not model large-angle beams.
 - **Seidel sums:** five numbers that tell how large the main image errors (aberrations) of an optical surface are.
 - **Aberration:** an error that makes an image blurred or bent.
 
-
 Not in this language: rayleigh_range_m2, divergence_half_angle_m2, gouy_phase_hermite_gauss, gouy_phase_laguerre_gauss, achromat_powers, matrix_power, system_seidel
 
 These functions have no Python binding.
@@ -182,12 +182,12 @@ The `thin_lens_f32` form has the same signature and result type.
 
 **Result:** `RayMatrix`. A ray matrix.
 
-The fields and units are listed at the first use of `RayMatrix`.
+The [matrix fields](#propagation) give the units of `a`, `b`, `c` and `d`.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -221,12 +221,12 @@ The `curved_mirror_f32` form has the same signature and result type.
 
 **Result:** `RayMatrix`. A ray matrix.
 
-The fields and units are listed at the first use of `RayMatrix`.
+The [matrix fields](#propagation) give the units of `a`, `b`, `c` and `d`.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -262,12 +262,12 @@ The `curved_interface_f32` form has the same signature and result type.
 
 **Result:** `RayMatrix`. A ray matrix.
 
-The fields and units are listed at the first use of `RayMatrix`.
+The [matrix fields](#propagation) give the units of `a`, `b`, `c` and `d`.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -302,12 +302,12 @@ The `compose_f32` form has the same signature and result type.
 
 **Result:** `RayMatrix`. A ray matrix.
 
-The fields and units are listed at the first use of `RayMatrix`.
+The [matrix fields](#propagation) give the units of `a`, `b`, `c` and `d`.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -352,7 +352,7 @@ Each field is a Python `float`.
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -384,12 +384,12 @@ The `determinant_f32` form has the same signature and result type.
 |---|---|---|---|---|
 | `m` | `RayMatrix` | field units | a matrix with finite elements. | All fields finite. |
 
-**Result:** `float`. One number.
+**Result:** `float`, no unit. One number.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -428,7 +428,7 @@ The `rayleigh_range_f32` form has the same signature and result type.
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -467,7 +467,7 @@ The `beam_radius_f32` form has the same signature and result type.
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -505,7 +505,7 @@ The `wavefront_curvature_f32` form has the same signature and result type.
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -543,7 +543,7 @@ The `gouy_phase_f32` form has the same signature and result type.
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -582,7 +582,7 @@ The `divergence_half_angle_f32` form has the same signature and result type.
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -629,7 +629,7 @@ Each field is a Python `float`.
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -712,7 +712,7 @@ The `waist_after_system_f32` form has the same signature and result type.
 
 **Result:** `Waist`. The new waist: its radius and its position.
 
-The fields and units are listed at the first use of `Waist`.
+The [waist fields](#waist_from_beam) are `radius` and `position`, both in length units.
 
 **Errors:**
 
@@ -750,12 +750,12 @@ The `g_parameter_f32` form has the same signature and result type.
 | `length` | `float` | length | distance between the mirrors, in your length unit. Finite and above 0. | Finite and above 0. |
 | `curvature` | `float` | 1/length | mirror curvature, in 1 per your length unit. Finite. | Finite. |
 
-**Result:** `float`. The g number.
+**Result:** `float`, no unit. The g number.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -792,7 +792,7 @@ The `cavity_waist_f32` form has the same signature and result type.
 
 **Result:** `Waist`. A waist: its radius and its distance from the first mirror.
 
-The fields and units are listed at the first use of `Waist`.
+The [waist fields](#waist_from_beam) are `radius` and `position`, both in length units.
 
 Stability requires 0 < g1*g2 < 1. The symmetric confocal case g1 = g2 = 0 is also accepted.
 Other boundary cases fail. Curvature is positive for a concave mirror.
@@ -883,12 +883,12 @@ The `thick_lens_matrix_f32` form has the same signature and result type.
 
 **Result:** `RayMatrix`. A ray matrix.
 
-The fields and units are listed at the first use of `RayMatrix`.
+The [matrix fields](#propagation) give the units of `a`, `b`, `c` and `d`.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -929,7 +929,7 @@ The `thick_lens_focal_length_f32` form has the same signature and result type.
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -1080,7 +1080,7 @@ The Seidel sums use the ray normalization supplied by the caller. Keep that norm
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -1115,12 +1115,12 @@ The `grin_medium_f32` form has the same signature and result type.
 
 **Result:** `RayMatrix`. A ray matrix.
 
-The fields and units are listed at the first use of `RayMatrix`.
+The [matrix fields](#propagation) give the units of `a`, `b`, `c` and `d`.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -1157,7 +1157,7 @@ The `real_refract_f32` form has the same signature and result type.
 
 **Result:** `Ray`. A ray after the surface.
 
-The fields and units are listed at the first use of `Ray`.
+The [ray fields](#trace_ray) are `height` and `slope`.
 
 **Errors:**
 
@@ -1178,6 +1178,9 @@ print(f"height={result.height:.6g}", f"slope={result.slope:.6g}")
 height=0.0020002 slope=-3.00113e-06
 ```
 
+The ray height is measured at the vertex tangent plane. The returned ray uses the same plane.
+Its slope is the tangent of the ray angle.
+
 **Method:** Snell's law is applied to the true angle of the ray with the surface.
 
 ### real_transfer
@@ -1197,12 +1200,12 @@ The `real_transfer_f32` form has the same signature and result type.
 
 **Result:** `Ray`. A ray at the end of the gap.
 
-The fields and units are listed at the first use of `Ray`.
+The [ray fields](#trace_ray) are `height` and `slope`.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -1236,12 +1239,12 @@ The `abbe_number_f32` form has the same signature and result type.
 | `index_f` | `float` | none | index at the blue F line. Finite and above 0. | Finite and above 0. |
 | `index_c` | `float` | none | index at the red C line. Finite and above 0, and not equal to `index_f`. | Finite and above 0; different from index_f. |
 
-**Result:** `float`. The Abbe number. A high number means little colour spread.
+**Result:** `float`, no unit. The Abbe number. A high number means little colour spread.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -1281,7 +1284,7 @@ The `partial_dispersion_f32` form has the same signature and result type.
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -1319,7 +1322,7 @@ The `axial_colour_f32` form has the same signature and result type.
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -1360,7 +1363,7 @@ The `secondary_spectrum_f32` form has the same signature and result type.
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -1395,11 +1398,11 @@ The `stop_shift_seidel_f32` form has the same signature and result type.
 
 **Result:** `SeidelSums`. The five Seidel sums for the new stop place.
 
-The fields and units are listed at the first use of `SeidelSums`.
+The [Seidel fields](#surface_seidel) are `spherical`, `coma`, `astigmatism`, `petzval` and `distortion`, all in length units.
 
 **Errors:**
 
-- `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
+- `InvalidInputError` (`ValueError`): `e` is not finite. Supply a finite stop shift.
 - `NoValueError` (`ArithmeticError`): An input sum or output sum is not finite. Supply finite sums and reduce the shift or sum sizes.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
@@ -1439,12 +1442,12 @@ The `thin_lens_seidel_f32` form has the same signature and result type.
 
 **Result:** `SeidelSums`. The five Seidel sums for the lens.
 
-The fields and units are listed at the first use of `SeidelSums`.
+The [Seidel fields](#surface_seidel) are `spherical`, `coma`, `astigmatism`, `petzval` and `distortion`, all in length units.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -1477,12 +1480,12 @@ The `best_form_shape_f32` form has the same signature and result type.
 | `lens_index` | `float` | none | index of the glass. Finite and above 1. | Finite and above 1. |
 | `position` | `float` | none | the object position factor. Finite. | Finite. |
 
-**Result:** `float`. The shape factor of the best lens.
+**Result:** `float`, no unit. The shape factor of the best lens.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -1520,7 +1523,7 @@ The `mode_overlap_f32` form has the same signature and result type.
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -1550,12 +1553,12 @@ The `system_image_f32` form has the same signature and result type.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix` | field units | the system matrix, from the object plane to the image plane. All elements are finite. | All fields finite. |
-| `object_distance` | `float` | length | distance from the front of the system to the object, in your length unit. Finite. | Finite. |
+| `m` | `RayMatrix` | field units | the matrix from the input plane to the output plane of the system. | All fields finite. |
+| `object_distance` | `float` | length | object distance before the input plane. Positive for a real object; negative for a virtual object. | Finite. |
 
 **Result:** `Image`. An image: its distance and its magnification.
 
-The fields and units are listed at the first use of `Image`.
+The [image fields](#thin_lens_image) are `distance` (length) and `magnification` (no unit).
 
 **Errors:**
 
@@ -1598,7 +1601,7 @@ The `matrix_from_cardinal_f32` form has the same signature and result type.
 
 **Result:** `RayMatrix`. A ray matrix.
 
-The fields and units are listed at the first use of `RayMatrix`.
+The [matrix fields](#propagation) give the units of `a`, `b`, `c` and `d`.
 
 **Errors:**
 
@@ -1635,7 +1638,7 @@ The `round_trip_stability_f32` form has the same signature and result type.
 |---|---|---|---|---|
 | `m` | `RayMatrix` | field units | the matrix of one full round trip. All elements are finite. | All fields finite. |
 
-**Result:** `float`. A number. The cavity is stable when its size is below 1.
+**Result:** `float`, no unit. A number. The cavity is stable when its size is below 1.
 
 Supply a round-trip matrix with determinant 1 in one medium. The function does not check this condition.
 
@@ -1676,7 +1679,7 @@ The `round_trip_q_f32` form has the same signature and result type.
 
 **Result:** `Complex`. The q parameter of the repeating beam, a complex number.
 
-The fields and units are listed at the first use of `Complex`.
+The [q fields](#transform_q) are `re` and `im`, both in length units.
 
 Supply a round-trip matrix with determinant 1 in one medium. The function does not check this condition.
 
@@ -1757,7 +1760,7 @@ The `mirror_spot_radii_f32` form has the same signature and result type.
 | `curvature_2` | `float` | 1/length | curvature of the second mirror, in 1 per your length unit. Finite. | Finite. |
 | `wavelength` | `float` | length | wavelength in the cavity, in the same length unit. Finite and above 0. | Finite and above 0. |
 
-**Result:** `tuple[float, float]`. Two radii: on the first mirror and on the second mirror.
+**Result:** `tuple[float, float]`, both in length units. Two radii: on the first mirror and on the second mirror.
 
 Stability requires 0 < g1*g2 < 1. The symmetric confocal case g1 = g2 = 0 is also accepted.
 Other boundary cases fail. Curvature is positive for a concave mirror.
@@ -1802,7 +1805,7 @@ The `mode_matching_distances_f32` form has the same signature and result type.
 | `wavelength` | `float` | length | vacuum wavelength, in the same unit. Above 0. | Finite and above 0. |
 | `index` | `float` | none | refractive index. Above 0. | Finite and above 0. |
 
-**Result:** `tuple[float, float]`. Two distances: from the first waist to the lens, and from the lens to the new waist.
+**Result:** `tuple[float, float]`, both in length units. Two distances: from the first waist to the lens, and from the lens to the new waist.
 
 **Errors:**
 
@@ -1841,12 +1844,12 @@ The `system_matrix_f32` form has the same signature and result type.
 
 **Result:** `RayMatrix`. A ray matrix.
 
-The fields and units are listed at the first use of `RayMatrix`.
+The [matrix fields](#propagation) give the units of `a`, `b`, `c` and `d`.
 
 **Errors:**
 
 - `InvalidInputError` (`ValueError`): an input breaks a limit in the table. Correct the named input.
-- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Reduce the input sizes or use the unsuffixed form for a wider range.
+- `NoValueError` (`ArithmeticError`): A result is not finite in the chosen number type. Check values near zero and very large values. Use the unsuffixed form for a wider range.
 - The shared [error rules](#errors) also apply to argument types and unexpected failures.
 
 **Example:** Lengths are in metres.
@@ -1879,7 +1882,6 @@ Each `ParaxialError` has the fields `status`, `kind`, `kind_name`, `position`, `
 It also has `expected`, `found`, `index`, `expected_value` and `found_value`, which can be `None`.
 A wrong argument type or signature can raise a standard exception, for example `TypeError`.
 `LibraryNotFoundError` means that the package could not load a required component. It is an `OSError`, not a `ParaxialError`.
-
 
 The three unexpected failure classes above have built-in base class `Exception`.
 They are `NullPointerError`, `PanicError` and `UnknownError`.
@@ -1939,7 +1941,6 @@ The bound is |y − o| ≤ 16 eps scale, where y is the result and o is the refe
 The value of eps is 2⁻⁵² for f64 and 2⁻²³ for f32. The scale includes input sensitivity.
 The largest reported fractions of the bound are 0.927 (f64) and 0.770 (f32).
 These are results for the tested inputs. They do not guarantee a uniform relative error.
-
 
 ## Release notes
 
