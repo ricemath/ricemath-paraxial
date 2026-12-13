@@ -29,7 +29,8 @@ The MATLAB command has not been tested there. No wider MATLAB version range is v
 The binary depends on the operating system, processor and MEX interface.
 Build it again for a different host. Other platforms need the corresponding library and linker flags.
 
-Build the C library first, from the repository root:
+Build the C library first, from the repository root.
+The commands use a local Cargo dependency cache. If it is empty, omit `--offline` on the first build:
 
 ```sh
 cargo build --offline --locked -j 2 --release -p ricemath-paraxial-capi
@@ -221,7 +222,8 @@ These functions have no MATLAB or Octave wrapper in this version.
 
 **Call:** `result = ricemath.paraxial.abbe_number(index_d, index_f, index_c)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -259,7 +261,8 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.axial_colour(focal_length, abbe)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -296,7 +299,8 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.beam_radius(waist_radius, rayleigh_range, z)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -334,12 +338,13 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.best_form_shape(lens_index, position)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `lens_index` | Real full double/single array | none | index of the glass. | Finite and > 1 |
-| `position` | Real full double/single array | none | the object position factor. | Finite |
+| `position` | Real full double/single array | none | Position factor `(u+u_out)/(u-u_out)` from the marginal ray slopes before and after the lens. | Finite |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: none. The shape factor of the best lens.
 
@@ -371,7 +376,8 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.cardinal_points(m, index_in, index_out)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -419,7 +425,8 @@ fprintf('%.12g %.12g %.12g %.12g %.12g %.12g %.12g\n', result.power, result.fron
 
 **Call:** `result = ricemath.paraxial.cavity_waist(length, curvature_1, curvature_2, wavelength)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -463,7 +470,8 @@ fprintf('%.12g %.12g\n', result.radius, result.position);
 
 **Call:** `result = ricemath.paraxial.compose(second, first)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -508,7 +516,8 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 **Call:** `result = ricemath.paraxial.curved_interface(curvature, index_before, index_after)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -553,7 +562,8 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 **Call:** `result = ricemath.paraxial.curved_mirror(curvature)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -596,7 +606,8 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 **Call:** `result = ricemath.paraxial.determinant(m)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -632,7 +643,8 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.divergence_half_angle(waist_radius, wavelength, index)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -670,7 +682,8 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.g_parameter(length, curvature)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -707,7 +720,8 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.gouy_phase(rayleigh_range, z)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -744,7 +758,8 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.gouy_phase_one_pass(length, curvature_1, curvature_2)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -782,7 +797,8 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.grin_medium(length, gradient)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -826,7 +842,8 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 **Call:** `result = ricemath.paraxial.mirror_spot_radii(length, curvature_1, curvature_2, wavelength)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -870,7 +887,8 @@ fprintf('%.12g %.12g\n', result.out_mirror_1, result.out_mirror_2);
 
 **Call:** `result = ricemath.paraxial.partial_dispersion(index_short, index_long, index_f, index_c)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -909,7 +927,8 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.propagation(distance)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -951,7 +970,8 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 **Call:** `result = ricemath.paraxial.rayleigh_range(waist_radius, wavelength, index)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -989,7 +1009,8 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.real_refract(curvature, index_before, index_after, ray)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1033,7 +1054,8 @@ fprintf('%.12g %.12g\n', result.height, result.slope);
 
 **Call:** `result = ricemath.paraxial.real_transfer(distance, ray)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1075,7 +1097,8 @@ fprintf('%.12g %.12g\n', result.height, result.slope);
 
 **Call:** `result = ricemath.paraxial.secondary_spectrum(focal_length, partial_1, abbe_1, partial_2, abbe_2)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1115,7 +1138,8 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.stop_shift_seidel(sums, e)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1134,7 +1158,7 @@ fprintf('%.12g\n', result);
 
 **Errors:**
 
-- `ricemath:paraxial:invalid_input`: an input breaks a limit in the table, has the wrong class, or has missing struct fields. Correct that input.
+- `ricemath:paraxial:invalid_input`: `e` is not finite, an input has the wrong class, or a struct field is missing. Correct that input. Nonfinite input sums give `no_value`.
 - `ricemath:paraxial:no_value`: An input sum is not finite. Replace all input sums with finite values. A calculated value can also be outside the finite range of the selected class. Use double precision or change the physical inputs.
 - Incompatible array sizes give a MATLAB or Octave dimension error. Make each dimension agree or have size 1.
 - Gateway failures use `ricemath:paraxial:null_pointer`, `ricemath:paraxial:panic` or `ricemath:paraxial:unknown_error`. Rebuild matching binding and library versions; report a repeated failure.
@@ -1161,7 +1185,8 @@ fprintf('%.12g %.12g %.12g %.12g %.12g\n', result.spherical, result.coma, result
 
 **Call:** `result = ricemath.paraxial.surface_seidel(curvature, index_before, index_after, marginal, chief)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1211,13 +1236,14 @@ fprintf('%.12g %.12g %.12g %.12g %.12g\n', result.spherical, result.coma, result
 
 **Call:** `result = ricemath.paraxial.system_matrix(elements)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use a scalar struct with full real `double` or `single` vectors of the same length.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `elements` | Scalar struct: `a, b, c, d`; equal-length vectors | a,d: none; b: length; c: 1/length | a list of matrices in the order that the light meets them. Each element is finite. | Finite; 0 to 64 matrices; empty gives identity |
 
-**Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
+**Result:** One scalar struct. Each field is a `double` or `single` scalar (1-by-1).
 
 | Field | Unit | Meaning |
 |---|---|---|
@@ -1253,7 +1279,8 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 **Call:** `result = ricemath.paraxial.thick_lens_focal_length(curvature_1, curvature_2, thickness, lens_index, medium_index)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1293,7 +1320,8 @@ fprintf('%.12g\n', result);
 
 **Call:** `result = ricemath.paraxial.thick_lens_matrix(curvature_1, curvature_2, thickness, lens_index, medium_index)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1340,7 +1368,8 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 **Call:** `result = ricemath.paraxial.thin_lens(focal_length)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1383,7 +1412,8 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 **Call:** `result = ricemath.paraxial.thin_lens_image(focal_length, object_distance)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1425,16 +1455,17 @@ fprintf('%.12g %.12g\n', result.distance, result.magnification);
 
 **Call:** `result = ricemath.paraxial.thin_lens_seidel(power, lens_index, shape, position, height, lagrange)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `power` | Real full double/single array | 1/length | power of the lens, in 1 per your length unit. | Finite and not 0 |
 | `lens_index` | Real full double/single array | none | index of the glass. | Finite and > 1 |
-| `shape` | Real full double/single array | none | the shape factor of the lens. | Finite |
-| `position` | Real full double/single array | none | the object position factor. | Finite |
+| `shape` | Real full double/single array | none | Shape factor `(c1+c2)/(c1-c2)` for the two lens curvatures. | Finite |
+| `position` | Real full double/single array | none | Position factor `(u+u_out)/(u-u_out)` from the marginal ray slopes before and after the lens. | Finite |
 | `height` | Real full double/single array | length | marginal ray height at the lens, in your length unit. | Finite |
-| `lagrange` | Real full double/single array | length | the Lagrange invariant of the system. | Finite |
+| `lagrange` | Real full double/single array | length | Ray invariant `n*(h*u_chief - h_chief*u)`, from marginal and chief ray heights and slopes. | Finite |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -1474,7 +1505,8 @@ fprintf('%.12g %.12g %.12g %.12g %.12g\n', result.spherical, result.coma, result
 
 **Call:** `result = ricemath.paraxial.trace_ray(m, ray)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1516,7 +1548,8 @@ fprintf('%.12g %.12g\n', result.height, result.slope);
 
 **Call:** `result = ricemath.paraxial.transform_q(m, q)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1582,7 +1615,8 @@ fprintf('%s\n', ricemath.paraxial.version());
 
 **Call:** `result = ricemath.paraxial.waist_after_system(m, waist, wavelength, index_in, index_out)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1627,7 +1661,8 @@ fprintf('%.12g %.12g\n', result.radius, result.position);
 
 **Call:** `result = ricemath.paraxial.waist_from_beam(beam_radius, curvature, wavelength, index)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1671,7 +1706,8 @@ fprintf('%.12g %.12g\n', result.radius, result.position);
 
 **Call:** `result = ricemath.paraxial.wavefront_curvature(rayleigh_range, z)`
 
-**Inputs:** Numeric arrays use `double` or `single`. Struct fields use these classes too.
+**Inputs:** Use full real `double` or `single` arrays with compatible broadcast sizes.
+A single argument or field selects single precision for the whole call.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
