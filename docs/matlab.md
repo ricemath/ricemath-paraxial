@@ -135,7 +135,7 @@ ricemath:paraxial:invalid_input
 - **Focal length:** the distance from a lens to the point where parallel light meets.
 - **Curvature:** one divided by the radius of a curved surface. A flat surface has curvature 0.
 - **Refractive index:** a number that tells how much a material slows light. Vacuum has index 1.
-- **Wavelength:** the distance between two crests of a light wave. This library uses the wavelength in vacuum.
+- **Wavelength:** the distance between two crests of a light wave. Beam functions use the wavelength in vacuum. Cavity functions use the wavelength in the cavity medium.
 - **Gaussian beam:** a laser beam whose brightness is highest in the middle and falls off smoothly to the sides.
 - **Waist:** the narrowest place of a beam.
 - **Beam radius:** the distance from the beam centre to where the brightness falls to 1/e^2 (about 13.5 percent) of its centre value.
@@ -225,9 +225,9 @@ These functions have no MATLAB or Octave wrapper in this version.
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `index_d` | Real full double/single array | none | index at the yellow d line. Finite and above 0. | Finite and > 0 |
-| `index_f` | Real full double/single array | none | index at the blue F line. Finite and above 0. | Finite and > 0 |
-| `index_c` | Real full double/single array | none | index at the red C line. Finite and above 0, and not equal to `index_f`. | Finite and > 0; different from index_f |
+| `index_d` | Real full double/single array | none | index at the yellow d line. | Finite and > 0 |
+| `index_f` | Real full double/single array | none | index at the blue F line. | Finite and > 0 |
+| `index_c` | Real full double/single array | none | index at the red C line. | Finite and > 0; different from index_f |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: none. The Abbe number. A high number means little colour spread.
 
@@ -240,7 +240,7 @@ These functions have no MATLAB or Octave wrapper in this version.
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.abbe_number(1.517, 1.522, 1.514);
@@ -263,8 +263,8 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focal_length` | Real full double/single array | length | focal length, in your length unit. Finite and not 0. | Finite and not 0 |
-| `abbe` | Real full double/single array | none | Abbe number of the glass. Finite and not 0. | Finite and not 0 |
+| `focal_length` | Real full double/single array | length | focal length, in your length unit. | Finite and not 0 |
+| `abbe` | Real full double/single array | none | Abbe number of the glass. | Finite and not 0 |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: length. The focus shift, in your length unit.
 
@@ -277,7 +277,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.axial_colour(0.1, 60);
@@ -300,9 +300,9 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `waist_radius` | Real full double/single array | length | radius at the waist, in your length unit. Finite and above 0. | Finite and > 0 |
-| `rayleigh_range` | Real full double/single array | length | the Rayleigh range, in the same unit. Finite and above 0. | Finite and > 0 |
-| `z` | Real full double/single array | length | distance from the waist, in the same unit. Finite. Positive is after the waist. | Finite |
+| `waist_radius` | Real full double/single array | length | radius at the waist, in your length unit. | Finite and > 0 |
+| `rayleigh_range` | Real full double/single array | length | the Rayleigh range, in the same unit. | Finite and > 0 |
+| `z` | Real full double/single array | length | distance from the waist, in the same unit. Positive is after the waist. | Finite |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: length. The beam radius at `z`, in your length unit.
 
@@ -315,7 +315,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.beam_radius(0.001, 3.14, 1);
@@ -338,8 +338,8 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `lens_index` | Real full double/single array | none | index of the glass. Finite and above 1. | Finite and > 1 |
-| `position` | Real full double/single array | none | the object position factor. Finite. | Finite |
+| `lens_index` | Real full double/single array | none | index of the glass. | Finite and > 1 |
+| `position` | Real full double/single array | none | the object position factor. | Finite |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: none. The shape factor of the best lens.
 
@@ -352,7 +352,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.best_form_shape(1.5, -1);
@@ -375,9 +375,9 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | Scalar struct: `a, b, c, d`; array fields | a,d: none; b: length; c: 1/length | the system matrix. All elements are finite. | All fields finite |
-| `index_in` | Real full double/single array | none | index in front of the system. Finite and above 0. | Finite and > 0 |
-| `index_out` | Real full double/single array | none | index behind the system. Finite and above 0. | Finite and > 0 |
+| `m` | Scalar struct: `a, b, c, d`; array fields | a,d: none; b: length; c: 1/length | the system matrix. | All fields finite |
+| `index_in` | Real full double/single array | none | index in front of the system. | Finite and > 0 |
+| `index_out` | Real full double/single array | none | index behind the system. | Finite and > 0 |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -400,7 +400,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.cardinal_points(ricemath.paraxial.thin_lens(0.1), 1, 1);
@@ -423,10 +423,10 @@ fprintf('%.12g %.12g %.12g %.12g %.12g %.12g %.12g\n', result.power, result.fron
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | Real full double/single array | length | distance between the mirrors, in your length unit. Finite and above 0. | Finite and > 0 |
-| `curvature_1` | Real full double/single array | 1/length | curvature of the first mirror, in 1 per your length unit. Finite. | Finite |
-| `curvature_2` | Real full double/single array | 1/length | curvature of the second mirror, in 1 per your length unit. Finite. | Finite |
-| `wavelength` | Real full double/single array | length | wavelength in the cavity, in the same length unit. Finite and above 0. | Finite and > 0 |
+| `length` | Real full double/single array | length | distance between the mirrors, in your length unit. | Finite and > 0 |
+| `curvature_1` | Real full double/single array | 1/length | curvature of the first mirror, in 1 per your length unit. | Finite |
+| `curvature_2` | Real full double/single array | 1/length | curvature of the second mirror, in 1 per your length unit. | Finite |
+| `wavelength` | Real full double/single array | length | wavelength in the cavity, in the same length unit. | Finite and > 0 |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -444,7 +444,7 @@ fprintf('%.12g %.12g %.12g %.12g %.12g %.12g %.12g\n', result.power, result.fron
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.cavity_waist(1, 1, 1, 1e-6);
@@ -468,7 +468,7 @@ fprintf('%.12g %.12g\n', result.radius, result.position);
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `second` | Scalar struct: `a, b, c, d`; array fields | a,d: none; b: length; c: 1/length | the matrix of the part that light meets second. | All fields finite |
-| `first` | Scalar struct: `a, b, c, d`; array fields | a,d: none; b: length; c: 1/length | the matrix of the part that light meets first. All elements are finite. | All fields finite |
+| `first` | Scalar struct: `a, b, c, d`; array fields | a,d: none; b: length; c: 1/length | the matrix of the part that light meets first. | All fields finite |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -488,7 +488,7 @@ fprintf('%.12g %.12g\n', result.radius, result.position);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.compose(ricemath.paraxial.thin_lens(0.1), ...
@@ -512,7 +512,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature` | Real full double/single array | 1/length | one divided by the radius, in 1 per your length unit. Any finite number. 0 is flat. | Finite |
+| `curvature` | Real full double/single array | 1/length | one divided by the radius, in 1 per your length unit. 0 is flat. | Finite |
 | `index_before` | Real full double/single array | none | refractive index in front of the surface, above 0. | Finite and > 0 |
 | `index_after` | Real full double/single array | none | refractive index behind the surface, above 0. | Finite and > 0 |
 
@@ -534,7 +534,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.curved_interface(10, 1, 1.5);
@@ -557,7 +557,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature` | Real full double/single array | 1/length | one divided by the mirror radius, in 1 per your length unit. Any finite number. 0 is a flat mirror. | Finite |
+| `curvature` | Real full double/single array | 1/length | one divided by the mirror radius, in 1 per your length unit. 0 is a flat mirror. | Finite |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -577,7 +577,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.curved_mirror(1);
@@ -613,7 +613,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.determinant(struct('a', 1, 'b', 0.2, 'c', 0, 'd', 1));
@@ -636,9 +636,9 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `waist_radius` | Real full double/single array | length | radius of the waist, in your length unit. Finite and above 0. | Finite and > 0 |
-| `wavelength` | Real full double/single array | length | vacuum wavelength, in the same unit. Finite and above 0. | Finite and > 0 |
-| `index` | Real full double/single array | none | refractive index. Finite and above 0. | Finite and > 0 |
+| `waist_radius` | Real full double/single array | length | radius of the waist, in your length unit. | Finite and > 0 |
+| `wavelength` | Real full double/single array | length | vacuum wavelength, in the same unit. | Finite and > 0 |
+| `index` | Real full double/single array | none | refractive index. | Finite and > 0 |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: radian. The half angle, in radians.
 
@@ -651,7 +651,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.divergence_half_angle(0.001, 1e-6, 1);
@@ -674,8 +674,8 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | Real full double/single array | length | distance between the mirrors, in your length unit. Finite and above 0. | Finite and > 0 |
-| `curvature` | Real full double/single array | 1/length | mirror curvature, in 1 per your length unit. Finite. | Finite |
+| `length` | Real full double/single array | length | distance between the mirrors, in your length unit. | Finite and > 0 |
+| `curvature` | Real full double/single array | 1/length | mirror curvature, in 1 per your length unit. | Finite |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: none. The g number.
 
@@ -688,7 +688,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.g_parameter(1, 0.5);
@@ -711,8 +711,8 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rayleigh_range` | Real full double/single array | length | the Rayleigh range, in your length unit. Finite and above 0. | Finite and > 0 |
-| `z` | Real full double/single array | length | distance from the waist, in the same unit. Finite. | Finite |
+| `rayleigh_range` | Real full double/single array | length | the Rayleigh range, in your length unit. | Finite and > 0 |
+| `z` | Real full double/single array | length | distance from the waist, in the same unit. | Finite |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: radian. The phase, in radians.
 
@@ -725,7 +725,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.gouy_phase(3.14, 1);
@@ -748,9 +748,9 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | Real full double/single array | length | distance between the mirrors, in your length unit. Finite and above 0. | Finite and > 0 |
-| `curvature_1` | Real full double/single array | 1/length | curvature of the first mirror, in 1 per your length unit. Finite. | Finite |
-| `curvature_2` | Real full double/single array | 1/length | curvature of the second mirror, in 1 per your length unit. Finite. | Finite |
+| `length` | Real full double/single array | length | distance between the mirrors, in your length unit. | Finite and > 0 |
+| `curvature_1` | Real full double/single array | 1/length | curvature of the first mirror, in 1 per your length unit. | Finite |
+| `curvature_2` | Real full double/single array | 1/length | curvature of the second mirror, in 1 per your length unit. | Finite |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: radian. The phase, in radians.
 
@@ -763,7 +763,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.gouy_phase_one_pass(1, 0.5, 0.5);
@@ -786,8 +786,8 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | Real full double/single array | length | length of the rod, in your length unit. Finite. | Finite; negative is allowed |
-| `gradient` | Real full double/single array | 1/length | strength of the index change, in 1 per your length unit. Finite. | Finite and >= 0 |
+| `length` | Real full double/single array | length | length of the rod, in your length unit. | Finite; negative is allowed |
+| `gradient` | Real full double/single array | 1/length | Strength of the index change, in 1 per your length unit. Zero gives free propagation. | Finite and >= 0 |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -807,7 +807,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.grin_medium(0.01, 20);
@@ -830,10 +830,10 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | Real full double/single array | length | distance between the mirrors, in your length unit. Finite and above 0. | Finite and > 0 |
-| `curvature_1` | Real full double/single array | 1/length | curvature of the first mirror, in 1 per your length unit. Finite. | Finite |
-| `curvature_2` | Real full double/single array | 1/length | curvature of the second mirror, in 1 per your length unit. Finite. | Finite |
-| `wavelength` | Real full double/single array | length | wavelength in the cavity, in the same length unit. Finite and above 0. | Finite and > 0 |
+| `length` | Real full double/single array | length | distance between the mirrors, in your length unit. | Finite and > 0 |
+| `curvature_1` | Real full double/single array | 1/length | curvature of the first mirror, in 1 per your length unit. | Finite |
+| `curvature_2` | Real full double/single array | 1/length | curvature of the second mirror, in 1 per your length unit. | Finite |
+| `wavelength` | Real full double/single array | length | wavelength in the cavity, in the same length unit. | Finite and > 0 |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -851,7 +851,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.mirror_spot_radii(1, 1, 1, 1e-6);
@@ -874,10 +874,10 @@ fprintf('%.12g %.12g\n', result.out_mirror_1, result.out_mirror_2);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `index_short` | Real full double/single array | none | index at the shorter wavelength. Finite and above 0. | Finite and > 0 |
-| `index_long` | Real full double/single array | none | index at the longer wavelength. Finite and above 0. | Finite and > 0 |
-| `index_f` | Real full double/single array | none | index at the F line. Finite and above 0. | Finite and > 0 |
-| `index_c` | Real full double/single array | none | index at the C line. Finite and above 0, and not equal to `index_f`. | Finite and > 0; different from index_f |
+| `index_short` | Real full double/single array | none | index at the shorter wavelength. | Finite and > 0 |
+| `index_long` | Real full double/single array | none | index at the longer wavelength. | Finite and > 0 |
+| `index_f` | Real full double/single array | none | index at the F line. | Finite and > 0 |
+| `index_c` | Real full double/single array | none | index at the C line. | Finite and > 0; different from index_f |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: none. The partial dispersion, a number without a unit.
 
@@ -890,7 +890,7 @@ fprintf('%.12g %.12g\n', result.out_mirror_1, result.out_mirror_2);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.partial_dispersion(1.525, 1.518, 1.522, 1.514);
@@ -913,7 +913,7 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `distance` | Real full double/single array | length | length of the gap, in your length unit. Any finite number. A negative number moves the ray backward. | Finite |
+| `distance` | Real full double/single array | length | length of the gap, in your length unit. A negative number moves the ray backward. | Finite |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -932,7 +932,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.propagation(0.2);
@@ -955,9 +955,9 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `waist_radius` | Real full double/single array | length | radius of the waist, in your length unit. Finite and above 0. | Finite and > 0 |
-| `wavelength` | Real full double/single array | length | vacuum wavelength, in the same unit. Finite and above 0. | Finite and > 0 |
-| `index` | Real full double/single array | none | refractive index of the medium. Finite and above 0. | Finite and > 0 |
+| `waist_radius` | Real full double/single array | length | radius of the waist, in your length unit. | Finite and > 0 |
+| `wavelength` | Real full double/single array | length | vacuum wavelength, in the same unit. | Finite and > 0 |
+| `index` | Real full double/single array | none | refractive index of the medium. | Finite and > 0 |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: length. The Rayleigh range, in your length unit.
 
@@ -970,7 +970,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.rayleigh_range(0.001, 1e-6, 1);
@@ -993,10 +993,10 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature` | Real full double/single array | 1/length | one divided by the radius, in 1 per your length unit. Finite. | Finite |
+| `curvature` | Real full double/single array | 1/length | one divided by the radius, in 1 per your length unit. | Finite |
 | `index_before` | Real full double/single array | none | index before the surface, above 0. | Finite and > 0 |
 | `index_after` | Real full double/single array | none | index after the surface, above 0. | Finite and > 0 |
-| `ray` | Scalar struct: `height, slope`; array fields | height: length; slope: radian (exact rays: tangent, no unit) | the height and the tangent of the slope angle. Both are finite. | All fields finite |
+| `ray` | Scalar struct: `height, slope`; array fields | height: length; slope: radian (exact rays: tangent, no unit) | the height and the tangent of the slope angle. | All fields finite |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -1014,7 +1014,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.real_refract(10, 1, 1.5, struct('height', 0.002, 'slope', 0.01));
@@ -1037,8 +1037,8 @@ fprintf('%.12g %.12g\n', result.height, result.slope);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `distance` | Real full double/single array | length | length of the gap, in your length unit. Finite. | Finite |
-| `ray` | Scalar struct: `height, slope`; array fields | height: length; slope: radian (exact rays: tangent, no unit) | the height and the tangent of the slope angle. Both are finite. | All fields finite |
+| `distance` | Real full double/single array | length | length of the gap, in your length unit. | Finite |
+| `ray` | Scalar struct: `height, slope`; array fields | height: length; slope: radian (exact rays: tangent, no unit) | the height and the tangent of the slope angle. | All fields finite |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -1056,7 +1056,7 @@ fprintf('%.12g %.12g\n', result.height, result.slope);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.real_transfer(0.2, struct('height', 0.002, 'slope', 0.01));
@@ -1079,11 +1079,11 @@ fprintf('%.12g %.12g\n', result.height, result.slope);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focal_length` | Real full double/single array | length | focal length of the pair, in your length unit. Finite and not 0. | Finite and not 0 |
-| `partial_1` | Real full double/single array | none | partial dispersion of the first glass. Finite. | Finite |
-| `abbe_1` | Real full double/single array | none | Abbe number of the first glass. Finite and not 0. | Finite and not 0 |
-| `partial_2` | Real full double/single array | none | partial dispersion of the second glass. Finite. | Finite |
-| `abbe_2` | Real full double/single array | none | Abbe number of the second glass. Finite, not 0 and not equal to `abbe_1`. | Finite and not 0; different from abbe_1 |
+| `focal_length` | Real full double/single array | length | focal length of the pair, in your length unit. | Finite and not 0 |
+| `partial_1` | Real full double/single array | none | partial dispersion of the first glass. | Finite |
+| `abbe_1` | Real full double/single array | none | Abbe number of the first glass. | Finite and not 0 |
+| `partial_2` | Real full double/single array | none | partial dispersion of the second glass. | Finite |
+| `abbe_2` | Real full double/single array | none | Abbe number of the second glass. | Finite and not 0; different from abbe_1 |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: length. The focus shift that stays, in your length unit.
 
@@ -1096,7 +1096,7 @@ fprintf('%.12g %.12g\n', result.height, result.slope);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.secondary_spectrum(0.1, 0.55, 60, 0.53, 30);
@@ -1119,8 +1119,8 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sums` | Scalar struct: `spherical, coma, astigmatism, petzval, distortion`; array fields | length | the five Seidel sums for the first stop place. Finite. | All fields finite |
-| `e` | Real full double/single array | none | the stop shift, a number without a unit. Finite. | Finite |
+| `sums` | Scalar struct: `spherical, coma, astigmatism, petzval, distortion`; array fields | length | the five Seidel sums for the first stop place. | All fields finite |
+| `e` | Real full double/single array | none | the stop shift, a number without a unit. | Finite |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -1141,7 +1141,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.stop_shift_seidel(struct('spherical', 1e-6, 'coma', 2e-7, ...
@@ -1165,11 +1165,11 @@ fprintf('%.12g %.12g %.12g %.12g %.12g\n', result.spherical, result.coma, result
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature` | Real full double/single array | 1/length | curvature of the surface, in 1 per your length unit. Finite. | Finite |
+| `curvature` | Real full double/single array | 1/length | curvature of the surface, in 1 per your length unit. | Finite |
 | `index_before` | Real full double/single array | none | index before the surface, above 0. | Finite and > 0 |
 | `index_after` | Real full double/single array | none | index after the surface, above 0. | Finite and > 0 |
-| `marginal` | Scalar struct: `height, slope`; array fields | height: length; slope: radian (exact rays: tangent, no unit) | the marginal ray (a ray from the axis point at the edge of the opening), as height and slope. Finite. | All fields finite |
-| `chief` | Scalar struct: `height, slope`; array fields | height: length; slope: radian (exact rays: tangent, no unit) | the chief ray (a ray through the centre of the opening), as height and slope. Finite. | All fields finite |
+| `marginal` | Scalar struct: `height, slope`; array fields | height: length; slope: radian (exact rays: tangent, no unit) | the marginal ray (a ray from the axis point at the edge of the opening), as height and slope. | All fields finite |
+| `chief` | Scalar struct: `height, slope`; array fields | height: length; slope: radian (exact rays: tangent, no unit) | the chief ray (a ray through the centre of the opening), as height and slope. | All fields finite |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -1190,7 +1190,7 @@ fprintf('%.12g %.12g %.12g %.12g %.12g\n', result.spherical, result.coma, result
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.surface_seidel(10, 1, 1.5, ...
@@ -1234,7 +1234,7 @@ fprintf('%.12g %.12g %.12g %.12g %.12g\n', result.spherical, result.coma, result
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.system_matrix(struct('a', [1, 1], 'b', [0.2, 0], 'c', [0, -10], 'd', [1, 1]));
@@ -1257,9 +1257,9 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature_1` | Real full double/single array | 1/length | curvature of the first face, in 1 per your length unit. Finite. | Finite |
-| `curvature_2` | Real full double/single array | 1/length | curvature of the second face, in 1 per your length unit. Finite. | Finite |
-| `thickness` | Real full double/single array | length | thickness on the axis, in your length unit. Finite. | Finite and >= 0 |
+| `curvature_1` | Real full double/single array | 1/length | curvature of the first face, in 1 per your length unit. | Finite |
+| `curvature_2` | Real full double/single array | 1/length | curvature of the second face, in 1 per your length unit. | Finite |
+| `thickness` | Real full double/single array | length | thickness on the axis, in your length unit. | Finite and >= 0 |
 | `lens_index` | Real full double/single array | none | index of the glass, above 0. | Finite and > 0 |
 | `medium_index` | Real full double/single array | none | index around the lens, above 0. | Finite and > 0 |
 
@@ -1274,7 +1274,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.thick_lens_focal_length(10, -10, 0.005, 1.5, 1);
@@ -1297,9 +1297,9 @@ fprintf('%.12g\n', result);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature_1` | Real full double/single array | 1/length | curvature of the first face, in 1 per your length unit. Finite. | Finite |
-| `curvature_2` | Real full double/single array | 1/length | curvature of the second face, in 1 per your length unit. Finite. | Finite |
-| `thickness` | Real full double/single array | length | thickness on the axis, in your length unit. Finite. | Finite and >= 0 |
+| `curvature_1` | Real full double/single array | 1/length | curvature of the first face, in 1 per your length unit. | Finite |
+| `curvature_2` | Real full double/single array | 1/length | curvature of the second face, in 1 per your length unit. | Finite |
+| `thickness` | Real full double/single array | length | thickness on the axis, in your length unit. | Finite and >= 0 |
 | `lens_index` | Real full double/single array | none | index of the glass, above 0. | Finite and > 0 |
 | `medium_index` | Real full double/single array | none | index around the lens, above 0. | Finite and > 0 |
 
@@ -1321,7 +1321,7 @@ fprintf('%.12g\n', result);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.thick_lens_matrix(10, -10, 0.005, 1.5, 1);
@@ -1344,7 +1344,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focal_length` | Real full double/single array | length | focal length, in your length unit. Any finite number except 0. A negative number is a diverging lens. | Finite and not 0 |
+| `focal_length` | Real full double/single array | length | focal length, in your length unit. A negative number is a diverging lens. | Finite and not 0 |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -1364,7 +1364,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.thin_lens(0.1);
@@ -1387,8 +1387,8 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focal_length` | Real full double/single array | length | focal length, in your length unit. Finite and not 0. | Finite and not 0 |
-| `object_distance` | Real full double/single array | length | distance from the object to the lens, in the same unit. Finite. | Finite |
+| `focal_length` | Real full double/single array | length | focal length, in your length unit. | Finite and not 0 |
+| `object_distance` | Real full double/single array | length | distance from the object to the lens, in the same unit. | Finite |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -1406,7 +1406,7 @@ fprintf('%.12g %.12g %.12g %.12g\n', result.a, result.b, result.c, result.d);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.thin_lens_image(0.1, 0.3);
@@ -1429,12 +1429,12 @@ fprintf('%.12g %.12g\n', result.distance, result.magnification);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `power` | Real full double/single array | 1/length | power of the lens, in 1 per your length unit. Finite and not 0. | Finite and not 0 |
-| `lens_index` | Real full double/single array | none | index of the glass. Finite and above 1. | Finite and > 1 |
-| `shape` | Real full double/single array | none | the shape factor of the lens. Finite. | Finite |
-| `position` | Real full double/single array | none | the object position factor. Finite. | Finite |
-| `height` | Real full double/single array | length | marginal ray height at the lens, in your length unit. Finite. | Finite |
-| `lagrange` | Real full double/single array | length | the Lagrange invariant of the system. Finite. | Finite |
+| `power` | Real full double/single array | 1/length | power of the lens, in 1 per your length unit. | Finite and not 0 |
+| `lens_index` | Real full double/single array | none | index of the glass. | Finite and > 1 |
+| `shape` | Real full double/single array | none | the shape factor of the lens. | Finite |
+| `position` | Real full double/single array | none | the object position factor. | Finite |
+| `height` | Real full double/single array | length | marginal ray height at the lens, in your length unit. | Finite |
+| `lagrange` | Real full double/single array | length | the Lagrange invariant of the system. | Finite |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -1455,7 +1455,7 @@ fprintf('%.12g %.12g\n', result.distance, result.magnification);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.thin_lens_seidel(10, 1.5, 0, -1, 0.002, 1e-5);
@@ -1479,7 +1479,7 @@ fprintf('%.12g %.12g %.12g %.12g %.12g\n', result.spherical, result.coma, result
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `m` | Scalar struct: `a, b, c, d`; array fields | a,d: none; b: length; c: 1/length | the system matrix, with finite elements. | All fields finite |
-| `ray` | Scalar struct: `height, slope`; array fields | height: length; slope: radian (exact rays: tangent, no unit) | the start height, in your length unit, and the start slope, in radians. Both are finite. | All fields finite |
+| `ray` | Scalar struct: `height, slope`; array fields | height: length; slope: radian (exact rays: tangent, no unit) | the start height, in your length unit, and the start slope, in radians. | All fields finite |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -1497,7 +1497,7 @@ fprintf('%.12g %.12g %.12g %.12g %.12g\n', result.spherical, result.coma, result
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.trace_ray(struct('a', 1, 'b', 0.2, 'c', 0, 'd', 1), struct('height', 0.002, 'slope', 0.01));
@@ -1520,7 +1520,7 @@ fprintf('%.12g %.12g\n', result.height, result.slope);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | Scalar struct: `a, b, c, d`; array fields | a,d: none; b: length; c: 1/length | the system matrix. All elements are finite. | All fields finite |
+| `m` | Scalar struct: `a, b, c, d`; array fields | a,d: none; b: length; c: 1/length | the system matrix. | All fields finite |
 | `q` | Scalar struct: `re, im`; array fields | length | Beam before the system; q = z + i*zR. | All fields finite; im > 0 |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
@@ -1539,7 +1539,7 @@ fprintf('%.12g %.12g\n', result.height, result.slope);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.transform_q(struct('a', 1, 'b', 0.2, 'c', 0, 'd', 1), struct('re', 0, 'im', 3.14));
@@ -1586,9 +1586,9 @@ fprintf('%s\n', ricemath.paraxial.version());
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | Scalar struct: `a, b, c, d`; array fields | a,d: none; b: length; c: 1/length | the system matrix. All elements are finite. | All fields finite |
+| `m` | Scalar struct: `a, b, c, d`; array fields | a,d: none; b: length; c: 1/length | the system matrix. | All fields finite |
 | `waist` | Scalar struct: `radius, position`; array fields | length | the waist before the system: its radius and its position. | All fields finite; radius > 0 |
-| `wavelength` | Real full double/single array | length | vacuum wavelength, in your length unit. Finite and above 0. | Finite and > 0 |
+| `wavelength` | Real full double/single array | length | vacuum wavelength, in your length unit. | Finite and > 0 |
 | `index_in` | Real full double/single array | none | index before the system, above 0. | Finite and > 0 |
 | `index_out` | Real full double/single array | none | index after the system, above 0. | Finite and > 0 |
 
@@ -1608,7 +1608,7 @@ fprintf('%s\n', ricemath.paraxial.version());
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.waist_after_system(struct('a', 1, 'b', 0.2, 'c', 0, 'd', 1), struct('radius', 0.001, 'position', 0), 1e-6, 1, 1);
@@ -1631,10 +1631,10 @@ fprintf('%.12g %.12g\n', result.radius, result.position);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `beam_radius` | Real full double/single array | length | radius at the measured place, in your length unit. Finite and above 0. | Finite and > 0 |
-| `curvature` | Real full double/single array | 1/length | wave front curvature there, in 1 per your length unit. Finite. | Finite |
-| `wavelength` | Real full double/single array | length | vacuum wavelength, in the same unit. Finite and above 0. | Finite and > 0 |
-| `index` | Real full double/single array | none | refractive index. Finite and above 0. | Finite and > 0 |
+| `beam_radius` | Real full double/single array | length | radius at the measured place, in your length unit. | Finite and > 0 |
+| `curvature` | Real full double/single array | 1/length | wave front curvature there, in 1 per your length unit. | Finite |
+| `wavelength` | Real full double/single array | length | vacuum wavelength, in the same unit. | Finite and > 0 |
+| `index` | Real full double/single array | none | refractive index. | Finite and > 0 |
 
 **Result:** One scalar struct. Each field is a `double` or `single` array with the broadcast size.
 
@@ -1652,7 +1652,7 @@ fprintf('%.12g %.12g\n', result.radius, result.position);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. Fields print in the result-table order.
+**Example:** Fields print in the result table order. Lengths are in metres.
 
 ```matlab
 result = ricemath.paraxial.waist_from_beam(0.001, 0.1, 1e-6, 1);
@@ -1675,8 +1675,8 @@ fprintf('%.12g %.12g\n', result.radius, result.position);
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rayleigh_range` | Real full double/single array | length | the Rayleigh range, in your length unit. Finite and above 0. | Finite and > 0 |
-| `z` | Real full double/single array | length | distance from the waist, in the same unit. Finite. | Finite |
+| `rayleigh_range` | Real full double/single array | length | the Rayleigh range, in your length unit. | Finite and > 0 |
+| `z` | Real full double/single array | length | distance from the waist, in the same unit. | Finite |
 
 **Result:** A `double` or `single` array, with the broadcast size. Unit: 1/length. The curvature, in 1 per your length unit. It is 0 at the waist.
 
@@ -1689,7 +1689,7 @@ fprintf('%.12g %.12g\n', result.radius, result.position);
 
 Use two outputs, `[result, err]`, to inspect a C error without an exception. Wrapper checks still throw.
 
-**Example:** Uses metres. 
+**Example:**
 
 ```matlab
 result = ricemath.paraxial.wavefront_curvature(3.14, 1);

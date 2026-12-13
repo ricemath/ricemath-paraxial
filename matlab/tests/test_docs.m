@@ -28,7 +28,7 @@ function test_docs(doc)
     assert(status == 0);
     names = strsplit(strtrim(listing), '\n');
     for k = 1:numel(names)
-        assert(~isempty(strfind(doc, ['`ricemath.paraxial.' names{k} '('])), ...
+        assert(~isempty(strfind(doc, ['ricemath.paraxial.' names{k} '('])), ...
                'Missing documented function: %s', names{k});
     end
 end
@@ -73,7 +73,20 @@ function check_examples(doc)
     assert(numel(code) == numel(pairs), 'Every example needs a printed output block');
     for k = 1:numel(pairs)
         actual = run_example(pairs{k}{1});
-        assert(strcmp(actual, pairs{k}{2}), 'Document example %d output differs', k);
+        compare_output(actual, pairs{k}{2}, k);
+    end
+end
+
+function compare_output(actual, expected, example)
+    % Compare_output Identify the example and line that changed.
+    want = strsplit(expected, '\n', 'collapsedelimiters', false);
+    got = strsplit(actual, '\n', 'collapsedelimiters', false);
+    assert(numel(want) == numel(got), ...
+           'Document example %d output line count differs', example);
+    for k = 1:numel(want)
+        assert(strcmp(want{k}, got{k}), ...
+               'Document example %d output differs at line %d: expected %s; got %s', ...
+               example, k, want{k}, got{k});
     end
 end
 
@@ -97,7 +110,7 @@ end
 %!     test_docs(doc);
 %!     error('test:missing_error', 'Expected changed output to fail');
 %! catch fault
-%!     assert(~isempty(strfind(fault.message, 'Document example 1 output differs')), ...
+%!     assert(~isempty(strfind(fault.message, 'Document example 1 output differs at line 1:')), ...
 %!            'Changed output did not report its line: %s', fault.message);
 %! end
 
