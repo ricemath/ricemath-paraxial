@@ -14,8 +14,6 @@ Each function takes plain numbers and gives back a number or a clear error.
 This package runs the library as WebAssembly. It works in Node and in the browser, and it has TypeScript types.
 Every number comes from the packaged `paraxial.wasm` file. The JavaScript wrapper computes nothing.
 
-<!-- user-page -->
-
 ## Install
 
 ```sh
@@ -1750,3 +1748,4 @@ For maintainers.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
 
+<!-- user-page -->
