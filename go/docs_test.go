@@ -224,13 +224,13 @@ func TestModuleReadmeExample(t *testing.T) {
 func TestModuleDocLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readModuleFile(t, name), -1) {
+		for _, m := range link.FindAllStringSubmatch(regexp.MustCompile("`[^`]*`").ReplaceAllString(readModuleFile(t, name), ""), -1) {
 			target := m[1]
 			if strings.HasPrefix(target, "https://") {
 				continue
 			}
 			if name == "README.md" {
-				if !strings.HasPrefix(target, "#") || !strings.Contains(readModuleFile(t, name), "### "+strings.TrimPrefix(target, "#")) && !readmeAnchorExists(readModuleFile(t, name), target) {
+				if !strings.HasPrefix(target, "#") || !readmeAnchorExists(readModuleFile(t, name), target) {
 					t.Errorf("%s: invalid page anchor %q", name, target)
 				}
 				continue
