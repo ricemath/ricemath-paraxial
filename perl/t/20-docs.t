@@ -55,7 +55,7 @@ my @markers = $document =~ /\Q$marker\E/gxms;
 is( scalar @markers, 1, 'one expected-output marker' );
 
 # Given each example block, when it runs, then each output line matches the block after it.
-my $tmp = File::Temp->newdir();
+my $tmp   = File::Temp->newdir();
 my $count = 0;
 while ( my ( $code, $expected ) = splice @examples, 0, 2 ) {
     $count++;
