@@ -19,7 +19,10 @@ fn parse_args(text: &str) -> Vec<Arg> {
     while !rest.is_empty() {
         if let Some(inner) = rest.strip_prefix('{') {
             let end = inner.find('}').expect("closing brace");
-            let items = inner[..end].split(',').map(|t| t.trim().parse().expect("number")).collect();
+            let items = inner[..end]
+                .split(',')
+                .map(|t| t.trim().parse().expect("number"))
+                .collect();
             args.push(Arg::Range(items));
             rest = inner[end + 1..].trim_start_matches([',', ' ']);
         } else {
@@ -85,23 +88,29 @@ fn replay(name: &str, a: &[Arg]) -> Option<Vec<f64>> {
     match name {
         "TRANSFORM_Q" => {
             let q = range_of(&a[1]);
-            beam::transform_q(mat(&a[0]), Complex::new(q[0], q[1])).ok().map(|c| vec![c.re, c.im])
+            beam::transform_q(mat(&a[0]), Complex::new(q[0], q[1]))
+                .ok()
+                .map(|c| vec![c.re, c.im])
         }
         "WAIST_AFTER_SYSTEM" => {
             let w = range_of(&a[1]);
-            beam::waist_after_system(mat(&a[0]), Waist::new(w[0], w[1]), n(2), n(3), n(4)).ok().map(waist)
+            beam::waist_after_system(mat(&a[0]), Waist::new(w[0], w[1]), n(2), n(3), n(4))
+                .ok()
+                .map(waist)
         }
-        "CARDINAL_POINTS" => cardinal::cardinal_points(mat(&a[0]), n(1), n(2)).ok().map(|c| {
-            vec![
-                c.power,
-                c.front_focal_point,
-                c.back_focal_point,
-                c.front_principal_point,
-                c.back_principal_point,
-                c.front_nodal_point,
-                c.back_nodal_point,
-            ]
-        }),
+        "CARDINAL_POINTS" => cardinal::cardinal_points(mat(&a[0]), n(1), n(2))
+            .ok()
+            .map(|c| {
+                vec![
+                    c.power,
+                    c.front_focal_point,
+                    c.back_focal_point,
+                    c.front_principal_point,
+                    c.back_principal_point,
+                    c.front_nodal_point,
+                    c.back_nodal_point,
+                ]
+            }),
         "G_PARAMETER" => cavity::g_parameter(n(0), n(1)).ok().map(one),
         "PROPAGATION" => matrix::propagation(n(0)).ok().map(flat),
         "THIN_LENS" => matrix::thin_lens(n(0)).ok().map(flat),
@@ -114,33 +123,63 @@ fn replay(name: &str, a: &[Arg]) -> Option<Vec<f64>> {
         "BEAM_RADIUS" => gaussian::beam_radius(n(0), n(1), n(2)).ok().map(one),
         "WAVEFRONT_CURVATURE" => gaussian::wavefront_curvature(n(0), n(1)).ok().map(one),
         "GOUY_PHASE" => gaussian::gouy_phase(n(0), n(1)).ok().map(one),
-        "DIVERGENCE_HALF_ANGLE" => gaussian::divergence_half_angle(n(0), n(1), n(2)).ok().map(one),
-        "WAIST_FROM_BEAM" => gaussian::waist_from_beam(n(0), n(1), n(2), n(3)).ok().map(waist),
+        "DIVERGENCE_HALF_ANGLE" => gaussian::divergence_half_angle(n(0), n(1), n(2))
+            .ok()
+            .map(one),
+        "WAIST_FROM_BEAM" => gaussian::waist_from_beam(n(0), n(1), n(2), n(3))
+            .ok()
+            .map(waist),
         "CAVITY_WAIST" => cavity::cavity_waist(n(0), n(1), n(2), n(3)).ok().map(waist),
         "GOUY_PHASE_ONE_PASS" => cavity::gouy_phase_one_pass(n(0), n(1), n(2)).ok().map(one),
-        "THICK_LENS_MATRIX" => lens::thick_lens_matrix(n(0), n(1), n(2), n(3), n(4)).ok().map(flat),
-        "THICK_LENS_FOCAL_LENGTH" => lens::thick_lens_focal_length(n(0), n(1), n(2), n(3), n(4)).ok().map(one),
-        "THIN_LENS_IMAGE" => lens::thin_lens_image(n(0), n(1)).ok().map(|i| vec![i.distance, i.magnification]),
-        "SURFACE_SEIDEL" => seidel::surface_seidel(n(0), n(1), n(2), ray(&a[3]), ray(&a[4])).ok().map(sums),
-        "MIRROR_SPOT_RADII" => cavity::mirror_spot_radii(n(0), n(1), n(2), n(3)).ok().map(|(x, y)| vec![x, y]),
+        "THICK_LENS_MATRIX" => lens::thick_lens_matrix(n(0), n(1), n(2), n(3), n(4))
+            .ok()
+            .map(flat),
+        "THICK_LENS_FOCAL_LENGTH" => lens::thick_lens_focal_length(n(0), n(1), n(2), n(3), n(4))
+            .ok()
+            .map(one),
+        "THIN_LENS_IMAGE" => lens::thin_lens_image(n(0), n(1))
+            .ok()
+            .map(|i| vec![i.distance, i.magnification]),
+        "SURFACE_SEIDEL" => seidel::surface_seidel(n(0), n(1), n(2), ray(&a[3]), ray(&a[4]))
+            .ok()
+            .map(sums),
+        "MIRROR_SPOT_RADII" => cavity::mirror_spot_radii(n(0), n(1), n(2), n(3))
+            .ok()
+            .map(|(x, y)| vec![x, y]),
         "SYSTEM_MATRIX" => {
-            let list: Vec<RayMatrix<f64>> =
-                range_of(&a[0]).chunks(4).map(|c| RayMatrix::new(c[0], c[1], c[2], c[3])).collect();
+            let list: Vec<RayMatrix<f64>> = range_of(&a[0])
+                .chunks(4)
+                .map(|c| RayMatrix::new(c[0], c[1], c[2], c[3]))
+                .collect();
             matrix::system_matrix(&list).ok().map(flat)
         }
         "ABBE_NUMBER" => lens::abbe_number(n(0), n(1), n(2)).ok().map(one),
-        "PARTIAL_DISPERSION" => lens::partial_dispersion(n(0), n(1), n(2), n(3)).ok().map(one),
+        "PARTIAL_DISPERSION" => lens::partial_dispersion(n(0), n(1), n(2), n(3))
+            .ok()
+            .map(one),
         "AXIAL_COLOUR" => lens::axial_colour(n(0), n(1)).ok().map(one),
-        "SECONDARY_SPECTRUM" => lens::secondary_spectrum(n(0), n(1), n(2), n(3), n(4)).ok().map(one),
+        "SECONDARY_SPECTRUM" => lens::secondary_spectrum(n(0), n(1), n(2), n(3), n(4))
+            .ok()
+            .map(one),
         "GRIN_MEDIUM" => matrix::grin_medium(n(0), n(1)).ok().map(flat),
-        "REAL_REFRACT" => matrix::real_refract(n(0), n(1), n(2), ray(&a[3])).ok().map(pair),
+        "REAL_REFRACT" => matrix::real_refract(n(0), n(1), n(2), ray(&a[3]))
+            .ok()
+            .map(pair),
         "REAL_TRANSFER" => matrix::real_transfer(n(0), ray(&a[1])).ok().map(pair),
         "STOP_SHIFT_SEIDEL" => {
             let s = range_of(&a[0]);
-            let input = SeidelSums { spherical: s[0], coma: s[1], astigmatism: s[2], petzval: s[3], distortion: s[4] };
+            let input = SeidelSums {
+                spherical: s[0],
+                coma: s[1],
+                astigmatism: s[2],
+                petzval: s[3],
+                distortion: s[4],
+            };
             seidel::stop_shift_seidel(input, n(1)).ok().map(sums)
         }
-        "THIN_LENS_SEIDEL" => seidel::thin_lens_seidel(n(0), n(1), n(2), n(3), n(4), n(5)).ok().map(sums),
+        "THIN_LENS_SEIDEL" => seidel::thin_lens_seidel(n(0), n(1), n(2), n(3), n(4), n(5))
+            .ok()
+            .map(sums),
         "BEST_FORM_SHAPE" => seidel::best_form_shape(n(0), n(1)).ok().map(one),
         other => panic!("no replay for {other}"),
     }
@@ -160,14 +199,24 @@ fn show(x: f64) -> String {
     }
     let places = usize::try_from(11 - exp).expect("places");
     let fixed = format!("{x:.places$}");
-    if fixed.contains('.') { fixed.trim_end_matches('0').trim_end_matches('.').to_string() } else { fixed }
+    if fixed.contains('.') {
+        fixed
+            .trim_end_matches('0')
+            .trim_end_matches('.')
+            .to_string()
+    } else {
+        fixed
+    }
 }
 
 fn render(cells: Option<Vec<f64>>) -> String {
     match cells {
         None => "#NUM!".to_string(),
         Some(v) if v.len() == 1 => show(v[0]),
-        Some(v) => format!("{{{}}}", v.iter().map(|x| show(*x)).collect::<Vec<_>>().join(", ")),
+        Some(v) => format!(
+            "{{{}}}",
+            v.iter().map(|x| show(*x)).collect::<Vec<_>>().join(", ")
+        ),
     }
 }
 
@@ -175,12 +224,19 @@ fn close(a: &str, b: &str) -> bool {
     if a == b {
         return true;
     }
-    let (Ok(x), Ok(y)) = (a.parse::<f64>(), b.parse::<f64>()) else { return false };
+    let (Ok(x), Ok(y)) = (a.parse::<f64>(), b.parse::<f64>()) else {
+        return false;
+    };
     (x - y).abs() <= 1e-11 * x.abs().max(y.abs())
 }
 
 fn same(shown: &str, got: &str) -> bool {
-    let split = |s: &str| s.trim_matches(['{', '}']).split(", ").map(str::to_string).collect::<Vec<_>>();
+    let split = |s: &str| {
+        s.trim_matches(['{', '}'])
+            .split(", ")
+            .map(str::to_string)
+            .collect::<Vec<_>>()
+    };
     let (p, q) = (split(shown), split(got));
     p.len() == q.len() && p.iter().zip(&q).all(|(x, y)| close(x, y))
 }
@@ -210,7 +266,11 @@ fn replayed(line: &str) -> (String, String) {
 #[test]
 fn page_examples_match_the_library() {
     let lines = example_lines();
-    assert!(lines.len() >= 35, "expected an example for each function, found {}", lines.len());
+    assert!(
+        lines.len() >= 35,
+        "expected an example for each function, found {}",
+        lines.len()
+    );
     for line in lines {
         let (got, shown) = replayed(line);
         assert!(same(&shown, &got), "page: {line}\nlibrary: {got}");
@@ -234,7 +294,10 @@ fn every_function_section_has_an_example() {
     for id in PAGE.lines().filter_map(|l| l.strip_prefix("### `")) {
         let id = id.trim_end_matches('`').to_uppercase();
         let start = format!("=PARAXIAL.{id}(");
-        assert!(lines.iter().any(|l| l.starts_with(&start)), "no example for {id}");
+        assert!(
+            lines.iter().any(|l| l.starts_with(&start)),
+            "no example for {id}"
+        );
         count += 1;
     }
     assert!(count >= 35, "found {count} function sections");
