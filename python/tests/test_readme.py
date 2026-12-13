@@ -55,15 +55,22 @@ def test_sections_and_public_names() -> None:
     require(README.startswith("# pyrmathparaxial\n"), "wrong first line")
     headings = re.findall(r"^## (.+)$", README, re.MULTILINE)
     expected = [
-        "Install", "Quick start", "Functions", "Errors", "Number types",
-        "Accuracy", "Release notes", "Help",
+        "Install",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
+        "Accuracy",
+        "Release notes",
+        "Help",
     ]
     require(headings == expected, f"wrong sections: {headings}")
     require("pip install pyrmathparaxial\n" in README, "missing pip command")
     stub = ast.parse((ROOT / "python/pyrmathparaxial/__init__.pyi").read_text())
     functions = [node for node in stub.body if isinstance(node, ast.FunctionDef)]
-    sections = dict(re.findall(r"^### (\w+)\n(.*?)(?=^### |^## |\Z)", README,
-                               re.MULTILINE | re.DOTALL))
+    sections = dict(
+        re.findall(r"^### (\w+)\n(.*?)(?=^### |^## |\Z)", README, re.MULTILINE | re.DOTALL)
+    )
     for function in functions:
         name = function.name
         require(name in sections, f"missing section {name}")
@@ -109,7 +116,8 @@ def test_shared_text_and_footer() -> None:
 
     checker = runpy.run_path(str(ROOT / "tools/check_pages.py"))
     reference = (ROOT / "docs/pages/functions.md").read_text()
-    faults = checker["check_page"]("python/README.md", README,
-                                    checker["public_functions"](), reference)
+    faults = checker["check_page"](
+        "python/README.md", README, checker["public_functions"](), reference
+    )
     require(not faults, str(faults))
     require(README.endswith(checker["FOOTER"] + checker["MARKER"] + "\n"), "wrong footer")

@@ -7,22 +7,29 @@ build-backend = "maturin"
 [project]
 name = "pyrmathparaxial"
 version = "0.1.1"
-description = "Calculate paraxial optics: ray matrices, Gaussian beams, laser cavities, lenses and Seidel aberrations."
+description = "Calculate how lenses and mirrors form images and change laser beams."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 # The pyo3 module uses the stable ABI of CPython 3.11 (pyo3 feature abi3-py311).
 requires-python = ">=3.11"
 dependencies = []
-keywords = ["optics", "paraxial", "gaussian-beam", "abcd"]
+keywords = ["optics", "paraxial", "gaussian-beam", "abcd", "laser", "lens", "ray-tracing", "physics"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Intended Audience :: Developers",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
