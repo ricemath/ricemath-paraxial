@@ -86,21 +86,21 @@ This complete program shows how to test an error and read its details:
 package main
 
 import (
-    "errors"
-    "fmt"
-    "math"
+	"errors"
+	"fmt"
+	"math"
 
-    paraxial "ricemath.com/paraxial"
+	paraxial "ricemath.com/paraxial"
 )
 
 func main() {
-    _, err := paraxial.Propagation(math.NaN())
-    fmt.Printf("invalid input: %t\n", errors.Is(err, paraxial.ErrInvalidInput))
-    var detail *paraxial.InvalidInputError
-    if errors.As(err, &detail) {
-        fmt.Printf("field: %s; reason: %s\n", detail.Name, detail.Reason)
-    }
-    fmt.Printf("error: %v\n", err)
+	_, err := paraxial.Propagation(math.NaN())
+	fmt.Printf("invalid input: %t\n", errors.Is(err, paraxial.ErrInvalidInput))
+	var detail *paraxial.InvalidInputError
+	if errors.As(err, &detail) {
+		fmt.Printf("field: %s; reason: %s\n", detail.Name, detail.Reason)
+	}
+	fmt.Printf("error: %v\n", err)
 }
 ```
 
@@ -120,6 +120,7 @@ Paraxial results require small angles. They do not describe large-angle rays.
 `RealRefract` and `RealTransfer` use the exact ray angle through its tangent.
 
 The signatures below use `T Float`. Choose `float64`, `float32`, or a named type of either.
+A unit of 1 in a table means dimensionless: the value has no unit.
 The same inputs, units, errors and result fields apply to single precision (`float32`).
 Replace numeric arguments with `float32` values to choose it.
 Use an explicit type argument for an empty slice or the identity, such as `RayMatrixIdentity[float32]()`.
@@ -216,6 +217,8 @@ Words used below:
 
 **Call:** `func Propagation[T Float](distance T) (RayMatrix[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -230,7 +233,9 @@ Words used below:
 
 ```go
 v, err := paraxial.Propagation(0.2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 ```
 
@@ -246,6 +251,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Call:** `func ThinLens[T Float](focalLength T) (RayMatrix[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -256,13 +263,15 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.ThinLens(0.1)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 ```
 
@@ -278,6 +287,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Call:** `func CurvedMirror[T Float](curvature T) (RayMatrix[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -288,13 +299,15 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.CurvedMirror(2.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 ```
 
@@ -310,6 +323,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Call:** `func CurvedInterface[T Float](curvature, indexBefore, indexAfter T) (RayMatrix[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -322,13 +337,15 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.CurvedInterface(10.0, 1.0, 1.5)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 ```
 
@@ -344,6 +361,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Call:** `func Compose[T Float](second, first RayMatrix[T]) (RayMatrix[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -355,13 +374,15 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.Compose(paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0), paraxial.NewRayMatrix(1.0, 0.2, 0.0, 1.0))
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 ```
 
@@ -377,6 +398,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Call:** `func GrinMedium[T Float](length, gradient T) (RayMatrix[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -390,13 +413,15 @@ A zero gradient gives free propagation. The length may be negative.
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.GrinMedium(0.02, 5.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 ```
 
@@ -412,6 +437,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Call:** `func MatrixPower[T Float](m RayMatrix[T], n uint32) (RayMatrix[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -425,13 +452,15 @@ Zero passes gives the identity, but the input matrix must still be finite.
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.MatrixPower(paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0), 2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 ```
 
@@ -447,6 +476,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Call:** `func SystemMatrix[T Float](elements []RayMatrix[T]) (RayMatrix[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -459,13 +490,15 @@ An empty slice gives the identity. The first element is the first part that ligh
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.SystemMatrix([]paraxial.RayMatrix[float64]{paraxial.RayMatrixIdentity[float64](), paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0)})
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 ```
 
@@ -481,6 +514,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Call:** `func TraceRay[T Float](m RayMatrix[T], ray Ray[T]) (Ray[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -492,13 +527,15 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.TraceRay(paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0), paraxial.NewRay(0.001, 0.01))
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", v.Height, v.Slope)
 ```
 
@@ -513,6 +550,8 @@ fmt.Printf("%.10g %.10g\n", v.Height, v.Slope)
 **In plain words:** Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
 
 **Call:** `func RealRefract[T Float](curvature, indexBefore, indexAfter T, ray Ray[T]) (Ray[T], error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -533,7 +572,9 @@ fmt.Printf("%.10g %.10g\n", v.Height, v.Slope)
 
 ```go
 v, err := paraxial.RealRefract(10.0, 1.0, 1.5, paraxial.NewRay(0.001, 0.01))
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", v.Height, v.Slope)
 ```
 
@@ -549,6 +590,8 @@ fmt.Printf("%.10g %.10g\n", v.Height, v.Slope)
 
 **Call:** `func RealTransfer[T Float](distance T, ray Ray[T]) (Ray[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -560,13 +603,15 @@ fmt.Printf("%.10g %.10g\n", v.Height, v.Slope)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.RealTransfer(0.2, paraxial.NewRay(0.001, 0.01))
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", v.Height, v.Slope)
 ```
 
@@ -582,6 +627,8 @@ fmt.Printf("%.10g %.10g\n", v.Height, v.Slope)
 
 **Call:** `func Determinant[T Float](m RayMatrix[T]) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -592,13 +639,15 @@ fmt.Printf("%.10g %.10g\n", v.Height, v.Slope)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.Determinant(paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0))
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -614,6 +663,8 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func RayleighRange[T Float](waistRadius, wavelength, index T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -626,13 +677,15 @@ fmt.Printf("%.10g\n", v)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.RayleighRange(0.0005, 1064e-9, 1.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -648,6 +701,8 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func BeamRadius[T Float](waistRadius, rayleighRange, z T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -660,13 +715,15 @@ fmt.Printf("%.10g\n", v)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.BeamRadius(0.0005, 0.738, 0.2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -682,6 +739,8 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func WavefrontCurvature[T Float](rayleighRange, z T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -693,13 +752,15 @@ fmt.Printf("%.10g\n", v)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.WavefrontCurvature(0.738, 0.2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -715,6 +776,8 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func GouyPhase[T Float](rayleighRange, z T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -726,13 +789,15 @@ fmt.Printf("%.10g\n", v)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.GouyPhase(0.738, 0.2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -748,6 +813,8 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func DivergenceHalfAngle[T Float](waistRadius, wavelength, index T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -760,13 +827,15 @@ fmt.Printf("%.10g\n", v)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.DivergenceHalfAngle(0.0005, 1064e-9, 1.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -782,6 +851,8 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func WaistFromBeam[T Float](beamRadius, curvature, wavelength, index T) (Waist[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -795,13 +866,15 @@ fmt.Printf("%.10g\n", v)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.WaistFromBeam(0.0005, 0.2, 1064e-9, 1.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", v.Radius, v.Position)
 ```
 
@@ -817,6 +890,8 @@ fmt.Printf("%.10g %.10g\n", v.Radius, v.Position)
 
 **Call:** `func RayleighRangeM2[T Float](waistRadius, wavelength, index, m2 T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -830,13 +905,15 @@ fmt.Printf("%.10g %.10g\n", v.Radius, v.Position)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.RayleighRangeM2(0.0005, 1064e-9, 1.0, 1.2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -852,6 +929,8 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func DivergenceHalfAngleM2[T Float](waistRadius, wavelength, index, m2 T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -865,13 +944,15 @@ fmt.Printf("%.10g\n", v)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.DivergenceHalfAngleM2(0.0005, 1064e-9, 1.0, 1.2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -887,6 +968,8 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func GouyPhaseHermiteGauss[T Float](rayleighRange, z T, m, n uint32) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -900,13 +983,15 @@ fmt.Printf("%.10g\n", v)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.GouyPhaseHermiteGauss(0.738, 0.2, 1, 2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -922,6 +1007,8 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func GouyPhaseLaguerreGauss[T Float](rayleighRange, z T, p uint32, l int32) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -935,13 +1022,15 @@ fmt.Printf("%.10g\n", v)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.GouyPhaseLaguerreGauss(0.738, 0.2, 1, -2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -956,6 +1045,8 @@ fmt.Printf("%.10g\n", v)
 **In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
 
 **Call:** `func TransformQ[T Float](m RayMatrix[T], q Complex[T]) (Complex[T], error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -976,7 +1067,9 @@ The imaginary input part must be positive. A caller matrix can produce a nonphys
 
 ```go
 v, err := paraxial.TransformQ(paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0), paraxial.NewComplex(0.0, 0.1))
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", v.Re, v.Im)
 ```
 
@@ -991,6 +1084,8 @@ fmt.Printf("%.10g %.10g\n", v.Re, v.Im)
 **In plain words:** Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
 
 **Call:** `func WaistAfterSystem[T Float](m RayMatrix[T], waist Waist[T], wavelength, indexIn, indexOut T) (Waist[T], error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1012,7 +1107,9 @@ fmt.Printf("%.10g %.10g\n", v.Re, v.Im)
 
 ```go
 v, err := paraxial.WaistAfterSystem(paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0), paraxial.NewWaist(0.0005, 0.0), 1064e-9, 1.0, 1.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", v.Radius, v.Position)
 ```
 
@@ -1028,6 +1125,8 @@ fmt.Printf("%.10g %.10g\n", v.Radius, v.Position)
 
 **Call:** `func ModeOverlap[T Float](q1, q2 Complex[T]) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1041,13 +1140,15 @@ The beams must share an axis, a wavelength, a medium and a length unit.
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.ModeOverlap(paraxial.NewComplex(0.0, 0.1), paraxial.NewComplex(0.02, 0.12))
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -1062,6 +1163,8 @@ fmt.Printf("%.10g\n", v)
 **In plain words:** Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
 
 **Call:** `func ModeMatchingDistances[T Float](waistIn, waistOut, focalLength, wavelength, index T) (d1, d2 T, err error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1085,7 +1188,9 @@ The focal length must be at least pi × index × waistIn × waistOut / wavelengt
 
 ```go
 x, y, err := paraxial.ModeMatchingDistances(0.0001, 0.0002, 0.1, 1064e-9, 1.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", x, y)
 ```
 
@@ -1101,6 +1206,8 @@ fmt.Printf("%.10g %.10g\n", x, y)
 
 **Call:** `func GParameter[T Float](length, curvature T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1112,13 +1219,15 @@ fmt.Printf("%.10g %.10g\n", x, y)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.GParameter(0.2, 2.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -1133,6 +1242,8 @@ fmt.Printf("%.10g\n", v)
 **In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
 
 **Call:** `func CavityWaist[T Float](length, curvature1, curvature2, wavelength T) (Waist[T], error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1155,7 +1266,9 @@ Use 0 < g1*g2 < 1. The symmetric confocal limit g1 = g2 = 0 is also accepted. Po
 
 ```go
 v, err := paraxial.CavityWaist(0.2, 2.0, 2.0, 1064e-9)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", v.Radius, v.Position)
 ```
 
@@ -1170,6 +1283,8 @@ fmt.Printf("%.10g %.10g\n", v.Radius, v.Position)
 **In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
 
 **Call:** `func MirrorSpotRadii[T Float](length, curvature1, curvature2, wavelength T) (x, y T, err error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1192,7 +1307,9 @@ Use 0 < g1*g2 < 1. The symmetric confocal limit g1 = g2 = 0 is also accepted.
 
 ```go
 x, y, err := paraxial.MirrorSpotRadii(0.2, 2.0, 2.0, 1064e-9)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", x, y)
 ```
 
@@ -1207,6 +1324,8 @@ fmt.Printf("%.10g %.10g\n", x, y)
 **In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
 
 **Call:** `func GouyPhaseOnePass[T Float](length, curvature1, curvature2 T) (T, error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1228,7 +1347,9 @@ Use 0 < g1*g2 < 1. The symmetric confocal limit g1 = g2 = 0 is also accepted.
 
 ```go
 v, err := paraxial.GouyPhaseOnePass(0.2, 2.0, 2.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -1243,6 +1364,8 @@ fmt.Printf("%.10g\n", v)
 **In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
 
 **Call:** `func RoundTripStability[T Float](m RayMatrix[T]) (T, error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1262,7 +1385,9 @@ The caller must supply a determinant-one matrix. The function requires abs((A+D)
 
 ```go
 v, err := paraxial.RoundTripStability(paraxial.NewRayMatrix(0.5, 0.1, -7.5, 0.5))
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -1277,6 +1402,8 @@ fmt.Printf("%.10g\n", v)
 **In plain words:** Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
 
 **Call:** `func RoundTripQ[T Float](m RayMatrix[T]) (Complex[T], error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1296,7 +1423,9 @@ The caller must supply a determinant-one matrix. A steady mode requires abs((A+D
 
 ```go
 v, err := paraxial.RoundTripQ(paraxial.NewRayMatrix(0.5, 0.1, -7.5, 0.5))
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", v.Re, v.Im)
 ```
 
@@ -1311,6 +1440,8 @@ fmt.Printf("%.10g %.10g\n", v.Re, v.Im)
 **In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
 
 **Call:** `func RoundTripGouy[T Float](m RayMatrix[T]) (T, error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1330,7 +1461,9 @@ The caller must supply a determinant-one matrix. A steady mode requires abs((A+D
 
 ```go
 v, err := paraxial.RoundTripGouy(paraxial.NewRayMatrix(0.5, 0.1, -7.5, 0.5))
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -1346,6 +1479,8 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func ThickLensMatrix[T Float](curvature1, curvature2, thickness, lensIndex, mediumIndex T) (RayMatrix[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1360,13 +1495,15 @@ fmt.Printf("%.10g\n", v)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.ThickLensMatrix(10.0, -10.0, 0.005, 1.5, 1.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 ```
 
@@ -1381,6 +1518,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 **In plain words:** Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
 
 **Call:** `func ThickLensFocalLength[T Float](curvature1, curvature2, thickness, lensIndex, mediumIndex T) (T, error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1402,7 +1541,9 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 ```go
 v, err := paraxial.ThickLensFocalLength(10.0, -10.0, 0.005, 1.5, 1.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -1417,6 +1558,8 @@ fmt.Printf("%.10g\n", v)
 **In plain words:** Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
 
 **Call:** `func ThinLensImage[T Float](focalLength, objectDistance T) (Image[T], error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1437,7 +1580,9 @@ A real object before the lens has positive objectDistance. Zero object distance 
 
 ```go
 v, err := paraxial.ThinLensImage(0.1, 0.2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", v.Distance, v.Magnification)
 ```
 
@@ -1453,13 +1598,15 @@ fmt.Printf("%.10g %.10g\n", v.Distance, v.Magnification)
 
 **Call:** `func AbbeNumber[T Float](indexD, indexF, indexC T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `indexD` | `T` | 1 | index at the yellow d line. Finite and above 0. | Finite; > 0. |
 | `indexF` | `T` | 1 | index at the blue F line. Finite and above 0. | Finite; > 0. |
-| `indexC` | `T` | 1 | index at the red C line. Finite and above 0, and not equal to `index_f`. | Finite; > 0. |
+| `indexC` | `T` | 1 | index at the red C line. Finite and above 0, and not equal to `indexF`. | Finite; > 0. |
 
 indexF and indexC must differ. Either dispersion sign is accepted. These indices are caller inputs, not a glass catalogue.
 
@@ -1469,13 +1616,15 @@ The F line is blue, the C line is red, and the d line is yellow. Supply the indi
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.AbbeNumber(1.5, 1.505, 1.495)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -1491,6 +1640,8 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func PartialDispersion[T Float](indexShort, indexLong, indexF, indexC T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1498,7 +1649,7 @@ fmt.Printf("%.10g\n", v)
 | `indexShort` | `T` | 1 | index at the shorter wavelength. Finite and above 0. | Finite; > 0. |
 | `indexLong` | `T` | 1 | index at the longer wavelength. Finite and above 0. | Finite; > 0. |
 | `indexF` | `T` | 1 | index at the F line. Finite and above 0. | Finite; > 0. |
-| `indexC` | `T` | 1 | index at the C line. Finite and above 0, and not equal to `index_f`. | Finite; > 0. |
+| `indexC` | `T` | 1 | index at the C line. Finite and above 0, and not equal to `indexF`. | Finite; > 0. |
 
 indexF and indexC must differ. indexShort and indexLong may be equal. Either dispersion sign is accepted.
 
@@ -1508,13 +1659,15 @@ The F line is blue, the C line is red, and the d line is yellow. Supply the indi
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.PartialDispersion(1.51, 1.50, 1.505, 1.495)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -1530,6 +1683,8 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func AxialColour[T Float](focalLength, abbe T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1541,13 +1696,15 @@ fmt.Printf("%.10g\n", v)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.AxialColour(0.1, 50.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -1563,13 +1720,15 @@ fmt.Printf("%.10g\n", v)
 
 **Call:** `func AchromatPowers[T Float](power, abbe1, abbe2 T) (p1, p2 T, err error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `power` | `T` | 1/length | the wanted power of the pair, in 1 per your length unit. Finite and not 0. | Finite; not 0. |
 | `abbe1` | `T` | 1 | Abbe number of the first glass. Finite and not 0. | Finite; not 0. |
-| `abbe2` | `T` | 1 | Abbe number of the second glass. Finite, not 0 and not equal to `abbe_1`. | Finite; not 0. |
+| `abbe2` | `T` | 1 | Abbe number of the second glass. Finite, not 0 and not equal to `abbe1`. | Finite; not 0. |
 
 abbe1 and abbe2 must differ. Either sign of power and of the Abbe numbers is accepted.
 
@@ -1577,13 +1736,15 @@ abbe1 and abbe2 must differ. Either sign of power and of the Abbe numbers is acc
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 x, y, err := paraxial.AchromatPowers(10.0, 60.0, 30.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", x, y)
 ```
 
@@ -1599,6 +1760,8 @@ fmt.Printf("%.10g %.10g\n", x, y)
 
 **Call:** `func SecondarySpectrum[T Float](focalLength, partial1, abbe1, partial2, abbe2 T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1607,7 +1770,7 @@ fmt.Printf("%.10g %.10g\n", x, y)
 | `partial1` | `T` | 1 | partial dispersion of the first glass. Finite. | Finite. |
 | `abbe1` | `T` | 1 | Abbe number of the first glass. Finite and not 0. | Finite; not 0. |
 | `partial2` | `T` | 1 | partial dispersion of the second glass. Finite. | Finite. |
-| `abbe2` | `T` | 1 | Abbe number of the second glass. Finite, not 0 and not equal to `abbe_1`. | Finite; not 0. |
+| `abbe2` | `T` | 1 | Abbe number of the second glass. Finite, not 0 and not equal to `abbe1`. | Finite; not 0. |
 
 abbe1 and abbe2 must differ. Either sign of the nonzero focal length and Abbe numbers is accepted.
 
@@ -1615,13 +1778,15 @@ abbe1 and abbe2 must differ. Either sign of the nonzero focal length and Abbe nu
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.SecondarySpectrum(0.1, 0.52, 60.0, 0.50, 30.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -1636,6 +1801,8 @@ fmt.Printf("%.10g\n", v)
 **In plain words:** Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
 
 **Call:** `func NewCardinalPoints[T Float](m RayMatrix[T], indexIn, indexOut T) (CardinalPoints[T], error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1655,7 +1822,9 @@ fmt.Printf("%.10g\n", v)
 
 ```go
 v, err := paraxial.NewCardinalPoints(paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0), 1.0, 1.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g %.10g %.10g %.10g\n", v.Power, v.FrontFocalPoint, v.BackFocalPoint, v.FrontPrincipalPoint, v.BackPrincipalPoint, v.FrontNodalPoint, v.BackNodalPoint)
 ```
 
@@ -1670,6 +1839,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g %.10g %.10g %.10g\n", v.Power, v.FrontFocalP
 **In plain words:** Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
 
 **Call:** `func SystemImage[T Float](m RayMatrix[T], objectDistance T) (Image[T], error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1690,7 +1861,9 @@ The matrix joins the input and output reference planes. Positive objectDistance 
 
 ```go
 v, err := paraxial.SystemImage(paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0), 0.2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g\n", v.Distance, v.Magnification)
 ```
 
@@ -1706,11 +1879,13 @@ fmt.Printf("%.10g %.10g\n", v.Distance, v.Magnification)
 
 **Call:** `func MatrixFromCardinal[T Float](power, frontPrincipalPoint, backPrincipalPoint, indexIn, indexOut T) (RayMatrix[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `power` | `T` | 1/length | the power of the system, in 1 per your length unit. Finite and not 0. | Finite. |
+| `power` | `T` | 1/length | System power. Zero returns ErrNoValue. | Finite. |
 | `frontPrincipalPoint` | `T` | length | place of the front principal point, in your length unit. Finite. | Finite. |
 | `backPrincipalPoint` | `T` | length | place of the back principal point, in the same unit. Finite. | Finite. |
 | `indexIn` | `T` | 1 | index in front. Finite and above 0. | Finite; > 0. |
@@ -1726,7 +1901,9 @@ fmt.Printf("%.10g %.10g\n", v.Distance, v.Magnification)
 
 ```go
 v, err := paraxial.MatrixFromCardinal(10.0, 0.0, 0.0, 1.0, 1.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 ```
 
@@ -1734,13 +1911,15 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 1 -0 -10 1
 ```
 
-**Method:** This is the reverse of `NewCardinalPoints`: the matrix is built from the power, the two principal points and the indices.
+**Method:** The inverse cardinal-point formulas build the matrix from power, principal points and indices.
 
 ### SurfaceSeidel
 
 **In plain words:** Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
 
 **Call:** `func SurfaceSeidel[T Float](curvature, indexBefore, indexAfter T, marginal, chief Ray[T]) (SeidelSums[T], error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1756,13 +1935,15 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.SurfaceSeidel(10.0, 1.0, 1.5, paraxial.NewRay(0.001, 0.01), paraxial.NewRay(0.0002, 0.02))
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g %.10g\n", v.Spherical, v.Coma, v.Astigmatism, v.Petzval, v.Distortion)
 ```
 
@@ -1778,12 +1959,14 @@ fmt.Printf("%.10g %.10g %.10g %.10g %.10g\n", v.Spherical, v.Coma, v.Astigmatism
 
 **Call:** `func SystemSeidel[T Float](curvatures, indices, gaps []T, marginal, chief Ray[T]) (SeidelSums[T], error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `curvatures` | `[]T` | 1/length | a list with the curvature of each surface, in 1 per your length unit. Finite. | s finite values; s may be 0. |
-| `indices` | `[]T` | length | Medium indices in travel order, including the medium before the first surface. | s + 1 finite values > 0; first is before surface 1. |
+| `indices` | `[]T` | 1 | Medium indices in travel order, including the medium before the first surface. | s + 1 finite values > 0; first is before surface 1. |
 | `gaps` | `[]T` | length | a list with the distance from each surface to the next one, in your length unit. Finite. | max(s - 1, 0) finite values. |
 | `marginal` | `Ray[T]` | Height: length; Slope: 1 | the marginal ray at the first surface. | Both fields finite. |
 | `chief` | `Ray[T]` | Height: length; Slope: 1 | the chief ray at the first surface. | Both fields finite. |
@@ -1794,13 +1977,15 @@ indices includes the index before the first surface. An empty surface list needs
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.SystemSeidel([]float64{10.0, -10.0}, []float64{1.0, 1.5, 1.0}, []float64{0.005}, paraxial.NewRay(0.001, 0.01), paraxial.NewRay(0.0002, 0.02))
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g %.10g\n", v.Spherical, v.Coma, v.Astigmatism, v.Petzval, v.Distortion)
 ```
 
@@ -1815,6 +2000,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g %.10g\n", v.Spherical, v.Coma, v.Astigmatism
 **In plain words:** Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
 
 **Call:** `func StopShiftSeidel[T Float](sums SeidelSums[T], e T) (SeidelSums[T], error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1833,7 +2020,9 @@ fmt.Printf("%.10g %.10g %.10g %.10g %.10g\n", v.Spherical, v.Coma, v.Astigmatism
 
 ```go
 v, err := paraxial.StopShiftSeidel(paraxial.SeidelSums[float64]{Spherical: 1e-6, Coma: 2e-7, Astigmatism: 3e-8, Petzval: 4e-8, Distortion: 5e-9}, 0.2)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g %.10g\n", v.Spherical, v.Coma, v.Astigmatism, v.Petzval, v.Distortion)
 ```
 
@@ -1848,6 +2037,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g %.10g\n", v.Spherical, v.Coma, v.Astigmatism
 **In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
 
 **Call:** `func ThinLensSeidel[T Float](power, lensIndex, shape, position, height, lagrange T) (SeidelSums[T], error)`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1866,13 +2057,15 @@ The lens is in air with the stop at the lens. shape = (c1+c2)/(c1-c2). position 
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.ThinLensSeidel(10.0, 1.5, 0.0, -1.0, 0.001, 0.00002)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g %.10g %.10g %.10g %.10g\n", v.Spherical, v.Coma, v.Astigmatism, v.Petzval, v.Distortion)
 ```
 
@@ -1888,6 +2081,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g %.10g\n", v.Spherical, v.Coma, v.Astigmatism
 
 **Call:** `func BestFormShape[T Float](lensIndex, position T) (T, error)`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1901,13 +2096,15 @@ position = (u+u′)/(u-u′), a dimensionless object position factor.
 
 **Errors:** `ErrInvalidInput` (`*InvalidInputError`): an input violates the limits above. Correct the named input in `Name`; read `Reason` for the cause.
 
-`ErrNoValue` (`*NoValueError`): A computed value is not finite, often because an intermediate value is too large for T. Change the input scale or use float64.
+`ErrNoValue` (`*NoValueError`): A computed value is not finite. An intermediate value can be too large for T. Change the input scale or use float64.
 
 **Example:** Run this inside `main` with imports `fmt` and `paraxial`.
 
 ```go
 v, err := paraxial.BestFormShape(1.5, -1.0)
-if err != nil { panic(err) }
+if err != nil {
+	panic(err)
+}
 fmt.Printf("%.10g\n", v)
 ```
 
@@ -1922,6 +2119,8 @@ fmt.Printf("%.10g\n", v)
 **In plain words:** Makes a ray matrix from its four elements. Use it when you already know the matrix of a system.
 
 **Call:** `func NewRayMatrix[T Float](a, b, c, d T) RayMatrix[T]`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -1955,6 +2154,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 
 **Call:** `func RayMatrixIdentity[T Float]() RayMatrix[T]`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1983,6 +2184,8 @@ fmt.Printf("%.10g %.10g %.10g %.10g\n", v.A, v.B, v.C, v.D)
 **In plain words:** Makes a ray from its height and slope. Use it to give a starting ray to a trace function.
 
 **Call:** `func NewRay[T Float](height, slope T) Ray[T]`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -2014,6 +2217,8 @@ fmt.Printf("%.10g %.10g\n", v.Height, v.Slope)
 
 **Call:** `func NewComplex[T Float](re, im T) Complex[T]`
 
+T can be `float32` for single precision or `float64` for double precision.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -2043,6 +2248,8 @@ fmt.Printf("%.10g %.10g\n", v.Re, v.Im)
 **In plain words:** Makes a beam waist from its radius and position. Use it as the input to a beam calculation.
 
 **Call:** `func NewWaist[T Float](radius, position T) Waist[T]`
+
+T can be `float32` for single precision or `float64` for double precision.
 
 **Inputs:**
 
@@ -2105,7 +2312,11 @@ Go results are compared with reference calculations made at 60 decimal digits
 and with independent calculations in double precision.
 Both `float32` and `float64` results must meet the error bound for each reference case.
 The bound scales with input sensitivity, because a small input change can cause a large output change.
-The largest measured Go error is stated below in units of machine precision times that scale.
+The largest measured Go errors are float64: 24.75 and float32: 14.14.
+These numbers use units of machine precision times the input sensitivity scale.
+Both maxima occur when a matrix is built from cardinal points.
+They are below the bound for those cases. They are not relative errors in the result.
+These measurements describe the tested cases, not every possible input.
 Go uses its standard `math` functions. Rust uses `libm`.
 Their last bits can differ; the results are not bit-identical.
 For `float32`, Go computes transcendental operations in `float64` and then rounds to `float32`.

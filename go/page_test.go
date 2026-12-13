@@ -54,31 +54,49 @@ func TestUserPageExamples(t *testing.T) {
 	if len(blocks) < 56 || len(blocks) != strings.Count(page, "```go\n") {
 		t.Fatalf("every Go example needs output: got %d pairs", len(blocks))
 	}
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
 	var source, want strings.Builder
-	source.WriteString("package main\nimport (\"fmt\"; \"errors\"; \"math\"; paraxial \"ricemath.com/paraxial\")\nfunc main() {\n")
+	source.WriteString("package main\nimport (\"fmt\"; paraxial \"ricemath.com/paraxial\")\nfunc main() {\n")
 	for i, block := range blocks {
 		code := block[1]
 		if strings.HasPrefix(code, "package main\n") {
-			_, code, _ = strings.Cut(code, "func main() {\n")
-			code = strings.TrimSuffix(code, "}")
+			runPageProgram(t, ctx, code, block[2]+"\n")
+			continue
 		}
 		fmt.Fprintf(&source, "fmt.Println(%q)\nfunc() {\n%s\n}()\n", fmt.Sprintf("example %d", i), code)
 		fmt.Fprintf(&want, "example %d\n%s\n", i, block[2])
 	}
 	source.WriteString("}\n")
+	runPageProgram(t, ctx, source.String(), want.String())
+}
+
+func runPageProgram(t *testing.T, ctx context.Context, source, want string) {
+	t.Helper()
 	path := filepath.Join(t.TempDir(), "main.go")
-	if err := os.WriteFile(path, []byte(source.String()), 0o600); err != nil {
+	if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
-	defer cancel()
+	//nolint:gosec // The source is created in t.TempDir; no shell or caller argument is used.
 	cmd := exec.CommandContext(ctx, "go", "run", "-p=2", path)
 	cmd.Env = append(os.Environ(), "GOMAXPROCS=2", "GOPROXY=off", "GOTOOLCHAIN=local")
 	got, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("run page examples: %v\n%s", err, got)
 	}
-	if string(got) != want.String() {
-		t.Errorf("page output differs:\n got:\n%s\nwant:\n%s", got, want.String())
+	if string(got) != want {
+		t.Errorf("page output differs:\n got:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+// Given the measured Go error, the accuracy section states the replayed maximum.
+func TestUserPageAccuracy(t *testing.T) {
+	page := readModuleFile(t, "README.md")
+	r64 := replay(t, "data/system_image", "matrix_from_cardinal", "", func(a []float64) ([]float64, error) { return cardinalCall("matrix_from_cardinal", a) })
+	r32 := replay(t, "data/system_image", "matrix_from_cardinal", "", func(a []float32) ([]float32, error) { return cardinalCall("matrix_from_cardinal", a) })
+	for _, text := range []string{fmt.Sprintf("float64: %.2f", r64.Worst), fmt.Sprintf("float32: %.2f", r32.Worst)} {
+		if !strings.Contains(page, text) {
+			t.Errorf("accuracy section missing %q", text)
+		}
 	}
 }
