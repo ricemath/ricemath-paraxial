@@ -564,7 +564,7 @@ fn example_system_seidel() -> Result<String, ricemath_paraxial::Error> {
     use ricemath_paraxial::seidel::system_seidel;
     let marginal = Ray::new(0.01_f64, 0.0);
     let chief = Ray::new(0.002, 0.05);
-    let sums = system_seidel(&[10.0, -10.0], &[1.5, 1.0], &[0.005, 0.1], marginal, chief)?;
+    let sums = system_seidel(&[10.0, -10.0], &[1.0, 1.5, 1.0], &[0.005], marginal, chief)?;
     println!("{sums:?}");
     // END
     Ok(take_output())
@@ -760,20 +760,6 @@ fn readme_has_sections_and_a_section_for_every_public_function() {
     assert_eq!(count, 49);
 }
 
-#[test]
-fn dump_readme_outputs() {
-    let mut text = String::from("{");
-    for (name, run) in EXAMPLES {
-        let got = match run() {
-            Ok(s) => s,
-            Err(e) => format!("ERROR {e}"),
-        };
-        text.push_str(&format!("{:?}:{:?},", name, got.trim_end()));
-    }
-    text.push_str("\"end\":\"\"}");
-    std::fs::write("/tmp/pxr_c8436f/out.json", text).unwrap();
-}
-
 /// Runs the first Rust block of `docs/guide/trace-rays-through-abcd-matrices.md`.
 #[test]
 fn trace_rays_through_abcd_matrices_block_1() -> Result<(), ricemath_paraxial::Error> {
@@ -944,6 +930,10 @@ fn readme_and_guide_links_resolve() {
         let text = std::fs::read_to_string(&page).unwrap();
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
+            let target = target.strip_prefix(BASE_URL).unwrap_or(target);
+            if target.starts_with("https://") {
+                continue; // The Languages line points at pages of other languages.
+            }
             let target = target.strip_prefix(BASE_URL).unwrap_or(target);
             if target.starts_with("https://") {
                 continue; // The Languages line points at pages of other languages.

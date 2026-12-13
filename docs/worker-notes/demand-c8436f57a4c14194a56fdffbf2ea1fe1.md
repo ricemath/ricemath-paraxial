@@ -4,3 +4,4 @@ read sources; plan: python generator in /tmp builds README + doc_examples fns; o
 - 2026-12-13T23:31:15Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-c8436f57a4c14194a56fdffbf2ea1fe1.md.
 - 2026-12-13T23:32:15Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-c8436f57a4c14194a56fdffbf2ea1fe1.md.
 - 2026-12-13T23:33:16Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-c8436f57a4c14194a56fdffbf2ea1fe1.md.
+generated README + doc_examples via /tmp generator; now run tests/gate
