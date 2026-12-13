@@ -186,3 +186,47 @@ fn example_source() -> Result<(String, String), Box<dyn core::error::Error>> {
     source.push_str("return 0;\n}\n");
     Ok((source, expected))
 }
+
+/// Given the C page, when followed, then navigation and install instructions stand alone.
+#[test]
+fn navigation_and_install_are_standalone() {
+    assert_eq!(PAGE.lines().next(), Some("# ricemath-paraxial, for C"));
+    assert!(PAGE.lines().nth(2).unwrap().starts_with("**Languages:** "));
+    let install = PAGE
+        .split_once("## Install\n")
+        .unwrap()
+        .1
+        .split("## Quick start")
+        .next()
+        .unwrap();
+    for required in [
+        "Rust 1.85",
+        "C99",
+        "C++",
+        "Linux",
+        "cargo build --release -p ricemath-paraxial-capi",
+        "#include",
+        "cc -std=c99",
+    ] {
+        assert!(
+            install.contains(required),
+            "missing install detail: {required}"
+        );
+    }
+    for link in PAGE.split("](").skip(1) {
+        let target = link.split(')').next().unwrap();
+        assert!(
+            target.starts_with("https://") || target.starts_with('#'),
+            "relative or invalid link: {target}"
+        );
+        if let Some(anchor) = target.strip_prefix('#') {
+            assert!(
+                PAGE.lines().any(|line| line
+                    .strip_prefix("## ")
+                    .or_else(|| line.strip_prefix("### "))
+                    .is_some_and(|heading| heading.to_lowercase().replace(' ', "-") == anchor)),
+                "missing anchor: {target}"
+            );
+        }
+    }
+}

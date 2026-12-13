@@ -39,6 +39,16 @@ Each function takes plain numbers and gives back a number or a clear error.
 - **Seidel sums:** five numbers that tell how large the main image errors (aberrations) of an optical surface are.
 - **Aberration:** an error that makes an image blurred or bent.
 
+- **Optical power:** a measure of focusing strength, in inverse length.
+- **Afocal:** describes a system with zero optical power.
+- **Mode:** a beam pattern that a cavity can support.
+- **Half trace:** half the sum of the diagonal matrix fields `a` and `d`.
+- **Aperture stop:** the opening that limits the bundle of rays.
+- **Confocal cavity:** two mirrors whose focal points meet at the same place.
+- **Shape factor:** `(curvature_1 + curvature_2) / (curvature_1 - curvature_2)` for a thin lens.
+- **Position factor:** `(u + u') / (u - u')`, where `u` and `u'` are the marginal ray slopes before and after a thin lens.
+- **Lagrange invariant:** `n*(h*ubar - hbar*u)`. Here `h, u` describe the marginal ray and `hbar, ubar` describe the chief ray.
+
 ## Install
 
 The C library is supplied in this repository. It has no package registry release.
@@ -1734,6 +1744,7 @@ int32_t rm_paraxial_real_refract_f32(float curvature, float index_before, float 
 | `ray` | `const rm_paraxial_ray *` | height: L; slope: 1 | the height and the tangent of the slope angle. Both are finite. | Non-null; all fields finite. |
 | `detail` | `rm_paraxial_error_detail *` | none | Error detail written on every outcome. | May be NULL; otherwise one separate writable struct. |
 
+The ray is specified at the vertex tangent plane. The result is carried back to that plane.
 For `_f32`, use `float` and the `_f32` struct types. Integer and detail types stay the same.
 
 **Result:** A ray after the surface. The status is `RM_PARAXIAL_OK` on success.
@@ -1742,7 +1753,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 |---|---|---|---|
 | `out` | `rm_paraxial_ray *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->height` | `double` | L | height above the axis. |
-| `out->slope` | `double` | 1 | slope in the medium. |
+| `out->slope` | `double` | 1 | tangent of the ray angle in the medium. |
 
 **Errors:**
 
@@ -1804,7 +1815,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 |---|---|---|---|
 | `out` | `rm_paraxial_ray *` | per field | Non-null, aligned, writable caller-owned result struct. |
 | `out->height` | `double` | L | height above the axis. |
-| `out->slope` | `double` | 1 | slope in the medium. |
+| `out->slope` | `double` | 1 | tangent of the ray angle in the medium. |
 
 **Errors:**
 
@@ -2232,6 +2243,8 @@ int32_t rm_paraxial_best_form_shape_f32(float lens_index, float position, float 
 | `detail` | `rm_paraxial_error_detail *` | none | Error detail written on every outcome. | May be NULL; otherwise one separate writable struct. |
 
 For `_f32`, use `float` and the `_f32` struct types. Integer and detail types stay the same.
+
+This is a stationary shape of the spherical sum. It need not give the smallest absolute sum.
 
 **Result:** The shape factor of the best lens. The status is `RM_PARAXIAL_OK` on success.
 
