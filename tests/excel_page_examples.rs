@@ -131,6 +131,14 @@ fn replay(name: &str, a: &[Arg]) -> Option<Vec<f64>> {
             .map(waist),
         "CAVITY_WAIST" => cavity::cavity_waist(n(0), n(1), n(2), n(3)).ok().map(waist),
         "GOUY_PHASE_ONE_PASS" => cavity::gouy_phase_one_pass(n(0), n(1), n(2)).ok().map(one),
+        other => replay_lens(other, a),
+    }
+}
+
+/// Give the cells of the lens, system and Seidel examples.
+fn replay_lens(name: &str, a: &[Arg]) -> Option<Vec<f64>> {
+    let n = |i: usize| num(&a[i]);
+    match name {
         "THICK_LENS_MATRIX" => lens::thick_lens_matrix(n(0), n(1), n(2), n(3), n(4))
             .ok()
             .map(flat),
