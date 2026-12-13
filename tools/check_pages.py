@@ -37,8 +37,9 @@ FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
     "who makes this library.\n\n"
-    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](" + BASE + "LICENSE-MIT) "
-    "or the [Apache Licence 2.0](" + BASE + "LICENSE-APACHE), at your option.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
+    "[MIT licence](" + BASE + "LICENSE-MIT) or the "
+    "[Apache Licence 2.0](" + BASE + "LICENSE-APACHE), at your option.\n\n"
 )
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
@@ -46,105 +47,118 @@ SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
 
 
-def norm(name):
+def norm(name: str) -> str:
     """Compare names without case and without `_`; allow a New prefix (Go)."""
     n = re.sub(r"[^a-z0-9]", "", name.lower())
     return n[3:] if n.startswith("new") and len(n) > 3 else n
 
 
-def squash(text):
+def squash(text: str) -> str:
+    """Give the text with one space between words."""
     return " ".join(text.split())
 
 
-def sections(text):
-    """Map normalised header name -> squashed In plain words paragraph ('' if none)."""
-    found, lines = {}, text.split("\n")
+def paragraph_after(lines: list[str], start: int) -> str:
+    """Give the In plain words paragraph that follows the header at `start`."""
+    for j in range(start + 1, len(lines)):
+        if re.match(r"#{1,6}\s", lines[j]):
+            break
+        if lines[j].startswith(PLAIN):
+            block = [lines[j][len(PLAIN) :]]
+            for line in lines[j + 1 :]:
+                if not line.strip():
+                    break
+                block.append(line)
+            return squash(" ".join(block))
+    return ""
+
+
+def sections(text: str) -> dict[str, str]:
+    """Map the normalised header name to its squashed In plain words paragraph."""
+    found: dict[str, str] = {}
+    lines = text.split("\n")
     for i, line in enumerate(lines):
         m = re.match(r"#{2,6}\s+(.*)$", line)
-        if not m:
-            continue
-        para = ""
-        for j in range(i + 1, len(lines)):
-            if re.match(r"#{1,6}\s", lines[j]):
-                break
-            if lines[j].startswith(PLAIN):
-                block = [lines[j][len(PLAIN):]]
-                for k in range(j + 1, len(lines)):
-                    if not lines[k].strip():
-                        break
-                    block.append(lines[k])
-                para = squash(" ".join(block))
-                break
-        found.setdefault(norm(m.group(1)), para)
+        if m:
+            found.setdefault(norm(m.group(1)), paragraph_after(lines, i))
     return found
 
 
-def public_functions():
-    names = []
-    for path in sorted(glob.glob(os.path.join(ROOT, "src", "*.rs"))):
-        with open(path, encoding="utf-8") as handle:
-            names += re.findall(r"^pub fn (\w+)", handle.read(), re.M)
+def public_functions() -> list[str]:
+    """Give the name of each public function of the crate."""
+    names: list[str] = []
+    for path in sorted((ROOT / "src").glob("*.rs")):
+        names += re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
     return names
 
 
-def check_page(label, text, funcs, reference):
-    """Return the faults of one page. `funcs` are Rust names; `reference` is functions.md."""
-    if MARKER not in text:
-        return []
-    faults, base = [], os.path.basename(label)
-    if LANGUAGES not in text:
-        faults.append("%s: the Languages line is missing or changed" % label)
-    if FOOTER not in text:
-        faults.append("%s: the footer text is missing or changed" % label)
-    if base not in SPECIAL and "## Release notes" not in text:
-        faults.append("%s: the section '## Release notes' is missing" % label)
-    body = text.rsplit("\n## Technical notes", 1)[0] if "\n## Technical notes" in text else text
-    for word in BANNED:
-        if word in body:
-            faults.append("%s: banned text '%s'" % (label, word))
-    if base == "under-construction.md":
-        return faults
-    own, ref = sections(text), sections(reference)
-    skipped = set()
-    for line in re.findall(r"^Not in this language:(.*)$", text, re.M):
-        skipped |= {norm(n) for n in re.split(r"[,\s]+", line.replace("`", "")) if n}
+def omitted(text: str) -> set[str]:
+    """Give the normalised names that a Not in this language line names."""
+    names: set[str] = set()
+    for line in re.findall(r"^Not in this language:(.*)$", text, re.MULTILINE):
+        names |= {norm(n) for n in re.split(r"[,\s]+", line.replace("`", "")) if n}
+    return names
+
+
+def check_functions(label: str, text: str, funcs: list[str], reference: str) -> list[str]:
+    """Give the faults of the function sections of one page."""
+    faults: list[str] = []
+    own, ref, skipped = sections(text), sections(reference), omitted(text)
     for name in funcs:
         key = norm(name)
-        if key in own:
-            if not own[key]:
-                faults.append("%s: no 'In plain words' paragraph for %s" % (label, name))
-            elif own[key] != ref.get(key):
-                faults.append("%s: the plain words of %s differ from functions.md" % (label, name))
-        elif key not in skipped:
-            faults.append("%s: no section for function %s" % (label, name))
+        if key not in own:
+            if key not in skipped:
+                faults.append(f"{label}: no section for function {name}")
+        elif not own[key]:
+            faults.append(f"{label}: no 'In plain words' paragraph for {name}")
+        elif own[key] != ref.get(key):
+            faults.append(f"{label}: the plain words of {name} differ from functions.md")
     return faults
 
 
-def run():
+def check_page(label: str, text: str, funcs: list[str], reference: str) -> list[str]:
+    """Give the faults of one page. `reference` is the text of functions.md."""
+    if MARKER not in text:
+        return []
+    faults: list[str] = []
+    base = label.rsplit("/", 1)[-1]
+    if LANGUAGES not in text:
+        faults.append(f"{label}: the Languages line is missing or changed")
+    if FOOTER not in text:
+        faults.append(f"{label}: the footer text is missing or changed")
+    if base not in SPECIAL and "## Release notes" not in text:
+        faults.append(f"{label}: the section '## Release notes' is missing")
+    body = text.rsplit("\n## Technical notes", 1)[0]
+    faults += [f"{label}: banned text '{w}'" for w in BANNED if w in body]
+    if base == "under-construction.md":
+        return faults
+    return faults + check_functions(label, text, funcs, reference)
+
+
+def run() -> int:
+    """Check functions.md and every user page. Give 1 if a fault is found."""
     funcs = public_functions()
-    with open(os.path.join(ROOT, "docs/pages/functions.md"), encoding="utf-8") as handle:
-        reference = handle.read()
-    sections_ref = sections(reference)
-    faults = ["functions.md: no section for function %s" % f for f in funcs
-              if norm(f) not in sections_ref]
+    reference = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     paths = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
-    paths += [os.path.relpath(p, ROOT) for p in
-              sorted(glob.glob(os.path.join(ROOT, "docs", "*.md"))
-                     + glob.glob(os.path.join(ROOT, "docs", "pages", "*.md")))]
+    for pattern in ("docs/*.md", "docs/pages/*.md"):
+        paths += sorted(str(p.relative_to(ROOT)) for p in ROOT.glob(pattern))
+    faults: list[str] = []
     for rel in paths:
-        full = os.path.join(ROOT, rel)
-        if os.path.isfile(full):
-            with open(full, encoding="utf-8") as handle:
-                faults += check_page(rel, handle.read(), funcs, reference)
+        if (ROOT / rel).is_file():
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            faults += check_page(rel, text, funcs, reference)
     for fault in faults:
-        print("check_pages: " + fault, file=sys.stderr)
+        print(f"check_pages: {fault}", file=sys.stderr)
     return 1 if faults else 0
 
 
-def self_test():
+def self_test() -> int:
+    """Check that each fault is found. Give 0 when all cases work."""
     ref = "### rafter_length\n\n" + PLAIN + " Tells you how long.\n\n**Inputs:** x\n"
-    good = ("# T\n\n" + LANGUAGES + "\n\n## RafterLength\n\n" + PLAIN + " Tells you how long.\n\n"
-            "## Release notes\n\nNew.\n\n" + FOOTER + MARKER + "\n")
+    good = (
+        "# T\n\n" + LANGUAGES + "\n\n## RafterLength\n\n" + PLAIN + " Tells you how long.\n\n"
+        "## Release notes\n\nNew.\n\n" + FOOTER + MARKER + "\n"
+    )
     funcs = ["rafter_length"]
     assert check_page("p.md", good, funcs, ref) == [], "a good page must pass"
     assert check_page("p.md", "no marker here", funcs, ref) == [], "no marker, no check"
@@ -158,11 +172,14 @@ def self_test():
     }
     for case, page in cases.items():
         found = check_page("p.md", page, funcs, ref)
-        assert found and all(f.startswith("p.md:") for f in found), case
-    assert check_page("p.md", good.replace("New.", "x\n\n## Technical notes\n\nPLAN.md"), funcs, ref) == []
+        assert found, case
+        assert all(f.startswith("p.md:") for f in found), case
+    tech = good.replace("New.", "x\n\n## Technical notes\n\nPLAN.md")
+    assert check_page("p.md", tech, funcs, ref) == [], "banned text is allowed in notes"
     skip = good.replace("## RafterLength", "Not in this language: rafterLength\n\n## Other")
     assert check_page("p.md", skip, funcs, ref) == [], "a named omission is allowed"
-    assert check_page("p.md", good.replace("## RafterLength", "## NewRafterLength"), funcs, ref) == []
+    go_page = good.replace("## RafterLength", "## NewRafterLength")
+    assert check_page("p.md", go_page, funcs, ref) == [], "a New prefix is allowed"
     print("check_pages: self-test passed")
     return 0
 
