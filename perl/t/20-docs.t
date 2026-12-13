@@ -46,7 +46,7 @@ my $document = read_text("$root/docs/perl.md");
 my $source   = read_text($script);
 
 # Given the document, when its example blocks are read, then the checked script equals the script.
-my $pair = qr/```perl\n(.*?)```\n\n(?:\Q$marker\E\n)?```text\n(.*?)```/xms;
+my $pair     = qr/```perl\n(.*?)```\n\n(?:\Q$marker\E\n)?```text\n(.*?)```/xms;
 my @examples = $document =~ /$pair/gxms;
 ok( @examples >= 2 * 42, 'the page has an example for each function' );
 my @script_blocks = grep { $_ eq $source } @examples;
