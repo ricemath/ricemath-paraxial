@@ -1853,7 +1853,7 @@ T can be `float32` for single precision or `float64` for double precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | A,D: 1; B: length; C: 1/length | the system matrix, from the object plane to the image plane. All elements are finite. | All fields finite. |
+| `m` | `RayMatrix[T]` | A,D: 1; B: length; C: 1/length | the system matrix between the input and output reference planes. All elements are finite. | All fields finite. |
 | `objectDistance` | `T` | length | distance from the front of the system to the object, in your length unit. Finite. | Finite. |
 
 The matrix joins the input and output reference planes. Positive objectDistance puts the object before the input plane.
@@ -2309,7 +2309,8 @@ Go infers T from typed arguments. Decimal constants usually select `float64`.
 `float32` uses less space but keeps fewer digits.
 Both types use the same generic function and result structs.
 A result struct has fields of T. Read each field only after checking the error.
-`Version` gives the package version string. Version v0 makes no stability promise.
+`Version` gives the package version string. The Go version follows the Rust crate version.
+Version v0 makes no stability promise.
 Future module tags have the form `go/vX.Y.Z`, such as `go/v0.1.1`.
 There is no Go registry release today.
 
