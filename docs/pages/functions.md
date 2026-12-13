@@ -543,7 +543,7 @@ Each function takes plain numbers and gives back a number or a clear error.
 
 **Method:** The focal length times the difference of the partial dispersions divided by the difference of the Abbe numbers.
 
-## Cardinal points
+## Focal, principal and nodal points
 
 ### cardinal_points
 
