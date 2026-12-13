@@ -3,8 +3,8 @@
 //! An example line is `=PARAXIAL.NAME(arguments) -> result` inside a fenced `text` block.
 //! An argument is a number or a range in braces. The ignored test `print_page_examples` prints each replayed line.
 
-use ricemath_paraxial::{beam, cardinal, cavity, gaussian, lens, matrix, seidel};
 use ricemath_paraxial::{Complex, Ray, RayMatrix, SeidelSums, Waist};
+use ricemath_paraxial::{beam, cardinal, cavity, gaussian, lens, matrix, seidel};
 
 const PAGE: &str = include_str!("../docs/excel-xll.md");
 
