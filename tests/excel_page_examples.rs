@@ -1,7 +1,7 @@
 //! Replays each example line of `docs/excel-xll.md` through the Rust functions and compares the printed result.
 //!
 //! An example line is `=PARAXIAL.NAME(arguments) -> result` inside a fenced `text` block.
-//! An argument is a number or a range in braces. Set `PARAXIAL_PRINT=1` to print each replayed line.
+//! An argument is a number or a range in braces. The ignored test `print_page_examples` prints each replayed line.
 
 use ricemath_paraxial::{beam, cardinal, cavity, gaussian, lens, matrix, seidel};
 use ricemath_paraxial::{Complex, Ray, RayMatrix, SeidelSums, Waist};
@@ -188,7 +188,8 @@ fn same(shown: &str, got: &str) -> bool {
 fn example_lines() -> Vec<&'static str> {
     let mut found = Vec::new();
     let mut inside = false;
-    for line in PAGE.lines() {
+    for raw in PAGE.lines() {
+        let line = raw.trim_start();
         if line.starts_with("```") {
             inside = !inside && line == "```text";
         } else if inside && line.starts_with("=PARAXIAL.") {
@@ -210,14 +211,19 @@ fn replayed(line: &str) -> (String, String) {
 fn page_examples_match_the_library() {
     let lines = example_lines();
     assert!(lines.len() >= 35, "expected an example for each function, found {}", lines.len());
-    let print = std::env::var("PARAXIAL_PRINT").is_ok();
     for line in lines {
         let (got, shown) = replayed(line);
-        if print {
-            println!("{} -> {got}", line.split(" -> ").next().unwrap_or(line));
-        } else {
-            assert!(same(&shown, &got), "page: {line}\nlibrary: {got}");
-        }
+        assert!(same(&shown, &got), "page: {line}\nlibrary: {got}");
+    }
+}
+
+/// Print each replayed line: `cargo test --test excel_page_examples print_page_examples -- --ignored --nocapture`.
+#[test]
+#[ignore = "prints the replayed lines for the page"]
+fn print_page_examples() {
+    for line in example_lines() {
+        let (got, _) = replayed(line);
+        println!("{} -> {got}", line.split(" -> ").next().unwrap_or(line));
     }
 }
 

@@ -114,7 +114,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.TRANSFORM_Q({1, 2, 0, 1}, {0, 1.5}) -> @@
+  =PARAXIAL.TRANSFORM_Q({1, 2, 0, 1}, {0, 1.5}) -> {2, 1.5}
   ```
 - **Method:** The q law: the new q is (A q + B) divided by (C q + D).
 
@@ -140,7 +140,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.WAIST_AFTER_SYSTEM({1, 0, -10, 1}, {0.001, 0}, 1.064e-06, 1, 1) -> @@
+  =PARAXIAL.WAIST_AFTER_SYSTEM({1, 0, -10, 1}, {0.001, 0}, 1.064e-06, 1, 1) -> {3.38487642893e-05, 0.0998854261156}
   ```
 - **Method:** The q law is applied to the beam at the waist, and the new waist is read from the result.
 
@@ -164,7 +164,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.CARDINAL_POINTS({1, 0.05, -10, 0.5}, 1, 1) -> @@
+  =PARAXIAL.CARDINAL_POINTS({1, 0.05, -10, 0.5}, 1, 1) -> {10, -0.05, 0.1, 0.05, 0, 0.05, 0}
   ```
 - **Method:** The points are read from the elements of the matrix and the two indices.
 
@@ -187,8 +187,8 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.G_PARAMETER(0.5, 2) -> @@
-  =PARAXIAL.G_PARAMETER(-0.5, 2) -> @@
+  =PARAXIAL.G_PARAMETER(0.5, 2) -> 0
+  =PARAXIAL.G_PARAMETER(-0.5, 2) -> #NUM!
   ```
 - **Method:** One minus the length times the curvature.
 
@@ -210,7 +210,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.PROPAGATION(0.25) -> @@
+  =PARAXIAL.PROPAGATION(0.25) -> {1, 0.25, 0, 1}
   ```
 - **Method:** The height grows by the slope times the distance, and the slope stays the same.
 
@@ -232,8 +232,8 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.THIN_LENS(0.1) -> @@
-  =PARAXIAL.THIN_LENS(0) -> @@
+  =PARAXIAL.THIN_LENS(0.1) -> {1, 0, -10, 1}
+  =PARAXIAL.THIN_LENS(0) -> #NUM!
   ```
 - **Method:** The height stays the same and the slope changes by minus the height divided by the focal length.
 
@@ -255,7 +255,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.CURVED_MIRROR(2) -> @@
+  =PARAXIAL.CURVED_MIRROR(2) -> {1, 0, -4, 1}
   ```
 - **Method:** The slope changes by minus two times the curvature times the height.
 
@@ -279,7 +279,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.CURVED_INTERFACE(0.02, 1, 1.5) -> @@
+  =PARAXIAL.CURVED_INTERFACE(0.02, 1, 1.5) -> {1, 0, -0.00666666666667, 0.666666666667}
   ```
 - **Method:** Snell's law for small angles gives a slope change from the curvature and the two indices.
 
@@ -302,7 +302,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.COMPOSE({1, 0, -10, 1}, {1, 0.05, 0, 1}) -> @@
+  =PARAXIAL.COMPOSE({1, 0, -10, 1}, {1, 0.05, 0, 1}) -> {1, 0.05, -10, 0.5}
   ```
 - **Method:** The two matrices are multiplied, with `second` on the left.
 
@@ -325,7 +325,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.TRACE_RAY({1, 0.05, -10, 0.5}, {0.001, 0.002}) -> @@
+  =PARAXIAL.TRACE_RAY({1, 0.05, -10, 0.5}, {0.001, 0.002}) -> {0.0011, -0.009}
   ```
 - **Method:** The matrix is multiplied by the height and slope of the ray.
 
@@ -347,7 +347,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.DETERMINANT({1, 0.05, -10, 0.5}) -> @@
+  =PARAXIAL.DETERMINANT({1, 0.05, -10, 0.5}) -> 1
   ```
 - **Method:** The product of the two diagonal elements minus the product of the other two.
 
@@ -371,8 +371,8 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.RAYLEIGH_RANGE(0.001, 1.064e-06, 1) -> @@
-  =PARAXIAL.RAYLEIGH_RANGE(-0.001, 1.064e-06, 1) -> @@
+  =PARAXIAL.RAYLEIGH_RANGE(0.001, 1.064e-06, 1) -> 2.95262467443
+  =PARAXIAL.RAYLEIGH_RANGE(-0.001, 1.064e-06, 1) -> #NUM!
   ```
 - **Method:** Pi times the waist radius squared times the index, divided by the wavelength.
 
@@ -396,7 +396,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.BEAM_RADIUS(0.001, 2.95, 1.5) -> @@
+  =PARAXIAL.BEAM_RADIUS(0.001, 2.95, 1.5) -> 0.00112184954192
   ```
 - **Method:** The waist radius times the square root of one plus the square of `z` over the Rayleigh range.
 
@@ -419,7 +419,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.WAVEFRONT_CURVATURE(2.95, 1.5) -> @@
+  =PARAXIAL.WAVEFRONT_CURVATURE(2.95, 1.5) -> 0.136955033097
   ```
 - **Method:** `z` divided by the sum of `z` squared and the Rayleigh range squared.
 
@@ -442,7 +442,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.GOUY_PHASE(2.95, 1.5) -> @@
+  =PARAXIAL.GOUY_PHASE(2.95, 1.5) -> 0.470404262937
   ```
 - **Method:** The arc tangent of `z` divided by the Rayleigh range.
 
@@ -466,7 +466,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.DIVERGENCE_HALF_ANGLE(0.001, 1.064e-06, 1) -> @@
+  =PARAXIAL.DIVERGENCE_HALF_ANGLE(0.001, 1.064e-06, 1) -> 0.0003386817189
   ```
 - **Method:** The wavelength divided by pi, the index and the waist radius.
 
@@ -491,7 +491,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.WAIST_FROM_BEAM(0.002, 1.5, 1.064e-06, 1) -> @@
+  =PARAXIAL.WAIST_FROM_BEAM(0.002, 1.5, 1.064e-06, 1) -> {0.000112714480374, -0.664549240986}
   ```
 - **Method:** The q parameter is built from the radius and the curvature, and the waist is read from it.
 
@@ -516,7 +516,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.CAVITY_WAIST(0.15, 5, 5, 1.064e-06) -> @@
+  =PARAXIAL.CAVITY_WAIST(0.15, 5, 5, 1.064e-06) -> {0.000181087593236, 0.075}
   ```
 - **Method:** The waist comes from the g numbers of the two mirrors.
 
@@ -540,7 +540,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.GOUY_PHASE_ONE_PASS(0.15, 5, 5) -> @@
+  =PARAXIAL.GOUY_PHASE_ONE_PASS(0.15, 5, 5) -> 1.31811607165
   ```
 - **Method:** The arc cosine of the signed square root of the product of the two g numbers.
 
@@ -566,7 +566,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.THICK_LENS_MATRIX(0.02, -0.02, 0.005, 1.5, 1) -> @@
+  =PARAXIAL.THICK_LENS_MATRIX(0.02, -0.02, 0.005, 1.5, 1) -> {0.999966666667, 0.00333333333333, -0.0199996666667, 0.999966666667}
   ```
 - **Method:** The matrices of the first face, the glass and the second face are multiplied.
 
@@ -592,7 +592,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.THICK_LENS_FOCAL_LENGTH(0.02, -0.02, 0.005, 1.5, 1) -> @@
+  =PARAXIAL.THICK_LENS_FOCAL_LENGTH(0.02, -0.02, 0.005, 1.5, 1) -> 50.0008333472
   ```
 - **Method:** The focal length is minus one divided by the C element of the thick lens matrix, times the medium index.
 
@@ -615,7 +615,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.THIN_LENS_IMAGE(0.1, 0.2) -> @@
+  =PARAXIAL.THIN_LENS_IMAGE(0.1, 0.2) -> {0.2, -1}
   ```
 - **Method:** The thin lens equation: one over the image distance equals one over the focal length minus one over the object distance.
 
@@ -641,7 +641,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.SURFACE_SEIDEL(0.02, 1, 1.5, {0.01, 0}, {0, 0.05}) -> @@
+  =PARAXIAL.SURFACE_SEIDEL(0.02, 1, 1.5, {0.01, 0}, {0, 0.05}) -> {1.77777777778e-14, 4.44444444444e-12, 1.11111111111e-09, 1.66666666667e-09, 6.94444444444e-07}
   ```
 - **Method:** The third-order formulas of Seidel for a spherical surface.
 
@@ -666,7 +666,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.MIRROR_SPOT_RADII(0.15, 5, 5, 1.064e-06) -> @@
+  =PARAXIAL.MIRROR_SPOT_RADII(0.15, 5, 5, 1.064e-06) -> {0.00022905970025, 0.00022905970025}
   ```
 - **Method:** The radii come from the g numbers of the two mirrors and the wavelength.
 
@@ -688,7 +688,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.SYSTEM_MATRIX({1, 0.05, 0, 1, 1, 0, -10, 1}) -> @@
+  =PARAXIAL.SYSTEM_MATRIX({1, 0.05, 0, 1, 1, 0, -10, 1}) -> {1, 0.05, -10, 0.5}
   ```
 - **Method:** The matrices are multiplied in order, with the first part on the right.
 
@@ -712,7 +712,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.ABBE_NUMBER(1.5168, 1.5224, 1.5143) -> @@
+  =PARAXIAL.ABBE_NUMBER(1.5168, 1.5224, 1.5143) -> 63.8024691358
   ```
 - **Method:** The index at d minus 1, divided by the index at F minus the index at C.
 
@@ -737,7 +737,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.PARTIAL_DISPERSION(1.5224, 1.5168, 1.5224, 1.5143) -> @@
+  =PARAXIAL.PARTIAL_DISPERSION(1.5224, 1.5168, 1.5224, 1.5143) -> 0.691358024691
   ```
 - **Method:** The index difference of the two chosen colours divided by the index at F minus the index at C.
 
@@ -760,7 +760,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.AXIAL_COLOUR(0.1, 64.2) -> @@
+  =PARAXIAL.AXIAL_COLOUR(0.1, 64.2) -> 0.00155763239875
   ```
 - **Method:** The focal length divided by the Abbe number.
 
@@ -786,7 +786,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.SECONDARY_SPECTRUM(0.1, 0.3, 64, 0.28, 36) -> @@
+  =PARAXIAL.SECONDARY_SPECTRUM(0.1, 0.3, 64, 0.28, 36) -> 7.14285714286e-05
   ```
 - **Method:** The focal length times the difference of the partial dispersions divided by the difference of the Abbe numbers.
 
@@ -809,7 +809,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.GRIN_MEDIUM(0.01, 4) -> @@
+  =PARAXIAL.GRIN_MEDIUM(0.01, 4) -> {0.999200106661, 0.00999733354666, -0.159957336747, 0.999200106661}
   ```
 - **Method:** The ray path in the rod is a sine wave, and the matrix holds sine and cosine terms of the gradient times the length.
 
@@ -834,7 +834,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.REAL_REFRACT(0.02, 1, 1.5, {0.005, 0.01}) -> @@
+  =PARAXIAL.REAL_REFRACT(0.02, 1, 1.5, {0.005, 0.01}) -> {0.00500000084171, 0.0066331447947}
   ```
 - **Method:** Snell's law is applied to the true angle of the ray with the surface.
 
@@ -857,7 +857,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.REAL_TRANSFER(0.05, {0.005, 0.01}) -> @@
+  =PARAXIAL.REAL_TRANSFER(0.05, {0.005, 0.01}) -> {0.0055, 0.01}
   ```
 - **Method:** The height grows by the tangent of the slope times the distance.
 
@@ -880,7 +880,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.STOP_SHIFT_SEIDEL({0.1, 0.02, 0.01, 0.03, 0.005}, 0.2) -> @@
+  =PARAXIAL.STOP_SHIFT_SEIDEL({0.1, 0.02, 0.01, 0.03, 0.005}, 0.2) -> {0.1, 0.04, 0.022, 0.03, 0.0202}
   ```
 - **Method:** The chief ray is changed by `e` times the marginal ray, and the sums follow from the Seidel shift formulas.
 
@@ -907,7 +907,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.THIN_LENS_SEIDEL(10, 1.5, 0, 0, 0.005, 0.001) -> @@
+  =PARAXIAL.THIN_LENS_SEIDEL(10, 1.5, 0, 0, 0.005, 0.001) -> {1.40625e-06, 0, 1e-05, 6.66666666667e-06, 0}
   ```
 - **Method:** The thin lens formulas for the Seidel sums use the power, the index, the shape and the position.
 
@@ -930,7 +930,7 @@ These functions exist in the Rust crate. The XLL does not register them.
 - **Example:**
 
   ```text
-  =PARAXIAL.BEST_FORM_SHAPE(1.5, 0) -> @@
+  =PARAXIAL.BEST_FORM_SHAPE(1.5, 0) -> 0
   ```
 - **Method:** The shape that sets the spherical sum to its smallest value. ---
 
