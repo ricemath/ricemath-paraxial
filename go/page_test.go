@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-// Given the page, every public computation and constructor has a complete section.
+// Given the page, when read, then every public function has a complete section.
 func TestUserPageFunctions(t *testing.T) {
 	page := readModuleFile(t, "README.md")
 	for _, name := range must(filepath.Glob("*.go")) {
@@ -47,7 +47,7 @@ func TestUserPageFunctions(t *testing.T) {
 	}
 }
 
-// Given paired Go/output blocks, run all examples and compare each output.
+// Given paired Go/output blocks, when run, then every example prints the shown output.
 func TestUserPageExamples(t *testing.T) {
 	page := readModuleFile(t, "README.md")
 	blocks := regexp.MustCompile("(?s)```go\\n(.*?)\\n```\\n\\n```text\\n(.*?)\\n```").FindAllStringSubmatch(page, -1)
@@ -61,17 +61,17 @@ func TestUserPageExamples(t *testing.T) {
 	for i, block := range blocks {
 		code := block[1]
 		if strings.HasPrefix(code, "package main\n") {
-			runPageProgram(t, ctx, code, block[2]+"\n")
+			runPageProgram(ctx, t, code, block[2]+"\n")
 			continue
 		}
 		fmt.Fprintf(&source, "fmt.Println(%q)\nfunc() {\n%s\n}()\n", fmt.Sprintf("example %d", i), code)
 		fmt.Fprintf(&want, "example %d\n%s\n", i, block[2])
 	}
 	source.WriteString("}\n")
-	runPageProgram(t, ctx, source.String(), want.String())
+	runPageProgram(ctx, t, source.String(), want.String())
 }
 
-func runPageProgram(t *testing.T, ctx context.Context, source, want string) {
+func runPageProgram(ctx context.Context, t *testing.T, source, want string) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "main.go")
 	if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
@@ -89,7 +89,7 @@ func runPageProgram(t *testing.T, ctx context.Context, source, want string) {
 	}
 }
 
-// Given the measured Go error, the accuracy section states the replayed maximum.
+// Given the measured Go error, when replayed, then the accuracy section states the maximum.
 func TestUserPageAccuracy(t *testing.T) {
 	page := readModuleFile(t, "README.md")
 	r64 := replay(t, "data/system_image", "matrix_from_cardinal", "", func(a []float64) ([]float64, error) { return cardinalCall("matrix_from_cardinal", a) })
