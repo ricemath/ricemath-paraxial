@@ -94,7 +94,13 @@ def test_readme_text_and_links() -> None:
     """Given the README, when searched, then links are absolute and no work text occurs."""
     links = re.findall(r"\]\(([^)]*)\)", README)
     require(bool(links), "no links")
+    anchors = {
+        re.sub(r"[^a-z0-9_ -]", "", heading.lower()).replace(" ", "-")
+        for heading in re.findall(r"^#{1,6} (.+)$", README, re.MULTILINE)
+    }
     for link in links:
+        if link.startswith("#"):
+            require(link[1:] in anchors, f"broken page link: {link}")
         require(link.startswith(("https://", "#")), f"link is not absolute: {link}")
     require(re.search(r"^\[[^\]]+\]:|href=|src=", README, re.MULTILINE) is None, "other link form")
     for banned in ("factory-progress", "dev-0", "owner", "path/to/"):
@@ -109,6 +115,21 @@ def test_pyproject_uses_the_readme() -> None:
     require(len(project["description"]) <= DESCRIPTION_LIMIT, "description is too long")
     keys = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"}
     require(keys <= set(project["urls"]), "missing project URL")
+    base = "https://github.com/ricemath/ricemath-paraxial"
+    expected = {
+        "Homepage": base,
+        "Repository": base,
+        "Issues": base + "/issues",
+        "Documentation": base + "/blob/main/docs/python.md",
+        "Changelog": base + "/blob/main/CHANGELOG.md",
+    }
+    for key, url in expected.items():
+        require(project["urls"][key] == url, f"incorrect {key} URL")
+    require(bool(project["keywords"]), "missing keywords")
+    require(
+        not any(c.startswith("License ::") for c in project["classifiers"]),
+        "licence expression must not have a licence classifier",
+    )
 
 
 def test_shared_text_and_footer() -> None:

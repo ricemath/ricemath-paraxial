@@ -85,10 +85,11 @@ Each function also has an `_f32` form.
 - Glass and colour: [`abbe_number`](#abbe_number), [`partial_dispersion`](#partial_dispersion), [`axial_colour`](#axial_colour), [`secondary_spectrum`](#secondary_spectrum).
 
 Use one length unit in all inputs. The examples use metres.
-Curvature uses inverse length. Angles use radians.
+Curvature uses inverse length. For example, a radius of 0.5 m has curvature 2 per metre.
+Angles use radians. The word "none" in a unit column means a number without a unit.
 Use the wavelength in vacuum, except for the cavity functions as stated below.
 Light travels along increasing z. Mirror matrices unfold the reflected path along z.
-The beam parameter is q = z + i zR.
+The beam parameter is q = z + i zR. Here i is the imaginary unit and zR is the Rayleigh range.
 Paraxial formulas require small angles. They do not model large-angle beams.
 
 - **Paraxial:** describes light rays that stay close to the main line of the system and make only small angles with it.
@@ -1260,6 +1261,8 @@ print(f"{result:.6g}")
 64.1191
 ```
 
+The example indices are illustrative caller inputs, not a glass catalog entry.
+
 **Method:** The index at d minus 1, divided by the index at F minus the index at C.
 
 ### partial_dispersion
@@ -1299,6 +1302,8 @@ print(f"{result:.6g}")
 ```text
 0.987593
 ```
+
+The example indices are illustrative caller inputs, not a glass catalog entry.
 
 **Method:** The index difference of the two chosen colours divided by the index at F minus the index at C.
 
@@ -1435,10 +1440,10 @@ The `thin_lens_seidel_f32` form has the same signature and result type.
 |---|---|---|---|---|
 | `power` | `float` | 1/length | power of the lens, in 1 per your length unit. Finite and not 0. | Finite and not 0. |
 | `lens_index` | `float` | none | index of the glass. Finite and above 1. | Finite and above 1. |
-| `shape` | `float` | none | the shape factor of the lens. Finite. | Finite. |
-| `position` | `float` | none | the object position factor. Finite. | Finite. |
+| `shape` | `float` | none | the shape factor (curvature_1 + curvature_2) / (curvature_1 - curvature_2). Finite. | Finite. |
+| `position` | `float` | none | the object position factor (u + u_out) / (u - u_out). Finite. | Finite. |
 | `height` | `float` | length | marginal ray height at the lens, in your length unit. Finite. | Finite. |
-| `lagrange` | `float` | length | the Lagrange invariant of the system. Finite. | Finite. |
+| `lagrange` | `float` | length | the Lagrange invariant H = n * (h * u_chief - h_chief * u), using ray heights h and slopes u. Finite. | Finite. |
 
 **Result:** `SeidelSums`. The five Seidel sums for the lens.
 
@@ -1463,6 +1468,10 @@ print(f"spherical={result.spherical:.6g}", f"coma={result.coma:.6g}", f"astigmat
 spherical=5.33333e-08 coma=-1.06667e-08 astigmatism=4e-09 petzval=2.66667e-09 distortion=0
 ```
 
+Here u is the marginal slope before the lens and u_out is the slope after it.
+The lens is in air and the aperture stop is at the lens.
+An aperture stop is the opening that limits the beam.
+
 **Method:** The thin lens formulas for the Seidel sums use the power, the index, the shape and the position.
 
 ### best_form_shape
@@ -1478,7 +1487,7 @@ The `best_form_shape_f32` form has the same signature and result type.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `lens_index` | `float` | none | index of the glass. Finite and above 1. | Finite and above 1. |
-| `position` | `float` | none | the object position factor. Finite. | Finite. |
+| `position` | `float` | none | the object position factor (u + u_out) / (u - u_out). Finite. | Finite. |
 
 **Result:** `float`, no unit. The shape factor of the best lens.
 
@@ -1501,6 +1510,9 @@ print(f"{result:.6g}")
 0.714286
 ```
 
+Here u is the marginal slope before the lens and u_out is the slope after it.
+This result assumes a thin lens in air with its aperture stop at the lens.
+
 **Method:** The shape that sets the spherical sum to its smallest value.
 
 ### mode_overlap
@@ -1518,7 +1530,7 @@ The `mode_overlap_f32` form has the same signature and result type.
 | `q1` | `Complex` | field units | the q parameter of the first beam. | Finite parts; im > 0. |
 | `q2` | `Complex` | field units | the q parameter of the second beam. Both must have finite parts and describe real beams, in the same medium, wavelength and length unit. | Finite parts; im > 0. |
 
-**Result:** `float`. A number from 0 to 1. A value of 1 means a perfect fit.
+**Result:** `float`, no unit. A number from 0 to 1. A value of 1 means a perfect fit.
 
 **Errors:**
 
@@ -1593,7 +1605,7 @@ The `matrix_from_cardinal_f32` form has the same signature and result type.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `power` | `float` | 1/length | the power of the system, in 1 per your length unit. Finite and not 0. | Finite. |
+| `power` | `float` | 1/length | System power. Zero has no finite result. | Finite. |
 | `front_principal_point` | `float` | length | place of the front principal point, in your length unit. Finite. | Finite. |
 | `back_principal_point` | `float` | length | place of the back principal point, in the same unit. Finite. | Finite. |
 | `index_in` | `float` | none | index in front. Finite and above 0. | Finite and above 0. |
@@ -1638,7 +1650,7 @@ The `round_trip_stability_f32` form has the same signature and result type.
 |---|---|---|---|---|
 | `m` | `RayMatrix` | field units | the matrix of one full round trip. All elements are finite. | All fields finite. |
 
-**Result:** `float`, no unit. A number. The cavity is stable when its size is below 1.
+**Result:** `float`, no unit. The half trace (a + d) / 2. Its absolute value is below 1 for each successful call.
 
 Supply a round-trip matrix with determinant 1 in one medium. The function does not check this condition.
 
@@ -1741,7 +1753,7 @@ print(f"{result:.6g}")
 1.5708
 ```
 
-**Method:** The arc cosine of half of the sum of A and D.
+**Method:** The phase comes from the half trace, with the branch chosen by the sign of b; negative b gives 2 pi minus the principal phase.
 
 ### mirror_spot_radii
 
@@ -1938,8 +1950,9 @@ It has 1,335 f64 rows (199 error rows) and 1,324 f32 rows (204 error rows).
 The tests compare successful results with mpmath at 60 digits.
 numpy float64 gives a second check for 938 f64 rows and 934 f32 rows.
 The bound is |y − o| ≤ 16 eps scale, where y is the result and o is the reference.
-The value of eps is 2⁻⁵² for f64 and 2⁻²³ for f32. The scale includes input sensitivity.
-The largest reported fractions of the bound are 0.927 (f64) and 0.770 (f32).
+The value of eps is 2⁻⁵² for f64 and 2⁻²³ for f32. The scale includes input sensitivity: how much the answer changes when an input changes.
+The largest measured errors use 92.7 percent of that bound for f64 and 77.0 percent for f32.
+They are 0.927 and 0.770 times the bound, respectively.
 These are results for the tested inputs. They do not guarantee a uniform relative error.
 
 ## Release notes
