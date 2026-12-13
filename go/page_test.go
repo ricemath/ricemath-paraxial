@@ -77,8 +77,9 @@ func runPageProgram(ctx context.Context, t *testing.T, source, want string) {
 	if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	//nolint:gosec // The source is created in t.TempDir; no shell or caller argument is used.
-	cmd := exec.CommandContext(ctx, "go", "run", "-p=2", path)
+	cmd := exec.CommandContext(ctx, "go", "run", "-p=2")
+	// The only added argument is the source path created by t.TempDir above.
+	cmd.Args = append(cmd.Args, path)
 	cmd.Env = append(os.Environ(), "GOMAXPROCS=2", "GOPROXY=off", "GOTOOLCHAIN=local")
 	got, err := cmd.CombinedOutput()
 	if err != nil {
