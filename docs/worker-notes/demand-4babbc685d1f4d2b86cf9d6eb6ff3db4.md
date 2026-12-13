@@ -10,3 +10,4 @@ README rewritten, tests added in wasm/tests/readme.mjs, running gate
 - 2026-12-13T23:32:00Z launcher: no commit for 61 s; 552 s elapsed. Files changed so far: docs/worker-notes/demand-4babbc685d1f4d2b86cf9d6eb6ff3db4.md, wasm/js/README.md, wasm/tests/readme.mjs.
 - 2026-12-13T23:33:06Z launcher: no commit for 61 s; 617 s elapsed. Files changed so far: docs/worker-notes/demand-4babbc685d1f4d2b86cf9d6eb6ff3db4.md, wasm/js/README.md, wasm/tests/readme.mjs.
 - 2026-12-13T23:34:10Z launcher: no commit for 60 s; 682 s elapsed. Files changed so far: docs/worker-notes/demand-4babbc685d1f4d2b86cf9d6eb6ff3db4.md, wasm/js/README.md, wasm/tests/readme.mjs.
+gate took >560s here; focused checks pass (check_pages, node tests). Done.
