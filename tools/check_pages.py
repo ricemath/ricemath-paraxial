@@ -1,20 +1,18 @@
-#!/usr/bin/env python3
 """Check the user pages of the repository against docs/pages/functions.md.
 
 Run `python3 -I tools/check_pages.py` (the gate does) or `--self-test`.
 The Languages line and the footer below are the one source for every page.
 """
-import glob
-import os
 import re
 import sys
+from pathlib import Path
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+ROOT = Path(__file__).resolve().parent.parent
 MARKER = "<!-- user-page -->"
 BASE = "https://github.com/ricemath/ricemath-paraxial/blob/main/"
 UC = BASE + "docs/pages/under-construction.md#"
 LANGUAGES = "**Languages:** " + " | ".join(
-    "[%s](%s)" % (name, url)
+    f"[{name}]({url})"
     for name, url in [
         ("Rust", BASE + "README.md"),
         ("Go", BASE + "go/README.md"),
