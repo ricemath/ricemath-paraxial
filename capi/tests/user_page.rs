@@ -80,11 +80,11 @@ fn page_examples_compile_and_match() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let directory = root.join("target/capi-user-page");
     fs::create_dir_all(&directory).unwrap();
-    let (source, expected) = example_source();
+    let (source, expected) = example_source().unwrap();
     let input = directory.join("examples.c");
     let binary = directory.join("examples");
     fs::write(&input, source).unwrap();
-    let archive = static_library();
+    let archive = static_library().unwrap();
     let compile = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root.join("capi/include"))
@@ -108,8 +108,8 @@ fn page_examples_compile_and_match() {
     assert_eq!(String::from_utf8(run.stdout).unwrap(), expected);
 }
 
-fn static_library() -> PathBuf {
-    let executable = std::env::current_exe().unwrap();
+fn static_library() -> Result<PathBuf, Box<dyn core::error::Error>> {
+    let executable = std::env::current_exe()?;
     let profile = executable
         .ancestors()
         .find(|path| {
@@ -118,13 +118,16 @@ fn static_library() -> PathBuf {
                 Some("debug" | "release")
             )
         })
-        .unwrap();
+        .ok_or("test executable is outside a Cargo profile")?;
     let mut folders = vec![profile.to_path_buf()];
     let mut archive = None;
     while let Some(folder) = folders.pop() {
-        for entry in fs::read_dir(folder).unwrap() {
-            let path = entry.unwrap().path();
-            if path.file_name().unwrap() == "libricemath_paraxial_capi.a" {
+        for entry in fs::read_dir(folder)? {
+            let path = entry?.path();
+            if path
+                .file_name()
+                .is_some_and(|name| name == "libricemath_paraxial_capi.a")
+            {
                 archive = Some(path);
                 break;
             }
@@ -136,10 +139,10 @@ fn static_library() -> PathBuf {
             break;
         }
     }
-    archive.expect("cargo builds the C static library alongside the test")
+    archive.ok_or_else(|| "cargo did not build the C static library alongside the test".into())
 }
 
-fn example_source() -> (String, String) {
+fn example_source() -> Result<(String, String), Box<dyn core::error::Error>> {
     let mut source = String::from(
         "#include <stdio.h>\n#include <inttypes.h>\n#include \"ricemath_paraxial.h\"\n",
     );
@@ -153,11 +156,11 @@ fn example_source() -> (String, String) {
         if !["c example", "c program"].contains(&kind) {
             continue;
         }
-        blocks.next().expect("text between code and output");
-        let output = blocks.next().expect("output block");
+        blocks.next().ok_or("text between code and output")?;
+        let output = blocks.next().ok_or("output block")?;
         let output = output
             .strip_prefix("text\n")
-            .expect("example needs text output");
+            .ok_or("example needs text output")?;
         if kind == "c program" {
             source.push_str(&code.replace(
                 "int main(void)",
@@ -167,8 +170,7 @@ fn example_source() -> (String, String) {
             writeln!(
                 source,
                 "static int example_{count}(void) {{\n{code}\nreturn 0;\n}}"
-            )
-            .unwrap();
+            )?;
         }
         expected.push_str(output);
         count += 1;
@@ -179,8 +181,8 @@ fn example_source() -> (String, String) {
     );
     source.push_str("int main(void) {\n");
     for index in 0..count {
-        writeln!(source, "if (example_{index}() != 0) return 1;").unwrap();
+        writeln!(source, "if (example_{index}() != 0) return 1;")?;
     }
     source.push_str("return 0;\n}\n");
-    (source, expected)
+    Ok((source, expected))
 }

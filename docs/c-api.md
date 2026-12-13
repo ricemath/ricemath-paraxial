@@ -806,6 +806,7 @@ For `_f32`, use `float` and the `_f32` struct types. Integer and detail types st
 **Errors:**
 
 - `RM_PARAXIAL_INVALID_INPUT`: an input violates the limits above. Correct that input.
+- `RM_PARAXIAL_NO_VALUE`: The curvature is too large for the number type. Change the beam scale or use `double`.
 - `RM_PARAXIAL_NULL_POINTER`: a required pointer is null. Supply valid caller-owned memory.
 - `RM_PARAXIAL_PANIC` or `RM_PARAXIAL_UNKNOWN_ERROR`: an internal failure. Report the call and its detail.
 
@@ -2821,7 +2822,7 @@ double: 2.781885654
 f32: 2.78188562
 ```
 
-**Method:** The Gouy phase of the basic beam times `m` plus `n` plus 1.
+**Method:** The basic Gouy phase is multiplied by `(m + n + 1)`.
 
 ### gouy_phase_laguerre_gauss
 
@@ -2881,7 +2882,7 @@ double: 1.854590436
 f32: 1.85459042
 ```
 
-**Method:** The Gouy phase of the basic beam times two times `p` plus the size of `l` plus 1.
+**Method:** The basic Gouy phase is multiplied by `(2*p + abs(l) + 1)`.
 
 ### matrix_power
 
@@ -3156,7 +3157,7 @@ int32_t rm_paraxial_system_seidel_f32(const float *curvatures, size_t curvatures
 |---|---|---|---|---|
 | `curvatures` | `const double *` | 1/L | a list with the curvature of each surface, in 1 per your length unit. Finite. | Non-null even at length 0; finite entries. |
 | `curvatures_len` | `size_t` | count | Number of entries in `curvatures`. | Byte length must fit PTRDIFF_MAX; lengths must match the arrays below. |
-| `indices` | `const double *` | L | a list with the index after each surface. Above 0. | Non-null even at length 0; finite entries; each > 0. |
+| `indices` | `const double *` | 1 | a list with the index after each surface. Above 0. | Non-null even at length 0; finite entries; each > 0. |
 | `indices_len` | `size_t` | count | Number of entries in `indices`. | Byte length must fit PTRDIFF_MAX; lengths must match the arrays below. |
 | `gaps` | `const double *` | L | a list with the distance from each surface to the next one, in your length unit. Finite. | Non-null even at length 0; finite entries. |
 | `gaps_len` | `size_t` | count | Number of entries in `gaps`. | Byte length must fit PTRDIFF_MAX; lengths must match the arrays below. |
@@ -3400,7 +3401,7 @@ NUL-terminated name from the table, or `unknown` for another kind.
 `rm_paraxial_version(void)` returns the core version as a static NUL-terminated
 string. Do not free or modify either returned string.
 
-## Error details
+### Error details
 
 `rm_paraxial_error_detail` is shared by f64 and f32 calls. Its size is 208 bytes,
 with the following byte offsets and field types:
@@ -3464,8 +3465,6 @@ Both versions use the same status codes and error-detail type.
 Finite means neither NaN (not a number) nor infinity.
 A finite input can still give a result that is too large for the number type.
 
-The shared result types are:
-
 The following C structs contain fields in the listed order. All fields are
 `double`; their `_f32` counterparts have the same fields in `float`.
 
@@ -3480,7 +3479,7 @@ The following C structs contain fields in the listed order. All fields are
 | `seidel_sums` | `spherical`, `coma`, `astigmatism`, `petzval` (curvature of field), `distortion`: surface sums, each in length units. |
 
 `system_seidel` takes three non-null scalar array pointers (even when empty), each followed by its `size_t` length. Indices contain one more entry than curvatures; gaps contain one fewer (zero for an empty system). No surface cap applies.
-Each array byte length must fit `isize::MAX`; an oversized length reports invalid input at its length argument before any array is read. An empty system returns zero sums.
+Each array byte length must fit `PTRDIFF_MAX` (the largest signed pointer difference); an oversized length reports invalid input at its length argument before any array is read. An empty system returns zero sums.
 
 `RM_PARAXIAL_MAX_ELEMENTS` is 64: a system matrix slice must have at most 64 matrices.
 Elements appear in the order encountered by light; an empty slice returns the
@@ -3493,7 +3492,7 @@ Both number types are compared with independent high-precision calculations.
 The reference calculations use mpmath with at least 60 decimal digits.
 Separate NumPy calculations check ordinary cases in 64-bit arithmetic.
 Tests also check relations such as matrix products and a beam at its Rayleigh range.
-The [accuracy report](rm_paraxial_ray_matrixdocs/validation-report.json) covers the original 25 functions.
+The [accuracy report](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json) covers the original 25 functions.
 Its largest measured error is 0.927 of the permitted bound for `double`, and 0.770 for `float`.
 A value of 1 would reach the bound. These are fractions of a scaled rounding-error bound, not relative errors.
 The bound uses 16 times machine epsilon times a scale that includes input sensitivity.
@@ -3513,7 +3512,7 @@ Use `real_refract` and `real_transfer` for exact ray steps.
 - Static and shared C libraries, plus a static library without `std`.
 - A header for both `double` and `float` calls.
 
-See the full [changelog](rm_paraxial_ray_matrixCHANGELOG.md).
+See the full [changelog](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).
 
 ## Help
 
@@ -3533,7 +3532,7 @@ python3 -I tools/gen_capi.py
 The gate checks it with `python3 -I tools/gen_capi.py --check`, and compiles it as
 C and C++. Include the generated header rather than declaring functions yourself.
 
-The complete additional program is [capi/examples/example.c](rm_paraxial_ray_matrixcapi/examples/example.c).
+The complete additional program is [capi/examples/example.c](https://github.com/ricemath/ricemath-paraxial/blob/main/capi/examples/example.c).
 The gate builds it against the static and shared host libraries.
 It compares their outputs with this block.
 
