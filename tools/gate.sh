@@ -386,7 +386,7 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+tar -cf - go | tar -xf - -C "$tmp"
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -459,7 +459,7 @@ PY_PYO3
 (cd target/wheel-run && env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMATHPARAXIAL_REQUIRE_PYO3=1 \
   RICEMATH_PARAXIAL_RESULTS="$REPO/target/python/fixture_results.tsv" \
   "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$REPO/python/tests/test_replay.py")
-mapfile -d '' PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
+mapfile -d '' PERL_FILES < <(shopt -s globstar nullglob; printf '%s\0' perl/Makefile.PL perl/**/*.pm perl/**/*.t perl/**/*.pl | sort -z)
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in "${PERL_FILES[@]}"; do
@@ -560,5 +560,69 @@ step "XLL: status decoder under wine (rare statuses)"
 "$XLL_CC" $XLL_FLAGS -static-libgcc capi/tests/xll_status.c "$XLL_LIB" $NATIVE -o target/xll/xll_status.exe
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/xll_status.exe
 printf 'XLL steps: %s seconds\n' "$((SECONDS - XLL_START))"
+
+EXCEL_START=$SECONDS
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+require_tool node
+require_tool tsc
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is missing"
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required tool @types/node is missing"
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check
+else printf 'SKIPPED: excel/tools/addin.mjs (added by the add-in build row)\n'; fi
+step "Excel: tsc --strict --noEmit"
+tsc -p excel/tsconfig.json --noEmit
+tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+node --input-type=module <<'JS_EXCEL'
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { homedir } from 'node:os';
+const prefix = process.env.RICEMATH_JS_TOOLS ?? join(homedir(), '.local/share/ricemath-js-tools');
+const ts = createRequire(join(prefix, 'package.json'))('typescript');
+const exception = /^\s*\/\/ eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*$/;
+function check(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) check(path);
+    else if (/\.(?:ts|js|mjs)$/.test(path)) {
+      const source = readFileSync(path, 'utf8');
+      const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, source);
+      for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+        const comment = token === ts.SyntaxKind.SingleLineCommentTrivia || token === ts.SyntaxKind.MultiLineCommentTrivia;
+        const text = scanner.getTokenText();
+        if (comment && text.includes('eslint-disable') && !exception.test(text)) {
+          const line = source.slice(0, scanner.getTokenPos()).split('\n').length;
+          throw new Error(`${path}:${line}: eslint-disable requires a named rule and -- reason`);
+        }
+      }
+    }
+  }
+}
+check('excel');
+JS_EXCEL
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  [ -f excel/tools/addin.mjs ] || fail "required tool excel/tools/addin.mjs is missing"
+  node excel/tools/addin.mjs check-manifest
+else printf 'SKIPPED: excel/manifest.xml (added by the add-in build row)\n'; fi
+step "Excel: custom functions under Node over the wasm module"
+[ -f target/wasm/ricemath_paraxial_wasm.wasm ] || fail "required wasm target artifact is missing"
+RICEMATH_PARAXIAL_WASM="$PWD/target/wasm/ricemath_paraxial_wasm.wasm" \
+  RICEMATH_PARAXIAL_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs build target/excel/dist
+else printf 'SKIPPED: excel/tools/addin.mjs (added by the add-in build row)\n'; fi
+printf 'Excel steps: %s seconds\n' "$((SECONDS - EXCEL_START))"
 
 printf '\nGATE GREEN\n'
