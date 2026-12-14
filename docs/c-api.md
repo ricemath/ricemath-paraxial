@@ -2529,6 +2529,28 @@ Other types: `uint32_t` for mode numbers, `int32_t` for the twist number `l` and
 
 The library was compared with an independent high-precision calculation (60 digits) and with a second calculation in `float64`. A test also checks that each C result has the same bits as the Rust result. The comparison and its largest errors are in [the validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json). Calls with `float` have the rounding of single precision.
 
+## Prebuilt archives
+
+Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-paraxial/releases) at https://github.com/ricemath/ricemath-paraxial/releases. A release has one archive for each target.
+
+The archive name is `ricemath-paraxial-capi-<version>-<target>.tar.gz`. On Windows, the name ends in `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive has `include/ricemath_paraxial.h`, the shared library and the static library in `lib/`, and the licence files.
+
+Each release also has the file `SHA256SUMS.txt`. Put it in the folder of the archives. Then run this command:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).
