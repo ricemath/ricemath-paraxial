@@ -156,7 +156,7 @@ static void ex_line(HMODULE dll, const char *line, size_t length, unsigned char 
     };
     for (size_t k = 0; k < sizeof(udfs) / sizeof(udfs[0]); ++k) {
         if (strcmp(text + 10, udfs[k].id) != 0) { continue; }
-        XLOPER12 *out = ex_call(dll, udfs[k].fn, udfs[k].type, open + 1);
+        const XLOPER12 *out = ex_call(dll, udfs[k].fn, udfs[k].type, open + 1);
         char value[200];
         docs_format(out, value, sizeof(value));
         if (strcmp(value, arrow + 5) != 0) { (void)fprintf(stderr, "docs: example differs\n  document: %.*s\n  harness:  %s\n", (int)length, line, value); check(0); }
