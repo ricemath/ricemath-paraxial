@@ -19,3 +19,4 @@ The wheel built and all 7 installed-wheel tests passed. A second wrapper shorten
 - 2026-12-14T19:23:09Z launcher: no commit for 60 s; 763 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, docs/worker-notes/demand-5468fbbab4f2422fbebc84cc006844b7.md.
 The rerun with system archive and find commands passed standalone Go and reached Python again. The workflow changes and prerequisite tests remain unchanged.
 Perl passed all 19,946 tests. MATLAB lint checks passed, and Octave tests are running. The remaining gate steps build and test the Windows XLL under Wine.
+Octave replay and Windows cross build passed. Wine could not write its runtime directory under /run/user/1000. I restarted the unchanged gate with XDG_RUNTIME_DIR and disposable caches under target/.
