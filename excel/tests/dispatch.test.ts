@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load, ParaxialError, STATUS } from "../../wasm/js/paraxial.js";
@@ -99,7 +100,7 @@ await test("Given malformed lint exceptions, when the gate checks, then file and
       "// eslint-disable-next-line -- reason",
     ]) {
       writeFileSync(join(dir, "excel/bad.ts"), `\n${comment}\n`);
-      const result = spawnSync(process.execPath, ["--input-type=module", "-e", guard], {
+      const result: SpawnSyncReturns<string> = spawnSync(process.execPath, ["--input-type=module", "-e", guard], {
         cwd: dir,
         encoding: "utf8",
       });
