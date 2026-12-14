@@ -23,3 +23,4 @@ Octave replay and Windows cross build passed. Wine could not write its runtime d
 The latest rerun passed the earlier checks and has reached Python again. Wine will use the writable runtime directory for the final XLL tests.
 - 2026-12-14T19:27:40Z launcher: no commit for 60 s; 1034 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, docs/worker-notes/demand-5468fbbab4f2422fbebc84cc006844b7.md.
 Python and Perl passed again. The gate is finishing Octave replay before the Wine checks.
+Wine still tries to create its server directory under read-only /run/user/1000 despite XDG_RUNTIME_DIR. All prior gate steps completed. I am checking whether a fresh test prefix avoids the sandbox restriction.
