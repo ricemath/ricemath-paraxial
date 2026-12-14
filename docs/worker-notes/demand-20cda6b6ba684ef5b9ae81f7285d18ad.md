@@ -17,3 +17,5 @@ All 5746 ctypes Python tests passed. The full gate is building PyO3 before the r
 PyO3 debug build, clippy, and its 28 tests passed. The gate is building its release wheel; no task source or generated metadata changed during verification.
 The PyO3 wheel built and its seven installed-package tests passed. Perl syntax and lint checks passed; waiting for the remaining gate stages before recording the final outcome.
 All 20420 Perl tests passed. MATLAB generated-file and lint checks passed, and its rare-status decoder passed nine codes; waiting for XLL and the gate's own Excel checks.
+MATLAB replay completed and the XLL cross-build passed. The gate is checking XLL lint before its final Excel stages; no further source edits have been made.
+The full gate stopped at Wine because /run/user/1000 is read-only in this sandbox. Rerunning with XDG_RUNTIME_DIR in the writable target/wine-runtime directory; this changes no project settings or source files.
