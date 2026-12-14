@@ -58,8 +58,15 @@ await test("Given wrapper failures, when mapped, then kinds and factory are pres
       }),
     (e: unknown): boolean => e === sentinel,
   );
-  for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.PANIC, STATUS.BAD_CALL]) {
-    const expected = status <= STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
+  for (const status of [
+    STATUS.INVALID_INPUT,
+    STATUS.NO_VALUE,
+    STATUS.PANIC,
+    STATUS.BAD_CALL,
+    0x101,
+    0x202,
+  ]) {
+    const expected = (status & 0xff) <= STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
     assert.throws(
       (): unknown =>
         call((): never => {
