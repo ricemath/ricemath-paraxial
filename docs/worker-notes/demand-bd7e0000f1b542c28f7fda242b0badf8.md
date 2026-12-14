@@ -7,3 +7,4 @@ Implemented lazy discovery, strict version, metadata, license/readme/history, ch
 Added discovery order, optional-provider, and CPAN metadata checks. Initial lint found private-helper naming and test syntax issues; correcting them before the standalone run.
 Focused checks now cover all platform names and staged discovery; preparing native build and standalone tarball verification. Tests use core temporary files and Test2 only, with no network.
 Native release build passed. Perl lint now passes; optional CheckLib mock needs an add/override distinction. Started the full gate and repository Perl suite.
+Full gate prerequisite checks passed and Rust checks are in progress. Corrected optional-provider mock setup; running the exact standalone gate stage independently to expose packaging failures early.
