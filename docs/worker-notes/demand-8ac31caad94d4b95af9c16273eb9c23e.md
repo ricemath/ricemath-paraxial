@@ -21,3 +21,4 @@ Full gate remains in progress; all focused Excel tests and static checks passed,
 Full gate remains in progress; all focused Excel tests and static checks passed, awaiting the remaining binding checks.
 Full gate remains in progress; all focused Excel tests and static checks passed, awaiting the remaining binding checks.
 Full gate remains in progress; all focused Excel tests and static checks passed, awaiting the remaining binding checks.
+Full gate reached XLL Wine and failed because /run/user/1000 is read-only. Retrying with XDG_RUNTIME_DIR under target/xll/runtime, without changing repository gate code.
