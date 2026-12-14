@@ -12,3 +12,4 @@ The complete Excel change is 400 added lines versus its dependency. Clarified ro
 All nine focused Excel tests pass (2.43 seconds total, replay 0.09 seconds); missing-results run correctly fails with zero skips. Full gate has reached C bindings.
 - 2026-12-14T21:31:35Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/cpan.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, README.md, docs/perl.md, docs/worker-notes/demand-8ac31caad94d4b95af9c16273eb9c23e.md, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts, perl/Changes.
 Waiting for the full gate; Excel implementation and focused checks are complete, with no fixture or shared-library edits.
+The full gate passed Rust, C and wasm replay and is validating Go and the remaining language bindings.
