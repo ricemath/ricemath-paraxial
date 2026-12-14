@@ -542,20 +542,10 @@ export function system_seidel(
       n = indices.flat(),
       g = gaps.flat();
     // Preserve core validation for independently sized slices through the extended ABI.
-    if (n.length !== c.length + 1 || g.length !== Math.max(c.length - 1, 0))
-      return [
-        engine().f64.call("system_seidel", [
-          -1,
-          c.length,
-          n.length,
-          g.length,
-          c,
-          n,
-          g,
-          marginal.flat(),
-          chief.flat(),
-        ]),
-      ];
+    if (n.length !== c.length + 1 || g.length !== Math.max(c.length - 1, 0)) {
+      const args = [-1, c.length, n.length, g.length, c, n, g];
+      return [engine().f64.call("system_seidel", [...args, marginal.flat(), chief.flat()])];
+    }
     return row(engine().f64.systemSeidel(c, n, g, marginal.flat(), chief.flat()));
   });
 }
