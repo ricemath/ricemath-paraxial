@@ -23,13 +23,13 @@ function copy(): string {
   return dir;
 }
 
-test("functions.json is current and holds 49 functions", () => {
+await test("functions.json is current and holds 49 functions", () => {
   assert.equal(run("functions-json", "--check").status, 0);
   const text = readFileSync(join(excel, "generated", "functions.json"), "utf8");
   assert.equal((JSON.parse(text) as { functions: unknown[] }).functions.length, 49);
 });
 
-test("one changed @param makes --check fail and name the function", () => {
+await test("one changed @param makes --check fail and name the function", () => {
   const dir = copy();
   const file = join(dir, "src", "functions.ts");
   const source = readFileSync(file, "utf8");
@@ -41,7 +41,7 @@ test("one changed @param makes --check fail and name the function", () => {
   assert.match(result.stderr, /WAIST_AFTER_SYSTEM/);
 });
 
-test("a @param without text fails and names the function", () => {
+await test("a @param without text fails and names the function", () => {
   const dir = copy();
   const file = join(dir, "src", "functions.ts");
   const source = readFileSync(file, "utf8");
@@ -51,11 +51,14 @@ test("a @param without text fails and names the function", () => {
   assert.match(result.stderr, /TRANSFORM_Q/);
 });
 
-test("the manifest passes, and a wrong namespace or a missing resource fails", () => {
+await test("the manifest passes, and a wrong namespace or a missing resource fails", () => {
   assert.equal(run("check-manifest").status, 0);
   const manifest = readFileSync(join(excel, "manifest.xml"), "utf8");
   const dir = copy();
-  writeFileSync(join(dir, "manifest.xml"), manifest.replace('DefaultValue="PARAXIAL"', 'DefaultValue="OTHER"'));
+  writeFileSync(
+    join(dir, "manifest.xml"),
+    manifest.replace('DefaultValue="PARAXIAL"', 'DefaultValue="OTHER"'),
+  );
   assert.equal(run("check-manifest", "--root", dir).status, 1);
   writeFileSync(join(dir, "manifest.xml"), manifest.replace("src/register.js", "src/missing.js"));
   const missing = run("check-manifest", "--root", dir);
@@ -63,7 +66,7 @@ test("the manifest passes, and a wrong namespace or a missing resource fails", (
   assert.match(missing.stderr, /missing\.js/);
 });
 
-test("the register map holds every id of functions.json and no other", () => {
+await test("the register map holds every id of functions.json and no other", () => {
   const text = readFileSync(join(excel, "generated", "functions.json"), "utf8");
   const parsed = JSON.parse(text) as { functions: { id: string }[] };
   const ids = parsed.functions.map((f): string => f.id).sort();
@@ -73,9 +76,13 @@ test("the register map holds every id of functions.json and no other", () => {
 for (const [label, before, after] of [
   ["unquoted attribute", 'lifetime="long"', "lifetime=long"],
   ["unresolved resource", 'resid="Functions.Script.Url"', 'resid="Absent.Url"'],
-  ["empty resource URL", 'DefaultValue="https://localhost:3000/excel/src/register.js"', 'DefaultValue=""'],
+  [
+    "empty resource URL",
+    'DefaultValue="https://localhost:3000/excel/src/register.js"',
+    'DefaultValue=""',
+  ],
 ] as const) {
-  test(`manifest rejects ${label}`, () => {
+  await test(`manifest rejects ${label}`, () => {
     const dir = copy();
     const path = join(dir, "manifest.xml");
     writeFileSync(path, readFileSync(path, "utf8").replace(before, after));
@@ -83,11 +90,16 @@ for (const [label, before, after] of [
   });
 }
 
-test("metadata rejects a function with no description", () => {
+await test("metadata rejects a function with no description", () => {
   const dir = copy();
   const file = join(dir, "src", "functions.ts");
-  writeFileSync(file, readFileSync(file, "utf8").replace(
-    "Transform the Gaussian beam parameter through a ray transfer matrix.", ""));
+  writeFileSync(
+    file,
+    readFileSync(file, "utf8").replace(
+      "Transform the Gaussian beam parameter through a ray transfer matrix.",
+      "",
+    ),
+  );
   const result = run("functions-json", "--root", dir);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /TRANSFORM_Q.*no description/);
