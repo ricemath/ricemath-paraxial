@@ -1,3 +1,4 @@
+import { ParaxialError, STATUS } from "../../wasm/js/paraxial.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -78,6 +79,11 @@ export function mode_matching_distances(
   );
 }
 
+function integer(value: number, min = 0, max = 4294967295): number {
+  if (!Number.isInteger(value) || value < min || value > max)
+    throw new ParaxialError(STATUS.BAD_CALL, "bad_call", "", "mode order out of range");
+  return value;
+}
 function row(value: object): number[][] {
   return [Object.values(value) as number[]];
 }
@@ -113,17 +119,8 @@ export function matrix_from_cardinal(
   index_in: number,
   index_out: number,
 ): number[][] {
-  return call(() =>
-    row(
-      engine().f64.matrixFromCardinal(
-        power,
-        front_principal_point,
-        back_principal_point,
-        index_in,
-        index_out,
-      ),
-    ),
-  );
+  const args = [power, front_principal_point, back_principal_point, index_in, index_out];
+  return call(() => row(engine().f64.matrixFromCardinal(args)));
 }
 /** @customfunction G_PARAMETER
  * Compute the cavity g parameter; concave curvature is positive.
@@ -306,7 +303,7 @@ export function gouy_phase_hermite_gauss(
   m: number,
   n: number,
 ): number {
-  return call(() => engine().f64.gouyPhaseHermiteGauss(rayleigh_range, z, m, n));
+  return call(() => engine().f64.gouyPhaseHermiteGauss(rayleigh_range, z, integer(m), integer(n)));
 }
 /** @customfunction GOUY_PHASE_LAGUERRE_GAUSS
  * Compute Laguerre-Gauss mode Gouy phase.
@@ -321,7 +318,14 @@ export function gouy_phase_laguerre_gauss(
   p: number,
   l: number,
 ): number {
-  return call(() => engine().f64.gouyPhaseLaguerreGauss(rayleigh_range, z, p, l));
+  return call(() =>
+    engine().f64.gouyPhaseLaguerreGauss(
+      rayleigh_range,
+      z,
+      integer(p),
+      integer(l, -2147483648, 2147483647),
+    ),
+  );
 }
 /** @customfunction THICK_LENS_MATRIX
  * Build a thick-lens vertex matrix; curvature is positive for centres after surfaces.
@@ -338,11 +342,8 @@ export function thick_lens_matrix(
   lens_index: number,
   medium_index: number,
 ): number[][] {
-  return call(() =>
-    row(
-      engine().f64.thickLensMatrix(curvature_1, curvature_2, thickness, lens_index, medium_index),
-    ),
-  );
+  const args = [curvature_1, curvature_2, thickness, lens_index, medium_index];
+  return call(() => row(engine().f64.thickLensMatrix(args)));
 }
 /** @customfunction THICK_LENS_FOCAL_LENGTH
  * Find effective focal length; curvature is positive for centres after surfaces.
@@ -359,15 +360,8 @@ export function thick_lens_focal_length(
   lens_index: number,
   medium_index: number,
 ): number {
-  return call(() =>
-    engine().f64.thickLensFocalLength(
-      curvature_1,
-      curvature_2,
-      thickness,
-      lens_index,
-      medium_index,
-    ),
-  );
+  const args = [curvature_1, curvature_2, thickness, lens_index, medium_index];
+  return call(() => engine().f64.thickLensFocalLength(args));
 }
 /** @customfunction THIN_LENS_IMAGE
  * Find the thin-lens image and signed magnification.
