@@ -59,7 +59,7 @@ sub copy_tree {
     return;
 }
 
-my $before = files_under($repo);
+my $before = files_under($source);
 my $temp   = tempdir( DIR => '/tmp', CLEANUP => 1 );
 my $copy   = File::Spec->rel2abs($temp);
 croak 'temporary copy is inside the repository'
@@ -84,7 +84,7 @@ chdir $original or croak "Cannot return to $original: $OS_ERROR";
 croak $build_error if !$ran;
 
 # Given the repository, when the dist commands finish, then no file was added.
-is( files_under($repo), $before, 'dist test left no file in the tree' );
+is( files_under($source), $before, 'dist test left no file in the tree' );
 
 done_testing();
 

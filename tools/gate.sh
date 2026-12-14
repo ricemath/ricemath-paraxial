@@ -501,6 +501,38 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" RICEMATH_PARAXIAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball outside the repository"
+PERL_NATIVE="$PWD/target/release/libricemath_paraxial_capi.so"
+case "$(uname -s)" in
+  Darwin) PERL_NATIVE="$PWD/target/release/libricemath_paraxial_capi.dylib" ;;
+  MINGW*|MSYS*|CYGWIN*) PERL_NATIVE="$PWD/target/release/ricemath_paraxial_capi.dll" ;;
+esac
+export RICEMATH_PARAXIAL_LIB="$PERL_NATIVE"
+python3 -I - <<'PY_PERL_DIST'
+import os
+import pathlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+repo = pathlib.Path.cwd()
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-") as staging:
+    source = pathlib.Path(staging) / "source"
+    shutil.copytree(repo / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=source, check=True, timeout=60)
+    archive = source / "Math-RiceMath-Paraxial-v0.1.1.tar.gz"
+    with tempfile.TemporaryDirectory(prefix="ricemath-cpan-unpacked-") as unpacked:
+        with tarfile.open(archive) as bundle:
+            bundle.extractall(unpacked, filter="data")
+        dist = pathlib.Path(unpacked) / "Math-RiceMath-Paraxial-v0.1.1"
+        env = {key: value for key, value in os.environ.items()
+               if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
+        for command in (["perl", "Makefile.PL"], ["make", "test"]):
+            subprocess.run(command, cwd=dist, env=env, check=True, timeout=60)
+PY_PERL_DIST
+
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
