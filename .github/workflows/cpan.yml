@@ -79,18 +79,23 @@ jobs:
           fi
           echo "VERSION=$tag_ver" >> "$GITHUB_ENV"
       - name: Check MetaCPAN for this version
+        id: metacpan
         run: |
           set -euo pipefail
           url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-Paraxial-${VERSION}"
           code="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
           if [ "$code" = "200" ]; then
-            echo "Version ${VERSION} is already on MetaCPAN. Nothing to upload."
-            exit 0
+            echo "Version ${VERSION} is already on MetaCPAN. Upload skipped."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "MetaCPAN answered ${code}. Version ${VERSION} is new."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "MetaCPAN answered ${code}. Version ${VERSION} is new."
       - name: Install CPAN::Uploader
+        if: steps.metacpan.outputs.exists != 'true'
         run: cpanm --notest CPAN::Uploader
       - name: Upload to PAUSE
+        if: steps.metacpan.outputs.exists != 'true'
         env:
           PAUSE_USER: ${{ secrets.PAUSE_USER }}
           PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
