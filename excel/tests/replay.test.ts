@@ -6,7 +6,6 @@ import { load } from "../../wasm/js/paraxial.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, decode, fixtures, results } from "./lib/fixtures.ts";
-
 type Argument = number | number[][];
 type Binding = (...args: Argument[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Binding>;
@@ -23,13 +22,13 @@ assert.ok(path, "RICEMATH_PARAXIAL_WASM must name the wasm module");
 const native = await load(readFileSync(path));
 setEngine(native);
 const source = fixtures(rows);
-
 function argumentsFor(name: string, values: number[]): Argument[] {
   if (name === "mode_overlap") return [[values.slice(0, 2)], [values.slice(2)]];
   if (name === "transform_q") return [[values.slice(0, 4)], [values.slice(4)]];
   if (name === "waist_after_system")
     return [[values.slice(0, 4)], [values.slice(4, 6)], ...values.slice(6)];
-  if (/^(cardinal_points|system_image|round_trip_(stability|q|gouy))$/.test(name)) return [[values.slice(0, 4)], ...values.slice(4)];
+  if (/^(cardinal_points|system_image|round_trip_(stability|q|gouy))$/.test(name))
+    return [[values.slice(0, 4)], ...values.slice(4)];
   return values;
 }
 await test("Given results, when bound functions run, then bits or mapped errors match", (): void => {
@@ -59,7 +58,10 @@ await test("Given results, when bound functions run, then bits or mapped errors 
       const kind = Number(status) & 255;
       assert.throws(
         (): unknown => fn(...input),
-        { code: kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!", message: new RegExp(`^${field === "-" ? "" : field + ":"}`) },
+        {
+          code: kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!",
+          message: new RegExp(`^${field === "-" ? "" : field + ":"}`),
+        },
         `${name} ${label}`,
       );
     }

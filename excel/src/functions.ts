@@ -90,7 +90,6 @@ function row(value: object): number[][] {
 export function cardinal_points(m: number[][], index_in: number, index_out: number): number[][] {
   return call((): number[][] => row(engine().f64.cardinalPoints(m.flat(), index_in, index_out)));
 }
-
 /** @customfunction SYSTEM_IMAGE
  * Find system image distance and signed magnification.
  * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
@@ -99,7 +98,6 @@ export function cardinal_points(m: number[][], index_in: number, index_out: numb
 export function system_image(m: number[][], object_distance: number): number[][] {
   return call((): number[][] => row(engine().f64.systemImage(m.flat(), object_distance)));
 }
-
 /** @customfunction MATRIX_FROM_CARDINAL
  * Build a matrix from power and principal coordinates.
  * @param power Finite nonzero power, inverse length.
@@ -115,7 +113,8 @@ export function matrix_from_cardinal(
   index_in: number,
   index_out: number,
 ): number[][] {
-  return call((): number[][] => row(
+  return call((): number[][] =>
+    row(
       engine().f64.matrixFromCardinal(
         power,
         front_principal_point,
@@ -123,9 +122,9 @@ export function matrix_from_cardinal(
         index_in,
         index_out,
       ),
-    ));
+    ),
+  );
 }
-
 /** @customfunction G_PARAMETER
  * Compute the cavity g parameter; concave curvature is positive.
  * @param length Finite positive mirror separation, common length unit.
@@ -134,7 +133,6 @@ export function matrix_from_cardinal(
 export function g_parameter(length: number, curvature: number): number {
   return call((): number => engine().f64.gParameter(length, curvature));
 }
-
 /** @customfunction CAVITY_WAIST
  * Find the stable two-mirror cavity waist; concave curvatures are positive.
  * @param length Finite positive mirror separation, common length unit.
@@ -148,9 +146,10 @@ export function cavity_waist(
   curvature_2: number,
   wavelength: number,
 ): number[][] {
-  return call((): number[][] => row(engine().f64.cavityWaist(length, curvature_1, curvature_2, wavelength)));
+  return call((): number[][] =>
+    row(engine().f64.cavityWaist(length, curvature_1, curvature_2, wavelength)),
+  );
 }
-
 /** @customfunction MIRROR_SPOT_RADII
  * Find stable cavity mirror spots; concave curvatures are positive.
  * @param length Finite positive mirror separation, common length unit.
@@ -170,7 +169,6 @@ export function mirror_spot_radii(
       .map((value: number): number[] => [value]),
   );
 }
-
 /** @customfunction GOUY_PHASE_ONE_PASS
  * Find stable cavity phase; concave curvatures are positive.
  * @param length Finite positive mirror separation, common length unit.
@@ -184,7 +182,6 @@ export function gouy_phase_one_pass(
 ): number {
   return call((): number => engine().f64.gouyPhaseOnePass(length, curvature_1, curvature_2));
 }
-
 /** @customfunction ROUND_TRIP_STABILITY
  * Find half the trace of a stable round-trip matrix.
  * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
@@ -192,7 +189,6 @@ export function gouy_phase_one_pass(
 export function round_trip_stability(m: number[][]): number {
   return call((): number => engine().f64.roundTripStability(m.flat()));
 }
-
 /** @customfunction ROUND_TRIP_Q
  * Find the stable round-trip eigenmode.
  * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
@@ -200,7 +196,6 @@ export function round_trip_stability(m: number[][]): number {
 export function round_trip_q(m: number[][]): number[][] {
   return call((): number[][] => row(engine().f64.roundTripQ(m.flat())));
 }
-
 /** @customfunction ROUND_TRIP_GOUY
  * Find the stable round-trip Gouy phase.
  * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
@@ -208,7 +203,6 @@ export function round_trip_q(m: number[][]): number[][] {
 export function round_trip_gouy(m: number[][]): number {
   return call((): number => engine().f64.roundTripGouy(m.flat()));
 }
-
 /** @customfunction RAYLEIGH_RANGE
  * Compute a Gaussian beam Rayleigh range.
  * @param waist_radius Finite positive 1/e^2 intensity waist radius, common length unit.
@@ -218,7 +212,6 @@ export function round_trip_gouy(m: number[][]): number {
 export function rayleigh_range(waist_radius: number, wavelength: number, index: number): number {
   return call((): number => engine().f64.rayleighRange(waist_radius, wavelength, index));
 }
-
 /** @customfunction BEAM_RADIUS
  * Compute the Gaussian intensity radius at a plane.
  * @param waist_radius Finite positive 1/e^2 intensity waist radius, common length unit.
@@ -228,7 +221,6 @@ export function rayleigh_range(waist_radius: number, wavelength: number, index: 
 export function beam_radius(waist_radius: number, rayleigh_range: number, z: number): number {
   return call((): number => engine().f64.beamRadius(waist_radius, rayleigh_range, z));
 }
-
 /** @customfunction WAVEFRONT_CURVATURE
  * Compute wavefront curvature; zero at the waist.
  * @param rayleigh_range Finite positive Rayleigh range, common length unit.
@@ -237,7 +229,6 @@ export function beam_radius(waist_radius: number, rayleigh_range: number, z: num
 export function wavefront_curvature(rayleigh_range: number, z: number): number {
   return call((): number => engine().f64.wavefrontCurvature(rayleigh_range, z));
 }
-
 /** @customfunction GOUY_PHASE
  * Compute Gouy phase relative to the waist.
  * @param rayleigh_range Finite positive Rayleigh range, common length unit.
@@ -246,7 +237,6 @@ export function wavefront_curvature(rayleigh_range: number, z: number): number {
 export function gouy_phase(rayleigh_range: number, z: number): number {
   return call((): number => engine().f64.gouyPhase(rayleigh_range, z));
 }
-
 /** @customfunction DIVERGENCE_HALF_ANGLE
  * Compute the paraxial far-field half-angle.
  * @param waist_radius Finite positive 1/e^2 intensity waist radius, common length unit.
@@ -260,7 +250,6 @@ export function divergence_half_angle(
 ): number {
   return call((): number => engine().f64.divergenceHalfAngle(waist_radius, wavelength, index));
 }
-
 /** @customfunction WAIST_FROM_BEAM
  * Recover waist from radius and wavefront curvature.
  * @param beam_radius Finite positive 1/e^2 intensity radius, common length unit.
@@ -274,9 +263,10 @@ export function waist_from_beam(
   wavelength: number,
   index: number,
 ): number[][] {
-  return call((): number[][] => row(engine().f64.waistFromBeam(beam_radius, curvature, wavelength, index)));
+  return call((): number[][] =>
+    row(engine().f64.waistFromBeam(beam_radius, curvature, wavelength, index)),
+  );
 }
-
 /** @customfunction RAYLEIGH_RANGE_M2
  * Compute the embedded Gaussian Rayleigh range.
  * @param waist_radius Finite positive 1/e^2 intensity waist radius, common length unit.
@@ -292,7 +282,6 @@ export function rayleigh_range_m2(
 ): number {
   return call((): number => engine().f64.rayleighRangeM2(waist_radius, wavelength, index, m2));
 }
-
 /** @customfunction DIVERGENCE_HALF_ANGLE_M2
  * Compute the M-squared paraxial half-angle.
  * @param waist_radius Finite positive 1/e^2 intensity waist radius, common length unit.
@@ -310,7 +299,6 @@ export function divergence_half_angle_m2(
     engine().f64.divergenceHalfAngleM2(waist_radius, wavelength, index, m2),
   );
 }
-
 /** @customfunction GOUY_PHASE_HERMITE_GAUSS
  * Compute Hermite-Gauss mode Gouy phase.
  * @param rayleigh_range Finite positive Rayleigh range, common length unit.
@@ -326,7 +314,6 @@ export function gouy_phase_hermite_gauss(
 ): number {
   return call((): number => engine().f64.gouyPhaseHermiteGauss(rayleigh_range, z, m, n));
 }
-
 /** @customfunction GOUY_PHASE_LAGUERRE_GAUSS
  * Compute Laguerre-Gauss mode Gouy phase.
  * @param rayleigh_range Finite positive Rayleigh range, common length unit.
@@ -342,7 +329,6 @@ export function gouy_phase_laguerre_gauss(
 ): number {
   return call((): number => engine().f64.gouyPhaseLaguerreGauss(rayleigh_range, z, p, l));
 }
-
 /** @customfunction THICK_LENS_MATRIX
  * Build a thick-lens vertex matrix; curvature is positive for centres after surfaces.
  * @param curvature_1 Finite first curvature, inverse length; zero is flat.
@@ -358,11 +344,12 @@ export function thick_lens_matrix(
   lens_index: number,
   medium_index: number,
 ): number[][] {
-  return call((): number[][] => row(
+  return call((): number[][] =>
+    row(
       engine().f64.thickLensMatrix(curvature_1, curvature_2, thickness, lens_index, medium_index),
-    ));
+    ),
+  );
 }
-
 /** @customfunction THICK_LENS_FOCAL_LENGTH
  * Find effective focal length; curvature is positive for centres after surfaces.
  * @param curvature_1 Finite first curvature, inverse length; zero is flat.
@@ -388,7 +375,6 @@ export function thick_lens_focal_length(
     ),
   );
 }
-
 /** @customfunction THIN_LENS_IMAGE
  * Find the thin-lens image and signed magnification.
  * @param focal_length Finite nonzero focal length, common length unit.

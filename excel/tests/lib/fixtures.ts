@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-
 const view = new DataView(new ArrayBuffer(8));
 export function bits(value: number): string {
   view.setFloat64(0, value);
