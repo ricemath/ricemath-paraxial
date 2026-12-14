@@ -6,3 +6,4 @@ Reduced repeated documentation and generated length cases systematically; focuse
 Shared kernel input grouping and mismatch lookup; retained scalar fixture checks and all length-error cases. Running gate next.
 Focused tests pass after fixture-loop consolidation. Inline YAML was rejected by the spec checker; restored its required layout before the gate retry.
 Restored valid spec layout; current complete change is at the budget. Starting full gate with final code.
+Spec and page checks now pass. Final reductions share kernel input names and keep all behavior tests.

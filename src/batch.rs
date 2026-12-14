@@ -3,7 +3,7 @@
 
 use core::fmt;
 
-use crate::{Error, Float};
+use crate::{Error, Float, divergence_half_angle, rayleigh_range};
 
 mod kernel;
 
@@ -42,8 +42,7 @@ impl core::error::Error for BatchError {}
 /// Returns [`BatchError::LengthMismatch`] for a wrong input length, without writing output.
 /// # Examples
 /// ```
-/// use ricemath_paraxial::rayleigh_range_batch;
-/// rayleigh_range_batch(&[0.001_f64], &[1e-6], &[1.0], &mut [Ok(0.0)]).unwrap();
+/// ricemath_paraxial::rayleigh_range_batch(&[0.001_f64], &[1e-6], &[1.0], &mut [Ok(0.0)]).unwrap();
 /// ```
 /// # See also
 /// [`crate::rayleigh_range`], [`divergence_half_angle_batch`], [`batch_kernel`].
@@ -53,11 +52,8 @@ pub fn rayleigh_range_batch<T: Float>(
     index: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(
-        [waist_radius, wavelength, index],
-        output,
-        crate::rayleigh_range,
-    )
+    let inputs = [waist_radius, wavelength, index];
+    kernel::run(inputs, output, rayleigh_range)
 }
 
 /// Far-field half-angles for independent beam inputs, in radians.
@@ -67,8 +63,7 @@ pub fn rayleigh_range_batch<T: Float>(
 /// Returns [`BatchError::LengthMismatch`] for a wrong input length, without writing output.
 /// # Examples
 /// ```
-/// use ricemath_paraxial::divergence_half_angle_batch;
-/// divergence_half_angle_batch(&[0.001_f32], &[1e-6], &[1.0], &mut [Ok(0.0)]).unwrap();
+/// ricemath_paraxial::divergence_half_angle_batch(&[0.001_f32], &[1e-6], &[1.0], &mut [Ok(0.0)]).unwrap();
 /// ```
 /// # See also
 /// [`crate::divergence_half_angle`], [`rayleigh_range_batch`], [`batch_kernel`].
@@ -78,11 +73,8 @@ pub fn divergence_half_angle_batch<T: Float>(
     index: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(
-        [waist_radius, wavelength, index],
-        output,
-        crate::divergence_half_angle,
-    )
+    let inputs = [waist_radius, wavelength, index];
+    kernel::run(inputs, output, divergence_half_angle)
 }
 
 /// The active batch kernel name: `"scalar"`.
