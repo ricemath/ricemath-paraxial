@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use Symbol         qw(qualify_to_ref);
 use Exporter       qw(import);
+use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Paraxial::FFI;
@@ -86,7 +87,7 @@ sub find_library {
     my $system
         = library_in( grep {length} @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
     return $system if defined $system;
-    my $root = dirname(__FILE__);
+    my $root = dirname( abs_path(__FILE__) // __FILE__ );
     $root = dirname($root) for 1 .. 4;
     return library_in( File::Spec->catdir( $root, qw(target release) ) ) // library_missing();
 }
