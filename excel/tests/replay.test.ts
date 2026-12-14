@@ -22,6 +22,7 @@ assert.ok(path, "RICEMATH_PARAXIAL_WASM must name the wasm module");
 const native = await load(readFileSync(path));
 setEngine(native);
 const source = fixtures(rows);
+assert.equal(source.size, rows.length, "every fixture row has a native result");
 function argumentsFor(name: string, values: number[]): Argument[] {
   if (name === "mode_overlap") return [[values.slice(0, 2)], [values.slice(2)]];
   if (name === "transform_q") return [[values.slice(0, 4)], [values.slice(4)]];
@@ -49,6 +50,13 @@ await test("Given results, when bound functions run, then bits or mapped errors 
     const input = argumentsFor(name, decode(args));
     if (Number(status) === 0) {
       const out = fn(...input);
+      if (Array.isArray(out))
+        assert.deepEqual(
+          out.map((r: number[]): number => r.length),
+          name === "mirror_spot_radii" || name === "mode_matching_distances"
+            ? decode(expected).map((): number => 1)
+            : [decode(expected).length],
+        );
       assert.deepEqual(
         (typeof out === "number" ? [out] : out.flat()).map(bits),
         decode(expected).map(bits),
@@ -71,4 +79,19 @@ await test("Given results, when bound functions run, then bits or mapped errors 
   console.log(
     `Excel replay: ${String([...counts.values()].reduce((a: number, b: number): number => a + b, 0))} bound f64 rows with equal bits or mapped errors; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
+});
+
+await test("Given mode orders outside integer ranges, when called, then VALUE is returned", (): void => {
+  for (const value of [NaN, Infinity, 0.5, -1, 4294967296]) {
+    assert.throws((): unknown => functions.gouy_phase_hermite_gauss(1, 1, value, 0), {
+      code: "#VALUE!",
+    });
+    assert.throws((): unknown => functions.gouy_phase_laguerre_gauss(1, 1, value, 0), {
+      code: "#VALUE!",
+    });
+  }
+  for (const value of [NaN, Infinity, 0.5, -2147483649, 2147483648])
+    assert.throws((): unknown => functions.gouy_phase_laguerre_gauss(1, 1, 0, value), {
+      code: "#VALUE!",
+    });
 });
