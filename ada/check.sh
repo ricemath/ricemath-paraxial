@@ -21,7 +21,7 @@ fi
 printf '\n== Ada: gnatcheck\n'
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
   nice -n 10 gnatcheck -P ada/ricemath_paraxial.gpr \
-    -U -rules -from=ada/gnatcheck.rules
+    -U -o="$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
 else
   skip gnatcheck
 fi

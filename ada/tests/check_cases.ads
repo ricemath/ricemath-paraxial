@@ -1,7 +1,11 @@
 with AUnit.Test_Fixtures;
 with AUnit.Test_Suites;
 
-package Check_Cases is
+--  AUnit tests exercise IEEE floating arithmetic outside SPARK.
+
+package Check_Cases
+  with SPARK_Mode => Off
+is
    package Fixtures is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
    end Fixtures;

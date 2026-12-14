@@ -1,6 +1,5 @@
 with AUnit.Assertions;
 with AUnit.Test_Caller;
-with AUnit.Test_Suites;
 with Ada.Text_IO;
 with Ricemath_Paraxial;
 
