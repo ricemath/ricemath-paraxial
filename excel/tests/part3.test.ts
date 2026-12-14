@@ -84,7 +84,7 @@ for (const [name, inputs] of Object.entries(cases)) {
     }
   });
 }
-await test("Given invalid module inputs, when called, then Excel returns NUM", () => {
+await test("Given invalid inputs, when called, then Excel returns NUM or VALUE", () => {
   for (const [name, args] of [
     ["abbe_number", [1.5, 1, 1]],
     ["thin_lens", [0]],
@@ -94,10 +94,6 @@ await test("Given invalid module inputs, when called, then Excel returns NUM", (
     assert.ok(fn);
     assert.throws(() => fn(...args), { code: "#NUM!" }, name);
   }
-});
-await test("Given invalid matrix counts, when powered, then Excel returns VALUE", () => {
-  const fn = bindings.matrix_power;
-  assert.ok(fn);
   for (const n of [NaN, Infinity, -1, 0.5, 4294967296])
-    assert.throws(() => fn(m, n), { code: "#VALUE!" });
+    assert.throws(() => functions.matrix_power(m, n), { code: "#VALUE!" });
 });

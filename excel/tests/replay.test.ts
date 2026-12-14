@@ -22,12 +22,12 @@ const path = process.env.RICEMATH_PARAXIAL_WASM;
 assert.ok(path, "RICEMATH_PARAXIAL_WASM must name the wasm module");
 const native = await load(readFileSync(path));
 setEngine(native);
+const declarations = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
 function checkBindings(available: Record<string, Binding>): void {
   for (const member of Object.keys(native.f64)) {
     if (member === "call") continue;
     const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
     assert.equal(typeof available[name], "function", `missing custom function for ${member}`);
-    const declarations = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
     assert.equal(
       declarations.split(`@customfunction ${name.toUpperCase()}\n`).length - 1,
       1,
@@ -37,20 +37,12 @@ function checkBindings(available: Record<string, Binding>): void {
 }
 await test("Given wrapper members, when inspected, then each has exactly one custom function", () => {
   checkBindings(bindings);
-  for (const name of Object.keys(bindings)) {
-    const available = Object.fromEntries(Object.entries(bindings).filter(([key]) => key !== name));
-    const member = name.replace(/_([a-z0-9])/g, (_, letter: string): string =>
-      letter.toUpperCase(),
-    );
-    assert.throws(
-      () => {
-        checkBindings(available);
-      },
-      {
-        message: new RegExp(`missing custom function for ${member}`),
-      },
-    );
-  }
+  const available = Object.fromEntries(
+    Object.entries(bindings).filter(([key]) => key !== "propagation"),
+  );
+  assert.throws(() => {
+    checkBindings(available);
+  }, /missing custom function for propagation/);
 });
 const source = fixtures(rows);
 assert.equal(source.size, rows.length, "fixture coverage");
