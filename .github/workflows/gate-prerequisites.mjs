@@ -43,7 +43,9 @@ function runGate({ missingTool, missingTarget, rustupFails = false, module, comp
       if (tool === 'perl' && module?.startsWith('Perl')) {
         body = `case "$1" in *'${module.slice(5)}'*) exit 9;; esac\nexit 0`;
       }
-      if (tool === 'python3' && module === 'Python pytest') body = 'exit 9';
+      if (tool === 'python3' && module?.startsWith('Python ')) {
+        body = `case "$*" in *'import ${module.slice(7)}'*) exit 9;; esac\nexit 0`;
+      }
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
     return spawnSync('/bin/bash', [gatePath], {
@@ -73,7 +75,7 @@ for (const target of targets) {
 test('Given failing rustup, when targets are checked, then the gate reports the failure', () => {
   failsEarly(runGate({ rustupFails: true }), 'cannot list installed Rust targets');
 });
-for (const module of ['Perl FFI::Platypus', 'Perl Test2::V0', 'Python pytest']) {
+for (const module of ['Perl FFI::Platypus', 'Perl Test2::V0', 'Python pytest', 'Python maturin']) {
   test(`Given missing ${module}, when the gate runs, then it fails before cargo`, () => {
     failsEarly(runGate({ module }), `required ${module.split(' ')[0]} module ${module.split(' ')[1]} is missing`);
   });
@@ -371,3 +373,11 @@ test('Given a new Python module, when setup coverage is checked, then it names t
   assert.throws(() => checkSetup(setup, gate + "\npython3 -c 'import missing_module'\n"),
     /setup must pin missing_module/);
 });
+
+for (const name of ['maturin', 'pytest', 'ruff', 'miss_hit']) {
+  test(`Given unpinned ${name}, when setup coverage is checked, then it names the missing pin`, () => {
+    assert.throws(() => checkSetup(setup.replace(new RegExp(`${name}==[0-9.]+`), name)),
+      (error) => error.message.includes(`setup must pin ${name}`)
+        || error.message.includes(`(${name})`));
+  });
+}
