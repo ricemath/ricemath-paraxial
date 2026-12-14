@@ -113,7 +113,7 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 \
     '   for Main use ("check_api.adb");' \
     '   package Compiler renames Ricemath_Paraxial.Compiler;' \
     'end Tests;' > "$ADA_BUILD_ROOT/tests.gpr"
-  nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
+  nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr" -bargs -z
   "$ADA_BUILD_ROOT/bin/check_api"
 else
   skip AUnit
