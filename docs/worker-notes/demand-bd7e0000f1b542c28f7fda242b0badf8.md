@@ -36,3 +36,5 @@ Full gate continues with temporary binary-output adapters for git archive and fi
 Full gate continues with temporary binary-output adapters for git archive and find. Stage results are inspected; repository code needs no workaround for these launcher shims.
 Full gate continues with temporary binary-output adapters for git archive and find. Stage results are inspected; repository code needs no workaround for these launcher shims.
 Full gate continues with temporary binary-output adapters for git archive and find. Stage results are inspected; repository code needs no workaround for these launcher shims.
+Full gate continues with temporary binary-output adapters for git archive and find. Stage results are inspected; repository code needs no workaround for these launcher shims.
+Third full gate run passed Perl replay, standalone CPAN tests, MATLAB/Octave and XLL build/lint. Wine then failed because /run/user/1000 is read-only. Restarted with XDG_RUNTIME_DIR set to a writable temporary directory, keeping all project checks intact.
