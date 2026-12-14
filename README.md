@@ -29,7 +29,7 @@ ricemath-paraxial = "0.1"
 - **Platforms:** every platform that Rust supports. The crate has no system calls. It also works without the standard library (`no_std`), for example on microcontrollers.
 - **`no_std`:** turn off the default `std` feature: `ricemath-paraxial = { version = "0.1", default-features = false }`.
 - **Perl:** run `cpanm Math::RiceMath::Paraxial`. See [docs/perl.md](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md).
-- **Import:** `use ricemath_paraxial::thin_lens;`. The crate root has 25 of the functions. The other functions are in the modules `matrix`, `gaussian`, `beam`, `cavity`, `lens`, `cardinal` and `seidel`. The section of each function shows its `use` line.
+- **Import:** `use ricemath_paraxial::thin_lens;`. The crate root has 25 scalar functions, two batch functions, and `batch_kernel`. The other functions are in the modules `matrix`, `gaussian`, `beam`, `cavity`, `lens`, `cardinal`, `seidel` and `batch`. The section of each function shows its `use` line.
 
 What else the crate gives:
 
@@ -84,7 +84,7 @@ invalid input focal_length: must not be 0
 
 ## Functions
 
-The crate has 49 public functions. Each function accepts `f32` or `f64` through the sealed `Float` trait. In the signatures, `T` is `f32` or `f64`. Each function returns `Result<value, Error>`.
+The crate has 49 scalar functions, two batch functions, and `batch_kernel`. Each scalar function accepts `f32` or `f64` through the sealed `Float` trait. In the signatures, `T` is `f32` or `f64`. Each function returns `Result<value, Error>`.
 
 The index below lists every function. Each name links to its section.
 
