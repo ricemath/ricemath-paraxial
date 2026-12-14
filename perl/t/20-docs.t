@@ -49,7 +49,7 @@ my @perl_blocks = $document =~ /```perl\n(.*?)```/gxms;
 is( scalar( grep { $_ eq $source } @perl_blocks ), 1, 'one perl block equals the script' );
 
 # Given each example block of the page, when it runs, then its output equals the printed block.
-my @examples = $document =~ /```perl\n(.*?)```\n\nPrinted[ ]result:\n\n```text\n(.*?)```/gxms;
+my @examples = $document =~ /```perl\n((?:(?!```).)*?)```\n\nPrinted[ ]result:\n\n```text\n(.*?)```/gxms;
 ok( @examples >= 80, 'the page has the examples' );
 my $count = 0;
 while ( my ( $code, $want ) = splice @examples, 0, 2 ) {
