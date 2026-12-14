@@ -17,15 +17,15 @@ This page covers Excel. It lists every function that you can call from a cell. E
 
 ## Install
 
-The add-in is not in a package registry. It is not on Microsoft AppSource. You build it from a checkout of this repository: `https://github.com/ricemath/ricemath-paraxial`. Version 0.1.1 has no download.
+The add-in is not in a package registry. It is not on Microsoft AppSource. You build it from a checkout of this repository: `https://github.com/ricemath/ricemath-paraxial`.
 
 - **Supported:** 64-bit Excel for Windows only. A 32-bit Excel does not load the add-in. Excel on the web and on Mac does not load an XLL.
 - **You need:** Rust with the target `x86_64-pc-windows-gnu`, and the MinGW-w64 compiler `x86_64-w64-mingw32-gcc`. The gate also uses wine to run the tests.
-- **Which add-in to choose:** the XLL (this page) runs in Windows desktop Excel. It needs no web server and is faster on large sheets. An Office add-in (Office.js) would run in Excel on the web, on Mac and on Windows, but this repository does not have one yet. Both would use the same names `PARAXIAL.<ID>`. Load only one of them in a workbook.
+- **Which add-in to choose:** the XLL (this page) runs in Windows desktop Excel. It needs no web server. An Office add-in (Office.js) would run in Excel on the web, on Mac and on Windows, but this repository does not have one yet. Both would use the same names `PARAXIAL.<ID>`. Load only one of them in a workbook.
 
-Build the XLL from the root of the checkout. The command `tools/gate.sh` runs the whole build and every test. A step with a missing tool prints `SKIPPED`. The XLL is `target/xll/ricemath_paraxial.xll`.
+Build the XLL from the root of the checkout. The command `tools/gate.sh` runs the whole build and every test. The command stops if a required build or test tool is missing. The XLL is `target/xll/ricemath_paraxial.xll`.
 
-Load the add-in. These steps are for you, the owner of the file. The add-in is never signed (owner decision D55).
+Load the add-in with these steps. The build produces an unsigned add-in.
 
 1. Copy `ricemath_paraxial.xll` to a trusted folder.
 2. Right-click the file, choose Properties, tick **Unblock** on the General tab and press OK. Do this before Excel loads the file.
@@ -65,6 +65,34 @@ The block below holds real results. A test runs each call in the add-in code and
 ```
 
 ## Functions
+
+### Words to know
+
+- **Paraxial:** describes light rays that stay close to the main line of the system and make only small angles with it.
+- **Optical axis:** the straight line through the centre of the lenses and mirrors.
+- **Ray:** one line of light. Here it has a height above the axis and a slope.
+- **Slope:** the angle of a ray to the axis, in radians. For small angles it is nearly the same as the angle itself.
+- **Radian:** a unit of angle. A half turn is about 3.14159 radians.
+- **Ray matrix (ABCD matrix):** a table of four numbers that tells how an optical part changes the height and slope of a ray.
+- **Focal length:** the distance from a lens to the point where parallel light meets.
+- **Curvature:** one divided by the radius of a curved surface. A flat surface has curvature 0.
+- **Refractive index:** a number that tells how much a material slows light. Vacuum has index 1.
+- **Wavelength:** the distance between two crests of a light wave. This library uses the wavelength in vacuum.
+- **Gaussian beam:** a laser beam whose brightness is highest in the middle and falls off smoothly to the sides.
+- **Waist:** the narrowest place of a beam.
+- **Beam radius:** the distance from the beam centre to where the brightness falls to 1/e^2 (about 13.5 percent) of its centre value.
+- **Rayleigh range:** the distance from the waist over which the beam area doubles.
+- **Divergence:** the angle at which a beam spreads out far from its waist.
+- **Wavefront curvature:** how much the surface of equal phase of the beam bends at one place.
+- **Gouy phase:** an extra phase shift that a beam gets when it passes through its waist.
+- **q parameter:** one complex number that holds both the position and the size of a beam.
+- **M squared (M2):** a number, 1 or more, that tells how far a real beam is from an ideal Gaussian beam.
+- **Cavity:** a space between two mirrors that traps light.
+- **Stable cavity:** a cavity that holds a steady beam. The g parameters tell if it is stable.
+- **Principal points and nodal points:** special places on the axis that let you treat a thick system as a thin lens.
+- **Abbe number:** a number that tells how much the index of a glass changes with colour.
+- **Seidel sums:** five numbers that tell how large the main image errors (aberrations) of an optical surface are.
+- **Aberration:** an error that makes an image blurred or bent.
 
 A range argument is a cell range, for example `A1:D1`. In the examples it is an array constant such as `{1, 0, -10, 1}`. An array constant is a list that you type in the formula: a comma starts a new column and a semicolon starts a new row (US settings). An ABCD matrix is a row of four numbers `{A, B, C, D}` (a 1x4 range) or a 2x2 range. A ray is `{height, slope}`. A complex q is `{re, im}`.
 
@@ -117,8 +145,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | range of numbers | A, B (length), C (1/length), D (none) | the system matrix. All elements are finite. | 1x4 {A, B, C, D}, or 2x2 [A, B; C, D] |
-| `q` | range of numbers | length: {re, im} | the q parameter of the beam before the system, a complex number with finite parts. The imaginary part must describe a real beam. | 2 cells {re, im} |
+| `m` | range of numbers | A and D: none; B: length; C: 1/length | the system matrix. All elements are finite. | 1x4 {A, B, C, D}, or 2x2 [A, B; C, D] |
+| `q` | range of numbers | length: {re, im} | the q parameter of the beam before the system, a complex number with finite parts. The imaginary part must be above 0. | 2 cells {re, im} |
 
 - **Result:** a row of two numbers {re, im}: the new q, in length. The q parameter after the system.
 - **Errors:** `#NUM!` when an element of `m` or a part of `q` is not finite, or the result has no finite value: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -140,11 +168,11 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | range of numbers | A, B (length), C (1/length), D (none) | the system matrix. All elements are finite. | 1x4 {A, B, C, D}, or 2x2 [A, B; C, D] |
-| `waist` | range of numbers | length: {radius, position} | the waist before the system: its radius and its position. | 2 cells {radius, position} |
-| `wavelength` | number | length | vacuum wavelength, in your length unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `index_in` | number | none | index before the system, above 0. | a finite number; the meaning gives more limits |
-| `index_out` | number | none | index after the system, above 0. | a finite number; the meaning gives more limits |
+| `m` | range of numbers | A and D: none; B: length; C: 1/length | the system matrix. All elements are finite. | 1x4 {A, B, C, D}, or 2x2 [A, B; C, D] |
+| `waist` | range of numbers | length: {radius, position} | the waist before the system: its radius and its position. Both are finite. The radius is above 0. | 2 cells {radius, position} |
+| `wavelength` | number | length | vacuum wavelength, in your length unit. | Finite and above 0. |
+| `index_in` | number | none | index before the system. | Finite and above 0. |
+| `index_out` | number | none | index after the system. | Finite and above 0. |
 
 - **Result:** a row of two numbers {radius, position}, both in length. The new waist: its radius and its position.
 - **Errors:** `#NUM!` when an input is not finite or is not above 0 where it must be, or the result has no finite value: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -166,9 +194,9 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | range of numbers | A, B (length), C (1/length), D (none) | the system matrix. All elements are finite. | 1x4 {A, B, C, D}, or 2x2 [A, B; C, D] |
-| `index_in` | number | none | index in front of the system. Finite and above 0. | a finite number; the meaning gives more limits |
-| `index_out` | number | none | index behind the system. Finite and above 0. | a finite number; the meaning gives more limits |
+| `m` | range of numbers | A and D: none; B: length; C: 1/length | the system matrix. All elements are finite. | 1x4 {A, B, C, D}, or 2x2 [A, B; C, D] |
+| `index_in` | number | none | index in front of the system. | Finite and above 0. |
+| `index_out` | number | none | index behind the system. | Finite and above 0. |
 
 - **Result:** a row of seven numbers {power, front focal point, back focal point, front principal point, back principal point, front nodal point, back nodal point}. Power is in 1/length. The other six are in length. The power and the places of the focal, principal and nodal points.
 - **Errors:** `#NUM!` when an input is not valid, or the system has no power (an afocal system has no finite points): correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -190,8 +218,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | number | length | distance between the mirrors, in your length unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `curvature` | number | 1/length | mirror curvature, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
+| `length` | number | length | distance between the mirrors, in your length unit. | Finite and above 0. |
+| `curvature` | number | 1/length | mirror curvature, in 1 per your length unit. | Finite. |
 
 - **Result:** one number, unit none. The g number.
 - **Errors:** `#NUM!` when `length` is not finite or not above 0, or `curvature` is not finite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -213,7 +241,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `distance` | number | length | length of the gap, in your length unit. Any finite number. A negative number moves the ray backward. | a finite number; the meaning gives more limits |
+| `distance` | number | length | length of the gap, in your length unit. Any finite number. A negative number moves the ray backward. | Finite. |
 
 - **Result:** a row of four numbers {A, B, C, D}: the ray matrix. A ray matrix.
 - **Errors:** `#NUM!` when `distance` is NaN (not a number) or infinite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -235,7 +263,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focal_length` | number | length | focal length, in your length unit. Any finite number except 0. A negative number is a diverging lens. | a finite number; the meaning gives more limits |
+| `focal_length` | number | length | focal length, in your length unit. Any finite number except 0. A negative number is a diverging lens. | Finite. |
 
 - **Result:** a row of four numbers {A, B, C, D}: the ray matrix. A ray matrix.
 - **Errors:** `#NUM!` when `focal_length` is 0, NaN or infinite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -257,7 +285,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature` | number | 1/length | one divided by the mirror radius, in 1 per your length unit. Any finite number. 0 is a flat mirror. | a finite number; the meaning gives more limits |
+| `curvature` | number | 1/length | one divided by the mirror radius, in 1 per your length unit. Any finite number. 0 is a flat mirror. | Finite. |
 
 - **Result:** a row of four numbers {A, B, C, D}: the ray matrix. A ray matrix.
 - **Errors:** `#NUM!` when `curvature` is NaN or infinite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -279,9 +307,9 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature` | number | 1/length | one divided by the radius, in 1 per your length unit. Any finite number. 0 is flat. | a finite number; the meaning gives more limits |
-| `index_before` | number | none | refractive index in front of the surface, above 0. | a finite number; the meaning gives more limits |
-| `index_after` | number | none | refractive index behind the surface, above 0. | a finite number; the meaning gives more limits |
+| `curvature` | number | 1/length | one divided by the radius, in 1 per your length unit. Any finite number. 0 is flat. | Finite. |
+| `index_before` | number | none | refractive index in front of the surface. | Finite and above 0. |
+| `index_after` | number | none | refractive index behind the surface. | Finite and above 0. |
 
 - **Result:** a row of four numbers {A, B, C, D}: the ray matrix. A ray matrix.
 - **Errors:** `#NUM!` when `curvature` is not finite, or an index is not finite or is not above 0: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -326,7 +354,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | range of numbers | A, B (length), C (1/length), D (none) | the system matrix, with finite elements. | 1x4 {A, B, C, D}, or 2x2 [A, B; C, D] |
+| `m` | range of numbers | A and D: none; B: length; C: 1/length | the system matrix, with finite elements. | 1x4 {A, B, C, D}, or 2x2 [A, B; C, D] |
 | `ray` | range of numbers | {height (length), slope (radian)} | the start height, in your length unit, and the start slope, in radians. Both are finite. | 2 cells {height, slope} |
 
 - **Result:** a row of two numbers {height, slope}. A ray with the new height and slope.
@@ -349,7 +377,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | range of numbers | A, B (length), C (1/length), D (none) | a matrix with finite elements. | 1x4 {A, B, C, D}, or 2x2 [A, B; C, D] |
+| `m` | range of numbers | A and D: none; B: length; C: 1/length | a matrix with finite elements. | 1x4 {A, B, C, D}, or 2x2 [A, B; C, D] |
 
 - **Result:** one number, unit none. One number.
 - **Errors:** `#NUM!` when an element is not finite, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -371,9 +399,9 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `waist_radius` | number | length | radius of the waist, in your length unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `wavelength` | number | length | vacuum wavelength, in the same unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `index` | number | none | refractive index of the medium. Finite and above 0. | a finite number; the meaning gives more limits |
+| `waist_radius` | number | length | radius of the waist, in your length unit. | Finite and above 0. |
+| `wavelength` | number | length | vacuum wavelength, in the same unit. | Finite and above 0. |
+| `index` | number | none | refractive index of the medium. | Finite and above 0. |
 
 - **Result:** one number, unit length. The Rayleigh range, in your length unit.
 - **Errors:** `#NUM!` when an input is not finite or is not above 0, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -395,9 +423,9 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `waist_radius` | number | length | radius at the waist, in your length unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `rayleigh_range` | number | length | the Rayleigh range, in the same unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `z` | number | length | distance from the waist, in the same unit. Finite. Positive is after the waist. | a finite number; the meaning gives more limits |
+| `waist_radius` | number | length | radius at the waist, in your length unit. | Finite and above 0. |
+| `rayleigh_range` | number | length | the Rayleigh range, in the same unit. | Finite and above 0. |
+| `z` | number | length | distance from the waist, in the same unit. | Finite. Positive is after the waist. |
 
 - **Result:** one number, unit length. The beam radius at `z`, in your length unit.
 - **Errors:** `#NUM!` when `waist_radius` or `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -419,8 +447,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rayleigh_range` | number | length | the Rayleigh range, in your length unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `z` | number | length | distance from the waist, in the same unit. Finite. | a finite number; the meaning gives more limits |
+| `rayleigh_range` | number | length | the Rayleigh range, in your length unit. | Finite and above 0. |
+| `z` | number | length | distance from the waist, in the same unit. | Finite. |
 
 - **Result:** one number, unit 1/length. The curvature, in 1 per your length unit. It is 0 at the waist.
 - **Errors:** `#NUM!` when `rayleigh_range` is not finite or not above 0, or `z` is not finite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -442,8 +470,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rayleigh_range` | number | length | the Rayleigh range, in your length unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `z` | number | length | distance from the waist, in the same unit. Finite. | a finite number; the meaning gives more limits |
+| `rayleigh_range` | number | length | the Rayleigh range, in your length unit. | Finite and above 0. |
+| `z` | number | length | distance from the waist, in the same unit. | Finite. |
 
 - **Result:** one number, unit radian. The phase, in radians.
 - **Errors:** `#NUM!` when `rayleigh_range` is not finite or not above 0, or `z` is not finite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -465,9 +493,9 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `waist_radius` | number | length | radius of the waist, in your length unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `wavelength` | number | length | vacuum wavelength, in the same unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `index` | number | none | refractive index. Finite and above 0. | a finite number; the meaning gives more limits |
+| `waist_radius` | number | length | radius of the waist, in your length unit. | Finite and above 0. |
+| `wavelength` | number | length | vacuum wavelength, in the same unit. | Finite and above 0. |
+| `index` | number | none | refractive index. | Finite and above 0. |
 
 - **Result:** one number, unit radian. The half angle, in radians.
 - **Errors:** `#NUM!` when an input is not finite or is not above 0: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -489,10 +517,10 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `beam_radius` | number | length | radius at the measured place, in your length unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `curvature` | number | 1/length | wave front curvature there, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
-| `wavelength` | number | length | vacuum wavelength, in the same unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `index` | number | none | refractive index. Finite and above 0. | a finite number; the meaning gives more limits |
+| `beam_radius` | number | length | radius at the measured place, in your length unit. | Finite and above 0. |
+| `curvature` | number | 1/length | wave front curvature there, in 1 per your length unit. | Finite. |
+| `wavelength` | number | length | vacuum wavelength, in the same unit. | Finite and above 0. |
+| `index` | number | none | refractive index. | Finite and above 0. |
 
 - **Result:** a row of two numbers {radius, position}, both in length. A waist: its radius and its distance from the measured place.
 - **Errors:** `#NUM!` when an input is not finite or is not above 0 where it must be, or the result is too large: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -514,10 +542,10 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | number | length | distance between the mirrors, in your length unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `curvature_1` | number | 1/length | curvature of the first mirror, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
-| `curvature_2` | number | 1/length | curvature of the second mirror, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
-| `wavelength` | number | length | wavelength in the cavity, in the same length unit. Finite and above 0. | a finite number; the meaning gives more limits |
+| `length` | number | length | distance between the mirrors, in your length unit. | Finite and above 0. |
+| `curvature_1` | number | 1/length | curvature of the first mirror, in 1 per your length unit. | Finite. |
+| `curvature_2` | number | 1/length | curvature of the second mirror, in 1 per your length unit. | Finite. |
+| `wavelength` | number | length | wavelength in the cavity, in the same length unit. | Finite and above 0. |
 
 - **Result:** a row of two numbers {radius, position}, both in length. A waist: its radius and its distance from the first mirror.
 - **Errors:** `#NUM!` when an input is not valid, or the cavity is not stable and has no steady beam: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -539,9 +567,9 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | number | length | distance between the mirrors, in your length unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `curvature_1` | number | 1/length | curvature of the first mirror, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
-| `curvature_2` | number | 1/length | curvature of the second mirror, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
+| `length` | number | length | distance between the mirrors, in your length unit. | Finite and above 0. |
+| `curvature_1` | number | 1/length | curvature of the first mirror, in 1 per your length unit. | Finite. |
+| `curvature_2` | number | 1/length | curvature of the second mirror, in 1 per your length unit. | Finite. |
 
 - **Result:** one number, unit radian. The phase, in radians.
 - **Errors:** `#NUM!` when an input is not valid, or the cavity is not stable: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -563,11 +591,11 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature_1` | number | 1/length | curvature of the first face, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
-| `curvature_2` | number | 1/length | curvature of the second face, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
-| `thickness` | number | length | thickness on the axis, in your length unit. Finite. | a finite number; the meaning gives more limits |
-| `lens_index` | number | none | index of the glass, above 0. | a finite number; the meaning gives more limits |
-| `medium_index` | number | none | index around the lens, above 0. | a finite number; the meaning gives more limits |
+| `curvature_1` | number | 1/length | curvature of the first face, in 1 per your length unit. | Finite. |
+| `curvature_2` | number | 1/length | curvature of the second face, in 1 per your length unit. | Finite. |
+| `thickness` | number | length | thickness on the axis, in your length unit. | Finite. |
+| `lens_index` | number | none | index of the glass. | Finite and above 0. |
+| `medium_index` | number | none | index around the lens. | Finite and above 0. |
 
 - **Result:** a row of four numbers {A, B, C, D}: the ray matrix. A ray matrix.
 - **Errors:** `#NUM!` when an input is not valid, or an element of the result is too large: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -589,11 +617,11 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature_1` | number | 1/length | curvature of the first face, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
-| `curvature_2` | number | 1/length | curvature of the second face, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
-| `thickness` | number | length | thickness on the axis, in your length unit. Finite. | a finite number; the meaning gives more limits |
-| `lens_index` | number | none | index of the glass, above 0. | a finite number; the meaning gives more limits |
-| `medium_index` | number | none | index around the lens, above 0. | a finite number; the meaning gives more limits |
+| `curvature_1` | number | 1/length | curvature of the first face, in 1 per your length unit. | Finite. |
+| `curvature_2` | number | 1/length | curvature of the second face, in 1 per your length unit. | Finite. |
+| `thickness` | number | length | thickness on the axis, in your length unit. | Finite. |
+| `lens_index` | number | none | index of the glass. | Finite and above 0. |
+| `medium_index` | number | none | index around the lens. | Finite and above 0. |
 
 - **Result:** one number, unit length. The focal length, in your length unit.
 - **Errors:** `#NUM!` when an input is not valid, or the lens has no power (it is afocal) so the focal length is infinite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -615,8 +643,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focal_length` | number | length | focal length, in your length unit. Finite and not 0. | a finite number; the meaning gives more limits |
-| `object_distance` | number | length | distance from the object to the lens, in the same unit. Finite. | a finite number; the meaning gives more limits |
+| `focal_length` | number | length | focal length, in your length unit. | Finite and not 0. |
+| `object_distance` | number | length | distance from the object to the lens, in the same unit. | Finite. |
 
 - **Result:** a row of two numbers {distance, magnification}. An image: its distance behind the lens and its magnification.
 - **Errors:** `#NUM!` when an input is not finite, `focal_length` is 0, or the object is in the focal plane so the image is at infinity: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -638,9 +666,9 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature` | number | 1/length | curvature of the surface, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
-| `index_before` | number | none | index before the surface, above 0. | a finite number; the meaning gives more limits |
-| `index_after` | number | none | index after the surface, above 0. | a finite number; the meaning gives more limits |
+| `curvature` | number | 1/length | curvature of the surface, in 1 per your length unit. | Finite. |
+| `index_before` | number | none | index before the surface. | Finite and above 0. |
+| `index_after` | number | none | index after the surface. | Finite and above 0. |
 | `marginal` | range of numbers | {height (length), slope (radian)} | the marginal ray (a ray from the axis point at the edge of the opening), as height and slope. Finite. | 2 cells {height, slope} |
 | `chief` | range of numbers | {height (length), slope (radian)} | the chief ray (a ray through the centre of the opening), as height and slope. Finite. | 2 cells {height, slope} |
 
@@ -664,10 +692,10 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | number | length | distance between the mirrors, in your length unit. Finite and above 0. | a finite number; the meaning gives more limits |
-| `curvature_1` | number | 1/length | curvature of the first mirror, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
-| `curvature_2` | number | 1/length | curvature of the second mirror, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
-| `wavelength` | number | length | wavelength in the cavity, in the same length unit. Finite and above 0. | a finite number; the meaning gives more limits |
+| `length` | number | length | distance between the mirrors, in your length unit. | Finite and above 0. |
+| `curvature_1` | number | 1/length | curvature of the first mirror, in 1 per your length unit. | Finite. |
+| `curvature_2` | number | 1/length | curvature of the second mirror, in 1 per your length unit. | Finite. |
+| `wavelength` | number | length | wavelength in the cavity, in the same length unit. | Finite and above 0. |
 
 - **Result:** a row of two numbers {radius at mirror 1, radius at mirror 2}, in length. Two radii: on the first mirror and on the second mirror.
 - **Errors:** `#NUM!` when an input is not valid, or the cavity is not stable: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -711,9 +739,9 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `index_d` | number | none | index at the yellow d line. Finite and above 0. | a finite number; the meaning gives more limits |
-| `index_f` | number | none | index at the blue F line. Finite and above 0. | a finite number; the meaning gives more limits |
-| `index_c` | number | none | index at the red C line. Finite and above 0, and not equal to `index_f`. | a finite number; the meaning gives more limits |
+| `index_d` | number | none | index at the yellow d line. | Finite and above 0. |
+| `index_f` | number | none | index at the blue F line. | Finite and above 0. |
+| `index_c` | number | none | index at the red C line. | Finite and above 0, and not equal to `index_f`. |
 
 - **Result:** one number, unit none. The Abbe number. A high number means little colour spread.
 - **Errors:** `#NUM!` when an index is not valid, `index_f` equals `index_c`, or the result is not finite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -735,10 +763,10 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `index_short` | number | none | index at the shorter wavelength. Finite and above 0. | a finite number; the meaning gives more limits |
-| `index_long` | number | none | index at the longer wavelength. Finite and above 0. | a finite number; the meaning gives more limits |
-| `index_f` | number | none | index at the F line. Finite and above 0. | a finite number; the meaning gives more limits |
-| `index_c` | number | none | index at the C line. Finite and above 0, and not equal to `index_f`. | a finite number; the meaning gives more limits |
+| `index_short` | number | none | index at the shorter wavelength. | Finite and above 0. |
+| `index_long` | number | none | index at the longer wavelength. | Finite and above 0. |
+| `index_f` | number | none | index at the F line. | Finite and above 0. |
+| `index_c` | number | none | index at the C line. | Finite and above 0, and not equal to `index_f`. |
 
 - **Result:** one number, unit none. The partial dispersion, a number without a unit.
 - **Errors:** `#NUM!` when an index is not valid, `index_f` equals `index_c`, or the result is not finite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -760,8 +788,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focal_length` | number | length | focal length, in your length unit. Finite and not 0. | a finite number; the meaning gives more limits |
-| `abbe` | number | none | Abbe number of the glass. Finite and not 0. | a finite number; the meaning gives more limits |
+| `focal_length` | number | length | focal length, in your length unit. | Finite and not 0. |
+| `abbe` | number | none | Abbe number of the glass. | Finite and not 0. |
 
 - **Result:** one number, unit length. The focus shift, in your length unit.
 - **Errors:** `#NUM!` when an input is not finite or is 0, or the result is not finite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -783,11 +811,11 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focal_length` | number | length | focal length of the pair, in your length unit. Finite and not 0. | a finite number; the meaning gives more limits |
-| `partial_1` | number | none | partial dispersion of the first glass. Finite. | a finite number; the meaning gives more limits |
-| `abbe_1` | number | none | Abbe number of the first glass. Finite and not 0. | a finite number; the meaning gives more limits |
-| `partial_2` | number | none | partial dispersion of the second glass. Finite. | a finite number; the meaning gives more limits |
-| `abbe_2` | number | none | Abbe number of the second glass. Finite, not 0 and not equal to `abbe_1`. | a finite number; the meaning gives more limits |
+| `focal_length` | number | length | focal length of the pair, in your length unit. | Finite and not 0. |
+| `partial_1` | number | none | partial dispersion of the first glass. | Finite. |
+| `abbe_1` | number | none | Abbe number of the first glass. | Finite and not 0. |
+| `partial_2` | number | none | partial dispersion of the second glass. | Finite. |
+| `abbe_2` | number | none | Abbe number of the second glass. | Finite, not 0 and not equal to `abbe_1`. |
 
 - **Result:** one number, unit length. The focus shift that stays, in your length unit.
 - **Errors:** `#NUM!` when an input is not valid, the two Abbe numbers are equal, or the result is not finite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -809,8 +837,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | number | length | length of the rod, in your length unit. Finite. | a finite number; the meaning gives more limits |
-| `gradient` | number | none | strength of the index change, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
+| `length` | number | length | length of the rod, in your length unit. | Finite. |
+| `gradient` | number | 1/length | strength of the index change, in 1 per your length unit. | Finite. |
 
 - **Result:** a row of four numbers {A, B, C, D}: the ray matrix. A ray matrix.
 - **Errors:** `#NUM!` when an input is not finite, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -832,9 +860,9 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature` | number | 1/length | one divided by the radius, in 1 per your length unit. Finite. | a finite number; the meaning gives more limits |
-| `index_before` | number | none | index before the surface, above 0. | a finite number; the meaning gives more limits |
-| `index_after` | number | none | index after the surface, above 0. | a finite number; the meaning gives more limits |
+| `curvature` | number | 1/length | one divided by the radius, in 1 per your length unit. | Finite. |
+| `index_before` | number | none | index before the surface. | Finite and above 0. |
+| `index_after` | number | none | index after the surface. | Finite and above 0. |
 | `ray` | range of numbers | {height (length), slope (radian)} | the height and the tangent of the slope angle. Both are finite. | 2 cells {height, slope} |
 
 - **Result:** a row of two numbers {height, slope}. A ray after the surface.
@@ -857,7 +885,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `distance` | number | length | length of the gap, in your length unit. Finite. | a finite number; the meaning gives more limits |
+| `distance` | number | length | length of the gap, in your length unit. | Finite. |
 | `ray` | range of numbers | {height (length), slope (radian)} | the height and the tangent of the slope angle. Both are finite. | 2 cells {height, slope} |
 
 - **Result:** a row of two numbers {height, slope}. A ray at the end of the gap.
@@ -881,7 +909,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sums` | range of numbers | length: five Seidel sums | the five Seidel sums for the first stop place. Finite. | 5 cells |
-| `e` | number | none | the stop shift, a number without a unit. Finite. | a finite number; the meaning gives more limits |
+| `e` | number | none | the stop shift, a number without a unit. | Finite. |
 
 - **Result:** a row of five numbers {spherical, coma, astigmatism, petzval, distortion}, each in length. The five Seidel sums for the new stop place.
 - **Errors:** `#NUM!` when an input is not finite, or a result is not finite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -903,12 +931,12 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `power` | number | 1/length | power of the lens, in 1 per your length unit. Finite and not 0. | a finite number; the meaning gives more limits |
-| `lens_index` | number | none | index of the glass. Finite and above 1. | a finite number; the meaning gives more limits |
-| `shape` | number | none | the shape factor of the lens. Finite. | a finite number; the meaning gives more limits |
-| `position` | number | none | the object position factor. Finite. | a finite number; the meaning gives more limits |
-| `height` | number | length | marginal ray height at the lens, in your length unit. Finite. | a finite number; the meaning gives more limits |
-| `lagrange` | number | length | the Lagrange invariant of the system. Finite. | a finite number; the meaning gives more limits |
+| `power` | number | 1/length | power of the lens, in 1 per your length unit. | Finite and not 0. |
+| `lens_index` | number | none | index of the glass. | Finite and above 1. |
+| `shape` | number | none | the shape factor of the lens. | Finite. |
+| `position` | number | none | the object position factor. | Finite. |
+| `height` | number | length | marginal ray height at the lens, in your length unit. | Finite. |
+| `lagrange` | number | length | the Lagrange invariant of the system. | Finite. |
 
 - **Result:** a row of five numbers {spherical, coma, astigmatism, petzval, distortion}, each in length. The five Seidel sums for the lens.
 - **Errors:** `#NUM!` when an input is not valid, or a sum is not finite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -930,8 +958,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `lens_index` | number | none | index of the glass. Finite and above 1. | a finite number; the meaning gives more limits |
-| `position` | number | none | the object position factor. Finite. | a finite number; the meaning gives more limits |
+| `lens_index` | number | none | index of the glass. | Finite and above 1. |
+| `position` | number | none | the object position factor. | Finite. |
 
 - **Result:** one number, unit none. The shape factor of the best lens.
 - **Errors:** `#NUM!` when an input is not finite, `lens_index` is not above 1, or the result is not finite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -985,7 +1013,7 @@ Enum numbers used by the add-in: value types `xltypeNum` 1, `xltypeStr` 2, `xlty
 
 ### Build checks
 
-Run `tools/gate.sh`. The XLL steps need mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust target `x86_64-pc-windows-gnu` and, for the harness, wine. A step that finds a tool missing prints `SKIPPED`. The build has no signing step and no certificate placeholder.
+Run `tools/gate.sh`. The XLL steps need mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust target `x86_64-pc-windows-gnu` and, for the harness, wine. A missing required tool stops the gate. The build has no signing step and no certificate placeholder.
 
 - gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror` and the conversion, shadow, cast and null checks of `XLL_FLAGS` in `tools/gate.sh`.
 - `clang-tidy` with `excel-xll/.clang-tidy` and `cppcheck --platform=win64`.
