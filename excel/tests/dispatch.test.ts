@@ -100,10 +100,14 @@ await test("Given malformed lint exceptions, when the gate checks, then file and
       "// eslint-disable-next-line -- reason",
     ]) {
       writeFileSync(join(dir, "excel/bad.ts"), `\n${comment}\n`);
-      const result: SpawnSyncReturns<string> = spawnSync(process.execPath, ["--input-type=module", "-e", guard], {
-        cwd: dir,
-        encoding: "utf8",
-      });
+      const result: SpawnSyncReturns<string> = spawnSync(
+        process.execPath,
+        ["--input-type=module", "-e", guard],
+        {
+          cwd: dir,
+          encoding: "utf8",
+        },
+      );
       assert.equal(result.status, 1);
       assert.match(result.stderr, /excel\/bad.ts:2: eslint-disable requires/);
     }
