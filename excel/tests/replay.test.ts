@@ -22,7 +22,7 @@ const path = process.env.RICEMATH_PARAXIAL_WASM;
 assert.ok(path, "RICEMATH_PARAXIAL_WASM must name the wasm module");
 const native = await load(readFileSync(path));
 setEngine(native);
-const source = fixtures();
+const source = fixtures(rows);
 
 function argumentsFor(name: string, values: number[]): Argument[] {
   if (name === "mode_overlap") return [[values.slice(0, 2)], [values.slice(2)]];
@@ -80,6 +80,6 @@ await test("Given results, when bound functions run, then bits or mapped errors 
   }
   for (const name of Object.keys(functions)) assert.ok(counts.get(name), `no replay for ${name}`);
   console.log(
-    `Excel replay: ${[...counts.values()].reduce((a: number, b: number): number => a + b, 0)} bound f64 rows with equal bits or mapped errors; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
+    `Excel replay: ${String([...counts.values()].reduce((a: number, b: number): number => a + b, 0))} bound f64 rows with equal bits or mapped errors; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
 });

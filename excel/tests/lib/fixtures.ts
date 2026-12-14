@@ -14,36 +14,22 @@ export function decode(text: string): number[] {
     return view.getFloat64(0);
   });
 }
-export function fixtures(): Map<string, string[]> {
-  const rows = new Map<string, string[]>();
-  for (const stem of [
-    "values",
-    "chromatic",
-    "grin_power",
-    "m2_beam",
-    "mode_matching",
-    "real_ray",
-    "round_trip",
-    "system_image",
-    "system_seidel",
-    "thin_lens_seidel",
-  ]) {
-    for (const suffix of ["", "_f32"]) {
-      const name = `${stem}${suffix}`;
-      const folder = stem === "values" ? "fixtures" : "data";
-      const lines = readFileSync(
-        new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url),
-        "utf8",
-      )
-        .trimEnd()
-        .split("\n");
-      lines.forEach((line: string, index: number): void => {
-        if (line && !line.startsWith("#") && !line.startsWith("function\t"))
-          rows.set(`${name}:${index + 1}`, line.split("\t"));
-      });
-    }
+export function fixtures(rows: string[][]): Map<string, string[]> {
+  const source = new Map<string, string[]>();
+  const names = new Set(rows.map((row: string[]): string => (row[3] ?? "").split(":")[0] ?? ""));
+  for (const name of names) {
+    assert.match(name, /^[a-z0-9_]+$/);
+    const folder = name.startsWith("values") ? "fixtures" : "data";
+    const lines = readFileSync(
+      new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url),
+      "utf8",
+    ).split("\n");
+    lines.forEach((line: string, index: number): void => {
+      if (line && !line.startsWith("#") && !line.startsWith("function\t"))
+        source.set(`${name}:${String(index + 1)}`, line.split("\t"));
+    });
   }
-  return rows;
+  return source;
 }
 export function results(): string[][] {
   const path = process.env.RICEMATH_PARAXIAL_RESULTS;
