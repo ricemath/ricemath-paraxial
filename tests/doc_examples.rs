@@ -18,18 +18,20 @@ fn readme_block_1() -> Result<(), ricemath_paraxial::Error> {
     Ok(())
 }
 
-/// Given the README, when inspected, then every root function and runnable block is covered.
+/// Given the README, when inspected, then it has the sections in order and each root function in the index.
 #[test]
 fn readme_has_sections_root_functions_and_matching_examples() {
     let readme = include_str!("../README.md");
     let headings = [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Function index",
-        "## Errors and input rules",
-        "## Accuracy and validation",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ];
     let mut rest = readme;
     for heading in headings {
@@ -48,29 +50,17 @@ fn readme_has_sections_root_functions_and_matching_examples() {
         for name in names.split('}').next().unwrap().split(',') {
             let name = name.trim();
             if !name.is_empty() {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                assert!(readme.contains(&format!("### `{name}`")), "missing {name}");
                 count += 1;
             }
         }
     }
     // The single-name exports use module::function rather than braces.
     for name in ["cardinal_points", "surface_seidel"] {
-        assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+        assert!(readme.contains(&format!("### `{name}`")), "missing {name}");
         count += 1;
     }
     assert_eq!(count, 25);
-    let examples: Vec<_> = readme
-        .split("```rust\n")
-        .skip(1)
-        .map(|block| block.split("```").next().unwrap().trim())
-        .collect();
-    assert_eq!(examples.len(), 1);
-    let source = include_str!("doc_examples.rs");
-    let body = source.split_once("fn readme_block_1()").unwrap().1;
-    let body = body.split_once('{').unwrap().1.split("\n}").next().unwrap();
-    let body = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
-    assert_eq!(examples.first().unwrap(), &body.trim());
-    assert_eq!(body.trim().lines().count(), 10);
 }
 
 /// Runs the first Rust block of `docs/guide/trace-rays-through-abcd-matrices.md`.
@@ -232,6 +222,7 @@ fn package_and_repository_search_metadata() {
 /// Given README and guide links, when followed, then each target exists in the repository.
 #[test]
 fn readme_and_guide_links_resolve() {
+    const BASE: &str = "https://github.com/ricemath/ricemath-paraxial/blob/main/";
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut pages = vec![root.join("README.md")];
     pages.extend(
@@ -244,7 +235,13 @@ fn readme_and_guide_links_resolve() {
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
             let target = target.split('#').next().unwrap();
-            let resolved = page.parent().unwrap().join(target);
+            if target.starts_with("http") && !target.starts_with(BASE) {
+                continue;
+            }
+            let resolved = match target.strip_prefix(BASE) {
+                Some(local) => root.join(local),
+                None => page.parent().unwrap().join(target),
+            };
             assert!(resolved.exists(), "{}: {target}", page.display());
             assert!(resolved.canonicalize().unwrap().starts_with(root));
         }
@@ -999,7 +996,11 @@ fn readme_examples_run_and_print_the_shown_result() {
             .map(str::to_owned)
             .collect()
     };
-    let mut blocks = readme.split("```rust\n").skip(1);
+    let mut blocks = readme.split("```rust\n").skip(1).filter(|block| {
+        block
+            .split_once("```")
+            .is_some_and(|(_, rest)| rest.trim_start().starts_with("It prints:"))
+    });
     let results = readme_copies::run_all();
     assert_eq!(results.len(), 51);
     for (name, result) in results {
@@ -1043,6 +1044,7 @@ fn readme_dump() {
             Err(error) => drop(writeln!(text, "=== {name}\nERROR {error}")),
         }
     }
+    std::fs::create_dir_all(concat!(env!("CARGO_MANIFEST_DIR"), "/target/gen")).unwrap();
     std::fs::write(
         concat!(env!("CARGO_MANIFEST_DIR"), "/target/gen/outputs.txt"),
         text,
