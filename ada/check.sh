@@ -36,7 +36,7 @@ fi
 
 printf '\n== Ada: AUnit tests for Float and Long_Float\n'
 if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 \
-  && gprls -P aunit >/dev/null 2>&1; then
+  && gprls -aP/usr/share/gpr -P aunit >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
   "$ADA_BUILD_ROOT/bin/check_api"
 else
