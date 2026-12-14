@@ -345,3 +345,241 @@ export function thick_lens_focal_length(
 export function thin_lens_image(focal_length: number, object_distance: number): number[][] {
   return call(() => row(engine().f64.thinLensImage(focal_length, object_distance)));
 }
+/** Compute the Abbe number from supplied indices. @customfunction ABBE_NUMBER
+ * @param index_d Finite positive refractive index, dimensionless.
+ * @param index_f Finite positive refractive index, dimensionless.
+ * @param index_c Finite positive refractive index, dimensionless. Must differ from index_f.
+ * @returns Dimensionless Abbe number. */
+export function abbe_number(index_d: number, index_f: number, index_c: number): number {
+  return call(() => engine().f64.abbeNumber(index_d, index_f, index_c));
+}
+/** Compute relative partial dispersion. @customfunction PARTIAL_DISPERSION
+ * @param index_short Finite positive refractive index, dimensionless.
+ * @param index_long Finite positive refractive index, dimensionless.
+ * @param index_f Finite positive refractive index, dimensionless.
+ * @param index_c Finite positive refractive index, dimensionless. Must differ from index_f.
+ * @returns Dimensionless partial dispersion. */
+export function partial_dispersion(
+  index_short: number,
+  index_long: number,
+  index_f: number,
+  index_c: number,
+): number {
+  return call(() => engine().f64.partialDispersion(index_short, index_long, index_f, index_c));
+}
+/** Compute first-order signed axial colour. @customfunction AXIAL_COLOUR
+ * @param focal_length Finite nonzero focal length, length.
+ * @param abbe Finite nonzero Abbe number, dimensionless.
+ * @returns Axial colour, same length unit. */
+export function axial_colour(focal_length: number, abbe: number): number {
+  return call(() => engine().f64.axialColour(focal_length, abbe));
+}
+/** Compute contact-doublet component powers. @customfunction ACHROMAT_POWERS
+ * @param power Finite nonzero total power, inverse length.
+ * @param abbe_1 Finite nonzero Abbe number, dimensionless.
+ * @param abbe_2 Finite nonzero Abbe number, dimensionless; differs from abbe_1.
+ * @returns Column of first and second powers, inverse length. */
+export function achromat_powers(power: number, abbe_1: number, abbe_2: number): number[][] {
+  return call(() =>
+    engine()
+      .f64.achromatPowers(power, abbe_1, abbe_2)
+      .map((value: number): number[] => [value]),
+  );
+}
+/** Compute the secondary spectrum of a contact achromat. @customfunction SECONDARY_SPECTRUM
+ * @param focal_length Finite nonzero focal length, length.
+ * @param partial_1 Finite partial dispersion, dimensionless.
+ * @param abbe_1 Finite nonzero Abbe number, dimensionless.
+ * @param partial_2 Finite partial dispersion, dimensionless.
+ * @param abbe_2 Finite nonzero Abbe number, dimensionless; differs from abbe_1.
+ * @returns Secondary spectrum, same length unit. */
+export function secondary_spectrum(
+  focal_length: number,
+  partial_1: number,
+  abbe_1: number,
+  partial_2: number,
+  abbe_2: number,
+): number {
+  return call(() =>
+    engine().f64.secondarySpectrum(focal_length, partial_1, abbe_1, partial_2, abbe_2),
+  );
+}
+/** Build the free propagation matrix. @customfunction PROPAGATION
+ * @param distance Finite signed distance, length.
+ * @returns One row [a,b,c,d]; a,d dimensionless, b length, c inverse length. */
+export function propagation(distance: number): number[][] {
+  return call(() => row(engine().f64.propagation(distance)));
+}
+/** Build the thin lens matrix. @customfunction THIN_LENS
+ * @param focal_length Finite nonzero focal length, length; negative for diverging.
+ * @returns One row [a,b,c,d]; a,d dimensionless, b length, c inverse length. */
+export function thin_lens(focal_length: number): number[][] {
+  return call(() => row(engine().f64.thinLens(focal_length)));
+}
+/** Build the unfolded mirror matrix. @customfunction CURVED_MIRROR
+ * @param curvature Finite curvature, inverse length; zero is flat. Positive for concave.
+ * @returns One row [a,b,c,d]; a,d dimensionless, b length, c inverse length. */
+export function curved_mirror(curvature: number): number[][] {
+  return call(() => row(engine().f64.curvedMirror(curvature)));
+}
+/** Build a refracting surface matrix. @customfunction CURVED_INTERFACE
+ * @param curvature Finite curvature, inverse length; zero is flat. Positive for centre after surface.
+ * @param index_before Finite positive refractive index, dimensionless.
+ * @param index_after Finite positive refractive index, dimensionless.
+ * @returns One row [a,b,c,d]; a,d dimensionless, b length, c inverse length. */
+export function curved_interface(
+  curvature: number,
+  index_before: number,
+  index_after: number,
+): number[][] {
+  return call(() => row(engine().f64.curvedInterface(curvature, index_before, index_after)));
+}
+/** Multiply second by first; the ray meets first first. @customfunction COMPOSE
+ * @param second Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
+ * @param first Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
+ * @returns One row [a,b,c,d]; a,d dimensionless, b length, c inverse length. */
+export function compose(second: number[][], first: number[][]): number[][] {
+  return call(() => row(engine().f64.compose(second.flat(), first.flat())));
+}
+/** Build a quadratic gradient-index medium matrix. @customfunction GRIN_MEDIUM
+ * @param length Finite signed medium length, length.
+ * @param gradient Finite nonnegative gradient, inverse length.
+ * @returns One row [a,b,c,d]; a,d dimensionless, b length, c inverse length. */
+export function grin_medium(length: number, gradient: number): number[][] {
+  return call(() => row(engine().f64.grinMedium(length, gradient)));
+}
+/** Compute repeated passes by binary exponentiation. @customfunction MATRIX_POWER
+ * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
+ * @param n Integer pass count in [0,4294967295], dimensionless.
+ * @returns One row [a,b,c,d]; a,d dimensionless, b length, c inverse length. */
+export function matrix_power(m: number[][], n: number): number[][] {
+  return call(() => row(engine().f64.matrixPower(m.flat(), integer(n))));
+}
+/** Multiply matrices in traversal order; empty gives identity. @customfunction SYSTEM_MATRIX
+ * @param elements Finite matrices [a,b,c,d] in row order; a,d dimensionless, b length, c inverse length.
+ * @returns One row [a,b,c,d]; a,d dimensionless, b length, c inverse length. */
+export function system_matrix(elements: number[][]): number[][] {
+  return call(() => row(engine().f64.systemMatrix(elements.flat())));
+}
+/** Trace a paraxial ray through a matrix. @customfunction TRACE_RAY
+ * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
+ * @param ray Finite [height,slope]; height length, slope dimensionless.
+ * @returns One row [height,slope]; height length, slope dimensionless. */
+export function trace_ray(m: number[][], ray: number[][]): number[][] {
+  return call(() => row(engine().f64.traceRay(m.flat(), ray.flat())));
+}
+/** Trace exact meridional refraction at a spherical surface. @customfunction REAL_REFRACT
+ * @param curvature Finite curvature, inverse length; zero is flat. Positive for centre after surface.
+ * @param index_before Finite positive refractive index, dimensionless.
+ * @param index_after Finite positive refractive index, dimensionless.
+ * @param ray Finite [height,slope]; height length, slope dimensionless. Slope is tan U, with |U| < pi/2.
+ * @returns One row [height,slope]; height length, slope dimensionless. */
+export function real_refract(
+  curvature: number,
+  index_before: number,
+  index_after: number,
+  ray: number[][],
+): number[][] {
+  return call(() =>
+    row(engine().f64.realRefract(curvature, index_before, index_after, ray.flat())),
+  );
+}
+/** Transfer an exact ray along the axis. @customfunction REAL_TRANSFER
+ * @param distance Finite signed axial distance, length.
+ * @param ray Finite [height,slope]; height length, slope dimensionless. Slope is tan U.
+ * @returns One row [height,slope]; height length, slope dimensionless. */
+export function real_transfer(distance: number, ray: number[][]): number[][] {
+  return call(() => row(engine().f64.realTransfer(distance, ray.flat())));
+}
+/** Compute the matrix determinant. @customfunction DETERMINANT
+ * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
+ * @returns Dimensionless determinant. */
+export function determinant(m: number[][]): number {
+  return call(() => engine().f64.determinant(m.flat()));
+}
+/** Compute the five spherical surface Seidel sums. @customfunction SURFACE_SEIDEL
+ * @param curvature Finite curvature, inverse length; zero is flat.
+ * @param index_before Finite positive refractive index, dimensionless.
+ * @param index_after Finite positive refractive index, dimensionless.
+ * @param marginal Finite [height,slope]; height length, slope dimensionless. Before refraction.
+ * @param chief Finite [height,slope]; height length, slope dimensionless. Before refraction.
+ * @returns One row [spherical,coma,astigmatism,petzval,distortion], all length. */
+export function surface_seidel(
+  curvature: number,
+  index_before: number,
+  index_after: number,
+  marginal: number[][],
+  chief: number[][],
+): number[][] {
+  return call(() =>
+    row(
+      engine().f64.surfaceSeidel(
+        curvature,
+        index_before,
+        index_after,
+        marginal.flat(),
+        chief.flat(),
+      ),
+    ),
+  );
+}
+/** Sum surface Seidel coefficients in traversal order. @customfunction SYSTEM_SEIDEL
+ * @param curvatures Finite curvatures, inverse length; s surfaces.
+ * @param indices Finite positive indices, dimensionless; s+1 values.
+ * @param gaps Finite signed gaps, length; max(s-1,0) values.
+ * @param marginal Finite [height,slope]; height length, slope dimensionless. Before surface 1.
+ * @param chief Finite [height,slope]; height length, slope dimensionless. Before surface 1.
+ * @returns One row [spherical,coma,astigmatism,petzval,distortion], all length. */
+export function system_seidel(
+  curvatures: number[][],
+  indices: number[][],
+  gaps: number[][],
+  marginal: number[][],
+  chief: number[][],
+): number[][] {
+  return call(() => {
+    const c = curvatures.flat(),
+      n = indices.flat(),
+      g = gaps.flat();
+    // Preserve core validation for independently sized slices through the extended ABI.
+    if (n.length !== c.length + 1 || g.length !== Math.max(c.length - 1, 0)) {
+      const args = [-1, c.length, n.length, g.length, c, n, g];
+      return [engine().f64.call("system_seidel", [...args, marginal.flat(), chief.flat()])];
+    }
+    return row(engine().f64.systemSeidel(c, n, g, marginal.flat(), chief.flat()));
+  });
+}
+/** Apply chief ray shift by e times the marginal ray. @customfunction STOP_SHIFT_SEIDEL
+ * @param sums Finite [spherical,coma,astigmatism,petzval,distortion], all length.
+ * @param e Finite stop shift factor, dimensionless.
+ * @returns One row [spherical,coma,astigmatism,petzval,distortion], all length. */
+export function stop_shift_seidel(sums: number[][], e: number): number[][] {
+  return call(() => row(engine().f64.stopShiftSeidel(sums.flat(), e)));
+}
+/** Compute thin lens Seidel sums in air with stop at lens. @customfunction THIN_LENS_SEIDEL
+ * @param power Finite nonzero power, inverse length.
+ * @param lens_index Finite refractive index greater than one, dimensionless.
+ * @param shape Finite (c1+c2)/(c1-c2), dimensionless.
+ * @param position Finite (u+u')/(u-u'), dimensionless.
+ * @param height Finite marginal height, length.
+ * @param lagrange Finite invariant n*(h*ubar-hbar*u), length.
+ * @returns One row [spherical,coma,astigmatism,petzval,distortion], all length. */
+export function thin_lens_seidel(
+  power: number,
+  lens_index: number,
+  shape: number,
+  position: number,
+  height: number,
+  lagrange: number,
+): number[][] {
+  return call(() =>
+    row(engine().f64.thinLensSeidel(power, lens_index, shape, position, height, lagrange)),
+  );
+}
+/** Find the stationary spherical-aberration shape. @customfunction BEST_FORM_SHAPE
+ * @param lens_index Finite refractive index greater than one, dimensionless.
+ * @param position Finite (u+u')/(u-u'), dimensionless.
+ * @returns Dimensionless stationary shape. */
+export function best_form_shape(lens_index: number, position: number): number {
+  return call(() => engine().f64.bestFormShape(lens_index, position));
+}
