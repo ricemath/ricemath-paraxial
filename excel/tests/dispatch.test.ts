@@ -51,15 +51,26 @@ await test("Given invalid inputs, when called, then NUM names the input", (): vo
 
 await test("Given wrapper failures, when mapped, then kinds and factory are preserved", (): void => {
   const sentinel = new Error("unrelated");
-  assert.throws((): unknown => call((): never => { throw sentinel; }), (e: unknown): boolean => e === sentinel);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw sentinel;
+      }),
+    (e: unknown): boolean => e === sentinel,
+  );
   for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.PANIC, STATUS.BAD_CALL]) {
     const expected = status <= STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
-    assert.throws((): unknown => call((): never => {
-      throw new ParaxialError(status, "kind", "q", "reason");
-    }), { code: expected, message: /q.*reason/ });
+    assert.throws(
+      (): unknown =>
+        call((): never => {
+          throw new ParaxialError(status, "kind", "q", "reason");
+        }),
+      { code: expected, message: /q.*reason/ },
+    );
   }
   setErrorFactory((code: string, message: string): object => ({ code, message, custom: true }));
   assert.throws((): unknown => mode_overlap([[0, -1]], [[0, 1]]), {
-    code: "#NUM!", custom: true,
+    code: "#NUM!",
+    custom: true,
   });
 });

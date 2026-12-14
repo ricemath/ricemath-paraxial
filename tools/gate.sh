@@ -561,4 +561,52 @@ step "XLL: status decoder under wine (rare statuses)"
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/xll_status.exe
 printf 'XLL steps: %s seconds\n' "$((SECONDS - XLL_START))"
 
+EXCEL_START=$SECONDS
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+require_tool node
+require_tool tsc
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is missing"
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required tool @types/node is missing"
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check
+else printf 'SKIPPED: excel/tools/addin.mjs (added by the add-in build row)\n'; fi
+step "Excel: tsc --strict --noEmit"
+tsc -p excel/tsconfig.json --noEmit
+tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+python3 -I - <<'PY_EXCEL'
+import pathlib
+import re
+import sys
+exception = re.compile(r"// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S")
+for path in pathlib.Path('excel').rglob('*'):
+    if path.suffix not in {'.ts', '.js', '.mjs'}:
+        continue
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if 'eslint-disable' in line and not exception.fullmatch(line.strip()):
+            sys.exit(f'{path}:{number}: eslint-disable requires a named rule and -- reason')
+PY_EXCEL
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  [ -f excel/tools/addin.mjs ] || fail "required tool excel/tools/addin.mjs is missing"
+  node excel/tools/addin.mjs check-manifest
+else printf 'SKIPPED: excel/manifest.xml (added by the add-in build row)\n'; fi
+step "Excel: custom functions under Node over the wasm module"
+[ -f target/wasm/ricemath_paraxial_wasm.wasm ] || fail "required wasm target artifact is missing"
+RICEMATH_PARAXIAL_WASM="$PWD/target/wasm/ricemath_paraxial_wasm.wasm" \
+  RICEMATH_PARAXIAL_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs build target/excel/dist
+else printf 'SKIPPED: excel/tools/addin.mjs (added by the add-in build row)\n'; fi
+printf 'Excel steps: %s seconds\n' "$((SECONDS - EXCEL_START))"
+
 printf '\nGATE GREEN\n'
