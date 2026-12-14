@@ -12,6 +12,7 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 
 --  AUnit tests exercise IEEE floating arithmetic outside SPARK.
+
 procedure Check_API with SPARK_Mode => Off is
    package Check_Cases
      with SPARK_Mode => Off
@@ -73,7 +74,8 @@ procedure Check_API with SPARK_Mode => Off is
          Pi_64    : constant Long_Float := 3.141592653589793;
          Identity : constant Ray_Matrix := (One, Zero, Zero, One);
          package Results is new Result_Types (Ray_Matrix);
-         Good     : constant Results.Result := (True, No_Value, 0, 0, Identity);
+         Good     : constant Results.Result :=
+           (True, No_Value, 0, 0, Identity);
          Bad      : constant Results.Result :=
            (False, No_Value, 0, 1, (No_Value, 0, 1, "r"));
          use type Interfaces.Unsigned_64;
@@ -90,7 +92,8 @@ procedure Check_API with SPARK_Mode => Off is
          Assert (Same (Epsilon, 2.0**(1 - Real'Machine_Mantissa)), "epsilon");
          Assert (Same (Max, Real'Last), "largest finite value");
          Assert
-           (Same (Min_Positive, 2.0**(Real'Machine_Emin - 1)), "normal minimum");
+           (Same (Min_Positive, 2.0**(Real'Machine_Emin - 1)),
+            "normal minimum");
          Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa bits");
          Assert (Is_NaN (NaN), "quiet NaN");
          Assert (not Is_Finite (Infinity) and Infinity > Max, "infinity");

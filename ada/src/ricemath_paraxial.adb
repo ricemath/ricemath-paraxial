@@ -12,14 +12,4 @@ is
       end case;
    end Display;
 
-   --  IEEE floating arithmetic and bit conversions are outside SPARK.
-   package body Real_Types
-     with SPARK_Mode => Off
-   is
-      function Is_NaN (Value : Real) return Boolean
-      is (Value /= Value);
-
-      function Is_Finite (Value : Real) return Boolean
-      is (Value >= -Max and then Value <= Max);
-   end Real_Types;
 end Ricemath_Paraxial;

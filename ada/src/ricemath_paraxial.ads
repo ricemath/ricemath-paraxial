@@ -81,8 +81,10 @@ is
         IEEE_Value (16#7F80_0000#, 16#7FF0_0000_0000_0000#);
       Neg_Infinity : constant Real :=
         IEEE_Value (16#FF80_0000#, 16#FFF0_0000_0000_0000#);
-      function Is_NaN (Value : Real) return Boolean;
-      function Is_Finite (Value : Real) return Boolean;
+      function Is_NaN (Value : Real) return Boolean
+      is (Value /= Value);
+      function Is_Finite (Value : Real) return Boolean
+      is (Value >= -Max and then Value <= Max);
 
       --  Data records use the height and slope convention of src/types.rs.
       type Ray_Matrix is record
@@ -111,7 +113,8 @@ is
       end record;
    end Real_Types;
 
-   package Single is new Real_Types (Float);
-   package Double is new Real_Types (Long_Float);
+   --  Instances use IEEE floating arithmetic outside SPARK.
+   package Single is new Real_Types (Float)with SPARK_Mode => Off;
+   package Double is new Real_Types (Long_Float)with SPARK_Mode => Off;
 
 end Ricemath_Paraxial;
