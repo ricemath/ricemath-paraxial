@@ -117,19 +117,16 @@ fn call<T: Float>(f: &str, v: &str, args: &[T]) -> Result<T, Failure> {
 }
 
 fn call_batch<T: Float>(f: &str, args: &[T]) -> Result<T, Failure> {
+    let batch = match f {
+        "rayleigh_range_batch" => ricemath_paraxial::rayleigh_range_batch,
+        "divergence_half_angle_batch" => ricemath_paraxial::divergence_half_angle_batch,
+        _ => return Err(format!("unknown batch function: {f}").into()),
+    };
     let [a, b, c] = args else {
         return Err("batch needs three arguments".into());
     };
     let mut out = [Ok(T::ZERO)];
-    match f {
-        "rayleigh_range_batch" => {
-            ricemath_paraxial::rayleigh_range_batch(&[*a], &[*b], &[*c], &mut out)?;
-        }
-        "divergence_half_angle_batch" => {
-            ricemath_paraxial::divergence_half_angle_batch(&[*a], &[*b], &[*c], &mut out)?;
-        }
-        _ => return Err(format!("unknown batch function: {f}").into()),
-    }
+    batch(&[*a], &[*b], &[*c], &mut out)?;
     Ok(out[0]?)
 }
 
