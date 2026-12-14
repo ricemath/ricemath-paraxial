@@ -14,33 +14,44 @@ fn heading(name: &str) -> Option<usize> {
     None
 }
 
-/// Given the README, when read, then the crate name comes first and a description follows.
+/// Given the README, when read, then the crate name comes first, then the Languages line, then a description before Install.
 #[test]
 fn first_line_is_crate_name_then_description() {
-    let mut lines = README.lines();
+    let mut lines = README.lines().filter(|line| !line.trim().is_empty());
     assert_eq!(lines.next(), Some("# ricemath-paraxial"));
-    let first_text = lines.find(|line| !line.trim().is_empty()).unwrap();
+    assert!(lines.next().unwrap().starts_with("**Languages:**"));
+    let first_text = lines.next().unwrap();
     assert!(
         !first_text.starts_with('#'),
-        "description must follow the title"
+        "description must follow the Languages line"
     );
-    assert!(first_text.contains("paraxial optics"));
+    assert!(first_text.contains("light"));
 }
 
-/// Given the README, when read, then Install, Example and Citations come in this order.
+/// Given the README, when read, then the main sections come in the agreed order.
 #[test]
 fn main_headings_are_in_order() {
-    let install = heading("## Install").expect("## Install");
-    let example = heading("## Example").expect("## Example");
-    let citations = heading("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example && example < citations);
-    assert!(README[install..example].contains("cargo add ricemath-paraxial"));
-    if let Some(other) = heading("## Other languages") {
-        assert!(
-            example < other,
-            "## Other languages must come after ## Example"
-        );
+    let names = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut previous = 0;
+    for name in names {
+        let at = heading(name).unwrap_or_else(|| panic!("missing {name}"));
+        assert!(at > previous, "{name} out of order");
+        previous = at;
     }
+    let install = heading("## Install").unwrap();
+    let quick = heading("## Quick start").unwrap();
+    assert!(README[install..quick].contains("cargo add ricemath-paraxial"));
+    assert!(heading("## Other languages").is_none());
 }
 
 /// Given the README, when searched, then it has no repository-work or publish-state text.
@@ -58,44 +69,5 @@ fn no_repository_work_text() {
         "ready for the",
     ] {
         assert!(!README.contains(banned), "README contains {banned:?}");
-    }
-}
-
-/// Given the README, when read, then each language has a header with a status and its document link.
-#[test]
-fn other_languages_have_status_and_link() {
-    let start = heading("## Other languages").expect("## Other languages");
-    let end = heading("## Citations and licence").unwrap();
-    let section = &README[start..end];
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let mut previous = 0;
-    for (header, document) in languages {
-        let at = heading(header).unwrap_or_else(|| panic!("missing {header}"));
-        assert!(
-            at > start && at < end && at > previous,
-            "{header} out of order"
-        );
-        previous = at;
-        let body = section[at - start..].lines().skip(1);
-        let body: Vec<_> = body.take_while(|line| !line.starts_with('#')).collect();
-        let body = body.join("\n");
-        assert!(
-            body.contains(&format!("[{document}]({document})")),
-            "{header} link"
-        );
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header} status"
-        );
-        assert!(body.contains("The repository of this crate also contains"));
     }
 }
