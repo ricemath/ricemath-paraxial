@@ -110,6 +110,7 @@ procedure Check_API with SPARK_Mode => Off is
 
    package Caller is new AUnit.Test_Caller (Fixture);
 
+   function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Tests : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;

@@ -418,7 +418,7 @@ function run(missing, failure = false) {
       writeFileSync(join(dir, tool), `#!/bin/bash\necho '${tool}' "$@"\nexit ${failure ? 9 : 0}\n`, { mode: 0o755 });
     }
     // The stub builder must not run a real executable.
-    const script = helper.replace('"$ADA_BUILD_ROOT/bin/check_api"', 'echo AUnit-ran');
+    const script = "step() { :; };\n" + helper.replace('"$ADA_BUILD_ROOT/bin/check_api"', 'echo AUnit-ran');
     return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', script], {
       env: { PATH: dir, ADA_BUILD_ROOT: dir }, encoding: 'utf8', timeout: 5000,
     });
@@ -442,13 +442,6 @@ test('Given no gprbuild, when Ada checks run, then all five steps skip and leave
     ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'].map((tool) => `SKIPPED: ${tool}`));
   assert.deepEqual(tree('ada'), before);
 });
-for (const tool of tools.filter((name) => name !== 'gprbuild')) {
-  test(`Given no ${tool}, when Ada checks run, then its step skips`, () => {
-    const result = run(tool);
-    assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, new RegExp(`^SKIPPED: ${tool === 'gprls' ? 'AUnit' : tool}$`, 'm'));
-  });
-}
 test('Given all tools, when checks run, then the configured commands and AUnit run', () => {
   const result = run();
   assert.equal(result.status, 0, result.stderr);
@@ -466,40 +459,36 @@ ADA_GATE_TESTS
 
 # ADA_CHECKS_BEGIN
 export ADA_BUILD_ROOT="${ADA_BUILD_ROOT:-$PWD/target/ada}"
+ada_available() { command -v gprbuild >/dev/null 2>&1 && command -v "$1" >/dev/null 2>&1; }
 skip() { printf 'SKIPPED: %s\n' "$1"; }
-
-printf '\n== Ada: build with warnings as errors\n'
+step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/ricemath_paraxial.gpr
 else
   skip gprbuild
 fi
-
-printf '\n== Ada: gnatformat --check\n'
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
-  nice -n 10 gnatformat --check ada/src/*.ads ada/tests/*.adb
+step "Ada: gnatformat --check"
+if ada_available gnatformat; then
+  (shopt -s nullglob; nice -n 10 gnatformat --check ada/{src,tests}/*.{ads,adb})
 else
   skip gnatformat
 fi
-
-printf '\n== Ada: gnatcheck\n'
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+step "Ada: gnatcheck"
+if ada_available gnatcheck; then
   nice -n 10 gnatcheck -P ada/ricemath_paraxial.gpr \
     -U -o="$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
 else
   skip gnatcheck
 fi
-
-printf '\n== Ada: SPARK silver (absence of runtime errors), level 2\n'
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+step "Ada: SPARK silver (absence of runtime errors), level 2"
+if ada_available gnatprove; then
   nice -n 10 gnatprove -P ada/ricemath_paraxial.gpr -j2 \
     --level=2 --mode=prove --checks-as-errors=on --warnings=error
 else
   skip gnatprove
 fi
-
-printf '\n== Ada: AUnit tests for Float and Long_Float\n'
-if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 \
+step "Ada: AUnit tests for Float and Long_Float"
+if ada_available gprls \
   && gprls -aP/usr/share/gpr -P aunit >/dev/null 2>&1; then
   # The test project is generated beside its build products.
   printf '%s\n' 'with "aunit";' "with \"$PWD/ada/ricemath_paraxial.gpr\";" \

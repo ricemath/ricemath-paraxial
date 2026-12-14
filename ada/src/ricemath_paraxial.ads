@@ -126,5 +126,4 @@ is
    end Instances;
    package Single renames Instances.Single;
    package Double renames Instances.Double;
-
 end Ricemath_Paraxial;
