@@ -8,3 +8,4 @@ All seven Perl test files pass (19,973 checks); the standalone tarball test pass
 Perltidy and podchecker pass. The first full gate exited 2; rerunning with direct tool output to identify the failed check without reading service logs.
 The direct gate rerun has passed lint, Rust tests, no_std, C replay, release workflow, and C smoke checks; it is continuing through the language bindings.
 Gate failed before Perl: the launcher git shim corrupts git archive binary output. Using /usr/bin/git only for the read-only archive command on the next gate run.
+- 2026-12-14T20:05:17Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: docs/worker-notes/demand-bd7e0000f1b542c28f7fda242b0badf8.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/Paraxial.pm, perl/lib/Math/RiceMath/Paraxial/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t, perl/t/03-part3.t.
