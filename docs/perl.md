@@ -15,14 +15,27 @@ Each function takes plain numbers and gives back a number or a clear error.
 
 ## Install
 
-This module is in this repository. It is not on CPAN. You build it from a checkout.
+Install the module from CPAN with `cpanm`:
+
+```sh
+cpanm Math::RiceMath::Paraxial
+```
+
+The CPAN page is at <https://metacpan.org/pod/Math::RiceMath::Paraxial>.
+
+The CPAN distribution holds the Perl code and not the native library. Get the native library in one of these ways:
+
+- Download a prebuilt C library from <https://github.com/ricemath/ricemath-paraxial/releases>. Unpack it. Set `RICEMATH_PARAXIAL_LIB` to the full path of the library file.
+- Install the C library in a system library folder. The module finds it without `RICEMATH_PARAXIAL_LIB`.
+- Build the C library from a checkout. The steps are below.
+
+The requirements are:
 
 - **Perl:** version 5.20 or newer.
 - **Perl module:** `FFI::Platypus`, version 2.00 or newer. It is the only run-time dependency. It lets Perl call the C library.
 - **Platforms:** Linux (the library file ends in `.so`) and macOS (the file ends in `.dylib`).
-- **Native library:** you build it with Cargo. A Perl distribution tarball holds the Perl code and not the native library.
 
-Build the library from the repository root:
+To work from a source checkout, you build the native library with Cargo. Build the library from the repository root:
 
 ```sh
 cargo build --release -p ricemath-paraxial-capi

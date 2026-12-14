@@ -78,6 +78,35 @@ if ( -f "$dist/META.json" ) {
     );
 }
 
+# Given the CPAN workflow, when read, then it triggers on tags and manual runs only as specified.
+my $workflow = "$dist/../.github/workflows/cpan.yml";
+if ( -f $workflow ) {
+    my $yml = read_text($workflow);
+    ok( $yml =~ /^\s*tags:\s*\[\s*"v[*]",\s*"perl-v[*]"\s*\]/xms,
+        'workflow triggers on v* and perl-v* tags' );
+    ok( $yml =~ /^\s*workflow_dispatch:/xms, 'workflow triggers on workflow_dispatch' );
+    ok( $yml =~ /ricemath-paraxial-capi/xms, 'workflow builds ricemath-paraxial-capi' );
+    ok( $yml =~ /make\s+test/xms,            'workflow tests the unpacked tarball' );
+    ok( $yml =~ /fastapi[.]metacpan[.]org\/v1\/release\//xms,
+        'workflow checks MetaCPAN for duplicates'
+    );
+    ok( $yml =~ /environment:\s*cpan\b/xms, 'publish job uses environment cpan' );
+
+    # The upload step must sit in the publish job, after its tag-only condition.
+    my ($publish) = $yml =~ /^\s{2}publish:\n(.*)\z/xms;
+    ok( defined $publish, 'publish job exists' );
+    my $gate
+        = q{github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))};
+    like( $publish // q{}, qr/\Qif: $gate\E/xms, 'publish runs on tag pushes only' );
+    like(
+        $publish // q{},
+        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/xms,
+        'cpan-upload is in the publish job'
+    );
+    unlike( $yml =~ /^\s{2}test:\n(.*?)^\s{2}publish:/xms ? $1 : q{},
+        qr/cpan-upload/xms, 'test job never uploads' );
+}
+
 done_testing();
 
 1;
