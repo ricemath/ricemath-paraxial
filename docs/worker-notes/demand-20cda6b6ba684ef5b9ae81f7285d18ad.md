@@ -3,3 +3,5 @@ Read the plan and existing integration before changing behavior; write regressio
 Run focused Node tests and the declared project gate, retaining generated metadata only through its generator.
 Record any offline source or tool limitation without inventing documentation or reference data.
 The merged add-in implementation passes its five focused tests; checking the gate and adding regressions for missing runtime resources and malformed manifest XML before fixes.
+Three new manifest regressions failed on the merged implementation (unquoted attribute, unresolved resource, empty URL); implemented rejection and removed the missing-wasm skip per the later owner rule. The gate is running.
+All nine focused add-in tests now pass. Checking TypeScript, ESLint, and Prettier while the full gate runs; required public Microsoft documentation is absent locally and network access is forbidden, so a source-input request is needed for that remaining review.
