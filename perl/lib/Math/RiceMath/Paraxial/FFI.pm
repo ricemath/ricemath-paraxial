@@ -3,7 +3,7 @@ package Math::RiceMath::Paraxial::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Carp           qw(croak);
+use Carp qw(croak);
 use FFI::Platypus 2.00;
 use FFI::Platypus::Record ();
 use FFI::Platypus::Buffer qw(scalar_to_buffer);

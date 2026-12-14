@@ -2,8 +2,8 @@ package Math::RiceMath::Paraxial;
 use 5.020;
 use strict;
 use warnings;
-use Symbol   qw(qualify_to_ref);
-use Exporter qw(import);
+use Symbol         qw(qualify_to_ref);
+use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Paraxial::FFI;
@@ -28,59 +28,63 @@ sub _first_library {
 
 sub _library_in {
     my (@directories) = @_;
-    return _first_library(map {
-        my $directory = $_;
-        map { File::Spec->catfile($directory, $_) } _library_names($^O)
-    } @directories);
+    return _first_library(
+        map {
+            my $directory = $_;
+            map { File::Spec->catfile( $directory, $_ ) } _library_names($^O)
+        } @directories
+    );
 }
 
 sub _library_missing {
     my ($selected) = @_;
-    my $names = join ', ', _library_names($^O);
-    Math::RiceMath::Paraxial::Error::LibraryNotFound->throw({
-        reason => "Cannot load RICEMATH_PARAXIAL_LIB=" . ($selected // q{})
-            . "; expected $names in installed library paths or target/release. "
-            . 'Get a C archive at https://github.com/ricemath/ricemath-paraxial/releases'
-    });
+    my $names      = join ', ', _library_names($^O);
+    Math::RiceMath::Paraxial::Error::LibraryNotFound->throw(
+        {         reason => "Cannot load RICEMATH_PARAXIAL_LIB="
+                . ( $selected // q{} )
+                . "; expected $names in installed library paths or target/release. "
+                . 'Get a C archive at https://github.com/ricemath/ricemath-paraxial/releases'
+        }
+    );
     return;
 }
 
 sub _alien_library {
     return eval {
         require Alien::RiceMath;
-        _first_library(Alien::RiceMath->dynamic_libs);
+        _first_library( Alien::RiceMath->dynamic_libs );
     };
 }
 
 sub _checklib_library {
     return eval {
         require FFI::CheckLib;
-        _first_library(FFI::CheckLib::find_lib(lib => 'ricemath_paraxial_capi'));
+        _first_library( FFI::CheckLib::find_lib( lib => 'ricemath_paraxial_capi' ) );
     };
 }
 
 sub _find_library {
     my $override = $ENV{RICEMATH_PARAXIAL_LIB};
-    if (defined $override && length $override) {
+    if ( defined $override && length $override ) {
         return _first_library($override) // _library_missing($override);
     }
     my $alien = _alien_library();
     return $alien if defined $alien;
-    my $share = _library_in(map {
-        File::Spec->catdir($_, qw(auto share dist Math-RiceMath-Paraxial))
-    } grep { !ref } @INC);
+    my $share
+        = _library_in( map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Paraxial) ) }
+        grep { !ref } @INC );
     return $share if defined $share;
     my $checked = _checklib_library();
     return $checked if defined $checked;
-    my @variables = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
-    my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+    my @variables   = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my $separator   = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
     my @directories = map { split $separator, $ENV{$_} // q{} } @variables;
-    my $system = _library_in(grep { length } @directories,
-        qw(/usr/local/lib /usr/lib /opt/homebrew/lib));
+    my $system
+        = _library_in( grep {length} @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
     return $system if defined $system;
     my $root = dirname(__FILE__);
     $root = dirname($root) for 1 .. 4;
-    return _library_in(File::Spec->catdir($root, qw(target release))) // _library_missing();
+    return _library_in( File::Spec->catdir( $root, qw(target release) ) ) // _library_missing();
 }
 
 for my $row (@Math::RiceMath::Paraxial::FFI::TABLE) {
