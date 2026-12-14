@@ -115,6 +115,8 @@ pub fn divergence_half_angle_batch<T: Float>(
 ///
 /// # Usage
 /// Use this to report the kernel used by the batch functions.
+/// # Errors
+/// This function cannot fail.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_paraxial::batch_kernel(), "scalar");

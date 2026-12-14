@@ -8,3 +8,4 @@ Updated user pages and added canonical Rust-only availability, with page-checker
 Reviewed all 49 public scalar candidates and recorded each selection or exclusion in docs/benchmarks.md for the launcher commit message. Strengthened tests to compare native f32/f64 bits and exact typed length diagnostics, including empty and multiple mismatches.
 The gate passed fixtures, specs, pages and rustdoc, then found report-dispatch lint errors. Split the batch report dispatch into a small helper and added required semicolons; rerunning lint and gate next.
 Clippy now passes for the full workspace and all targets. The full gate is running again; batch tests take under 0.1 seconds. README counts now distinguish the scalar functions and new Rust batch API.
+The second gate run passes workspace clippy, lint standard v1, C lint and documentation checks. Waiting for the remaining Rust, no_std, and binding checks; no fixture or dependency changes were made.
