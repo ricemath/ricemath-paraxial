@@ -139,7 +139,7 @@ Index of the functions:
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `distance` | `number` | m | length of the gap, in your length unit. | Any finite number. A negative number moves the ray backward. |
+| `distance` | `number` | m | length of the gap, in metres. | Any finite number. A negative number moves the ray backward. |
 
 **Result:** A ray matrix. Type: `Matrix`, a frozen object with these fields:
 
@@ -174,7 +174,7 @@ console.log(JSON.stringify(m.f64.propagation(0.5)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `focal_length` | `number` | m | focal length, in your length unit. | Any finite number except 0. A negative number is a diverging lens. |
+| `focal_length` | `number` | m | focal length, in metres. | Any finite number except 0. A negative number is a diverging lens. |
 
 **Result:** A ray matrix. Type: `Matrix`, a frozen object with these fields:
 
@@ -209,7 +209,7 @@ console.log(JSON.stringify(m.f64.thinLens(0.5)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvature` | `number` | 1/m | one divided by the mirror radius, in 1 per your length unit. | Any finite number. 0 is a flat mirror. |
+| `curvature` | `number` | 1/m | one divided by the mirror radius, in 1/m. | Any finite number. 0 is a flat mirror. |
 
 **Result:** A ray matrix. Type: `Matrix`, a frozen object with these fields:
 
@@ -244,7 +244,7 @@ console.log(JSON.stringify(m.f64.curvedMirror(0.4)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvature` | `number` | 1/m | one divided by the radius, in 1 per your length unit. | Any finite number. 0 is flat. |
+| `curvature` | `number` | 1/m | one divided by the radius, in 1/m. | Any finite number. 0 is flat. |
 | `index_before` | `number` | none | refractive index in front of the surface, above 0. | As in the meaning. |
 | `index_after` | `number` | none | refractive index behind the surface, above 0. | As in the meaning. |
 
@@ -317,8 +317,8 @@ console.log(JSON.stringify(m.f64.compose(m.f64.thinLens(0.5), m.f64.propagation(
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `length` | `number` | m | length of the rod, in your length unit. | Finite. |
-| `gradient` | `number` | 1/m | strength of the index change, in 1 per your length unit. | Finite. |
+| `length` | `number` | m | length of the rod, in metres. | Finite. |
+| `gradient` | `number` | 1/m | strength of the index change, in 1/m. | Finite. |
 
 **Result:** A ray matrix. Type: `Matrix`, a frozen object with these fields:
 
@@ -425,7 +425,7 @@ console.log(JSON.stringify(m.f64.systemMatrix([m.f64.thinLens(0.5), m.f64.propag
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `m` | `Matrix` | none | the system matrix, with finite elements. | As in the meaning. |
-| `ray` | `Ray` | rad | the start height, in your length unit, and the start slope, in radians. | Both are finite. |
+| `ray` | `Ray` | rad | the start height, in metres, and the start slope, in radians. | Both are finite. |
 
 **Result:** A ray with the new height and slope. Type: `Ray`, a frozen object with these fields:
 
@@ -458,7 +458,7 @@ console.log(JSON.stringify(m.f64.traceRay(m.f64.thinLens(0.5), { height: 0.01, s
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvature` | `number` | 1/m | one divided by the radius, in 1 per your length unit. | Finite. |
+| `curvature` | `number` | 1/m | one divided by the radius, in 1/m. | Finite. |
 | `index_before` | `number` | none | index before the surface, above 0. | As in the meaning. |
 | `index_after` | `number` | none | index after the surface, above 0. | As in the meaning. |
 | `ray` | `Ray` | none | the height and the tangent of the slope angle. | Both are finite. |
@@ -494,7 +494,7 @@ console.log(JSON.stringify(m.f64.realRefract(10, 1, 1.5, { height: 0.01, slope: 
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `distance` | `number` | m | length of the gap, in your length unit. | Finite. |
+| `distance` | `number` | m | length of the gap, in metres. | Finite. |
 | `ray` | `Ray` | none | the height and the tangent of the slope angle. | Both are finite. |
 
 **Result:** A ray at the end of the gap. Type: `Ray`, a frozen object with these fields:
@@ -558,11 +558,11 @@ console.log(JSON.stringify(m.f64.determinant(m.f64.thinLens(0.5))));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `waist_radius` | `number` | m | radius of the waist, in your length unit. | Finite and above 0. |
-| `wavelength` | `number` | m | vacuum wavelength, in the same unit. | Finite and above 0. |
+| `waist_radius` | `number` | m | radius of the waist, in metres. | Finite and above 0. |
+| `wavelength` | `number` | m | vacuum wavelength, in metres. | Finite and above 0. |
 | `index` | `number` | none | refractive index of the medium. | Finite and above 0. |
 
-**Result:** The Rayleigh range, in your length unit. Type: `number`.
+**Result:** The Rayleigh range, in metres. Type: `number`.
 
 **Errors:** It throws `ParaxialError` when an input is not finite or is not above 0, or the result is too large for the number type. Read `e.input` for the input field and `e.reason` for the cause, then correct that input. A wrong count of arguments throws the code `BAD_CALL`.
 
@@ -588,11 +588,11 @@ console.log(JSON.stringify(m.f64.rayleighRange(0.0005, 1.064e-6, 1)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `waist_radius` | `number` | m | radius at the waist, in your length unit. | Finite and above 0. |
-| `rayleigh_range` | `number` | m | the Rayleigh range, in the same unit. | Finite and above 0. |
-| `z` | `number` | m | distance from the waist, in the same unit. | Finite. Positive is after the waist. |
+| `waist_radius` | `number` | m | radius at the waist, in metres. | Finite and above 0. |
+| `rayleigh_range` | `number` | m | the Rayleigh range, in metres. | Finite and above 0. |
+| `z` | `number` | m | distance from the waist, in metres. | Finite. Positive is after the waist. |
 
-**Result:** The beam radius at `z`, in your length unit. Type: `number`.
+**Result:** The beam radius at `z`, in metres. Type: `number`.
 
 **Errors:** It throws `ParaxialError` when `waist_radius` or `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. Read `e.input` for the input field and `e.reason` for the cause, then correct that input. A wrong count of arguments throws the code `BAD_CALL`.
 
@@ -618,10 +618,10 @@ console.log(JSON.stringify(m.f64.beamRadius(0.0005, 0.74, 1)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `rayleigh_range` | `number` | m | the Rayleigh range, in your length unit. | Finite and above 0. |
-| `z` | `number` | m | distance from the waist, in the same unit. | Finite. |
+| `rayleigh_range` | `number` | m | the Rayleigh range, in metres. | Finite and above 0. |
+| `z` | `number` | m | distance from the waist, in metres. | Finite. |
 
-**Result:** The curvature, in 1 per your length unit. It is 0 at the waist. Type: `number`.
+**Result:** The curvature, in 1/m. It is 0 at the waist. Type: `number`.
 
 **Errors:** It throws `ParaxialError` when `rayleigh_range` is not finite or not above 0, or `z` is not finite. Read `e.input` for the input field and `e.reason` for the cause, then correct that input. A wrong count of arguments throws the code `BAD_CALL`.
 
@@ -647,8 +647,8 @@ console.log(JSON.stringify(m.f64.wavefrontCurvature(0.74, 1)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `rayleigh_range` | `number` | m | the Rayleigh range, in your length unit. | Finite and above 0. |
-| `z` | `number` | m | distance from the waist, in the same unit. | Finite. |
+| `rayleigh_range` | `number` | m | the Rayleigh range, in metres. | Finite and above 0. |
+| `z` | `number` | m | distance from the waist, in metres. | Finite. |
 
 **Result:** The phase, in radians. Type: `number`.
 
@@ -676,8 +676,8 @@ console.log(JSON.stringify(m.f64.gouyPhase(0.74, 1)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `waist_radius` | `number` | m | radius of the waist, in your length unit. | Finite and above 0. |
-| `wavelength` | `number` | m | vacuum wavelength, in the same unit. | Finite and above 0. |
+| `waist_radius` | `number` | m | radius of the waist, in metres. | Finite and above 0. |
+| `wavelength` | `number` | m | vacuum wavelength, in metres. | Finite and above 0. |
 | `index` | `number` | none | refractive index. | Finite and above 0. |
 
 **Result:** The half angle, in radians. Type: `number`.
@@ -706,9 +706,9 @@ console.log(JSON.stringify(m.f64.divergenceHalfAngle(0.0005, 1.064e-6, 1)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `beam_radius` | `number` | m | radius at the measured place, in your length unit. | Finite and above 0. |
-| `curvature` | `number` | 1/m | wave front curvature there, in 1 per your length unit. | Finite. |
-| `wavelength` | `number` | m | vacuum wavelength, in the same unit. | Finite and above 0. |
+| `beam_radius` | `number` | m | radius at the measured place, in metres. | Finite and above 0. |
+| `curvature` | `number` | 1/m | wave front curvature there, in 1/m. | Finite. |
+| `wavelength` | `number` | m | vacuum wavelength, in metres. | Finite and above 0. |
 | `index` | `number` | none | refractive index. | Finite and above 0. |
 
 **Result:** A waist: its radius and its distance from the measured place. Type: `Waist`, a frozen object with these fields:
@@ -742,12 +742,12 @@ console.log(JSON.stringify(m.f64.waistFromBeam(0.001, 0.5, 1.064e-6, 1)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `waist_radius` | `number` | m | radius of the waist, in your length unit. | Finite and above 0. |
-| `wavelength` | `number` | m | vacuum wavelength, in the same unit. | Finite and above 0. |
+| `waist_radius` | `number` | m | radius of the waist, in metres. | Finite and above 0. |
+| `wavelength` | `number` | m | vacuum wavelength, in metres. | Finite and above 0. |
 | `index` | `number` | none | refractive index. | Finite and above 0. |
 | `m2` | `number` | none | the M squared value. | Finite and at least 1. |
 
-**Result:** The Rayleigh range, in your length unit. Type: `number`.
+**Result:** The Rayleigh range, in metres. Type: `number`.
 
 **Errors:** It throws `ParaxialError` when an input is not finite or is not above 0, or `m2` is below 1. Read `e.input` for the input field and `e.reason` for the cause, then correct that input. A wrong count of arguments throws the code `BAD_CALL`.
 
@@ -773,8 +773,8 @@ console.log(JSON.stringify(m.f64.rayleighRangeM2(0.0005, 1.064e-6, 1, 1.3)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `waist_radius` | `number` | m | radius of the waist, in your length unit. | Finite and above 0. |
-| `wavelength` | `number` | m | vacuum wavelength, in the same unit. | Finite and above 0. |
+| `waist_radius` | `number` | m | radius of the waist, in metres. | Finite and above 0. |
+| `wavelength` | `number` | m | vacuum wavelength, in metres. | Finite and above 0. |
 | `index` | `number` | none | refractive index. | Finite and above 0. |
 | `m2` | `number` | none | the M squared value. | Finite and at least 1. |
 
@@ -804,8 +804,8 @@ console.log(JSON.stringify(m.f64.divergenceHalfAngleM2(0.0005, 1.064e-6, 1, 1.3)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `rayleigh_range` | `number` | m | the Rayleigh range, in your length unit. | Finite and above 0. |
-| `z` | `number` | m | distance from the waist, in the same unit. | Finite. |
+| `rayleigh_range` | `number` | m | the Rayleigh range, in metres. | Finite and above 0. |
+| `z` | `number` | m | distance from the waist, in metres. | Finite. |
 | `m` | `number (whole)` | none | mode number across, a whole number of 0 or more. | As in the meaning. |
 | `n` | `number (whole)` | none | mode number up and down, a whole number of 0 or more. | As in the meaning. |
 
@@ -835,8 +835,8 @@ console.log(JSON.stringify(m.f64.gouyPhaseHermiteGauss(0.74, 1, 2, 1)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `rayleigh_range` | `number` | m | the Rayleigh range, in your length unit. | Finite and above 0. |
-| `z` | `number` | m | distance from the waist, in the same unit. | Finite. |
+| `rayleigh_range` | `number` | m | the Rayleigh range, in metres. | Finite and above 0. |
+| `z` | `number` | m | distance from the waist, in metres. | Finite. |
 | `p` | `number (whole)` | none | ring number, a whole number of 0 or more. | As in the meaning. |
 | `l` | `number (whole)` | none | twist number, any whole number. | As in the meaning. |
 
@@ -904,7 +904,7 @@ console.log(JSON.stringify(m.f64.transformQ(m.f64.thinLens(0.5), { re: -0.2, im:
 | --- | --- | --- | --- | --- |
 | `m` | `Matrix` | none | the system matrix. | All elements are finite. |
 | `waist` | `Waist` | none | the waist before the system: its radius and its position. | As in the meaning. |
-| `wavelength` | `number` | m | vacuum wavelength, in your length unit. | Finite and above 0. |
+| `wavelength` | `number` | m | vacuum wavelength, in metres. | Finite and above 0. |
 | `index_in` | `number` | none | index before the system, above 0. | As in the meaning. |
 | `index_out` | `number` | none | index after the system, above 0. | As in the meaning. |
 
@@ -968,10 +968,10 @@ console.log(JSON.stringify(m.f64.modeOverlap({ re: 0, im: 0.74 }, { re: 0.1, im:
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `waist_in` | `number` | m | radius of the first waist, in your length unit. | Above 0. |
-| `waist_out` | `number` | m | radius of the wanted waist, in the same unit. | Above 0. |
-| `focal_length` | `number` | m | focal length of the lens, in the same unit. | Above 0. |
-| `wavelength` | `number` | m | vacuum wavelength, in the same unit. | Above 0. |
+| `waist_in` | `number` | m | radius of the first waist, in metres. | Above 0. |
+| `waist_out` | `number` | m | radius of the wanted waist, in metres. | Above 0. |
+| `focal_length` | `number` | m | focal length of the lens, in metres. | Above 0. |
+| `wavelength` | `number` | m | vacuum wavelength, in metres. | Above 0. |
 | `index` | `number` | none | refractive index. | Above 0. |
 
 **Result:** Two distances: from the first waist to the lens, and from the lens to the new waist. Type: `Pair`, a frozen array `[first, second]` of two numbers.
@@ -1002,8 +1002,8 @@ console.log(JSON.stringify(m.f64.modeMatchingDistances(0.0005, 0.0003, 0.5, 1.06
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `length` | `number` | m | distance between the mirrors, in your length unit. | Finite and above 0. |
-| `curvature` | `number` | 1/m | mirror curvature, in 1 per your length unit. | Finite. |
+| `length` | `number` | m | distance between the mirrors, in metres. | Finite and above 0. |
+| `curvature` | `number` | 1/m | mirror curvature, in 1/m. | Finite. |
 
 **Result:** The g number. Type: `number`.
 
@@ -1031,10 +1031,10 @@ console.log(JSON.stringify(m.f64.gParameter(0.3, 2.5)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `length` | `number` | m | distance between the mirrors, in your length unit. | Finite and above 0. |
-| `curvature_1` | `number` | 1/m | curvature of the first mirror, in 1 per your length unit. | Finite. |
-| `curvature_2` | `number` | 1/m | curvature of the second mirror, in 1 per your length unit. | Finite. |
-| `wavelength` | `number` | m | wavelength in the cavity, in the same length unit. | Finite and above 0. |
+| `length` | `number` | m | distance between the mirrors, in metres. | Finite and above 0. |
+| `curvature_1` | `number` | 1/m | curvature of the first mirror, in 1/m. | Finite. |
+| `curvature_2` | `number` | 1/m | curvature of the second mirror, in 1/m. | Finite. |
+| `wavelength` | `number` | m | wavelength in the cavity, in metres. | Finite and above 0. |
 
 **Result:** A waist: its radius and its distance from the first mirror. Type: `Waist`, a frozen object with these fields:
 
@@ -1067,10 +1067,10 @@ console.log(JSON.stringify(m.f64.cavityWaist(0.3, 2, 2, 1.064e-6)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `length` | `number` | m | distance between the mirrors, in your length unit. | Finite and above 0. |
-| `curvature_1` | `number` | 1/m | curvature of the first mirror, in 1 per your length unit. | Finite. |
-| `curvature_2` | `number` | 1/m | curvature of the second mirror, in 1 per your length unit. | Finite. |
-| `wavelength` | `number` | m | wavelength in the cavity, in the same length unit. | Finite and above 0. |
+| `length` | `number` | m | distance between the mirrors, in metres. | Finite and above 0. |
+| `curvature_1` | `number` | 1/m | curvature of the first mirror, in 1/m. | Finite. |
+| `curvature_2` | `number` | 1/m | curvature of the second mirror, in 1/m. | Finite. |
+| `wavelength` | `number` | m | wavelength in the cavity, in metres. | Finite and above 0. |
 
 **Result:** Two radii: on the first mirror and on the second mirror. Type: `Pair`, a frozen array `[first, second]` of two numbers.
 
@@ -1098,9 +1098,9 @@ console.log(JSON.stringify(m.f64.mirrorSpotRadii(0.3, 2, 2, 1.064e-6)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `length` | `number` | m | distance between the mirrors, in your length unit. | Finite and above 0. |
-| `curvature_1` | `number` | 1/m | curvature of the first mirror, in 1 per your length unit. | Finite. |
-| `curvature_2` | `number` | 1/m | curvature of the second mirror, in 1 per your length unit. | Finite. |
+| `length` | `number` | m | distance between the mirrors, in metres. | Finite and above 0. |
+| `curvature_1` | `number` | 1/m | curvature of the first mirror, in 1/m. | Finite. |
+| `curvature_2` | `number` | 1/m | curvature of the second mirror, in 1/m. | Finite. |
 
 **Result:** The phase, in radians. Type: `number`.
 
@@ -1222,9 +1222,9 @@ console.log(JSON.stringify(m.f64.roundTripGouy(rt)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvature_1` | `number` | 1/m | curvature of the first face, in 1 per your length unit. | Finite. |
-| `curvature_2` | `number` | 1/m | curvature of the second face, in 1 per your length unit. | Finite. |
-| `thickness` | `number` | m | thickness on the axis, in your length unit. | Finite. |
+| `curvature_1` | `number` | 1/m | curvature of the first face, in 1/m. | Finite. |
+| `curvature_2` | `number` | 1/m | curvature of the second face, in 1/m. | Finite. |
+| `thickness` | `number` | m | thickness on the axis, in metres. | Finite. |
 | `lens_index` | `number` | none | index of the glass, above 0. | As in the meaning. |
 | `medium_index` | `number` | none | index around the lens, above 0. | As in the meaning. |
 
@@ -1261,13 +1261,13 @@ console.log(JSON.stringify(m.f64.thickLensMatrix(10, -10, 0.005, 1.5, 1)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvature_1` | `number` | 1/m | curvature of the first face, in 1 per your length unit. | Finite. |
-| `curvature_2` | `number` | 1/m | curvature of the second face, in 1 per your length unit. | Finite. |
-| `thickness` | `number` | m | thickness on the axis, in your length unit. | Finite. |
+| `curvature_1` | `number` | 1/m | curvature of the first face, in 1/m. | Finite. |
+| `curvature_2` | `number` | 1/m | curvature of the second face, in 1/m. | Finite. |
+| `thickness` | `number` | m | thickness on the axis, in metres. | Finite. |
 | `lens_index` | `number` | none | index of the glass, above 0. | As in the meaning. |
 | `medium_index` | `number` | none | index around the lens, above 0. | As in the meaning. |
 
-**Result:** The focal length, in your length unit. Type: `number`.
+**Result:** The focal length, in metres. Type: `number`.
 
 **Errors:** It throws `ParaxialError` when an input is not valid, or the lens has no power (it is afocal) so the focal length is infinite. Read `e.input` for the input field and `e.reason` for the cause, then correct that input. A wrong count of arguments throws the code `BAD_CALL`.
 
@@ -1293,8 +1293,8 @@ console.log(JSON.stringify(m.f64.thickLensFocalLength(10, -10, 0.005, 1.5, 1)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `focal_length` | `number` | m | focal length, in your length unit. | Finite and not 0. |
-| `object_distance` | `number` | m | distance from the object to the lens, in the same unit. | Finite. |
+| `focal_length` | `number` | m | focal length, in metres. | Finite and not 0. |
+| `object_distance` | `number` | m | distance from the object to the lens, in metres. | Finite. |
 
 **Result:** An image: its distance behind the lens and its magnification. Type: `Image`, a frozen object with these fields:
 
@@ -1388,10 +1388,10 @@ console.log(JSON.stringify(m.f64.partialDispersion(1.529, 1.5168, 1.5224, 1.5143
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `focal_length` | `number` | m | focal length, in your length unit. | Finite and not 0. |
+| `focal_length` | `number` | m | focal length, in metres. | Finite and not 0. |
 | `abbe` | `number` | none | Abbe number of the glass. | Finite and not 0. |
 
-**Result:** The focus shift, in your length unit. Type: `number`.
+**Result:** The focus shift, in metres. Type: `number`.
 
 **Errors:** It throws `ParaxialError` when an input is not finite or is 0, or the result is not finite. Read `e.input` for the input field and `e.reason` for the cause, then correct that input. A wrong count of arguments throws the code `BAD_CALL`.
 
@@ -1417,7 +1417,7 @@ console.log(JSON.stringify(m.f64.axialColour(0.1, 64)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `power` | `number` | 1/m | the wanted power of the pair, in 1 per your length unit. | Finite and not 0. |
+| `power` | `number` | 1/m | the wanted power of the pair, in 1/m. | Finite and not 0. |
 | `abbe_1` | `number` | none | Abbe number of the first glass. | Finite and not 0. |
 | `abbe_2` | `number` | none | Abbe number of the second glass. | Finite, not 0 and not equal to `abbe_1`. |
 
@@ -1447,13 +1447,13 @@ console.log(JSON.stringify(m.f64.achromatPowers(10, 64, 36)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `focal_length` | `number` | m | focal length of the pair, in your length unit. | Finite and not 0. |
+| `focal_length` | `number` | m | focal length of the pair, in metres. | Finite and not 0. |
 | `partial_1` | `number` | none | partial dispersion of the first glass. | Finite. |
 | `abbe_1` | `number` | none | Abbe number of the first glass. | Finite and not 0. |
 | `partial_2` | `number` | none | partial dispersion of the second glass. | Finite. |
 | `abbe_2` | `number` | none | Abbe number of the second glass. | Finite, not 0 and not equal to `abbe_1`. |
 
-**Result:** The focus shift that stays, in your length unit. Type: `number`.
+**Result:** The focus shift that stays, in metres. Type: `number`.
 
 **Errors:** It throws `ParaxialError` when an input is not valid, the two Abbe numbers are equal, or the result is not finite. Read `e.input` for the input field and `e.reason` for the cause, then correct that input. A wrong count of arguments throws the code `BAD_CALL`.
 
@@ -1522,7 +1522,7 @@ console.log(JSON.stringify(m.f64.cardinalPoints(m.f64.thickLensMatrix(10, -10, 0
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `m` | `Matrix` | none | the system matrix, from the object plane to the image plane. | All elements are finite. |
-| `object_distance` | `number` | m | distance from the front of the system to the object, in your length unit. | Finite. |
+| `object_distance` | `number` | m | distance from the front of the system to the object, in metres. | Finite. |
 
 **Result:** An image: its distance and its magnification. Type: `Image`, a frozen object with these fields:
 
@@ -1555,9 +1555,9 @@ console.log(JSON.stringify(m.f64.systemImage(m.f64.thinLens(0.1), 0.2)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `power` | `number` | 1/m | the power of the system, in 1 per your length unit. | Finite and not 0. |
-| `front_principal_point` | `number` | m | place of the front principal point, in your length unit. | Finite. |
-| `back_principal_point` | `number` | m | place of the back principal point, in the same unit. | Finite. |
+| `power` | `number` | 1/m | the power of the system, in 1/m. | Finite and not 0. |
+| `front_principal_point` | `number` | m | place of the front principal point, in metres. | Finite. |
+| `back_principal_point` | `number` | m | place of the back principal point, in metres. | Finite. |
 | `index_in` | `number` | none | index in front. | Finite and above 0. |
 | `index_out` | `number` | none | index behind. | Finite and above 0. |
 
@@ -1596,7 +1596,7 @@ console.log(JSON.stringify(m.f64.matrixFromCardinal(2, 0, 0, 1, 1)));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvature` | `number` | 1/m | curvature of the surface, in 1 per your length unit. | Finite. |
+| `curvature` | `number` | 1/m | curvature of the surface, in 1/m. | Finite. |
 | `index_before` | `number` | none | index before the surface, above 0. | As in the meaning. |
 | `index_after` | `number` | none | index after the surface, above 0. | As in the meaning. |
 | `marginal` | `Ray` | none | the marginal ray (a ray from the axis point at the edge of the opening), as height and slope. | Finite. |
@@ -1636,9 +1636,9 @@ console.log(JSON.stringify(m.f64.surfaceSeidel(10, 1, 1.5, { height: 0.01, slope
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvatures` | `number[]` | 1/m | a list with the curvature of each surface, in 1 per your length unit. | Finite. |
+| `curvatures` | `number[]` | 1/m | a list with the curvature of each surface, in 1/m. | Finite. |
 | `indices` | `number[]` | none | a list with the index after each surface. | Above 0. |
-| `gaps` | `number[]` | m | a list with the distance from each surface to the next one, in your length unit. | Finite. |
+| `gaps` | `number[]` | m | a list with the distance from each surface to the next one, in metres. | Finite. |
 | `marginal` | `Ray` | none | the marginal ray at the first surface. | As in the meaning. |
 | `chief` | `Ray` | none | the chief ray at the first surface. | As in the meaning. |
 
@@ -1713,11 +1713,11 @@ console.log(JSON.stringify(m.f64.stopShiftSeidel(m.f64.surfaceSeidel(10, 1, 1.5,
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `power` | `number` | 1/m | power of the lens, in 1 per your length unit. | Finite and not 0. |
+| `power` | `number` | 1/m | power of the lens, in 1/m. | Finite and not 0. |
 | `lens_index` | `number` | none | index of the glass. | Finite and above 1. |
 | `shape` | `number` | none | the shape factor of the lens. | Finite. |
 | `position` | `number` | none | the object position factor. | Finite. |
-| `height` | `number` | m | marginal ray height at the lens, in your length unit. | Finite. |
+| `height` | `number` | m | marginal ray height at the lens, in metres. | Finite. |
 | `lagrange` | `number` | none | the Lagrange invariant of the system. | Finite. |
 
 **Result:** The five Seidel sums for the lens. Type: `SeidelSums`, a frozen object with these fields:
