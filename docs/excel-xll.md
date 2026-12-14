@@ -126,7 +126,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.TRANSFORM_Q({1, 0.5, 0, 1}, {0, 1}) -> PENDING
+=PARAXIAL.TRANSFORM_Q({1, 0.5, 0, 1}, {0, 1}) -> {0.5, 1}
 ```
 
 - **Method:** The q law: the new q is (A q + B) divided by (C q + D).
@@ -152,7 +152,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.WAIST_AFTER_SYSTEM({1, 0, -10, 1}, {0.001, 0}, 1.064e-06, 1, 1) -> PENDING
+=PARAXIAL.WAIST_AFTER_SYSTEM({1, 0, -10, 1}, {0.001, 0}, 1.064e-06, 1, 1) -> {3.38487642893e-05, 0.0998854261156}
 ```
 
 - **Method:** The q law is applied to the beam at the waist, and the new waist is read from the result.
@@ -176,7 +176,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.CARDINAL_POINTS({1, 0, -10, 1}, 1, 1) -> PENDING
+=PARAXIAL.CARDINAL_POINTS({1, 0, -10, 1}, 1, 1) -> {10, -0.1, 0.1, -0, -0, -0, -0}
 ```
 
 - **Method:** The points are read from the elements of the matrix and the two indices.
@@ -199,7 +199,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.G_PARAMETER(0.5, 2) -> PENDING
+=PARAXIAL.G_PARAMETER(0.5, 2) -> 0
 ```
 
 - **Method:** One minus the length times the curvature.
@@ -221,7 +221,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.PROPAGATION(0.2) -> PENDING
+=PARAXIAL.PROPAGATION(0.2) -> {1, 0.2, 0, 1}
 ```
 
 - **Method:** The height grows by the slope times the distance, and the slope stays the same.
@@ -243,7 +243,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.THIN_LENS(0.1) -> PENDING
+=PARAXIAL.THIN_LENS(0.1) -> {1, 0, -10, 1}
 ```
 
 - **Method:** The height stays the same and the slope changes by minus the height divided by the focal length.
@@ -265,7 +265,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.CURVED_MIRROR(2) -> PENDING
+=PARAXIAL.CURVED_MIRROR(2) -> {1, 0, -4, 1}
 ```
 
 - **Method:** The slope changes by minus two times the curvature times the height.
@@ -289,7 +289,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.CURVED_INTERFACE(10, 1, 1.5) -> PENDING
+=PARAXIAL.CURVED_INTERFACE(10, 1, 1.5) -> {1, 0, -3.33333333333, 0.666666666667}
 ```
 
 - **Method:** Snell's law for small angles gives a slope change from the curvature and the two indices.
@@ -312,7 +312,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.COMPOSE({1, 0, -10, 1}, {1, 0.2, 0, 1}) -> PENDING
+=PARAXIAL.COMPOSE({1, 0, -10, 1}, {1, 0.2, 0, 1}) -> {1, 0.2, -10, -1}
 ```
 
 - **Method:** The two matrices are multiplied, with `second` on the left.
@@ -335,7 +335,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.TRACE_RAY({1, 0, -10, 1}, {0.001, 0}) -> PENDING
+=PARAXIAL.TRACE_RAY({1, 0, -10, 1}, {0.001, 0}) -> {0.001, -0.01}
 ```
 
 - **Method:** The matrix is multiplied by the height and slope of the ray.
@@ -357,7 +357,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.DETERMINANT({1, 0, -10, 1}) -> PENDING
+=PARAXIAL.DETERMINANT({1, 0, -10, 1}) -> 1
 ```
 
 - **Method:** The product of the two diagonal elements minus the product of the other two.
@@ -381,7 +381,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.RAYLEIGH_RANGE(0.001, 1.064e-06, 1) -> PENDING
+=PARAXIAL.RAYLEIGH_RANGE(0.001, 1.064e-06, 1) -> 2.95262467443
 ```
 
 - **Method:** Pi times the waist radius squared times the index, divided by the wavelength.
@@ -405,7 +405,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.BEAM_RADIUS(0.001, 2.95, 1) -> PENDING
+=PARAXIAL.BEAM_RADIUS(0.001, 2.95, 1) -> 0.00105589275438
 ```
 
 - **Method:** The waist radius times the square root of one plus the square of `z` over the Rayleigh range.
@@ -428,7 +428,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.WAVEFRONT_CURVATURE(2.95, 1) -> PENDING
+=PARAXIAL.WAVEFRONT_CURVATURE(2.95, 1) -> 0.103066220046
 ```
 
 - **Method:** `z` divided by the sum of `z` squared and the Rayleigh range squared.
@@ -451,7 +451,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.GOUY_PHASE(2.95, 1) -> PENDING
+=PARAXIAL.GOUY_PHASE(2.95, 1) -> 0.32682665293
 ```
 
 - **Method:** The arc tangent of `z` divided by the Rayleigh range.
@@ -475,7 +475,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.DIVERGENCE_HALF_ANGLE(0.001, 1.064e-06, 1) -> PENDING
+=PARAXIAL.DIVERGENCE_HALF_ANGLE(0.001, 1.064e-06, 1) -> 0.0003386817189
 ```
 
 - **Method:** The wavelength divided by pi, the index and the waist radius.
@@ -500,7 +500,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.WAIST_FROM_BEAM(0.002, 5, 1.064e-06, 1) -> PENDING
+=PARAXIAL.WAIST_FROM_BEAM(0.002, 5, 1.064e-06, 1) -> {3.38633168603e-05, -0.199942663789}
 ```
 
 - **Method:** The q parameter is built from the radius and the curvature, and the waist is read from it.
@@ -525,7 +525,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.CAVITY_WAIST(0.5, 1, 1, 1.064e-06) -> PENDING
+=PARAXIAL.CAVITY_WAIST(0.5, 1, 1, 1.064e-06) -> {0.000382953634507, 0.25}
 ```
 
 - **Method:** The waist comes from the g numbers of the two mirrors.
@@ -549,7 +549,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.GOUY_PHASE_ONE_PASS(0.5, 1, 1) -> PENDING
+=PARAXIAL.GOUY_PHASE_ONE_PASS(0.5, 1, 1) -> 1.0471975512
 ```
 
 - **Method:** The arc cosine of the signed square root of the product of the two g numbers.
@@ -575,7 +575,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.THICK_LENS_MATRIX(10, -10, 0.005, 1.5, 1) -> PENDING
+=PARAXIAL.THICK_LENS_MATRIX(10, -10, 0.005, 1.5, 1) -> {0.983333333333, 0.00333333333333, -9.91666666667, 0.983333333333}
 ```
 
 - **Method:** The matrices of the first face, the glass and the second face are multiplied.
@@ -601,7 +601,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.THICK_LENS_FOCAL_LENGTH(10, -10, 0.005, 1.5, 1) -> PENDING
+=PARAXIAL.THICK_LENS_FOCAL_LENGTH(10, -10, 0.005, 1.5, 1) -> 0.100840336134
 ```
 
 - **Method:** The focal length is minus one divided by the C element of the thick lens matrix, times the medium index.
@@ -624,7 +624,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.THIN_LENS_IMAGE(0.1, 0.2) -> PENDING
+=PARAXIAL.THIN_LENS_IMAGE(0.1, 0.2) -> {0.2, -1}
 ```
 
 - **Method:** The thin lens equation: one over the image distance equals one over the focal length minus one over the object distance.
@@ -650,7 +650,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.SURFACE_SEIDEL(10, 1, 1.5, {0.01, 0}, {0.005, 0.01}) -> PENDING
+=PARAXIAL.SURFACE_SEIDEL(10, 1, 1.5, {0.01, 0}, {0.005, 0.01}) -> {2.22222222222e-06, 1.33333333333e-06, 8e-07, 3.33333333333e-08, 5e-07}
 ```
 
 - **Method:** The third-order formulas of Seidel for a spherical surface.
@@ -675,7 +675,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.MIRROR_SPOT_RADII(0.5, 1, 1, 1.064e-06) -> PENDING
+=PARAXIAL.MIRROR_SPOT_RADII(0.5, 1, 1, 1.064e-06) -> {0.00044219676794, 0.00044219676794}
 ```
 
 - **Method:** The radii come from the g numbers of the two mirrors and the wavelength.
@@ -697,7 +697,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.SYSTEM_MATRIX({1, 0.2, 0, 1; 1, 0, -10, 1}) -> PENDING
+=PARAXIAL.SYSTEM_MATRIX({1, 0.2, 0, 1; 1, 0, -10, 1}) -> {1, 0.2, -10, -1}
 ```
 
 - **Method:** The matrices are multiplied in order, with the first part on the right.
@@ -721,7 +721,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.ABBE_NUMBER(1.5168, 1.5224, 1.5143) -> PENDING
+=PARAXIAL.ABBE_NUMBER(1.5168, 1.5224, 1.5143) -> 63.8024691358
 ```
 
 - **Method:** The index at d minus 1, divided by the index at F minus the index at C.
@@ -746,7 +746,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.PARTIAL_DISPERSION(1.5293, 1.5224, 1.5224, 1.5143) -> PENDING
+=PARAXIAL.PARTIAL_DISPERSION(1.5293, 1.5224, 1.5224, 1.5143) -> 0.851851851852
 ```
 
 - **Method:** The index difference of the two chosen colours divided by the index at F minus the index at C.
@@ -769,7 +769,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.AXIAL_COLOUR(0.1, 64.17) -> PENDING
+=PARAXIAL.AXIAL_COLOUR(0.1, 64.17) -> 0.00155836060464
 ```
 
 - **Method:** The focal length divided by the Abbe number.
@@ -795,7 +795,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.SECONDARY_SPECTRUM(0.1, 0.5349, 64.17, 0.5987, 36.37) -> PENDING
+=PARAXIAL.SECONDARY_SPECTRUM(0.1, 0.5349, 64.17, 0.5987, 36.37) -> -0.000229496402878
 ```
 
 - **Method:** The focal length times the difference of the partial dispersions divided by the difference of the Abbe numbers.
@@ -818,7 +818,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.GRIN_MEDIUM(0.01, 100) -> PENDING
+=PARAXIAL.GRIN_MEDIUM(0.01, 100) -> {0.540302305868, 0.00841470984808, -84.1470984808, 0.540302305868}
 ```
 
 - **Method:** The ray path in the rod is a sine wave, and the matrix holds sine and cosine terms of the gradient times the length.
@@ -843,7 +843,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.REAL_REFRACT(10, 1, 1.5, {0.01, 0.02}) -> PENDING
+=PARAXIAL.REAL_REFRACT(10, 1, 1.5, {0.01, 0.02}) -> {0.0100201919102, -0.0202015950548}
 ```
 
 - **Method:** Snell's law is applied to the true angle of the ray with the surface.
@@ -866,7 +866,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.REAL_TRANSFER(0.1, {0.01, 0.02}) -> PENDING
+=PARAXIAL.REAL_TRANSFER(0.1, {0.01, 0.02}) -> {0.012, 0.02}
 ```
 
 - **Method:** The height grows by the tangent of the slope times the distance.
@@ -889,7 +889,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.STOP_SHIFT_SEIDEL({0.1, 0.2, 0.3, 0.4, 0.5}, 0.5) -> PENDING
+=PARAXIAL.STOP_SHIFT_SEIDEL({0.1, 0.2, 0.3, 0.4, 0.5}, 0.5) -> {0.1, 0.25, 0.525, 0.4, 1.3125}
 ```
 
 - **Method:** The chief ray is changed by `e` times the marginal ray, and the sums follow from the Seidel shift formulas.
@@ -916,7 +916,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.THIN_LENS_SEIDEL(10, 1.5, 0.5, 0, 0.01, 0.001) -> PENDING
+=PARAXIAL.THIN_LENS_SEIDEL(10, 1.5, 0.5, 0, 0.01, 0.001) -> {2.83333333333e-05, 8.33333333333e-06, 1e-05, 6.66666666667e-06, 0}
 ```
 
 - **Method:** The thin lens formulas for the Seidel sums use the power, the index, the shape and the position.
@@ -939,7 +939,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 <!-- xll-example -->
 ```text
-=PARAXIAL.BEST_FORM_SHAPE(1.5, 0) -> PENDING
+=PARAXIAL.BEST_FORM_SHAPE(1.5, 0) -> -0
 ```
 
 - **Method:** The shape that sets the spherical sum to its smallest value.
