@@ -15,8 +15,10 @@ WriteMakefile(
     LICENSE          => 'mit',
     META_MERGE       => {
         'meta-spec' => { version => 2 },
-        license     => [qw(apache_2_0)],
-        resources   => {
+
+        # MakeMaker merges LICENSE => 'mit' into this list.
+        license   => [qw(apache_2_0)],
+        resources => {
             homepage   => 'https://github.com/ricemath/ricemath-paraxial/blob/HEAD/docs/perl.md',
             repository => {
                 type => 'git',

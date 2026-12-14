@@ -8,3 +8,4 @@ Added discovery order, optional-provider, and CPAN metadata checks. Initial lint
 Focused checks now cover all platform names and staged discovery; preparing native build and standalone tarball verification. Tests use core temporary files and Test2 only, with no network.
 Native release build passed. Perl lint now passes; optional CheckLib mock needs an add/override distinction. Started the full gate and repository Perl suite.
 Full gate prerequisite checks passed and Rust checks are in progress. Corrected optional-provider mock setup; running the exact standalone gate stage independently to expose packaging failures early.
+Standalone run exposed MakeMaker annotations in MANIFEST and duplicate MIT metadata. Switched manifest parsing to the core parser and adjusted the license merge to account for MakeMaker's MIT entry. Optional discovery now returns scalar undef on failure.
