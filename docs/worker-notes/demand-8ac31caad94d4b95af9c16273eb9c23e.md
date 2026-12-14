@@ -8,3 +8,5 @@ Corrected fixture paths to the repository tests directory and added explicit mis
 The focused run showed the original fixture path was correct; reverted the path change and retained the added edge-case tests. Re-running replay with completed native artifacts.
 Replay passed all six scenarios in 0.66 seconds: 1392 bound f64 rows, exact native bits or mapped errors; tsc, eslint and prettier are clean.
 Kept the complete Excel row below the 400-line limit by retaining targeted sentinel, second-mode-order and multirow-matrix regressions; checking missing-results failure separately.
+The complete Excel change is 400 added lines versus its dependency. Clarified round-trip determinant-one and nonzero-B requirements from the Rust docs; the full gate continues through Rust validation.
+All nine focused Excel tests pass (2.43 seconds total, replay 0.09 seconds); missing-results run correctly fails with zero skips. Full gate has reached C bindings.

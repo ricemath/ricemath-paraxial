@@ -78,7 +78,6 @@ export function mode_matching_distances(
       .map((value: number): number[] => [value]),
   );
 }
-
 function integer(value: number, min = 0, max = 4294967295): number {
   if (!Number.isInteger(value) || value < min || value > max)
     throw new ParaxialError(STATUS.BAD_CALL, "bad_call", "", "mode order out of range");
@@ -169,20 +168,20 @@ export function gouy_phase_one_pass(
   return call(() => engine().f64.gouyPhaseOnePass(length, curvature_1, curvature_2));
 }
 /** Find half the trace of a stable round-trip matrix. @customfunction ROUND_TRIP_STABILITY
- * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
+ * @param m Finite [a,b,c,d], determinant one, b nonzero; a,d dimensionless, b length, c inverse length.
  * @returns Dimensionless half-trace in (-1,1). */
 export function round_trip_stability(m: number[][]): number {
   return call(() => engine().f64.roundTripStability(m.flat()));
 }
 /** Find the stable round-trip eigenmode. @customfunction ROUND_TRIP_Q
- * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
+ * @param m Finite [a,b,c,d], determinant one, b nonzero; a,d dimensionless, b length, c inverse length.
  * @returns One row [re,im], lengths; im positive. */
 export function round_trip_q(m: number[][]): number[][] {
   return call(() => row(engine().f64.roundTripQ(m.flat())));
 }
 /** Find the stable round-trip Gouy phase. @customfunction ROUND_TRIP_GOUY
- * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
- * @returns Round-trip phase, radians in (0,2*pi). */
+ * @param m Finite [a,b,c,d], determinant one, b nonzero; a,d dimensionless, b length, c inverse length.
+ * @returns Round-trip phase, radians in [0,2*pi). */
 export function round_trip_gouy(m: number[][]): number {
   return call(() => engine().f64.roundTripGouy(m.flat()));
 }
