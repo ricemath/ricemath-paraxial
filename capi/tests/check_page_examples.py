@@ -4,22 +4,43 @@ Usage: python3 -I capi/tests/check_page_examples.py <page> <static-library>
 A block ```c followed by "Printed:" and a block ```text is one example. A block without
 `int main` is put in a main function. The gate runs this check.
 """
+import asyncio
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-PAIR = re.compile(r"```c\n((?:(?!```).)*)```\n\nPrinted:\n\n```text\n((?:(?!```).)*)```", re.S)
-WRAP = '#include "ricemath_paraxial.h"\n#include <inttypes.h>\n#include <stdio.h>\n\nint main(void)\n{\n%s    return 0;\n}\n'
+PAIR = re.compile(
+    r"```c\n((?:(?!```).)*)```\n\nPrinted:\n\n"
+    r"```text\n((?:(?!```).)*)```",
+    re.DOTALL,
+)
+WRAP = (
+    '#include "ricemath_paraxial.h"\n#include <inttypes.h>\n#include <stdio.h>\n\n'
+    "int main(void)\n{\n%s    return 0;\n}\n"
+)
 
 
 def program(block: str) -> str:
     """Give a complete C program for one block."""
     if "int main" in block:
         return block
-    return WRAP % "".join("    " + line + "\n" if line else "\n" for line in block.split("\n")).rstrip(" ")
+    body = "".join("    " + line + "\n" if line else "\n" for line in block.split("\n"))
+    return WRAP % body.rstrip(" ")
+
+
+class CommandError(RuntimeError):
+    """A command ended with a code that is not 0."""
+
+
+async def execute(cmd: list[str]) -> str:
+    """Run a command and give its standard output. Raise when it fails."""
+    proc = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.PIPE)
+    out, _ = await proc.communicate()
+    if proc.returncode:
+        raise CommandError(cmd[0], proc.returncode)
+    return out.decode("utf-8")
 
 
 def run_block(block: str, library: str) -> str:
@@ -27,10 +48,13 @@ def run_block(block: str, library: str) -> str:
     with tempfile.TemporaryDirectory() as tmp:
         src, exe = Path(tmp) / "ex.c", Path(tmp) / "ex"
         src.write_text(program(block), encoding="utf-8")
-        cmd = ["cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I",
-               str(ROOT / "capi/include"), str(src), library, "-ldl", "-lpthread", "-lm", "-o", str(exe)]
-        subprocess.run(cmd, check=True)
-        return subprocess.run([str(exe)], check=True, capture_output=True, text=True).stdout
+        cmd = [
+            "cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic",
+            "-I", str(ROOT / "capi/include"), str(src), library,
+            "-ldl", "-lpthread", "-lm", "-o", str(exe),
+        ]
+        asyncio.run(execute(cmd))
+        return asyncio.run(execute([str(exe)]))
 
 
 def main() -> int:
@@ -42,7 +66,8 @@ def main() -> int:
         actual = run_block(block, sys.argv[2])
         if actual != shown:
             faults += 1
-            print("page example differs:\n" + block + "page:\n" + shown + "actual:\n" + actual, file=sys.stderr)
+            report = "page example differs:\n" + block + "page:\n" + shown
+            print(report + "actual:\n" + actual, file=sys.stderr)
     if len(pairs) < 50:
         print(f"only {len(pairs)} examples found", file=sys.stderr)
         faults += 1
