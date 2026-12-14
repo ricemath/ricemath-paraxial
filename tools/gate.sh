@@ -461,32 +461,19 @@ ADA_GATE_TESTS
 export ADA_BUILD_ROOT="${ADA_BUILD_ROOT:-$PWD/target/ada}"
 ada_available() { command -v gprbuild >/dev/null 2>&1 && command -v "$1" >/dev/null 2>&1; }
 skip() { printf 'SKIPPED: %s\n' "$1"; }
+ada_run() {
+  if ada_available "$1"; then nice -n 10 "$@"; else skip "$1"; fi
+}
 step "Ada: build with warnings as errors"
-if command -v gprbuild >/dev/null 2>&1; then
-  nice -n 10 gprbuild -p -j2 -P ada/ricemath_paraxial.gpr
-else
-  skip gprbuild
-fi
+ada_run gprbuild -p -j2 -P ada/ricemath_paraxial.gpr
 step "Ada: gnatformat --check"
-if ada_available gnatformat; then
-  (shopt -s nullglob; nice -n 10 gnatformat --check ada/{src,tests}/*.{ads,adb})
-else
-  skip gnatformat
-fi
+(shopt -s nullglob; ada_run gnatformat --check ada/{src,tests}/*.{ads,adb})
 step "Ada: gnatcheck"
-if ada_available gnatcheck; then
-  nice -n 10 gnatcheck -P ada/ricemath_paraxial.gpr \
-    -U -o="$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
-else
-  skip gnatcheck
-fi
+ada_run gnatcheck -P ada/ricemath_paraxial.gpr \
+  -U -o="$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
 step "Ada: SPARK silver (absence of runtime errors), level 2"
-if ada_available gnatprove; then
-  nice -n 10 gnatprove -P ada/ricemath_paraxial.gpr -j2 \
-    --level=2 --mode=prove --checks-as-errors=on --warnings=error
-else
-  skip gnatprove
-fi
+ada_run gnatprove -P ada/ricemath_paraxial.gpr -j2 \
+  --level=2 --mode=prove --checks-as-errors=on --warnings=error
 step "Ada: AUnit tests for Float and Long_Float"
 if ada_available gprls \
   && gprls -aP/usr/share/gpr -P aunit >/dev/null 2>&1; then
