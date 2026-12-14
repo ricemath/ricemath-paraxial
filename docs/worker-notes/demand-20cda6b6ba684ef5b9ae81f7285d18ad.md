@@ -16,3 +16,4 @@ Verified the built register script, relative wasm wrapper, and wasm binary exist
 All 5746 ctypes Python tests passed. The full gate is building PyO3 before the remaining Perl/MATLAB/XLL and final Excel checks; the add-in implementation and focused verification are already passing.
 PyO3 debug build, clippy, and its 28 tests passed. The gate is building its release wheel; no task source or generated metadata changed during verification.
 The PyO3 wheel built and its seven installed-package tests passed. Perl syntax and lint checks passed; waiting for the remaining gate stages before recording the final outcome.
+All 20420 Perl tests passed. MATLAB generated-file and lint checks passed, and its rare-status decoder passed nine codes; waiting for XLL and the gate's own Excel checks.
