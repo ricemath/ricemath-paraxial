@@ -16,3 +16,4 @@ C documentation examples and WebAssembly replay pass; wasm compared 6,658 fixtur
 Go lint reports zero issues despite read-only cache warnings. The full gate is running Go race tests and benchmarks before the remaining language checks.
 - 2026-12-14T21:39:03Z launcher: no commit for 62 s; 703 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/benchmarks.md, docs/c-api.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-f7a2f5de31bd4dd19f1bcb03fa3ac899.md, examples/validation_report.rs, go/README.md, python/README.md.
 Go race tests and benchmarks pass. The gate is now cross-building the Go bindings; implementation and required documentation are complete, with only the full gate still in progress.
+Go cross-builds and standalone-module tests pass. The gate reported namespace lint diagnostics in two unchanged Python tests and continued into Python package tests; no out-of-scope files were changed.
