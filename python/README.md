@@ -1525,6 +1525,12 @@ Newest first. The [full changelog](https://github.com/ricemath/ricemath-paraxial
 
 ## Help
 
+More documents:
+
+- [Install guide](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/python-install.md): install steps and checks.
+- [Wheels](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/python-wheels.md): which platforms have a ready package.
+- [Python notes](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/python-notes.md): more notes for Python users.
+
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-paraxial/issues).
 
 ---

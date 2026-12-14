@@ -18,6 +18,7 @@ DESCRIPTION_LIMIT = 120
 EXAMPLE_PAIR = re.compile(
     r"^( *)```python\n(.*?)^\1```\n\n\1```text\n(.*?)^\1```\n", re.DOTALL | re.MULTILINE
 )
+FUNCTIONS = {n.removesuffix("_f32") for n in rp.__all__ if n[0].islower()}
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 
 
@@ -40,7 +41,7 @@ def run_example(code: str) -> subprocess.CompletedProcess[str]:
 def test_every_example_prints_the_documented_output() -> None:
     """Given the README, when each example runs, then it prints the block after it."""
     pairs = EXAMPLE_PAIR.findall(README)
-    require(len(pairs) >= 2 + len(rp.__all__) // 2, f"too few examples: {len(pairs)}")
+    require(len(pairs) >= len(FUNCTIONS), f"too few examples: {len(pairs)}")
     for indent, code, expected in pairs:
         code, expected = (textwrap.dedent(indent + text) for text in (code, expected))
         result = run_example(code)
@@ -77,7 +78,7 @@ def test_each_function_section_has_each_field() -> None:
     """Given each function section, when read, then it has every field in order."""
     parts = re.split(r"^#### `(\w+)`\n", README, flags=re.MULTILINE)[1:]
     names = parts[0::2]
-    require(len(names) >= len(rp.__all__) // 2, "too few function sections")
+    require(set(names) == FUNCTIONS, "function sections differ from the public functions")
     for name, body in zip(names, parts[1::2], strict=True):
         body = body.split("\n## ", 1)[0].split("\n### ", 1)[0]
         positions = [body.find(f"**{field}:**") for field in FIELDS]
