@@ -10,11 +10,9 @@ type Argument = number | number[][];
 type Binding = (...args: Argument[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Binding>;
 const required =
-  "cardinal_points system_image matrix_from_cardinal g_parameter cavity_waist mirror_spot_radii gouy_phase_one_pass round_trip_stability round_trip_q round_trip_gouy rayleigh_range beam_radius wavefront_curvature gouy_phase divergence_half_angle waist_from_beam rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss thick_lens_matrix thick_lens_focal_length thin_lens_image".split(
-    " ",
-  );
+  "cardinal_points system_image matrix_from_cardinal g_parameter cavity_waist mirror_spot_radii gouy_phase_one_pass round_trip_stability round_trip_q round_trip_gouy rayleigh_range beam_radius wavefront_curvature gouy_phase divergence_half_angle waist_from_beam rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss thick_lens_matrix thick_lens_focal_length thin_lens_image";
 await test("Given part 2, when exports are inspected, then all 23 functions exist", () => {
-  for (const name of required) assert.equal(typeof bindings[name], "function", name);
+  for (const name of required.split(" ")) assert.equal(typeof bindings[name], "function", name);
 });
 const rows = results();
 const path = process.env.RICEMATH_PARAXIAL_WASM;

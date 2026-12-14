@@ -84,9 +84,7 @@ function integer(value: number, min = 0, max = 4294967295): number {
     throw new ParaxialError(STATUS.BAD_CALL, "bad_call", "", "mode order out of range");
   return value;
 }
-function row(value: object): number[][] {
-  return [Object.values(value) as number[]];
-}
+const row = (value: object): number[][] => [Object.values(value) as number[]];
 /** Find system power and cardinal coordinates. @customfunction CARDINAL_POINTS
  * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
  * @param index_in Finite positive input index, dimensionless.
