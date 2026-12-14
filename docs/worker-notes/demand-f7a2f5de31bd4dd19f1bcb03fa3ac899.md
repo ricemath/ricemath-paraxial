@@ -19,3 +19,4 @@ Go race tests and benchmarks pass. The gate is now cross-building the Go binding
 Go cross-builds and standalone-module tests pass. The gate reported namespace lint diagnostics in two unchanged Python tests and continued into Python package tests; no out-of-scope files were changed.
 All 5,746 ctypes Python package tests pass. The pyo3 build also completed; the gate continues with its checks and wheel validation.
 Pyo3 lint and all 28 pyo3 tests pass. The local wheel was built successfully; waiting for installed-wheel replay and the final binding checks.
+Installed-wheel tests pass. Perl reports 19,983 tests successful; MATLAB lint and rare-status decoder tests pass. Waiting for the remaining Octave and Excel checks.
