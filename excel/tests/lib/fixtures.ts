@@ -15,8 +15,12 @@ export function decode(text: string): number[] {
 }
 export function fixtures(rows: string[][]): Map<string, string[]> {
   const source = new Map<string, string[]>();
-  const names = new Set(rows.map((row: string[]): string => (row[3] ?? "").split(":")[0] ?? ""));
-  for (const name of names) {
+  const names = new Set(
+    rows.map((row: string[]): string => `${row[1] ?? ""}:${(row[3] ?? "").split(":")[0] ?? ""}`),
+  );
+  for (const key of names) {
+    const [precision, stem] = key.split(":");
+    const name = `${stem ?? ""}${precision === "f32" ? "_f32" : ""}`;
     assert.match(name, /^[a-z0-9_]+$/);
     const folder = name.startsWith("values") ? "fixtures" : "data";
     const lines = readFileSync(
@@ -25,7 +29,7 @@ export function fixtures(rows: string[][]): Map<string, string[]> {
     ).split("\n");
     lines.forEach((line: string, index: number): void => {
       if (line && !line.startsWith("#") && !line.startsWith("function\t"))
-        source.set(`${name}:${String(index + 1)}`, line.split("\t"));
+        source.set(`${precision ?? ""}:${stem ?? ""}:${String(index + 1)}`, line.split("\t"));
     });
   }
   return source;

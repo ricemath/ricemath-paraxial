@@ -41,7 +41,7 @@ await test("Given results, when bound functions run, then bits or mapped errors 
     assert.ok(id && label && args && expected && status && field);
     const name = native.functionNames[Number(id)];
     assert.ok(name);
-    assert.equal(source.get(label)?.[0], name, label);
+    assert.equal(source.get(`f64:${label}`)?.[0], name, label);
     const fn = bindings[name];
     if (!fn) {
       unbound.set(name, (unbound.get(name) ?? 0) + 1);
@@ -53,7 +53,7 @@ await test("Given results, when bound functions run, then bits or mapped errors 
       if (Array.isArray(out))
         assert.deepEqual(
           out.map((r: number[]): number => r.length),
-          name === "mirror_spot_radii" || name === "mode_matching_distances"
+          ["mirror_spot_radii", "mode_matching_distances"].includes(name)
             ? decode(expected).map((): number => 1)
             : [decode(expected).length],
         );
