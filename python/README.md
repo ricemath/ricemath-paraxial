@@ -87,6 +87,9 @@ The [specifications](https://github.com/ricemath/ricemath-paraxial/tree/main/spe
 Each function below also has an `_f32` form, for example `thin_lens_f32`. It rounds the inputs to f32 and calculates in f32.
 Each example in this page imports the package as `rp`.
 
+The Rust crate has seven more functions that this package does not have yet.
+Not in this language: matrix_power, rayleigh_range_m2, divergence_half_angle_m2, gouy_phase_hermite_gauss, gouy_phase_laguerre_gauss, achromat_powers, system_seidel
+
 | Group | Functions |
 | --- | --- |
 | Ray matrices | [`propagation`](#propagation), [`thin_lens`](#thin_lens), [`curved_mirror`](#curved_mirror), [`curved_interface`](#curved_interface), [`grin_medium`](#grin_medium), [`thick_lens_matrix`](#thick_lens_matrix), [`compose`](#compose), [`system_matrix`](#system_matrix), [`determinant`](#determinant), [`matrix_from_cardinal`](#matrix_from_cardinal) |
@@ -103,7 +106,8 @@ Each example in this page imports the package as `rp`.
 
 #### `propagation`
 
-- **In plain words:** Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
+**In plain words:** Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
+
 - **Call:** `rp.propagation(distance: float) -> RayMatrix`. The `_f32` form is `rp.propagation_f32` with the same arguments.
 - **Inputs:**
 
@@ -135,7 +139,8 @@ Each example in this page imports the package as `rp`.
 
 #### `thin_lens`
 
-- **In plain words:** Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
+**In plain words:** Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
+
 - **Call:** `rp.thin_lens(focal_length: float) -> RayMatrix`. The `_f32` form is `rp.thin_lens_f32` with the same arguments.
 - **Inputs:**
 
@@ -163,7 +168,8 @@ Each example in this page imports the package as `rp`.
 
 #### `curved_mirror`
 
-- **In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
+**In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
+
 - **Call:** `rp.curved_mirror(curvature: float) -> RayMatrix`. The `_f32` form is `rp.curved_mirror_f32` with the same arguments.
 - **Inputs:**
 
@@ -191,7 +197,8 @@ Each example in this page imports the package as `rp`.
 
 #### `curved_interface`
 
-- **In plain words:** Gives the matrix for one curved surface between two materials. Use it for one face of a lens.
+**In plain words:** Gives the matrix for one curved surface between two materials. Use it for one face of a lens.
+
 - **Call:** `rp.curved_interface(curvature: float, index_before: float, index_after: float) -> RayMatrix`. The `_f32` form is `rp.curved_interface_f32` with the same arguments.
 - **Inputs:**
 
@@ -221,7 +228,8 @@ Each example in this page imports the package as `rp`.
 
 #### `grin_medium`
 
-- **In plain words:** Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. Use it to follow light through such a rod.
+**In plain words:** Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. Use it to follow light through such a rod.
+
 - **Call:** `rp.grin_medium(length: float, gradient: float) -> RayMatrix`. The `_f32` form is `rp.grin_medium_f32` with the same arguments.
 - **Inputs:**
 
@@ -251,7 +259,8 @@ Each example in this page imports the package as `rp`.
 
 #### `thick_lens_matrix`
 
-- **In plain words:** Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
+**In plain words:** Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
+
 - **Call:** `rp.thick_lens_matrix(curvature_1: float, curvature_2: float, thickness: float, lens_index: float, medium_index: float) -> RayMatrix`. The `_f32` form is `rp.thick_lens_matrix_f32` with the same arguments.
 - **Inputs:**
 
@@ -284,7 +293,8 @@ Each example in this page imports the package as `rp`.
 
 #### `compose`
 
-- **In plain words:** Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
+**In plain words:** Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
+
 - **Call:** `rp.compose(second: RayMatrix, first: RayMatrix) -> RayMatrix`. The `_f32` form is `rp.compose_f32` with the same arguments.
 - **Inputs:**
 
@@ -314,7 +324,8 @@ Each example in this page imports the package as `rp`.
 
 #### `system_matrix`
 
-- **In plain words:** Joins a list of parts into one matrix. Use it for a whole system, such as a lens and a gap.
+**In plain words:** Joins a list of parts into one matrix. Use it for a whole system, such as a lens and a gap.
+
 - **Call:** `rp.system_matrix(elements: Sequence[RayMatrix]) -> RayMatrix`. The `_f32` form is `rp.system_matrix_f32` with the same arguments.
 - **Inputs:**
 
@@ -343,7 +354,8 @@ Each example in this page imports the package as `rp`.
 
 #### `determinant`
 
-- **In plain words:** Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
+**In plain words:** Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
+
 - **Call:** `rp.determinant(m: RayMatrix) -> float`. The `_f32` form is `rp.determinant_f32` with the same arguments.
 - **Inputs:**
 
@@ -371,7 +383,8 @@ Each example in this page imports the package as `rp`.
 
 #### `matrix_from_cardinal`
 
-- **In plain words:** Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
+**In plain words:** Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
+
 - **Call:** `rp.matrix_from_cardinal(power: float, front_principal_point: float, back_principal_point: float, index_in: float, index_out: float) -> RayMatrix`. The `_f32` form is `rp.matrix_from_cardinal_f32` with the same arguments.
 - **Inputs:**
 
@@ -407,7 +420,8 @@ Each example in this page imports the package as `rp`.
 
 #### `trace_ray`
 
-- **In plain words:** Follows one ray through a system. Use it to find the height and slope of a ray after the system.
+**In plain words:** Follows one ray through a system. Use it to find the height and slope of a ray after the system.
+
 - **Call:** `rp.trace_ray(m: RayMatrix, ray: Ray) -> Ray`. The `_f32` form is `rp.trace_ray_f32` with the same arguments.
 - **Inputs:**
 
@@ -439,7 +453,8 @@ Each example in this page imports the package as `rp`.
 
 #### `real_refract`
 
-- **In plain words:** Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
+**In plain words:** Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
+
 - **Call:** `rp.real_refract(curvature: float, index_before: float, index_after: float, ray: Ray) -> Ray`. The `_f32` form is `rp.real_refract_f32` with the same arguments.
 - **Inputs:**
 
@@ -471,7 +486,8 @@ Each example in this page imports the package as `rp`.
 
 #### `real_transfer`
 
-- **In plain words:** Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
+**In plain words:** Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
+
 - **Call:** `rp.real_transfer(distance: float, ray: Ray) -> Ray`. The `_f32` form is `rp.real_transfer_f32` with the same arguments.
 - **Inputs:**
 
@@ -504,7 +520,8 @@ Each example in this page imports the package as `rp`.
 
 #### `rayleigh_range`
 
-- **In plain words:** Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
+**In plain words:** Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
+
 - **Call:** `rp.rayleigh_range(waist_radius: float, wavelength: float, index: float) -> float`. The `_f32` form is `rp.rayleigh_range_f32` with the same arguments.
 - **Inputs:**
 
@@ -534,7 +551,8 @@ Each example in this page imports the package as `rp`.
 
 #### `beam_radius`
 
-- **In plain words:** Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
+**In plain words:** Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
+
 - **Call:** `rp.beam_radius(waist_radius: float, rayleigh_range: float, z: float) -> float`. The `_f32` form is `rp.beam_radius_f32` with the same arguments.
 - **Inputs:**
 
@@ -564,7 +582,8 @@ Each example in this page imports the package as `rp`.
 
 #### `wavefront_curvature`
 
-- **In plain words:** Tells you how much the wave front of a beam bends at a given distance from the waist. Use it to match a beam to a mirror.
+**In plain words:** Tells you how much the wave front of a beam bends at a given distance from the waist. Use it to match a beam to a mirror.
+
 - **Call:** `rp.wavefront_curvature(rayleigh_range: float, z: float) -> float`. The `_f32` form is `rp.wavefront_curvature_f32` with the same arguments.
 - **Inputs:**
 
@@ -592,7 +611,8 @@ Each example in this page imports the package as `rp`.
 
 #### `gouy_phase`
 
-- **In plain words:** Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
+**In plain words:** Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
+
 - **Call:** `rp.gouy_phase(rayleigh_range: float, z: float) -> float`. The `_f32` form is `rp.gouy_phase_f32` with the same arguments.
 - **Inputs:**
 
@@ -620,7 +640,8 @@ Each example in this page imports the package as `rp`.
 
 #### `divergence_half_angle`
 
-- **In plain words:** Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
+**In plain words:** Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
+
 - **Call:** `rp.divergence_half_angle(waist_radius: float, wavelength: float, index: float) -> float`. The `_f32` form is `rp.divergence_half_angle_f32` with the same arguments.
 - **Inputs:**
 
@@ -649,7 +670,8 @@ Each example in this page imports the package as `rp`.
 
 #### `waist_from_beam`
 
-- **In plain words:** Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
+**In plain words:** Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
+
 - **Call:** `rp.waist_from_beam(beam_radius: float, curvature: float, wavelength: float, index: float) -> Waist`. The `_f32` form is `rp.waist_from_beam_f32` with the same arguments.
 - **Inputs:**
 
@@ -686,7 +708,8 @@ Each example in this page imports the package as `rp`.
 
 #### `transform_q`
 
-- **In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
+**In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
+
 - **Call:** `rp.transform_q(m: RayMatrix, q: Complex) -> Complex`. The `_f32` form is `rp.transform_q_f32` with the same arguments.
 - **Inputs:**
 
@@ -718,7 +741,8 @@ Each example in this page imports the package as `rp`.
 
 #### `waist_after_system`
 
-- **In plain words:** Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
+**In plain words:** Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
+
 - **Call:** `rp.waist_after_system(m: RayMatrix, waist: Waist, wavelength: float, index_in: float, index_out: float) -> Waist`. The `_f32` form is `rp.waist_after_system_f32` with the same arguments.
 - **Inputs:**
 
@@ -751,7 +775,8 @@ Each example in this page imports the package as `rp`.
 
 #### `mode_overlap`
 
-- **In plain words:** Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
+**In plain words:** Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
+
 - **Call:** `rp.mode_overlap(q1: Complex, q2: Complex) -> float`. The `_f32` form is `rp.mode_overlap_f32` with the same arguments.
 - **Inputs:**
 
@@ -780,7 +805,8 @@ Each example in this page imports the package as `rp`.
 
 #### `mode_matching_distances`
 
-- **In plain words:** Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
+**In plain words:** Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
+
 - **Call:** `rp.mode_matching_distances(waist_in: float, waist_out: float, focal_length: float, wavelength: float, index: float) -> tuple[float, float]`. The `_f32` form is `rp.mode_matching_distances_f32` with the same arguments.
 - **Inputs:**
 
@@ -815,7 +841,8 @@ Each example in this page imports the package as `rp`.
 
 #### `g_parameter`
 
-- **In plain words:** Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
+**In plain words:** Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
+
 - **Call:** `rp.g_parameter(length: float, curvature: float) -> float`. The `_f32` form is `rp.g_parameter_f32` with the same arguments.
 - **Inputs:**
 
@@ -843,7 +870,8 @@ Each example in this page imports the package as `rp`.
 
 #### `cavity_waist`
 
-- **In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
+**In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
+
 - **Call:** `rp.cavity_waist(length: float, curvature_1: float, curvature_2: float, wavelength: float) -> Waist`. The `_f32` form is `rp.cavity_waist_f32` with the same arguments.
 - **Inputs:**
 
@@ -875,7 +903,8 @@ Each example in this page imports the package as `rp`.
 
 #### `mirror_spot_radii`
 
-- **In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
+**In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
+
 - **Call:** `rp.mirror_spot_radii(length: float, curvature_1: float, curvature_2: float, wavelength: float) -> tuple[float, float]`. The `_f32` form is `rp.mirror_spot_radii_f32` with the same arguments.
 - **Inputs:**
 
@@ -906,7 +935,8 @@ Each example in this page imports the package as `rp`.
 
 #### `gouy_phase_one_pass`
 
-- **In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
+**In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
+
 - **Call:** `rp.gouy_phase_one_pass(length: float, curvature_1: float, curvature_2: float) -> float`. The `_f32` form is `rp.gouy_phase_one_pass_f32` with the same arguments.
 - **Inputs:**
 
@@ -936,7 +966,8 @@ Each example in this page imports the package as `rp`.
 
 #### `round_trip_stability`
 
-- **In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
+**In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
+
 - **Call:** `rp.round_trip_stability(m: RayMatrix) -> float`. The `_f32` form is `rp.round_trip_stability_f32` with the same arguments.
 - **Inputs:**
 
@@ -964,7 +995,8 @@ Each example in this page imports the package as `rp`.
 
 #### `round_trip_q`
 
-- **In plain words:** Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
+**In plain words:** Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
+
 - **Call:** `rp.round_trip_q(m: RayMatrix) -> Complex`. The `_f32` form is `rp.round_trip_q_f32` with the same arguments.
 - **Inputs:**
 
@@ -993,7 +1025,8 @@ Each example in this page imports the package as `rp`.
 
 #### `round_trip_gouy`
 
-- **In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
+**In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
+
 - **Call:** `rp.round_trip_gouy(m: RayMatrix) -> float`. The `_f32` form is `rp.round_trip_gouy_f32` with the same arguments.
 - **Inputs:**
 
@@ -1024,7 +1057,8 @@ Each example in this page imports the package as `rp`.
 
 #### `thick_lens_focal_length`
 
-- **In plain words:** Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
+**In plain words:** Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
+
 - **Call:** `rp.thick_lens_focal_length(curvature_1: float, curvature_2: float, thickness: float, lens_index: float, medium_index: float) -> float`. The `_f32` form is `rp.thick_lens_focal_length_f32` with the same arguments.
 - **Inputs:**
 
@@ -1056,7 +1090,8 @@ Each example in this page imports the package as `rp`.
 
 #### `thin_lens_image`
 
-- **In plain words:** Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
+**In plain words:** Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
+
 - **Call:** `rp.thin_lens_image(focal_length: float, object_distance: float) -> Image`. The `_f32` form is `rp.thin_lens_image_f32` with the same arguments.
 - **Inputs:**
 
@@ -1088,7 +1123,8 @@ Each example in this page imports the package as `rp`.
 
 #### `system_image`
 
-- **In plain words:** Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
+**In plain words:** Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
+
 - **Call:** `rp.system_image(m: RayMatrix, object_distance: float) -> Image`. The `_f32` form is `rp.system_image_f32` with the same arguments.
 - **Inputs:**
 
@@ -1118,7 +1154,8 @@ Each example in this page imports the package as `rp`.
 
 #### `cardinal_points`
 
-- **In plain words:** Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
+**In plain words:** Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
+
 - **Call:** `rp.cardinal_points(m: RayMatrix, index_in: float, index_out: float) -> CardinalPoints`. The `_f32` form is `rp.cardinal_points_f32` with the same arguments.
 - **Inputs:**
 
@@ -1159,7 +1196,8 @@ Each example in this page imports the package as `rp`.
 
 #### `surface_seidel`
 
-- **In plain words:** Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
+**In plain words:** Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
+
 - **Call:** `rp.surface_seidel(curvature: float, index_before: float, index_after: float, marginal: Ray, chief: Ray) -> SeidelSums`. The `_f32` form is `rp.surface_seidel_f32` with the same arguments.
 - **Inputs:**
 
@@ -1197,7 +1235,8 @@ Each example in this page imports the package as `rp`.
 
 #### `stop_shift_seidel`
 
-- **In plain words:** Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
+**In plain words:** Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
+
 - **Call:** `rp.stop_shift_seidel(sums: SeidelSums, e: float) -> SeidelSums`. The `_f32` form is `rp.stop_shift_seidel_f32` with the same arguments.
 - **Inputs:**
 
@@ -1227,7 +1266,8 @@ Each example in this page imports the package as `rp`.
 
 #### `thin_lens_seidel`
 
-- **In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
+**In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
+
 - **Call:** `rp.thin_lens_seidel(power: float, lens_index: float, shape: float, position: float, height: float, lagrange: float) -> SeidelSums`. The `_f32` form is `rp.thin_lens_seidel_f32` with the same arguments.
 - **Inputs:**
 
@@ -1261,7 +1301,8 @@ Each example in this page imports the package as `rp`.
 
 #### `best_form_shape`
 
-- **In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
+**In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
+
 - **Call:** `rp.best_form_shape(lens_index: float, position: float) -> float`. The `_f32` form is `rp.best_form_shape_f32` with the same arguments.
 - **Inputs:**
 
@@ -1293,7 +1334,8 @@ Each example in this page imports the package as `rp`.
 
 #### `abbe_number`
 
-- **In plain words:** Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
+**In plain words:** Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
+
 - **Call:** `rp.abbe_number(index_d: float, index_f: float, index_c: float) -> float`. The `_f32` form is `rp.abbe_number_f32` with the same arguments.
 - **Inputs:**
 
@@ -1323,7 +1365,8 @@ Each example in this page imports the package as `rp`.
 
 #### `partial_dispersion`
 
-- **In plain words:** Tells you how a glass changes the index between two chosen colours, compared with the whole spread. Use it to choose glasses that remove colour errors.
+**In plain words:** Tells you how a glass changes the index between two chosen colours, compared with the whole spread. Use it to choose glasses that remove colour errors.
+
 - **Call:** `rp.partial_dispersion(index_short: float, index_long: float, index_f: float, index_c: float) -> float`. The `_f32` form is `rp.partial_dispersion_f32` with the same arguments.
 - **Inputs:**
 
@@ -1354,7 +1397,8 @@ Each example in this page imports the package as `rp`.
 
 #### `axial_colour`
 
-- **In plain words:** Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
+**In plain words:** Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
+
 - **Call:** `rp.axial_colour(focal_length: float, abbe: float) -> float`. The `_f32` form is `rp.axial_colour_f32` with the same arguments.
 - **Inputs:**
 
@@ -1383,7 +1427,8 @@ Each example in this page imports the package as `rp`.
 
 #### `secondary_spectrum`
 
-- **In plain words:** Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
+**In plain words:** Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
+
 - **Call:** `rp.secondary_spectrum(focal_length: float, partial_1: float, abbe_1: float, partial_2: float, abbe_2: float) -> float`. The `_f32` form is `rp.secondary_spectrum_f32` with the same arguments.
 - **Inputs:**
 
