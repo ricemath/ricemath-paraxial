@@ -15,3 +15,4 @@ The final lint rerun caught scalar eval handling; assigned the optional lookup r
 A no-override smoke run revealed lexical .. components in the module path could hide the repository fallback. Canonicalized the module path with core Cwd before finding target/release, then reran loader smoke and lint.
 Full gate passed no_std tests, documentation, microcontroller build, and optimized C replay. The final Perl implementation is ready; remaining work is completion of the unchanged cross-language gate stages.
 No-override loader smoke passes with live native calls. All formatting and POD checks pass. Full gate remains active through C and remaining language-binding stages; no code changes are pending.
+Full gate remains under observation; completed output is checked for failures and remaining stages continue without changes.
