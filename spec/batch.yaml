@@ -13,17 +13,9 @@ fixture: values.tsv all
 formula: "output[i] = scalar(waist_radius[i], wavelength[i], index[i]); batch_kernel() = scalar"
 range_note: "Every input length must equal output.len(). Check waist_radius, wavelength, index in order before any write. LengthMismatch reports name, expected output length, actual input length. Matching empty slices succeed. Each lane retains its scalar value bits or full scalar Error; lane errors do not stop execution. At most 64 lanes on the stack; no allocation; f32 and f64."
 citations:
-  - source: "Scalar relations in spec/gaussian.yaml; no new source text read."
-    locator: "missing"
-    read: none
+  - {source: "spec/gaussian.yaml; no new source text read.", locator: missing, read: none}
 validation:
-  - route: O
-    what: "Replay existing scalar mpmath oracle rows through batch calls with common::replay, both precisions. batch_kernel returns the specified constant scalar."
-    test: tests/batch.rs
-  - route: X
-    what: "Replay existing independent numpy reference columns through batch calls with common::replay, both precisions."
-    test: tests/batch.rs
-  - route: P
-    what: "Given fixture inputs, when run at counts 0, 1, 63, 64, 65, 200, then each result has scalar bits or error. Given one NaN, infinity or negative input, when run, then neighbours are unchanged. Given any shorter or longer slice, when run, then LengthMismatch leaves all output unchanged."
-    test: tests/batch.rs
+  - {route: O, what: "Replay scalar mpmath oracle rows in both precisions; kernel name is scalar.", test: tests/batch.rs}
+  - {route: X, what: "Replay independent numpy columns in both precisions.", test: tests/batch.rs}
+  - {route: P, what: "Scalar bits and errors at counts 0, 1, 63, 64, 65, 200; isolated NaN, infinity and negative lanes; wrong lengths leave output unchanged.", test: tests/batch.rs}
 types: [f32, f64]

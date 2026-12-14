@@ -644,25 +644,16 @@ Each function takes plain numbers and gives back a number or a clear error.
 **Method:** The shape that sets the spherical sum to its smallest value.
 
 ## rayleigh_range_batch
-
 **In plain words:** Find the Rayleigh range for each beam in a list.
-
 **Availability:** Rust only. Use equal-length input and output slices.
 Each lane holds its scalar value or error. A length error leaves output unchanged.
-
 ## divergence_half_angle_batch
-
 **In plain words:** Find the far-field half-angle for each beam in a list.
-
 **Availability:** Rust only. Use equal-length input and output slices.
 Each lane holds its scalar value or error. A length error leaves output unchanged.
-
 ## batch_kernel
-
 **In plain words:** Get the name of the method that runs the batch functions.
-
 **Availability:** Rust only. The current method is `scalar`.
-
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

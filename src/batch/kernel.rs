@@ -4,17 +4,16 @@ use super::BatchError;
 use crate::{Error, Float};
 
 pub(super) fn run<T: Float>(
-    waist_radius: &[T],
-    wavelength: &[T],
-    index: &[T],
+    inputs: [&[T]; 3],
     output: &mut [Result<T, Error>],
     lane: fn(T, T, T) -> Result<T, Error>,
 ) -> Result<(), BatchError> {
-    for (name, actual) in [
-        ("waist_radius", waist_radius.len()),
-        ("wavelength", wavelength.len()),
-        ("index", index.len()),
-    ] {
+    let [waist_radius, wavelength, index] = inputs;
+    for (name, input) in ["waist_radius", "wavelength", "index"]
+        .into_iter()
+        .zip(inputs)
+    {
+        let actual = input.len();
         if actual != output.len() {
             return Err(BatchError::LengthMismatch {
                 name,

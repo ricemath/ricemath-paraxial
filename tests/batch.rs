@@ -77,34 +77,33 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
 
 fn lengths<T: Bits>(batch: Batch<T>) {
     // Given any wrong input or output length; when checked; then no output is written.
-    for lengths in (0..4)
-        .flat_map(|slot| {
-            [0, 1, 3].map(|length| {
-                let mut lengths = [2; 4];
-                lengths[slot] = length;
-                lengths
-            })
-        })
-        .chain([[0, 1, 2, 3]])
-    {
+    for lengths in [
+        [0, 2, 2, 2],
+        [2, 0, 2, 2],
+        [2, 2, 0, 2],
+        [2, 2, 2, 0],
+        [1, 2, 2, 2],
+        [2, 1, 2, 2],
+        [2, 2, 1, 2],
+        [2, 2, 2, 1],
+        [3, 2, 2, 2],
+        [2, 3, 2, 2],
+        [2, 2, 3, 2],
+        [2, 2, 2, 3],
+        [0, 1, 2, 3],
+    ] {
         let [a, b, c, n] = lengths;
         let sentinel = Err(Error::NoValue {
             reason: "unchanged",
         });
         let mut out = vec![sentinel; n];
-        let err = batch(
-            &vec![T::ONE; a],
-            &vec![T::ONE; b],
-            &vec![T::ONE; c],
-            &mut out,
-        );
-        let (name, actual) = if a != n {
-            ("waist_radius", a)
-        } else if b != n {
-            ("wavelength", b)
-        } else {
-            ("index", c)
-        };
+        let [a, b, c] = [a, b, c].map(|len| vec![T::ONE; len]);
+        let err = batch(&a, &b, &c, &mut out);
+        let (name, actual) = ["waist_radius", "wavelength", "index"]
+            .into_iter()
+            .zip([a.len(), b.len(), c.len()])
+            .find(|(_, len)| *len != n)
+            .unwrap();
         assert_eq!(
             err,
             Err(BatchError::LengthMismatch {

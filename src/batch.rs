@@ -59,9 +59,7 @@ pub fn rayleigh_range_batch<T: Float>(
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     kernel::run(
-        waist_radius,
-        wavelength,
-        index,
+        [waist_radius, wavelength, index],
         output,
         crate::rayleigh_range,
     )
@@ -91,9 +89,7 @@ pub fn divergence_half_angle_batch<T: Float>(
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     kernel::run(
-        waist_radius,
-        wavelength,
-        index,
+        [waist_radius, wavelength, index],
         output,
         crate::divergence_half_angle,
     )
@@ -102,8 +98,6 @@ pub fn divergence_half_angle_batch<T: Float>(
 /// The active batch kernel name: `"scalar"`.
 /// # Usage
 /// Use this to report the kernel used by the batch functions.
-/// # Errors
-/// This function cannot fail.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_paraxial::batch_kernel(), "scalar");
