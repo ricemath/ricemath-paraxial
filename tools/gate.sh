@@ -331,6 +331,8 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+step "C library: every example of docs/c-api.md runs and prints the shown result"
+python3 -I capi/tests/check_page_examples.py docs/c-api.md target/release/libricemath_paraxial_capi.a
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-paraxial-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm
