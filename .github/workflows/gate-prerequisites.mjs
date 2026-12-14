@@ -318,7 +318,8 @@ function checkSetup(contents, gateText = gate, workflow = ci) {
         || commands.includes(`<${provider}@`), `setup must provide ${tool} (${provider})`);
     }
   }
-  for (const name of ['ruff', 'pytest', 'miss_hit', 'maturin']) pythonPin(name);
+  for (const name of ['ruff', 'miss_hit']) pythonPin(name);
+  for (const match of gateText.matchAll(/python3 -c 'import (\w+)'/g)) pythonPin(match[1]);
   // venv needs ensurepip, which Ubuntu packages separately from Python.
   has('python3-venv');
   has('libffi-platypus-perl');
@@ -342,12 +343,14 @@ function checkSetup(contents, gateText = gate, workflow = ci) {
 test('Given all gate prerequisites, when setup runs, then tools are pinned and both locks are fetched', () => {
   checkSetup(setup);
 });
-for (const name of ['maturin', 'pytest', 'ruff', 'miss_hit', 'python3-venv',
-  'libffi-platypus-perl', 'libtest2-suite-perl', ...targets,
-  ...new Set(Object.values(providers))]) {
+for (const name of new Set(['maturin', 'pytest', 'ruff', 'miss_hit', 'python3-venv',
+  'libffi-platypus-perl', 'libtest2-suite-perl', ...targets, ...Object.values(providers)])) {
   test(`Given ${name} removed from setup, when coverage is checked, then it fails and names the tool`, () => {
     assert.throws(() => checkSetup(setup.replaceAll(name, 'removed-provider')),
-      /setup must (provide|pin)|workflow must pin/);
+      (error) => {
+        assert.ok(error.message.includes(name), error.message);
+        return true;
+      });
   });
 }
 test('Given the pyo3 fetch removed, when coverage is checked, then it names its lockfile', () => {
@@ -357,4 +360,14 @@ test('Given the pyo3 fetch removed, when coverage is checked, then it names its 
 test('Given a new gate tool, when setup coverage is checked, then it names the missing provider', () => {
   assert.throws(() => checkSetup(setup, gate.replace('for tool in c++', 'for tool in new-tool c++')),
     /no setup provider for new-tool/);
+});
+
+for (const workflow of ['ci.yml', 'release.yml']) {
+  test(`Given ${workflow}, when gate setup is checked, then it supplies all prerequisites`, () => {
+    checkSetup(setup, gate, readFileSync(resolve('.github/workflows', workflow), 'utf8'));
+  });
+}
+test('Given a new Python module, when setup coverage is checked, then it names the missing pin', () => {
+  assert.throws(() => checkSetup(setup, gate + "\npython3 -c 'import missing_module'\n"),
+    /setup must pin missing_module/);
 });
