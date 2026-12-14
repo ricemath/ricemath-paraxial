@@ -20,3 +20,4 @@ The wheel built and all 7 installed-wheel tests passed. A second wrapper shorten
 The rerun with system archive and find commands passed standalone Go and reached Python again. The workflow changes and prerequisite tests remain unchanged.
 Perl passed all 19,946 tests. MATLAB lint checks passed, and Octave tests are running. The remaining gate steps build and test the Windows XLL under Wine.
 Octave replay and Windows cross build passed. Wine could not write its runtime directory under /run/user/1000. I restarted the unchanged gate with XDG_RUNTIME_DIR and disposable caches under target/.
+The latest rerun passed the earlier checks and has reached Python again. Wine will use the writable runtime directory for the final XLL tests.
