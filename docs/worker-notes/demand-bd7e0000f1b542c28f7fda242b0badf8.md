@@ -9,3 +9,5 @@ Focused checks now cover all platform names and staged discovery; preparing nati
 Native release build passed. Perl lint now passes; optional CheckLib mock needs an add/override distinction. Started the full gate and repository Perl suite.
 Full gate prerequisite checks passed and Rust checks are in progress. Corrected optional-provider mock setup; running the exact standalone gate stage independently to expose packaging failures early.
 Standalone run exposed MakeMaker annotations in MANIFEST and duplicate MIT metadata. Switched manifest parsing to the core parser and adjusted the license merge to account for MakeMaker's MIT entry. Optional discovery now returns scalar undef on failure.
+Standalone archive build and unpacked make test now pass (48 checks, repository-only suites skip). Metadata has exactly MIT and Apache-2.0. Re-running the full Perl suite after those fixes while the full gate continues.
+All changed Perl files pass severity-3 perlcritic. Standalone distribution and manifest checks pass; waiting for full gate completion and the in-repository replay suite.
