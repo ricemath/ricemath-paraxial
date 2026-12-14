@@ -28,3 +28,5 @@ The environment-only gate retry is running with a writable Wine runtime director
 The environment-only gate retry continues; all reported tests still pass. Waiting for the final Wine and Excel checks.
 The environment-only gate retry continues; all reported tests still pass. Waiting for the final Wine and Excel checks.
 The environment-only gate retry continues; all reported tests still pass. Waiting for the final Wine and Excel checks.
+Final gate retry stopped; inspect the returned tool output for the failure. Implementation and scoped Rust checks are complete.
+The retry reaches the same Wine error: the harness still uses read-only /run/user/1000 despite XDG_RUNTIME_DIR. Inspect the gate invocation for an explicit runtime override before deciding whether factory testing is required.
