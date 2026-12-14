@@ -26,11 +26,7 @@ impl Bits for f32 {
 }
 
 fn same<T: Bits>(got: Result<T, Error>, want: Result<T, Error>) {
-    match (got, want) {
-        (Ok(got), Ok(want)) => assert_eq!(got.bits(), want.bits()),
-        (Err(got), Err(want)) => assert_eq!(got, want),
-        other => panic!("lane differs: {other:?}"),
-    }
+    assert_eq!(got.map(T::bits), want.map(T::bits));
 }
 
 fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
@@ -81,21 +77,16 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
 
 fn lengths<T: Bits>(batch: Batch<T>) {
     // Given any wrong input or output length; when checked; then no output is written.
-    for lengths in [
-        [1, 2, 2, 2],
-        [2, 1, 2, 2],
-        [2, 2, 1, 2],
-        [2, 2, 2, 1],
-        [3, 2, 2, 2],
-        [2, 3, 2, 2],
-        [2, 2, 3, 2],
-        [2, 2, 2, 3],
-        [0, 2, 2, 2],
-        [2, 0, 2, 2],
-        [2, 2, 0, 2],
-        [2, 2, 2, 0],
-        [0, 1, 2, 3],
-    ] {
+    for lengths in (0..4)
+        .flat_map(|slot| {
+            [0, 1, 3].map(|length| {
+                let mut lengths = [2; 4];
+                lengths[slot] = length;
+                lengths
+            })
+        })
+        .chain([[0, 1, 2, 3]])
+    {
         let [a, b, c, n] = lengths;
         let sentinel = Err(Error::NoValue {
             reason: "unchanged",
@@ -130,17 +121,16 @@ fn lengths<T: Bits>(batch: Batch<T>) {
 
 #[test]
 fn fixture_bits_errors_lengths_and_boundaries() {
-    check::<f64>("rayleigh_range", rayleigh_range, rayleigh_range_batch);
-    check::<f32>("rayleigh_range", rayleigh_range, rayleigh_range_batch);
-    check::<f64>(
-        "divergence_half_angle",
-        divergence_half_angle,
-        divergence_half_angle_batch,
-    );
-    check::<f32>(
-        "divergence_half_angle",
-        divergence_half_angle,
-        divergence_half_angle_batch,
-    );
+    check_beams::<f64>();
+    check_beams::<f32>();
     assert_eq!(batch_kernel(), "scalar");
+}
+
+fn check_beams<T: Bits>() {
+    check::<T>("rayleigh_range", rayleigh_range, rayleigh_range_batch);
+    check::<T>(
+        "divergence_half_angle",
+        divergence_half_angle,
+        divergence_half_angle_batch,
+    );
 }

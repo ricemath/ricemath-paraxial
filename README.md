@@ -2685,27 +2685,21 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 **In plain words:** Find the Rayleigh range for each beam in a list.
 
-**Availability:** Rust only.
-
-Use equal-length slices for waist radius, vacuum wavelength, index, and output.
-The output holds each scalar value or error. A length error leaves the output unchanged.
+**Availability:** Rust only. Use equal-length input and output slices.
+Each lane holds its scalar value or error. A length error leaves output unchanged.
 
 ## divergence_half_angle_batch
 
 **In plain words:** Find the far-field half-angle for each beam in a list.
 
-**Availability:** Rust only.
-
-Use equal-length slices for waist radius, vacuum wavelength, index, and output.
-The output holds each scalar value or error. A length error leaves the output unchanged.
+**Availability:** Rust only. Use equal-length input and output slices.
+Each lane holds its scalar value or error. A length error leaves output unchanged.
 
 ## batch_kernel
 
 **In plain words:** Get the name of the method that runs the batch functions.
 
-**Availability:** Rust only.
-
-The current method is `scalar`.
+**Availability:** Rust only. The current method is `scalar`.
 
 
 ---
