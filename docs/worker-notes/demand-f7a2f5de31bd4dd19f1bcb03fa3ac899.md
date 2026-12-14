@@ -13,3 +13,4 @@ The second gate run passes workspace clippy, lint standard v1, C lint and docume
 All workspace Rust tests and all 59 doctests pass, including the new batch examples. The generated validation report matches. The gate is now testing no_std mode.
 Host no_std tests and the microcontroller no_std build pass. C optimized fixture replay and error contracts also pass; the gate is proceeding through binding checks.
 C documentation examples and WebAssembly replay pass; wasm compared 6,658 fixture rows with equal bits. The gate has reached Go lint and tests.
+Go lint reports zero issues despite read-only cache warnings. The full gate is running Go race tests and benchmarks before the remaining language checks.
