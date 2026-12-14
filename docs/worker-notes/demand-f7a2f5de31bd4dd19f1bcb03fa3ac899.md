@@ -12,3 +12,4 @@ The second gate run passes workspace clippy, lint standard v1, C lint and docume
 - 2026-12-14T21:34:26Z launcher: no commit for 60 s; 427 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/benchmarks.md, docs/c-api.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-f7a2f5de31bd4dd19f1bcb03fa3ac899.md, examples/validation_report.rs, go/README.md, python/README.md.
 All workspace Rust tests and all 59 doctests pass, including the new batch examples. The generated validation report matches. The gate is now testing no_std mode.
 Host no_std tests and the microcontroller no_std build pass. C optimized fixture replay and error contracts also pass; the gate is proceeding through binding checks.
+C documentation examples and WebAssembly replay pass; wasm compared 6,658 fixture rows with equal bits. The gate has reached Go lint and tests.
