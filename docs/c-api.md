@@ -123,7 +123,8 @@ Index of the functions:
 
 ### propagation
 
-- **In plain words:** Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
+**In plain words:** Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
+
 - **Call:** the C name is `rm_paraxial_propagation`.
 
   ```c
@@ -169,7 +170,8 @@ propagation: 1 0.5 0 1
 
 ### thin_lens
 
-- **In plain words:** Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
+**In plain words:** Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
+
 - **Call:** the C name is `rm_paraxial_thin_lens`.
 
   ```c
@@ -215,7 +217,8 @@ thin_lens: 1 0 -10 1
 
 ### curved_mirror
 
-- **In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
+**In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
+
 - **Call:** the C name is `rm_paraxial_curved_mirror`.
 
   ```c
@@ -261,7 +264,8 @@ curved_mirror: 1 0 -4 1
 
 ### curved_interface
 
-- **In plain words:** Gives the matrix for one curved surface between two materials. Use it for one face of a lens.
+**In plain words:** Gives the matrix for one curved surface between two materials. Use it for one face of a lens.
+
 - **Call:** the C name is `rm_paraxial_curved_interface`.
 
   ```c
@@ -309,7 +313,8 @@ curved_interface: 1 0 -0.006666666667 0.6666666667
 
 ### compose
 
-- **In plain words:** Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
+**In plain words:** Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
+
 - **Call:** the C name is `rm_paraxial_compose`.
 
   ```c
@@ -358,7 +363,8 @@ compose: 1 0.5 -10 -4
 
 ### grin_medium
 
-- **In plain words:** Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. Use it to follow light through such a rod.
+**In plain words:** Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. Use it to follow light through such a rod.
+
 - **Call:** the C name is `rm_paraxial_grin_medium`.
 
   ```c
@@ -405,7 +411,8 @@ grin_medium: 0.5403023059 0.008414709848 -84.14709848 0.5403023059
 
 ### matrix_power
 
-- **In plain words:** Repeats the same system many times. Use it when light goes through the same part again and again, for example in a ring.
+**In plain words:** Repeats the same system many times. Use it when light goes through the same part again and again, for example in a ring.
+
 - **Call:** the C name is `rm_paraxial_matrix_power`.
 
   ```c
@@ -453,7 +460,8 @@ matrix_power: -1 0 0 -1
 
 ### system_matrix
 
-- **In plain words:** Joins a list of parts into one matrix. Use it for a whole system, such as a lens and a gap.
+**In plain words:** Joins a list of parts into one matrix. Use it for a whole system, such as a lens and a gap.
+
 - **Call:** the C name is `rm_paraxial_system_matrix`.
 
   ```c
@@ -501,7 +509,8 @@ system_matrix: 0 0.5 -2 0
 
 ### trace_ray
 
-- **In plain words:** Follows one ray through a system. Use it to find the height and slope of a ray after the system.
+**In plain words:** Follows one ray through a system. Use it to find the height and slope of a ray after the system.
+
 - **Call:** the C name is `rm_paraxial_trace_ray`.
 
   ```c
@@ -548,7 +557,8 @@ trace_ray: 0.01 -0.01
 
 ### real_refract
 
-- **In plain words:** Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
+**In plain words:** Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
+
 - **Call:** the C name is `rm_paraxial_real_refract`.
 
   ```c
@@ -596,7 +606,8 @@ real_refract: 0.005000000842 0.006633144795
 
 ### real_transfer
 
-- **In plain words:** Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
+**In plain words:** Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
+
 - **Call:** the C name is `rm_paraxial_real_transfer`.
 
   ```c
@@ -642,7 +653,8 @@ real_transfer: 0.006 0.01
 
 ### determinant
 
-- **In plain words:** Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
+**In plain words:** Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
+
 - **Call:** the C name is `rm_paraxial_determinant`.
 
   ```c
@@ -684,7 +696,8 @@ determinant: 1
 
 ### rayleigh_range
 
-- **In plain words:** Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
+**In plain words:** Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
+
 - **Call:** the C name is `rm_paraxial_rayleigh_range`.
 
   ```c
@@ -727,7 +740,8 @@ rayleigh_range: 4.96302157
 
 ### beam_radius
 
-- **In plain words:** Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
+**In plain words:** Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
+
 - **Call:** the C name is `rm_paraxial_beam_radius`.
 
   ```c
@@ -770,7 +784,8 @@ beam_radius: 0.001078235156
 
 ### wavefront_curvature
 
-- **In plain words:** Tells you how much the wave front of a beam bends at a given distance from the waist. Use it to match a beam to a mirror.
+**In plain words:** Tells you how much the wave front of a beam bends at a given distance from the waist. Use it to match a beam to a mirror.
+
 - **Call:** the C name is `rm_paraxial_wavefront_curvature`.
 
   ```c
@@ -812,7 +827,8 @@ wavefront_curvature: 0.06992615798
 
 ### gouy_phase
 
-- **In plain words:** Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
+**In plain words:** Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
+
 - **Call:** the C name is `rm_paraxial_gouy_phase`.
 
   ```c
@@ -854,7 +870,8 @@ gouy_phase: 0.3832841477
 
 ### divergence_half_angle
 
-- **In plain words:** Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
+**In plain words:** Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
+
 - **Call:** the C name is `rm_paraxial_divergence_half_angle`.
 
   ```c
@@ -897,7 +914,8 @@ divergence_half_angle: 0.000201490158
 
 ### waist_from_beam
 
-- **In plain words:** Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
+**In plain words:** Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
+
 - **Call:** the C name is `rm_paraxial_waist_from_beam`.
 
   ```c
@@ -944,7 +962,8 @@ waist_from_beam: 0.0003233924273 -1.854746303
 
 ### rayleigh_range_m2
 
-- **In plain words:** Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+**In plain words:** Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+
 - **Call:** the C name is `rm_paraxial_rayleigh_range_m2`.
 
   ```c
@@ -988,7 +1007,8 @@ rayleigh_range_m2: 3.308681046
 
 ### divergence_half_angle_m2
 
-- **In plain words:** Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+**In plain words:** Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+
 - **Call:** the C name is `rm_paraxial_divergence_half_angle_m2`.
 
   ```c
@@ -1032,7 +1052,8 @@ divergence_half_angle_m2: 0.0003022352369
 
 ### gouy_phase_hermite_gauss
 
-- **In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
+**In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
+
 - **Call:** the C name is `rm_paraxial_gouy_phase_hermite_gauss`.
 
   ```c
@@ -1076,7 +1097,8 @@ gouy_phase_hermite_gauss: 1.533136591
 
 ### gouy_phase_laguerre_gauss
 
-- **In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
+**In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
+
 - **Call:** the C name is `rm_paraxial_gouy_phase_laguerre_gauss`.
 
   ```c
@@ -1120,7 +1142,8 @@ gouy_phase_laguerre_gauss: 1.916420739
 
 ### transform_q
 
-- **In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
+**In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
+
 - **Call:** the C name is `rm_paraxial_transform_q`.
 
   ```c
@@ -1167,7 +1190,8 @@ transform_q: -0.6724137931 0.4310344828
 
 ### waist_after_system
 
-- **In plain words:** Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
+**In plain words:** Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
+
 - **Call:** the C name is `rm_paraxial_waist_after_system`.
 
   ```c
@@ -1217,7 +1241,8 @@ waist_after_system: 0.000100745079 0.5
 
 ### mode_overlap
 
-- **In plain words:** Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
+**In plain words:** Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
+
 - **Call:** the C name is `rm_paraxial_mode_overlap`.
 
   ```c
@@ -1261,7 +1286,8 @@ mode_overlap: 0.9836065574
 
 ### mode_matching_distances
 
-- **In plain words:** Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
+**In plain words:** Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
+
 - **Call:** the C name is `rm_paraxial_mode_matching_distances`.
 
   ```c
@@ -1289,7 +1315,7 @@ mode_overlap: 0.9836065574
 ```c
 double out_distance_in;
 double out_distance_out;
-int32_t code = rm_paraxial_mode_matching_distances(1e-3, 1.5e-3, 2.0, 633e-9, 1.0, &out_distance_in, &out_distance_out, NULL);
+int32_t code = rm_paraxial_mode_matching_distances(1e-4, 2e-4, 0.5, 633e-9, 1.0, &out_distance_in, &out_distance_out, NULL);
 if (code != 0) {
     printf("error %d\n", (int)code);
     return 1;
@@ -1300,7 +1326,7 @@ printf("mode_matching_distances: %.10g %.10g\n", out_distance_in, out_distance_o
 Printed:
 
 ```text
-FAIL
+mode_matching_distances: 0.7450241655 1.480096662
 ```
 
 - **Method:** The distances come from the condition that the lens must turn the first waist into the second.
@@ -1308,7 +1334,8 @@ FAIL
 
 ### g_parameter
 
-- **In plain words:** Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
+**In plain words:** Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
+
 - **Call:** the C name is `rm_paraxial_g_parameter`.
 
   ```c
@@ -1350,7 +1377,8 @@ g_parameter: 0.5
 
 ### cavity_waist
 
-- **In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
+**In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
+
 - **Call:** the C name is `rm_paraxial_cavity_waist`.
 
   ```c
@@ -1397,7 +1425,8 @@ cavity_waist: 0.0002953773818 0.25
 
 ### mirror_spot_radii
 
-- **In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
+**In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
+
 - **Call:** the C name is `rm_paraxial_mirror_spot_radii`.
 
   ```c
@@ -1443,7 +1472,8 @@ mirror_spot_radii: 0.0003410724218 0.0003410724218
 
 ### gouy_phase_one_pass
 
-- **In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
+**In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
+
 - **Call:** the C name is `rm_paraxial_gouy_phase_one_pass`.
 
   ```c
@@ -1486,7 +1516,8 @@ gouy_phase_one_pass: 1.047197551
 
 ### round_trip_stability
 
-- **In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
+**In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
+
 - **Call:** the C name is `rm_paraxial_round_trip_stability`.
 
   ```c
@@ -1528,7 +1559,8 @@ round_trip_stability: 0.5
 
 ### round_trip_q
 
-- **In plain words:** Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
+**In plain words:** Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
+
 - **Call:** the C name is `rm_paraxial_round_trip_q`.
 
   ```c
@@ -1573,7 +1605,8 @@ round_trip_q: 0 1.154700538
 
 ### round_trip_gouy
 
-- **In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
+**In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
+
 - **Call:** the C name is `rm_paraxial_round_trip_gouy`.
 
   ```c
@@ -1615,7 +1648,8 @@ round_trip_gouy: 1.047197551
 
 ### thick_lens_matrix
 
-- **In plain words:** Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
+**In plain words:** Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
+
 - **Call:** the C name is `rm_paraxial_thick_lens_matrix`.
 
   ```c
@@ -1665,7 +1699,8 @@ thick_lens_matrix: 0.9999666667 0.003333333333 -0.01999966667 0.9999666667
 
 ### thick_lens_focal_length
 
-- **In plain words:** Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
+**In plain words:** Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
+
 - **Call:** the C name is `rm_paraxial_thick_lens_focal_length`.
 
   ```c
@@ -1710,7 +1745,8 @@ thick_lens_focal_length: 50.00083335
 
 ### thin_lens_image
 
-- **In plain words:** Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
+**In plain words:** Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
+
 - **Call:** the C name is `rm_paraxial_thin_lens_image`.
 
   ```c
@@ -1755,7 +1791,8 @@ thin_lens_image: 0.2 -1
 
 ### abbe_number
 
-- **In plain words:** Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
+**In plain words:** Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
+
 - **Call:** the C name is `rm_paraxial_abbe_number`.
 
   ```c
@@ -1798,7 +1835,8 @@ abbe_number: 63.80246914
 
 ### partial_dispersion
 
-- **In plain words:** Tells you how a glass changes the index between two chosen colours, compared with the whole spread. Use it to choose glasses that remove colour errors.
+**In plain words:** Tells you how a glass changes the index between two chosen colours, compared with the whole spread. Use it to choose glasses that remove colour errors.
+
 - **Call:** the C name is `rm_paraxial_partial_dispersion`.
 
   ```c
@@ -1842,7 +1880,8 @@ partial_dispersion: 0.5555555556
 
 ### axial_colour
 
-- **In plain words:** Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
+**In plain words:** Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
+
 - **Call:** the C name is `rm_paraxial_axial_colour`.
 
   ```c
@@ -1884,7 +1923,8 @@ axial_colour: 0.001557632399
 
 ### achromat_powers
 
-- **In plain words:** Splits the power of a lens pair so that two colours focus at the same point. Use it to design a doublet.
+**In plain words:** Splits the power of a lens pair so that two colours focus at the same point. Use it to design a doublet.
+
 - **Call:** the C name is `rm_paraxial_achromat_powers`.
 
   ```c
@@ -1929,7 +1969,8 @@ achromat_powers: 22.85714286 -12.85714286
 
 ### secondary_spectrum
 
-- **In plain words:** Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
+**In plain words:** Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
+
 - **Call:** the C name is `rm_paraxial_secondary_spectrum`.
 
   ```c
@@ -1974,7 +2015,8 @@ secondary_spectrum: 0.0001785714286
 
 ### cardinal_points
 
-- **In plain words:** Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
+**In plain words:** Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
+
 - **Call:** the C name is `rm_paraxial_cardinal_points`.
 
   ```c
@@ -2027,7 +2069,8 @@ cardinal_points: 0.01999966667 -49.99916665 49.99916665 0.001666694445 -0.001666
 
 ### system_image
 
-- **In plain words:** Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
+**In plain words:** Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
+
 - **Call:** the C name is `rm_paraxial_system_image`.
 
   ```c
@@ -2073,7 +2116,8 @@ system_image: 1.333333333 -1.666666667
 
 ### matrix_from_cardinal
 
-- **In plain words:** Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
+**In plain words:** Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
+
 - **Call:** the C name is `rm_paraxial_matrix_from_cardinal`.
 
   ```c
@@ -2123,7 +2167,8 @@ matrix_from_cardinal: 0.99 0.00199 -10 0.99
 
 ### surface_seidel
 
-- **In plain words:** Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
+**In plain words:** Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
+
 - **Call:** the C name is `rm_paraxial_surface_seidel`.
 
   ```c
@@ -2176,7 +2221,8 @@ surface_seidel: 1.777777778e-14 4.444444444e-12 1.111111111e-09 1.666666667e-09 
 
 ### system_seidel
 
-- **In plain words:** Tells you the five main image errors of a whole system of surfaces. Use it to judge a lens design.
+**In plain words:** Tells you the five main image errors of a whole system of surfaces. Use it to judge a lens design.
+
 - **Call:** the C name is `rm_paraxial_system_seidel`.
 
   ```c
@@ -2235,7 +2281,8 @@ system_seidel: 2.666405936e-13 -2.666107439e-11 4.999009344e-09 3.333333333e-09 
 
 ### stop_shift_seidel
 
-- **In plain words:** Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
+**In plain words:** Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
+
 - **Call:** the C name is `rm_paraxial_stop_shift_seidel`.
 
   ```c
@@ -2284,7 +2331,8 @@ stop_shift_seidel: 1e-06 2.1e-06 3.41e-06 4e-06 6.361e-06
 
 ### thin_lens_seidel
 
-- **In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
+**In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
+
 - **Call:** the C name is `rm_paraxial_thin_lens_seidel`.
 
   ```c
@@ -2336,7 +2384,8 @@ thin_lens_seidel: 2.25e-05 0 1e-05 6.666666667e-06 0
 
 ### best_form_shape
 
-- **In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
+**In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
+
 - **Call:** the C name is `rm_paraxial_best_form_shape`.
 
   ```c

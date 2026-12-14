@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-PAIR = re.compile(r"```c\n(.*?)```\n\nPrinted:\n\n```text\n(.*?)```", re.S)
+PAIR = re.compile(r"```c\n((?:(?!```).)*)```\n\nPrinted:\n\n```text\n((?:(?!```).)*)```", re.S)
 WRAP = '#include "ricemath_paraxial.h"\n#include <inttypes.h>\n#include <stdio.h>\n\nint main(void)\n{\n%s    return 0;\n}\n'
 
 
