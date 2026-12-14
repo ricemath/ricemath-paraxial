@@ -537,17 +537,27 @@ export function system_seidel(
   marginal: number[][],
   chief: number[][],
 ): number[][] {
-  return call(() =>
-    row(
-      engine().f64.systemSeidel(
-        curvatures.flat(),
-        indices.flat(),
-        gaps.flat(),
-        marginal.flat(),
-        chief.flat(),
-      ),
-    ),
-  );
+  return call(() => {
+    const c = curvatures.flat(),
+      n = indices.flat(),
+      g = gaps.flat();
+    // Preserve core validation for independently sized slices through the extended ABI.
+    if (n.length !== c.length + 1 || g.length !== Math.max(c.length - 1, 0))
+      return [
+        engine().f64.call("system_seidel", [
+          -1,
+          c.length,
+          n.length,
+          g.length,
+          c,
+          n,
+          g,
+          marginal.flat(),
+          chief.flat(),
+        ]),
+      ];
+    return row(engine().f64.systemSeidel(c, n, g, marginal.flat(), chief.flat()));
+  });
 }
 /** Apply chief ray shift by e times the marginal ray. @customfunction STOP_SHIFT_SEIDEL
  * @param sums Finite [spherical,coma,astigmatism,petzval,distortion], all length.

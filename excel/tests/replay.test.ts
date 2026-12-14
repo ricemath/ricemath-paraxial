@@ -71,11 +71,14 @@ function argumentsFor(name: string, values: number[]): Argument[] {
     return [...values.slice(0, 3), [values.slice(3, 5)], [values.slice(5)]];
   if (name === "stop_shift_seidel") return [[values.slice(0, 5)], ...values.slice(5)];
   if (name === "system_seidel") {
-    const n = Number(values[0]);
+    const nc = Number(values[1]),
+      nn = Number(values[2]),
+      ng = Number(values[3]);
+    assert.equal(values[0], -1, "extended Seidel stream");
     return [
-      [values.slice(1, n + 1)],
-      [values.slice(n + 1, 2 * n + 2)],
-      [values.slice(2 * n + 2, -4)],
+      [values.slice(4, 4 + nc)],
+      [values.slice(4 + nc, 4 + nc + nn)],
+      [values.slice(4 + nc + nn, 4 + nc + nn + ng)],
       [values.slice(-4, -2)],
       [values.slice(-2)],
     ];
