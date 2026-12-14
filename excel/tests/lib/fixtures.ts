@@ -15,9 +15,7 @@ export function decode(text: string): number[] {
 }
 export function fixtures(rows: string[][]): Map<string, string[]> {
   const source = new Map<string, string[]>();
-  const names = new Set(
-    rows.map((row: string[]): string => `${row[1] ?? ""}:${(row[3] ?? "").split(":")[0] ?? ""}`),
-  );
+  const names = new Set(rows.map((row) => `${row[1] ?? ""}:${(row[3] ?? "").split(":")[0] ?? ""}`));
   for (const key of names) {
     const [precision, stem] = key.split(":");
     const name = `${stem ?? ""}${precision === "f32" ? "_f32" : ""}`;
@@ -27,7 +25,7 @@ export function fixtures(rows: string[][]): Map<string, string[]> {
       new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url),
       "utf8",
     ).split("\n");
-    lines.forEach((line: string, index: number): void => {
+    lines.forEach((line, index) => {
       if (line && !line.startsWith("#") && !line.startsWith("function\t"))
         source.set(`${precision ?? ""}:${stem ?? ""}:${String(index + 1)}`, line.split("\t"));
     });
@@ -41,11 +39,9 @@ export function results(): string[][] {
   const end = lines.pop();
   assert.match(end ?? "", /^END [1-9][0-9]*$/);
   assert.equal(lines.length, Number(end?.slice(4)));
-  return lines.map((line: string): string[] => {
+  return lines.map((line) => {
     const cells = line.split("\t");
-    assert.equal(cells.length, 8);
-    assert.equal(cells[0], "R");
-    assert.ok(cells[1] === "f64" || cells[1] === "f32");
+    assert.match(line, /^R	f(?:64|32)	[^	]+	[^	]+	[^	]+	[^	]+	[0-9]+	[^	]+$/);
     return cells;
   });
 }
