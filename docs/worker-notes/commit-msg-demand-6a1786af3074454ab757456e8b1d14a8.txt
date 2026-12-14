@@ -1,0 +1,12 @@
+PARAXIAL-CPAN-PUBLISH-WORKFLOW: add CPAN publish workflow and cpanm install docs
+
+- Add .github/workflows/cpan.yml: test job (build capi, tarball, unpack, make test) and
+  publish job (tag pushes only, environment cpan, MetaCPAN duplicate check, cpan-upload).
+- Add cpanm install steps to docs/perl.md (## Install), before the build steps.
+- Add a cpanm bullet and a docs/perl.md link to the README install list.
+- Add a repo-only workflow check to perl/t/00-dist.t.
+
+Not verified: FFI::Platypus is not installed on this machine, so prove of 00-dist.t and
+20-docs.t cannot load the module here and tools/gate.sh was not run.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
