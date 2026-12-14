@@ -13,7 +13,9 @@ with AUnit.Run;
 
 --  AUnit tests exercise IEEE floating arithmetic outside SPARK.
 
-procedure Check_API with SPARK_Mode => Off is
+package body Check_API
+  with SPARK_Mode => Off
+is
    package Check_Cases
      with SPARK_Mode => Off
    is

@@ -81,7 +81,7 @@ fi
 
 printf '\n== Ada: gnatformat --check\n'
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
-  nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.adb
+  nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
 else
   skip gnatformat
 fi
