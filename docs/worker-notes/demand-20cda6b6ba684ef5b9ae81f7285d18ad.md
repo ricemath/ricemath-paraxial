@@ -11,3 +11,4 @@ No further implementation changes are needed for the locally observed regression
 The full gate passed default/no_std Rust tests, Rust documentation, the microcontroller build, C fixture replay, and C smoke tests; language-binding checks are still running.
 The gate also passed WebAssembly fixture replay (6658 rows equal by bits) and entered Go checks. Running the complete Excel suite and add-in build now that its wasm artifact exists.
 The gate reached Go lint after passing its wasm checks. Complete Excel tests and the add-in build are running; the documentation input request is the remaining task dependency.
+The entire Excel Node suite and build completed successfully. Go lint and race tests passed despite harmless read-only cache warnings; the full gate continues through the other bindings.
