@@ -143,8 +143,9 @@ sub rare_status_codes_decode {
     }
     return;
 }
-1;
 
 sub replay_requires_checkout {
     return !-e "$Bin/../../.git" && !$ENV{RICEMATH_PARAXIAL_RESULTS};
 }
+
+1;

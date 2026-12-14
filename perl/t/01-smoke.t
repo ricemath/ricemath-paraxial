@@ -94,7 +94,7 @@ is( [ Math::RiceMath::Paraxial::library_names('linux') ],
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local $INC{'FFI/CheckLib.pm'}   = __FILE__;
     my $alien = mock( 'Alien::RiceMath' => ( add => [ dynamic_libs => sub { return ($file) } ] ) );
-    my $check = mock 'FFI::CheckLib' => ( override => [ find_lib => sub { return $file } ] );
+    my $check = mock( 'FFI::CheckLib'   => ( override => [ find_lib => sub { return $file } ] ) );
     is( Math::RiceMath::Paraxial::alien_library(),    $file, 'optional Alien dynamic libraries' );
     is( Math::RiceMath::Paraxial::checklib_library(), $file, 'optional CheckLib result' );
     $alien->override( dynamic_libs => sub { croak 'unavailable' } );

@@ -34,8 +34,7 @@ find(
             $path =~ s{\A\Q$dist/\E}{}xms;
             return
                 if $path
-                =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?|pm_to_blib|blib/
-                . *) \z / xms;
+                =~ m{\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?|pm_to_blib|blib/.*)\z}xms;
             push @files, $path;
         },
     },
