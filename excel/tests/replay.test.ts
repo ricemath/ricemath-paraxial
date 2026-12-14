@@ -73,7 +73,6 @@ await test("Given results, when bound functions run, then bits or mapped errors 
     `Excel replay: ${String([...counts.values()].reduce((a, b) => a + b, 0))} bound f64 rows with equal bits or mapped errors; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
 });
-
 await test("Given mode orders outside integer ranges, when called, then VALUE is returned", () => {
   for (const value of [NaN, Infinity, 0.5, -1, 4294967296]) {
     for (const fn of [functions.gouy_phase_hermite_gauss, functions.gouy_phase_laguerre_gauss])
