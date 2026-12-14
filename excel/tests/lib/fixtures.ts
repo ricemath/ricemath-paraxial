@@ -16,13 +16,30 @@ export function decode(text: string): number[] {
 }
 export function fixtures(): Map<string, string[]> {
   const rows = new Map<string, string[]>();
-  for (const stem of ["values", "chromatic", "grin_power", "m2_beam", "mode_matching", "real_ray", "round_trip", "system_image", "system_seidel", "thin_lens_seidel"]) {
+  for (const stem of [
+    "values",
+    "chromatic",
+    "grin_power",
+    "m2_beam",
+    "mode_matching",
+    "real_ray",
+    "round_trip",
+    "system_image",
+    "system_seidel",
+    "thin_lens_seidel",
+  ]) {
     for (const suffix of ["", "_f32"]) {
       const name = `${stem}${suffix}`;
       const folder = stem === "values" ? "fixtures" : "data";
-      const lines = readFileSync(new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url), "utf8").trimEnd().split("\n");
+      const lines = readFileSync(
+        new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url),
+        "utf8",
+      )
+        .trimEnd()
+        .split("\n");
       lines.forEach((line: string, index: number): void => {
-        if (line && !line.startsWith("#") && !line.startsWith("function\t")) rows.set(`${name}:${index + 1}`, line.split("\t"));
+        if (line && !line.startsWith("#") && !line.startsWith("function\t"))
+          rows.set(`${name}:${index + 1}`, line.split("\t"));
       });
     }
   }

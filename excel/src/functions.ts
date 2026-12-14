@@ -87,7 +87,17 @@ export function mode_matching_distances(
 export function cardinal_points(m: number[][], index_in: number, index_out: number): number[][] {
   return call((): number[][] => {
     const out = engine().f64.cardinalPoints(m.flat(), index_in, index_out);
-    return [[out.power, out.front_focal_point, out.back_focal_point, out.front_principal_point, out.back_principal_point, out.front_nodal_point, out.back_nodal_point]];
+    return [
+      [
+        out.power,
+        out.front_focal_point,
+        out.back_focal_point,
+        out.front_principal_point,
+        out.back_principal_point,
+        out.front_nodal_point,
+        out.back_nodal_point,
+      ],
+    ];
   });
 }
 
@@ -111,9 +121,21 @@ export function system_image(m: number[][], object_distance: number): number[][]
  * @param index_in Finite positive input index, dimensionless.
  * @param index_out Finite positive output index, dimensionless.
  * @returns One row [a,b,c,d]; a,d dimensionless, b length, c inverse length. */
-export function matrix_from_cardinal(power: number, front_principal_point: number, back_principal_point: number, index_in: number, index_out: number): number[][] {
+export function matrix_from_cardinal(
+  power: number,
+  front_principal_point: number,
+  back_principal_point: number,
+  index_in: number,
+  index_out: number,
+): number[][] {
   return call((): number[][] => {
-    const out = engine().f64.matrixFromCardinal(power, front_principal_point, back_principal_point, index_in, index_out);
+    const out = engine().f64.matrixFromCardinal(
+      power,
+      front_principal_point,
+      back_principal_point,
+      index_in,
+      index_out,
+    );
     return [[out.a, out.b, out.c, out.d]];
   });
 }
@@ -134,7 +156,12 @@ export function g_parameter(length: number, curvature: number): number {
  * @param curvature_2 Finite second curvature, inverse length; zero is flat.
  * @param wavelength Finite positive vacuum wavelength, common length unit.
  * @returns One row [radius,position], lengths; position measured from mirror 1 toward mirror 2. */
-export function cavity_waist(length: number, curvature_1: number, curvature_2: number, wavelength: number): number[][] {
+export function cavity_waist(
+  length: number,
+  curvature_1: number,
+  curvature_2: number,
+  wavelength: number,
+): number[][] {
   return call((): number[][] => {
     const out = engine().f64.cavityWaist(length, curvature_1, curvature_2, wavelength);
     return [[out.radius, out.position]];
@@ -148,8 +175,17 @@ export function cavity_waist(length: number, curvature_1: number, curvature_2: n
  * @param curvature_2 Finite second curvature, inverse length; zero is flat.
  * @param wavelength Finite positive vacuum wavelength, common length unit.
  * @returns Column of radii at mirror 1 then mirror 2, lengths. */
-export function mirror_spot_radii(length: number, curvature_1: number, curvature_2: number, wavelength: number): number[][] {
-  return call((): number[][] => engine().f64.mirrorSpotRadii(length, curvature_1, curvature_2, wavelength).map((value: number): number[] => [value]));
+export function mirror_spot_radii(
+  length: number,
+  curvature_1: number,
+  curvature_2: number,
+  wavelength: number,
+): number[][] {
+  return call((): number[][] =>
+    engine()
+      .f64.mirrorSpotRadii(length, curvature_1, curvature_2, wavelength)
+      .map((value: number): number[] => [value]),
+  );
 }
 
 /** Find stable cavity phase; concave curvatures are positive.
@@ -158,7 +194,11 @@ export function mirror_spot_radii(length: number, curvature_1: number, curvature
  * @param curvature_1 Finite first curvature, inverse length; zero is flat.
  * @param curvature_2 Finite second curvature, inverse length; zero is flat.
  * @returns One-pass Gouy phase, radians in [0,pi]. */
-export function gouy_phase_one_pass(length: number, curvature_1: number, curvature_2: number): number {
+export function gouy_phase_one_pass(
+  length: number,
+  curvature_1: number,
+  curvature_2: number,
+): number {
   return call((): number => engine().f64.gouyPhaseOnePass(length, curvature_1, curvature_2));
 }
 
@@ -233,7 +273,11 @@ export function gouy_phase(rayleigh_range: number, z: number): number {
  * @param wavelength Finite positive vacuum wavelength, common length unit.
  * @param index Finite positive refractive index, dimensionless.
  * @returns Divergence half-angle, radians; valid for small angles. */
-export function divergence_half_angle(waist_radius: number, wavelength: number, index: number): number {
+export function divergence_half_angle(
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+): number {
   return call((): number => engine().f64.divergenceHalfAngle(waist_radius, wavelength, index));
 }
 
@@ -244,7 +288,12 @@ export function divergence_half_angle(waist_radius: number, wavelength: number, 
  * @param wavelength Finite positive vacuum wavelength, common length unit.
  * @param index Finite positive refractive index, dimensionless.
  * @returns One row [radius,position], lengths; position is waist minus measurement plane. */
-export function waist_from_beam(beam_radius: number, curvature: number, wavelength: number, index: number): number[][] {
+export function waist_from_beam(
+  beam_radius: number,
+  curvature: number,
+  wavelength: number,
+  index: number,
+): number[][] {
   return call((): number[][] => {
     const out = engine().f64.waistFromBeam(beam_radius, curvature, wavelength, index);
     return [[out.radius, out.position]];
@@ -258,7 +307,12 @@ export function waist_from_beam(beam_radius: number, curvature: number, waveleng
  * @param index Finite positive refractive index, dimensionless.
  * @param m2 Finite beam quality factor at least one, dimensionless.
  * @returns Rayleigh range, length. */
-export function rayleigh_range_m2(waist_radius: number, wavelength: number, index: number, m2: number): number {
+export function rayleigh_range_m2(
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+  m2: number,
+): number {
   return call((): number => engine().f64.rayleighRangeM2(waist_radius, wavelength, index, m2));
 }
 
@@ -269,8 +323,15 @@ export function rayleigh_range_m2(waist_radius: number, wavelength: number, inde
  * @param index Finite positive refractive index, dimensionless.
  * @param m2 Finite beam quality factor at least one, dimensionless.
  * @returns Divergence half-angle, radians; valid for small angles. */
-export function divergence_half_angle_m2(waist_radius: number, wavelength: number, index: number, m2: number): number {
-  return call((): number => engine().f64.divergenceHalfAngleM2(waist_radius, wavelength, index, m2));
+export function divergence_half_angle_m2(
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+  m2: number,
+): number {
+  return call((): number =>
+    engine().f64.divergenceHalfAngleM2(waist_radius, wavelength, index, m2),
+  );
 }
 
 /** Compute Hermite-Gauss mode Gouy phase.
@@ -280,7 +341,12 @@ export function divergence_half_angle_m2(waist_radius: number, wavelength: numbe
  * @param m Whole mode order, dimensionless, 0 to 4294967295.
  * @param n Whole mode order, dimensionless, 0 to 4294967295.
  * @returns Mode Gouy phase, radians. */
-export function gouy_phase_hermite_gauss(rayleigh_range: number, z: number, m: number, n: number): number {
+export function gouy_phase_hermite_gauss(
+  rayleigh_range: number,
+  z: number,
+  m: number,
+  n: number,
+): number {
   return call((): number => engine().f64.gouyPhaseHermiteGauss(rayleigh_range, z, m, n));
 }
 
@@ -291,7 +357,12 @@ export function gouy_phase_hermite_gauss(rayleigh_range: number, z: number, m: n
  * @param p Whole radial order, dimensionless, 0 to 4294967295.
  * @param l Whole azimuthal order, dimensionless, -2147483648 to 2147483647.
  * @returns Mode Gouy phase, radians. */
-export function gouy_phase_laguerre_gauss(rayleigh_range: number, z: number, p: number, l: number): number {
+export function gouy_phase_laguerre_gauss(
+  rayleigh_range: number,
+  z: number,
+  p: number,
+  l: number,
+): number {
   return call((): number => engine().f64.gouyPhaseLaguerreGauss(rayleigh_range, z, p, l));
 }
 
@@ -303,9 +374,21 @@ export function gouy_phase_laguerre_gauss(rayleigh_range: number, z: number, p: 
  * @param lens_index Finite positive lens index, dimensionless.
  * @param medium_index Finite positive surrounding index, dimensionless.
  * @returns One row [a,b,c,d]; a,d dimensionless, b length, c inverse length. */
-export function thick_lens_matrix(curvature_1: number, curvature_2: number, thickness: number, lens_index: number, medium_index: number): number[][] {
+export function thick_lens_matrix(
+  curvature_1: number,
+  curvature_2: number,
+  thickness: number,
+  lens_index: number,
+  medium_index: number,
+): number[][] {
   return call((): number[][] => {
-    const out = engine().f64.thickLensMatrix(curvature_1, curvature_2, thickness, lens_index, medium_index);
+    const out = engine().f64.thickLensMatrix(
+      curvature_1,
+      curvature_2,
+      thickness,
+      lens_index,
+      medium_index,
+    );
     return [[out.a, out.b, out.c, out.d]];
   });
 }
@@ -318,8 +401,22 @@ export function thick_lens_matrix(curvature_1: number, curvature_2: number, thic
  * @param lens_index Finite positive lens index, dimensionless.
  * @param medium_index Finite positive surrounding index, dimensionless.
  * @returns Effective focal length, length; negative for diverging lenses. */
-export function thick_lens_focal_length(curvature_1: number, curvature_2: number, thickness: number, lens_index: number, medium_index: number): number {
-  return call((): number => engine().f64.thickLensFocalLength(curvature_1, curvature_2, thickness, lens_index, medium_index));
+export function thick_lens_focal_length(
+  curvature_1: number,
+  curvature_2: number,
+  thickness: number,
+  lens_index: number,
+  medium_index: number,
+): number {
+  return call((): number =>
+    engine().f64.thickLensFocalLength(
+      curvature_1,
+      curvature_2,
+      thickness,
+      lens_index,
+      medium_index,
+    ),
+  );
 }
 
 /** Find the thin-lens image and signed magnification.
