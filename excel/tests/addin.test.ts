@@ -69,3 +69,26 @@ test("the register map holds every id of functions.json and no other", () => {
   const ids = parsed.functions.map((f): string => f.id).sort();
   assert.deepEqual(Object.keys(bindings).sort(), ids);
 });
+
+for (const [label, before, after] of [
+  ["unquoted attribute", 'lifetime="long"', "lifetime=long"],
+  ["unresolved resource", 'resid="Functions.Script.Url"', 'resid="Absent.Url"'],
+  ["empty resource URL", 'DefaultValue="https://localhost:3000/excel/src/register.js"', 'DefaultValue=""'],
+]) {
+  test(`manifest rejects ${label}`, () => {
+    const dir = copy();
+    const path = join(dir, "manifest.xml");
+    writeFileSync(path, readFileSync(path, "utf8").replace(before!, after!));
+    assert.equal(run("check-manifest", "--root", dir).status, 1);
+  });
+}
+
+test("metadata rejects a function with no description", () => {
+  const dir = copy();
+  const file = join(dir, "src", "functions.ts");
+  writeFileSync(file, readFileSync(file, "utf8").replace(
+    "Transform the Gaussian beam parameter through a ray transfer matrix.", ""));
+  const result = run("functions-json", "--root", dir);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /TRANSFORM_Q.*no description/);
+});
