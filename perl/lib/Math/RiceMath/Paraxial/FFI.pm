@@ -85,9 +85,9 @@ TABLE
 my $ffi = FFI::Platypus->new( api => 2 );
 
 sub library {
-    my $selected = Math::RiceMath::Paraxial::_find_library();
+    my $selected = Math::RiceMath::Paraxial::find_library();
     eval { $ffi->lib($selected); $ffi->function( 'rm_paraxial_version', [], 'string' )->call; 1 }
-        or Math::RiceMath::Paraxial::_library_missing($selected);
+        or Math::RiceMath::Paraxial::library_missing($selected);
     return $ffi;
 }
 

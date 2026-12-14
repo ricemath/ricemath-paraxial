@@ -11,7 +11,7 @@ our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 
 # Discovery is lazy: importing the Perl API does not require a native library.
-sub _library_names {
+sub library_names {
     my ($platform) = @_;
     return qw(ricemath_paraxial_capi.dll libricemath_paraxial_capi.dll)
         if $platform eq 'MSWin32';
@@ -19,26 +19,27 @@ sub _library_names {
     return ('libricemath_paraxial_capi.so');
 }
 
-sub _first_library {
-    for my $path (@_) {
+sub first_library {
+    my (@paths) = @_;
+    for my $path (@paths) {
         return File::Spec->rel2abs($path) if defined $path && -f $path;
     }
     return;
 }
 
-sub _library_in {
+sub library_in {
     my (@directories) = @_;
-    return _first_library(
-        map {
-            my $directory = $_;
-            map { File::Spec->catfile( $directory, $_ ) } _library_names($^O)
-        } @directories
-    );
+    for my $directory (@directories) {
+        my $found
+            = first_library( map { File::Spec->catfile( $directory, $_ ) } library_names($^O) );
+        return $found if defined $found;
+    }
+    return;
 }
 
-sub _library_missing {
+sub library_missing {
     my ($selected) = @_;
-    my $names      = join ', ', _library_names($^O);
+    my $names      = join ', ', library_names($^O);
     Math::RiceMath::Paraxial::Error::LibraryNotFound->throw(
         {         reason => "Cannot load RICEMATH_PARAXIAL_LIB="
                 . ( $selected // q{} )
@@ -49,42 +50,43 @@ sub _library_missing {
     return;
 }
 
-sub _alien_library {
+sub alien_library {
     return eval {
         require Alien::RiceMath;
-        _first_library( Alien::RiceMath->dynamic_libs );
+        first_library( Alien::RiceMath->dynamic_libs );
     };
 }
 
-sub _checklib_library {
+sub checklib_library {
     return eval {
         require FFI::CheckLib;
-        _first_library( FFI::CheckLib::find_lib( lib => 'ricemath_paraxial_capi' ) );
+        first_library( FFI::CheckLib::find_lib( lib => 'ricemath_paraxial_capi' ) );
     };
 }
 
-sub _find_library {
+sub find_library {
     my $override = $ENV{RICEMATH_PARAXIAL_LIB};
     if ( defined $override && length $override ) {
-        return _first_library($override) // _library_missing($override);
+        return first_library($override) // library_missing($override);
     }
-    my $alien = _alien_library();
+    my $alien = alien_library();
     return $alien if defined $alien;
-    my $share
-        = _library_in( map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Paraxial) ) }
-        grep { !ref } @INC );
+    my $share = library_in(
+        map  { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Paraxial) ) }
+        grep { !ref } @INC
+    );
     return $share if defined $share;
-    my $checked = _checklib_library();
+    my $checked = checklib_library();
     return $checked if defined $checked;
     my @variables   = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     my $separator   = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
     my @directories = map { split $separator, $ENV{$_} // q{} } @variables;
     my $system
-        = _library_in( grep {length} @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+        = library_in( grep {length} @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
     return $system if defined $system;
     my $root = dirname(__FILE__);
     $root = dirname($root) for 1 .. 4;
-    return _library_in( File::Spec->catdir( $root, qw(target release) ) ) // _library_missing();
+    return library_in( File::Spec->catdir( $root, qw(target release) ) ) // library_missing();
 }
 
 for my $row (@Math::RiceMath::Paraxial::FFI::TABLE) {

@@ -19,15 +19,15 @@ is( $Math::RiceMath::Paraxial::VERSION, 'v0.1.1', 'release version' );
 ok( version::is_strict($Math::RiceMath::Paraxial::VERSION), 'strict CPAN version' );
 
 # Given each platform, when names are requested, then its native suffix is used.
-is( [ Math::RiceMath::Paraxial::_library_names('MSWin32') ],
+is( [ Math::RiceMath::Paraxial::library_names('MSWin32') ],
     [qw(ricemath_paraxial_capi.dll libricemath_paraxial_capi.dll)],
     'Windows names'
 );
-is( [ Math::RiceMath::Paraxial::_library_names('darwin') ],
+is( [ Math::RiceMath::Paraxial::library_names('darwin') ],
     ['libricemath_paraxial_capi.dylib'],
     'macOS name'
 );
-is( [ Math::RiceMath::Paraxial::_library_names('linux') ],
+is( [ Math::RiceMath::Paraxial::library_names('linux') ],
     ['libricemath_paraxial_capi.so'],
     'Linux name'
 );
@@ -35,7 +35,7 @@ is( [ Math::RiceMath::Paraxial::_library_names('linux') ],
 # Given an invalid override, when discovery runs, then it fails without fallback.
 {
     local $ENV{RICEMATH_PARAXIAL_LIB} = File::Spec->catfile( tempdir( CLEANUP => 1 ), 'missing' );
-    my $found = eval { Math::RiceMath::Paraxial::_find_library() };
+    my $found = eval { Math::RiceMath::Paraxial::find_library() };
     my $error = $EVAL_ERROR;
     ok( !defined $found, 'missing override has no result' );
     isa_ok( $error, 'Math::RiceMath::Paraxial::Error::LibraryNotFound' );
@@ -47,7 +47,7 @@ is( [ Math::RiceMath::Paraxial::_library_names('linux') ],
 # Given several installed locations, when discovery runs, then precedence is stable.
 {
     my $temp  = tempdir( CLEANUP => 1 );
-    my @names = Math::RiceMath::Paraxial::_library_names($^O);
+    my @names = Math::RiceMath::Paraxial::library_names($^O);
     my %paths;
     for my $location (qw(override alien share checked environment)) {
         my $dir
@@ -61,26 +61,28 @@ is( [ Math::RiceMath::Paraxial::_library_names('linux') ],
     }
     my $alien     = $paths{alien};
     my $checked   = $paths{checked};
-    my $providers = mock 'Math::RiceMath::Paraxial' => (
-        override => [
-            _alien_library    => sub { return $alien },
-            _checklib_library => sub { return $checked },
-        ],
+    my $providers = mock(
+        'Math::RiceMath::Paraxial' => (
+            override => [
+                alien_library    => sub { return $alien },
+                checklib_library => sub { return $checked },
+            ],
+        )
     );
     local $ENV{RICEMATH_PARAXIAL_LIB} = $paths{override};
     local $ENV{LD_LIBRARY_PATH}       = File::Spec->catdir( $temp, 'environment' );
     local $ENV{DYLD_LIBRARY_PATH}     = $ENV{LD_LIBRARY_PATH};
     local $ENV{PATH}                  = $ENV{LD_LIBRARY_PATH};
     local @INC                        = ( $temp, @INC );
-    is( Math::RiceMath::Paraxial::_find_library(), $paths{override}, 'override wins' );
-    $ENV{RICEMATH_PARAXIAL_LIB} = q{};
-    is( Math::RiceMath::Paraxial::_find_library(), $paths{alien}, 'Alien wins over share' );
+    is( Math::RiceMath::Paraxial::find_library(), $paths{override}, 'override wins' );
+    local $ENV{RICEMATH_PARAXIAL_LIB} = q{};
+    is( Math::RiceMath::Paraxial::find_library(), $paths{alien}, 'Alien wins over share' );
     $alien = undef;
-    is( Math::RiceMath::Paraxial::_find_library(), $paths{share}, 'share wins over CheckLib' );
+    is( Math::RiceMath::Paraxial::find_library(), $paths{share}, 'share wins over CheckLib' );
     shift @INC;
-    is( Math::RiceMath::Paraxial::_find_library(), $paths{checked}, 'CheckLib wins over paths' );
+    is( Math::RiceMath::Paraxial::find_library(), $paths{checked}, 'CheckLib wins over paths' );
     $checked = undef;
-    is( Math::RiceMath::Paraxial::_find_library(), $paths{environment}, 'core environment scan' );
+    is( Math::RiceMath::Paraxial::find_library(), $paths{environment}, 'core environment scan' );
 }
 
 # Given optional discovery modules, when present or broken, then they stay optional.
@@ -91,18 +93,18 @@ is( [ Math::RiceMath::Paraxial::_library_names('linux') ],
     close $fh or croak "Cannot close library: $OS_ERROR";
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local $INC{'FFI/CheckLib.pm'}   = __FILE__;
-    my $alien = mock 'Alien::RiceMath' => ( add => [ dynamic_libs => sub { return ($file) } ] );
-    my $check = mock 'FFI::CheckLib'   => ( override => [ find_lib => sub { return $file } ] );
-    is( Math::RiceMath::Paraxial::_alien_library(),    $file, 'optional Alien dynamic libraries' );
-    is( Math::RiceMath::Paraxial::_checklib_library(), $file, 'optional CheckLib result' );
+    my $alien = mock( 'Alien::RiceMath' => ( add => [ dynamic_libs => sub { return ($file) } ] ) );
+    my $check = mock 'FFI::CheckLib' => ( override => [ find_lib => sub { return $file } ] );
+    is( Math::RiceMath::Paraxial::alien_library(),    $file, 'optional Alien dynamic libraries' );
+    is( Math::RiceMath::Paraxial::checklib_library(), $file, 'optional CheckLib result' );
     $alien->override( dynamic_libs => sub { croak 'unavailable' } );
     $check->override( find_lib     => sub { croak 'unavailable' } );
-    is( Math::RiceMath::Paraxial::_alien_library(),    undef, 'Alien failure is optional' );
-    is( Math::RiceMath::Paraxial::_checklib_library(), undef, 'CheckLib failure is optional' );
+    is( Math::RiceMath::Paraxial::alien_library(),    undef, 'Alien failure is optional' );
+    is( Math::RiceMath::Paraxial::checklib_library(), undef, 'CheckLib failure is optional' );
 }
 
 # Given an installed library, when public functions run, then optical identities hold.
-my $library = eval { Math::RiceMath::Paraxial::_find_library() };
+my $library = eval { Math::RiceMath::Paraxial::find_library() };
 my $error   = $EVAL_ERROR;
 SKIP: {
     if ( !defined $library ) {
