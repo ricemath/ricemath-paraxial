@@ -22,3 +22,5 @@ Full gate remains in progress; all focused Excel tests and static checks passed,
 Full gate remains in progress; all focused Excel tests and static checks passed, awaiting the remaining binding checks.
 Full gate remains in progress; all focused Excel tests and static checks passed, awaiting the remaining binding checks.
 Full gate reached XLL Wine and failed because /run/user/1000 is read-only. Retrying with XDG_RUNTIME_DIR under target/xll/runtime, without changing repository gate code.
+Wine ignores XDG_RUNTIME_DIR and TMPDIR here and still fails on read-only /run/user/1000. All requested code is present; running final Excel checks against the gate-built wasm artifact and native results.
+Final: all 23 assigned exports are present; nine Excel tests passed in 2.79 seconds, replaying 1392 bound f64 rows with exact bits or mapped errors. TypeScript, ESLint, Prettier and diff whitespace checks pass; the Excel row totals 400 added lines. Full gate is blocked at Wine by read-only /run/user/1000; writable runtime overrides and user namespace isolation are unavailable. No gate or unrelated source changes were made; launcher handles commits.
