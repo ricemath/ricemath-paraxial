@@ -1,5 +1,9 @@
 // Dispatch and Excel error contracts, without an Excel host.
 import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load, ParaxialError, STATUS } from "../../wasm/js/paraxial.js";
@@ -83,10 +87,6 @@ await test("Given wrapper failures, when mapped, then kinds and factory are pres
 });
 
 await test("Given malformed lint exceptions, when the gate checks, then file and line are named", async (): Promise<void> => {
-  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
-  const { tmpdir } = await import("node:os");
-  const { join } = await import("node:path");
-  const { spawnSync } = await import("node:child_process");
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
   const guard = gate.split("<<'JS_EXCEL'\n")[1]?.split("\nJS_EXCEL")[0];
   assert.ok(guard);
