@@ -188,25 +188,13 @@ Call: C<< propagation($distance) >>. Single precision: C<propagation_f32> with t
 
 Inputs:
 
-=over 4
-
-=item C<distance>
-
-Type: number. Unit: length. length of the gap, in your length unit. Limits: Any finite number. A negative number moves the ray backward.
-
-=back
+C<distance>: Type: number. Unit: length. length of the gap, in your length unit. Limits: Any finite number. A negative number moves the ray backward.
 
 Result: A hash reference of type Matrix. Keys: C<a>, C<b>, C<c>, C<d>. A ray matrix.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when C<distance> is NaN (not a number) or infinite. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -255,25 +243,13 @@ Call: C<< thin_lens($focal_length) >>. Single precision: C<thin_lens_f32> with t
 
 Inputs:
 
-=over 4
-
-=item C<focal_length>
-
-Type: number. Unit: length. focal length, in your length unit. Limits: Any finite number except 0. A negative number is a diverging lens.
-
-=back
+C<focal_length>: Type: number. Unit: length. focal length, in your length unit. Limits: Any finite number except 0. A negative number is a diverging lens.
 
 Result: A hash reference of type Matrix. Keys: C<a>, C<b>, C<c>, C<d>. A ray matrix.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when C<focal_length> is 0, NaN or infinite. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -322,25 +298,13 @@ Call: C<< curved_mirror($curvature) >>. Single precision: C<curved_mirror_f32> w
 
 Inputs:
 
-=over 4
-
-=item C<curvature>
-
-Type: number. Unit: 1 / length. one divided by the mirror radius, in 1 per your length unit. Limits: Any finite number. 0 is a flat mirror.
-
-=back
+C<curvature>: Type: number. Unit: 1 / length. one divided by the mirror radius, in 1 per your length unit. Limits: Any finite number. 0 is a flat mirror.
 
 Result: A hash reference of type Matrix. Keys: C<a>, C<b>, C<c>, C<d>. A ray matrix.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when C<curvature> is NaN or infinite. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -389,33 +353,17 @@ Call: C<< curved_interface($curvature, $index_before, $index_after) >>. Single p
 
 Inputs:
 
-=over 4
+C<curvature>: Type: number. Unit: 1 / length. one divided by the radius, in 1 per your length unit. Limits: Any finite number. 0 is flat.
 
-=item C<curvature>
+C<index_before>: Type: number. Unit: none. refractive index in front of the surface, above 0. Limits: none
 
-Type: number. Unit: 1 / length. one divided by the radius, in 1 per your length unit. Limits: Any finite number. 0 is flat.
-
-=item C<index_before>
-
-Type: number. Unit: none. refractive index in front of the surface, above 0. Limits: none
-
-=item C<index_after>
-
-Type: number. Unit: none. refractive index behind the surface, above 0. Limits: none
-
-=back
+C<index_after>: Type: number. Unit: none. refractive index behind the surface, above 0. Limits: none
 
 Result: A hash reference of type Matrix. Keys: C<a>, C<b>, C<c>, C<d>. A ray matrix.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when C<curvature> is not finite, or an index is not finite or is not above 0. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -464,33 +412,17 @@ Call: C<< compose($second, $first) >>. Single precision: C<compose_f32> with the
 
 Inputs:
 
-=over 4
+C<second>: Type: Matrix (hash reference). Unit: none. the matrix of the part that light meets second. Limits: none
 
-=item C<second>
-
-Type: Matrix (hash reference). Unit: none. the matrix of the part that light meets second. Limits: none
-
-=item C<first>
-
-Type: Matrix (hash reference). Unit: none. the matrix of the part that light meets first. Limits: All elements are finite.
-
-=back
+C<first>: Type: Matrix (hash reference). Unit: none. the matrix of the part that light meets first. Limits: All elements are finite.
 
 Result: A hash reference of type Matrix. Keys: C<a>, C<b>, C<c>, C<d>. A ray matrix.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an element is not finite, or the result is too large for the number type. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -539,33 +471,17 @@ Call: C<< grin_medium($length, $gradient) >>. Single precision: C<grin_medium_f3
 
 Inputs:
 
-=over 4
+C<length>: Type: number. Unit: length. length of the rod, in your length unit. Limits: Finite.
 
-=item C<length>
-
-Type: number. Unit: length. length of the rod, in your length unit. Limits: Finite.
-
-=item C<gradient>
-
-Type: number. Unit: 1 / length. strength of the index change, in 1 per your length unit. Limits: Finite.
-
-=back
+C<gradient>: Type: number. Unit: 1 / length. strength of the index change, in 1 per your length unit. Limits: Finite.
 
 Result: A hash reference of type Matrix. Keys: C<a>, C<b>, C<c>, C<d>. A ray matrix.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite, or the result is too large for the number type. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -614,29 +530,15 @@ Call: C<< system_matrix($elements) >>. Single precision: C<system_matrix_f32> wi
 
 Inputs:
 
-=over 4
-
-=item C<elements>
-
-Type: array reference of Matrix. Unit: none. a list of matrices in the order that the light meets them. Limits: Each element is finite.
-
-=back
+C<elements>: Type: array reference of Matrix. Unit: none. a list of matrices in the order that the light meets them. Limits: Each element is finite.
 
 Result: A hash reference of type Matrix. Keys: C<a>, C<b>, C<c>, C<d>. A ray matrix.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an element is not finite, or a product is too large for the number type. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -685,33 +587,17 @@ Call: C<< trace_ray($m, $ray) >>. Single precision: C<trace_ray_f32> with the sa
 
 Inputs:
 
-=over 4
+C<m>: Type: Matrix (hash reference). Unit: none. the system matrix, with finite elements. Limits: none
 
-=item C<m>
-
-Type: Matrix (hash reference). Unit: none. the system matrix, with finite elements. Limits: none
-
-=item C<ray>
-
-Type: Ray (hash reference). Unit: none. the start height, in your length unit, and the start slope, in radians. Limits: Both are finite.
-
-=back
+C<ray>: Type: Ray (hash reference). Unit: none. the start height, in your length unit, and the start slope, in radians. Limits: Both are finite.
 
 Result: A hash reference of type Ray. Keys: C<height>, C<slope>. A ray with the new height and slope.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when the matrix or the ray is not finite, or the result is too large for the number type. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -754,37 +640,19 @@ Call: C<< real_refract($curvature, $index_before, $index_after, $ray) >>. Single
 
 Inputs:
 
-=over 4
+C<curvature>: Type: number. Unit: 1 / length. one divided by the radius, in 1 per your length unit. Limits: Finite.
 
-=item C<curvature>
+C<index_before>: Type: number. Unit: none. index before the surface, above 0. Limits: none
 
-Type: number. Unit: 1 / length. one divided by the radius, in 1 per your length unit. Limits: Finite.
+C<index_after>: Type: number. Unit: none. index after the surface, above 0. Limits: none
 
-=item C<index_before>
-
-Type: number. Unit: none. index before the surface, above 0. Limits: none
-
-=item C<index_after>
-
-Type: number. Unit: none. index after the surface, above 0. Limits: none
-
-=item C<ray>
-
-Type: Ray (hash reference). Unit: none. the height and the tangent of the slope angle. Limits: Both are finite.
-
-=back
+C<ray>: Type: Ray (hash reference). Unit: none. the height and the tangent of the slope angle. Limits: Both are finite.
 
 Result: A hash reference of type Ray. Keys: C<height>, C<slope>. A ray after the surface.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite, an index is not above 0, or the ray does not leave the surface (total internal reflection). Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -827,33 +695,17 @@ Call: C<< real_transfer($distance, $ray) >>. Single precision: C<real_transfer_f
 
 Inputs:
 
-=over 4
+C<distance>: Type: number. Unit: length. length of the gap, in your length unit. Limits: Finite.
 
-=item C<distance>
-
-Type: number. Unit: length. length of the gap, in your length unit. Limits: Finite.
-
-=item C<ray>
-
-Type: Ray (hash reference). Unit: none. the height and the tangent of the slope angle. Limits: Both are finite.
-
-=back
+C<ray>: Type: Ray (hash reference). Unit: none. the height and the tangent of the slope angle. Limits: Both are finite.
 
 Result: A hash reference of type Ray. Keys: C<height>, C<slope>. A ray at the end of the gap.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite, or the result is too large for the number type. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -896,29 +748,15 @@ Call: C<< determinant($m) >>. Single precision: C<determinant_f32> with the same
 
 Inputs:
 
-=over 4
-
-=item C<m>
-
-Type: Matrix (hash reference). Unit: none. a matrix with finite elements. Limits: none
-
-=back
+C<m>: Type: Matrix (hash reference). Unit: none. a matrix with finite elements. Limits: none
 
 Result: A number. One number.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an element is not finite, or the result is too large for the number type. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -958,37 +796,19 @@ Call: C<< rayleigh_range($waist_radius, $wavelength, $index) >>. Single precisio
 
 Inputs:
 
-=over 4
+C<waist_radius>: Type: number. Unit: length. radius of the waist, in your length unit. Limits: Finite and above 0.
 
-=item C<waist_radius>
+C<wavelength>: Type: number. Unit: length. vacuum wavelength, in the same unit. Limits: Finite and above 0.
 
-Type: number. Unit: length. radius of the waist, in your length unit. Limits: Finite and above 0.
-
-=item C<wavelength>
-
-Type: number. Unit: length. vacuum wavelength, in the same unit. Limits: Finite and above 0.
-
-=item C<index>
-
-Type: number. Unit: none. refractive index of the medium. Limits: Finite and above 0.
-
-=back
+C<index>: Type: number. Unit: none. refractive index of the medium. Limits: Finite and above 0.
 
 Result: A number. The Rayleigh range, in your length unit.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite or is not above 0, or the result is too large for the number type. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -1028,37 +848,19 @@ Call: C<< beam_radius($waist_radius, $rayleigh_range, $z) >>. Single precision: 
 
 Inputs:
 
-=over 4
+C<waist_radius>: Type: number. Unit: length. radius at the waist, in your length unit. Limits: Finite and above 0.
 
-=item C<waist_radius>
+C<rayleigh_range>: Type: number. Unit: none. the Rayleigh range, in the same unit. Limits: Finite and above 0.
 
-Type: number. Unit: length. radius at the waist, in your length unit. Limits: Finite and above 0.
-
-=item C<rayleigh_range>
-
-Type: number. Unit: none. the Rayleigh range, in the same unit. Limits: Finite and above 0.
-
-=item C<z>
-
-Type: number. Unit: none. distance from the waist, in the same unit. Limits: Finite. Positive is after the waist.
-
-=back
+C<z>: Type: number. Unit: none. distance from the waist, in the same unit. Limits: Finite. Positive is after the waist.
 
 Result: A number. The beam radius at C<z>, in your length unit.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when C<waist_radius> or C<rayleigh_range> is not finite or not above 0, C<z> is not finite, or the result is too large. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -1098,29 +900,15 @@ Call: C<< wavefront_curvature($rayleigh_range, $z) >>. Single precision: C<wavef
 
 Inputs:
 
-=over 4
+C<rayleigh_range>: Type: number. Unit: length. the Rayleigh range, in your length unit. Limits: Finite and above 0.
 
-=item C<rayleigh_range>
-
-Type: number. Unit: length. the Rayleigh range, in your length unit. Limits: Finite and above 0.
-
-=item C<z>
-
-Type: number. Unit: none. distance from the waist, in the same unit. Limits: Finite.
-
-=back
+C<z>: Type: number. Unit: none. distance from the waist, in the same unit. Limits: Finite.
 
 Result: A number. The curvature, in 1 per your length unit. It is 0 at the waist.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when C<rayleigh_range> is not finite or not above 0, or C<z> is not finite. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -1160,29 +948,15 @@ Call: C<< gouy_phase($rayleigh_range, $z) >>. Single precision: C<gouy_phase_f32
 
 Inputs:
 
-=over 4
+C<rayleigh_range>: Type: number. Unit: length. the Rayleigh range, in your length unit. Limits: Finite and above 0.
 
-=item C<rayleigh_range>
-
-Type: number. Unit: length. the Rayleigh range, in your length unit. Limits: Finite and above 0.
-
-=item C<z>
-
-Type: number. Unit: none. distance from the waist, in the same unit. Limits: Finite.
-
-=back
+C<z>: Type: number. Unit: none. distance from the waist, in the same unit. Limits: Finite.
 
 Result: A number. The phase, in radians.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when C<rayleigh_range> is not finite or not above 0, or C<z> is not finite. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -1222,33 +996,17 @@ Call: C<< divergence_half_angle($waist_radius, $wavelength, $index) >>. Single p
 
 Inputs:
 
-=over 4
+C<waist_radius>: Type: number. Unit: length. radius of the waist, in your length unit. Limits: Finite and above 0.
 
-=item C<waist_radius>
+C<wavelength>: Type: number. Unit: length. vacuum wavelength, in the same unit. Limits: Finite and above 0.
 
-Type: number. Unit: length. radius of the waist, in your length unit. Limits: Finite and above 0.
-
-=item C<wavelength>
-
-Type: number. Unit: length. vacuum wavelength, in the same unit. Limits: Finite and above 0.
-
-=item C<index>
-
-Type: number. Unit: none. refractive index. Limits: Finite and above 0.
-
-=back
+C<index>: Type: number. Unit: none. refractive index. Limits: Finite and above 0.
 
 Result: A number. The half angle, in radians.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite or is not above 0. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -1288,41 +1046,21 @@ Call: C<< waist_from_beam($beam_radius, $curvature, $wavelength, $index) >>. Sin
 
 Inputs:
 
-=over 4
+C<beam_radius>: Type: number. Unit: length. radius at the measured place, in your length unit. Limits: Finite and above 0.
 
-=item C<beam_radius>
+C<curvature>: Type: number. Unit: 1 / length. wave front curvature there, in 1 per your length unit. Limits: Finite.
 
-Type: number. Unit: length. radius at the measured place, in your length unit. Limits: Finite and above 0.
+C<wavelength>: Type: number. Unit: length. vacuum wavelength, in the same unit. Limits: Finite and above 0.
 
-=item C<curvature>
-
-Type: number. Unit: 1 / length. wave front curvature there, in 1 per your length unit. Limits: Finite.
-
-=item C<wavelength>
-
-Type: number. Unit: length. vacuum wavelength, in the same unit. Limits: Finite and above 0.
-
-=item C<index>
-
-Type: number. Unit: none. refractive index. Limits: Finite and above 0.
-
-=back
+C<index>: Type: number. Unit: none. refractive index. Limits: Finite and above 0.
 
 Result: A hash reference of type Waist. Keys: C<radius>, C<position>. A waist: its radius and its distance from the measured place.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite or is not above 0 where it must be, or the result is too large. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -1365,33 +1103,17 @@ Call: C<< transform_q($m, $q) >>. Single precision: C<transform_q_f32> with the 
 
 Inputs:
 
-=over 4
+C<m>: Type: Matrix (hash reference). Unit: none. the system matrix. Limits: All elements are finite.
 
-=item C<m>
-
-Type: Matrix (hash reference). Unit: none. the system matrix. Limits: All elements are finite.
-
-=item C<q>
-
-Type: Complex (hash reference). Unit: none. the q parameter of the beam before the system, a complex number with finite parts. Limits: The imaginary part must describe a real beam.
-
-=back
+C<q>: Type: Complex (hash reference). Unit: none. the q parameter of the beam before the system, a complex number with finite parts. Limits: The imaginary part must describe a real beam.
 
 Result: A hash reference of type Complex. Keys: C<re>, C<im>. The q parameter after the system.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an element of C<m> or a part of C<q> is not finite, or the result has no finite value. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -1434,45 +1156,23 @@ Call: C<< waist_after_system($m, $waist, $wavelength, $index_in, $index_out) >>.
 
 Inputs:
 
-=over 4
+C<m>: Type: Matrix (hash reference). Unit: none. the system matrix. Limits: All elements are finite.
 
-=item C<m>
+C<waist>: Type: Waist (hash reference). Unit: none. the waist before the system: its radius and its position. Limits: none
 
-Type: Matrix (hash reference). Unit: none. the system matrix. Limits: All elements are finite.
+C<wavelength>: Type: number. Unit: length. vacuum wavelength, in your length unit. Limits: Finite and above 0.
 
-=item C<waist>
+C<index_in>: Type: number. Unit: none. index before the system, above 0. Limits: none
 
-Type: Waist (hash reference). Unit: none. the waist before the system: its radius and its position. Limits: none
-
-=item C<wavelength>
-
-Type: number. Unit: length. vacuum wavelength, in your length unit. Limits: Finite and above 0.
-
-=item C<index_in>
-
-Type: number. Unit: none. index before the system, above 0. Limits: none
-
-=item C<index_out>
-
-Type: number. Unit: none. index after the system, above 0. Limits: none
-
-=back
+C<index_out>: Type: number. Unit: none. index after the system, above 0. Limits: none
 
 Result: A hash reference of type Waist. Keys: C<radius>, C<position>. The new waist: its radius and its position.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite or is not above 0 where it must be, or the result has no finite value. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -1515,33 +1215,17 @@ Call: C<< mode_overlap($q1, $q2) >>. Single precision: C<mode_overlap_f32> with 
 
 Inputs:
 
-=over 4
+C<q1>: Type: Complex (hash reference). Unit: none. the q parameter of the first beam. Limits: none
 
-=item C<q1>
-
-Type: Complex (hash reference). Unit: none. the q parameter of the first beam. Limits: none
-
-=item C<q2>
-
-Type: Complex (hash reference). Unit: none. the q parameter of the second beam. Limits: Both must have finite parts and describe real beams, in the same medium, wavelength and length unit.
-
-=back
+C<q2>: Type: Complex (hash reference). Unit: none. the q parameter of the second beam. Limits: Both must have finite parts and describe real beams, in the same medium, wavelength and length unit.
 
 Result: A number. A number from 0 to 1. A value of 1 means a perfect fit.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when C<q1> or C<q2> is not valid, or the result is too large. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -1581,41 +1265,21 @@ Call: C<< mode_matching_distances($waist_in, $waist_out, $focal_length, $wavelen
 
 Inputs:
 
-=over 4
+C<waist_in>: Type: number. Unit: length. radius of the first waist, in your length unit. Limits: Above 0.
 
-=item C<waist_in>
+C<waist_out>: Type: number. Unit: none. radius of the wanted waist, in the same unit. Limits: Above 0.
 
-Type: number. Unit: length. radius of the first waist, in your length unit. Limits: Above 0.
+C<focal_length>: Type: number. Unit: none. focal length of the lens, in the same unit. Limits: Above 0.
 
-=item C<waist_out>
+C<wavelength>: Type: number. Unit: length. vacuum wavelength, in the same unit. Limits: Above 0.
 
-Type: number. Unit: none. radius of the wanted waist, in the same unit. Limits: Above 0.
-
-=item C<focal_length>
-
-Type: number. Unit: none. focal length of the lens, in the same unit. Limits: Above 0.
-
-=item C<wavelength>
-
-Type: number. Unit: length. vacuum wavelength, in the same unit. Limits: Above 0.
-
-=item C<index>
-
-Type: number. Unit: none. refractive index. Limits: Above 0.
-
-=back
+C<index>: Type: number. Unit: none. refractive index. Limits: Above 0.
 
 Result: An array reference of two numbers. Two distances: from the first waist to the lens, and from the lens to the new waist.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite or is not above 0, or the focal length is too short for this pair of waists. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -1655,29 +1319,15 @@ Call: C<< g_parameter($length, $curvature) >>. Single precision: C<g_parameter_f
 
 Inputs:
 
-=over 4
+C<length>: Type: number. Unit: length. distance between the mirrors, in your length unit. Limits: Finite and above 0.
 
-=item C<length>
-
-Type: number. Unit: length. distance between the mirrors, in your length unit. Limits: Finite and above 0.
-
-=item C<curvature>
-
-Type: number. Unit: 1 / length. mirror curvature, in 1 per your length unit. Limits: Finite.
-
-=back
+C<curvature>: Type: number. Unit: 1 / length. mirror curvature, in 1 per your length unit. Limits: Finite.
 
 Result: A number. The g number.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when C<length> is not finite or not above 0, or C<curvature> is not finite. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -1717,41 +1367,21 @@ Call: C<< cavity_waist($length, $curvature_1, $curvature_2, $wavelength) >>. Sin
 
 Inputs:
 
-=over 4
+C<length>: Type: number. Unit: length. distance between the mirrors, in your length unit. Limits: Finite and above 0.
 
-=item C<length>
+C<curvature_1>: Type: number. Unit: 1 / length. curvature of the first mirror, in 1 per your length unit. Limits: Finite.
 
-Type: number. Unit: length. distance between the mirrors, in your length unit. Limits: Finite and above 0.
+C<curvature_2>: Type: number. Unit: 1 / length. curvature of the second mirror, in 1 per your length unit. Limits: Finite.
 
-=item C<curvature_1>
-
-Type: number. Unit: 1 / length. curvature of the first mirror, in 1 per your length unit. Limits: Finite.
-
-=item C<curvature_2>
-
-Type: number. Unit: 1 / length. curvature of the second mirror, in 1 per your length unit. Limits: Finite.
-
-=item C<wavelength>
-
-Type: number. Unit: length. wavelength in the cavity, in the same length unit. Limits: Finite and above 0.
-
-=back
+C<wavelength>: Type: number. Unit: length. wavelength in the cavity, in the same length unit. Limits: Finite and above 0.
 
 Result: A hash reference of type Waist. Keys: C<radius>, C<position>. A waist: its radius and its distance from the first mirror.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not valid, or the cavity is not stable and has no steady beam. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -1794,37 +1424,19 @@ Call: C<< mirror_spot_radii($length, $curvature_1, $curvature_2, $wavelength) >>
 
 Inputs:
 
-=over 4
+C<length>: Type: number. Unit: length. distance between the mirrors, in your length unit. Limits: Finite and above 0.
 
-=item C<length>
+C<curvature_1>: Type: number. Unit: 1 / length. curvature of the first mirror, in 1 per your length unit. Limits: Finite.
 
-Type: number. Unit: length. distance between the mirrors, in your length unit. Limits: Finite and above 0.
+C<curvature_2>: Type: number. Unit: 1 / length. curvature of the second mirror, in 1 per your length unit. Limits: Finite.
 
-=item C<curvature_1>
-
-Type: number. Unit: 1 / length. curvature of the first mirror, in 1 per your length unit. Limits: Finite.
-
-=item C<curvature_2>
-
-Type: number. Unit: 1 / length. curvature of the second mirror, in 1 per your length unit. Limits: Finite.
-
-=item C<wavelength>
-
-Type: number. Unit: length. wavelength in the cavity, in the same length unit. Limits: Finite and above 0.
-
-=back
+C<wavelength>: Type: number. Unit: length. wavelength in the cavity, in the same length unit. Limits: Finite and above 0.
 
 Result: An array reference of two numbers. Two radii: on the first mirror and on the second mirror.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not valid, or the cavity is not stable. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -1864,33 +1476,17 @@ Call: C<< gouy_phase_one_pass($length, $curvature_1, $curvature_2) >>. Single pr
 
 Inputs:
 
-=over 4
+C<length>: Type: number. Unit: length. distance between the mirrors, in your length unit. Limits: Finite and above 0.
 
-=item C<length>
+C<curvature_1>: Type: number. Unit: 1 / length. curvature of the first mirror, in 1 per your length unit. Limits: Finite.
 
-Type: number. Unit: length. distance between the mirrors, in your length unit. Limits: Finite and above 0.
-
-=item C<curvature_1>
-
-Type: number. Unit: 1 / length. curvature of the first mirror, in 1 per your length unit. Limits: Finite.
-
-=item C<curvature_2>
-
-Type: number. Unit: 1 / length. curvature of the second mirror, in 1 per your length unit. Limits: Finite.
-
-=back
+C<curvature_2>: Type: number. Unit: 1 / length. curvature of the second mirror, in 1 per your length unit. Limits: Finite.
 
 Result: A number. The phase, in radians.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not valid, or the cavity is not stable. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -1930,29 +1526,15 @@ Call: C<< round_trip_stability($m) >>. Single precision: C<round_trip_stability_
 
 Inputs:
 
-=over 4
-
-=item C<m>
-
-Type: Matrix (hash reference). Unit: none. the matrix of one full round trip. Limits: All elements are finite.
-
-=back
+C<m>: Type: Matrix (hash reference). Unit: none. the matrix of one full round trip. Limits: All elements are finite.
 
 Result: A number. A number. The cavity is stable when its size is below 1.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an element of C<m> is not finite, or the result is too large. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -1992,25 +1574,13 @@ Call: C<< round_trip_q($m) >>. Single precision: C<round_trip_q_f32> with the sa
 
 Inputs:
 
-=over 4
-
-=item C<m>
-
-Type: Matrix (hash reference). Unit: none. the matrix of one full round trip. Limits: All elements are finite.
-
-=back
+C<m>: Type: Matrix (hash reference). Unit: none. the matrix of one full round trip. Limits: All elements are finite.
 
 Result: A hash reference of type Complex. Keys: C<re>, C<im>. The q parameter of the repeating beam, a complex number.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an element of C<m> is not finite, or the cavity is not stable. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -2053,25 +1623,13 @@ Call: C<< round_trip_gouy($m) >>. Single precision: C<round_trip_gouy_f32> with 
 
 Inputs:
 
-=over 4
-
-=item C<m>
-
-Type: Matrix (hash reference). Unit: none. the matrix of one full round trip. Limits: All elements are finite.
-
-=back
+C<m>: Type: Matrix (hash reference). Unit: none. the matrix of one full round trip. Limits: All elements are finite.
 
 Result: A number. The phase, in radians.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an element of C<m> is not finite, or the cavity is not stable. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -2111,45 +1669,23 @@ Call: C<< thick_lens_matrix($curvature_1, $curvature_2, $thickness, $lens_index,
 
 Inputs:
 
-=over 4
+C<curvature_1>: Type: number. Unit: 1 / length. curvature of the first face, in 1 per your length unit. Limits: Finite.
 
-=item C<curvature_1>
+C<curvature_2>: Type: number. Unit: 1 / length. curvature of the second face, in 1 per your length unit. Limits: Finite.
 
-Type: number. Unit: 1 / length. curvature of the first face, in 1 per your length unit. Limits: Finite.
+C<thickness>: Type: number. Unit: length. thickness on the axis, in your length unit. Limits: Finite.
 
-=item C<curvature_2>
+C<lens_index>: Type: number. Unit: none. index of the glass, above 0. Limits: none
 
-Type: number. Unit: 1 / length. curvature of the second face, in 1 per your length unit. Limits: Finite.
-
-=item C<thickness>
-
-Type: number. Unit: length. thickness on the axis, in your length unit. Limits: Finite.
-
-=item C<lens_index>
-
-Type: number. Unit: none. index of the glass, above 0. Limits: none
-
-=item C<medium_index>
-
-Type: number. Unit: none. index around the lens, above 0. Limits: none
-
-=back
+C<medium_index>: Type: number. Unit: none. index around the lens, above 0. Limits: none
 
 Result: A hash reference of type Matrix. Keys: C<a>, C<b>, C<c>, C<d>. A ray matrix.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not valid, or an element of the result is too large. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -2198,45 +1734,23 @@ Call: C<< thick_lens_focal_length($curvature_1, $curvature_2, $thickness, $lens_
 
 Inputs:
 
-=over 4
+C<curvature_1>: Type: number. Unit: 1 / length. curvature of the first face, in 1 per your length unit. Limits: Finite.
 
-=item C<curvature_1>
+C<curvature_2>: Type: number. Unit: 1 / length. curvature of the second face, in 1 per your length unit. Limits: Finite.
 
-Type: number. Unit: 1 / length. curvature of the first face, in 1 per your length unit. Limits: Finite.
+C<thickness>: Type: number. Unit: length. thickness on the axis, in your length unit. Limits: Finite.
 
-=item C<curvature_2>
+C<lens_index>: Type: number. Unit: none. index of the glass, above 0. Limits: none
 
-Type: number. Unit: 1 / length. curvature of the second face, in 1 per your length unit. Limits: Finite.
-
-=item C<thickness>
-
-Type: number. Unit: length. thickness on the axis, in your length unit. Limits: Finite.
-
-=item C<lens_index>
-
-Type: number. Unit: none. index of the glass, above 0. Limits: none
-
-=item C<medium_index>
-
-Type: number. Unit: none. index around the lens, above 0. Limits: none
-
-=back
+C<medium_index>: Type: number. Unit: none. index around the lens, above 0. Limits: none
 
 Result: A number. The focal length, in your length unit.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not valid, or the lens has no power (it is afocal) so the focal length is infinite. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -2276,29 +1790,15 @@ Call: C<< thin_lens_image($focal_length, $object_distance) >>. Single precision:
 
 Inputs:
 
-=over 4
+C<focal_length>: Type: number. Unit: length. focal length, in your length unit. Limits: Finite and not 0.
 
-=item C<focal_length>
-
-Type: number. Unit: length. focal length, in your length unit. Limits: Finite and not 0.
-
-=item C<object_distance>
-
-Type: number. Unit: none. distance from the object to the lens, in the same unit. Limits: Finite.
-
-=back
+C<object_distance>: Type: number. Unit: none. distance from the object to the lens, in the same unit. Limits: Finite.
 
 Result: A hash reference of type Image. Keys: C<distance>, C<magnification>. An image: its distance behind the lens and its magnification.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite, C<focal_length> is 0, or the object is in the focal plane so the image is at infinity. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -2341,37 +1841,19 @@ Call: C<< abbe_number($index_d, $index_f, $index_c) >>. Single precision: C<abbe
 
 Inputs:
 
-=over 4
+C<index_d>: Type: number. Unit: none. index at the yellow d line. Limits: Finite and above 0.
 
-=item C<index_d>
+C<index_f>: Type: number. Unit: none. index at the blue F line. Limits: Finite and above 0.
 
-Type: number. Unit: none. index at the yellow d line. Limits: Finite and above 0.
-
-=item C<index_f>
-
-Type: number. Unit: none. index at the blue F line. Limits: Finite and above 0.
-
-=item C<index_c>
-
-Type: number. Unit: none. index at the red C line. Limits: Finite and above 0, and not equal to C<index_f>.
-
-=back
+C<index_c>: Type: number. Unit: none. index at the red C line. Limits: Finite and above 0, and not equal to C<index_f>.
 
 Result: A number. The Abbe number. A high number means little colour spread.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an index is not valid, C<index_f> equals C<index_c>, or the result is not finite. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -2411,41 +1893,21 @@ Call: C<< partial_dispersion($index_short, $index_long, $index_f, $index_c) >>. 
 
 Inputs:
 
-=over 4
+C<index_short>: Type: number. Unit: none. index at the shorter wavelength. Limits: Finite and above 0.
 
-=item C<index_short>
+C<index_long>: Type: number. Unit: none. index at the longer wavelength. Limits: Finite and above 0.
 
-Type: number. Unit: none. index at the shorter wavelength. Limits: Finite and above 0.
+C<index_f>: Type: number. Unit: none. index at the F line. Limits: Finite and above 0.
 
-=item C<index_long>
-
-Type: number. Unit: none. index at the longer wavelength. Limits: Finite and above 0.
-
-=item C<index_f>
-
-Type: number. Unit: none. index at the F line. Limits: Finite and above 0.
-
-=item C<index_c>
-
-Type: number. Unit: none. index at the C line. Limits: Finite and above 0, and not equal to C<index_f>.
-
-=back
+C<index_c>: Type: number. Unit: none. index at the C line. Limits: Finite and above 0, and not equal to C<index_f>.
 
 Result: A number. The partial dispersion, a number without a unit.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an index is not valid, C<index_f> equals C<index_c>, or the result is not finite. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -2485,33 +1947,17 @@ Call: C<< axial_colour($focal_length, $abbe) >>. Single precision: C<axial_colou
 
 Inputs:
 
-=over 4
+C<focal_length>: Type: number. Unit: length. focal length, in your length unit. Limits: Finite and not 0.
 
-=item C<focal_length>
-
-Type: number. Unit: length. focal length, in your length unit. Limits: Finite and not 0.
-
-=item C<abbe>
-
-Type: number. Unit: none. Abbe number of the glass. Limits: Finite and not 0.
-
-=back
+C<abbe>: Type: number. Unit: none. Abbe number of the glass. Limits: Finite and not 0.
 
 Result: A number. The focus shift, in your length unit.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite or is 0, or the result is not finite. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -2551,45 +1997,23 @@ Call: C<< secondary_spectrum($focal_length, $partial_1, $abbe_1, $partial_2, $ab
 
 Inputs:
 
-=over 4
+C<focal_length>: Type: number. Unit: length. focal length of the pair, in your length unit. Limits: Finite and not 0.
 
-=item C<focal_length>
+C<partial_1>: Type: number. Unit: none. partial dispersion of the first glass. Limits: Finite.
 
-Type: number. Unit: length. focal length of the pair, in your length unit. Limits: Finite and not 0.
+C<abbe_1>: Type: number. Unit: none. Abbe number of the first glass. Limits: Finite and not 0.
 
-=item C<partial_1>
+C<partial_2>: Type: number. Unit: none. partial dispersion of the second glass. Limits: Finite.
 
-Type: number. Unit: none. partial dispersion of the first glass. Limits: Finite.
-
-=item C<abbe_1>
-
-Type: number. Unit: none. Abbe number of the first glass. Limits: Finite and not 0.
-
-=item C<partial_2>
-
-Type: number. Unit: none. partial dispersion of the second glass. Limits: Finite.
-
-=item C<abbe_2>
-
-Type: number. Unit: none. Abbe number of the second glass. Limits: Finite, not 0 and not equal to C<abbe_1>.
-
-=back
+C<abbe_2>: Type: number. Unit: none. Abbe number of the second glass. Limits: Finite, not 0 and not equal to C<abbe_1>.
 
 Result: A number. The focus shift that stays, in your length unit.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not valid, the two Abbe numbers are equal, or the result is not finite. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -2629,37 +2053,19 @@ Call: C<< cardinal_points($m, $index_in, $index_out) >>. Single precision: C<car
 
 Inputs:
 
-=over 4
+C<m>: Type: Matrix (hash reference). Unit: none. the system matrix. Limits: All elements are finite.
 
-=item C<m>
+C<index_in>: Type: number. Unit: none. index in front of the system. Limits: Finite and above 0.
 
-Type: Matrix (hash reference). Unit: none. the system matrix. Limits: All elements are finite.
-
-=item C<index_in>
-
-Type: number. Unit: none. index in front of the system. Limits: Finite and above 0.
-
-=item C<index_out>
-
-Type: number. Unit: none. index behind the system. Limits: Finite and above 0.
-
-=back
+C<index_out>: Type: number. Unit: none. index behind the system. Limits: Finite and above 0.
 
 Result: A hash reference of type Cardinal points. Keys: C<power>, C<front_focal_point>, C<back_focal_point>, C<front_principal_point>, C<back_principal_point>, C<front_nodal_point>, C<back_nodal_point>. The power and the places of the focal, principal and nodal points.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not valid, or the system has no power (an afocal system has no finite points). Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -2717,29 +2123,15 @@ Call: C<< system_image($m, $object_distance) >>. Single precision: C<system_imag
 
 Inputs:
 
-=over 4
+C<m>: Type: Matrix (hash reference). Unit: none. the system matrix, from the object plane to the image plane. Limits: All elements are finite.
 
-=item C<m>
-
-Type: Matrix (hash reference). Unit: none. the system matrix, from the object plane to the image plane. Limits: All elements are finite.
-
-=item C<object_distance>
-
-Type: number. Unit: length. distance from the front of the system to the object, in your length unit. Limits: Finite.
-
-=back
+C<object_distance>: Type: number. Unit: length. distance from the front of the system to the object, in your length unit. Limits: Finite.
 
 Result: A hash reference of type Image. Keys: C<distance>, C<magnification>. An image: its distance and its magnification.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite, or the image is at infinity. Read C<field> to see which input to correct.
-
-=back
 
 Example:
 
@@ -2782,45 +2174,23 @@ Call: C<< matrix_from_cardinal($power, $front_principal_point, $back_principal_p
 
 Inputs:
 
-=over 4
+C<power>: Type: number. Unit: 1 / length. the power of the system, in 1 per your length unit. Limits: Finite and not 0.
 
-=item C<power>
+C<front_principal_point>: Type: number. Unit: length. place of the front principal point, in your length unit. Limits: Finite.
 
-Type: number. Unit: 1 / length. the power of the system, in 1 per your length unit. Limits: Finite and not 0.
+C<back_principal_point>: Type: number. Unit: none. place of the back principal point, in the same unit. Limits: Finite.
 
-=item C<front_principal_point>
+C<index_in>: Type: number. Unit: none. index in front. Limits: Finite and above 0.
 
-Type: number. Unit: length. place of the front principal point, in your length unit. Limits: Finite.
-
-=item C<back_principal_point>
-
-Type: number. Unit: none. place of the back principal point, in the same unit. Limits: Finite.
-
-=item C<index_in>
-
-Type: number. Unit: none. index in front. Limits: Finite and above 0.
-
-=item C<index_out>
-
-Type: number. Unit: none. index behind. Limits: Finite and above 0.
-
-=back
+C<index_out>: Type: number. Unit: none. index behind. Limits: Finite and above 0.
 
 Result: A hash reference of type Matrix. Keys: C<a>, C<b>, C<c>, C<d>. A ray matrix.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not valid, the power is 0, or a result is not finite. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -2869,45 +2239,23 @@ Call: C<< surface_seidel($curvature, $index_before, $index_after, $marginal, $ch
 
 Inputs:
 
-=over 4
+C<curvature>: Type: number. Unit: 1 / length. curvature of the surface, in 1 per your length unit. Limits: Finite.
 
-=item C<curvature>
+C<index_before>: Type: number. Unit: none. index before the surface, above 0. Limits: none
 
-Type: number. Unit: 1 / length. curvature of the surface, in 1 per your length unit. Limits: Finite.
+C<index_after>: Type: number. Unit: none. index after the surface, above 0. Limits: none
 
-=item C<index_before>
+C<marginal>: Type: Ray (hash reference). Unit: none. the marginal ray (a ray from the axis point at the edge of the opening), as height and slope. Limits: Finite.
 
-Type: number. Unit: none. index before the surface, above 0. Limits: none
-
-=item C<index_after>
-
-Type: number. Unit: none. index after the surface, above 0. Limits: none
-
-=item C<marginal>
-
-Type: Ray (hash reference). Unit: none. the marginal ray (a ray from the axis point at the edge of the opening), as height and slope. Limits: Finite.
-
-=item C<chief>
-
-Type: Ray (hash reference). Unit: none. the chief ray (a ray through the centre of the opening), as height and slope. Limits: Finite.
-
-=back
+C<chief>: Type: Ray (hash reference). Unit: none. the chief ray (a ray through the centre of the opening), as height and slope. Limits: Finite.
 
 Result: A hash reference of type Seidel sums. Keys: C<spherical>, C<coma>, C<astigmatism>, C<petzval>, C<distortion>. The five Seidel sums for the surface.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite, an index is not above 0, or a sum is not finite. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -2959,33 +2307,17 @@ Call: C<< stop_shift_seidel($sums, $e) >>. Single precision: C<stop_shift_seidel
 
 Inputs:
 
-=over 4
+C<sums>: Type: Seidel sums (hash reference). Unit: none. the five Seidel sums for the first stop place. Limits: Finite.
 
-=item C<sums>
-
-Type: Seidel sums (hash reference). Unit: none. the five Seidel sums for the first stop place. Limits: Finite.
-
-=item C<e>
-
-Type: number. Unit: none. the stop shift, a number without a unit. Limits: Finite.
-
-=back
+C<e>: Type: number. Unit: none. the stop shift, a number without a unit. Limits: Finite.
 
 Result: A hash reference of type Seidel sums. Keys: C<spherical>, C<coma>, C<astigmatism>, C<petzval>, C<distortion>. The five Seidel sums for the new stop place.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite, or a result is not finite. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -3037,49 +2369,25 @@ Call: C<< thin_lens_seidel($power, $lens_index, $shape, $position, $height, $lag
 
 Inputs:
 
-=over 4
+C<power>: Type: number. Unit: 1 / length. power of the lens, in 1 per your length unit. Limits: Finite and not 0.
 
-=item C<power>
+C<lens_index>: Type: number. Unit: none. index of the glass. Limits: Finite and above 1.
 
-Type: number. Unit: 1 / length. power of the lens, in 1 per your length unit. Limits: Finite and not 0.
+C<shape>: Type: number. Unit: none. the shape factor of the lens. Limits: Finite.
 
-=item C<lens_index>
+C<position>: Type: number. Unit: none. the object position factor. Limits: Finite.
 
-Type: number. Unit: none. index of the glass. Limits: Finite and above 1.
+C<height>: Type: number. Unit: length. marginal ray height at the lens, in your length unit. Limits: Finite.
 
-=item C<shape>
-
-Type: number. Unit: none. the shape factor of the lens. Limits: Finite.
-
-=item C<position>
-
-Type: number. Unit: none. the object position factor. Limits: Finite.
-
-=item C<height>
-
-Type: number. Unit: length. marginal ray height at the lens, in your length unit. Limits: Finite.
-
-=item C<lagrange>
-
-Type: number. Unit: none. the Lagrange invariant of the system. Limits: Finite.
-
-=back
+C<lagrange>: Type: number. Unit: none. the Lagrange invariant of the system. Limits: Finite.
 
 Result: A hash reference of type Seidel sums. Keys: C<spherical>, C<coma>, C<astigmatism>, C<petzval>, C<distortion>. The five Seidel sums for the lens.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not valid, or a sum is not finite. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
@@ -3131,33 +2439,17 @@ Call: C<< best_form_shape($lens_index, $position) >>. Single precision: C<best_f
 
 Inputs:
 
-=over 4
+C<lens_index>: Type: number. Unit: none. index of the glass. Limits: Finite and above 1.
 
-=item C<lens_index>
-
-Type: number. Unit: none. index of the glass. Limits: Finite and above 1.
-
-=item C<position>
-
-Type: number. Unit: none. the object position factor. Limits: Finite.
-
-=back
+C<position>: Type: number. Unit: none. the object position factor. Limits: Finite.
 
 Result: A number. The shape factor of the best lens.
 
 Errors:
 
-=over 4
-
-=item *
-
 C<InvalidInput>: it fails when an input is not finite, C<lens_index> is not above 1, or the result is not finite. Read C<field> to see which input to correct.
 
-=item *
-
 C<NoValue>: the result has no finite value. Use smaller or other inputs.
-
-=back
 
 Example:
 
