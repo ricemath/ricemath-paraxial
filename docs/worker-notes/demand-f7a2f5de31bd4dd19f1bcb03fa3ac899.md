@@ -9,3 +9,4 @@ Restored valid spec layout; current complete change is at the budget. Starting f
 Spec and page checks now pass. Final reductions share kernel input names and keep all behavior tests.
 Final gate has passed prerequisites, fixture integrity and page checks; waiting for compiled and binding checks.
 Gate caught forbidden indexing in the compact kernel; replaced it with iterators and retained bounded stack scratch.
+Clippy and all lint checks pass; full gate is running Rust and binding tests.
