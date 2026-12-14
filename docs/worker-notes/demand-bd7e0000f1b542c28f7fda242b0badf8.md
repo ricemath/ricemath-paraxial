@@ -7,3 +7,4 @@ Full gate is running with a writable temporary XDG runtime directory; restoring 
 All seven Perl test files pass (19,973 checks); the standalone tarball test passes outside git. Full gate is still running; net change is 393 lines.
 Perltidy and podchecker pass. The first full gate exited 2; rerunning with direct tool output to identify the failed check without reading service logs.
 The direct gate rerun has passed lint, Rust tests, no_std, C replay, release workflow, and C smoke checks; it is continuing through the language bindings.
+Gate failed before Perl: the launcher git shim corrupts git archive binary output. Using /usr/bin/git only for the read-only archive command on the next gate run.
