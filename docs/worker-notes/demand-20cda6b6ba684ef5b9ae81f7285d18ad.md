@@ -9,3 +9,5 @@ ESLint found unawaited Node test promises already in the merged add-in test file
 Focused tests, metadata drift check, manifest check, TypeScript, ESLint, and formatting pass. Wrote NEEDS_INPUT.json for the required Microsoft shared-runtime documentation; the full gate has passed default Rust tests and is now checking no_std.
 No further implementation changes are needed for the locally observed regressions. Waiting for the running full gate before handoff; documentation review remains blocked on the recorded offline source request.
 The full gate passed default/no_std Rust tests, Rust documentation, the microcontroller build, C fixture replay, and C smoke tests; language-binding checks are still running.
+The gate also passed WebAssembly fixture replay (6658 rows equal by bits) and entered Go checks. Running the complete Excel suite and add-in build now that its wasm artifact exists.
+The gate reached Go lint after passing its wasm checks. Complete Excel tests and the add-in build are running; the documentation input request is the remaining task dependency.
