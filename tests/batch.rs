@@ -29,7 +29,11 @@ fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
     });
     assert!(report.rows > 0 && report.x_rows > 0 && report.error_rows > 0);
     let table = common::Table::read::<T>();
-    for row in table.rows.iter().filter(|r| r[table.col("function")] == name) {
+    for row in table
+        .rows
+        .iter()
+        .filter(|r| r[table.col("function")] == name)
+    {
         let args = common::args::<T>(&row[table.col("args")]);
         // Given each boundary count; when run; then every lane equals its scalar call.
         for count in [0, 1, 63, 64, 65, 200] {
@@ -59,14 +63,31 @@ fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
         }
     }
     // Given any wrong input or output length; when checked; then no output is written.
-    for lengths in [[1, 2, 2, 2], [2, 1, 2, 2], [2, 2, 1, 2], [2, 2, 2, 1],
-                    [3, 2, 2, 2], [2, 3, 2, 2], [2, 2, 3, 2], [2, 2, 2, 3]] {
+    for lengths in [
+        [1, 2, 2, 2],
+        [2, 1, 2, 2],
+        [2, 2, 1, 2],
+        [2, 2, 2, 1],
+        [3, 2, 2, 2],
+        [2, 3, 2, 2],
+        [2, 2, 3, 2],
+        [2, 2, 2, 3],
+    ] {
         let [a, b, c, n] = lengths;
-        let sentinel = Err(Error::NoValue { reason: "unchanged" });
+        let sentinel = Err(Error::NoValue {
+            reason: "unchanged",
+        });
         let mut out = vec![sentinel; n];
-        let err = batch(&vec![T::ONE; a], &vec![T::ONE; b], &vec![T::ONE; c], &mut out);
+        let err = batch(
+            &vec![T::ONE; a],
+            &vec![T::ONE; b],
+            &vec![T::ONE; c],
+            &mut out,
+        );
         assert!(matches!(err, Err(BatchError::LengthMismatch { .. })));
-        for got in out { same(got, sentinel); }
+        for got in out {
+            same(got, sentinel);
+        }
     }
 }
 
@@ -74,7 +95,15 @@ fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
 fn fixture_bits_errors_lengths_and_boundaries() {
     check::<f64>("rayleigh_range", rayleigh_range, rayleigh_range_batch);
     check::<f32>("rayleigh_range", rayleigh_range, rayleigh_range_batch);
-    check::<f64>("divergence_half_angle", divergence_half_angle, divergence_half_angle_batch);
-    check::<f32>("divergence_half_angle", divergence_half_angle, divergence_half_angle_batch);
+    check::<f64>(
+        "divergence_half_angle",
+        divergence_half_angle,
+        divergence_half_angle_batch,
+    );
+    check::<f32>(
+        "divergence_half_angle",
+        divergence_half_angle,
+        divergence_half_angle_batch,
+    );
     assert_eq!(batch_kernel(), "scalar");
 }
