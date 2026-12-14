@@ -21,7 +21,6 @@ is
       end case;
    end record;
 
-   --  The formatted text must fit in an Ada String.
    function Display (Fault : Error) return String
    is (case Fault.Kind is
          when Invalid_Input =>
@@ -90,7 +89,6 @@ is
       function Is_Finite (Value : Real) return Boolean
       is (Value >= -Max and then Value <= Max);
 
-      --  Data records use the height and slope convention of src/types.rs.
       type Ray_Matrix is record
          A, B, C, D : Real;
       end record;
