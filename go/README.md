@@ -144,8 +144,8 @@ Choose one length unit for wavelengths, distances, ray heights, beam radii, q co
 |---|---|---|---|---|
 | `distance` | `T` | length | length of the gap | Any finite number. A negative number moves the ray backward. |
 
-- **Result:** Type: `RayMatrix[T]` and `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** `distance` is NaN (not a number) or infinite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+- **Errors:** The function fails when `distance` is NaN (not a number) or infinite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -173,8 +173,8 @@ fmt.Printf("%.6g\n", m)
 |---|---|---|---|---|
 | `focalLength` | `T` | length | focal length | Any finite number except 0. A negative number is a diverging lens. |
 
-- **Result:** Type: `RayMatrix[T]` and `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** `focal_length` is 0, NaN or infinite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+- **Errors:** The function fails when `focal_length` is 0, NaN or infinite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -202,8 +202,8 @@ fmt.Printf("%.6g\n", m)
 |---|---|---|---|---|
 | `curvature` | `T` | 1 / length | one divided by the mirror radius | Any finite number. 0 is a flat mirror. |
 
-- **Result:** Type: `RayMatrix[T]` and `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** `curvature` is NaN or infinite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+- **Errors:** The function fails when `curvature` is NaN or infinite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -233,8 +233,8 @@ fmt.Printf("%.6g\n", m)
 | `indexBefore` | `T` | none | refractive index in front of the surface | above 0. |
 | `indexAfter` | `T` | none | refractive index behind the surface | above 0. |
 
-- **Result:** Type: `RayMatrix[T]` and `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** `curvature` is not finite, or an index is not finite or is not above 0. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+- **Errors:** The function fails when `curvature` is not finite, or an index is not finite or is not above 0. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -260,11 +260,11 @@ fmt.Printf("%.6g\n", m)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `second` | `RayMatrix[T]` | see Number types | the matrix of the part that light meets second | none beyond the meaning |
-| `first` | `RayMatrix[T]` | see Number types | the matrix of the part that light meets first | All elements are finite. |
+| `second` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of the part that light meets second | none stated |
+| `first` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of the part that light meets first | All elements are finite. |
 
-- **Result:** Type: `RayMatrix[T]` and `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** an element is not finite, or the result is too large for the number type. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+- **Errors:** The function fails when an element is not finite, or the result is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -295,8 +295,8 @@ fmt.Printf("%.6g\n", m)
 | `length` | `T` | length | length of the rod | Finite. |
 | `gradient` | `T` | 1 / length | strength of the index change | Finite. |
 
-- **Result:** Type: `RayMatrix[T]` and `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** an input is not finite, or the result is too large for the number type. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+- **Errors:** The function fails when an input is not finite, or the result is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -322,11 +322,11 @@ fmt.Printf("%.6g\n", m)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | see Number types | the matrix of one pass, with finite elements | none beyond the meaning |
-| `n` | `uint32` | none | the number of passes, a whole number of 0 or more | none beyond the meaning |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of one pass, with finite elements | none stated |
+| `n` | `uint32` | none | the number of passes, a whole number of 0 or more | none stated |
 
-- **Result:** Type: `RayMatrix[T]` and `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** an element of `m` is not finite, or a product is too large for the number type. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+- **Errors:** The function fails when an element of `m` is not finite, or a product is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -353,10 +353,10 @@ fmt.Printf("%.6g\n", p)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `elements` | `[]RayMatrix[T]` | see Number types | a list of matrices in the order that the light meets them | Each element is finite. |
+| `elements` | `[]RayMatrix[T]` | A, D: none; B: length; C: 1 / length | a list of matrices in the order that the light meets them | Each element is finite. |
 
-- **Result:** Type: `RayMatrix[T]` and `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** an element is not finite, or a product is too large for the number type. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+- **Errors:** The function fails when an element is not finite, or a product is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -386,11 +386,11 @@ fmt.Printf("%.6g\n", m)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | see Number types | the system matrix, with finite elements | none beyond the meaning |
-| `ray` | `Ray[T]` | radians | the start height, in your length unit, and the start slope, in radians | Both are finite. |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the system matrix, with finite elements | none stated |
+| `ray` | `Ray[T]` | height: length; slope: radians | the start height, in your length unit, and the start slope, in radians | Both are finite. |
 
-- **Result:** Type: `Ray[T]` and `error`. A ray with the new height and slope. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the slope in radians (the tangent of the angle for the real-ray functions).
-- **Errors:** the matrix or the ray is not finite, or the result is too large for the number type. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `Ray[T]`, then an `error`. A ray with the new height and slope. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the slope in radians (the tangent of the angle for the real-ray functions).
+- **Errors:** The function fails when the matrix or the ray is not finite, or the result is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -420,10 +420,10 @@ fmt.Printf("%.6g\n", r)
 | `curvature` | `T` | 1 / length | one divided by the radius | Finite. |
 | `indexBefore` | `T` | none | index before the surface | above 0. |
 | `indexAfter` | `T` | none | index after the surface | above 0. |
-| `ray` | `Ray[T]` | see Number types | the height and the tangent of the slope angle | Both are finite. |
+| `ray` | `Ray[T]` | height: length; slope: radians | the height and the tangent of the slope angle | Both are finite. |
 
-- **Result:** Type: `Ray[T]` and `error`. A ray after the surface. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the slope in radians (the tangent of the angle for the real-ray functions).
-- **Errors:** an input is not finite, an index is not above 0, or the ray does not leave the surface (total internal reflection). In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `Ray[T]`, then an `error`. A ray after the surface. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the slope in radians (the tangent of the angle for the real-ray functions).
+- **Errors:** The function fails when an input is not finite, an index is not above 0, or the ray does not leave the surface (total internal reflection). In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -450,10 +450,10 @@ fmt.Printf("%.6g\n", r)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `distance` | `T` | length | length of the gap | Finite. |
-| `ray` | `Ray[T]` | see Number types | the height and the tangent of the slope angle | Both are finite. |
+| `ray` | `Ray[T]` | height: length; slope: radians | the height and the tangent of the slope angle | Both are finite. |
 
-- **Result:** Type: `Ray[T]` and `error`. A ray at the end of the gap. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the slope in radians (the tangent of the angle for the real-ray functions).
-- **Errors:** an input is not finite, or the result is too large for the number type. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `Ray[T]`, then an `error`. A ray at the end of the gap. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the slope in radians (the tangent of the angle for the real-ray functions).
+- **Errors:** The function fails when an input is not finite, or the result is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -479,10 +479,10 @@ fmt.Printf("%.6g\n", r)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | see Number types | a matrix with finite elements | none beyond the meaning |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | a matrix with finite elements | none stated |
 
-- **Result:** Type: `T` and `error`. One number. The type `T` is the float type of the call.
-- **Errors:** an element is not finite, or the result is too large for the number type. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. One number. The type `T` is the float type of the call.
+- **Errors:** The function fails when an element is not finite, or the result is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -513,8 +513,8 @@ fmt.Printf("%.6g\n", d)
 | `wavelength` | `T` | length | vacuum wavelength | Finite and above 0. |
 | `index` | `T` | none | refractive index of the medium | Finite and above 0. |
 
-- **Result:** Type: `T` and `error`. The Rayleigh range, in your length unit. The type `T` is the float type of the call.
-- **Errors:** an input is not finite or is not above 0, or the result is too large for the number type. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The Rayleigh range, in your length unit. The type `T` is the float type of the call.
+- **Errors:** The function fails when an input is not finite or is not above 0, or the result is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -544,8 +544,8 @@ fmt.Printf("%.6g\n", r)
 | `rayleighRange` | `T` | length | the Rayleigh range | Finite and above 0. |
 | `z` | `T` | length | distance from the waist | Finite. Positive is after the waist. |
 
-- **Result:** Type: `T` and `error`. The beam radius at `z`, in your length unit. The type `T` is the float type of the call.
-- **Errors:** `waist_radius` or `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The beam radius at `z`, in your length unit. The type `T` is the float type of the call.
+- **Errors:** The function fails when `waist_radius` or `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -574,8 +574,8 @@ fmt.Printf("%.6g\n", w)
 | `rayleighRange` | `T` | length | the Rayleigh range | Finite and above 0. |
 | `z` | `T` | length | distance from the waist | Finite. |
 
-- **Result:** Type: `T` and `error`. The curvature, in 1 per your length unit. It is 0 at the waist. The type `T` is the float type of the call.
-- **Errors:** `rayleigh_range` is not finite or not above 0, or `z` is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The curvature, in 1 per your length unit. It is 0 at the waist. The type `T` is the float type of the call.
+- **Errors:** The function fails when `rayleigh_range` is not finite or not above 0, or `z` is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -604,8 +604,8 @@ fmt.Printf("%.6g\n", c)
 | `rayleighRange` | `T` | length | the Rayleigh range | Finite and above 0. |
 | `z` | `T` | length | distance from the waist | Finite. |
 
-- **Result:** Type: `T` and `error`. The phase, in radians. The type `T` is the float type of the call.
-- **Errors:** `rayleigh_range` is not finite or not above 0, or `z` is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
+- **Errors:** The function fails when `rayleigh_range` is not finite or not above 0, or `z` is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -635,8 +635,8 @@ fmt.Printf("%.6g\n", g)
 | `wavelength` | `T` | length | vacuum wavelength | Finite and above 0. |
 | `index` | `T` | none | refractive index | Finite and above 0. |
 
-- **Result:** Type: `T` and `error`. The half angle, in radians. The type `T` is the float type of the call.
-- **Errors:** an input is not finite or is not above 0. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The half angle, in radians. The type `T` is the float type of the call.
+- **Errors:** The function fails when an input is not finite or is not above 0. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -667,8 +667,8 @@ fmt.Printf("%.6g\n", t)
 | `wavelength` | `T` | length | vacuum wavelength | Finite and above 0. |
 | `index` | `T` | none | refractive index | Finite and above 0. |
 
-- **Result:** Type: `Waist[T]` and `error`. A waist: its radius and its distance from the measured place. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the place of the waist on the axis, a length.
-- **Errors:** an input is not finite or is not above 0 where it must be, or the result is too large. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `Waist[T]`, then an `error`. A waist: its radius and its distance from the measured place. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the place of the waist on the axis, a length.
+- **Errors:** The function fails when an input is not finite or is not above 0 where it must be, or the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -699,8 +699,8 @@ fmt.Printf("%.6g\n", w)
 | `index` | `T` | none | refractive index | Finite and above 0. |
 | `m2` | `T` | none | the M squared value | Finite and at least 1. |
 
-- **Result:** Type: `T` and `error`. The Rayleigh range, in your length unit. The type `T` is the float type of the call.
-- **Errors:** an input is not finite or is not above 0, or `m2` is below 1. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The Rayleigh range, in your length unit. The type `T` is the float type of the call.
+- **Errors:** The function fails when an input is not finite or is not above 0, or `m2` is below 1. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -731,8 +731,8 @@ fmt.Printf("%.6g\n", r)
 | `index` | `T` | none | refractive index | Finite and above 0. |
 | `m2` | `T` | none | the M squared value | Finite and at least 1. |
 
-- **Result:** Type: `T` and `error`. The half angle, in radians. The type `T` is the float type of the call.
-- **Errors:** an input is not finite or is not above 0, or `m2` is below 1. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The half angle, in radians. The type `T` is the float type of the call.
+- **Errors:** The function fails when an input is not finite or is not above 0, or `m2` is below 1. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -760,11 +760,11 @@ fmt.Printf("%.6g\n", t)
 |---|---|---|---|---|
 | `rayleighRange` | `T` | length | the Rayleigh range | Finite and above 0. |
 | `z` | `T` | length | distance from the waist | Finite. |
-| `m` | `uint32` | none | mode number across, a whole number of 0 or more | none beyond the meaning |
-| `n` | `uint32` | none | mode number up and down, a whole number of 0 or more | none beyond the meaning |
+| `m` | `uint32` | none | mode number across, a whole number of 0 or more | none stated |
+| `n` | `uint32` | none | mode number up and down, a whole number of 0 or more | none stated |
 
-- **Result:** Type: `T` and `error`. The phase, in radians. The type `T` is the float type of the call.
-- **Errors:** `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
+- **Errors:** The function fails when `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -792,11 +792,11 @@ fmt.Printf("%.6g\n", g)
 |---|---|---|---|---|
 | `rayleighRange` | `T` | length | the Rayleigh range | Finite and above 0. |
 | `z` | `T` | length | distance from the waist | Finite. |
-| `p` | `uint32` | none | ring number, a whole number of 0 or more | none beyond the meaning |
-| `l` | `int32` | none | twist number, any whole number | none beyond the meaning |
+| `p` | `uint32` | none | ring number, a whole number of 0 or more | none stated |
+| `l` | `int32` | none | twist number, any whole number | none stated |
 
-- **Result:** Type: `T` and `error`. The phase, in radians. The type `T` is the float type of the call.
-- **Errors:** `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
+- **Errors:** The function fails when `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -822,11 +822,11 @@ fmt.Printf("%.6g\n", g)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | see Number types | the system matrix | All elements are finite. |
-| `q` | `Complex[T]` | see Number types | the q parameter of the beam before the system, a complex number with finite parts | The imaginary part must describe a real beam. |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the system matrix | All elements are finite. |
+| `q` | `Complex[T]` | length | the q parameter of the beam before the system, a complex number with finite parts | The imaginary part must describe a real beam. |
 
-- **Result:** Type: `Complex[T]` and `error`. The q parameter after the system. The `Complex[T]` is a struct. `Re` and `Im` are the real and imaginary parts, both in length units.
-- **Errors:** an element of `m` or a part of `q` is not finite, or the result has no finite value. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `Complex[T]`, then an `error`. The q parameter after the system. The `Complex[T]` is a struct. `Re` and `Im` are the real and imaginary parts, both in length units.
+- **Errors:** The function fails when an element of `m` or a part of `q` is not finite, or the result has no finite value. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -853,14 +853,14 @@ fmt.Printf("%.6g\n", q)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | see Number types | the system matrix | All elements are finite. |
-| `waist` | `Waist[T]` | see Number types | the waist before the system: its radius and its position | none beyond the meaning |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the system matrix | All elements are finite. |
+| `waist` | `Waist[T]` | length | the waist before the system: its radius and its position | none stated |
 | `wavelength` | `T` | length | vacuum wavelength | Finite and above 0. |
 | `indexIn` | `T` | none | index before the system | above 0. |
 | `indexOut` | `T` | none | index after the system | above 0. |
 
-- **Result:** Type: `Waist[T]` and `error`. The new waist: its radius and its position. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the place of the waist on the axis, a length.
-- **Errors:** an input is not finite or is not above 0 where it must be, or the result has no finite value. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `Waist[T]`, then an `error`. The new waist: its radius and its position. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the place of the waist on the axis, a length.
+- **Errors:** The function fails when an input is not finite or is not above 0 where it must be, or the result has no finite value. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -887,11 +887,11 @@ fmt.Printf("%.6g\n", w)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `q1` | `Complex[T]` | see Number types | the q parameter of the first beam | none beyond the meaning |
+| `q1` | `Complex[T]` | length | the q parameter of the first beam | none stated |
 | `q2` | `Complex[T]` | length | the q parameter of the second beam | Both must have finite parts and describe real beams, in the same medium, wavelength and length unit. |
 
-- **Result:** Type: `T` and `error`. A number from 0 to 1. A value of 1 means a perfect fit. The type `T` is the float type of the call.
-- **Errors:** `q1` or `q2` is not valid, or the result is too large. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. A number from 0 to 1. A value of 1 means a perfect fit. The type `T` is the float type of the call.
+- **Errors:** The function fails when `q1` or `q2` is not valid, or the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -923,8 +923,8 @@ fmt.Printf("%.6g\n", o)
 | `wavelength` | `T` | length | vacuum wavelength | Above 0. |
 | `index` | `T` | none | refractive index | Above 0. |
 
-- **Result:** Type: `d1`, `T` and `error`. Two distances: from the first waist to the lens, and from the lens to the new waist.
-- **Errors:** an input is not finite or is not above 0, or the focal length is too short for this pair of waists. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: 2 values of type `T`, then an `error`. Two distances: from the first waist to the lens, and from the lens to the new waist. The type `T` is the float type of the call.
+- **Errors:** The function fails when an input is not finite or is not above 0, or the focal length is too short for this pair of waists. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -953,8 +953,8 @@ fmt.Printf("%.6g %.6g\n", d1, d2)
 | `length` | `T` | length | distance between the mirrors | Finite and above 0. |
 | `curvature` | `T` | 1 / length | mirror curvature | Finite. |
 
-- **Result:** Type: `T` and `error`. The g number. The type `T` is the float type of the call.
-- **Errors:** `length` is not finite or not above 0, or `curvature` is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The g number. The type `T` is the float type of the call.
+- **Errors:** The function fails when `length` is not finite or not above 0, or `curvature` is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -985,8 +985,8 @@ fmt.Printf("%.6g\n", g)
 | `curvature2` | `T` | 1 / length | curvature of the second mirror | Finite. |
 | `wavelength` | `T` | length | wavelength in the cavity | Finite and above 0. |
 
-- **Result:** Type: `Waist[T]` and `error`. A waist: its radius and its distance from the first mirror. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the place of the waist on the axis, a length.
-- **Errors:** an input is not valid, or the cavity is not stable and has no steady beam. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `Waist[T]`, then an `error`. A waist: its radius and its distance from the first mirror. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the place of the waist on the axis, a length.
+- **Errors:** The function fails when an input is not valid, or the cavity is not stable and has no steady beam. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1017,8 +1017,8 @@ fmt.Printf("%.6g\n", w)
 | `curvature2` | `T` | 1 / length | curvature of the second mirror | Finite. |
 | `wavelength` | `T` | length | wavelength in the cavity | Finite and above 0. |
 
-- **Result:** Type: `x`, `T` and `error`. Two radii: on the first mirror and on the second mirror.
-- **Errors:** an input is not valid, or the cavity is not stable. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: 2 values of type `T`, then an `error`. Two radii: on the first mirror and on the second mirror. The type `T` is the float type of the call.
+- **Errors:** The function fails when an input is not valid, or the cavity is not stable. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1048,8 +1048,8 @@ fmt.Printf("%.6g %.6g\n", x, y)
 | `curvature1` | `T` | 1 / length | curvature of the first mirror | Finite. |
 | `curvature2` | `T` | 1 / length | curvature of the second mirror | Finite. |
 
-- **Result:** Type: `T` and `error`. The phase, in radians. The type `T` is the float type of the call.
-- **Errors:** an input is not valid, or the cavity is not stable. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
+- **Errors:** The function fails when an input is not valid, or the cavity is not stable. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1075,10 +1075,10 @@ fmt.Printf("%.6g\n", g)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | see Number types | the matrix of one full round trip | All elements are finite. |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of one full round trip | All elements are finite. |
 
-- **Result:** Type: `T` and `error`. A number. The cavity is stable when its size is below 1. The type `T` is the float type of the call.
-- **Errors:** an element of `m` is not finite, or the result is too large. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. A number. The cavity is stable when its size is below 1. The type `T` is the float type of the call.
+- **Errors:** The function fails when an element of `m` is not finite, or the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1105,10 +1105,10 @@ fmt.Printf("%.6g\n", s)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | see Number types | the matrix of one full round trip | All elements are finite. |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of one full round trip | All elements are finite. |
 
-- **Result:** Type: `Complex[T]` and `error`. The q parameter of the repeating beam, a complex number. The `Complex[T]` is a struct. `Re` and `Im` are the real and imaginary parts, both in length units.
-- **Errors:** an element of `m` is not finite, or the cavity is not stable. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `Complex[T]`, then an `error`. The q parameter of the repeating beam, a complex number. The `Complex[T]` is a struct. `Re` and `Im` are the real and imaginary parts, both in length units.
+- **Errors:** The function fails when an element of `m` is not finite, or the cavity is not stable. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1135,10 +1135,10 @@ fmt.Printf("%.6g\n", q)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | see Number types | the matrix of one full round trip | All elements are finite. |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of one full round trip | All elements are finite. |
 
-- **Result:** Type: `T` and `error`. The phase, in radians. The type `T` is the float type of the call.
-- **Errors:** an element of `m` is not finite, or the cavity is not stable. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
+- **Errors:** The function fails when an element of `m` is not finite, or the cavity is not stable. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1171,8 +1171,8 @@ fmt.Printf("%.6g\n", g)
 | `lensIndex` | `T` | none | index of the glass | above 0. |
 | `mediumIndex` | `T` | none | index around the lens | above 0. |
 
-- **Result:** Type: `RayMatrix[T]` and `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** an input is not valid, or an element of the result is too large. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+- **Errors:** The function fails when an input is not valid, or an element of the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1204,8 +1204,8 @@ fmt.Printf("%.6g\n", m)
 | `lensIndex` | `T` | none | index of the glass | above 0. |
 | `mediumIndex` | `T` | none | index around the lens | above 0. |
 
-- **Result:** Type: `T` and `error`. The focal length, in your length unit. The type `T` is the float type of the call.
-- **Errors:** an input is not valid, or the lens has no power (it is afocal) so the focal length is infinite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The focal length, in your length unit. The type `T` is the float type of the call.
+- **Errors:** The function fails when an input is not valid, or the lens has no power (it is afocal) so the focal length is infinite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1234,8 +1234,8 @@ fmt.Printf("%.6g\n", f)
 | `focalLength` | `T` | length | focal length | Finite and not 0. |
 | `objectDistance` | `T` | length | distance from the object to the lens | Finite. |
 
-- **Result:** Type: `Image[T]` and `error`. An image: its distance behind the lens and its magnification. The `Image[T]` is a struct. `Distance` is the distance from the system to the image, a length. `Magnification` has no unit.
-- **Errors:** an input is not finite, `focal_length` is 0, or the object is in the focal plane so the image is at infinity. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `Image[T]`, then an `error`. An image: its distance behind the lens and its magnification. The `Image[T]` is a struct. `Distance` is the distance from the system to the image, a length. `Magnification` has no unit.
+- **Errors:** The function fails when an input is not finite, `focal_length` is 0, or the object is in the focal plane so the image is at infinity. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1265,8 +1265,8 @@ fmt.Printf("%.6g\n", img)
 | `indexF` | `T` | none | index at the blue F line | Finite and above 0. |
 | `indexC` | `T` | none | index at the red C line | Finite and above 0, and not equal to `index_f`. |
 
-- **Result:** Type: `T` and `error`. The Abbe number. A high number means little colour spread. The type `T` is the float type of the call.
-- **Errors:** an index is not valid, `index_f` equals `index_c`, or the result is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The Abbe number. A high number means little colour spread. The type `T` is the float type of the call.
+- **Errors:** The function fails when an index is not valid, `index_f` equals `index_c`, or the result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1297,8 +1297,8 @@ fmt.Printf("%.6g\n", v)
 | `indexF` | `T` | none | index at the F line | Finite and above 0. |
 | `indexC` | `T` | none | index at the C line | Finite and above 0, and not equal to `index_f`. |
 
-- **Result:** Type: `T` and `error`. The partial dispersion, a number without a unit. The type `T` is the float type of the call.
-- **Errors:** an index is not valid, `index_f` equals `index_c`, or the result is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The partial dispersion, a number without a unit. The type `T` is the float type of the call.
+- **Errors:** The function fails when an index is not valid, `index_f` equals `index_c`, or the result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1327,8 +1327,8 @@ fmt.Printf("%.6g\n", p)
 | `focalLength` | `T` | length | focal length | Finite and not 0. |
 | `abbe` | `T` | none | Abbe number of the glass | Finite and not 0. |
 
-- **Result:** Type: `T` and `error`. The focus shift, in your length unit. The type `T` is the float type of the call.
-- **Errors:** an input is not finite or is 0, or the result is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The focus shift, in your length unit. The type `T` is the float type of the call.
+- **Errors:** The function fails when an input is not finite or is 0, or the result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1358,8 +1358,8 @@ fmt.Printf("%.6g\n", s)
 | `abbe1` | `T` | none | Abbe number of the first glass | Finite and not 0. |
 | `abbe2` | `T` | none | Abbe number of the second glass | Finite, not 0 and not equal to `abbe_1`. |
 
-- **Result:** Type: `p1`, `T` and `error`. Two powers: one for each lens.
-- **Errors:** an input is not finite or is 0, the two Abbe numbers are equal, or a result is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: 2 values of type `T`, then an `error`. Two powers: one for each lens. The type `T` is the float type of the call.
+- **Errors:** The function fails when an input is not finite or is 0, the two Abbe numbers are equal, or a result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1391,8 +1391,8 @@ fmt.Printf("%.6g %.6g\n", p1, p2)
 | `partial2` | `T` | none | partial dispersion of the second glass | Finite. |
 | `abbe2` | `T` | none | Abbe number of the second glass | Finite, not 0 and not equal to `abbe_1`. |
 
-- **Result:** Type: `T` and `error`. The focus shift that stays, in your length unit. The type `T` is the float type of the call.
-- **Errors:** an input is not valid, the two Abbe numbers are equal, or the result is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The focus shift that stays, in your length unit. The type `T` is the float type of the call.
+- **Errors:** The function fails when an input is not valid, the two Abbe numbers are equal, or the result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1418,12 +1418,12 @@ fmt.Printf("%.6g\n", s)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | see Number types | the system matrix | All elements are finite. |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the system matrix | All elements are finite. |
 | `indexIn` | `T` | none | index in front of the system | Finite and above 0. |
 | `indexOut` | `T` | none | index behind the system | Finite and above 0. |
 
-- **Result:** Type: `CardinalPoints[T]` and `error`. The power and the places of the focal, principal and nodal points. The `CardinalPoints[T]` is a struct. `Power` is the optical power, 1 per length. `FrontFocalPoint`, `BackFocalPoint`, `FrontPrincipalPoint`, `BackPrincipalPoint`, `FrontNodalPoint` and `BackNodalPoint` are places on the axis, each a length.
-- **Errors:** an input is not valid, or the system has no power (an afocal system has no finite points). In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `CardinalPoints[T]`, then an `error`. The power and the places of the focal, principal and nodal points. The `CardinalPoints[T]` is a struct. `Power` is the optical power, 1 per length. `FrontFocalPoint`, `BackFocalPoint`, `FrontPrincipalPoint`, `BackPrincipalPoint`, `FrontNodalPoint` and `BackNodalPoint` are places on the axis, each a length.
+- **Errors:** The function fails when an input is not valid, or the system has no power (an afocal system has no finite points). In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1450,11 +1450,11 @@ fmt.Printf("%.6g\n", c)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | see Number types | the system matrix, from the object plane to the image plane | All elements are finite. |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the system matrix, from the object plane to the image plane | All elements are finite. |
 | `objectDistance` | `T` | length | distance from the front of the system to the object | Finite. |
 
-- **Result:** Type: `Image[T]` and `error`. An image: its distance and its magnification. The `Image[T]` is a struct. `Distance` is the distance from the system to the image, a length. `Magnification` has no unit.
-- **Errors:** an input is not finite, or the image is at infinity. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `Image[T]`, then an `error`. An image: its distance and its magnification. The `Image[T]` is a struct. `Distance` is the distance from the system to the image, a length. `Magnification` has no unit.
+- **Errors:** The function fails when an input is not finite, or the image is at infinity. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1487,8 +1487,8 @@ fmt.Printf("%.6g\n", img)
 | `indexIn` | `T` | none | index in front | Finite and above 0. |
 | `indexOut` | `T` | none | index behind | Finite and above 0. |
 
-- **Result:** Type: `RayMatrix[T]` and `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** an input is not valid, the power is 0, or a result is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+- **Errors:** The function fails when an input is not valid, the power is 0, or a result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1517,11 +1517,11 @@ fmt.Printf("%.6g\n", m)
 | `curvature` | `T` | 1 / length | curvature of the surface | Finite. |
 | `indexBefore` | `T` | none | index before the surface | above 0. |
 | `indexAfter` | `T` | none | index after the surface | above 0. |
-| `marginal` | `Ray[T]` | see Number types | the marginal ray (a ray from the axis point at the edge of the opening), as height and slope | Finite. |
-| `chief` | `Ray[T]` | see Number types | the chief ray (a ray through the centre of the opening), as height and slope | Finite. |
+| `marginal` | `Ray[T]` | height: length; slope: radians | the marginal ray (a ray from the axis point at the edge of the opening), as height and slope | Finite. |
+| `chief` | `Ray[T]` | height: length; slope: radians | the chief ray (a ray through the centre of the opening), as height and slope | Finite. |
 
-- **Result:** Type: `SeidelSums[T]` and `error`. The five Seidel sums for the surface. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
-- **Errors:** an input is not finite, an index is not above 0, or a sum is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the surface. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
+- **Errors:** The function fails when an input is not finite, an index is not above 0, or a sum is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1548,13 +1548,13 @@ fmt.Printf("%.6g\n", s)
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `curvatures` | `[]T` | 1 / length | a list with the curvature of each surface | Finite. |
-| `indices` | `[]T` | see Number types | a list with the index after each surface | Above 0. |
-| `gaps` | `[]T` | length | a list with the distance from each surface to the next one | Finite. |
-| `marginal` | `Ray[T]` | see Number types | the marginal ray at the first surface | none beyond the meaning |
-| `chief` | `Ray[T]` | see Number types | the chief ray at the first surface | none beyond the meaning |
+| `indices` | `[]T` | none | a list with the index before the first surface and the index after each surface. It has one more element than `curvatures` | Above 0. |
+| `gaps` | `[]T` | length | a list with the distance from each surface to the next one. It has one element fewer than `curvatures` | Finite. |
+| `marginal` | `Ray[T]` | height: length; slope: radians | the marginal ray at the first surface | none stated |
+| `chief` | `Ray[T]` | height: length; slope: radians | the chief ray at the first surface | none stated |
 
-- **Result:** Type: `SeidelSums[T]` and `error`. The five Seidel sums for the whole system. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
-- **Errors:** the lists have lengths that do not fit, an input is not valid, or a sum is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the whole system. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
+- **Errors:** The function fails when the lists have lengths that do not fit, an input is not valid, or a sum is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1582,11 +1582,11 @@ fmt.Printf("%.6g\n", s)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `sums` | `SeidelSums[T]` | see Number types | the five Seidel sums for the first stop place | Finite. |
+| `sums` | `SeidelSums[T]` | length | the five Seidel sums for the first stop place | Finite. |
 | `e` | `T` | none | the stop shift, a number without a unit | Finite. |
 
-- **Result:** Type: `SeidelSums[T]` and `error`. The five Seidel sums for the new stop place. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
-- **Errors:** an input is not finite, or a result is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the new stop place. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
+- **Errors:** The function fails when an input is not finite, or a result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1620,8 +1620,8 @@ fmt.Printf("%.6g\n", s)
 | `height` | `T` | length | marginal ray height at the lens | Finite. |
 | `lagrange` | `T` | none | the Lagrange invariant of the system | Finite. |
 
-- **Result:** Type: `SeidelSums[T]` and `error`. The five Seidel sums for the lens. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
-- **Errors:** an input is not valid, or a sum is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the lens. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
+- **Errors:** The function fails when an input is not valid, or a sum is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
@@ -1650,8 +1650,8 @@ fmt.Printf("%.6g\n", s)
 | `lensIndex` | `T` | none | index of the glass | Finite and above 1. |
 | `position` | `T` | none | the object position factor | Finite. |
 
-- **Result:** Type: `T` and `error`. The shape factor of the best lens. The type `T` is the float type of the call.
-- **Errors:** an input is not finite, `lens_index` is not above 1, or the result is not finite. In that case the function returns the error `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
+- **Result:** Type: `T`, then an `error`. The shape factor of the best lens. The type `T` is the float type of the call.
+- **Errors:** The function fails when an input is not finite, `lens_index` is not above 1, or the result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
 - **Example:**
 
 ```go
