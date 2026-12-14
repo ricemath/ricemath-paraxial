@@ -1,0 +1,1 @@
+Plan: rewrite wasm/js/README.md in the new layout, one section per function, generated from functions.md, wasm.md and paraxial.d.ts. Examples get real output from node on the built wasm. wasm/tests/readme.mjs will run each example block.
