@@ -26,13 +26,9 @@ function run(missing, failure = false) {
     rmSync(dir, { recursive: true, force: true });
   }
 }
-function tree(path) {
-  return readdirSync(path, { withFileTypes: true }).flatMap((entry) => {
-    const full = join(path, entry.name);
-    return entry.isDirectory() ? tree(full)
-      : [[full, createHash('sha256').update(readFileSync(full)).digest('hex')]];
-  });
-}
+const tree = (path) => readdirSync(path, { withFileTypes: true }).flatMap((entry) =>
+  entry.isDirectory() ? tree(join(path, entry.name)) : [[join(path, entry.name),
+    createHash('sha256').update(readFileSync(join(path, entry.name))).digest('hex')]]);
 test('Given no gprbuild, when Ada checks run, then all five steps skip and leave ada/ unchanged', () => {
   const before = tree('ada');
   const result = run('gprbuild');
@@ -52,8 +48,7 @@ test('Given all tools, when checks run, then the configured commands and AUnit r
   assert.match(result.stdout, /AUnit-ran/);
 });
 test('Given a failed Ada build, when checks run, then the gate fails', () => {
-  const result = run(undefined, true);
-  assert.equal(result.status, 9);
+  assert.equal(run(undefined, true).status, 9);
 });
 ADA_GATE_TESTS
 # ADA_CHECKS_BEGIN
@@ -69,11 +64,9 @@ ada_run gprbuild -p -j2 -P ada/ricemath_paraxial.gpr
 step "Ada: gnatformat --check"
 (shopt -s nullglob; ada_run gnatformat --check ada/{src,tests}/*.{ads,adb})
 step "Ada: gnatcheck"
-ada_run gnatcheck -P ada/ricemath_paraxial.gpr \
-  -U -o="$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+ada_run gnatcheck -P ada/ricemath_paraxial.gpr -U -o="$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
 step "Ada: SPARK silver (absence of runtime errors), level 2"
-ada_run gnatprove -P ada/ricemath_paraxial.gpr -j2 \
-  --level=2 --mode=prove --checks-as-errors=on --warnings=error
+ada_run gnatprove -P ada/ricemath_paraxial.gpr -j2 --level=2 --mode=prove --checks-as-errors=on --warnings=error
 step "Ada: AUnit tests for Float and Long_Float"
 if ada_available gprls \
   && gprls -aP/usr/share/gpr -P aunit >/dev/null 2>&1; then
