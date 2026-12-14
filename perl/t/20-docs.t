@@ -46,8 +46,20 @@ my $source   = read_text($script);
 
 # Given the document, when its perl block is read, then it equals the example script.
 my @perl_blocks = $document =~ /```perl\n(.*?)```/gxms;
-is( scalar @perl_blocks, 1,       'one perl block' );
-is( $perl_blocks[0],     $source, 'perl block equals the script' );
+is( scalar( grep { $_ eq $source } @perl_blocks ), 1, 'one perl block equals the script' );
+
+# Given each example block of the page, when it runs, then its output equals the printed block.
+my $code_re  = qr/```perl\n((?:(?!```).)*?)```\n\n/xms;
+my $print_re = qr/Printed[ ]result:\n\n```text\n(.*?)```/xms;
+my @examples = $document =~ /$code_re$print_re/gxms;
+ok( @examples >= 80, 'the page has the examples' );
+my $count = 0;
+while ( my ( $code, $want ) = splice @examples, 0, 2 ) {
+    $count++;
+    my ( $got, $err, $state ) = capture( $EXECUTABLE_NAME, "-I$Bin/../lib", '-e', $code );
+    is( $got,   $want, "example $count prints the page result" ) or diag($err);
+    is( $state, 0,     "example $count exits 0" );
+}
 
 # Given the example, when it runs, then each output line matches the document.
 my @markers = $document =~ /\Q$marker\E/gxms;
