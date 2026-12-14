@@ -6,3 +6,4 @@ Plan: rewrite wasm/js/README.md in the new layout, one section per function, gen
 - 2026-12-14T00:20:05Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: docs/worker-notes/demand-55edcaa9e05441eb89cdc525d109ea3b.md, wasm/js/README.md, wasm/tests/readme.mjs.
 - 2026-12-14T00:21:05Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-55edcaa9e05441eb89cdc525d109ea3b.md, wasm/js/README.md, wasm/tests/readme.mjs.
 - 2026-12-14T00:22:05Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/worker-notes/demand-55edcaa9e05441eb89cdc525d109ea3b.md, wasm/js/README.md, wasm/tests/readme.mjs.
+- 2026-12-14T00:23:06Z launcher: no commit for 60 s; 575 s elapsed. Files changed so far: docs/worker-notes/demand-55edcaa9e05441eb89cdc525d109ea3b.md, wasm/js/README.md, wasm/tests/readme.mjs.
