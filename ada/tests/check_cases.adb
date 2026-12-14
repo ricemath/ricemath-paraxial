@@ -1,3 +1,5 @@
+with Ada.Unchecked_Conversion;
+with Interfaces;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
 with Ada.Text_IO;
@@ -56,24 +58,34 @@ package body Check_Cases is
       Good     : constant Results.Result := (True, No_Value, 0, 0, Identity);
       Bad      : constant Results.Result :=
         (False, No_Value, 0, 1, (No_Value, 0, 1, "r"));
+      use type Interfaces.Unsigned_64;
+      function Bits is new
+        Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
       function Same (Left, Right : Real) return Boolean
-      is (Left = Right);
+      is (Bits (Long_Float (Left)) = Bits (Long_Float (Right)));
    begin
       Assert
         (Same (Zero, 0.0) and Same (One, 1.0) and Same (Two, 2.0),
          "integer constants");
       Assert
         (Same (Half, 0.5) and Same (Pi, Real (Pi_64)), "rounded constants");
-      Assert (Epsilon = 2.0**(1 - Real'Machine_Mantissa), "epsilon");
-      Assert (Max = Real'Last, "largest finite value");
-      Assert (Min_Positive = 2.0**(Real'Machine_Emin - 1), "normal minimum");
+      Assert (Same (Epsilon, 2.0**(1 - Real'Machine_Mantissa)), "epsilon");
+      Assert (Same (Max, Real'Last), "largest finite value");
+      Assert
+        (Same (Min_Positive, 2.0**(Real'Machine_Emin - 1)), "normal minimum");
       Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa bits");
       Assert (Is_NaN (NaN), "quiet NaN");
       Assert (not Is_Finite (Infinity) and Infinity > Max, "infinity");
       Assert
         (not Is_Finite (Neg_Infinity) and Neg_Infinity < -Max,
          "negative infinity");
-      Assert (Good.Value = Identity and not Bad.Success, "result variants");
+      Assert
+        (Same (Good.Value.A, Identity.A)
+         and Same (Good.Value.B, Identity.B)
+         and Same (Good.Value.C, Identity.C)
+         and Same (Good.Value.D, Identity.D)
+         and not Bad.Success,
+         "result variants");
    end Check_Real;
 
    procedure Check_Constants (Test : in out Fixture) is
