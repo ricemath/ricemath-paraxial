@@ -110,7 +110,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `TRANSFORM_Q`
 
-- **In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
+**In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
+
 - **Call:** `=PARAXIAL.TRANSFORM_Q(m, q)`
 - **Inputs:**
 
@@ -132,7 +133,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `WAIST_AFTER_SYSTEM`
 
-- **In plain words:** Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
+**In plain words:** Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
+
 - **Call:** `=PARAXIAL.WAIST_AFTER_SYSTEM(m, waist, wavelength, index_in, index_out)`
 - **Inputs:**
 
@@ -157,7 +159,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `CARDINAL_POINTS`
 
-- **In plain words:** Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
+**In plain words:** Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
+
 - **Call:** `=PARAXIAL.CARDINAL_POINTS(m, index_in, index_out)`
 - **Inputs:**
 
@@ -180,7 +183,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `G_PARAMETER`
 
-- **In plain words:** Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
+**In plain words:** Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
+
 - **Call:** `=PARAXIAL.G_PARAMETER(length, curvature)`
 - **Inputs:**
 
@@ -202,7 +206,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `PROPAGATION`
 
-- **In plain words:** Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
+**In plain words:** Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
+
 - **Call:** `=PARAXIAL.PROPAGATION(distance)`
 - **Inputs:**
 
@@ -223,7 +228,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `THIN_LENS`
 
-- **In plain words:** Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
+**In plain words:** Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
+
 - **Call:** `=PARAXIAL.THIN_LENS(focal_length)`
 - **Inputs:**
 
@@ -244,7 +250,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `CURVED_MIRROR`
 
-- **In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
+**In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
+
 - **Call:** `=PARAXIAL.CURVED_MIRROR(curvature)`
 - **Inputs:**
 
@@ -265,7 +272,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `CURVED_INTERFACE`
 
-- **In plain words:** Gives the matrix for one curved surface between two materials. Use it for one face of a lens.
+**In plain words:** Gives the matrix for one curved surface between two materials. Use it for one face of a lens.
+
 - **Call:** `=PARAXIAL.CURVED_INTERFACE(curvature, index_before, index_after)`
 - **Inputs:**
 
@@ -288,7 +296,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `COMPOSE`
 
-- **In plain words:** Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
+**In plain words:** Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
+
 - **Call:** `=PARAXIAL.COMPOSE(second, first)`
 - **Inputs:**
 
@@ -310,7 +319,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `TRACE_RAY`
 
-- **In plain words:** Follows one ray through a system. Use it to find the height and slope of a ray after the system.
+**In plain words:** Follows one ray through a system. Use it to find the height and slope of a ray after the system.
+
 - **Call:** `=PARAXIAL.TRACE_RAY(m, ray)`
 - **Inputs:**
 
@@ -332,7 +342,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `DETERMINANT`
 
-- **In plain words:** Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
+**In plain words:** Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
+
 - **Call:** `=PARAXIAL.DETERMINANT(m)`
 - **Inputs:**
 
@@ -353,7 +364,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `RAYLEIGH_RANGE`
 
-- **In plain words:** Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
+**In plain words:** Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
+
 - **Call:** `=PARAXIAL.RAYLEIGH_RANGE(waist_radius, wavelength, index)`
 - **Inputs:**
 
@@ -376,7 +388,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `BEAM_RADIUS`
 
-- **In plain words:** Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
+**In plain words:** Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
+
 - **Call:** `=PARAXIAL.BEAM_RADIUS(waist_radius, rayleigh_range, z)`
 - **Inputs:**
 
@@ -399,7 +412,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `WAVEFRONT_CURVATURE`
 
-- **In plain words:** Tells you how much the wave front of a beam bends at a given distance from the waist. Use it to match a beam to a mirror.
+**In plain words:** Tells you how much the wave front of a beam bends at a given distance from the waist. Use it to match a beam to a mirror.
+
 - **Call:** `=PARAXIAL.WAVEFRONT_CURVATURE(rayleigh_range, z)`
 - **Inputs:**
 
@@ -421,7 +435,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `GOUY_PHASE`
 
-- **In plain words:** Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
+**In plain words:** Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
+
 - **Call:** `=PARAXIAL.GOUY_PHASE(rayleigh_range, z)`
 - **Inputs:**
 
@@ -443,7 +458,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `DIVERGENCE_HALF_ANGLE`
 
-- **In plain words:** Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
+**In plain words:** Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
+
 - **Call:** `=PARAXIAL.DIVERGENCE_HALF_ANGLE(waist_radius, wavelength, index)`
 - **Inputs:**
 
@@ -466,7 +482,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `WAIST_FROM_BEAM`
 
-- **In plain words:** Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
+**In plain words:** Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
+
 - **Call:** `=PARAXIAL.WAIST_FROM_BEAM(beam_radius, curvature, wavelength, index)`
 - **Inputs:**
 
@@ -490,7 +507,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `CAVITY_WAIST`
 
-- **In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
+**In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
+
 - **Call:** `=PARAXIAL.CAVITY_WAIST(length, curvature_1, curvature_2, wavelength)`
 - **Inputs:**
 
@@ -514,7 +532,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `GOUY_PHASE_ONE_PASS`
 
-- **In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
+**In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
+
 - **Call:** `=PARAXIAL.GOUY_PHASE_ONE_PASS(length, curvature_1, curvature_2)`
 - **Inputs:**
 
@@ -537,7 +556,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `THICK_LENS_MATRIX`
 
-- **In plain words:** Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
+**In plain words:** Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
+
 - **Call:** `=PARAXIAL.THICK_LENS_MATRIX(curvature_1, curvature_2, thickness, lens_index, medium_index)`
 - **Inputs:**
 
@@ -562,7 +582,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `THICK_LENS_FOCAL_LENGTH`
 
-- **In plain words:** Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
+**In plain words:** Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
+
 - **Call:** `=PARAXIAL.THICK_LENS_FOCAL_LENGTH(curvature_1, curvature_2, thickness, lens_index, medium_index)`
 - **Inputs:**
 
@@ -587,7 +608,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `THIN_LENS_IMAGE`
 
-- **In plain words:** Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
+**In plain words:** Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
+
 - **Call:** `=PARAXIAL.THIN_LENS_IMAGE(focal_length, object_distance)`
 - **Inputs:**
 
@@ -609,7 +631,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `SURFACE_SEIDEL`
 
-- **In plain words:** Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
+**In plain words:** Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
+
 - **Call:** `=PARAXIAL.SURFACE_SEIDEL(curvature, index_before, index_after, marginal, chief)`
 - **Inputs:**
 
@@ -634,7 +657,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `MIRROR_SPOT_RADII`
 
-- **In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
+**In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
+
 - **Call:** `=PARAXIAL.MIRROR_SPOT_RADII(length, curvature_1, curvature_2, wavelength)`
 - **Inputs:**
 
@@ -658,7 +682,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `SYSTEM_MATRIX`
 
-- **In plain words:** Joins a list of parts into one matrix. Use it for a whole system, such as a lens and a gap.
+**In plain words:** Joins a list of parts into one matrix. Use it for a whole system, such as a lens and a gap.
+
 - **Call:** `=PARAXIAL.SYSTEM_MATRIX(elements)`
 - **Inputs:**
 
@@ -679,7 +704,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `ABBE_NUMBER`
 
-- **In plain words:** Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
+**In plain words:** Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
+
 - **Call:** `=PARAXIAL.ABBE_NUMBER(index_d, index_f, index_c)`
 - **Inputs:**
 
@@ -702,7 +728,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `PARTIAL_DISPERSION`
 
-- **In plain words:** Tells you how a glass changes the index between two chosen colours, compared with the whole spread. Use it to choose glasses that remove colour errors.
+**In plain words:** Tells you how a glass changes the index between two chosen colours, compared with the whole spread. Use it to choose glasses that remove colour errors.
+
 - **Call:** `=PARAXIAL.PARTIAL_DISPERSION(index_short, index_long, index_f, index_c)`
 - **Inputs:**
 
@@ -726,7 +753,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `AXIAL_COLOUR`
 
-- **In plain words:** Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
+**In plain words:** Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
+
 - **Call:** `=PARAXIAL.AXIAL_COLOUR(focal_length, abbe)`
 - **Inputs:**
 
@@ -748,7 +776,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `SECONDARY_SPECTRUM`
 
-- **In plain words:** Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
+**In plain words:** Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
+
 - **Call:** `=PARAXIAL.SECONDARY_SPECTRUM(focal_length, partial_1, abbe_1, partial_2, abbe_2)`
 - **Inputs:**
 
@@ -773,7 +802,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `GRIN_MEDIUM`
 
-- **In plain words:** Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. Use it to follow light through such a rod.
+**In plain words:** Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. Use it to follow light through such a rod.
+
 - **Call:** `=PARAXIAL.GRIN_MEDIUM(length, gradient)`
 - **Inputs:**
 
@@ -795,7 +825,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `REAL_REFRACT`
 
-- **In plain words:** Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
+**In plain words:** Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
+
 - **Call:** `=PARAXIAL.REAL_REFRACT(curvature, index_before, index_after, ray)`
 - **Inputs:**
 
@@ -819,7 +850,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `REAL_TRANSFER`
 
-- **In plain words:** Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
+**In plain words:** Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
+
 - **Call:** `=PARAXIAL.REAL_TRANSFER(distance, ray)`
 - **Inputs:**
 
@@ -841,7 +873,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `STOP_SHIFT_SEIDEL`
 
-- **In plain words:** Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
+**In plain words:** Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
+
 - **Call:** `=PARAXIAL.STOP_SHIFT_SEIDEL(sums, e)`
 - **Inputs:**
 
@@ -863,7 +896,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `THIN_LENS_SEIDEL`
 
-- **In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
+**In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
+
 - **Call:** `=PARAXIAL.THIN_LENS_SEIDEL(power, lens_index, shape, position, height, lagrange)`
 - **Inputs:**
 
@@ -889,7 +923,8 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 ### `BEST_FORM_SHAPE`
 
-- **In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
+**In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
+
 - **Call:** `=PARAXIAL.BEST_FORM_SHAPE(lens_index, position)`
 - **Inputs:**
 
