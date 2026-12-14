@@ -7,6 +7,8 @@ use English qw(-no_match_vars);
 use FindBin qw($Bin);
 require Test2::V0;
 Test2::V0->import;
+
+skip_all('repository checkout required') if !-e "$Bin/../../.git";
 require Math::RiceMath::Paraxial;
 
 sub text {

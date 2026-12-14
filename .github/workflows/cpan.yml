@@ -1,0 +1,105 @@
+# CPAN distribution of Math::RiceMath::Paraxial (perl/).
+# Job `test` builds the C library, builds the source tarball, unpacks it outside the repository and
+# runs its tests against the C library. Manual runs (workflow_dispatch) stop after `test`.
+# Job `publish` uploads the tarball to PAUSE only on a `v*` or `perl-v*` tag push, in the GitHub
+# environment `cpan`. It skips the upload when MetaCPAN already has this version.
+# Action pins: the same SHAs as wheels.yml.
+name: cpan
+
+on:
+  push:
+    tags: ["v*", "perl-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test the CPAN tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-paraxial-capi
+      - name: Install Perl modules
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the tarball
+        working-directory: perl
+        run: |
+          set -euo pipefail
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Unpack the tarball outside the repository and test it
+        env:
+          LIB_PATH: ${{ github.workspace }}/target/release/libricemath_paraxial_capi.so
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "${RUNNER_TEMP}/cpan-test.XXXXXX")"
+          tar -xzf perl/Math-RiceMath-Paraxial-*.tar.gz -C "$work"
+          cd "$work"/Math-RiceMath-Paraxial-*/
+          perl Makefile.PL
+          RICEMATH_PARAXIAL_LIB="$LIB_PATH" make test
+      - name: Upload the tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4.6.2
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-Paraxial-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: publish to CPAN
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    permissions:
+      contents: read
+    steps:
+      - name: Download the tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v4.3.0
+        with:
+          name: cpan-tarball
+          path: dist
+      - name: Check the tag version against the tarball
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag_ver="${TAG#perl-}"
+          tag_ver="${tag_ver#v}"
+          files=(dist/Math-RiceMath-Paraxial-*.tar.gz)
+          file="${files[0]}"
+          file_ver="${file#dist/Math-RiceMath-Paraxial-}"
+          file_ver="${file_ver%.tar.gz}"
+          if [ "$tag_ver" != "$file_ver" ]; then
+            echo "Tag version $tag_ver does not match tarball version $file_ver" >&2
+            exit 1
+          fi
+          echo "VERSION=$tag_ver" >> "$GITHUB_ENV"
+      - name: Check MetaCPAN for this version
+        id: metacpan
+        run: |
+          set -euo pipefail
+          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-Paraxial-${VERSION}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
+          if [ "$code" = "200" ]; then
+            echo "Version ${VERSION} is already on MetaCPAN. Upload skipped."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "MetaCPAN answered ${code}. Version ${VERSION} is new."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install CPAN::Uploader
+        if: steps.metacpan.outputs.exists != 'true'
+        run: cpanm --notest CPAN::Uploader
+      - name: Upload to PAUSE
+        if: steps.metacpan.outputs.exists != 'true'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          files=(dist/Math-RiceMath-Paraxial-*.tar.gz)
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "${files[0]}"

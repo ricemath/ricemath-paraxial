@@ -2,11 +2,95 @@ package Math::RiceMath::Paraxial;
 use 5.020;
 use strict;
 use warnings;
-use Symbol   qw(qualify_to_ref);
-use Exporter qw(import);
+use Symbol         qw(qualify_to_ref);
+use Exporter       qw(import);
+use Cwd            qw(abs_path);
+use File::Basename qw(dirname);
+use File::Spec;
 use Math::RiceMath::Paraxial::FFI;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
+
+# Discovery is lazy: importing the Perl API does not require a native library.
+sub library_names {
+    my ($platform) = @_;
+    return qw(ricemath_paraxial_capi.dll libricemath_paraxial_capi.dll)
+        if $platform eq 'MSWin32';
+    return ('libricemath_paraxial_capi.dylib') if $platform eq 'darwin';
+    return ('libricemath_paraxial_capi.so');
+}
+
+sub first_library {
+    my (@paths) = @_;
+    for my $path (@paths) {
+        return File::Spec->rel2abs($path) if defined $path && -f $path;
+    }
+    return;
+}
+
+sub library_in {
+    my (@directories) = @_;
+    for my $directory (@directories) {
+        my $found
+            = first_library( map { File::Spec->catfile( $directory, $_ ) } library_names($^O) );
+        return $found if defined $found;
+    }
+    return;
+}
+
+sub library_missing {
+    my ($selected) = @_;
+    my $names      = join ', ', library_names($^O);
+    Math::RiceMath::Paraxial::Error::LibraryNotFound->throw(
+        {         reason => "Cannot load RICEMATH_PARAXIAL_LIB="
+                . ( $selected // q{} )
+                . "; expected $names in installed library paths or target/release. "
+                . 'Get a C archive at https://github.com/ricemath/ricemath-paraxial/releases'
+        }
+    );
+    return;
+}
+
+sub alien_library {
+    my $found = eval {
+        require Alien::RiceMath;
+        first_library( Alien::RiceMath->dynamic_libs );
+    };
+    return $found;
+}
+
+sub checklib_library {
+    my $found = eval {
+        require FFI::CheckLib;
+        first_library( FFI::CheckLib::find_lib( lib => 'ricemath_paraxial_capi' ) );
+    };
+    return $found;
+}
+
+sub find_library {
+    my $override = $ENV{RICEMATH_PARAXIAL_LIB};
+    if ( defined $override && length $override ) {
+        return first_library($override) // library_missing($override);
+    }
+    my $alien = alien_library();
+    return $alien if defined $alien;
+    my $share = library_in(
+        map  { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Paraxial) ) }
+        grep { !ref } @INC
+    );
+    return $share if defined $share;
+    my $checked = checklib_library();
+    return $checked if defined $checked;
+    my @variables   = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my $separator   = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+    my @directories = map { split $separator, $ENV{$_} // q{} } @variables;
+    my $system
+        = library_in( grep {length} @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+    return $system if defined $system;
+    my $root = dirname( abs_path(__FILE__) // __FILE__ );
+    $root = dirname($root) for 1 .. 4;
+    return library_in( File::Spec->catdir( $root, qw(target release) ) ) // library_missing();
+}
 
 for my $row (@Math::RiceMath::Paraxial::FFI::TABLE) {
     for my $suffix ( '', '_f32' ) {
@@ -71,9 +155,15 @@ The part 3 test asserts this exact list and skips only their replay rows.
 =head1 ERRORS
 
 Nonzero statuses throw L<Math::RiceMath::Paraxial::Error> subclasses with C details.
-RICEMATH_PARAXIAL_LIB selects the library, else target/release under the repository
-root (.dylib on macOS, .so elsewhere). Missing libraries throw LibraryNotFound
-on first call, naming both locations. Each call owns its detail record.
+Set C<RICEMATH_PARAXIAL_LIB> to select a native library file. A missing override
+throws C<LibraryNotFound> on the first call. Otherwise discovery checks optional
+C<Alien::RiceMath>, installed C<auto/share/dist/Math-RiceMath-Paraxial> folders
+under C<@INC>, optional C<FFI::CheckLib>, system library paths, then the
+repository C<target/release> folder. Linux uses C<.so>, macOS uses C<.dylib>,
+and Windows uses C<.dll>. No optional module is a required dependency.
+Get prebuilt C archives at
+L<https://github.com/ricemath/ricemath-paraxial/releases>.
+Each call owns its detail record.
 
 =head1 LICENSE
 
