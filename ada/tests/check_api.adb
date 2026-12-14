@@ -12,7 +12,10 @@ procedure Check_API is
    use AUnit.Assertions;
    use Ricemath_Paraxial;
 
-   type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
+   package Fixtures is
+      type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
+   end Fixtures;
+   use Fixtures;
 
    procedure Check_Version (Test : in out Fixture);
    procedure Check_Errors (Test : in out Fixture);
@@ -59,8 +62,8 @@ procedure Check_API is
       Pi_64 : constant Long_Float := 3.141592653589793;
       Identity : constant Ray_Matrix := (One, Zero, Zero, One);
       package Results is new Result_Types (Ray_Matrix);
-      Good : constant Results.Result := (True, Identity);
-      Bad : constant Results.Result := (False, (No_Value, 0, 1, "r"));
+      Good : constant Results.Result := (True, No_Value, 0, 0, Identity);
+      Bad : constant Results.Result := (False, No_Value, 0, 1, (No_Value, 0, 1, "r"));
    begin
       Assert (Zero = 0.0 and One = 1.0 and Two = 2.0, "integer constants");
       Assert (Half = 0.5 and Pi = Real (Pi_64), "rounded constants");
@@ -85,6 +88,8 @@ procedure Check_API is
    end Check_Constants;
 
    package Caller is new AUnit.Test_Caller (Fixture);
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Tests : constant AUnit.Test_Suites.Access_Test_Suite :=
