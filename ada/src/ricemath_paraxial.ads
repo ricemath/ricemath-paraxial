@@ -23,6 +23,10 @@ is
 
    --  The formatted text must fit in an Ada String.
    function Display (Fault : Error) return String
+   is (case Fault.Kind is
+         when Invalid_Input =>
+           "invalid input " & Fault.Name & ": " & Fault.Reason,
+         when No_Value      => "no value: " & Fault.Reason)
    with
      Pre =>
        (if Fault.Kind = Invalid_Input
