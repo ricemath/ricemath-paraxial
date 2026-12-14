@@ -5,3 +5,4 @@ I will run focused checks and the project gate to verify the result.
 The setup omits maturin and the separate pyo3 lockfile fetch. I will test these gaps and Python venv support before changing setup.
 The new coverage test failed on the old setup. Setup now installs maturin 1.16.0 and Python venv support, fetches pyo3 dependencies, and pins Node to 22.22.1 in both gate jobs. All 86 focused tests pass; the full gate is running.
 Coverage now checks both workflows, names each removed prerequisite, and detects new required tools or Python modules. The gate has passed prerequisite tests and Rust clippy and is building the C bindings.
+All 92 focused tests pass. Language tool pins are Rust 1.100.1, Node 22.22.1, Go 1.26.11, TypeScript 5.9.3, ruff 0.17.6, pytest 9.2.0, maturin 1.16.0, miss_hit 0.9.44, gofumpt 0.8.0, goimports 0.31.0, staticcheck 0.8.2, and golangci-lint 2.15.0. System packages still use Ubuntu 24.04 package versions.
