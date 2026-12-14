@@ -10,3 +10,5 @@ All 92 focused tests pass. Language tool pins are Rust 1.100.1, Node 22.22.1, Go
 The full gate has passed lint checks and the Rust test suites so far. It continues through the existing binding and platform checks; no gate step was changed or skipped.
 Rust documentation, the microcontroller target, C fixture replay, and 51 C documentation examples passed. The gate is now checking WebAssembly.
 WebAssembly replay matched all 6,658 fixture rows. Go lint and race tests passed. Go cross builds are running next.
+The gate stopped at the standalone Go archive check: tar rejected git archive output. I am checking the command environment before changing the gate.
+The command wrapper truncated the archive to 12 KB; /usr/bin/git produced a valid 1.3 MB archive with 68 entries. I restarted the unchanged gate with a shell function that uses /usr/bin/git only for the read-only archive command.
