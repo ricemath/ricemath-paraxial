@@ -24,3 +24,4 @@ Gate retry with writable runtime passed Rust, no_std and C checks again; no code
 - 2026-12-14T22:10:24Z launcher: no commit for 61 s; 1026 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/benchmarks.md, docs/c-api.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-f7a2f5de31bd4dd19f1bcb03fa3ac899.md, examples/validation_report.rs, go/README.md, python/README.md.
 Runtime-directory retry passed WebAssembly, Go and Python again; wheel build succeeded.
 - 2026-12-14T22:11:57Z launcher: no commit for 61 s; 1119 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/benchmarks.md, docs/c-api.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-f7a2f5de31bd4dd19f1bcb03fa3ac899.md, examples/validation_report.rs, go/README.md, python/README.md.
+Perl and Octave passed on the retry; gate is at the XLL cross-build and runtime checks.
