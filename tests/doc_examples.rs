@@ -869,7 +869,7 @@ mod readme_copies {
         use ricemath_paraxial::seidel::system_seidel;
         let marginal = Ray::new(0.01_f64, 0.0);
         let chief = Ray::new(0.005, -0.02);
-        let sums = system_seidel(&[0.05, -0.05], &[1.5, 1.0], &[0.01, 0.0], marginal, chief)?;
+        let sums = system_seidel(&[0.05, -0.05], &[1.0, 1.5, 1.0], &[0.01], marginal, chief)?;
         println!("{sums:?}");
         // end
         Ok(())
@@ -893,7 +893,7 @@ mod readme_copies {
     pub(super) fn thin_lens_seidel() -> Result<(), ricemath_paraxial::Error> {
         // begin
         use ricemath_paraxial::seidel::thin_lens_seidel;
-        let sums = thin_lens_seidel(10.0_f64, 1.5, 0.0, 0.0, 0.01, 0.001)?;
+        let sums = thin_lens_seidel(10.0_f64, 1.5, 0.5, 0.2, 0.01, 0.001)?;
         println!("{sums:?}");
         // end
         Ok(())
@@ -903,7 +903,7 @@ mod readme_copies {
     pub(super) fn best_form_shape() -> Result<(), ricemath_paraxial::Error> {
         // begin
         use ricemath_paraxial::seidel::best_form_shape;
-        let shape = best_form_shape(1.5_f64, 0.0)?;
+        let shape = best_form_shape(1.5_f64, 0.5)?;
         println!("{shape}");
         // end
         Ok(())
