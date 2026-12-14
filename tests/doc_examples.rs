@@ -324,7 +324,7 @@ fn seidel_surface_aberration_sums_block_1() -> Result<(), ricemath_paraxial::Err
 
 // GENERATED-README-EXAMPLES-START
 mod readme_copies {
-    use std::cell::RefCell;
+    use core::cell::RefCell;
 
     thread_local! {
         static OUT: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
@@ -909,319 +909,81 @@ mod readme_copies {
         Ok(())
     }
 
+    type Copy = fn() -> Result<(), ricemath_paraxial::Error>;
+    type Named = (&'static str, Result<String, ricemath_paraxial::Error>);
+
+    /// Run one copy; give its name and its printed lines.
+    fn run_one(name: &'static str, copy: Copy) -> Named {
+        OUT.with(|out| out.borrow_mut().clear());
+        let result = copy();
+        (
+            name,
+            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
+        )
+    }
+
     /// Run each copy in README order; give its name and its printed lines.
-    pub(super) fn run_all() -> Vec<(&'static str, Result<String, ricemath_paraxial::Error>)> {
-        let mut results = Vec::new();
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = quick_result();
-        results.push((
-            "quick_result",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = {
-            quick_error();
-            Ok(())
-        };
-        results.push((
-            "quick_error",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = propagation();
-        results.push((
-            "propagation",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = thin_lens();
-        results.push((
-            "thin_lens",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = curved_mirror();
-        results.push((
-            "curved_mirror",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = curved_interface();
-        results.push((
-            "curved_interface",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = compose();
-        results.push((
-            "compose",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = grin_medium();
-        results.push((
-            "grin_medium",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = matrix_power();
-        results.push((
-            "matrix_power",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = system_matrix();
-        results.push((
-            "system_matrix",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = trace_ray();
-        results.push((
-            "trace_ray",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = real_refract();
-        results.push((
-            "real_refract",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = real_transfer();
-        results.push((
-            "real_transfer",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = determinant();
-        results.push((
-            "determinant",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = rayleigh_range();
-        results.push((
-            "rayleigh_range",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = beam_radius();
-        results.push((
-            "beam_radius",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = wavefront_curvature();
-        results.push((
-            "wavefront_curvature",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = gouy_phase();
-        results.push((
-            "gouy_phase",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = divergence_half_angle();
-        results.push((
-            "divergence_half_angle",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = waist_from_beam();
-        results.push((
-            "waist_from_beam",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = rayleigh_range_m2();
-        results.push((
-            "rayleigh_range_m2",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = divergence_half_angle_m2();
-        results.push((
-            "divergence_half_angle_m2",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = gouy_phase_hermite_gauss();
-        results.push((
-            "gouy_phase_hermite_gauss",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = gouy_phase_laguerre_gauss();
-        results.push((
-            "gouy_phase_laguerre_gauss",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = transform_q();
-        results.push((
-            "transform_q",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = waist_after_system();
-        results.push((
-            "waist_after_system",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = mode_overlap();
-        results.push((
-            "mode_overlap",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = mode_matching_distances();
-        results.push((
-            "mode_matching_distances",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = g_parameter();
-        results.push((
-            "g_parameter",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = cavity_waist();
-        results.push((
-            "cavity_waist",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = mirror_spot_radii();
-        results.push((
-            "mirror_spot_radii",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = gouy_phase_one_pass();
-        results.push((
-            "gouy_phase_one_pass",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = round_trip_stability();
-        results.push((
-            "round_trip_stability",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = round_trip_q();
-        results.push((
-            "round_trip_q",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = round_trip_gouy();
-        results.push((
-            "round_trip_gouy",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = thick_lens_matrix();
-        results.push((
-            "thick_lens_matrix",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = thick_lens_focal_length();
-        results.push((
-            "thick_lens_focal_length",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = thin_lens_image();
-        results.push((
-            "thin_lens_image",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = abbe_number();
-        results.push((
-            "abbe_number",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = partial_dispersion();
-        results.push((
-            "partial_dispersion",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = axial_colour();
-        results.push((
-            "axial_colour",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = achromat_powers();
-        results.push((
-            "achromat_powers",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = secondary_spectrum();
-        results.push((
-            "secondary_spectrum",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = cardinal_points();
-        results.push((
-            "cardinal_points",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = system_image();
-        results.push((
-            "system_image",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = matrix_from_cardinal();
-        results.push((
-            "matrix_from_cardinal",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = surface_seidel();
-        results.push((
-            "surface_seidel",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = system_seidel();
-        results.push((
-            "system_seidel",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = stop_shift_seidel();
-        results.push((
-            "stop_shift_seidel",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = thin_lens_seidel();
-        results.push((
-            "thin_lens_seidel",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = best_form_shape();
-        results.push((
-            "best_form_shape",
-            result.map(|()| OUT.with(|out| out.borrow().join("\n"))),
-        ));
-        results
+    pub(super) fn run_all() -> Vec<Named> {
+        let copies: Vec<(&'static str, Copy)> = vec![
+            ("quick_result", quick_result),
+            ("quick_error", || {
+                quick_error();
+                Ok(())
+            }),
+            ("propagation", propagation),
+            ("thin_lens", thin_lens),
+            ("curved_mirror", curved_mirror),
+            ("curved_interface", curved_interface),
+            ("compose", compose),
+            ("grin_medium", grin_medium),
+            ("matrix_power", matrix_power),
+            ("system_matrix", system_matrix),
+            ("trace_ray", trace_ray),
+            ("real_refract", real_refract),
+            ("real_transfer", real_transfer),
+            ("determinant", determinant),
+            ("rayleigh_range", rayleigh_range),
+            ("beam_radius", beam_radius),
+            ("wavefront_curvature", wavefront_curvature),
+            ("gouy_phase", gouy_phase),
+            ("divergence_half_angle", divergence_half_angle),
+            ("waist_from_beam", waist_from_beam),
+            ("rayleigh_range_m2", rayleigh_range_m2),
+            ("divergence_half_angle_m2", divergence_half_angle_m2),
+            ("gouy_phase_hermite_gauss", gouy_phase_hermite_gauss),
+            ("gouy_phase_laguerre_gauss", gouy_phase_laguerre_gauss),
+            ("transform_q", transform_q),
+            ("waist_after_system", waist_after_system),
+            ("mode_overlap", mode_overlap),
+            ("mode_matching_distances", mode_matching_distances),
+            ("g_parameter", g_parameter),
+            ("cavity_waist", cavity_waist),
+            ("mirror_spot_radii", mirror_spot_radii),
+            ("gouy_phase_one_pass", gouy_phase_one_pass),
+            ("round_trip_stability", round_trip_stability),
+            ("round_trip_q", round_trip_q),
+            ("round_trip_gouy", round_trip_gouy),
+            ("thick_lens_matrix", thick_lens_matrix),
+            ("thick_lens_focal_length", thick_lens_focal_length),
+            ("thin_lens_image", thin_lens_image),
+            ("abbe_number", abbe_number),
+            ("partial_dispersion", partial_dispersion),
+            ("axial_colour", axial_colour),
+            ("achromat_powers", achromat_powers),
+            ("secondary_spectrum", secondary_spectrum),
+            ("cardinal_points", cardinal_points),
+            ("system_image", system_image),
+            ("matrix_from_cardinal", matrix_from_cardinal),
+            ("surface_seidel", surface_seidel),
+            ("system_seidel", system_seidel),
+            ("stop_shift_seidel", stop_shift_seidel),
+            ("thin_lens_seidel", thin_lens_seidel),
+            ("best_form_shape", best_form_shape),
+        ];
+        copies
+            .into_iter()
+            .map(|(name, copy)| run_one(name, copy))
+            .collect()
     }
 }
 
@@ -1273,11 +1035,12 @@ fn readme_examples_run_and_print_the_shown_result() {
 
 #[test]
 fn readme_dump() {
+    use core::fmt::Write as _;
     let mut text = String::new();
     for (name, result) in readme_copies::run_all() {
         match result {
-            Ok(printed) => text.push_str(&format!("=== {name}\n{printed}\n")),
-            Err(error) => text.push_str(&format!("=== {name}\nERROR {error}\n")),
+            Ok(printed) => drop(writeln!(text, "=== {name}\n{printed}")),
+            Err(error) => drop(writeln!(text, "=== {name}\nERROR {error}")),
         }
     }
     std::fs::write(
