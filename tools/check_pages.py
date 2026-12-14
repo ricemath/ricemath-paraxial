@@ -186,8 +186,8 @@ def self_test() -> int:
     go_page = good.replace("## RafterLength", "## NewRafterLength")
     assert check_page("p.md", go_page, funcs, ref) == [], "a New prefix is allowed"
     rust_ref = ref + "\n**Availability:** Rust only.\n"
-    assert check_page("binding.md", skip.replace("Not in this language: rafterLength", ""),
-                      funcs, rust_ref) == [], "Rust-only APIs may be absent from bindings"
+    assert not check_page("binding.md", skip.replace("Not in this language: rafterLength", ""),
+                          funcs, rust_ref), "Rust-only APIs may be absent from bindings"
     assert check_page("README.md", skip.replace("Not in this language: rafterLength", ""),
                       funcs, rust_ref), "Rust-only APIs must be on the Rust page"
     print("check_pages: self-test passed")
