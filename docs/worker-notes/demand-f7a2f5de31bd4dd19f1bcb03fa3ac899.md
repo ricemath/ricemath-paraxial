@@ -12,3 +12,4 @@ Gate caught forbidden indexing in the compact kernel; replaced it with iterators
 Clippy and all lint checks pass; full gate is running Rust and binding tests.
 - 2026-12-14T22:00:30Z launcher: no commit for 61 s; 432 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/benchmarks.md, docs/c-api.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-f7a2f5de31bd4dd19f1bcb03fa3ac899.md, examples/validation_report.rs, go/README.md, python/README.md.
 Default and no_std Rust suites, doctests, validation report and microcontroller build pass; gate continues through bindings.
+C release replay, smoke tests and 51 documentation examples pass; WebAssembly validation is running.
