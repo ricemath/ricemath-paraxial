@@ -111,4 +111,7 @@ is
       end record;
    end Real_Types;
 
+   package Single is new Real_Types (Float);
+   package Double is new Real_Types (Long_Float);
+
 end Ricemath_Paraxial;
