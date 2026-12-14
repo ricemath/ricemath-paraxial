@@ -30,3 +30,4 @@ Gate rerun continues with binary-safe git archive output. Completed stage output
 Second gate run passed Go standalone and all Python checks, then the supplied find shim shortened NUL-delimited Perl filenames and caused a nonexistent-path error. Added the same temporary output-spooling adapter for find and restarted the unchanged project gate.
 Full gate continues with temporary binary-output adapters for git archive and find. Stage results are inspected; repository code needs no workaround for these launcher shims.
 Full gate continues with temporary binary-output adapters for git archive and find. Stage results are inspected; repository code needs no workaround for these launcher shims.
+Full gate continues with temporary binary-output adapters for git archive and find. Stage results are inspected; repository code needs no workaround for these launcher shims.
