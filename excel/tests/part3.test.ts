@@ -72,9 +72,12 @@ for (const [name, inputs] of Object.entries(cases)) {
     const fn = bindings[name];
     assert.ok(fn && wrapper, name);
     for (const args of inputs) {
-      const expected = wrapper(...args.map((arg) => (Array.isArray(arg) ? arg.flat() : arg)));
-      const values = typeof expected === "number" ? [expected] : Object.values<number>(expected);
-      const out = fn(...args);
+      const expected: number | Record<string, number> | readonly number[] = wrapper(
+        ...args.map((arg) => (Array.isArray(arg) ? arg.flat() : arg)),
+      );
+      const values: number[] =
+        typeof expected === "number" ? [expected] : Object.values<number>(expected);
+      const out: number | number[][] = fn(...args);
       assert.deepEqual([out].flat(2).map(bits), values.map(bits), name);
       if (typeof expected !== "number")
         assert.deepEqual(out, name === "achromat_powers" ? values.map((v) => [v]) : [values]);
