@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 DESCRIPTION_LIMIT = 120
 EXAMPLE_PAIR = re.compile(
-    r"^( *)```python\n(.*?)^\1```\n\n\1```text\n(.*?)^\1```\n", re.DOTALL | re.MULTILINE
+    r"^( *)```python\n(.*?)^\1```\n\n\1```text\n(.*?)^\1```\n",
+    re.DOTALL | re.MULTILINE,
 )
 FUNCTIONS = {n.removesuffix("_f32") for n in rp.__all__ if n[0].islower()}
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
@@ -42,8 +43,8 @@ def test_every_example_prints_the_documented_output() -> None:
     """Given the README, when each example runs, then it prints the block after it."""
     pairs = EXAMPLE_PAIR.findall(README)
     require(len(pairs) >= len(FUNCTIONS), f"too few examples: {len(pairs)}")
-    for indent, code, expected in pairs:
-        code, expected = (textwrap.dedent(indent + text) for text in (code, expected))
+    for indent, raw_code, raw_expected in pairs:
+        code, expected = (textwrap.dedent(indent + text) for text in (raw_code, raw_expected))
         result = run_example(code)
         require(result.stdout == expected, f"output differs for:\n{code}\n{result.stdout}")
         require(not result.stderr, result.stderr)
@@ -79,8 +80,8 @@ def test_each_function_section_has_each_field() -> None:
     parts = re.split(r"^#### `(\w+)`\n", README, flags=re.MULTILINE)[1:]
     names = parts[0::2]
     require(set(names) == FUNCTIONS, "function sections differ from the public functions")
-    for name, body in zip(names, parts[1::2], strict=True):
-        body = body.split("\n## ", 1)[0].split("\n### ", 1)[0]
+    for name, raw_body in zip(names, parts[1::2], strict=True):
+        body = raw_body.split("\n## ", 1)[0].split("\n### ", 1)[0]
         positions = [body.find(f"**{field}:**") for field in FIELDS]
         require(all(p >= 0 for p in positions), f"{name}: a field is missing")
         require(positions == sorted(positions), f"{name}: fields are not in order")

@@ -984,7 +984,21 @@ Not in this language: matrix_power, rayleigh_range_m2, divergence_half_angle_m2,
   ```python
   import pyrmathparaxial as rp
 
-  print(round(rp.round_trip_stability(rp.system_matrix([rp.propagation(0.5), rp.curved_mirror(1.0), rp.propagation(0.5), rp.curved_mirror(1.0)])), 6))
+  print(
+      round(
+          rp.round_trip_stability(
+              rp.system_matrix(
+                  [
+                      rp.propagation(0.5),
+                      rp.curved_mirror(1.0),
+                      rp.propagation(0.5),
+                      rp.curved_mirror(1.0),
+                  ]
+              )
+          ),
+          6,
+      )
+  )
   ```
 
   ```text
@@ -1014,7 +1028,13 @@ Not in this language: matrix_power, rayleigh_range_m2, divergence_half_angle_m2,
   ```python
   import pyrmathparaxial as rp
 
-  print(rp.round_trip_q(rp.system_matrix([rp.propagation(0.5), rp.curved_mirror(1.0), rp.propagation(0.5), rp.curved_mirror(1.0)])))
+  print(
+      rp.round_trip_q(
+          rp.system_matrix(
+              [rp.propagation(0.5), rp.curved_mirror(1.0), rp.propagation(0.5), rp.curved_mirror(1.0)]
+          )
+      )
+  )
   ```
 
   ```text
@@ -1043,7 +1063,21 @@ Not in this language: matrix_power, rayleigh_range_m2, divergence_half_angle_m2,
   ```python
   import pyrmathparaxial as rp
 
-  print(round(rp.round_trip_gouy(rp.system_matrix([rp.propagation(0.5), rp.curved_mirror(1.0), rp.propagation(0.5), rp.curved_mirror(1.0)])), 6))
+  print(
+      round(
+          rp.round_trip_gouy(
+              rp.system_matrix(
+                  [
+                      rp.propagation(0.5),
+                      rp.curved_mirror(1.0),
+                      rp.propagation(0.5),
+                      rp.curved_mirror(1.0),
+                  ]
+              )
+          ),
+          6,
+      )
+  )
   ```
 
   ```text
