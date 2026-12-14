@@ -8,3 +8,4 @@ All nine focused add-in tests now pass. Checking TypeScript, ESLint, and Prettie
 ESLint found unawaited Node test promises already in the merged add-in test file; changed them to awaited tests and applied Prettier. TypeScript and lint validation are being repeated; no gate or unrelated source changes made.
 Focused tests, metadata drift check, manifest check, TypeScript, ESLint, and formatting pass. Wrote NEEDS_INPUT.json for the required Microsoft shared-runtime documentation; the full gate has passed default Rust tests and is now checking no_std.
 No further implementation changes are needed for the locally observed regressions. Waiting for the running full gate before handoff; documentation review remains blocked on the recorded offline source request.
+The full gate passed default/no_std Rust tests, Rust documentation, the microcontroller build, C fixture replay, and C smoke tests; language-binding checks are still running.
