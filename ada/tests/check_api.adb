@@ -63,10 +63,14 @@ procedure Check_API is
       Identity : constant Ray_Matrix := (One, Zero, Zero, One);
       package Results is new Result_Types (Ray_Matrix);
       Good : constant Results.Result := (True, No_Value, 0, 0, Identity);
-      Bad : constant Results.Result := (False, No_Value, 0, 1, (No_Value, 0, 1, "r"));
+      Bad : constant Results.Result :=
+        (False, No_Value, 0, 1, (No_Value, 0, 1, "r"));
+      function Same (Left, Right : Real) return Boolean is (Left = Right);
    begin
-      Assert (Zero = 0.0 and One = 1.0 and Two = 2.0, "integer constants");
-      Assert (Half = 0.5 and Pi = Real (Pi_64), "rounded constants");
+      Assert (Same (Zero, 0.0) and Same (One, 1.0) and Same (Two, 2.0),
+              "integer constants");
+      Assert (Same (Half, 0.5) and Same (Pi, Real (Pi_64)),
+              "rounded constants");
       Assert (Epsilon = 2.0 ** (1 - Real'Machine_Mantissa), "epsilon");
       Assert (Max = Real'Last, "largest finite value");
       Assert (Min_Positive = 2.0 ** (Real'Machine_Emin - 1), "normal minimum");

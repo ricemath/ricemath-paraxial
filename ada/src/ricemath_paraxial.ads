@@ -1,3 +1,4 @@
+with Ada.Unchecked_Conversion;
 with Interfaces;
 
 package Ricemath_Paraxial with SPARK_Mode => On is
@@ -49,9 +50,15 @@ package Ricemath_Paraxial with SPARK_Mode => On is
       Min_Positive : constant Real := 2.0 ** (Real'Machine_Emin - 1);
       Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
+      function To_Single is new Ada.Unchecked_Conversion
+        (Interfaces.Unsigned_32, Float);
+      function To_Double is new Ada.Unchecked_Conversion
+        (Interfaces.Unsigned_64, Long_Float);
       function IEEE_Value
         (Single : Interfaces.Unsigned_32; Double : Interfaces.Unsigned_64)
-         return Real;
+         return Real is
+        (if Real'Size = Float'Size then Real (To_Single (Single))
+         else Real (To_Double (Double)));
       NaN : constant Real :=
         IEEE_Value (16#7FC0_0000#, 16#7FF8_0000_0000_0000#);
       Infinity : constant Real :=
