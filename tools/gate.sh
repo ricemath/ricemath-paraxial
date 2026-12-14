@@ -419,7 +419,7 @@ function run(missing, failure = false) {
     }
     // The stub builder must not run a real executable.
     const script = helper.replace('"$ADA_BUILD_ROOT/bin/check_api"', 'echo AUnit-ran');
-    return spawnSync('/bin/bash', ['-c', script], {
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', script], {
       env: { PATH: dir }, encoding: 'utf8', timeout: 5000,
     });
   } finally {

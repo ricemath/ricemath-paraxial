@@ -114,7 +114,13 @@ is
    end Real_Types;
 
    --  Instances use IEEE floating arithmetic outside SPARK.
-   package Single is new Real_Types (Float)with SPARK_Mode => Off;
-   package Double is new Real_Types (Long_Float)with SPARK_Mode => Off;
+   package Instances
+     with SPARK_Mode => Off
+   is
+      package Single is new Real_Types (Float);
+      package Double is new Real_Types (Long_Float);
+   end Instances;
+   package Single renames Instances.Single;
+   package Double renames Instances.Double;
 
 end Ricemath_Paraxial;
