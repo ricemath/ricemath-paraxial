@@ -6,3 +6,4 @@ Focused distribution, smoke, and unpacked tarball tests pass; perlcritic passes.
 Full gate is running with a writable temporary XDG runtime directory; restoring the replay helper because simplifying it triggered the existing complexity limit.
 All seven Perl test files pass (19,973 checks); the standalone tarball test passes outside git. Full gate is still running; net change is 393 lines.
 Perltidy and podchecker pass. The first full gate exited 2; rerunning with direct tool output to identify the failed check without reading service logs.
+The direct gate rerun has passed lint, Rust tests, no_std, C replay, release workflow, and C smoke checks; it is continuing through the language bindings.
