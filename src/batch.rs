@@ -23,13 +23,12 @@ pub enum BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::LengthMismatch {
-                name,
-                expected,
-                actual,
-            } => write!(f, "length of {name}: expected {expected}, got {actual}"),
-        }
+        let Self::LengthMismatch {
+            name,
+            expected,
+            actual,
+        } = self;
+        write!(f, "length of {name}: expected {expected}, got {actual}")
     }
 }
 
@@ -38,10 +37,8 @@ impl core::error::Error for BatchError {}
 /// Rayleigh ranges for independent beam inputs, in scalar argument order.
 /// # Usage
 /// Pass equal-length slices; empty slices succeed. Each lane calls [`crate::rayleigh_range`].
-/// Use one length unit for radii and vacuum wavelengths; indices are dimensionless.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] for a wrong input length, without writing output.
-/// Each lane stores its scalar [`Error`] independently of other lanes.
 /// # Examples
 /// ```
 /// use ricemath_paraxial::rayleigh_range_batch;
@@ -68,10 +65,8 @@ pub fn rayleigh_range_batch<T: Float>(
 /// Far-field half-angles for independent beam inputs, in radians.
 /// # Usage
 /// Pass equal-length slices; empty slices succeed. Each lane calls [`crate::divergence_half_angle`].
-/// Use one length unit for radii and vacuum wavelengths; indices are dimensionless.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] for a wrong input length, without writing output.
-/// Each lane stores its scalar [`Error`] independently of other lanes.
 /// # Examples
 /// ```
 /// use ricemath_paraxial::divergence_half_angle_batch;

@@ -1,9 +1,6 @@
 # Batch candidates
 
-The scalar functions define every lane. This step makes no speed claim.
-Select `rayleigh_range` and `divergence_half_angle`: fixed multiplication and division
-for complementary beam sweeps with the same three inputs.
-Other candidates are deferred or excluded below; no SIMD kernel is present yet.
+Select `rayleigh_range` and `divergence_half_angle`: fixed multiplication and division for complementary beam sweeps with the same three inputs. Scalar functions define each lane; no speed claim is made. Other candidates follow.
 
 - `propagation`, `thin_lens`, `curved_mirror`, `real_transfer`, `determinant`, `g_parameter`, `round_trip_stability`, `axial_colour`: Little arithmetic.
 - `system_matrix`, `matrix_power`, `system_seidel`: Variable-length loop or reduction.

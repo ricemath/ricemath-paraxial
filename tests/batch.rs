@@ -32,31 +32,19 @@ fn same<T: Bits>(got: Result<T, Error>, want: Result<T, Error>) {
 fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
     // Given each oracle row; when batched; then O and X bounds still hold.
     let report = common::replay::<T, _>(name, |_, args| {
-        let mut out = [Ok(T::ZERO)];
-        assert!(batch(&args[0..1], &args[1..2], &args[2..3], &mut out).is_ok());
-        same(out[0], scalar(args[0], args[1], args[2]));
-        out[0]
-    });
-    assert!(report.rows > 0 && report.x_rows > 0 && report.error_rows > 0);
-    let table = common::Table::read::<T>();
-    for row in table
-        .rows
-        .iter()
-        .filter(|r| r[table.col("function")] == name)
-    {
-        let args = common::args::<T>(&row[table.col("args")]);
-        // Given each boundary count; when run; then every lane equals its scalar call.
+        let mut result = Ok(T::ZERO);
         for count in [0, 1, 63, 64, 65, 200] {
-            let a = vec![args[0]; count];
-            let b = vec![args[1]; count];
-            let c = vec![args[2]; count];
+            let [a, b, c] = [args[0], args[1], args[2]].map(|v| vec![v; count]);
             let mut out = vec![Ok(T::ZERO); count];
             assert!(batch(&a, &b, &c, &mut out).is_ok());
             for got in out {
                 same(got, scalar(args[0], args[1], args[2]));
+                result = got;
             }
         }
-    }
+        result
+    });
+    assert!(report.rows > 0 && report.x_rows > 0 && report.error_rows > 0);
     // Given one bad lane at a chunk edge; when run; then neighbours still succeed.
     for bad in [T::NAN, T::INFINITY, -T::ONE] {
         for position in [0, 63, 64, 199] {
