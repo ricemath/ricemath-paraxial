@@ -18,6 +18,8 @@ use IPC::Cmd   qw(can_run);
 require Test2::V0;
 Test2::V0->import;
 
+skip_all('repository checkout required') if !-e "$Bin/../../.git";
+
 skip_all('make is missing') if !can_run('make');
 
 my $repo     = File::Spec->rel2abs("$Bin/../..");
@@ -74,7 +76,7 @@ my $ran = eval {
     is( system( 'make',           'distcheck' ),   0, 'make distcheck' );
     is( system( 'make',           'dist' ),        0, 'make dist' );
     my @archives = glob '*.tar.gz';
-    is( scalar @archives, 1, 'make dist writes one tarball' );
+    is( \@archives, ['Math-RiceMath-Paraxial-v0.1.1.tar.gz'], 'release tarball name' );
     1;
 };
 my $build_error = $EVAL_ERROR;

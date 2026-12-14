@@ -8,6 +8,7 @@ use Carp       qw(croak);
 use English    qw(-no_match_vars);
 use File::Find qw(find);
 use FindBin    qw($Bin);
+use version ();
 require Test2::V0;
 Test2::V0->import;
 
@@ -30,6 +31,7 @@ find(
             return if !-f $File::Find::name;
             my $path = $File::Find::name;
             $path =~ s{\A\Q$dist/\E}{}xms;
+            return if $path =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*)\z/xms;
             push @files, $path;
         },
     },
@@ -44,9 +46,13 @@ for my $path (@manifest) {
 # Given the source module, when loaded, then its version matches the Rust package.
 require Math::RiceMath::Paraxial;
 pass('module loads');
-my ($cargo_version) = read_text("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
-ok( defined $cargo_version, 'Cargo package version found' );
-is( $Math::RiceMath::Paraxial::VERSION, $cargo_version, 'version matches Cargo.toml' );
+ok(version::is_strict($Math::RiceMath::Paraxial::VERSION), 'strict CPAN version');
+if (-f "$dist/../Cargo.toml") {
+    my ($cargo_version) = read_text("$dist/../Cargo.toml") =~ /^version\s*=\s*"([^"]+)"/xms;
+    ok(defined $cargo_version, 'Cargo package version found');
+    (my $perl_version = $Math::RiceMath::Paraxial::VERSION) =~ s/\Av//xms;
+    is($perl_version, $cargo_version, 'version matches Cargo.toml');
+}
 
 done_testing();
 

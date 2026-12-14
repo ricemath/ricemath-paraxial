@@ -10,6 +10,8 @@ use Symbol     qw(gensym);
 use lib "$Bin/lib";
 require Test2::V0;
 Test2::V0->import;
+skip_all('repository checkout required for fixture results')
+    if !-e "$Bin/../../.git" && !$ENV{RICEMATH_PARAXIAL_RESULTS};
 require Replay;
 
 my $path = $ENV{RICEMATH_PARAXIAL_RESULTS}
