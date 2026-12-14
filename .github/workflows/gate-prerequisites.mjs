@@ -262,3 +262,99 @@ test('Given release.yml, when read, then the trigger, permissions, jobs and pins
   assert.ok(uses.length > 0);
   for (const line of uses) assert.match(line, /uses: [\w.\/-]+@[0-9a-f]{40} # v\S+$/);
 });
+
+// Record setup commands without downloads or changes to the host.
+function setupCommands(contents) {
+  return temporary((dir) => {
+    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'cargo']) {
+      writeFileSync(join(dir, tool), '#!/bin/bash\nprintf "%s" "${0##*/}"\nprintf " <%s>" "$@"\nprintf "\\n"\n', { mode: 0o755 });
+    }
+    const result = spawnSync('/bin/bash', ['-c', contents], {
+      env: { PATH: dir }, encoding: 'utf8', timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  });
+}
+const setup = readFileSync(resolve('.github/workflows/gate-setup.sh'), 'utf8');
+const ci = readFileSync(resolve('.github/workflows/ci.yml'), 'utf8');
+const providers = {
+  'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
+  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', wine: 'wine',
+  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
+  ruff: 'ruff', tsc: 'typescript', gofumpt: 'mvdan.cc/gofumpt',
+  goimports: 'golang.org/x/tools/cmd/goimports', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
+  'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
+};
+// These commands come from Ubuntu 24.04, not from language package installers.
+const runnerTools = new Set([
+  'awk', 'basename', 'bash', 'cat', 'cmp', 'cp', 'cut', 'diff', 'dirname', 'env', 'find',
+  'git', 'grep', 'mkdir', 'mktemp', 'nice', 'perl', 'podchecker', 'printf', 'prove',
+  'python3', 'rm', 'sed', 'sort', 'tail', 'tar', 'test',
+]);
+
+function checkSetup(contents, gateText = gate, workflow = ci) {
+  const commands = setupCommands(contents);
+  const has = (name) => assert.ok(commands.includes(`<${name}>`), `setup must provide ${name}`);
+  const pythonPin = (name) => assert.match(commands,
+    new RegExp(`<${name}==[0-9]+\\.[0-9]+\\.[0-9]+>`), `setup must pin ${name}`);
+  const toolBlock = gateText.match(/for tool in ([\s\S]*?); do\n  require_tool/);
+  assert.ok(toolBlock, 'gate declares its required tools');
+  for (const tool of toolBlock[1].replaceAll('\\\n', ' ').trim().split(/\s+/)) {
+    if (runnerTools.has(tool)) continue;
+    if (tool === 'cargo' || tool === 'rustup') {
+      assert.match(workflow, /rustup toolchain install \d+\.\d+\.\d+ .*--component clippy,rustfmt/,
+        `workflow must provide ${tool}`);
+    } else if (tool === 'node' || tool === 'go') {
+      assert.match(workflow, new RegExp(`${tool}-version: ['"]?\\d+\\.\\d+\\.\\d+`),
+        `workflow must pin ${tool}`);
+    } else {
+      assert.ok(providers[tool], `no setup provider for ${tool}`);
+      const provider = providers[tool];
+      assert.ok(commands.includes(`<${provider}>`) || commands.includes(`<${provider}==`)
+        || commands.includes(`<${provider}@`), `setup must provide ${tool} (${provider})`);
+    }
+  }
+  for (const name of ['ruff', 'pytest', 'miss_hit', 'maturin']) pythonPin(name);
+  // venv needs ensurepip, which Ubuntu packages separately from Python.
+  has('python3-venv');
+  has('libffi-platypus-perl');
+  has('libtest2-suite-perl');
+  for (const target of gateText.match(/for target in ([^;]+); do/)[1].split(/\s+/)) has(target);
+  for (const component of ['clippy', 'rustfmt']) assert.ok(workflow.includes(component), component);
+  for (const name of ['typescript', ...Object.values(providers).filter((value) => value.includes('/'))]) {
+    assert.match(commands, new RegExp(`<${name.replaceAll('.', '\\.')}@v?\\d+\\.\\d+\\.\\d+>`),
+      `setup must pin ${name}`);
+  }
+  // The root lock covers capi and wasm. pyo3 is excluded from that workspace.
+  for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    const lock = manifest.replace('Cargo.toml', 'Cargo.lock');
+    assert.ok(readFileSync(resolve(lock), 'utf8').includes('version ='), lock);
+    assert.ok(commands.split('\n').some((line) => line.startsWith('cargo <fetch> <--locked>')
+      && (manifest === 'Cargo.toml' ? !line.includes('<--manifest-path>')
+        : line.includes(`<--manifest-path> <${manifest}>`))), `setup must fetch ${lock}`);
+  }
+}
+
+test('Given all gate prerequisites, when setup runs, then tools are pinned and both locks are fetched', () => {
+  checkSetup(setup);
+});
+for (const name of ['maturin', 'pytest', 'ruff', 'miss_hit', 'python3-venv',
+  'libffi-platypus-perl', 'libtest2-suite-perl', ...targets,
+  ...new Set(Object.values(providers))]) {
+  test(`Given ${name} removed from setup, when coverage is checked, then it fails and names the tool`, () => {
+    assert.throws(() => checkSetup(setup.replaceAll(name, 'removed-provider')),
+      /setup must (provide|pin)|workflow must pin/);
+  });
+}
+test('Given the pyo3 fetch removed, when coverage is checked, then it names its lockfile', () => {
+  assert.throws(() => checkSetup(setup.split('\n').filter((line) => !line.includes('python/pyo3')).join('\n')),
+    /setup must fetch python\/pyo3\/Cargo.lock/);
+});
+test('Given a new gate tool, when setup coverage is checked, then it names the missing provider', () => {
+  assert.throws(() => checkSetup(setup, gate.replace('for tool in c++', 'for tool in new-tool c++')),
+    /no setup provider for new-tool/);
+});
