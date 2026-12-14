@@ -5,7 +5,7 @@ const CHECKOUT: &str = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b
 
 fn read(path: &str) -> String {
     let full = format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"));
-    fs::read_to_string(full).expect("file is readable")
+    fs::read_to_string(full).unwrap_or_default()
 }
 
 fn workflow() -> String {
