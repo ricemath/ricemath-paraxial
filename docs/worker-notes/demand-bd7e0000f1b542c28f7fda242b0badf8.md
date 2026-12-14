@@ -20,3 +20,4 @@ Full gate remains under observation; completed output is checked for failures an
 Full gate remains under observation; completed output is checked for failures and remaining stages continue without changes.
 Full gate stopped in the unchanged Go standalone-copy step: git archive output was not a tar archive. Go tests and cross builds passed. Investigating the git invocation before rerunning validation.
 Confirmed the supplied git shim corrupts binary archive output to pipes, but works to regular files. Re-running the unmodified gate with a shell adapter that spools git archive through a temporary file; no Git metadata writes or repository gate workaround were added.
+Gate rerun continues with binary-safe git archive output. Completed stage output is inspected for failures; no further implementation changes are pending.
