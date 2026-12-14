@@ -22,3 +22,4 @@ Full gate stopped in the unchanged Go standalone-copy step: git archive output w
 Confirmed the supplied git shim corrupts binary archive output to pipes, but works to regular files. Re-running the unmodified gate with a shell adapter that spools git archive through a temporary file; no Git metadata writes or repository gate workaround were added.
 Gate rerun continues with binary-safe git archive output. Completed stage output is inspected for failures; no further implementation changes are pending.
 Gate rerun continues with binary-safe git archive output. Completed stage output is inspected for failures; no further implementation changes are pending.
+Gate rerun continues with binary-safe git archive output. Completed stage output is inspected for failures; no further implementation changes are pending.
