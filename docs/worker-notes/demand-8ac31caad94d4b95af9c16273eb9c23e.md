@@ -14,3 +14,4 @@ All nine focused Excel tests pass (2.43 seconds total, replay 0.09 seconds); mis
 Waiting for the full gate; Excel implementation and focused checks are complete, with no fixture or shared-library edits.
 The full gate passed Rust, C and wasm replay and is validating Go and the remaining language bindings.
 Full gate remains in progress; all focused Excel tests and static checks passed, awaiting the remaining binding checks.
+Full gate remains in progress; all focused Excel tests and static checks passed, awaiting the remaining binding checks.
