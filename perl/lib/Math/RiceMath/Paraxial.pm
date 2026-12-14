@@ -217,7 +217,7 @@ Method: The height grows by the slope times the distance, and the slope stays th
 
 =head2 propagation_f32
 
-This is the single precision twin of C<propagation>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<propagation>.
+This is the single precision twin of C<propagation>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<propagation>.
 
 Call: C<< propagation_f32($distance) >>.
 
@@ -272,7 +272,7 @@ Method: The height stays the same and the slope changes by minus the height divi
 
 =head2 thin_lens_f32
 
-This is the single precision twin of C<thin_lens>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<thin_lens>.
+This is the single precision twin of C<thin_lens>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<thin_lens>.
 
 Call: C<< thin_lens_f32($focal_length) >>.
 
@@ -327,7 +327,7 @@ Method: The slope changes by minus two times the curvature times the height.
 
 =head2 curved_mirror_f32
 
-This is the single precision twin of C<curved_mirror>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<curved_mirror>.
+This is the single precision twin of C<curved_mirror>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<curved_mirror>.
 
 Call: C<< curved_mirror_f32($curvature) >>.
 
@@ -386,7 +386,7 @@ Method: Snell's law for small angles gives a slope change from the curvature and
 
 =head2 curved_interface_f32
 
-This is the single precision twin of C<curved_interface>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<curved_interface>.
+This is the single precision twin of C<curved_interface>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<curved_interface>.
 
 Call: C<< curved_interface_f32($curvature, $index_before, $index_after) >>.
 
@@ -445,7 +445,7 @@ Method: The two matrices are multiplied, with C<second> on the left.
 
 =head2 compose_f32
 
-This is the single precision twin of C<compose>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<compose>.
+This is the single precision twin of C<compose>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<compose>.
 
 Call: C<< compose_f32($second, $first) >>.
 
@@ -504,7 +504,7 @@ Method: The ray path in the rod is a sine wave, and the matrix holds sine and co
 
 =head2 grin_medium_f32
 
-This is the single precision twin of C<grin_medium>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<grin_medium>.
+This is the single precision twin of C<grin_medium>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<grin_medium>.
 
 Call: C<< grin_medium_f32($length, $gradient) >>.
 
@@ -561,7 +561,7 @@ Method: The matrices are multiplied in order, with the first part on the right.
 
 =head2 system_matrix_f32
 
-This is the single precision twin of C<system_matrix>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<system_matrix>.
+This is the single precision twin of C<system_matrix>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<system_matrix>.
 
 Call: C<< system_matrix_f32($elements) >>.
 
@@ -616,7 +616,7 @@ Method: The matrix is multiplied by the height and slope of the ray.
 
 =head2 trace_ray_f32
 
-This is the single precision twin of C<trace_ray>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<trace_ray>.
+This is the single precision twin of C<trace_ray>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<trace_ray>.
 
 Call: C<< trace_ray_f32($m, $ray) >>.
 
@@ -671,7 +671,7 @@ Method: Snell's law is applied to the true angle of the ray with the surface.
 
 =head2 real_refract_f32
 
-This is the single precision twin of C<real_refract>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<real_refract>.
+This is the single precision twin of C<real_refract>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<real_refract>.
 
 Call: C<< real_refract_f32($curvature, $index_before, $index_after, $ray) >>.
 
@@ -724,7 +724,7 @@ Method: The height grows by the tangent of the slope times the distance.
 
 =head2 real_transfer_f32
 
-This is the single precision twin of C<real_transfer>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<real_transfer>.
+This is the single precision twin of C<real_transfer>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<real_transfer>.
 
 Call: C<< real_transfer_f32($distance, $ray) >>.
 
@@ -773,7 +773,7 @@ Method: The product of the two diagonal elements minus the product of the other 
 
 =head2 determinant_f32
 
-This is the single precision twin of C<determinant>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<determinant>.
+This is the single precision twin of C<determinant>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<determinant>.
 
 Call: C<< determinant_f32($m) >>.
 
@@ -825,7 +825,7 @@ Method: Pi times the waist radius squared times the index, divided by the wavele
 
 =head2 rayleigh_range_f32
 
-This is the single precision twin of C<rayleigh_range>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<rayleigh_range>.
+This is the single precision twin of C<rayleigh_range>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<rayleigh_range>.
 
 Call: C<< rayleigh_range_f32($waist_radius, $wavelength, $index) >>.
 
@@ -877,7 +877,7 @@ Method: The waist radius times the square root of one plus the square of C<z> ov
 
 =head2 beam_radius_f32
 
-This is the single precision twin of C<beam_radius>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<beam_radius>.
+This is the single precision twin of C<beam_radius>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<beam_radius>.
 
 Call: C<< beam_radius_f32($waist_radius, $rayleigh_range, $z) >>.
 
@@ -925,7 +925,7 @@ Method: C<z> divided by the sum of C<z> squared and the Rayleigh range squared.
 
 =head2 wavefront_curvature_f32
 
-This is the single precision twin of C<wavefront_curvature>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<wavefront_curvature>.
+This is the single precision twin of C<wavefront_curvature>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<wavefront_curvature>.
 
 Call: C<< wavefront_curvature_f32($rayleigh_range, $z) >>.
 
@@ -973,7 +973,7 @@ Method: The arc tangent of C<z> divided by the Rayleigh range.
 
 =head2 gouy_phase_f32
 
-This is the single precision twin of C<gouy_phase>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<gouy_phase>.
+This is the single precision twin of C<gouy_phase>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<gouy_phase>.
 
 Call: C<< gouy_phase_f32($rayleigh_range, $z) >>.
 
@@ -1023,7 +1023,7 @@ Method: The wavelength divided by pi, the index and the waist radius.
 
 =head2 divergence_half_angle_f32
 
-This is the single precision twin of C<divergence_half_angle>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<divergence_half_angle>.
+This is the single precision twin of C<divergence_half_angle>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<divergence_half_angle>.
 
 Call: C<< divergence_half_angle_f32($waist_radius, $wavelength, $index) >>.
 
@@ -1079,7 +1079,7 @@ Method: The q parameter is built from the radius and the curvature, and the wais
 
 =head2 waist_from_beam_f32
 
-This is the single precision twin of C<waist_from_beam>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<waist_from_beam>.
+This is the single precision twin of C<waist_from_beam>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<waist_from_beam>.
 
 Call: C<< waist_from_beam_f32($beam_radius, $curvature, $wavelength, $index) >>.
 
@@ -1132,7 +1132,7 @@ Method: The q law: the new q is (A q + B) divided by (C q + D).
 
 =head2 transform_q_f32
 
-This is the single precision twin of C<transform_q>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<transform_q>.
+This is the single precision twin of C<transform_q>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<transform_q>.
 
 Call: C<< transform_q_f32($m, $q) >>.
 
@@ -1191,7 +1191,7 @@ Method: The q law is applied to the beam at the waist, and the new waist is read
 
 =head2 waist_after_system_f32
 
-This is the single precision twin of C<waist_after_system>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<waist_after_system>.
+This is the single precision twin of C<waist_after_system>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<waist_after_system>.
 
 Call: C<< waist_after_system_f32($m, $waist, $wavelength, $index_in, $index_out) >>.
 
@@ -1242,7 +1242,7 @@ Method: The overlap integral of two Gaussian beams in closed form.
 
 =head2 mode_overlap_f32
 
-This is the single precision twin of C<mode_overlap>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<mode_overlap>.
+This is the single precision twin of C<mode_overlap>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<mode_overlap>.
 
 Call: C<< mode_overlap_f32($q1, $q2) >>.
 
@@ -1296,7 +1296,7 @@ Method: The distances come from the condition that the lens must turn the first 
 
 =head2 mode_matching_distances_f32
 
-This is the single precision twin of C<mode_matching_distances>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<mode_matching_distances>.
+This is the single precision twin of C<mode_matching_distances>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<mode_matching_distances>.
 
 Call: C<< mode_matching_distances_f32($waist_in, $waist_out, $focal_length, $wavelength, $index) >>.
 
@@ -1344,7 +1344,7 @@ Method: One minus the length times the curvature.
 
 =head2 g_parameter_f32
 
-This is the single precision twin of C<g_parameter>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<g_parameter>.
+This is the single precision twin of C<g_parameter>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<g_parameter>.
 
 Call: C<< g_parameter_f32($length, $curvature) >>.
 
@@ -1400,7 +1400,7 @@ Method: The waist comes from the g numbers of the two mirrors.
 
 =head2 cavity_waist_f32
 
-This is the single precision twin of C<cavity_waist>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<cavity_waist>.
+This is the single precision twin of C<cavity_waist>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<cavity_waist>.
 
 Call: C<< cavity_waist_f32($length, $curvature_1, $curvature_2, $wavelength) >>.
 
@@ -1453,7 +1453,7 @@ Method: The radii come from the g numbers of the two mirrors and the wavelength.
 
 =head2 mirror_spot_radii_f32
 
-This is the single precision twin of C<mirror_spot_radii>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<mirror_spot_radii>.
+This is the single precision twin of C<mirror_spot_radii>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<mirror_spot_radii>.
 
 Call: C<< mirror_spot_radii_f32($length, $curvature_1, $curvature_2, $wavelength) >>.
 
@@ -1503,7 +1503,7 @@ Method: The arc cosine of the signed square root of the product of the two g num
 
 =head2 gouy_phase_one_pass_f32
 
-This is the single precision twin of C<gouy_phase_one_pass>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<gouy_phase_one_pass>.
+This is the single precision twin of C<gouy_phase_one_pass>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<gouy_phase_one_pass>.
 
 Call: C<< gouy_phase_one_pass_f32($length, $curvature_1, $curvature_2) >>.
 
@@ -1551,7 +1551,7 @@ Method: Half of the sum of A and D of the round trip matrix.
 
 =head2 round_trip_stability_f32
 
-This is the single precision twin of C<round_trip_stability>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<round_trip_stability>.
+This is the single precision twin of C<round_trip_stability>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<round_trip_stability>.
 
 Call: C<< round_trip_stability_f32($m) >>.
 
@@ -1599,7 +1599,7 @@ Method: The q law is set equal to q, and the result is solved for q.
 
 =head2 round_trip_q_f32
 
-This is the single precision twin of C<round_trip_q>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<round_trip_q>.
+This is the single precision twin of C<round_trip_q>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<round_trip_q>.
 
 Call: C<< round_trip_q_f32($m) >>.
 
@@ -1646,7 +1646,7 @@ Method: The arc cosine of half of the sum of A and D.
 
 =head2 round_trip_gouy_f32
 
-This is the single precision twin of C<round_trip_gouy>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<round_trip_gouy>.
+This is the single precision twin of C<round_trip_gouy>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<round_trip_gouy>.
 
 Call: C<< round_trip_gouy_f32($m) >>.
 
@@ -1708,7 +1708,7 @@ Method: The matrices of the first face, the glass and the second face are multip
 
 =head2 thick_lens_matrix_f32
 
-This is the single precision twin of C<thick_lens_matrix>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<thick_lens_matrix>.
+This is the single precision twin of C<thick_lens_matrix>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<thick_lens_matrix>.
 
 Call: C<< thick_lens_matrix_f32($curvature_1, $curvature_2, $thickness, $lens_index, $medium_index) >>.
 
@@ -1767,7 +1767,7 @@ Method: The focal length is minus one divided by the C element of the thick lens
 
 =head2 thick_lens_focal_length_f32
 
-This is the single precision twin of C<thick_lens_focal_length>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<thick_lens_focal_length>.
+This is the single precision twin of C<thick_lens_focal_length>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<thick_lens_focal_length>.
 
 Call: C<< thick_lens_focal_length_f32($curvature_1, $curvature_2, $thickness, $lens_index, $medium_index) >>.
 
@@ -1817,7 +1817,7 @@ Method: The thin lens equation: one over the image distance equals one over the 
 
 =head2 thin_lens_image_f32
 
-This is the single precision twin of C<thin_lens_image>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<thin_lens_image>.
+This is the single precision twin of C<thin_lens_image>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<thin_lens_image>.
 
 Call: C<< thin_lens_image_f32($focal_length, $object_distance) >>.
 
@@ -1870,7 +1870,7 @@ Method: The index at d minus 1, divided by the index at F minus the index at C.
 
 =head2 abbe_number_f32
 
-This is the single precision twin of C<abbe_number>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<abbe_number>.
+This is the single precision twin of C<abbe_number>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<abbe_number>.
 
 Call: C<< abbe_number_f32($index_d, $index_f, $index_c) >>.
 
@@ -1924,7 +1924,7 @@ Method: The index difference of the two chosen colours divided by the index at F
 
 =head2 partial_dispersion_f32
 
-This is the single precision twin of C<partial_dispersion>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<partial_dispersion>.
+This is the single precision twin of C<partial_dispersion>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<partial_dispersion>.
 
 Call: C<< partial_dispersion_f32($index_short, $index_long, $index_f, $index_c) >>.
 
@@ -1974,7 +1974,7 @@ Method: The focal length divided by the Abbe number.
 
 =head2 axial_colour_f32
 
-This is the single precision twin of C<axial_colour>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<axial_colour>.
+This is the single precision twin of C<axial_colour>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<axial_colour>.
 
 Call: C<< axial_colour_f32($focal_length, $abbe) >>.
 
@@ -2030,7 +2030,7 @@ Method: The focal length times the difference of the partial dispersions divided
 
 =head2 secondary_spectrum_f32
 
-This is the single precision twin of C<secondary_spectrum>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<secondary_spectrum>.
+This is the single precision twin of C<secondary_spectrum>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<secondary_spectrum>.
 
 Call: C<< secondary_spectrum_f32($focal_length, $partial_1, $abbe_1, $partial_2, $abbe_2) >>.
 
@@ -2094,7 +2094,7 @@ Method: The points are read from the elements of the matrix and the two indices.
 
 =head2 cardinal_points_f32
 
-This is the single precision twin of C<cardinal_points>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<cardinal_points>.
+This is the single precision twin of C<cardinal_points>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<cardinal_points>.
 
 Call: C<< cardinal_points_f32($m, $index_in, $index_out) >>.
 
@@ -2150,7 +2150,7 @@ Method: The image is where the ray height after the system is 0 for any start sl
 
 =head2 system_image_f32
 
-This is the single precision twin of C<system_image>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<system_image>.
+This is the single precision twin of C<system_image>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<system_image>.
 
 Call: C<< system_image_f32($m, $object_distance) >>.
 
@@ -2213,7 +2213,7 @@ Method: This is the reverse of C<cardinal_points>: the matrix is built from the 
 
 =head2 matrix_from_cardinal_f32
 
-This is the single precision twin of C<matrix_from_cardinal>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<matrix_from_cardinal>.
+This is the single precision twin of C<matrix_from_cardinal>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<matrix_from_cardinal>.
 
 Call: C<< matrix_from_cardinal_f32($power, $front_principal_point, $back_principal_point, $index_in, $index_out) >>.
 
@@ -2280,7 +2280,7 @@ Method: The third-order formulas of Seidel for a spherical surface.
 
 =head2 surface_seidel_f32
 
-This is the single precision twin of C<surface_seidel>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<surface_seidel>.
+This is the single precision twin of C<surface_seidel>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<surface_seidel>.
 
 Call: C<< surface_seidel_f32($curvature, $index_before, $index_after, $marginal, $chief) >>.
 
@@ -2342,7 +2342,7 @@ Method: The chief ray is changed by C<e> times the marginal ray, and the sums fo
 
 =head2 stop_shift_seidel_f32
 
-This is the single precision twin of C<stop_shift_seidel>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<stop_shift_seidel>.
+This is the single precision twin of C<stop_shift_seidel>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<stop_shift_seidel>.
 
 Call: C<< stop_shift_seidel_f32($sums, $e) >>.
 
@@ -2412,7 +2412,7 @@ Method: The thin lens formulas for the Seidel sums use the power, the index, the
 
 =head2 thin_lens_seidel_f32
 
-This is the single precision twin of C<thin_lens_seidel>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<thin_lens_seidel>.
+This is the single precision twin of C<thin_lens_seidel>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<thin_lens_seidel>.
 
 Call: C<< thin_lens_seidel_f32($power, $lens_index, $shape, $position, $height, $lagrange) >>.
 
@@ -2466,7 +2466,7 @@ Method: The shape that sets the spherical sum to its smallest value.
 
 =head2 best_form_shape_f32
 
-This is the single precision twin of C<best_form_shape>. It converts the inputs to binary32 and returns the result as a Perl number. The inputs, limits and errors are the same as for C<best_form_shape>.
+This is the single precision twin of C<best_form_shape>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<best_form_shape>.
 
 Call: C<< best_form_shape_f32($lens_index, $position) >>.
 

@@ -107,3 +107,5 @@ my $version = $Math::RiceMath::Paraxial::VERSION =~ s/\Av//xmsr;
 like( read_text($changes), qr/\bv?\Q$version\E\b/xms, 'Changes mentions the version' );
 
 done_testing();
+
+1;
