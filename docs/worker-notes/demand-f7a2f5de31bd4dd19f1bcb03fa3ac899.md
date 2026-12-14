@@ -7,3 +7,5 @@ Shared kernel input grouping and mismatch lookup; retained scalar fixture checks
 Focused tests pass after fixture-loop consolidation. Inline YAML was rejected by the spec checker; restored its required layout before the gate retry.
 Restored valid spec layout; current complete change is at the budget. Starting full gate with final code.
 Spec and page checks now pass. Final reductions share kernel input names and keep all behavior tests.
+Final gate has passed prerequisites, fixture integrity and page checks; waiting for compiled and binding checks.
+Gate caught forbidden indexing in the compact kernel; replaced it with iterators and retained bounded stack scratch.

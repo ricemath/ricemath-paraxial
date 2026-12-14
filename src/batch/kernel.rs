@@ -22,13 +22,13 @@ pub(super) fn run<T: Float>(
             });
         }
     }
-    for (chunk, out) in output.chunks_mut(64).enumerate() {
+    let mut lanes = waist_radius.iter().zip(wavelength).zip(index);
+    for out in output.chunks_mut(64) {
         let mut scratch = [Ok(T::ZERO); 64];
-        for (offset, result) in scratch[..out.len()].iter_mut().enumerate() {
-            let i = chunk * 64 + offset;
-            *result = lane(waist_radius[i], wavelength[i], index[i]);
+        for ((result, slot), ((a, b), c)) in scratch.iter_mut().zip(out).zip(lanes.by_ref()) {
+            *result = lane(*a, *b, *c);
+            *slot = *result;
         }
-        out.copy_from_slice(&scratch[..out.len()]);
     }
     Ok(())
 }
