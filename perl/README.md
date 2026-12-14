@@ -1,11 +1,10 @@
 # Math::RiceMath::Paraxial
 
 Calculate ray transfer matrices, lens images, Gaussian beams, and laser cavities.
-This Perl module calls the RiceMath C library with FFI::Platypus.
 
 Get a native C archive for your platform from
 [the releases page](https://github.com/ricemath/ricemath-paraxial/releases).
-Extract the archive. Set `RICEMATH_PARAXIAL_LIB` to the full library path.
+Set `RICEMATH_PARAXIAL_LIB` to the extracted library path.
 Use `.so` on Linux, `.dylib` on macOS, or `.dll` on Windows.
 
 ```sh

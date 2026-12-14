@@ -13,7 +13,7 @@ require Test2::V0;
 Test2::V0->import;
 require Math::RiceMath::Paraxial;
 
-# Given the CPAN version, when parsed strictly, then it is the release version.
+# Given the CPAN version, when inspected, then it is the release version.
 is( $Math::RiceMath::Paraxial::VERSION, 'v0.1.1', 'release version' );
 
 # Given each platform, when names are requested, then its native suffix is used.
