@@ -51,14 +51,14 @@ sub library_missing {
 }
 
 sub alien_library {
-    return eval {
+    return scalar eval {
         require Alien::RiceMath;
         first_library( Alien::RiceMath->dynamic_libs );
     };
 }
 
 sub checklib_library {
-    return eval {
+    return scalar eval {
         require FFI::CheckLib;
         first_library( FFI::CheckLib::find_lib( lib => 'ricemath_paraxial_capi' ) );
     };

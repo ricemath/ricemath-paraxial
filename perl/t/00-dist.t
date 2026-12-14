@@ -4,12 +4,13 @@ use 5.020;
 use strict;
 use warnings;
 
-use Carp       qw(croak);
-use English    qw(-no_match_vars);
-use File::Find qw(find);
-use FindBin    qw($Bin);
-use version    ();
-use CPAN::Meta ();
+use Carp               qw(croak);
+use English            qw(-no_match_vars);
+use File::Find         qw(find);
+use FindBin            qw($Bin);
+use version            ();
+use CPAN::Meta         ();
+use ExtUtils::Manifest qw(maniread);
 require Test2::V0;
 Test2::V0->import;
 
@@ -39,7 +40,7 @@ find(
     },
     $dist,
 );
-my @manifest = split /\n/xms, read_text("$dist/MANIFEST");
+my @manifest = grep { !/\AMETA[.](?:yml|json)\z/xms } keys %{ maniread("$dist/MANIFEST") };
 is( [ sort @files ], [ sort @manifest ], 'MANIFEST lists every distribution file once' );
 for my $path (@manifest) {
     ok( -f "$dist/$path", "MANIFEST entry exists: $path" );
