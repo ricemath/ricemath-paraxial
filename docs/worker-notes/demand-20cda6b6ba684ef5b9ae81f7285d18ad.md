@@ -14,3 +14,4 @@ The gate reached Go lint after passing its wasm checks. Complete Excel tests and
 The entire Excel Node suite and build completed successfully. Go lint and race tests passed despite harmless read-only cache warnings; the full gate continues through the other bindings.
 Verified the built register script, relative wasm wrapper, and wasm binary exist in the output layout. The gate has entered Python tests after its standalone Go-module checks; no Excel source changes are pending.
 All 5746 ctypes Python tests passed. The full gate is building PyO3 before the remaining Perl/MATLAB/XLL and final Excel checks; the add-in implementation and focused verification are already passing.
+PyO3 debug build, clippy, and its 28 tests passed. The gate is building its release wheel; no task source or generated metadata changed during verification.
