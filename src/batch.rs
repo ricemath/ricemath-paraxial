@@ -52,7 +52,7 @@ impl core::error::Error for BatchError {}
 /// use ricemath_paraxial::{rayleigh_range, rayleigh_range_batch};
 /// let mut out = [Ok(0.0_f64)];
 /// rayleigh_range_batch(&[0.001], &[1e-6], &[1.0], &mut out)?;
-/// assert_eq!(out[0], rayleigh_range(0.001, 1e-6, 1.0));
+/// assert_eq!(out[0].map(f64::to_bits), rayleigh_range(0.001, 1e-6, 1.0).map(f64::to_bits));
 /// # Ok::<(), ricemath_paraxial::BatchError>(())
 /// ```
 ///
@@ -90,7 +90,7 @@ pub fn rayleigh_range_batch<T: Float>(
 /// use ricemath_paraxial::{divergence_half_angle, divergence_half_angle_batch};
 /// let mut out = [Ok(0.0_f32)];
 /// divergence_half_angle_batch(&[0.001], &[1e-6], &[1.0], &mut out)?;
-/// assert_eq!(out[0], divergence_half_angle(0.001, 1e-6, 1.0));
+/// assert_eq!(out[0].map(f32::to_bits), divergence_half_angle(0.001, 1e-6, 1.0).map(f32::to_bits));
 /// # Ok::<(), ricemath_paraxial::BatchError>(())
 /// ```
 ///
