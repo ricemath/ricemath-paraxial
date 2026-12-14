@@ -21,10 +21,8 @@ export function fixtures(rows: string[][]): Map<string, string[]> {
     const name = `${stem ?? ""}${precision === "f32" ? "_f32" : ""}`;
     assert.match(name, /^[a-z0-9_]+$/);
     const folder = name.startsWith("values") ? "fixtures" : "data";
-    const lines = readFileSync(
-      new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url),
-      "utf8",
-    ).split("\n");
+    const url = new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url);
+    const lines = readFileSync(url, "utf8").split("\n");
     lines.forEach((line, index) => {
       if (line && !line.startsWith("#") && !line.startsWith("function\t"))
         source.set(`${precision ?? ""}:${stem ?? ""}:${String(index + 1)}`, line.split("\t"));

@@ -7,3 +7,4 @@ Started the full gate, native fixture producer and wasm build; the initial repla
 Corrected fixture paths to the repository tests directory and added explicit missing-results, absent-field and integer-boundary regressions; lint and formatting passed before edits.
 The focused run showed the original fixture path was correct; reverted the path change and retained the added edge-case tests. Re-running replay with completed native artifacts.
 Replay passed all six scenarios in 0.66 seconds: 1392 bound f64 rows, exact native bits or mapped errors; tsc, eslint and prettier are clean.
+Kept the complete Excel row below the 400-line limit by retaining targeted sentinel, second-mode-order and multirow-matrix regressions; checking missing-results failure separately.

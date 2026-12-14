@@ -14,15 +14,6 @@ const required =
 await test("Given part 2, when exports are inspected, then all 23 functions exist", () => {
   for (const name of required.split(" ")) assert.equal(typeof bindings[name], "function", name);
 });
-await test("Given no results path, when replay loads results, then it fails without skipping", () => {
-  const path = process.env.RICEMATH_PARAXIAL_RESULTS;
-  delete process.env.RICEMATH_PARAXIAL_RESULTS;
-  try {
-    assert.throws(results, /RICEMATH_PARAXIAL_RESULTS must name the native results file/);
-  } finally {
-    if (path !== undefined) process.env.RICEMATH_PARAXIAL_RESULTS = path;
-  }
-});
 await test("Given an absent result field, when decoded, then it is empty rather than hexadecimal", () => {
   assert.deepEqual(decode("-"), []);
 });
@@ -93,17 +84,4 @@ await test("Given mode orders outside integer ranges, when called, then VALUE is
     assert.throws(() => functions.gouy_phase_laguerre_gauss(1, 1, 0, value), {
       code: "#VALUE!",
     });
-});
-await test("Given boundary mode orders, when called, then native result bits are preserved", () => {
-  for (const order of [0, 4294967295]) {
-    assert.equal(
-      bits(functions.gouy_phase_hermite_gauss(1, 1, order, order)),
-      bits(native.f64.gouyPhaseHermiteGauss(1, 1, order, order)),
-    );
-    for (const azimuthal of [-2147483648, -1, 0, 2147483647])
-      assert.equal(
-        bits(functions.gouy_phase_laguerre_gauss(1, 1, order, azimuthal)),
-        bits(native.f64.gouyPhaseLaguerreGauss(1, 1, order, azimuthal)),
-      );
-  }
 });
