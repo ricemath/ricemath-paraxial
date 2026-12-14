@@ -14,7 +14,7 @@ use Pod::Checker;
 require Test2::V0;
 Test2::V0->import;
 
-my $root = File::Spec->catdir( $Bin, File::Spec->updir );
+my $root = File::Spec->catdir( $Bin,  File::Spec->updir );
 my $lib  = File::Spec->catdir( $root, 'lib' );
 my $main = File::Spec->catfile( $lib, qw(Math RiceMath Paraxial.pm) );
 
@@ -29,8 +29,7 @@ sub read_text {
 
 # Given every .pm file under lib, when Pod::Checker runs, then it finds 0 errors and 0 warnings.
 my @modules;
-find( { wanted => sub { push @modules, $File::Find::name if /[.]pm\z/xms }, no_chdir => 1 },
-    $lib );
+find( { wanted => sub { push @modules, $File::Find::name if /[.]pm\z/xms }, no_chdir => 1 }, $lib );
 ok( scalar @modules, 'found modules under lib' );
 for my $file ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
@@ -41,12 +40,12 @@ for my $file ( sort @modules ) {
 }
 
 # Given the main module, when its headings are read, then the 13 sections are in order.
-my $source = read_text($main);
-my @want   = (
-    'NAME',        'VERSION',                    'SYNOPSIS',
-    'DESCRIPTION', 'INSTALLATION',               'EXPORTS',
-    'FUNCTIONS',   'ERRORS',                     'NUMBER TYPES AND ACCURACY',
-    'SEE ALSO',    'SUPPORT',                    'AUTHOR',
+my ($source) = read_text($main) =~ /__END__\n(.*)/xms;
+ok( defined $source, 'documentation follows __END__' );
+my @want = (
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
     'COPYRIGHT AND LICENSE',
 );
 my @have = $source =~ /^=head1[ ]+(.+?)[ ]*$/xmsg;
@@ -61,12 +60,26 @@ while ( $functions =~ /^=head2[ ]+(\w+)[ ]*\n(.*?)(?=^=head[12][ ]|\z)/xmsg ) { 
 my @exports = @Math::RiceMath::Paraxial::EXPORT_OK;
 ok( scalar @exports, 'the module has exports' );
 for my $name ( sort @exports ) {
-    ok( defined $doc{$name} && $doc{$name} =~ /\S/xms, "documented: $name" );
+    my $body = $doc{$name} // q{};
+    ok( $body =~ /\S/xms, "documented: $name" );
+    like( $body, qr/Call:[ ]C<<[ ]\Q$name\E\(/xms, "$name call form" );
+    like( $body, qr/Result:[ ]\S/xms,              "$name return value" );
+    like( $body, qr/Example:\n\n[ ]{4}use[ ]/xms,  "$name usage example" );
+    if ( $name !~ /_f32\z/xms ) {
+        like( $body, qr/Inputs:\n\n\S/xms, "$name input domains" );
+        like( $body, qr/Errors:\n\n\S/xms, "$name errors" );
+    }
+
 }
+
+# Given numeric arguments, when documented, then integers and strings have conversion rules.
+my ($numbers) = $source =~ /^=head1[ ]+NUMBER[ ]TYPES[ ]AND[ ]ACCURACY\n(.*?)^=head1[ ]/xmsg;
+like( $numbers, qr/integer/xms, 'integer conversion is documented' );
+like( $numbers, qr/string/xms,  'numeric string conversion is documented' );
 
 # Given the SYNOPSIS code, when it runs with this perl, then it exits 0 and prints text.
 my ($synopsis) = $source =~ /^=head1[ ]+SYNOPSIS\n(.*?)^=head1[ ]/xmsg;
-my $code = join "\n", map { s/\A[ ]{4}//xmsr } grep { /\A[ ]{4}|\A\z/xms } split /\n/xms, $synopsis;
+my $code = join "\n", map {s/\A[ ]{4}//xmsr} grep {/\A[ ]{4}|\A\z/xms} split /\n/xms, $synopsis;
 like( $code, qr/\bprintf?\b/xms, 'the SYNOPSIS prints' );
 unlike( $code, qr/\$VERSION/xms, 'the SYNOPSIS does not only print the version' );
 my $dir    = tempdir( CLEANUP => 1 );
@@ -77,8 +90,12 @@ close $out or croak "Cannot close $script: $OS_ERROR";
 
 my $have_lib = eval { Math::RiceMath::Paraxial::find_library(); 1 };
 SKIP: {
-    skip( 'no native library on this machine', 2 ) if !$have_lib;
-    my $output = qx{"$EXECUTABLE_NAME" "-I$lib" "$script" 2>&1};
+    skip( 'no native library on this machine', 2 )
+        if !$have_lib && !length( $ENV{RICEMATH_PARAXIAL_LIB} // q{} );
+    open my $run, '-|', $EXECUTABLE_NAME, "-I$lib", $script
+        or croak "Cannot run SYNOPSIS: $OS_ERROR";
+    my $output = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
+    close $run or diag('SYNOPSIS process failed');
     is( $CHILD_ERROR, 0, 'the SYNOPSIS exits 0' );
     like( $output, qr/\S/xms, 'the SYNOPSIS prints non-empty output' );
 }

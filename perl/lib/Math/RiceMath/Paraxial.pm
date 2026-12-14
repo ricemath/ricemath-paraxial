@@ -2534,7 +2534,8 @@ The name of the kind, for example C<invalid_input>.
 
 =item C<position>
 
-The zero-based index of the C argument, or undef.
+The zero-based index of the C argument, or undef. This can differ from
+the Perl argument position. Perl supplies the C output and length arguments.
 
 =item C<field>
 
@@ -2567,7 +2568,13 @@ Windows uses C<.dll>. No optional module is a required dependency.
 
 A number is a Perl number. A call without a suffix computes in binary64
 (double precision). A call with the suffix C<_f32> converts the inputs to
-binary32 (single precision) and returns the result as a Perl number.
+binary32 (single precision). Numeric results are Perl numbers. Structured
+results keep the hash or array form stated for each function.
+
+An integer, a floating-point value or a numeric string is converted to the
+C floating-point type by FFI::Platypus. These calls do not use exact integer
+arithmetic or exact decimal arithmetic. A string does not increase the
+precision. Use numeric values that meet the stated input domain.
 
 A structure is a hash reference. A function does not change an input. The
 result is a new hash. A pair of numbers is an array reference, also in list
