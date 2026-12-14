@@ -9,3 +9,4 @@ All 92 focused tests pass. Language tool pins are Rust 1.100.1, Node 22.22.1, Go
 - 2026-12-14T19:15:04Z launcher: no commit for 60 s; 278 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, docs/worker-notes/demand-5468fbbab4f2422fbebc84cc006844b7.md.
 The full gate has passed lint checks and the Rust test suites so far. It continues through the existing binding and platform checks; no gate step was changed or skipped.
 Rust documentation, the microcontroller target, C fixture replay, and 51 C documentation examples passed. The gate is now checking WebAssembly.
+WebAssembly replay matched all 6,658 fixture rows. Go lint and race tests passed. Go cross builds are running next.
