@@ -5,7 +5,6 @@ Calculate ray transfer matrices, lens images, Gaussian beams, and laser cavities
 Get a native C archive for your platform from
 [the releases page](https://github.com/ricemath/ricemath-paraxial/releases).
 Set `RICEMATH_PARAXIAL_LIB` to the extracted library path.
-Use `.so` on Linux, `.dylib` on macOS, or `.dll` on Windows.
 
 ```sh
 cpanm Math::RiceMath::Paraxial
