@@ -14,3 +14,4 @@ Clippy and all lint checks pass; full gate is running Rust and binding tests.
 Default and no_std Rust suites, doctests, validation report and microcontroller build pass; gate continues through bindings.
 C release replay, smoke tests and 51 documentation examples pass; WebAssembly validation is running.
 - 2026-12-14T22:03:36Z launcher: no commit for 61 s; 618 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/benchmarks.md, docs/c-api.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-f7a2f5de31bd4dd19f1bcb03fa3ac899.md, examples/validation_report.rs, go/README.md, python/README.md.
+WebAssembly, Go and Python suites pass; wheel build succeeded and remaining binding checks continue.
