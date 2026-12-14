@@ -5,3 +5,5 @@ Update required specifications and user pages, then run focused tests and the ga
 The new tests failed on missing exports before implementation. Selected Rayleigh range and divergence for fixed arithmetic beam sweeps; added scalar chunk execution and transactional shape checks.
 Focused batch tests pass in 0.13 seconds. The spec checker now recognizes the batch module and reuses scalar oracle rows; next update user pages and report generation.
 Updated user pages and added canonical Rust-only availability, with page-checker regression cases. This avoids touching the unassigned XLL page. Report generation now replays batch lanes against the unchanged scalar oracle rows. Started the full gate.
+Reviewed all 49 public scalar candidates and recorded each selection or exclusion in docs/benchmarks.md for the launcher commit message. Strengthened tests to compare native f32/f64 bits and exact typed length diagnostics, including empty and multiple mismatches.
+The gate passed fixtures, specs, pages and rustdoc, then found report-dispatch lint errors. Split the batch report dispatch into a small helper and added required semicolons; rerunning lint and gate next.

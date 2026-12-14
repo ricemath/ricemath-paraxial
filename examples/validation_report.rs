@@ -42,22 +42,6 @@ fn matrix<T: Float>(a: &[T]) -> Result<RayMatrix<T>, Failure> {
 }
 
 fn call<T: Float>(f: &str, v: &str, args: &[T]) -> Result<T, Failure> {
-    if f.ends_with("_batch") {
-        let [a, b, c] = args else {
-            return Err("batch needs three arguments".into());
-        };
-        let mut out = [Ok(T::ZERO)];
-        match f {
-            "rayleigh_range_batch" => {
-                ricemath_paraxial::rayleigh_range_batch(&[*a], &[*b], &[*c], &mut out)?
-            }
-            "divergence_half_angle_batch" => {
-                ricemath_paraxial::divergence_half_angle_batch(&[*a], &[*b], &[*c], &mut out)?
-            }
-            _ => return Err(format!("unknown batch function: {f}").into()),
-        }
-        return Ok(out[0]?);
-    }
     Ok(match (f, args) {
         ("rayleigh_range", [a, b, c]) => rayleigh_range(*a, *b, *c)?,
         ("beam_radius", [a, b, c]) => beam_radius(*a, *b, *c)?,
@@ -127,8 +111,26 @@ fn call<T: Float>(f: &str, v: &str, args: &[T]) -> Result<T, Failure> {
                 ],
             )?
         }
+        _ if f.ends_with("_batch") => return call_batch(f, args),
         _ => return call_matrix(f, v, args),
     })
+}
+
+fn call_batch<T: Float>(f: &str, args: &[T]) -> Result<T, Failure> {
+    let [a, b, c] = args else {
+        return Err("batch needs three arguments".into());
+    };
+    let mut out = [Ok(T::ZERO)];
+    match f {
+        "rayleigh_range_batch" => {
+            ricemath_paraxial::rayleigh_range_batch(&[*a], &[*b], &[*c], &mut out)?;
+        }
+        "divergence_half_angle_batch" => {
+            ricemath_paraxial::divergence_half_angle_batch(&[*a], &[*b], &[*c], &mut out)?;
+        }
+        _ => return Err(format!("unknown batch function: {f}").into()),
+    }
+    Ok(out[0]?)
 }
 
 fn call_matrix<T: Float>(f: &str, v: &str, args: &[T]) -> Result<T, Failure> {

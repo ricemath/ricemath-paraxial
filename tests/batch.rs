@@ -11,15 +11,29 @@ use ricemath_paraxial::{
 type Scalar<T> = fn(T, T, T) -> Result<T, Error>;
 type Batch<T> = fn(&[T], &[T], &[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
-fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
+trait Bits: Float {
+    fn bits(self) -> u64;
+}
+impl Bits for f64 {
+    fn bits(self) -> u64 {
+        self.to_bits()
+    }
+}
+impl Bits for f32 {
+    fn bits(self) -> u64 {
+        u64::from(self.to_bits())
+    }
+}
+
+fn same<T: Bits>(got: Result<T, Error>, want: Result<T, Error>) {
     match (got, want) {
-        (Ok(got), Ok(want)) => assert_eq!(got.to_f64().to_bits(), want.to_f64().to_bits()),
+        (Ok(got), Ok(want)) => assert_eq!(got.bits(), want.bits()),
         (Err(got), Err(want)) => assert_eq!(got, want),
         other => panic!("lane differs: {other:?}"),
     }
 }
 
-fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
+fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
     // Given each oracle row; when batched; then O and X bounds still hold.
     let report = common::replay::<T, _>(name, |_, args| {
         let mut out = [Ok(T::ZERO)];
@@ -62,6 +76,10 @@ fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
             }
         }
     }
+    lengths(batch);
+}
+
+fn lengths<T: Bits>(batch: Batch<T>) {
     // Given any wrong input or output length; when checked; then no output is written.
     for lengths in [
         [1, 2, 2, 2],
@@ -72,6 +90,11 @@ fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
         [2, 3, 2, 2],
         [2, 2, 3, 2],
         [2, 2, 2, 3],
+        [0, 2, 2, 2],
+        [2, 0, 2, 2],
+        [2, 2, 0, 2],
+        [2, 2, 2, 0],
+        [0, 1, 2, 3],
     ] {
         let [a, b, c, n] = lengths;
         let sentinel = Err(Error::NoValue {
@@ -84,7 +107,21 @@ fn check<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
             &vec![T::ONE; c],
             &mut out,
         );
-        assert!(matches!(err, Err(BatchError::LengthMismatch { .. })));
+        let (name, actual) = if a != n {
+            ("waist_radius", a)
+        } else if b != n {
+            ("wavelength", b)
+        } else {
+            ("index", c)
+        };
+        assert_eq!(
+            err,
+            Err(BatchError::LengthMismatch {
+                name,
+                expected: n,
+                actual
+            })
+        );
         for got in out {
             same(got, sentinel);
         }
