@@ -94,6 +94,14 @@
 
 11. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `PARAXIAL`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 
+12. Ada rows edit only `ada/` (the crate setup row also `tools/gate.sh` and
+    `AGENTS.md`; the document row also `docs/ada.md` and `README.md`). Use Ada 2022.
+    Keep all Ada gate steps green and generated files under `target/ada`.
+    A lint exception uses `pragma Annotate (GNATcheck, Exempt_On, "rule", "reason");`
+    and a matching `Exempt_Off` around the smallest region. Explain each exception.
+    Units with floating arithmetic use `SPARK_Mode => Off` with a one-line reason.
+    Other units use `SPARK_Mode => On`. Tests must finish in under one minute.
+
 ## 7. Where things are
 
 | Path | Content |

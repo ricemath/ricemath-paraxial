@@ -396,6 +396,10 @@ tar -cf - go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+step "Ada: optional toolchain and AUnit checks"
+node --test ada/tests/gate.mjs
+bash ada/check.sh
+
 step "Python: package name prefix is pyrmath"
 a='py''rm'; b='PY''RM'
 if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi

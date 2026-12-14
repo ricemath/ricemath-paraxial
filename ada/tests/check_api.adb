@@ -23,7 +23,7 @@ procedure Check_API is
 
    procedure Check_Version (Test : in out Fixture) is
       pragma Unreferenced (Test);
-      File : Ada.Text_IO.File_Type;
+      File  : Ada.Text_IO.File_Type;
       Found : Boolean := False;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
@@ -42,9 +42,8 @@ procedure Check_API is
 
    procedure Check_Errors (Test : in out Fixture) is
       pragma Unreferenced (Test);
-      Bad : constant Error :=
-        (Invalid_Input, 8, 1, "x", "distance");
-      None : constant Error := (No_Value, 0, 1, "r");
+      Bad   : constant Error := (Invalid_Input, 8, 1, "x", "distance");
+      None  : constant Error := (No_Value, 0, 1, "r");
       Empty : constant Error := (Invalid_Input, 0, 0, "", "");
    begin
       Assert (Display (Bad) = "invalid input distance: x", "InvalidInput");
@@ -59,26 +58,29 @@ procedure Check_API is
    procedure Check_Real is
       package Values is new Real_Types (Real);
       use Values;
-      Pi_64 : constant Long_Float := 3.141592653589793;
+      Pi_64    : constant Long_Float := 3.141592653589793;
       Identity : constant Ray_Matrix := (One, Zero, Zero, One);
       package Results is new Result_Types (Ray_Matrix);
-      Good : constant Results.Result := (True, No_Value, 0, 0, Identity);
-      Bad : constant Results.Result :=
+      Good     : constant Results.Result := (True, No_Value, 0, 0, Identity);
+      Bad      : constant Results.Result :=
         (False, No_Value, 0, 1, (No_Value, 0, 1, "r"));
-      function Same (Left, Right : Real) return Boolean is (Left = Right);
+      function Same (Left, Right : Real) return Boolean
+      is (Left = Right);
    begin
-      Assert (Same (Zero, 0.0) and Same (One, 1.0) and Same (Two, 2.0),
-              "integer constants");
-      Assert (Same (Half, 0.5) and Same (Pi, Real (Pi_64)),
-              "rounded constants");
-      Assert (Epsilon = 2.0 ** (1 - Real'Machine_Mantissa), "epsilon");
+      Assert
+        (Same (Zero, 0.0) and Same (One, 1.0) and Same (Two, 2.0),
+         "integer constants");
+      Assert
+        (Same (Half, 0.5) and Same (Pi, Real (Pi_64)), "rounded constants");
+      Assert (Epsilon = 2.0**(1 - Real'Machine_Mantissa), "epsilon");
       Assert (Max = Real'Last, "largest finite value");
-      Assert (Min_Positive = 2.0 ** (Real'Machine_Emin - 1), "normal minimum");
+      Assert (Min_Positive = 2.0**(Real'Machine_Emin - 1), "normal minimum");
       Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa bits");
       Assert (Is_NaN (NaN), "quiet NaN");
       Assert (not Is_Finite (Infinity) and Infinity > Max, "infinity");
-      Assert (not Is_Finite (Neg_Infinity) and Neg_Infinity < -Max,
-              "negative infinity");
+      Assert
+        (not Is_Finite (Neg_Infinity) and Neg_Infinity < -Max,
+         "negative infinity");
       Assert (Good.Value = Identity and not Bad.Success, "result variants");
    end Check_Real;
 
@@ -107,7 +109,7 @@ procedure Check_API is
 
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
-   Status : AUnit.Status;
+   Status   : AUnit.Status;
    use type AUnit.Status;
 begin
    Status := Run (Reporter);
