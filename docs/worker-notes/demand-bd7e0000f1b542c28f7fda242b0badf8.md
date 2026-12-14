@@ -47,3 +47,4 @@ Final gate rerun uses a writable Wine runtime directory and binary-safe tool out
 Final gate rerun uses a writable Wine runtime directory and binary-safe tool output adapters. All project checks remain enabled and completed output is inspected.
 Final gate rerun uses a writable Wine runtime directory and binary-safe tool output adapters. All project checks remain enabled and completed output is inspected.
 Final gate rerun uses a writable Wine runtime directory and binary-safe tool output adapters. All project checks remain enabled and completed output is inspected.
+All task checks passed again. Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR; checking the executable path and gate invocation to distinguish a wrapper override from an unavailable runtime.
