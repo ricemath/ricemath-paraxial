@@ -1,4 +1,3 @@
-# Batch lane definitions reuse the scalar specifications and generated oracle rows.
 name: batch
 module: batch
 status: implemented
@@ -8,7 +7,7 @@ signatures: |
   pub fn rayleigh_range_batch<T: Float>(waist_radius: &[T], wavelength: &[T], index: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
   pub fn divergence_half_angle_batch<T: Float>(waist_radius: &[T], wavelength: &[T], index: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
   pub fn batch_kernel() -> &'static str
-summary: "Independent Rayleigh ranges and divergence half-angles; scalar kernel identification."
+summary: "Scalar batch beam functions and kernel name."
 fixture: values.tsv all
 formula: "output[i] = scalar(waist_radius[i], wavelength[i], index[i]); batch_kernel() = scalar"
 range_note: "Every input length must equal output.len(). Check waist_radius, wavelength, index in order before any write. LengthMismatch reports name, expected output length, actual input length. Matching empty slices succeed. Each lane ret <<cut 143 chars by kit>>

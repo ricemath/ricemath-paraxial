@@ -1,4 +1,5 @@
 //! Slice APIs with scalar lane results. No allocation; at most 64 lanes per chunk.
+//! Radii and vacuum wavelengths share one unit; indices are dimensionless.
 
 use core::fmt;
 
