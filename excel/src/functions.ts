@@ -78,6 +78,9 @@ export function mode_matching_distances(
   );
 }
 
+function row(value: object): number[][] {
+  return [Object.values(value) as number[]];
+}
 /** @customfunction CARDINAL_POINTS
  * Find system power and cardinal coordinates.
  * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
@@ -85,9 +88,7 @@ export function mode_matching_distances(
  * @param index_out Finite positive output index, dimensionless.
  * @returns One row [power,front_focal_point,back_focal_point,front_principal_point,back_principal_point,front_nodal_point,back_nodal_point]; power inverse length, points length. */
 export function cardinal_points(m: number[][], index_in: number, index_out: number): number[][] {
-  return call((): number[][] => [
-    Object.values(engine().f64.cardinalPoints(m.flat(), index_in, index_out)),
-  ]);
+  return call((): number[][] => row(engine().f64.cardinalPoints(m.flat(), index_in, index_out)));
 }
 
 /** @customfunction SYSTEM_IMAGE
@@ -96,9 +97,7 @@ export function cardinal_points(m: number[][], index_in: number, index_out: numb
  * @param object_distance Finite object distance, length; positive before the input plane.
  * @returns One row [distance,magnification]; distance length, positive after output; magnification dimensionless. */
 export function system_image(m: number[][], object_distance: number): number[][] {
-  return call((): number[][] => [
-    Object.values(engine().f64.systemImage(m.flat(), object_distance)),
-  ]);
+  return call((): number[][] => row(engine().f64.systemImage(m.flat(), object_distance)));
 }
 
 /** @customfunction MATRIX_FROM_CARDINAL
@@ -116,8 +115,7 @@ export function matrix_from_cardinal(
   index_in: number,
   index_out: number,
 ): number[][] {
-  return call((): number[][] => [
-    Object.values(
+  return call((): number[][] => row(
       engine().f64.matrixFromCardinal(
         power,
         front_principal_point,
@@ -125,8 +123,7 @@ export function matrix_from_cardinal(
         index_in,
         index_out,
       ),
-    ),
-  ]);
+    ));
 }
 
 /** @customfunction G_PARAMETER
@@ -151,9 +148,7 @@ export function cavity_waist(
   curvature_2: number,
   wavelength: number,
 ): number[][] {
-  return call((): number[][] => [
-    Object.values(engine().f64.cavityWaist(length, curvature_1, curvature_2, wavelength)),
-  ]);
+  return call((): number[][] => row(engine().f64.cavityWaist(length, curvature_1, curvature_2, wavelength)));
 }
 
 /** @customfunction MIRROR_SPOT_RADII
@@ -203,7 +198,7 @@ export function round_trip_stability(m: number[][]): number {
  * @param m Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.
  * @returns One row [re,im], lengths; im positive. */
 export function round_trip_q(m: number[][]): number[][] {
-  return call((): number[][] => [Object.values(engine().f64.roundTripQ(m.flat()))]);
+  return call((): number[][] => row(engine().f64.roundTripQ(m.flat())));
 }
 
 /** @customfunction ROUND_TRIP_GOUY
@@ -279,9 +274,7 @@ export function waist_from_beam(
   wavelength: number,
   index: number,
 ): number[][] {
-  return call((): number[][] => [
-    Object.values(engine().f64.waistFromBeam(beam_radius, curvature, wavelength, index)),
-  ]);
+  return call((): number[][] => row(engine().f64.waistFromBeam(beam_radius, curvature, wavelength, index)));
 }
 
 /** @customfunction RAYLEIGH_RANGE_M2
@@ -365,11 +358,9 @@ export function thick_lens_matrix(
   lens_index: number,
   medium_index: number,
 ): number[][] {
-  return call((): number[][] => [
-    Object.values(
+  return call((): number[][] => row(
       engine().f64.thickLensMatrix(curvature_1, curvature_2, thickness, lens_index, medium_index),
-    ),
-  ]);
+    ));
 }
 
 /** @customfunction THICK_LENS_FOCAL_LENGTH
@@ -404,7 +395,5 @@ export function thick_lens_focal_length(
  * @param object_distance Finite object distance, length; positive before the input plane.
  * @returns One row [distance,magnification]; distance length, positive behind lens; magnification dimensionless. */
 export function thin_lens_image(focal_length: number, object_distance: number): number[][] {
-  return call((): number[][] => [
-    Object.values(engine().f64.thinLensImage(focal_length, object_distance)),
-  ]);
+  return call((): number[][] => row(engine().f64.thinLensImage(focal_length, object_distance)));
 }

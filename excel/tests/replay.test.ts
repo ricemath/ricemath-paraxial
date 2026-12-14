@@ -29,16 +29,7 @@ function argumentsFor(name: string, values: number[]): Argument[] {
   if (name === "transform_q") return [[values.slice(0, 4)], [values.slice(4)]];
   if (name === "waist_after_system")
     return [[values.slice(0, 4)], [values.slice(4, 6)], ...values.slice(6)];
-  if (
-    [
-      "cardinal_points",
-      "system_image",
-      "round_trip_stability",
-      "round_trip_q",
-      "round_trip_gouy",
-    ].includes(name)
-  )
-    return [[values.slice(0, 4)], ...values.slice(4)];
+  if (/^(cardinal_points|system_image|round_trip_(stability|q|gouy))$/.test(name)) return [[values.slice(0, 4)], ...values.slice(4)];
   return values;
 }
 await test("Given results, when bound functions run, then bits or mapped errors match", (): void => {
@@ -68,11 +59,7 @@ await test("Given results, when bound functions run, then bits or mapped errors 
       const kind = Number(status) & 255;
       assert.throws(
         (): unknown => fn(...input),
-        (error: unknown): boolean =>
-          error instanceof Error &&
-          "code" in error &&
-          error.code === (kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!") &&
-          (field === "-" || error.message.startsWith(`${field}:`)),
+        { code: kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!", message: new RegExp(`^${field === "-" ? "" : field + ":"}`) },
         `${name} ${label}`,
       );
     }
