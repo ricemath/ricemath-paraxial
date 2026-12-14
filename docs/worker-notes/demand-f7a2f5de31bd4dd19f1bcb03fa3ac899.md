@@ -18,3 +18,4 @@ Go lint reports zero issues despite read-only cache warnings. The full gate is r
 Go race tests and benchmarks pass. The gate is now cross-building the Go bindings; implementation and required documentation are complete, with only the full gate still in progress.
 Go cross-builds and standalone-module tests pass. The gate reported namespace lint diagnostics in two unchanged Python tests and continued into Python package tests; no out-of-scope files were changed.
 All 5,746 ctypes Python package tests pass. The pyo3 build also completed; the gate continues with its checks and wheel validation.
+Pyo3 lint and all 28 pyo3 tests pass. The local wheel was built successfully; waiting for installed-wheel replay and the final binding checks.
