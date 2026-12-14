@@ -43,8 +43,8 @@ def test_every_example_prints_the_documented_output() -> None:
     """Given the README, when each example runs, then it prints the block after it."""
     pairs = EXAMPLE_PAIR.findall(README)
     require(len(pairs) >= len(FUNCTIONS), f"too few examples: {len(pairs)}")
-    for indent, raw_code, raw_expected in pairs:
-        code, expected = (textwrap.dedent(indent + text) for text in (raw_code, raw_expected))
+    for _indent, raw_code, raw_expected in pairs:
+        code, expected = (textwrap.dedent(text) for text in (raw_code, raw_expected))
         result = run_example(code)
         require(result.stdout == expected, f"output differs for:\n{code}\n{result.stdout}")
         require(not result.stderr, result.stderr)
