@@ -5,3 +5,4 @@ Kept license words intact while reflowing paragraphs; moved standalone unpack/te
 Focused distribution, smoke, and unpacked tarball tests pass; perlcritic passes. Removed redundant checks and a single-use replay helper to stay below the net line budget.
 Full gate is running with a writable temporary XDG runtime directory; restoring the replay helper because simplifying it triggered the existing complexity limit.
 All seven Perl test files pass (19,973 checks); the standalone tarball test passes outside git. Full gate is still running; net change is 393 lines.
+Perltidy and podchecker pass. The first full gate exited 2; rerunning with direct tool output to identify the failed check without reading service logs.
