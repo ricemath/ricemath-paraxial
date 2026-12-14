@@ -15,6 +15,9 @@ The package covers ray transfer matrices, Gaussian beams, laser cavities, lenses
 It is a port of the Rust crate `ricemath-paraxial` of the same repository.
 It is pure Go. It uses the standard library only. It needs no cgo and no other module.
 
+The batch functions are in the Rust library only.
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel
+
 ## Install
 
 Go has no release of this module today, so `go get` does not work yet. Build it from a checkout of the repository:

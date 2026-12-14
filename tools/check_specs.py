@@ -13,7 +13,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["matrix", "gaussian", "beam", "cavity", "lens", "cardinal", "seidel"]
+MODULES = ["matrix", "gaussian", "beam", "cavity", "lens", "cardinal", "seidel", "batch"]
 KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
         "formula", "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
@@ -112,11 +112,15 @@ def check_spec(spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str],
         if f in owner:
             errors.append(f"{where}: {f} is also in {owner[f]}")
         owner[f] = where
-        if f"pub fn {f}<" not in text:
+        if not re.search(rf"pub fn {f}(?:<|\()", text):
             errors.append(f"{where}: signatures do not name pub fn {f}")
     check_text(where, text, errors)
     check_status(where, top, listed, fns, errors)
-    return check_fixture(where, top["fixture"], listed, errors)
+    # Batch functions replay the existing scalar oracle rows, without new fixtures.
+    fixture_names = listed
+    if top["module"] == "batch":
+        fixture_names = [f.removesuffix("_batch") for f in listed if f != "batch_kernel"]
+    return check_fixture(where, top["fixture"], fixture_names, errors)
 
 
 def main() -> int:

@@ -111,8 +111,23 @@ fn call<T: Float>(f: &str, v: &str, args: &[T]) -> Result<T, Failure> {
                 ],
             )?
         }
+        _ if f.ends_with("_batch") => return call_batch(f, args),
         _ => return call_matrix(f, v, args),
     })
+}
+
+fn call_batch<T: Float>(f: &str, args: &[T]) -> Result<T, Failure> {
+    let batch = match f {
+        "rayleigh_range_batch" => ricemath_paraxial::rayleigh_range_batch,
+        "divergence_half_angle_batch" => ricemath_paraxial::divergence_half_angle_batch,
+        _ => return Err(format!("unknown batch function: {f}").into()),
+    };
+    let [a, b, c] = args else {
+        return Err("batch needs three arguments".into());
+    };
+    let mut out = [Ok(T::ZERO)];
+    batch(&[*a], &[*b], &[*c], &mut out)?;
+    Ok(out[0]?)
 }
 
 fn call_matrix<T: Float>(f: &str, v: &str, args: &[T]) -> Result<T, Failure> {
@@ -237,8 +252,19 @@ fn replay<T: Float>(name: &str) -> Result<BTreeMap<String, Report>, Failure> {
             .check::<T>(row)
             .map_err(|e| format!("{name}: data row {}: {row}\n{e}", index + 1))?;
     }
-    if reports.len() != 25 {
-        return Err(format!("{name}: expected all 25 functions").into());
+    for function in ["rayleigh_range", "divergence_half_angle"] {
+        let mut report = Report::default();
+        for row in text
+            .lines()
+            .filter(|r| r.starts_with(&format!("{function}\t")))
+        {
+            let batch_row = row.replacen(function, &format!("{function}_batch"), 1);
+            report.check::<T>(&batch_row)?;
+        }
+        reports.insert(format!("{function}_batch"), report);
+    }
+    if reports.len() != 27 {
+        return Err(format!("{name}: expected all 27 functions").into());
     }
     Ok(reports)
 }

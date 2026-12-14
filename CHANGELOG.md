@@ -4,6 +4,10 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Add Rust batch APIs for Rayleigh range and divergence half-angle.
+- Check slice lengths before writes and retain each scalar lane result.
+- Report the current batch kernel as `scalar`.
+
 - Plain-language pages for the library and for each function.
 - A list of the languages that are under construction.
 
