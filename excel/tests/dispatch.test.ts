@@ -81,3 +81,37 @@ await test("Given wrapper failures, when mapped, then kinds and factory are pres
     custom: true,
   });
 });
+
+await test("Given malformed lint exceptions, when the gate checks, then file and line are named", async (): Promise<void> => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { spawnSync } = await import("node:child_process");
+  const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+  const guard = gate.split("<<'JS_EXCEL'\n")[1]?.split("\nJS_EXCEL")[0];
+  assert.ok(guard);
+  const dir = mkdtempSync(join(tmpdir(), "paraxial-excel-"));
+  try {
+    mkdirSync(join(dir, "excel"));
+    for (const comment of [
+      "// eslint-disable",
+      "// eslint-disable-next-line rule",
+      "// eslint-disable-next-line -- reason",
+    ]) {
+      writeFileSync(join(dir, "excel/bad.ts"), `\n${comment}\n`);
+      const result = spawnSync(process.execPath, ["--input-type=module", "-e", guard], {
+        cwd: dir,
+        encoding: "utf8",
+      });
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /excel\/bad.ts:2: eslint-disable requires/);
+    }
+    writeFileSync(join(dir, "excel/bad.ts"), "// eslint-disable-next-line rule -- justified\n");
+    assert.equal(
+      spawnSync(process.execPath, ["--input-type=module", "-e", guard], { cwd: dir }).status,
+      0,
+    );
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});

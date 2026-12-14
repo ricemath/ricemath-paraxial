@@ -580,18 +580,25 @@ tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
   --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
   --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
-python3 -I - <<'PY_EXCEL'
-import pathlib
-import re
-import sys
-exception = re.compile(r"// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S")
-for path in pathlib.Path('excel').rglob('*'):
-    if path.suffix not in {'.ts', '.js', '.mjs'}:
-        continue
-    for number, line in enumerate(path.read_text().splitlines(), 1):
-        if 'eslint-disable' in line and not exception.fullmatch(line.strip()):
-            sys.exit(f'{path}:{number}: eslint-disable requires a named rule and -- reason')
-PY_EXCEL
+node --input-type=module <<'JS_EXCEL'
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+const exception = /^\s*\/\/ eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*$/;
+function check(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) check(path);
+    else if (/\.(?:ts|js|mjs)$/.test(path)) {
+      readFileSync(path, 'utf8').split('\n').forEach((line, index) => {
+        if (line.includes('eslint-disable') && !exception.test(line)) {
+          throw new Error(`${path}:${index + 1}: eslint-disable requires a named rule and -- reason`);
+        }
+      });
+    }
+  }
+}
+check('excel');
+JS_EXCEL
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 step "Excel: manifest check"

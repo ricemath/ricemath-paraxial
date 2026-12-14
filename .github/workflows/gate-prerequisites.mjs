@@ -188,7 +188,7 @@ test('Given a filled doi in .zenodo.json, when the release check runs, then it f
 test('Given optional repository files, when the gate is read, then only file guards can skip', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.ok(skips.length > 0);
-  for (const line of skips) assert.match(line, /SKIPPED: no (C|JavaScript) files/);
+  for (const line of skips) assert.match(line, /SKIPPED: (?:no (?:C|JavaScript) files|excel\/(?:tools\/addin\.mjs|manifest\.xml) \(added by the add-in build row\))/);
   assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|if .*command -v|if .*rustup target/);
 });
 
