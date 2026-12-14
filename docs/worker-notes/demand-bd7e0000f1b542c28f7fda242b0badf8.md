@@ -2,3 +2,4 @@ I will implement the CPAN loader and standalone distribution requirements from w
 I will keep the native API and required Perl dependencies unchanged.
 I will add discovery and packaging checks before implementation, then run the project gate.
 I will keep changes within the named Perl files, gate script, and these required worker notes.
+Added the smoke regression first; it fails on the old version and absent platform helper as expected. Existing part2/part3 tests also require repository-only skips.
