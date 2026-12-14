@@ -21,3 +21,4 @@ All 5,746 ctypes Python package tests pass. The pyo3 build also completed; the g
 Pyo3 lint and all 28 pyo3 tests pass. The local wheel was built successfully; waiting for installed-wheel replay and the final binding checks.
 Installed-wheel tests pass. Perl reports 19,983 tests successful; MATLAB lint and rare-status decoder tests pass. Waiting for the remaining Octave and Excel checks.
 - 2026-12-14T21:44:39Z launcher: no commit for 61 s; 1039 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/benchmarks.md, docs/c-api.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-f7a2f5de31bd4dd19f1bcb03fa3ac899.md, examples/validation_report.rs, go/README.md, python/README.md.
+Octave replay passes with 5,321 equal supported rows. The Windows C static library builds, and the gate is now checking the XLL and Office.js add-in.
