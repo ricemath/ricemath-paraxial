@@ -583,17 +583,26 @@ step "Excel: eslint (typescript-eslint strict) and prettier --check"
 node --input-type=module <<'JS_EXCEL'
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { homedir } from 'node:os';
+const prefix = process.env.RICEMATH_JS_TOOLS ?? join(homedir(), '.local/share/ricemath-js-tools');
+const ts = createRequire(join(prefix, 'package.json'))('typescript');
 const exception = /^\s*\/\/ eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*$/;
 function check(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) check(path);
     else if (/\.(?:ts|js|mjs)$/.test(path)) {
-      readFileSync(path, 'utf8').split('\n').forEach((line, index) => {
-        if (line.includes('eslint-disable') && !exception.test(line)) {
-          throw new Error(`${path}:${index + 1}: eslint-disable requires a named rule and -- reason`);
+      const source = readFileSync(path, 'utf8');
+      const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, source);
+      for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+        const comment = token === ts.SyntaxKind.SingleLineCommentTrivia || token === ts.SyntaxKind.MultiLineCommentTrivia;
+        const text = scanner.getTokenText();
+        if (comment && text.includes('eslint-disable') && !exception.test(text)) {
+          const line = source.slice(0, scanner.getTokenPos()).split('\n').length;
+          throw new Error(`${path}:${line}: eslint-disable requires a named rule and -- reason`);
         }
-      });
+      }
     }
   }
 }
