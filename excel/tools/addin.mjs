@@ -95,11 +95,17 @@ function functionsJson(root, check) {
 function checkManifest(root) {
   const xml = readFileSync(join(root, "manifest.xml"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
   const stack = [];
-  for (const t of xml.matchAll(/<(\/?)([\w:]+)[^>]*?(\/?)>/g)) {
-    if (t[3]) continue;
+  const tags = /<(\/?)([\w:]+)((?:\s+[\w:.-]+="[^"<>]*")*\s*)(\/?)>/g;
+  const remainder = xml.replace(/<\?xml[^?]*\?>/, "").replace(tags, "");
+  if (/[<>]/.test(remainder)) throw new Error("manifest.xml: malformed XML");
+  let roots = 0;
+  for (const t of xml.matchAll(tags)) {
+    if (!t[1] && stack.length === 0) roots += 1;
+    if (t[4]) continue;
     if (!t[1]) stack.push(t[2]);
     else if (stack.pop() !== t[2]) throw new Error(`manifest.xml: unbalanced tag ${t[2]}`);
   }
+  if (roots !== 1) throw new Error("manifest.xml: expected one root element");
   if (stack.length) throw new Error(`manifest.xml: unclosed tag ${stack.pop()}`);
   const id = /<Id>([^<]*)<\/Id>/.exec(xml)?.[1] ?? "";
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
@@ -112,9 +118,17 @@ function checkManifest(root) {
   if (/<Version>([^<]*)<\/Version>/.exec(xml)?.[1] !== version + ".0") {
     throw new Error(`manifest.xml: Version is not ${version}.0`);
   }
-  for (const u of xml.matchAll(/(?:DefaultValue|Url)="(https:\/\/[^"]*)"/g)) {
+  const ids = new Set([...xml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  for (const ref of xml.matchAll(/\bresid="([^"]+)"/g)) {
+    if (!ids.has(ref[1])) throw new Error(`manifest.xml: missing resource ${ref[1]}`);
+  }
+  for (const url of xml.matchAll(/<bt:Url\b[^>]*>/g)) {
+    const value = /DefaultValue="([^"]+)"/.exec(url[0])?.[1];
+    if (!value) throw new Error("manifest.xml: missing resource URL");
+  }
+  for (const u of xml.matchAll(/(?:DefaultValue|Url)="(https?:\/\/[^"]*)"/g)) {
     const path = new URL(u[1]).pathname.slice(1);
-    if (path !== "" && !BUILD_FILES.includes(path)) {
+    if (!BUILD_FILES.includes(path)) {
       throw new Error(`manifest.xml: ${u[1]} is not a file the build writes`);
     }
   }
@@ -134,7 +148,7 @@ function build(out) {
   put(join(repo, "wasm/js/paraxial.js"), "wasm/js/paraxial.js");
   const wasm = join(repo, "target/wasm", WASM_NAME);
   if (existsSync(wasm)) put(wasm, "excel/src/" + WASM_NAME);
-  else console.log(`SKIPPED: ${WASM_NAME} is not built`);
+  else throw new Error(`required wasm artifact is missing: ${wasm}`);
   put(join(defaultRoot, "src/functions.html"), "excel/src/functions.html");
   put(join(defaultRoot, "generated/functions.json"), "excel/generated/functions.json");
   put(join(defaultRoot, "manifest.xml"), "excel/manifest.xml");

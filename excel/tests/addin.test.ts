@@ -17,7 +17,7 @@ function run(...args: string[]): { status: number | null; stderr: string } {
 
 function copy(): string {
   const dir = mkdtempSync(join(tmpdir(), "addin-"));
-  for (const name of ["src", "generated", "manifest.xml", "package.json"]) {
+  for (const name of ["src", "generated", "manifest.xml", "package.json"] as const) {
     cpSync(join(excel, name), join(dir, name), { recursive: true });
   }
   return dir;
@@ -74,11 +74,11 @@ for (const [label, before, after] of [
   ["unquoted attribute", 'lifetime="long"', "lifetime=long"],
   ["unresolved resource", 'resid="Functions.Script.Url"', 'resid="Absent.Url"'],
   ["empty resource URL", 'DefaultValue="https://localhost:3000/excel/src/register.js"', 'DefaultValue=""'],
-]) {
+] as const) {
   test(`manifest rejects ${label}`, () => {
     const dir = copy();
     const path = join(dir, "manifest.xml");
-    writeFileSync(path, readFileSync(path, "utf8").replace(before!, after!));
+    writeFileSync(path, readFileSync(path, "utf8").replace(before, after));
     assert.equal(run("check-manifest", "--root", dir).status, 1);
   });
 }
