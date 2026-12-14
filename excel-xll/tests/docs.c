@@ -124,6 +124,20 @@ static int ex_argument(const char **at, unsigned slot, ExSlot *out) {
     out->p = &ex_ranges[slot];
     return 1;
 }
+/* Parse the arguments and call one exported worksheet function. */
+static XLOPER12 *ex_call(HMODULE dll, const char *name, const char *type, const char *at) {
+    char pat[EX_SLOTS + 1] = {0};
+    size_t n = 0;
+    for (const char *t = type + 1; *t != '$' && n < EX_SLOTS; ++t) { pat[n++] = *t; }
+    ExSlot slots[EX_SLOTS] = {{0.0, NULL}};
+    for (size_t i = 0; i < n; ++i) {
+        if (!ex_argument(&at, (unsigned)i, &slots[i])) { check(0); return NULL; }
+        while (*at == ' ') { ++at; }
+        if (*at == ',') { ++at; }
+    }
+    void (*fn)(void) = (void (*)(void))GetProcAddress(dll, name);
+    return fn == NULL ? NULL : ex_dispatch(fn, pat, slots);
+}
 /* Run one example line `=PARAXIAL.ID(args) -> result` and compare. Mark the id in seen. */
 static void ex_line(HMODULE dll, const char *line, size_t length, unsigned char *seen) {
     char text[512];
@@ -142,18 +156,7 @@ static void ex_line(HMODULE dll, const char *line, size_t length, unsigned char 
     };
     for (size_t k = 0; k < sizeof(udfs) / sizeof(udfs[0]); ++k) {
         if (strcmp(text + 10, udfs[k].id) != 0) { continue; }
-        char pat[EX_SLOTS + 1] = {0};
-        size_t n = 0;
-        for (const char *t = udfs[k].type + 1; *t != '$' && n < EX_SLOTS; ++t) { pat[n++] = *t; }
-        ExSlot slots[EX_SLOTS] = {{0.0, NULL}};
-        const char *at = open + 1;
-        for (size_t i = 0; i < n; ++i) {
-            if (!ex_argument(&at, (unsigned)i, &slots[i])) { (void)fprintf(stderr, "docs: bad argument in %s\n", text + 10); check(0); return; }
-            while (*at == ' ') { ++at; }
-            if (*at == ',') { ++at; }
-        }
-        void (*fn)(void) = (void (*)(void))GetProcAddress(dll, udfs[k].fn);
-        XLOPER12 *out = fn == NULL ? NULL : ex_dispatch(fn, pat, slots);
+        XLOPER12 *out = ex_call(dll, udfs[k].fn, udfs[k].type, open + 1);
         char value[200];
         docs_format(out, value, sizeof(value));
         if (strcmp(value, arrow + 5) != 0) { (void)fprintf(stderr, "docs: example differs\n  document: %.*s\n  harness:  %s\n", (int)length, line, value); check(0); }

@@ -906,7 +906,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 | `power` | number | 1/length | power of the lens, in 1 per your length unit. Finite and not 0. | a finite number; the meaning gives more limits |
 | `lens_index` | number | none | index of the glass. Finite and above 1. | a finite number; the meaning gives more limits |
 | `shape` | number | none | the shape factor of the lens. Finite. | a finite number; the meaning gives more limits |
-| `position` | number | length | the object position factor. Finite. | a finite number; the meaning gives more limits |
+| `position` | number | none | the object position factor. Finite. | a finite number; the meaning gives more limits |
 | `height` | number | length | marginal ray height at the lens, in your length unit. Finite. | a finite number; the meaning gives more limits |
 | `lagrange` | number | length | the Lagrange invariant of the system. Finite. | a finite number; the meaning gives more limits |
 
@@ -931,7 +931,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `lens_index` | number | none | index of the glass. Finite and above 1. | a finite number; the meaning gives more limits |
-| `position` | number | length | the object position factor. Finite. | a finite number; the meaning gives more limits |
+| `position` | number | none | the object position factor. Finite. | a finite number; the meaning gives more limits |
 
 - **Result:** one number, unit none. The shape factor of the best lens.
 - **Errors:** `#NUM!` when an input is not finite, `lens_index` is not above 1, or the result is not finite: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
@@ -942,7 +942,7 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 =PARAXIAL.BEST_FORM_SHAPE(1.5, 0) -> PENDING
 ```
 
-- **Method:** The shape that sets the spherical sum to its smallest value. --- **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library. Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option. <!-- user-page -->
+- **Method:** The shape that sets the spherical sum to its smallest value.
 
 ## Errors
 
