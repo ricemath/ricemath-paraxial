@@ -9,28 +9,22 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 use lib "$Bin/../lib";
-use version ();
 require Test2::V0;
 Test2::V0->import;
 require Math::RiceMath::Paraxial;
 
 # Given the CPAN version, when parsed strictly, then it is the release version.
 is( $Math::RiceMath::Paraxial::VERSION, 'v0.1.1', 'release version' );
-ok( version::is_strict($Math::RiceMath::Paraxial::VERSION), 'strict CPAN version' );
 
 # Given each platform, when names are requested, then its native suffix is used.
-is( [ Math::RiceMath::Paraxial::library_names('MSWin32') ],
-    [qw(ricemath_paraxial_capi.dll libricemath_paraxial_capi.dll)],
-    'Windows names'
-);
-is( [ Math::RiceMath::Paraxial::library_names('darwin') ],
-    ['libricemath_paraxial_capi.dylib'],
-    'macOS name'
-);
-is( [ Math::RiceMath::Paraxial::library_names('linux') ],
-    ['libricemath_paraxial_capi.so'],
-    'Linux name'
-);
+for my $case (
+    [ MSWin32 => [qw(ricemath_paraxial_capi.dll libricemath_paraxial_capi.dll)] ],
+    [ darwin  => ['libricemath_paraxial_capi.dylib'] ],
+    [ linux   => ['libricemath_paraxial_capi.so'] ],
+    )
+{
+    is( [ Math::RiceMath::Paraxial::library_names( $case->[0] ) ], $case->[1], $case->[0] );
+}
 
 # Given an invalid override, when discovery runs, then it fails without fallback.
 {

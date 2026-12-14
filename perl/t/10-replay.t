@@ -11,7 +11,7 @@ use lib "$Bin/lib";
 require Test2::V0;
 Test2::V0->import;
 skip_all('repository checkout required for fixture results')
-    if replay_requires_checkout();
+    if !-e "$Bin/../../.git" && !$ENV{RICEMATH_PARAXIAL_RESULTS};
 require Replay;
 
 my $path = $ENV{RICEMATH_PARAXIAL_RESULTS}
@@ -142,10 +142,6 @@ sub rare_status_codes_decode {
         }
     }
     return;
-}
-
-sub replay_requires_checkout {
-    return !-e "$Bin/../../.git" && !$ENV{RICEMATH_PARAXIAL_RESULTS};
 }
 
 1;

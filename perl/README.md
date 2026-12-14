@@ -8,17 +8,11 @@ Get a native C archive for your platform from
 Extract the archive. Set `RICEMATH_PARAXIAL_LIB` to the full library path.
 Use `.so` on Linux, `.dylib` on macOS, or `.dll` on Windows.
 
-Install the Perl module:
-
 ```sh
 cpanm Math::RiceMath::Paraxial
 ```
 
-Calculate the image of an object at twice the focal length:
-
 ```perl
-use strict;
-use warnings;
 use Math::RiceMath::Paraxial qw(thin_lens_image);
 my $image = thin_lens_image(0.1, 0.2);
 printf "Image distance: %.3f m\n", $image->{distance};

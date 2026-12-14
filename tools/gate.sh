@@ -495,7 +495,7 @@ for f in "${PERL_FILES[@]}"; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
 
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball under prove (t/21-dist.t)"
 cargo build --offline --locked $J --release -p ricemath-paraxial-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/perl/fixture_results.tsv
