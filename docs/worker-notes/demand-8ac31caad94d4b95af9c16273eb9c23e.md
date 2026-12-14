@@ -4,3 +4,5 @@ Write replay coverage before changing functions, then run focused Excel checks a
 Keep changes in the task paths, with this required worker record as the launcher exception.
 The merged row already contains the bindings and replay; inspecting its fixture-path resolution and running the existing test before fixes.
 Started the full gate, native fixture producer and wasm build; the initial replay failed because fresh build artifacts are absent.
+Corrected fixture paths to the repository tests directory and added explicit missing-results, absent-field and integer-boundary regressions; lint and formatting passed before edits.
+The focused run showed the original fixture path was correct; reverted the path change and retained the added edge-case tests. Re-running replay with completed native artifacts.

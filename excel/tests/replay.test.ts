@@ -14,6 +14,18 @@ const required =
 await test("Given part 2, when exports are inspected, then all 23 functions exist", () => {
   for (const name of required.split(" ")) assert.equal(typeof bindings[name], "function", name);
 });
+await test("Given no results path, when replay loads results, then it fails without skipping", () => {
+  const path = process.env.RICEMATH_PARAXIAL_RESULTS;
+  delete process.env.RICEMATH_PARAXIAL_RESULTS;
+  try {
+    assert.throws(results, /RICEMATH_PARAXIAL_RESULTS must name the native results file/);
+  } finally {
+    if (path !== undefined) process.env.RICEMATH_PARAXIAL_RESULTS = path;
+  }
+});
+await test("Given an absent result field, when decoded, then it is empty rather than hexadecimal", () => {
+  assert.deepEqual(decode("-"), []);
+});
 const rows = results();
 const path = process.env.RICEMATH_PARAXIAL_WASM;
 assert.ok(path, "RICEMATH_PARAXIAL_WASM must name the wasm module");
@@ -27,7 +39,7 @@ function argumentsFor(name: string, values: number[]): Argument[] {
   if (name === "waist_after_system")
     return [[values.slice(0, 4)], [values.slice(4, 6)], ...values.slice(6)];
   if (/^(cardinal_points|system_image|round_trip_(stability|q|gouy))$/.test(name))
-    return [[values.slice(0, 4)], ...values.slice(4)];
+    return [[values.slice(0, 2), values.slice(2, 4)], ...values.slice(4)];
   return values;
 }
 await test("Given results, when bound functions run, then bits or mapped errors match", () => {
@@ -75,9 +87,23 @@ await test("Given mode orders outside integer ranges, when called, then VALUE is
   for (const value of [NaN, Infinity, 0.5, -1, 4294967296]) {
     for (const fn of [functions.gouy_phase_hermite_gauss, functions.gouy_phase_laguerre_gauss])
       assert.throws(() => fn(1, 1, value, 0), { code: "#VALUE!" });
+    assert.throws(() => functions.gouy_phase_hermite_gauss(1, 1, 0, value), { code: "#VALUE!" });
   }
   for (const value of [NaN, Infinity, 0.5, -2147483649, 2147483648])
     assert.throws(() => functions.gouy_phase_laguerre_gauss(1, 1, 0, value), {
       code: "#VALUE!",
     });
+});
+await test("Given boundary mode orders, when called, then native result bits are preserved", () => {
+  for (const order of [0, 4294967295]) {
+    assert.equal(
+      bits(functions.gouy_phase_hermite_gauss(1, 1, order, order)),
+      bits(native.f64.gouyPhaseHermiteGauss(1, 1, order, order)),
+    );
+    for (const azimuthal of [-2147483648, -1, 0, 2147483647])
+      assert.equal(
+        bits(functions.gouy_phase_laguerre_gauss(1, 1, order, azimuthal)),
+        bits(native.f64.gouyPhaseLaguerreGauss(1, 1, order, azimuthal)),
+      );
+  }
 });

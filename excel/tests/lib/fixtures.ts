@@ -22,7 +22,7 @@ export function fixtures(rows: string[][]): Map<string, string[]> {
     assert.match(name, /^[a-z0-9_]+$/);
     const folder = name.startsWith("values") ? "fixtures" : "data";
     const lines = readFileSync(
-      new URL(`../../../../tests/${folder}/${name}.tsv`, import.meta.url),
+      new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url),
       "utf8",
     ).split("\n");
     lines.forEach((line, index) => {
