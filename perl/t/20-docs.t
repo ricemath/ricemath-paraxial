@@ -49,7 +49,6 @@ my @perl_blocks = $document =~ /```perl\n(.*?)```/gxms;
 is( scalar( grep { $_ eq $source } @perl_blocks ), 1, 'one perl block equals the script' );
 
 # Given each example block of the page, when it runs, then its output equals the printed block.
-my $fence    = qr/```/xms;
 my $code_re  = qr/```perl\n((?:(?!```).)*?)```\n\n/xms;
 my $print_re = qr/Printed[ ]result:\n\n```text\n(.*?)```/xms;
 my @examples = $document =~ /$code_re$print_re/gxms;
