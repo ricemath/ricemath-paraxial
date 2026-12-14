@@ -17,3 +17,4 @@ C release replay, smoke tests and 51 documentation examples pass; WebAssembly va
 WebAssembly, Go and Python suites pass; wheel build succeeded and remaining binding checks continue.
 Wheel installation and replay pass; Perl suites are progressing without test failures.
 - 2026-12-14T22:06:13Z launcher: no commit for 62 s; 775 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/benchmarks.md, docs/c-api.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-f7a2f5de31bd4dd19f1bcb03fa3ac899.md, examples/validation_report.rs, go/README.md, python/README.md.
+Perl and MATLAB/Octave checks pass. XLL build and final Excel checks are running.
