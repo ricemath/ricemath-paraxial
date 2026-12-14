@@ -3,9 +3,7 @@ package Math::RiceMath::Paraxial::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Carp           qw(croak);
-use File::Basename qw(dirname);
-use File::Spec;
+use Carp qw(croak);
 use FFI::Platypus 2.00;
 use FFI::Platypus::Record ();
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
@@ -84,20 +82,12 @@ mirror_spot_radii length:f,curvature_1:f,curvature_2:f,wavelength:f f,f
 mode_matching_distances waist_in:f,waist_out:f,focal_length:f,wavelength:f,index:f f,f
 system_matrix elements:ray_matrix,elements_len:size ray_matrix
 TABLE
-my $extension = $^O eq 'darwin' ? 'dylib' : 'so';
-my $root      = dirname(__FILE__);
-$root = dirname($root) for 1 .. 5;
-my $default  = File::Spec->rel2abs("$root/target/release/libricemath_paraxial_capi.$extension");
-my $selected = $ENV{RICEMATH_PARAXIAL_LIB} // $default;
-my $ffi      = FFI::Platypus->new( api => 2 );
-my $missing
-    = { reason => "Cannot load RICEMATH_PARAXIAL_LIB=$selected; default location: $default" };
+my $ffi = FFI::Platypus->new( api => 2 );
 
 sub library {
-    Math::RiceMath::Paraxial::Error::LibraryNotFound->throw($missing)
-        if !-f $selected;
+    my $selected = Math::RiceMath::Paraxial::find_library();
     eval { $ffi->lib($selected); $ffi->function( 'rm_paraxial_version', [], 'string' )->call; 1 }
-        or Math::RiceMath::Paraxial::Error::LibraryNotFound->throw($missing);
+        or Math::RiceMath::Paraxial::library_missing($selected);
     return $ffi;
 }
 
