@@ -194,7 +194,8 @@ Use the [guide index and question-to-function map](https://github.com/ricemath/r
 
 ### `propagation`
 
-- **In plain words:** Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
+**In plain words:** Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
+
 - **Call:**
 
 ```rust
@@ -247,7 +248,8 @@ RayMatrix { a: 1.0, b: 0.25, c: 0.0, d: 1.0 }
 
 ### `thin_lens`
 
-- **In plain words:** Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
+**In plain words:** Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
+
 - **Call:**
 
 ```rust
@@ -291,7 +293,8 @@ RayMatrix { a: 1.0, b: 0.0, c: -2.0, d: 1.0 }
 
 ### `curved_mirror`
 
-- **In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
+**In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
+
 - **Call:**
 
 ```rust
@@ -335,7 +338,8 @@ RayMatrix { a: 1.0, b: 0.0, c: -0.4, d: 1.0 }
 
 ### `curved_interface`
 
-- **In plain words:** Gives the matrix for one curved surface between two materials. Use it for one face of a lens.
+**In plain words:** Gives the matrix for one curved surface between two materials. Use it for one face of a lens.
+
 - **Call:**
 
 ```rust
@@ -381,7 +385,8 @@ RayMatrix { a: 1.0, b: 0.0, c: -0.016666666666666666, d: 0.6666666666666666 }
 
 ### `compose`
 
-- **In plain words:** Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
+**In plain words:** Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
+
 - **Call:**
 
 ```rust
@@ -430,7 +435,8 @@ RayMatrix { a: 0.5, b: 0.05, c: -10.0, d: 1.0 }
 
 ### `grin_medium`
 
-- **In plain words:** Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. Use it to follow light through such a rod.
+**In plain words:** Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. Use it to follow light through such a rod.
+
 - **Call:**
 
 ```rust
@@ -476,7 +482,8 @@ RayMatrix { a: 0.6967067093471654, b: 0.1793390227248807, c: -2.869424363598091,
 
 ### `matrix_power`
 
-- **In plain words:** Repeats the same system many times. Use it when light goes through the same part again and again, for example in a ring.
+**In plain words:** Repeats the same system many times. Use it when light goes through the same part again and again, for example in a ring.
+
 - **Call:**
 
 ```rust
@@ -524,7 +531,8 @@ RayMatrix { a: 1.0, b: 2.0, c: 0.0, d: 1.0 }
 
 ### `system_matrix`
 
-- **In plain words:** Joins a list of parts into one matrix. Use it for a whole system, such as a lens and a gap.
+**In plain words:** Joins a list of parts into one matrix. Use it for a whole system, such as a lens and a gap.
+
 - **Call:**
 
 ```rust
@@ -571,7 +579,8 @@ RayMatrix { a: 0.0, b: 0.1, c: -10.0, d: 1.0 }
 
 ### `trace_ray`
 
-- **In plain words:** Follows one ray through a system. Use it to find the height and slope of a ray after the system.
+**In plain words:** Follows one ray through a system. Use it to find the height and slope of a ray after the system.
+
 - **Call:**
 
 ```rust
@@ -630,7 +639,8 @@ Ray { height: 0.0, slope: -0.02 }
 
 ### `real_refract`
 
-- **In plain words:** Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
+**In plain words:** Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
+
 - **Call:**
 
 ```rust
@@ -679,7 +689,8 @@ Ray { height: 0.010000017087378528, slope: 0.013165117366075226 }
 
 ### `real_transfer`
 
-- **In plain words:** Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
+**In plain words:** Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
+
 - **Call:**
 
 ```rust
@@ -726,7 +737,8 @@ Ray { height: 0.006000000000000001, slope: 0.05 }
 
 ### `determinant`
 
-- **In plain words:** Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
+**In plain words:** Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
+
 - **Call:**
 
 ```rust
@@ -772,7 +784,8 @@ It prints:
 
 ### `rayleigh_range`
 
-- **In plain words:** Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
+**In plain words:** Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
+
 - **Call:**
 
 ```rust
@@ -818,7 +831,8 @@ It prints:
 
 ### `beam_radius`
 
-- **In plain words:** Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
+**In plain words:** Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
+
 - **Call:**
 
 ```rust
@@ -863,7 +877,8 @@ It prints:
 
 ### `wavefront_curvature`
 
-- **In plain words:** Tells you how much the wave front of a beam bends at a given distance from the waist. Use it to match a beam to a mirror.
+**In plain words:** Tells you how much the wave front of a beam bends at a given distance from the waist. Use it to match a beam to a mirror.
+
 - **Call:**
 
 ```rust
@@ -906,7 +921,8 @@ It prints:
 
 ### `gouy_phase`
 
-- **In plain words:** Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
+**In plain words:** Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
+
 - **Call:**
 
 ```rust
@@ -949,7 +965,8 @@ It prints:
 
 ### `divergence_half_angle`
 
-- **In plain words:** Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
+**In plain words:** Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
+
 - **Call:**
 
 ```rust
@@ -993,7 +1010,8 @@ It prints:
 
 ### `waist_from_beam`
 
-- **In plain words:** Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
+**In plain words:** Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
+
 - **Call:**
 
 ```rust
@@ -1048,7 +1066,8 @@ Waist { radius: 0.00037377247368739484, position: -1.7205882758272117 }
 
 ### `rayleigh_range_m2`
 
-- **In plain words:** Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+**In plain words:** Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+
 - **Call:**
 
 ```rust
@@ -1093,7 +1112,8 @@ It prints:
 
 ### `divergence_half_angle_m2`
 
-- **In plain words:** Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+**In plain words:** Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+
 - **Call:**
 
 ```rust
@@ -1138,7 +1158,8 @@ It prints:
 
 ### `gouy_phase_hermite_gauss`
 
-- **In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
+**In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
+
 - **Call:**
 
 ```rust
@@ -1184,7 +1205,8 @@ It prints:
 
 ### `gouy_phase_laguerre_gauss`
 
-- **In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
+**In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
+
 - **Call:**
 
 ```rust
@@ -1230,7 +1252,8 @@ It prints:
 
 ### `transform_q`
 
-- **In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
+**In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
+
 - **Call:**
 
 ```rust
@@ -1288,7 +1311,8 @@ Complex { re: 1.0, im: 1.24 }
 
 ### `waist_after_system`
 
-- **In plain words:** Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
+**In plain words:** Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
+
 - **Call:**
 
 ```rust
@@ -1339,7 +1363,8 @@ Waist { radius: 0.0001868862368436974, position: 0.569852931043197 }
 
 ### `mode_overlap`
 
-- **In plain words:** Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
+**In plain words:** Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
+
 - **Call:**
 
 ```rust
@@ -1388,7 +1413,8 @@ It prints:
 
 ### `mode_matching_distances`
 
-- **In plain words:** Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
+**In plain words:** Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
+
 - **Call:**
 
 ```rust
@@ -1435,7 +1461,8 @@ It prints:
 
 ### `g_parameter`
 
-- **In plain words:** Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
+**In plain words:** Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
+
 - **Call:**
 
 ```rust
@@ -1478,7 +1505,8 @@ It prints:
 
 ### `cavity_waist`
 
-- **In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
+**In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
+
 - **Call:**
 
 ```rust
@@ -1526,7 +1554,8 @@ Waist { radius: 0.0003257936876931878, position: 0.15 }
 
 ### `mirror_spot_radii`
 
-- **In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
+**In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
+
 - **Call:**
 
 ```rust
@@ -1572,7 +1601,8 @@ It prints:
 
 ### `gouy_phase_one_pass`
 
-- **In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
+**In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
+
 - **Call:**
 
 ```rust
@@ -1617,7 +1647,8 @@ It prints:
 
 ### `round_trip_stability`
 
-- **In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
+**In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
+
 - **Call:**
 
 ```rust
@@ -1669,7 +1700,8 @@ It prints:
 
 ### `round_trip_q`
 
-- **In plain words:** Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
+**In plain words:** Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
+
 - **Call:**
 
 ```rust
@@ -1721,7 +1753,8 @@ Complex { re: -0.14999999999999997, im: 0.5267826876426369 }
 
 ### `round_trip_gouy`
 
-- **In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
+**In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
+
 - **Call:**
 
 ```rust
@@ -1773,7 +1806,8 @@ It prints:
 
 ### `thick_lens_matrix`
 
-- **In plain words:** Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
+**In plain words:** Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
+
 - **Call:**
 
 ```rust
@@ -1822,7 +1856,8 @@ RayMatrix { a: 0.9998333333333334, b: 0.006666666666666667, c: -0.04999583333333
 
 ### `thick_lens_focal_length`
 
-- **In plain words:** Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
+**In plain words:** Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
+
 - **Call:**
 
 ```rust
@@ -1869,7 +1904,8 @@ It prints:
 
 ### `thin_lens_image`
 
-- **In plain words:** Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
+**In plain words:** Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
+
 - **Call:**
 
 ```rust
@@ -1921,7 +1957,8 @@ Image { distance: 0.2, magnification: -1.0 }
 
 ### `abbe_number`
 
-- **In plain words:** Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
+**In plain words:** Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
+
 - **Call:**
 
 ```rust
@@ -1966,7 +2003,8 @@ It prints:
 
 ### `partial_dispersion`
 
-- **In plain words:** Tells you how a glass changes the index between two chosen colours, compared with the whole spread. Use it to choose glasses that remove colour errors.
+**In plain words:** Tells you how a glass changes the index between two chosen colours, compared with the whole spread. Use it to choose glasses that remove colour errors.
+
 - **Call:**
 
 ```rust
@@ -2012,7 +2050,8 @@ It prints:
 
 ### `axial_colour`
 
-- **In plain words:** Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
+**In plain words:** Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
+
 - **Call:**
 
 ```rust
@@ -2056,7 +2095,8 @@ It prints:
 
 ### `achromat_powers`
 
-- **In plain words:** Splits the power of a lens pair so that two colours focus at the same point. Use it to design a doublet.
+**In plain words:** Splits the power of a lens pair so that two colours focus at the same point. Use it to design a doublet.
+
 - **Call:**
 
 ```rust
@@ -2101,7 +2141,8 @@ It prints:
 
 ### `secondary_spectrum`
 
-- **In plain words:** Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
+**In plain words:** Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
+
 - **Call:**
 
 ```rust
@@ -2148,7 +2189,8 @@ It prints:
 
 ### `cardinal_points`
 
-- **In plain words:** Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
+**In plain words:** Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
+
 - **Call:**
 
 ```rust
@@ -2208,7 +2250,8 @@ CardinalPoints { power: 0.04999583333333334, front_focal_point: -19.998333194432
 
 ### `system_image`
 
-- **In plain words:** Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
+**In plain words:** Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
+
 - **Call:**
 
 ```rust
@@ -2256,7 +2299,8 @@ Image { distance: 0.2, magnification: -1.0 }
 
 ### `matrix_from_cardinal`
 
-- **In plain words:** Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
+**In plain words:** Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
+
 - **Call:**
 
 ```rust
@@ -2305,7 +2349,8 @@ RayMatrix { a: 1.0, b: -0.0, c: -10.0, d: 1.0 }
 
 ### `surface_seidel`
 
-- **In plain words:** Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
+**In plain words:** Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
+
 - **Call:**
 
 ```rust
@@ -2366,7 +2411,8 @@ SeidelSums { spherical: 2.777777777777778e-13, coma: -1.0972222222222222e-11, as
 
 ### `system_seidel`
 
-- **In plain words:** Tells you the five main image errors of a whole system of surfaces. Use it to judge a lens design.
+**In plain words:** Tells you the five main image errors of a whole system of surfaces. Use it to judge a lens design.
+
 - **Call:**
 
 ```rust
@@ -2418,7 +2464,8 @@ SeidelSums { spherical: 4.164630026007668e-12, coma: 6.867909383024926e-11, asti
 
 ### `stop_shift_seidel`
 
-- **In plain words:** Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
+**In plain words:** Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
+
 - **Call:**
 
 ```rust
@@ -2468,7 +2515,8 @@ SeidelSums { spherical: 2.777777777777778e-13, coma: -1.0916666666666666e-11, as
 
 ### `thin_lens_seidel`
 
-- **In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
+**In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
+
 - **Call:**
 
 ```rust
@@ -2518,7 +2566,8 @@ SeidelSums { spherical: 3.21e-5, coma: 1.1000000000000001e-5, astigmatism: 9.999
 
 ### `best_form_shape`
 
-- **In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
+**In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
+
 - **Call:**
 
 ```rust
