@@ -8,6 +8,9 @@ import * as functions from "../src/functions.ts";
 import { bits } from "./lib/fixtures.ts";
 type Argument = number | number[][];
 type Binding = (...args: Argument[]) => number | number[][];
+type Wrapper = (
+  ...args: (number | number[])[]
+) => number | Record<string, number> | readonly number[];
 const bindings = functions as unknown as Record<string, Binding>;
 const m = [
   [1, 0.5],
@@ -60,15 +63,8 @@ const native = await load(readFileSync(path));
 setEngine(native);
 for (const [name, inputs] of Object.entries(cases)) {
   await test(`Given two valid inputs, when ${name} runs, then wrapper bits and shape match`, () => {
-    const member = name.replace(/_([a-z0-9])/g, (_, letter: string): string =>
-      letter.toUpperCase(),
-    );
-    const wrapper = (
-      native.f64 as unknown as Record<
-        string,
-        (...args: (number | number[])[]) => number | Record<string, number> | readonly number[]
-      >
-    )[member];
+    const member = name.replace(/_./g, (part: string): string => part.slice(1).toUpperCase());
+    const wrapper = (native.f64 as unknown as Record<string, Wrapper>)[member];
     const fn = bindings[name];
     assert.ok(fn && wrapper, name);
     for (const args of inputs) {
