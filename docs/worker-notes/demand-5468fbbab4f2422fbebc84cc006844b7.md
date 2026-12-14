@@ -13,3 +13,4 @@ WebAssembly replay matched all 6,658 fixture rows. Go lint and race tests passed
 The gate stopped at the standalone Go archive check: tar rejected git archive output. I am checking the command environment before changing the gate.
 The command wrapper truncated the archive to 12 KB; /usr/bin/git produced a valid 1.3 MB archive with 68 entries. I restarted the unchanged gate with a shell function that uses /usr/bin/git only for the read-only archive command.
 - 2026-12-14T19:20:07Z launcher: no commit for 60 s; 581 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, docs/worker-notes/demand-5468fbbab4f2422fbebc84cc006844b7.md.
+The rerun passed all 92 prerequisite tests and repeated the earlier checks successfully. It has reached Go cross builds again.
