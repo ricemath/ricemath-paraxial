@@ -9,31 +9,93 @@ import { bits } from "./lib/fixtures.ts";
 type Argument = number | number[][];
 type Binding = (...args: Argument[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Binding>;
-const m = [[1, 0.5], [-0.25, 1]];
+const m = [
+  [1, 0.5],
+  [-0.25, 1],
+];
 const ray = [[1], [0.1]];
 const cases: Record<string, Argument[][]> = {
-  abbe_number: [[1.5, 1.6, 1.4], [1, 1.4, 1.6]],
-  partial_dispersion: [[1.7, 1.5, 1.6, 1.4], [1.5, 1.5, 1.4, 1.6]],
-  axial_colour: [[100, 50], [-100, -50]],
-  achromat_powers: [[1, 60, 30], [-1, 30, 60]],
-  secondary_spectrum: [[100, 0.7, 60, 0.3, 30], [-100, 0.3, 30, 0.3, 60]],
+  abbe_number: [
+    [1.5, 1.6, 1.4],
+    [1, 1.4, 1.6],
+  ],
+  partial_dispersion: [
+    [1.7, 1.5, 1.6, 1.4],
+    [1.5, 1.5, 1.4, 1.6],
+  ],
+  axial_colour: [
+    [100, 50],
+    [-100, -50],
+  ],
+  achromat_powers: [
+    [1, 60, 30],
+    [-1, 30, 60],
+  ],
+  secondary_spectrum: [
+    [100, 0.7, 60, 0.3, 30],
+    [-100, 0.3, 30, 0.3, 60],
+  ],
   propagation: [[-0], [-2]],
   thin_lens: [[2], [-2]],
   curved_mirror: [[0], [-0.5]],
-  curved_interface: [[0.1, 1, 1.5], [-0.2, 1.5, 1]],
-  compose: [[m, [[1, 2, 0, 1]]], [[[1, 2, 0, 1]], m]],
-  grin_medium: [[0, 0], [2, 0.1]],
-  matrix_power: [[m, 0], [m, 3]],
-  system_matrix: [[[]], [[[1, 0.5, 0, 1], [1, 0, -0.5, 1]]]],
-  trace_ray: [[m, ray], [m, [[-1, -0.1]]]],
-  real_refract: [[0, 1, 1.5, ray], [0.01, 1.5, 1, [[0.1, 0.01]]]],
-  real_transfer: [[2, ray], [-2, [[-1, -0.1]]]],
+  curved_interface: [
+    [0.1, 1, 1.5],
+    [-0.2, 1.5, 1],
+  ],
+  compose: [
+    [m, [[1, 2, 0, 1]]],
+    [[[1, 2, 0, 1]], m],
+  ],
+  grin_medium: [
+    [0, 0],
+    [2, 0.1],
+  ],
+  matrix_power: [
+    [m, 0],
+    [m, 3],
+  ],
+  system_matrix: [
+    [[]],
+    [
+      [
+        [1, 0.5, 0, 1],
+        [1, 0, -0.5, 1],
+      ],
+    ],
+  ],
+  trace_ray: [
+    [m, ray],
+    [m, [[-1, -0.1]]],
+  ],
+  real_refract: [
+    [0, 1, 1.5, ray],
+    [0.01, 1.5, 1, [[0.1, 0.01]]],
+  ],
+  real_transfer: [
+    [2, ray],
+    [-2, [[-1, -0.1]]],
+  ],
   determinant: [[m], [[[1, 0, 0, 1]]]],
-  surface_seidel: [[0.02, 1, 1.5, ray, [[0, 0.1]]], [-0.02, 1.5, 1, ray, [[0.2, 0]]]],
-  system_seidel: [[[], [[1]], [], ray, [[0, 0.1]]], [[[0.02, -0.02]], [[1], [1.5], [1]], [[0.1]], ray, [[0, 0.1]]]],
-  stop_shift_seidel: [[[[1, 2, 3, 4, 5]], 0], [[[1], [2], [3], [4], [5]], -0.5]],
-  thin_lens_seidel: [[1, 1.5, 0, 0, 1, 1], [-1, 1.6, 1, -1, 0.5, 0.1]],
-  best_form_shape: [[1.5, 0], [1.6, -1]],
+  surface_seidel: [
+    [0.02, 1, 1.5, ray, [[0, 0.1]]],
+    [-0.02, 1.5, 1, ray, [[0.2, 0]]],
+  ],
+  system_seidel: [
+    [[], [[1]], [], ray, [[0, 0.1]]],
+    [[[0.02, -0.02]], [[1], [1.5], [1]], [[0.1]], ray, [[0, 0.1]]],
+  ],
+  stop_shift_seidel: [
+    [[[1, 2, 3, 4, 5]], 0],
+    [[[1], [2], [3], [4], [5]], -0.5],
+  ],
+  thin_lens_seidel: [
+    [1, 1.5, 0, 0, 1, 1],
+    [-1, 1.6, 1, -1, 0.5, 0.1],
+  ],
+  best_form_shape: [
+    [1.5, 0],
+    [1.6, -1],
+  ],
 };
 await test("Given part 3, when inspected, then all 22 custom functions exist", () => {
   assert.equal(Object.keys(cases).length, 22);
@@ -45,21 +107,31 @@ const native = await load(readFileSync(path));
 setEngine(native);
 for (const [name, inputs] of Object.entries(cases)) {
   await test(`Given two valid inputs, when ${name} runs, then wrapper bits and shape match`, () => {
-    const member = name.replace(/_([a-z0-9])/g, (_, letter: string): string => letter.toUpperCase());
-    const wrapper = (native.f64 as unknown as Record<string, (...args: (number | number[])[]) => number | object>)[member];
+    const member = name.replace(/_([a-z0-9])/g, (_, letter: string): string =>
+      letter.toUpperCase(),
+    );
+    const wrapper = (
+      native.f64 as unknown as Record<string, (...args: (number | number[])[]) => number | object>
+    )[member];
     const fn = bindings[name];
     assert.ok(fn && wrapper, name);
     for (const args of inputs) {
-      const expected = wrapper(...args.map((arg) => Array.isArray(arg) ? arg.flat() : arg));
-      const values = typeof expected === "number" ? [expected] : Object.values(expected) as number[];
+      const expected = wrapper(...args.map((arg) => (Array.isArray(arg) ? arg.flat() : arg)));
+      const values =
+        typeof expected === "number" ? [expected] : (Object.values(expected) as number[]);
       const out = fn(...args);
       assert.deepEqual([out].flat(2).map(bits), values.map(bits), name);
-      if (typeof expected !== "number") assert.deepEqual(out, name === "achromat_powers" ? values.map((v) => [v]) : [values]);
+      if (typeof expected !== "number")
+        assert.deepEqual(out, name === "achromat_powers" ? values.map((v) => [v]) : [values]);
     }
   });
 }
 await test("Given invalid module inputs, when called, then Excel returns NUM", () => {
-  for (const [name, args] of [["abbe_number", [1.5, 1, 1]], ["thin_lens", [0]], ["best_form_shape", [1, 0]]] as const) {
+  for (const [name, args] of [
+    ["abbe_number", [1.5, 1, 1]],
+    ["thin_lens", [0]],
+    ["best_form_shape", [1, 0]],
+  ] as const) {
     const fn = bindings[name];
     assert.ok(fn);
     assert.throws(() => fn(...args), { code: "#NUM!" }, name);
@@ -68,5 +140,6 @@ await test("Given invalid module inputs, when called, then Excel returns NUM", (
 await test("Given invalid matrix counts, when powered, then Excel returns VALUE", () => {
   const fn = bindings.matrix_power;
   assert.ok(fn);
-  for (const n of [NaN, Infinity, -1, 0.5, 4294967296]) assert.throws(() => fn(m, n), { code: "#VALUE!" });
+  for (const n of [NaN, Infinity, -1, 0.5, 4294967296])
+    assert.throws(() => fn(m, n), { code: "#VALUE!" });
 });
