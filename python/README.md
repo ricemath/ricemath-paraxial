@@ -13,6 +13,9 @@ Each function takes plain numbers and gives back a number or a clear error.
 
 `pyrmathparaxial` is the Python package of this library. You need no knowledge of Rust to use it.
 
+The batch functions are in the Rust library only.
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel
+
 ## Install
 
 ```sh

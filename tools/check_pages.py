@@ -104,6 +104,11 @@ def check_functions(label: str, text: str, funcs: list[str], reference: str) -> 
     """Give the faults of the function sections of one page."""
     faults: list[str] = []
     own, ref, skipped = sections(text), sections(reference), omitted(text)
+    # The reference may declare an API that only the Rust library exposes.
+    if label not in {"README.md", "docs/pages/functions.md"}:
+        for block in re.split(r"(?m)^#{2,6} ", reference)[1:]:
+            if "**Availability:** Rust only." in block:
+                skipped.add(norm(block.split("\n", 1)[0]))
     for name in funcs:
         key = norm(name)
         if key not in own:
@@ -180,6 +185,11 @@ def self_test() -> int:
     assert check_page("p.md", skip, funcs, ref) == [], "a named omission is allowed"
     go_page = good.replace("## RafterLength", "## NewRafterLength")
     assert check_page("p.md", go_page, funcs, ref) == [], "a New prefix is allowed"
+    rust_ref = ref + "\n**Availability:** Rust only.\n"
+    assert not check_page("binding.md", skip.replace("Not in this language: rafterLength", ""),
+                          funcs, rust_ref), "Rust-only APIs may be absent from bindings"
+    assert check_page("README.md", skip.replace("Not in this language: rafterLength", ""),
+                      funcs, rust_ref), "Rust-only APIs must be on the Rust page"
     print("check_pages: self-test passed")
     return 0
 

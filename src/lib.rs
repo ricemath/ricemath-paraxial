@@ -16,7 +16,7 @@
 //! determinant `n1 / n2`; a curvature is `1 / R` (0 for a flat surface); lengths are in one unit
 //! of the caller; a wavelength is the vacuum wavelength in the same unit.
 //!
-//! All 49 functions are available at the crate root and through their function modules.
+//! Scalar and batch functions are available at the crate root and through their function modules.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -53,6 +53,7 @@ mod error;
 mod float;
 mod types;
 
+pub mod batch;
 pub mod beam;
 pub mod cardinal;
 pub mod cavity;
@@ -66,6 +67,7 @@ pub use float::Float;
 pub use types::{CardinalPoints, Complex, Image, Ray, RayMatrix, SeidelSums, Waist};
 
 // Root-level re-exports of every function module.
+pub use batch::{BatchError, batch_kernel, divergence_half_angle_batch, rayleigh_range_batch};
 pub use beam::{transform_q, waist_after_system};
 pub use cardinal::cardinal_points;
 pub use cavity::{cavity_waist, g_parameter, gouy_phase_one_pass, mirror_spot_radii};
