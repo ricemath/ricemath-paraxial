@@ -14,47 +14,21 @@ const m = [
   [-0.25, 1],
 ];
 const ray = [[1], [0.1]];
+const two = (first: Argument[], second: Argument[]): Argument[][] => [first, second];
 const cases: Record<string, Argument[][]> = {
-  abbe_number: [
-    [1.5, 1.6, 1.4],
-    [1, 1.4, 1.6],
-  ],
-  partial_dispersion: [
-    [1.7, 1.5, 1.6, 1.4],
-    [1.5, 1.5, 1.4, 1.6],
-  ],
-  axial_colour: [
-    [100, 50],
-    [-100, -50],
-  ],
-  achromat_powers: [
-    [1, 60, 30],
-    [-1, 30, 60],
-  ],
-  secondary_spectrum: [
-    [100, 0.7, 60, 0.3, 30],
-    [-100, 0.3, 30, 0.3, 60],
-  ],
-  propagation: [[-0], [-2]],
-  thin_lens: [[2], [-2]],
-  curved_mirror: [[0], [-0.5]],
-  curved_interface: [
-    [0.1, 1, 1.5],
-    [-0.2, 1.5, 1],
-  ],
-  compose: [
-    [m, [[1, 2, 0, 1]]],
-    [[[1, 2, 0, 1]], m],
-  ],
-  grin_medium: [
-    [0, 0],
-    [2, 0.1],
-  ],
-  matrix_power: [
-    [m, 0],
-    [m, 3],
-  ],
-  system_matrix: [
+  abbe_number: two([1.5, 1.6, 1.4], [1, 1.4, 1.6]),
+  partial_dispersion: two([1.7, 1.5, 1.6, 1.4], [1.5, 1.5, 1.4, 1.6]),
+  axial_colour: two([100, 50], [-100, -50]),
+  achromat_powers: two([1, 60, 30], [-1, 30, 60]),
+  secondary_spectrum: two([100, 0.7, 60, 0.3, 30], [-100, 0.3, 30, 0.3, 60]),
+  propagation: two([-0], [-2]),
+  thin_lens: two([2], [-2]),
+  curved_mirror: two([0], [-0.5]),
+  curved_interface: two([0.1, 1, 1.5], [-0.2, 1.5, 1]),
+  compose: two([m, [[1, 2, 0, 1]]], [[[1, 2, 0, 1]], m]),
+  grin_medium: two([0, 0], [2, 0.1]),
+  matrix_power: two([m, 0], [m, 3]),
+  system_matrix: two(
     [[]],
     [
       [
@@ -62,40 +36,19 @@ const cases: Record<string, Argument[][]> = {
         [1, 0, -0.5, 1],
       ],
     ],
-  ],
-  trace_ray: [
-    [m, ray],
-    [m, [[-1, -0.1]]],
-  ],
-  real_refract: [
-    [0, 1, 1.5, ray],
-    [0.01, 1.5, 1, [[0.1, 0.01]]],
-  ],
-  real_transfer: [
-    [2, ray],
-    [-2, [[-1, -0.1]]],
-  ],
-  determinant: [[m], [[[1, 0, 0, 1]]]],
-  surface_seidel: [
-    [0.02, 1, 1.5, ray, [[0, 0.1]]],
-    [-0.02, 1.5, 1, ray, [[0.2, 0]]],
-  ],
-  system_seidel: [
+  ),
+  trace_ray: two([m, ray], [m, [[-1, -0.1]]]),
+  real_refract: two([0, 1, 1.5, ray], [0.01, 1.5, 1, [[0.1, 0.01]]]),
+  real_transfer: two([2, ray], [-2, [[-1, -0.1]]]),
+  determinant: two([m], [[[1, 0, 0, 1]]]),
+  surface_seidel: two([0.02, 1, 1.5, ray, [[0, 0.1]]], [-0.02, 1.5, 1, ray, [[0.2, 0]]]),
+  system_seidel: two(
     [[], [[1]], [], ray, [[0, 0.1]]],
     [[[0.02, -0.02]], [[1], [1.5], [1]], [[0.1]], ray, [[0, 0.1]]],
-  ],
-  stop_shift_seidel: [
-    [[[1, 2, 3, 4, 5]], 0],
-    [[[1], [2], [3], [4], [5]], -0.5],
-  ],
-  thin_lens_seidel: [
-    [1, 1.5, 0, 0, 1, 1],
-    [-1, 1.6, 1, -1, 0.5, 0.1],
-  ],
-  best_form_shape: [
-    [1.5, 0],
-    [1.6, -1],
-  ],
+  ),
+  stop_shift_seidel: two([[[1, 2, 3, 4, 5]], 0], [[[1], [2], [3], [4], [5]], -0.5]),
+  thin_lens_seidel: two([1, 1.5, 0, 0, 1, 1], [-1, 1.6, 1, -1, 0.5, 0.1]),
+  best_form_shape: two([1.5, 0], [1.6, -1]),
 };
 await test("Given part 3, when inspected, then all 22 custom functions exist", () => {
   assert.equal(Object.keys(cases).length, 22);
@@ -111,14 +64,16 @@ for (const [name, inputs] of Object.entries(cases)) {
       letter.toUpperCase(),
     );
     const wrapper = (
-      native.f64 as unknown as Record<string, (...args: (number | number[])[]) => number | object>
+      native.f64 as unknown as Record<
+        string,
+        (...args: (number | number[])[]) => number | Record<string, number> | readonly number[]
+      >
     )[member];
     const fn = bindings[name];
     assert.ok(fn && wrapper, name);
     for (const args of inputs) {
       const expected = wrapper(...args.map((arg) => (Array.isArray(arg) ? arg.flat() : arg)));
-      const values =
-        typeof expected === "number" ? [expected] : (Object.values(expected) as number[]);
+      const values = typeof expected === "number" ? [expected] : Object.values<number>(expected);
       const out = fn(...args);
       assert.deepEqual([out].flat(2).map(bits), values.map(bits), name);
       if (typeof expected !== "number")

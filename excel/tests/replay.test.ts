@@ -38,14 +38,18 @@ function checkBindings(available: Record<string, Binding>): void {
 await test("Given wrapper members, when inspected, then each has exactly one custom function", () => {
   checkBindings(bindings);
   for (const name of Object.keys(bindings)) {
-    const available = { ...bindings };
-    delete available[name];
+    const available = Object.fromEntries(Object.entries(bindings).filter(([key]) => key !== name));
     const member = name.replace(/_([a-z0-9])/g, (_, letter: string): string =>
       letter.toUpperCase(),
     );
-    assert.throws(() => checkBindings(available), {
-      message: new RegExp(`missing custom function for ${member}`),
-    });
+    assert.throws(
+      () => {
+        checkBindings(available);
+      },
+      {
+        message: new RegExp(`missing custom function for ${member}`),
+      },
+    );
   }
 });
 const source = fixtures(rows);
