@@ -23,7 +23,12 @@ is
        .Columns;
    function Pack (R : M.Matrix_Results.Result) return Results.Result
    is (if R.Success
-       then (True, No_Value, 0, 0, [R.Value.A, R.Value.B, R.Value.C, R.Value.D])
+       then
+         (True,
+          No_Value,
+          0,
+          0,
+          [R.Value.A, R.Value.B, R.Value.C, R.Value.D])
        else Results.Fail (R.Failure));
    function Pack (R : M.Ray_Results.Result) return Results.Result
    is (if R.Success
@@ -35,6 +40,7 @@ is
        else Results.Fail (R.Failure));
    function Mat (A : Vector; First : Positive := 1) return Ray_Matrix
    is ((A (First), A (First + 1), A (First + 2), A (First + 3)));
+   function Evaluate (Name : String; A : Vector) return Results.Result;
    function Evaluate (Name : String; A : Vector) return Results.Result is
    begin
       return
@@ -108,6 +114,7 @@ is
       F : constant Ray_Matrix := (5.0, 6.0, 7.0, 8.0);
       P : constant Ray_Matrix := (19.0, 22.0, 43.0, 50.0);
       Bad : constant Ray_Matrix := (1.0, NaN, 0.0, 1.0);
+      Id  : constant Ray_Matrix := (1.0, 0.0, 0.0, 1.0);
       procedure Fault (E : Error; Name : String);
       procedure Fault (E : Error; Name : String) is
       begin
@@ -116,11 +123,11 @@ is
    begin
       Assert (M.Compose (S, F).Value = P, "compose order");
       Assert (M.System_Matrix ([F, S]).Value = P, "system order");
-      Assert (M.System_Matrix ([1 .. 0 => S]).Value = (1.0, 0.0, 0.0, 1.0), "empty");
+      Assert (M.System_Matrix ([1 .. 0 => S]).Value = Id, "empty");
       Fault (M.Thin_Lens (Zero).Failure, "focal_length");
       Assert (M.Thin_Lens (Min_Positive * Epsilon).Kind = No_Value, "tiny f");
       Assert (M.Curved_Mirror (Max).Kind = No_Value, "mirror overflow");
-      Fault (M.System_Matrix ([(1.0, 0.0, 0.0, 1.0), Bad]).Failure, "elements");
+      Fault (M.System_Matrix ([Id, Bad]).Failure, "elements");
       Fault (M.Compose (Bad, S).Failure, "second");
       Fault (M.Trace_Ray (S, (NaN, 0.0)).Failure, "ray");
    end Rust_Tests;
@@ -128,7 +135,8 @@ is
    procedure Properties;
    procedure Properties is
       G : constant Ray_Matrix := M.Grin_Medium (0.5, 0.3).Value;
-      Q : constant Ray_Matrix := M.Matrix_Power ((1.0, 0.5, 0.0, 1.0), 3).Value;
+      Q : constant Ray_Matrix :=
+        M.Matrix_Power ((1.0, 0.5, 0.0, 1.0), 3).Value;
       Y : constant Ray := M.Real_Refract (0.0, 1.0, 1.0, (0.5, 0.25)).Value;
       Z : constant Ray := M.Real_Transfer (2.0, (0.5, 0.25)).Value;
    begin
@@ -140,8 +148,11 @@ is
       Assert (abs (Y.Height - 0.5) <= 8.0 * Epsilon, "flat refract height");
       Assert (abs (Y.Slope - 0.25) <= 8.0 * Epsilon, "flat refract slope");
       Assert (Z = (1.0, 0.25), "transfer");
-      Assert (M.Real_Refract (1.0, 1.0, 1.5, (2.0, 0.0)).Kind = No_Value, "miss");
-      Assert (M.Matrix_Power ((Max, 0.0, 0.0, 1.0), 2).Kind = No_Value, "overflow");
+      Assert
+        (M.Real_Refract (1.0, 1.0, 1.5, (2.0, 0.0)).Kind = No_Value, "miss");
+      Assert
+        (M.Matrix_Power ((Max, 0.0, 0.0, 1.0), 2).Kind = No_Value,
+         "overflow");
    end Properties;
    procedure Check is
       Small : constant Boolean := Real'Machine_Mantissa < 30;
