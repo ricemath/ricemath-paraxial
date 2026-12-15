@@ -127,8 +127,17 @@ await test("Given the page, when read, then it has the user-page layout and no i
     "the language bar links Excel to this page",
   );
   const order = [
-    "# ", "**Languages:**", "## About", "## Install", "## Quick start", "## Functions",
-    "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help",
+    "# ",
+    "**Languages:**",
+    "## About",
+    "## Install",
+    "## Quick start",
+    "## Functions",
+    "## Errors",
+    "## Number types",
+    "## Accuracy",
+    "## Release notes",
+    "## Help",
     "## Technical notes",
   ];
   let at = -1;
@@ -147,10 +156,7 @@ await test("Given the page, when read, then it has the user-page layout and no i
   ])
     assert.ok(document.includes(`\n## ${section}\n`), `${section} exists`);
   assert.ok(document.includes("<!-- user-page -->"), "page marker exists");
-  assert.ok(
-    document.trimEnd().endsWith("<!-- user-page -->"),
-    "the page marker is the last line",
-  );
+  assert.ok(document.trimEnd().endsWith("<!-- user-page -->"), "the page marker is the last line");
   assert.ok(document.includes("**[justanyone.com](https://justanyone.com)**"), "footer exists");
   for (const banned of [
     "## Status",

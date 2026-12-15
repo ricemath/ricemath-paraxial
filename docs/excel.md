@@ -44,7 +44,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_paraxial_wasm.wasm target/wasm
 node excel/tools/addin.mjs build target/excel/dist
 ```
 
-Then serve `target/excel/dist` as a web site over HTTPS at `localhost:3000`. Use a trusted local certificate. In Excel, choose **Insert > Add-ins > Upload My Add-in**. Select `target/excel/dist/excel/manifest.xml`. The functions now work in every cell. The import line is the name space: type `=PARAXIAL.` and Excel lists the functions.
+Then serve `target/excel/dist` as a web site over HTTPS at `localhost:3000`. Use a trusted local certificate. In Excel, choose **Insert > Add-ins > Upload My Add-in**. Select `target/excel/dist/excel/manifest.xml`. No import statement is needed. Type `=PARAXIAL.PROPAGATION(0.5)` in a cell to call the add-in. The functions now work in every cell. The import line is the name space: type `=PARAXIAL.` and Excel lists the functions.
 
 ## Quick start
 
@@ -153,7 +153,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One row `[re, im]`, the real and imaginary parts of the new `q`. Both use your length unit.
 
-**Errors:** The cell shows `#NUM!` when an element of `m` or a part of `q` is not finite, or the result has no finite value. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
+**Errors:** The cell shows `#NUM!` when an element of `m` or a part of `q` is not finite, or the result has no finite value. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table. The imaginary part of the input must be positive. A zero q-law denominator also gives `#NUM!`; change the matrix or the input beam.
 
 **Example:**
 
@@ -182,7 +182,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One row `[radius, position]` in your length unit. Position is measured from the output plane. A negative position is before that plane.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite or is not above 0 where it must be, or the result has no finite value. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
+**Errors:** The cell shows `#NUM!` when an input is not finite or is not above 0 where it must be, or the result has no finite value. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table. A zero q-law denominator or a nonpositive output imaginary part gives `#NUM!`. Check that the matrix describes the beam path and the stated media.
 
 **Example:**
 
@@ -264,7 +264,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One row `[power, front_focal_point, back_focal_point, front_principal_point, back_principal_point, front_nodal_point, back_nodal_point]`. Power uses inverse length. All points use your length unit. Front points are measured from the input plane. Back points are measured from the output plane. Positive coordinates follow the light.
 
-**Errors:** The cell shows `#NUM!` when an input is not valid, or the system has no power (an afocal system has no finite points). Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
+**Errors:** The cell shows `#NUM!` when an input is not valid, or the system has no power (an afocal system has no finite points). Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table. Use a system with nonzero power to get finite points.
 
 **Example:**
 
@@ -290,7 +290,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One row `[distance, magnification]`. Distance uses your length unit and is positive after the output plane. Magnification has no unit. A negative value means an inverted image.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite, or the image is at infinity. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
+**Errors:** The cell shows `#NUM!` when an input is not finite, or the image is at infinity. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table. Move the object away from the front focal plane to get a finite image.
 
 **Example:**
 
@@ -345,7 +345,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One number with no unit: the mirror g parameter. Use both mirrors to check cavity stability.
 
-**Errors:** The cell shows `#NUM!` when `length` is not finite or not above 0, or `curvature` is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when `length` is not finite or not above 0, or `curvature` is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A result too large for a finite number also gives `#NUM!`; reduce the magnitude of length or curvature.
 
 **Example:**
 
@@ -369,11 +369,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | `length` | Number | length (one unit for all inputs) | Finite positive mirror separation, common length unit. | finite, positive |
 | `curvature_1` | Number | 1 / length | Finite first curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
 | `curvature_2` | Number | 1 / length | Finite second curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
-| `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, common length unit. | finite, positive |
+| `wavelength` | Number | length (one unit for all inputs) | Positive wavelength in the cavity medium. Use vacuum wavelength divided by the medium index. | finite, positive |
 
 **Result:** One row `[radius, position]` in your length unit. Position is measured from mirror 1 toward mirror 2.
 
-**Errors:** The cell shows `#NUM!` when an input is not valid, or the cavity is not stable and has no steady beam. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not valid, or the cavity is not stable and has no steady beam. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. Stability requires `0 < g1*g2 < 1`, or exactly `g1 = g2 = 0`, with `g = 1 - length*curvature`. Change the separation or mirror curvatures to meet this rule. A nonfinite output also gives `#NUM!`; use less extreme inputs.
 
 **Example:**
 
@@ -397,11 +397,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | `length` | Number | length (one unit for all inputs) | Finite positive mirror separation, common length unit. | finite, positive |
 | `curvature_1` | Number | 1 / length | Finite first curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
 | `curvature_2` | Number | 1 / length | Finite second curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
-| `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, common length unit. | finite, positive |
+| `wavelength` | Number | length (one unit for all inputs) | Positive wavelength in the cavity medium. Use vacuum wavelength divided by the medium index. | finite, positive |
 
 **Result:** One column of two radii in your length unit. The first is at mirror 1. The second is at mirror 2.
 
-**Errors:** The cell shows `#NUM!` when an input is not valid, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not valid, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. Stability requires `0 < g1*g2 < 1`, or exactly `g1 = g2 = 0`. Change the separation or curvatures to meet this rule. A nonfinite output also gives `#NUM!`; use less extreme inputs.
 
 **Example:**
 
@@ -428,7 +428,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** The phase, in radians. The result is one number in one cell.
 
-**Errors:** The cell shows `#NUM!` when an input is not valid, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not valid, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. Stability requires `0 < g1*g2 < 1`, or exactly `g1 = g2 = 0`. Change the separation or curvatures to meet this rule. A nonfinite phase also gives `#NUM!`; use less extreme inputs.
 
 **Example:**
 
@@ -453,7 +453,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One number with no unit: half the matrix trace. The function returns it only for a stable cavity, with absolute value below 1.
 
-**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
+**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table. An absolute half-trace of 1 or more gives `#NUM!`. Change the system to make a stable round trip. Supply a determinant-one matrix for a single medium.
 
 **Example:**
 
@@ -478,7 +478,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One row `[re, im]` in your length unit. These are the real and imaginary parts of the repeating beam parameter. The imaginary part is positive.
 
-**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
+**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table. A zero B element, an absolute half-trace of 1 or more, or a nonfinite output gives `#NUM!`. Use a stable round-trip matrix with nonzero B and determinant one.
 
 **Example:**
 
@@ -503,7 +503,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** The phase, in radians. The result is one number in one cell.
 
-**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
+**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table. A zero B element or an absolute half-trace of 1 or more gives `#NUM!`. Use a stable round-trip matrix with nonzero B and determinant one.
 
 **Example:**
 
@@ -512,7 +512,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 0.722734247813
 ```
 
-**Method:** Twice the signed arc cosine of half the trace, reduced to the range from 0 to two pi.
+**Method:** The arc cosine of half the trace gives the phase for positive B; negative B gives two pi minus that phase.
 
 ### `RAYLEIGH_RANGE`
 
@@ -636,7 +636,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** The half angle, in radians. The result is one number in one cell.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite or is not above 0. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not finite or is not above 0. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A nonfinite result also gives `#NUM!`; use less extreme input magnitudes.
 
 **Example:**
 
@@ -692,7 +692,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** The Rayleigh range, in your length unit. The result is one number in one cell.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite or is not above 0, or `m2` is below 1. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not finite or is not above 0, or `m2` is below 1. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A nonfinite result also gives `#NUM!`; use less extreme input magnitudes.
 
 **Example:**
 
@@ -720,7 +720,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** The half angle, in radians. The result is one number in one cell.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite or is not above 0, or `m2` is below 1. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not finite or is not above 0, or `m2` is below 1. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A nonfinite result also gives `#NUM!`; use less extreme input magnitudes.
 
 **Example:**
 
@@ -834,7 +834,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** The focal length, in your length unit. The result is one number in one cell.
 
-**Errors:** The cell shows `#NUM!` when an input is not valid, or the lens has no power (it is afocal) so the focal length is infinite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not valid, or the lens has no power (it is afocal) so the focal length is infinite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A nonfinite output also gives `#NUM!`. Change the lens to give nonzero power and use less extreme inputs.
 
 **Example:**
 
@@ -860,7 +860,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One row `[distance, magnification]`. Distance uses your length unit and is positive behind the lens. Magnification has no unit. A negative value means an inverted image.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite, `focal_length` is 0, or the object is in the focal plane so the image is at infinity. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not finite, `focal_length` is 0, or the object is in the focal plane so the image is at infinity. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A nonfinite output also gives `#NUM!`; use less extreme inputs or move the object away from the focal plane.
 
 **Example:**
 
@@ -1047,7 +1047,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
-**Errors:** The cell shows `#NUM!` when `focal_length` is 0, NaN or infinite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when `focal_length` is 0, NaN or infinite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. An inverse focal length too large for a finite number also gives `#NUM!`; increase the magnitude of the focal length.
 
 **Example:**
 
@@ -1072,7 +1072,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
-**Errors:** The cell shows `#NUM!` when `curvature` is NaN or infinite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when `curvature` is NaN or infinite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A doubled curvature too large for a finite number also gives `#NUM!`; reduce the magnitude of curvature.
 
 **Example:**
 
@@ -1099,7 +1099,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
-**Errors:** The cell shows `#NUM!` when `curvature` is not finite, or an index is not finite or is not above 0. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when `curvature` is not finite, or an index is not finite or is not above 0. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A nonfinite matrix result also gives `#NUM!`; use less extreme curvature and indices.
 
 **Example:**
 
@@ -1151,7 +1151,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite, or the result is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not finite, or the result is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A negative gradient gives `#NUM!`; use zero or a positive gradient.
 
 **Example:**
 
@@ -1258,7 +1258,7 @@ A pass count outside 0 to 4294967295, or a fractional count, gives `#VALUE!`. Us
 
 **Result:** One row `[height, slope]`. Height uses your length unit. Slope has no unit and is the tangent of the ray angle.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite, an index is not above 0, or the ray does not leave the surface (total internal reflection). Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
+**Errors:** The cell shows `#NUM!` when an input is not finite, an index is not above 0, or the ray does not leave the surface (total internal reflection). Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table. The same error occurs when the ray misses the sphere, cannot meet its near surface going forward, leaves at 90 degrees or more, or gives a nonfinite output. Change the ray height, slope, curvature or indices to get a forward transmitted ray.
 
 **Example:**
 
@@ -1367,7 +1367,7 @@ A pass count outside 0 to 4294967295, or a fractional count, gives `#VALUE!`. Us
 
 **Result:** One row of five numbers: `[spherical, coma, astigmatism, petzval, distortion]`. All five use your length unit. They describe blur from spherical surfaces, a comet-shaped blur, different line focuses, a curved image plane, and a change of image shape, in that order.
 
-**Errors:** The cell shows `#NUM!` when the lists have lengths that do not fit, an input is not valid, or a sum is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
+**Errors:** The cell shows `#NUM!` when the lists have lengths that do not fit, an input is not valid, or a sum is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table. For s surfaces, give s curvatures, s+1 indices and max(s-1,0) gaps. Correct these lengths if `#NUM!` reports a length mismatch.
 
 **Example:**
 
@@ -1469,12 +1469,12 @@ A function shows an error in the cell. The cell error depends on the cause.
 | `#NUM!` | An input value is not valid (for example NaN, infinity, zero focal length). Or the inputs are valid but no answer exists (for example an unstable cavity). | Read the hover message. It has the form `name: reason`. Change that input. |
 | `#VALUE!` | The call is bad. For example, a mode order is not a whole number in range, or a range has the wrong number of cells. | Read the hover message and correct the argument. |
 
-To handle an error in a worksheet, use `IFERROR`. A failed call gives no partial result.
+To handle an error in a worksheet, use `IFERROR`. A failed call gives no partial result. Excel shows `#SPILL!` when occupied cells block an array result. Clear those cells. Excel shows `#NAME?` when it cannot find the function. Check the formula name and load the add-in.
 
 ## Number types
 
 - **Numbers:** all sums use 64-bit floating-point numbers (`f64`). No single-precision form exists in Excel.
-- **Cell ranges:** a range is read in row order. A range of the wrong size gives an error.
+- **Cell ranges:** a range is read in row order. Use four cells for a matrix, two for a ray or q, and five for Seidel sums. A range of the wrong size can give `#VALUE!`.
 - **Light:** it travels toward increasing z. A slope is the height change per unit axial distance in the medium. It is not the index times the slope.
 - **Waist position:** it is relative to the reference plane. It is negative before the plane.
 - **Glass data:** the add-in has no glass catalogue. You give the indices.
