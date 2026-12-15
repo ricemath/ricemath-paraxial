@@ -10,3 +10,5 @@ Inlined formulas need an Ada declare-expression syntax correction before the nex
 Restored the adapter with the system Git reader after the output-limiting shim truncated a read; checking all edited Ada files again.
 Reduced repeated per-argument conversion in the fixture adapter; integer mode orders still bypass Float to preserve full-width values.
 Replaced the enum/name conversion with the existing indexed Fields vector and shortened cavity-only result wrappers.
+Restarted the focused checks after adapter edits finished, avoiding a build racing with source changes.
+The port remains above the 400-line task budget after consolidation; all fixture and property coverage is retained.
