@@ -138,7 +138,7 @@ is
                     (if I.Success and Sp.Success
                      then Advance (I.Value, Sp.Value, Mg) else M.Ray_Results.Fail (None ("")));
                   CR : constant M.Ray_Results.Result :=
-                    (if MR.Success and then MR.Value = MR.Value
+                    (if MR.Success
                      then Advance (I.Value, Sp.Value, Ch) else MR);
                begin
                   if not I.Success then return Seidel_Results.Fail (I.Failure);

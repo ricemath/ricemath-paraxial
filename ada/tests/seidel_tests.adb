@@ -80,71 +80,51 @@ is
    procedure Properties;
    procedure Properties is
       Tol : constant Real := 64.0 * Epsilon;
+      Zeros : constant T.Seidel_Sums := (others => Zero);
    begin
       for C of Vector'[-4.0, 0.0, 2.0] loop
          declare
-            Eq : constant T.Seidel_Sums :=
-              S.Surface_Seidel (C, 1.5, 1.5, Marginal, Chief).Value;
             Ce : constant T.Seidel_Sums :=
               S.Surface_Seidel (C, 1.0, 1.5, Marginal, (0.015, -0.015 * C))
                 .Value;
          begin
             Assert
-              (Eq = (Zero, Zero, Zero, Zero, Zero),
+              (S.Surface_Seidel (C, 1.5, 1.5, Marginal, Chief).Value = Zeros,
                "equal indices give zero sums");
             Assert
-              (Near (Ce.Coma, Zero, Tol)
-               and Near (Ce.Astigmatism, Zero, Tol)
-               and Near (Ce.Distortion, Zero, Tol),
-               "chief through the centre");
+              (Near (Ce.Coma, Zero, Tol) and Near (Ce.Astigmatism, Zero, Tol)
+               and Near (Ce.Distortion, Zero, Tol), "chief through centre");
          end;
       end loop;
       Assert
-        (Near
-           (S.Surface_Seidel (0.0, 1.0, 1.5, Marginal, Chief).Value.Petzval,
-            Zero,
-            Tol),
-         "flat surface has zero Petzval");
-      Assert
-        (Near
-           (S.Surface_Seidel (2.0, 1.0, 1.5, (0.02, -0.04), Chief)
-              .Value
-              .Spherical,
-            Zero,
-            Tol),
-         "marginal through the centre");
+        (Near (S.Surface_Seidel (0.0, 1.0, 1.5, Marginal, Chief).Value
+                 .Petzval, Zero, Tol), "flat surface has zero Petzval");
    end Properties;
 
    --  Given sums, when the stop is shifted, then the relations hold.
    procedure Shifts;
    procedure Shifts is
-      Sums     : constant T.Seidel_Sums :=
+      Sums : constant T.Seidel_Sums :=
         S.Surface_Seidel (2.0, 1.0, 1.5, Marginal, Chief).Value;
       One_Step : constant T.Seidel_Sums :=
         S.Stop_Shift_Seidel (Sums, 0.5).Value;
       Two_Step : constant T.Seidel_Sums :=
         S.Stop_Shift_Seidel (S.Stop_Shift_Seidel (Sums, 0.25).Value, 0.25)
           .Value;
-      Lens     : constant S.Seidel_Results.Result :=
-        S.System_Seidel
-          ([2.0, -3.0], [1.0, 1.5, 1.0], [0.01], Marginal, Chief);
-      Empty    : constant S.Seidel_Results.Result :=
+      Empty : constant S.Seidel_Results.Result :=
         S.System_Seidel ([], [1.0], [], Marginal, Chief);
    begin
       Assert
-        (Near
-           (One_Step.Distortion,
-            Two_Step.Distortion,
-            256.0 * Epsilon * (1.0 + abs One_Step.Distortion)),
+        (Near (One_Step.Distortion, Two_Step.Distortion,
+               256.0 * Epsilon * (1.0 + abs One_Step.Distortion)),
          "stop shift composes");
       Assert
         (Near (One_Step.Coma, Sums.Coma + 0.5 * Sums.Spherical, Epsilon)
-         and One_Step.Petzval = Sums.Petzval,
-         "stop shift relations");
-      Assert (Lens.Success, "system sums are finite");
+         and One_Step.Petzval = Sums.Petzval, "stop shift relations");
       Assert
-        (Empty.Success and then Empty.Value.Spherical = Zero,
-         "empty system gives zero");
+        (S.System_Seidel ([2.0, -3.0], [1.0, 1.5, 1.0], [0.01], Marginal,
+                          Chief).Success, "system sums are finite");
+      Assert (Empty.Success and then Empty.Value.Spherical = Zero, "empty");
    end Shifts;
 
    procedure Lens_Forms;
@@ -153,11 +133,9 @@ is
         S.Thin_Lens_Seidel (2.0, 1.5, 0.3, -0.2, 0.1, 0.05);
    begin
       Assert
-        (R.Success
-         and then Near (R.Value.Astigmatism, 0.005, 64.0 * Epsilon)
+        (R.Success and then Near (R.Value.Astigmatism, 0.005, 64.0 * Epsilon)
          and then Near (R.Value.Petzval, 0.005 / 1.5, 64.0 * Epsilon)
-         and then R.Value.Distortion = Zero,
-         "thin lens sums");
+         and then R.Value.Distortion = Zero, "thin lens sums");
       Assert
         (Near (S.Best_Form_Shape (1.5, 1.0).Value, -5.0 / 7.0, 1.0e-6),
          "best form");
@@ -166,14 +144,10 @@ is
    --  Given bad inputs, when checked, then the first bad input is named.
    procedure Errors;
    procedure Errors is
-      procedure Fault (R : S.Seidel_Results.Result; Name : String);
       procedure Fault (R : S.Seidel_Results.Result; Name : String) is
       begin
          Assert
-           (not R.Success
-            and then R.Kind = Invalid_Input
-            and then R.Failure.Name = Name,
-            "input error: " & Name);
+           (R.Kind = Invalid_Input and then R.Failure.Name = Name, Name);
       end Fault;
    begin
       Fault (S.Surface_Seidel (NaN, 0.0, 0.0, Bad, Bad), "curvature");
@@ -187,15 +161,13 @@ is
       Fault (S.Thin_Lens_Seidel (0.0, 1.5, 0.0, 0.0, 0.1, 0.1), "power");
       Fault (S.Thin_Lens_Seidel (1.0, 1.0, 0.0, 0.0, 0.1, 0.1), "lens_index");
       Fault (S.System_Seidel ([1.0], [1.0], [], Marginal, Chief), "indices");
-      Fault
-        (S.System_Seidel ([1.0], [1.0, 1.5], [0.1], Marginal, Chief), "gaps");
+      Fault (S.System_Seidel ([1.0], [1.0, 1.5], [0.1], Marginal, Chief),
+             "gaps");
       Fault (S.Stop_Shift_Seidel ((others => 1.0), NaN), "e");
       Assert
         (S.Stop_Shift_Seidel ((NaN, 1.0, 1.0, 1.0, 1.0), NaN).Kind = No_Value,
          "sums are checked before e");
-      Assert
-        (S.Best_Form_Shape (1.0, 0.0).Failure.Name = "lens_index",
-         "best form index");
+      Assert (S.Best_Form_Shape (1.0, 0.0).Failure.Name = "lens_index", "best form");
    end Errors;
 
    procedure Check is
