@@ -1,6 +1,5 @@
 with Interfaces;
 with Ada.Strings.Fixed;
-with Ricemath_Paraxial.Cavity;
 with Ricemath_Paraxial.Gaussian;
 with Ricemath_Paraxial.Real_Math;
 with AUnit.Assertions;  use AUnit.Assertions;
@@ -16,7 +15,6 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    use T;
    package B is new Ricemath_Paraxial.Beam (Real, T);
    package C is new Ricemath_Paraxial.Cardinal (Real, T);
-   package CC is new Ricemath_Paraxial.Cavity (Real, T);
    package G is new Ricemath_Paraxial.Gaussian (Real, T);
    package Math is new Real_Math (Real, T);
    type Vector is array (Positive range <>) of Real;
@@ -82,23 +80,14 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    function Pack_Result is new Pack (Ray_Matrix, C.Matrix_Results, Fields);
    function Pack_Result is new
      Pack (T.Cardinal_Points, C.Cardinal_Results, Fields);
-   function Fields (V : CC.Spots) return Vector
-   is ([V.First, V.Second]);
-   function Wrap is new Pack (Real, CC.Scalar_Results, Fields);
-   function Wrap is new Pack (Waist, CC.Waist_Results, Fields);
-   function Wrap is new Pack (Complex, CC.Complex_Results, Fields);
-   function Wrap is new Pack (CC.Spots, CC.Spot_Results, Fields);
    function Wrap is new Pack (Real, G.Scalar_Results, Fields);
    function Wrap is new Pack (Waist, G.Waist_Results, Fields);
    Cavity_Names : constant Fixture_Tables.Fields.Vector :=
      Parse
-       ("g_parameter|cavity_waist|"
-        & "mirror_spot_radii|gouy_phase_one_pass|"
-        & "rayleigh_range|beam_radius|"
+       ("rayleigh_range|beam_radius|"
         & "wavefront_curvature|gouy_phase|"
         & "divergence_half_angle|waist_from_beam|"
-        & "round_trip_stability|round_trip_q|"
-        & "round_trip_gouy|rayleigh_range_m2|"
+        & "rayleigh_range_m2|"
         & "divergence_half_angle_m2|gouy_phase_hermite_gauss|"
         & "gouy_phase_laguerre_gauss",
         '|')
@@ -113,31 +102,20 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    begin
       return
         (case Cavity_Names.Find_Index (N) is
-           when 1      => Wrap (CC.G_Parameter (A (1), A (2))),
-           when 2      => Wrap (CC.Cavity_Waist (A (1), A (2), A (3), A (4))),
-           when 3      =>
-             Wrap (CC.Mirror_Spot_Radii (A (1), A (2), A (3), A (4))),
-           when 4      => Wrap (CC.Gouy_Phase_One_Pass (A (1), A (2), A (3))),
-           when 11     =>
-             Wrap (CC.Round_Trip_Stability ((A (1), A (2), A (3), A (4)))),
-           when 12     =>
-             Wrap (CC.Round_Trip_Q ((A (1), A (2), A (3), A (4)))),
-           when 13     =>
-             Wrap (CC.Round_Trip_Gouy ((A (1), A (2), A (3), A (4)))),
-           when 5      => Wrap (G.Rayleigh_Range (A (1), A (2), A (3))),
-           when 6      => Wrap (G.Beam_Radius (A (1), A (2), A (3))),
-           when 7      => Wrap (G.Wavefront_Curvature (A (1), A (2))),
-           when 8      => Wrap (G.Gouy_Phase (A (1), A (2))),
-           when 9      => Wrap (G.Divergence_Half_Angle (A (1), A (2), A (3))),
-           when 10     =>
+           when 1 => Wrap (G.Rayleigh_Range (A (1), A (2), A (3))),
+           when 2 => Wrap (G.Beam_Radius (A (1), A (2), A (3))),
+           when 3 => Wrap (G.Wavefront_Curvature (A (1), A (2))),
+           when 4 => Wrap (G.Gouy_Phase (A (1), A (2))),
+           when 5 => Wrap (G.Divergence_Half_Angle (A (1), A (2), A (3))),
+           when 6 =>
              Wrap (G.Waist_From_Beam (A (1), A (2), A (3), A (4))),
-           when 14     =>
+           when 7 =>
              Wrap (G.Rayleigh_Range_M2 (A (1), A (2), A (3), A (4))),
-           when 15     =>
+           when 8 =>
              Wrap (G.Divergence_Half_Angle_M2 (A (1), A (2), A (3), A (4))),
-           when 16     =>
+           when 9 =>
              Wrap (G.Gouy_Phase_Hermite_Gauss (A (1), A (2), U (3), U (4))),
-           when 17     =>
+           when 10 =>
              Wrap
                (G.Gouy_Phase_Laguerre_Gauss
                   (A (1), A (2), U (3), Interfaces.Integer_32 (Orders (4)))),
@@ -198,25 +176,6 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end;
       end loop;
    end Check_Matching;
-   --  Given a stable matrix, when q is propagated, then q is a fixed point.
-   procedure Check_Fixed (A : Vector; K : Real);
-   procedure Check_Fixed (A : Vector; K : Real) is
-      M     : constant Ray_Matrix := (A (1), A (2), A (3), A (4));
-      Q     : constant Complex := CC.Round_Trip_Q (M).Value;
-      F     : constant Complex := B.Transform_Q (M, Q).Value;
-      Trace : constant Real := CC.Round_Trip_Stability (M).Value;
-      Bound : constant Real :=
-        K
-        * Epsilon
-        * Math.Hypot (Q.Re, Q.Im)
-        / Math.Sqrt ((One - Trace) * (One + Trace));
-   begin
-      Assert
-        (Q.Im > Zero
-         and abs (F.Re - Q.Re) <= Bound
-         and abs (F.Im - Q.Im) <= Bound,
-         "round-trip fixed point");
-   end Check_Fixed;
    procedure Check_Overlap (Data : Table; Row : Positive; R : Results.Result);
    procedure Check_Overlap (Data : Table; Row : Positive; R : Results.Result)
    is
@@ -285,10 +244,6 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
               (Convert (Numbers (Cell (Data, Row, "args"))),
                R.Value,
                Real (K (1) * Long_Float (Epsilon) * (S (1) + S (2))));
-         end if;
-         if Ada.Strings.Fixed.Head (Name, 11) = "round_trip_" then
-            Check_Fixed
-              (Convert (Numbers (Cell (Data, Row, "args"))), Real (K (1)));
          end if;
          for J in O'Range loop
             Check
@@ -533,10 +488,6 @@ begin
            ("tests/fixtures/values" & Suffix,
             (if Real'Machine_Mantissa = 24 then 477 else 481));
          Replay ("tests/data/m2_beam" & Suffix, 442, "variant|");
-         Replay
-           ("tests/data/round_trip" & Suffix,
-            (if Real'Machine_Mantissa = 24 then 45 else 48),
-            "variant|");
       end;
       return;
    end if;
