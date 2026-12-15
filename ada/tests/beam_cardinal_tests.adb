@@ -66,14 +66,13 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
         V.Back_Principal_Point,
         V.Front_Nodal_Point,
         V.Back_Nodal_Point]);
-   function Pack is new Pack (Complex, B.Complex_Outcomes, Fields);
-   function Pack is new Pack (Waist, B.Waist_Outcomes, Fields);
-   function Pack is new Pack (Real, B.Scalar_Outcomes, Fields);
-   function Pack is new Pack (B.Distances, B.Distance_Outcomes, Fields);
-   function Pack is new Pack (Image, C.Image_Outcomes, Fields);
-   function Pack is new Pack (Ray_Matrix, C.Matrix_Outcomes, Fields);
-   function Pack is new Pack (T.Cardinal_Points, C.Cardinal_Outcomes, Fields);
-   function Evaluate (Name : String; A : Vector) return Outcomes.Result;
+   function Pack is new Pack (Complex, B.Complex_Results, Fields);
+   function Pack is new Pack (Waist, B.Waist_Results, Fields);
+   function Pack is new Pack (Real, B.Scalar_Results, Fields);
+   function Pack is new Pack (B.Distances, B.Distance_Results, Fields);
+   function Pack is new Pack (Image, C.Image_Results, Fields);
+   function Pack is new Pack (Ray_Matrix, C.Matrix_Results, Fields);
+   function Pack is new Pack (T.Cardinal_Points, C.Cardinal_Results, Fields);
    function Evaluate (Name : String; A : Vector) return Outcomes.Result is
       M : constant Ray_Matrix := (A (1), A (2), A (3), A (4));
    begin
@@ -97,7 +96,6 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    end Evaluate;
    function Convert (A : Number_Array) return Vector
    is ([for V of A => From_F64 (V)]);
-   procedure Matching (A : Vector; R : Output; Bound : Real);
    procedure Matching (A : Vector; R : Output; Bound : Real) is
       D1, D2 : Real;
    begin
@@ -105,7 +103,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          D1 := (if Branch = 1 then R (1) else 2.0 * A (3) - R (1));
          D2 := (if Branch = 1 then R (2) else 2.0 * A (3) - R (2));
          declare
-            W : constant B.Waist_Outcomes.Result :=
+            W : constant B.Waist_Results.Result :=
               B.Waist_After_System
                 ((1.0 - D2 / A (3),
                   D1 + D2 * (1.0 - D1 / A (3)),
@@ -124,7 +122,6 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end;
       end loop;
    end Matching;
-   procedure Row_Check (Data : Table; Row : Positive; Name : String);
    procedure Row_Check (Data : Table; Row : Positive; Name : String) is
       A       : constant Vector :=
         Convert (Numbers (Cell (Data, Row, "args")));
@@ -173,7 +170,6 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end loop;
       end if;
    end Row_Check;
-   procedure Replay (Path : String; Expected : Natural; Header : String := "");
    procedure Replay (Path : String; Expected : Natural; Header : String := "")
    is
       Data  : Table := Read (Path);
@@ -201,7 +197,6 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       end loop;
       Assert (Count = Expected, Path & " row count" & Count'Image);
    end Replay;
-   procedure Near (Got, Want : Output; Bound : Real := 64.0 * Epsilon);
    procedure Near (Got, Want : Output; Bound : Real := 64.0 * Epsilon) is
    begin
       for I in Got'Range loop
@@ -210,8 +205,6 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
             "property field" & I'Image);
       end loop;
    end Near;
-   procedure Expect_Error
-     (Name : String; A : Vector; Kind : Status_Kind; Input : String := "");
    procedure Expect_Error
      (Name : String; A : Vector; Kind : Status_Kind; Input : String := "")
    is
@@ -223,7 +216,6 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          and then (Kind = No_Value or else R.Failure.Name = Input),
          "error order: " & Name);
    end Expect_Error;
-   function V (Name : String; A : Vector) return Output;
    function V (Name : String; A : Vector) return Output is
       R : constant Outcomes.Result := Evaluate (Name, A);
    begin
