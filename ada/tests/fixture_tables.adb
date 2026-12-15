@@ -9,7 +9,6 @@ package body Fixture_Tables
   with SPARK_Mode => Off
 is
    function Split (Text : String; Separator : Character) return Fields.Vector;
-   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
    function Split (Text : String; Separator : Character) return Fields.Vector
    is
       Result : Fields.Vector;
@@ -25,38 +24,36 @@ is
       return Result;
    end Split;
 
-   procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
-      use type Ada.Containers.Count_Type;
-      Line_Text : constant String :=
-        (if Text'Length > 0 and then Text (Text'Last) = ASCII.CR
-         then Text (Text'First .. Text'Last - 1)
-         else Text);
-   begin
-      if Text'Length > 0 and then Text (Text'First) = '#' then
-         return;
-      end if;
-      declare
-         Parts : constant Fields.Vector := Split (Line_Text, ASCII.HT);
-      begin
-         if Data.Columns.Is_Empty then
-            Data.Columns := Parts;
-         elsif Parts.Length /= Data.Columns.Length then
-            raise Fixture_Error
-              with "fixture line" & Line'Image & ": bad field count";
-         else
-            Data.Rows.Append (Parts);
-         end if;
-      end;
-   end Add_Line;
-
    function Parse (Text : String) return Table is
+      use type Ada.Containers.Count_Type;
       Result : Table;
       Lines  : constant Fields.Vector := Split (Text, ASCII.LF);
    begin
       for Index in Lines.First_Index .. Lines.Last_Index loop
-         if Index < Lines.Last_Index or else Lines (Index) /= "" then
-            Add_Line (Result, Lines (Index), Index);
-         end if;
+         declare
+            Line    : constant String := Lines (Index);
+            Trimmed : constant String :=
+              (if Line'Length > 0 and then Line (Line'Last) = ASCII.CR
+               then Line (Line'First .. Line'Last - 1)
+               else Line);
+         begin
+            if not (Line'Length > 0 and then Line (Line'First) = '#')
+              and then (Index < Lines.Last_Index or else Line /= "")
+            then
+               declare
+                  Parts : constant Fields.Vector := Split (Trimmed, ASCII.HT);
+               begin
+                  if Result.Columns.Is_Empty then
+                     Result.Columns := Parts;
+                  elsif Parts.Length /= Result.Columns.Length then
+                     raise Fixture_Error
+                       with "fixture line" & Index'Image & ": bad field count";
+                  else
+                     Result.Rows.Append (Parts);
+                  end if;
+               end;
+            end if;
+         end;
       end loop;
       if Result.Columns.Is_Empty then
          raise Fixture_Error with "fixture has no header";
