@@ -1,0 +1,4 @@
+- Plan: switch release.yml publish-crate from OIDC to the CARGO_REGISTRY_TOKEN secret, and update the matching test in gate-prerequisites.mjs.
+- Done: edited release.yml (no id-token, no auth action, env secret on the publish step, new header comment).
+- Done: added checkReleaseToken() plus a pass test and a negative test (job-level token, second-step token) in gate-prerequisites.mjs.
+- Next: run node --test on gate-prerequisites.mjs, then tools/gate.sh.
