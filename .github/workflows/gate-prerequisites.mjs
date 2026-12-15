@@ -9,12 +9,12 @@ import test from 'node:test';
 const gatePath = resolve('tools/gate.sh');
 const gate = readFileSync(gatePath, 'utf8');
 const tools = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
+  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
+  'python3', 'qemu-aarch64', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
 ];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function temporary(run) {
   const dir = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
