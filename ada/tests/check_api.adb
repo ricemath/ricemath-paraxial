@@ -1,3 +1,4 @@
+with Ricemath_Paraxial.Lens;
 with Lens_Tests;
 with Gaussian_Tests;
 with Beam_Cardinal_Tests;
@@ -43,20 +44,28 @@ procedure Check_API with SPARK_Mode => Off is
    procedure Check_Gaussian (Test : in out Fixture);
    procedure Check_Gaussian (Test : in out Fixture) is
       pragma Unreferenced (Test);
-      package Lens_32 is new Lens_Tests (Float);
-      package Lens_64 is new Lens_Tests (Long_Float);
       procedure Single is new Gaussian_Tests (Float);
       procedure Double is new Gaussian_Tests (Long_Float);
    begin
       Single;
       Double;
+   end Check_Gaussian;
+   --  Given lens fixtures and Rust properties, when replayed, then both widths pass.
+   procedure Check_Lens (Test : in out Fixture);
+   procedure Check_Lens (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      package Lens_32 is new Lens_Tests (Float);
+      package Lens_64 is new Lens_Tests (Long_Float);
+   begin
       Lens_32.Check;
       Lens_64.Check;
-   end Check_Gaussian;
+   end Check_Lens;
    --  Given ordinary inputs, when widths differ, then results agree to 1e-5.
    procedure Check_Widths (Test : in out Fixture);
    procedure Check_Widths (Test : in out Fixture) is
       pragma Unreferenced (Test);
+      package L32 is new Ricemath_Paraxial.Lens (Float, Single);
+      package L64 is new Ricemath_Paraxial.Lens (Long_Float, Double);
       package B32 is new Ricemath_Paraxial.Beam (Float, Single);
       package B64 is new Ricemath_Paraxial.Beam (Long_Float, Double);
       package C32 is new Ricemath_Paraxial.Cardinal (Float, Single);
@@ -104,6 +113,24 @@ procedure Check_API with SPARK_Mode => Off is
          Close (P.Value.Back_Principal_Point, Q.Value.Back_Principal_Point);
          Close (P.Value.Front_Nodal_Point, Q.Value.Front_Nodal_Point);
          Close (P.Value.Back_Nodal_Point, Q.Value.Back_Nodal_Point);
+      end;
+      declare
+         M : constant Single.Ray_Matrix :=
+           L32.Thick_Lens_Matrix (0.2, -0.1, 0.05, 1.5, 1.0).Value;
+         N : constant Double.Ray_Matrix :=
+           L64.Thick_Lens_Matrix (0.2, -0.1, 0.05, 1.5, 1.0).Value;
+         I : constant Single.Image := L32.Thin_Lens_Image (0.5, 1.5).Value;
+         J : constant Double.Image := L64.Thin_Lens_Image (0.5, 1.5).Value;
+      begin
+         Close (M.A, N.A);
+         Close (M.B, N.B);
+         Close (M.C, N.C);
+         Close (M.D, N.D);
+         Close
+           (L32.Thick_Lens_Focal_Length (0.2, -0.1, 0.05, 1.5, 1.0).Value,
+            L64.Thick_Lens_Focal_Length (0.2, -0.1, 0.05, 1.5, 1.0).Value);
+         Close (I.Distance, J.Distance);
+         Close (I.Magnification, J.Magnification);
       end;
    end Check_Widths;
    procedure Check_Version (Test : in out Fixture);
@@ -317,6 +344,7 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Optics", Check_Beam_Cardinal'Access));
       Tests.Add_Test (Caller.Create ("Widths", Check_Widths'Access));
       Tests.Add_Test (Caller.Create ("Gaussian", Check_Gaussian'Access));
+      Tests.Add_Test (Caller.Create ("Lens", Check_Lens'Access));
       return Tests;
    end Suite;
 
