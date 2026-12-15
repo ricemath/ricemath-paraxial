@@ -4,3 +4,4 @@
 src/float.rs 1
 excel-xll/tests/harness.c 1
 excel-xll/tests/docs.c 1
+src/lib.rs 1

@@ -102,7 +102,13 @@ TSCONFIG_OPTIONS = {
 # Marker texts are built from parts, so that this file does not hold them itself.
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
-FORBID = "#![forbid(" + "unsafe_code)]"
+UNSAFE_POLICY = ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+                 '#![cfg_attr(feature = "simd", deny(unsafe_code))]')
+SIMD_MODULE = '''#[cfg(feature = "simd")]
+#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), expect(unsafe_code,
+reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"))]
+mod simd;'''
+
 ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)
 
 
@@ -150,8 +156,18 @@ def rule_1(root: pathlib.Path, faults: list[str]) -> None:
         if re.search(r"^\[lints\.", text, re.MULTILINE):
             faults.append(f"{rel}: has its own [lints.*] table")
     lib = root / "src" / "lib.rs"
-    if FORBID not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs " + FORBID)
+    text = lib.read_text(encoding="utf-8")
+    if UNSAFE_POLICY not in text:
+        faults.append("src/lib.rs: needs the feature-gated forbid and deny unsafe policy")
+    compact = lambda text: re.sub(r"\s+", "", text)
+    if compact(text).count(compact(SIMD_MODULE)) != 1:
+        faults.append("src/lib.rs: needs exactly one feature-gated SIMD module exception")
+    for path in files(root / "src", {".rs"}):
+        source = path.read_text(encoding="utf-8")
+        count = sum(kind == "expect" and "unsafe_code" in body.split("reason", 1)[0]
+                    for kind, body in attributes(source))
+        if count != (1 if path == lib else 0):
+            faults.append(f"{path.relative_to(root)}: unsafe_code exception outside mod simd")
 
 
 def rule_2(root: pathlib.Path, faults: list[str]) -> None:
@@ -313,6 +329,25 @@ def self_test() -> list[str]:
             (lib, lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
              'const _Y: u8 = 0;\n', "an expect that is not in the baseline"),
         ]
+        unsafe_changes = [
+            (copy / "src" / "batch.rs", lambda t: t +
+             '\n#[expect(unsafe_code, reason = "x")]\nconst _X: u8 = 0;\n',
+             "an unsafe exception in another file"),
+            (lib, lambda t: t.replace(UNSAFE_POLICY, '#![deny(unsafe_code)]'),
+             "the old deny policy"),
+            (lib, lambda t: t.replace('#[cfg(feature = "simd")]\n', ''),
+             "a missing SIMD feature guard"),
+            (lib, lambda t: t.replace('#![cfg_attr(feature = "simd", deny(unsafe_code))]', ''),
+             "a missing deny line"),
+        ]
+        for path, change, what in unsafe_changes:
+            before = path.read_text(encoding="utf-8")
+            path.write_text(change(before), encoding="utf-8")
+            faults = []
+            rule_1(copy, faults)
+            if not faults:
+                out.append(f"self-test: {what} is not found by the unsafe policy rule")
+            path.write_text(before, encoding="utf-8")
         for path, change, what in changes:
             before = path.read_text(encoding="utf-8")
             path.write_text(change(before), encoding="utf-8")

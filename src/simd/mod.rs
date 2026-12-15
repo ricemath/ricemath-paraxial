@@ -1,4 +1,4 @@
-//! Runtime selection; no_std always uses the scalar kernels.
+//! Runtime selection; `no_std` always uses the scalar kernels.
 
 use crate::{Error, Float};
 
