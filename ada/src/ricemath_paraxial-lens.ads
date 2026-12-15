@@ -41,7 +41,8 @@ package Ricemath_Paraxial.Lens with SPARK_Mode => Off is
    function Axial_Colour
      (Focal_Length, Abbe : Real) return Scalar_Results.Result;
    --  (P*V1/(V1-V2),-P*V2/(V1-V2)); P: inverse length; V: unitless.
-   --  Invalid_Input: nonfinite/zero inputs/equal V. No_Value: nonfinite fields.
+   --  Invalid_Input: nonfinite/zero inputs/equal V.
+   --  No_Value: nonfinite fields.
    function Achromat_Powers
      (Power, Abbe_1, Abbe_2 : Real) return Power_Results.Result;
    --  f*(p1-p2)/(V1-V2): length; p,V: unitless; either sign is allowed.
