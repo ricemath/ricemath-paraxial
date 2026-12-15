@@ -30,3 +30,5 @@ Octave passed again. The gate is now at the XLL cross-build and Wine harness, wi
 Wine still chooses /run/user/1000 despite XDG_RUNTIME_DIR. I am checking the declared Wine invocation for another runtime override; no protected source changes will be made.
 Wine ignores the tested process runtime overrides. I am testing a private mount namespace that maps the existing writable target directory over Wine's runtime path without changing the host filesystem.
 The namespace route is unavailable: this kernel disallows unprivileged namespaces. Wine cannot run with the sandbox's read-only /run/user/1000. I will verify the remaining non-Wine gate steps and report this environment limit, without changing gate or XLL code.
+Running the unchanged Office.js section separately, with the final GATE GREEN print excluded so it cannot imply the blocked Wine steps passed. Ada implementation and both-precision coverage are complete.
+Office.js type checking passed and lint checks are running. Final handoff will name the blocked Wine UDF harness and rare-status decoder, rather than claim GATE GREEN.
