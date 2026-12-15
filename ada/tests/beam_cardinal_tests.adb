@@ -1,3 +1,6 @@
+with Interfaces;
+with Ada.Strings.Fixed;
+with Ricemath_Paraxial.Gaussian;
 with AUnit.Assertions;  use AUnit.Assertions;
 with Fixture_Tables;    use Fixture_Tables;
 with Fixture_Replay;
@@ -11,6 +14,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    use T;
    package B is new Ricemath_Paraxial.Beam (Real, T);
    package C is new Ricemath_Paraxial.Cardinal (Real, T);
+   package G is new Ricemath_Paraxial.Gaussian (Real, T);
    type Vector is array (Positive range <>) of Real;
    type Cardinal_Field is
      (Power,
@@ -23,14 +27,14 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    subtype Output is Vector (1 .. 7);
    package Results is new Result_Types (Output);
    procedure Check is new Fixture_Replay.Check_Value (Real);
-   QL    : constant String := "transform_q";
-   WA    : constant String := "waist_after_system";
-   OV    : constant String := "mode_overlap";
-   MM    : constant String := "mode_matching_distances";
-   CP    : constant String := "cardinal_points";
-   SI    : constant String := "system_image";
-   MC    : constant String := "matrix_from_cardinal";
-   Names : constant Fixture_Tables.Fields.Vector :=
+   QL             : constant String := "transform_q";
+   WA             : constant String := "waist_after_system";
+   OV             : constant String := "mode_overlap";
+   MM             : constant String := "mode_matching_distances";
+   CP             : constant String := "cardinal_points";
+   SI             : constant String := "system_image";
+   MC             : constant String := "matrix_from_cardinal";
+   Names          : constant Fixture_Tables.Fields.Vector :=
      Parse
        (QL & "|" & WA & "|" & OV & "|" & MM & "|" & CP & "|" & SI & "|" & MC,
         '|')
@@ -74,9 +78,51 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    function Pack_Result is new Pack (Ray_Matrix, C.Matrix_Results, Fields);
    function Pack_Result is new
      Pack (T.Cardinal_Points, C.Cardinal_Results, Fields);
+   function Wrap is new Pack (Real, G.Scalar_Results, Fields);
+   function Wrap is new Pack (Waist, G.Waist_Results, Fields);
+   Gaussian_Names : constant Fixture_Tables.Fields.Vector :=
+     Parse
+       ("rayleigh_range|beam_radius|"
+        & "wavefront_curvature|gouy_phase|"
+        & "divergence_half_angle|waist_from_beam|"
+        & "rayleigh_range_m2|"
+        & "divergence_half_angle_m2|gouy_phase_hermite_gauss|"
+        & "gouy_phase_laguerre_gauss",
+        '|')
+       .Columns;
+   function Evaluate_Gaussian
+     (N : String; A : Vector; Orders : Number_Array) return Results.Result;
+   function Evaluate_Gaussian
+     (N : String; A : Vector; Orders : Number_Array) return Results.Result
+   is
+      function U (I : Positive) return Interfaces.Unsigned_32
+      is (Interfaces.Unsigned_32 (Orders (I)));
+   begin
+      return
+        (case Gaussian_Names.Find_Index (N) is
+           when 1      => Wrap (G.Rayleigh_Range (A (1), A (2), A (3))),
+           when 2      => Wrap (G.Beam_Radius (A (1), A (2), A (3))),
+           when 3      => Wrap (G.Wavefront_Curvature (A (1), A (2))),
+           when 4      => Wrap (G.Gouy_Phase (A (1), A (2))),
+           when 5      => Wrap (G.Divergence_Half_Angle (A (1), A (2), A (3))),
+           when 6      =>
+             Wrap (G.Waist_From_Beam (A (1), A (2), A (3), A (4))),
+           when 7      =>
+             Wrap (G.Rayleigh_Range_M2 (A (1), A (2), A (3), A (4))),
+           when 8      =>
+             Wrap (G.Divergence_Half_Angle_M2 (A (1), A (2), A (3), A (4))),
+           when 9      =>
+             Wrap (G.Gouy_Phase_Hermite_Gauss (A (1), A (2), U (3), U (4))),
+           when 10     =>
+             Wrap
+               (G.Gouy_Phase_Laguerre_Gauss
+                  (A (1), A (2), U (3), Interfaces.Integer_32 (Orders (4)))),
+           when others => raise Fixture_Error);
+   end Evaluate_Gaussian;
    function Evaluate (Name : String; A : Vector) return Results.Result;
    function Evaluate (Name : String; A : Vector) return Results.Result is
-      M : constant Ray_Matrix := (A (1), A (2), A (3), A (4));
+      function M return Ray_Matrix
+      is ((A (1), A (2), A (3), A (4)));
    begin
       return
         (if Name = QL
@@ -128,17 +174,43 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end;
       end loop;
    end Check_Matching;
+   procedure Check_Overlap (Data : Table; Row : Positive; R : Results.Result);
+   procedure Check_Overlap (Data : Table; Row : Positive; R : Results.Result)
+   is
+      A         : constant Vector :=
+        Convert (Numbers (Cell (Data, Row, "args")));
+      Reverse_Q : constant Results.Result :=
+        Evaluate (OV, [A (3), A (4), A (1), A (2)]);
+      Self      : constant Results.Result :=
+        Evaluate (OV, [A (1), A (2), A (1), A (2)]);
+   begin
+      Assert
+        (Reverse_Q.Success and then Self.Success,
+         "overlap properties succeed");
+      Assert
+        (abs (R.Value (1) - Reverse_Q.Value (1)) <= 8.0 * Epsilon
+         and abs (Self.Value (1) - One) <= 8.0 * Epsilon
+         and R.Value (1) > Zero
+         and R.Value (1) <= One,
+         "overlap symmetry, identity and bounds");
+   end Check_Overlap;
    procedure Check_Row (Data : Table; Row : Positive; Name : String);
    procedure Check_Row (Data : Table; Row : Positive; Name : String) is
       R       : constant Results.Result :=
-        Evaluate (Name, Convert (Numbers (Cell (Data, Row, "args"))));
+        (if Gaussian_Only
+         then
+           Evaluate_Gaussian
+             (Name,
+              Convert (Numbers (Cell (Data, Row, "args"))),
+              Numbers (Cell (Data, Row, "args")))
+         else Evaluate (Name, Convert (Numbers (Cell (Data, Row, "args")))));
       Err     : constant String := Cell (Data, Row, "error");
       O       : constant Number_Array := Numbers (Cell (Data, Row, "o"));
       S       : constant Number_Array := Numbers (Cell (Data, Row, "scale"));
       K       : constant Number_Array := Numbers (Cell (Data, Row, "k"));
       X       : constant Number_Array := Numbers (Cell (Data, Row, "x"));
       Variant : constant String :=
-        (if Name = QL or Name = WA or Name = CP
+        (if Gaussian_Only or Name = QL or Name = WA or Name = CP
          then Cell (Data, Row, "variant")
          else "");
       Index   : Positive := 1;
@@ -155,28 +227,15 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       else
          if Name = CP then
             Index := Cardinal_Field'Pos (Cardinal_Field'Value (Variant)) + 1;
-         elsif Variant = "im" or Variant = "position" then
+         elsif Variant = "im"
+           or Variant = "position"
+           or Variant = "mirror_2"
+           or Ada.Strings.Fixed.Tail (Variant, 3) = ".im"
+         then
             Index := 2;
          end if;
          if Name = OV then
-            declare
-               A         : constant Vector :=
-                 Convert (Numbers (Cell (Data, Row, "args")));
-               Reverse_Q : constant Results.Result :=
-                 Evaluate (OV, [A (3), A (4), A (1), A (2)]);
-               Self      : constant Results.Result :=
-                 Evaluate (OV, [A (1), A (2), A (1), A (2)]);
-            begin
-               Assert
-                 (Reverse_Q.Success and then Self.Success,
-                  "overlap properties succeed");
-               Assert
-                 (abs (R.Value (1) - Reverse_Q.Value (1)) <= 8.0 * Epsilon
-                  and abs (Self.Value (1) - One) <= 8.0 * Epsilon
-                  and R.Value (1) > Zero
-                  and R.Value (1) <= One,
-                  "overlap symmetry, identity and bounds");
-            end;
+            Check_Overlap (Data, Row, R);
          end if;
          if Name = MM then
             Check_Matching
@@ -208,7 +267,9 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
            Parse
              ("function|"
               & (if Header = "|" then "" else Header)
-              & "args|error|o|scale|k|x",
+              & "args|error|o|"
+              & (if Gaussian_Only then "o_dec|" else "")
+              & "scale|k|x",
               '|')
              .Columns;
       end if;
@@ -216,7 +277,10 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          declare
             Name : constant String := Cell (Data, Row, "function");
          begin
-            if Names.Contains (Name) then
+            if (if Gaussian_Only
+                then Gaussian_Names.Contains (Name)
+                else Names.Contains (Name))
+            then
                Count := Count + 1;
                Check_Row (Data, Row, Name);
             end if;
@@ -413,6 +477,18 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       end loop;
    end Optical_Identities;
 begin
+   if Gaussian_Only then
+      declare
+         Suffix : constant String :=
+           (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
+      begin
+         Replay
+           ("tests/fixtures/values" & Suffix,
+            (if Real'Machine_Mantissa = 24 then 296 else 300));
+         Replay ("tests/data/m2_beam" & Suffix, 442, "variant|");
+      end;
+      return;
+   end if;
    Product_Cases;
    Optical_Identities;
    Signed_And_Ordered;

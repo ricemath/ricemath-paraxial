@@ -1,3 +1,4 @@
+with Gaussian_Tests;
 with Beam_Cardinal_Tests;
 with Ricemath_Paraxial.Beam;
 with Ricemath_Paraxial.Cardinal;
@@ -38,6 +39,15 @@ procedure Check_API with SPARK_Mode => Off is
       Single;
       Double;
    end Check_Beam_Cardinal;
+   procedure Check_Gaussian (Test : in out Fixture);
+   procedure Check_Gaussian (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      procedure Single is new Gaussian_Tests (Float);
+      procedure Double is new Gaussian_Tests (Long_Float);
+   begin
+      Single;
+      Double;
+   end Check_Gaussian;
    --  Given ordinary inputs, when widths differ, then results agree to 1e-5.
    procedure Check_Widths (Test : in out Fixture);
    procedure Check_Widths (Test : in out Fixture) is
@@ -301,6 +311,7 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Replay bounds", Check_Replay'Access));
       Tests.Add_Test (Caller.Create ("Optics", Check_Beam_Cardinal'Access));
       Tests.Add_Test (Caller.Create ("Widths", Check_Widths'Access));
+      Tests.Add_Test (Caller.Create ("Gaussian", Check_Gaussian'Access));
       return Tests;
    end Suite;
 
