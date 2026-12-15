@@ -1,3 +1,6 @@
+with Beam_Cardinal_Tests;
+with Ricemath_Paraxial.Beam;
+with Ricemath_Paraxial.Cardinal;
 with Fixture_Tables;
 with Fixture_Replay;
 with Ada.Exceptions;
@@ -26,6 +29,68 @@ procedure Check_API with SPARK_Mode => Off is
 
    use Fixtures;
 
+   procedure Check_Beam_Cardinal (Test : in out Fixture);
+   procedure Check_Beam_Cardinal (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      procedure Single is new Beam_Cardinal_Tests (Float);
+      procedure Double is new Beam_Cardinal_Tests (Long_Float);
+   begin
+      Single;
+      Double;
+   end Check_Beam_Cardinal;
+   --  Given ordinary inputs, when widths differ, then results agree to 1e-5.
+   procedure Check_Widths (Test : in out Fixture);
+   procedure Check_Widths (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      package B32 is new Ricemath_Paraxial.Beam (Float, Single);
+      package B64 is new Ricemath_Paraxial.Beam (Long_Float, Double);
+      package C32 is new Ricemath_Paraxial.Cardinal (Float, Single);
+      package C64 is new Ricemath_Paraxial.Cardinal (Long_Float, Double);
+      procedure Close (X : Float; Y : Long_Float);
+      procedure Close (X : Float; Y : Long_Float) is
+      begin
+         Assert
+           (abs (Long_Float (X) - Y) <= 1.0e-5 * abs Y, "f32 agrees with f64");
+      end Close;
+   begin
+      for I in 1 .. 2 loop
+         declare
+            M : constant Double.Ray_Matrix :=
+              (if I = 1 then (1.0, 0.0, -0.5, 1.0) else (1.0, 0.4, 0.0, 1.0));
+            X : constant B32.Complex_Results.Result :=
+              B32.Transform_Q
+                ((Float (M.A), Float (M.B), Float (M.C), Float (M.D)),
+                 (0.3, 1.2));
+            Y : constant B64.Complex_Results.Result :=
+              B64.Transform_Q (M, (0.3, 1.2));
+         begin
+            Close (X.Value.Re, Y.Value.Re);
+            Close (X.Value.Im, Y.Value.Im);
+         end;
+      end loop;
+      declare
+         X : constant B32.Waist_Results.Result :=
+           B32.Waist_After_System
+             ((1.0, 0.0, -10.0, 1.0), (0.001, -0.02), 1.0e-6, 1.0, 1.0);
+         Y : constant B64.Waist_Results.Result :=
+           B64.Waist_After_System
+             ((1.0, 0.0, -10.0, 1.0), (0.001, -0.02), 1.0e-6, 1.0, 1.0);
+         P : constant C32.Cardinal_Results.Result :=
+           C32.Cardinal_Points ((0.75, 0.125, -2.0, 0.5), 1.0, 1.5);
+         Q : constant C64.Cardinal_Results.Result :=
+           C64.Cardinal_Points ((0.75, 0.125, -2.0, 0.5), 1.0, 1.5);
+      begin
+         Close (X.Value.Radius, Y.Value.Radius);
+         Close (X.Value.Position, Y.Value.Position);
+         Close (P.Value.Power, Q.Value.Power);
+         Close (P.Value.Front_Focal_Point, Q.Value.Front_Focal_Point);
+         Close (P.Value.Back_Focal_Point, Q.Value.Back_Focal_Point);
+         Close (P.Value.Front_Principal_Point, Q.Value.Front_Principal_Point);
+         Close (P.Value.Back_Principal_Point, Q.Value.Back_Principal_Point);
+         Close (P.Value.Front_Nodal_Point, Q.Value.Front_Nodal_Point);
+         Close (P.Value.Back_Nodal_Point, Q.Value.Back_Nodal_Point);
+      end;
+   end Check_Widths;
    procedure Check_Version (Test : in out Fixture);
    procedure Check_Errors (Test : in out Fixture);
    procedure Check_Constants (Test : in out Fixture);
@@ -234,6 +299,8 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Constants", Check_Constants'Access));
       Tests.Add_Test (Caller.Create ("Fixture reader", Check_Reader'Access));
       Tests.Add_Test (Caller.Create ("Replay bounds", Check_Replay'Access));
+      Tests.Add_Test (Caller.Create ("Optics", Check_Beam_Cardinal'Access));
+      Tests.Add_Test (Caller.Create ("Widths", Check_Widths'Access));
       return Tests;
    end Suite;
 

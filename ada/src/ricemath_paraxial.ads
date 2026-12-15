@@ -38,11 +38,12 @@ is
    generic
       type Value_Type is private;
    package Result_Types is
+      --  No defaults: returned errors use their actual string lengths.
       type Result
-        (Success       : Boolean := True;
-         Kind          : Status_Kind := No_Value;
-         Name_Length   : Natural := 0;
-         Reason_Length : Natural := 0)
+        (Success       : Boolean;
+         Kind          : Status_Kind;
+         Name_Length   : Natural;
+         Reason_Length : Natural)
       is record
          case Success is
             when True =>
@@ -52,6 +53,8 @@ is
                Failure : Error (Kind, Name_Length, Reason_Length);
          end case;
       end record;
+      function Fail (E : Error) return Result
+      is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
    end Result_Types;
 
    generic

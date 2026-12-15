@@ -6,6 +6,29 @@ is
    use Types;
    package Functions is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
+   function Finite (M : Ray_Matrix) return Boolean
+   is (Is_Finite (M.A)
+       and Is_Finite (M.B)
+       and Is_Finite (M.C)
+       and Is_Finite (M.D));
+   function Check_Matrix (M : Ray_Matrix) return Error
+   is (if Finite (M)
+       then None ("")
+       else Invalid ("m", "each element must be finite"));
+   function Check
+     (Name : String; V : Real; Positive : Boolean := True) return Error
+   is (if not Is_Finite (V)
+       then Invalid (Name, "must be finite")
+       elsif Positive and V <= Zero
+       then Invalid (Name, "must be greater than 0")
+       else None (""));
+   function Check_Waist (W : Waist) return Error
+   is (if not (Is_Finite (W.Radius) and W.Radius > Zero)
+       then Invalid ("waist", "the radius must be finite and greater than 0")
+       elsif not Is_Finite (W.Position)
+       then Invalid ("waist", "the position must be finite")
+       else None (""));
+
    function Sqrt (Value : Real) return Real is
    begin
       if Is_NaN (Value) or else Value < Zero then
