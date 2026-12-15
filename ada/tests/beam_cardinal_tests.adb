@@ -26,6 +26,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    is ((True, No_Value, 0, 0, V & Vector'(1 .. 7 - V'Length => 0.0)));
    function Bad (E : Error) return Results.Result
    is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
+   subtype Scalar_Result is B.Scalar_Results.Result;
+   subtype Cardinal_Result is C.Cardinal_Results.Result;
    function Evaluate (Name : String; A : Vector) return Results.Result;
    function Evaluate (Name : String; A : Vector) return Results.Result is
       M : constant Ray_Matrix := (A (1), A (2), A (3), A (4));
@@ -52,7 +54,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end;
       elsif Name = OV then
          declare
-            R : constant B.Scalar_Results.Result :=
+            R : constant Scalar_Result :=
               B.Mode_Overlap ((A (1), A (2)), (A (3), A (4)));
          begin
             return
@@ -72,7 +74,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end;
       elsif Name = CP then
          declare
-            R : constant C.Cardinal_Results.Result :=
+            R : constant Cardinal_Result :=
               C.Cardinal_Points (M, A (5), A (6));
          begin
             if not R.Success then

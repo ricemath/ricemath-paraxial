@@ -244,8 +244,7 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Constants", Check_Constants'Access));
       Tests.Add_Test (Caller.Create ("Fixture reader", Check_Reader'Access));
       Tests.Add_Test (Caller.Create ("Replay bounds", Check_Replay'Access));
-      Tests.Add_Test
-        (Caller.Create ("Beam and cardinal", Check_Beam_Cardinal'Access));
+      Tests.Add_Test (Caller.Create ("Optics", Check_Beam_Cardinal'Access));
       return Tests;
    end Suite;
 

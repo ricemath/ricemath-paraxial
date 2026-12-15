@@ -7,16 +7,15 @@ package Ricemath_Paraxial.Cardinal with SPARK_Mode => Off is
    package Image_Results is new Result_Types (Types.Image);
    package Matrix_Results is new Result_Types (Types.Ray_Matrix);
    --  r=n_in/n_out; P=-n_out*C; F=D/C; F'=-A/C; H=(D-r)/C;
-   --  H'=(1-A)/C; N=(D-1)/C; N'=(r-A)/C. Coordinates: length; P:
-   --  inverse length.
+   --  H'=(1-A)/C; N=(D-1)/C; N'=(r-A)/C; points: length; P: inverse length.
    --  Invalid_Input: nonfinite m or nonpositive/nonfinite indices.
-   --  No_Value: C=0 or nonfinite result; no determinant check.
+   --  No_Value: C=0 or nonfinite result.
    function Cardinal_Points
      (M : Types.Ray_Matrix; Index_In, Index_Out : Real)
       return Cardinal_Results.Result;
    --  distance=-(A*s+B)/(C*s+D); magnification=det(m)/(C*s+D).
-   --  One length unit; s positive before input, image positive after output.
-   --  Invalid_Input: nonfinite m/s. No_Value: infinite image or overflow.
+   --  Lengths: s positive before input, image positive after output.
+   --  Invalid_Input: nonfinite m/s. No_Value: infinite image/result.
    function System_Image
      (M : Types.Ray_Matrix; Object_Distance : Real)
       return Image_Results.Result;
