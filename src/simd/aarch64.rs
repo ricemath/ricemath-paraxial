@@ -12,8 +12,8 @@ use crate::{Error, Float, divergence_half_angle, rayleigh_range};
 // Float is sealed to f32 and f64, distinguished by MANTISSA_DIGITS.
 macro_rules! lanes {
     ($name:ident, $t:ty, $n:literal, $load:ident, $store:ident, $splat:ident, $mul:ident, $div:ident) => {
-            #[target_feature(enable = "neon")]
-            unsafe fn $name<T: Float>(
+        #[target_feature(enable = "neon")]
+        unsafe fn $name<T: Float>(
             inputs: [&[T]; 3],
             output: &mut [Result<T, Error>],
             rayleigh: bool,

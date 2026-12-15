@@ -90,7 +90,11 @@ pub fn divergence_half_angle_batch<T: Float>(
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return if cfg!(target_arch = "aarch64") { "neon" } else { "avx2" };
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }
