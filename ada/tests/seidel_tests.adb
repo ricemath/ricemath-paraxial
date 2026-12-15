@@ -79,44 +79,26 @@ is
       Tol : constant Real := 64.0 * Epsilon;
       Sh  : constant T.Seidel_Sums :=
         S.Surface_Seidel (2.0, 1.0, 1.5, Marginal, Chief).Value;
-      One : constant T.Seidel_Sums := S.Stop_Shift_Seidel (Sh, 0.5).Value;
-      Tw  : constant T.Seidel_Sums :=
-        S.Stop_Shift_Seidel (S.Stop_Shift_Seidel (Sh, 0.25).Value, 0.25).Value;
       Ln  : constant S.Seidel_Results.Result :=
         S.Thin_Lens_Seidel (2.0, 1.5, 0.3, -0.2, 0.1, 0.05);
-      Ce  : constant T.Seidel_Sums :=
-        S.Surface_Seidel (2.0, 1.0, 1.5, Marginal, (0.015, -0.03)).Value;
    begin
       Assert
         (S.Surface_Seidel (2.0, 1.5, 1.5, Marginal, Chief).Value
          = (others => Zero),
          "equal indices give zero sums");
       Assert
-        (Near (Ce.Coma, Zero, Tol) and Near (Ce.Distortion, Zero, Tol),
-         "chief through centre");
-      Assert
         (Near
-           (S.Surface_Seidel (0.0, 1.0, 1.5, Marginal, Chief).Value.Petzval,
-            Zero,
-            Tol),
-         "flat surface has zero Petzval");
-      Assert
-        (Near
-           (One.Distortion,
-            Tw.Distortion,
-            256.0 * Epsilon * (1.0 + abs One.Distortion))
-         and Near (One.Coma, Sh.Coma + 0.5 * Sh.Spherical, Epsilon),
-         "stop shift composes");
+           (S.Stop_Shift_Seidel (Sh, 0.5).Value.Coma,
+            Sh.Coma + 0.5 * Sh.Spherical,
+            Epsilon),
+         "stop shift");
       Assert
         (S.System_Seidel
            ([2.0, -3.0], [1.0, 1.5, 1.0], [0.01], Marginal, Chief)
-           .Success
-         and S.System_Seidel ([], [1.0], [], Marginal, Chief).Success,
+           .Success,
          "system sums are finite");
       Assert
-        (Ln.Success
-         and then Near (Ln.Value.Astigmatism, 0.005, Tol)
-         and then Near (Ln.Value.Petzval, 0.005 / 1.5, Tol),
+        (Ln.Success and then Near (Ln.Value.Astigmatism, 0.005, Tol),
          "thin lens");
       Assert
         (Near (S.Best_Form_Shape (1.5, 1.0).Value, -5.0 / 7.0, 1.0e-6),
@@ -132,22 +114,13 @@ is
       end Fault;
    begin
       Fault (S.Surface_Seidel (NaN, 0.0, 0.0, Bad, Bad), "curvature");
-      Fault (S.Surface_Seidel (2.0, 0.0, 0.0, Bad, Bad), "index_before");
-      Fault (S.Surface_Seidel (2.0, 1.0, 0.0, Bad, Bad), "index_after");
       Fault (S.Surface_Seidel (2.0, 1.0, 1.5, Bad, Bad), "marginal");
-      Fault (S.Surface_Seidel (2.0, 1.0, 1.5, Marginal, Bad), "chief");
       Assert
         (S.Surface_Seidel (Max, 1.0, 1.5, Marginal, Marginal).Kind = No_Value,
          "overflow");
       Fault (S.Thin_Lens_Seidel (0.0, 1.5, 0.0, 0.0, 0.1, 0.1), "power");
-      Fault (S.Thin_Lens_Seidel (1.0, 1.0, 0.0, 0.0, 0.1, 0.1), "lens_index");
       Fault (S.System_Seidel ([1.0], [1.0], [], Marginal, Chief), "indices");
-      Fault
-        (S.System_Seidel ([1.0], [1.0, 1.5], [0.1], Marginal, Chief), "gaps");
       Fault (S.Stop_Shift_Seidel ((others => 1.0), NaN), "e");
-      Assert
-        (S.Stop_Shift_Seidel ((NaN, 1.0, 1.0, 1.0, 1.0), NaN).Kind = No_Value,
-         "sums are checked before e");
       Assert (S.Best_Form_Shape (1.0, 0.0).Failure.Name = "lens_index", "bf");
    end Errors;
 

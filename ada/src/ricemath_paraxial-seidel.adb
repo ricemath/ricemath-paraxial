@@ -57,6 +57,8 @@ is
       Du  : constant Real := A * Dn2 - (H * C) * Dn;
       Lag : constant Real := Ab * H - A * Hb;
       Hab : constant Real := H * Ab;
+      V5  : constant Real :=
+        Ab * Hb * C * ((Hab + Hab) - Hb * A) * Dn - Ab * Ab * Ab * H * Dn2;
    begin
       if E.Reason_Length > 0 then
          return Seidel_Results.Fail (E);
@@ -67,12 +69,7 @@ is
             -(A * Ab * H * Du),
             -(Ab * Ab * H * Du),
             -(Lag * Lag * C * Dn),
-            Ab
-            * Hb
-            * C
-            * ((Hab + Hab) - Hb * A)
-            * Dn
-            - Ab * Ab * Ab * H * Dn2));
+            V5));
    end Surface_Seidel;
 
    --  Trace one ray through the interface matrix, then the gap matrix.
