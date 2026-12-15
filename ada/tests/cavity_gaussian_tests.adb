@@ -1,6 +1,7 @@
 with AUnit.Assertions;  use AUnit.Assertions;
 with Interfaces;
 with Ada.Strings.Fixed;
+with Ada.Characters.Handling;
 with Fixture_Tables;    use Fixture_Tables;
 with Fixture_Replay;
 with Ricemath_Paraxial; use Ricemath_Paraxial;
@@ -44,27 +45,20 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
    function P is new Pack (Waist, C.Waist_Results, Fields);
    function P is new Pack (Complex, C.Complex_Results, Fields);
    function P is new Pack (C.Spots, C.Spot_Results, Fields);
-   Names : constant Fixture_Tables.Fields.Vector :=
-     Parse
-       ("g_parameter|cavity_waist|mirror_spot_radii|gouy_phase_one_pass|"
-        & "rayleigh_range|beam_radius|wavefront_curvature|gouy_phase|"
-        & "divergence_half_angle|waist_from_beam",
-        '|')
-       .Columns;
    type Function_Name is
      (g_parameter,
       cavity_waist,
       mirror_spot_radii,
       gouy_phase_one_pass,
-      round_trip_stability,
-      round_trip_q,
-      round_trip_gouy,
       rayleigh_range,
       beam_radius,
       wavefront_curvature,
       gouy_phase,
       divergence_half_angle,
       waist_from_beam,
+      round_trip_stability,
+      round_trip_q,
+      round_trip_gouy,
       rayleigh_range_m2,
       divergence_half_angle_m2,
       gouy_phase_hermite_gauss,
@@ -148,7 +142,10 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
       for Row in 1 .. Natural (Data.Rows.Length) loop
          declare
             N        : constant String := Cell (Data, Row, "function");
-            Selected : constant Boolean := Extra or Names.Contains (N);
+            Selected : constant Boolean :=
+              Extra
+              or else (for some F in g_parameter .. waist_from_beam =>
+                         Ada.Characters.Handling.To_Lower (F'Image) = N);
          begin
             if Selected then
                Count := Count + 1;

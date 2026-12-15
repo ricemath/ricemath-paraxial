@@ -57,24 +57,22 @@ is
       R                : constant Term_Results.Result :=
         Factors (Length, Curvature_1, Curvature_2, Wavelength);
       Radius, Position : Real;
+      T                : Terms;
    begin
       if not R.Success then
          return Waist_Results.Fail (R.Failure);
       end if;
-      declare
-         T : constant Terms := R.Value;
-      begin
-         if T.Confocal then
-            Radius := Sqrt (((Wavelength * Length) / Pi) * Half);
-            Position := Length * Half;
-         else
-            Radius :=
-              Sqrt
-                (((Wavelength * Length) / Pi)
-                 * ((Sqrt (T.P) * Sqrt (T.Q)) / abs T.Den));
-            Position := (Length * (T.G2 * T.U1)) / T.Den;
-         end if;
-      end;
+      T := R.Value;
+      if T.Confocal then
+         Radius := Sqrt (((Wavelength * Length) / Pi) * Half);
+         Position := Length * Half;
+      else
+         Radius :=
+           Sqrt
+             (((Wavelength * Length) / Pi)
+              * ((Sqrt (T.P) * Sqrt (T.Q)) / abs T.Den));
+         Position := (Length * (T.G2 * T.U1)) / T.Den;
+      end if;
       return Value (Waist'(Radius, Position));
    end Cavity_Waist;
    function Mirror_Spot_Radii
@@ -84,22 +82,20 @@ is
       R                : constant Term_Results.Result :=
         Factors (Length, Curvature_1, Curvature_2, Wavelength);
       K, First, Second : Real;
+      T                : Terms;
    begin
       if not R.Success then
          return Spot_Results.Fail (R.Failure);
       end if;
       K := (Wavelength * Length) / Pi;
-      declare
-         T : constant Terms := R.Value;
-      begin
-         if T.Confocal then
-            First := Sqrt (K);
-            Second := First;
-         else
-            First := Sqrt (K * Sqrt (T.G2 / (T.G1 * T.Q)));
-            Second := Sqrt (K * Sqrt (T.G1 / (T.G2 * T.Q)));
-         end if;
-      end;
+      T := R.Value;
+      if T.Confocal then
+         First := Sqrt (K);
+         Second := First;
+      else
+         First := Sqrt (K * Sqrt (T.G2 / (T.G1 * T.Q)));
+         Second := Sqrt (K * Sqrt (T.G1 / (T.G2 * T.Q)));
+      end if;
       if not (Is_Finite (First) and Is_Finite (Second)) then
          return Spot_Results.Fail (Nonfinite);
       end if;
