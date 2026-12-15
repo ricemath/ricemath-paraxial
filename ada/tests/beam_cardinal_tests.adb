@@ -26,8 +26,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    is ((True, No_Value, 0, 0, V & Vector'(1 .. 7 - V'Length => 0.0)));
    function Bad (E : Error) return Results.Result
    is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
-   subtype Scalar_Result is B.Scalar_Results.Result;
-   subtype Cardinal_Result is C.Cardinal_Results.Result;
+   subtype SR is B.SRs.Result;
+   subtype CR is C.CRs.Result;
    function Evaluate (Name : String; A : Vector) return Results.Result;
    function Evaluate (Name : String; A : Vector) return Results.Result is
       M : constant Ray_Matrix := (A (1), A (2), A (3), A (4));
@@ -54,8 +54,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end;
       elsif Name = OV then
          declare
-            R : constant Scalar_Result :=
-              B.Mode_Overlap ((A (1), A (2)), (A (3), A (4)));
+            R : constant SR := B.Mode_Overlap ((A (1), A (2)), (A (3), A (4)));
          begin
             return
               (if R.Success
@@ -74,8 +73,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end;
       elsif Name = CP then
          declare
-            R : constant Cardinal_Result :=
-              C.Cardinal_Points (M, A (5), A (6));
+            R : constant CR := C.Cardinal_Points (M, A (5), A (6));
          begin
             if not R.Success then
                return Bad (R.Failure);
@@ -330,11 +328,9 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          R := Value (MC, [P, -0.25, 0.125, 1.0, 1.5]);
          M := (R (1), R (2), R (3), R (4));
          Points := Value (CP, [M.A, M.B, M.C, M.D, 1.0, 1.5]);
-         Assert (abs (Points (1) - P) <= 64.0 * Epsilon, "power round trip");
-         Assert
-           (abs (Points (4) + 0.25) <= 64.0 * Epsilon, "front round trip");
-         Assert
-           (abs (Points (5) - 0.125) <= 64.0 * Epsilon, "back round trip");
+         Assert (abs (Points (1) - P) <= 64.0 * Epsilon, "power");
+         Assert (abs (Points (4) + 0.25) <= 64.0 * Epsilon, "front H");
+         Assert (abs (Points (5) - 0.125) <= 64.0 * Epsilon, "back H");
          Assert
            (abs (M.A * M.D - M.B * M.C - 1.0 / 1.5) <= 64.0 * Epsilon,
             "determinant");
