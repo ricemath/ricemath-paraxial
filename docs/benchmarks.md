@@ -17,20 +17,26 @@ Each value is nanoseconds per element, the best of five timings. The input is `f
 The column "scalar kernel" is the batch call without the feature `simd`.
 The column "SIMD kernel" is the batch call with the feature `simd`.
 
-- Processor family: Intel Xeon (Broadwell), x86-64 with AVX2. The SIMD kernel is `avx2`.
-- Compiler: rustc 1.100.1.
+- Processor family: 11th Gen Intel Core (Tiger Lake), x86-64 with AVX2. The SIMD kernel is `avx2`.
+- Compiler: rustc 1.100.0 (0ef1bc386 2026-11-09).
 - ARM64 (NEON) is not measured here.
 
 | function | n | scalar loop | scalar kernel | SIMD kernel |
 | --- | --- | --- | --- | --- |
-| rayleigh_range | 64 | 12.48 | 14.42 | 9.24 |
-| rayleigh_range | 1000 | 11.67 | 13.90 | 6.38 |
-| rayleigh_range | 100000 | 12.40 | 15.74 | 6.98 |
-| divergence_half_angle | 64 | 10.91 | 14.46 | 8.71 |
-| divergence_half_angle | 1000 | 11.80 | 12.78 | 6.40 |
-| divergence_half_angle | 100000 | 11.35 | 14.55 | 6.99 |
+| rayleigh_range | 64 | 8.36 | 10.33 | 9.61 |
+| rayleigh_range | 1000 | 8.45 | 10.63 | 15.91 |
+| rayleigh_range | 100000 | 22.80 | 13.69 | 6.15 |
+| divergence_half_angle | 64 | 9.10 | 9.21 | 9.56 |
+| divergence_half_angle | 1000 | 8.66 | 9.55 | 6.74 |
+| divergence_half_angle | 100000 | 9.28 | 10.24 | 7.54 |
 
-The gain is smaller than the width of the vector. The SIMD batch is about 1.6 to 1.9 times faster than the scalar loop at 1000 and 100000 elements. At 64 elements it is about 1.2 to 1.3 times faster. The scalar kernel is a little slower than the plain loop, because it also stores `Result` values and checks each lane.
+SIMD does not always give a gain. Both SIMD calls are slower at 64 elements.
+The SIMD Rayleigh call is also slower at 1000 elements. At 100000 elements,
+both SIMD calls are faster. Validation, dispatch and stores limit the gain.
+System load can change these timings between runs. For example, the scalar
+Rayleigh loop at 100000 elements took 22.80 ns per element in the first run
+and 9.11 ns per element in the run with `simd`. Do not treat the table as a
+fixed speed ratio.
 
 Repeat the measurement:
 
