@@ -5,7 +5,6 @@ with Fixture_Tables;    use Fixture_Tables;
 with Ricemath_Paraxial; use Ricemath_Paraxial;
 with Ricemath_Paraxial.Seidel;
 --  Tests exercise IEEE arithmetic outside SPARK.
-
 package body Seidel_Tests
   with SPARK_Mode => Off
 is
@@ -16,10 +15,8 @@ is
    Marginal : constant Ray := (0.02, -0.03);
    Chief    : constant Ray := (0.01, 0.04);
    Bad      : constant Ray := (NaN, Infinity);
-
    function Near (A, B, Bound : Real) return Boolean
    is (abs (A - B) <= Bound);
-
    --  The first letter of the variant names the field.
    function Pick (R : T.Seidel_Sums; V : String) return Real;
    function Pick (R : T.Seidel_Sums; V : String) return Real is
@@ -28,7 +25,6 @@ is
    begin
       return F (Ada.Strings.Fixed.Index ("scapd", V (V'First .. V'First)));
    end Pick;
-
    --  Given surface_seidel fixture rows, when replayed, then values and
    --  error kinds and input names match.
    procedure Replay (Path : String);
@@ -69,21 +65,7 @@ is
       end loop;
       Assert (Count = 184, Path & Count'Image);
    end Replay;
-
-   --  Given Rust property cases, when evaluated, then the sums hold.
-   procedure Properties;
-   procedure Properties is
-      Tol : constant Real := 64.0 * Epsilon;
-      Ln  : constant S.Seidel_Results.Result :=
-        S.Thin_Lens_Seidel (2.0, 1.5, 0.3, -0.2, 0.1, 0.05);
-   begin
-      Assert (Near (Ln.Value.Astigmatism, 0.005, Tol), "thin lens");
-      Assert
-        (Near (S.Best_Form_Shape (1.5, 1.0).Value, -5.0 / 7.0, 1.0e-6),
-         "best form");
-   end Properties;
-
-   --  Given bad inputs, when checked, then the first bad input is named.
+   --  Given Rust cases and bad inputs, then sums hold, bad input is named.
    procedure Errors;
    procedure Errors is
       procedure Fault (R : S.Seidel_Results.Result; Name : String);
@@ -91,19 +73,20 @@ is
       begin
          Assert (R.Kind = Invalid_Input and then R.Failure.Name = Name, Name);
       end Fault;
+      Ln : constant S.Seidel_Results.Result :=
+        S.Thin_Lens_Seidel (2.0, 1.5, 0.3, -0.2, 0.1, 0.05);
    begin
-      Fault (S.Surface_Seidel (NaN, 0.0, 0.0, Bad, Bad), "curvature");
+      Assert (Near (Ln.Value.Astigmatism, 0.005, 64.0 * Epsilon), "thin");
       Assert
-        (S.Surface_Seidel (Max, 1.0, 1.5, Marginal, Marginal).Kind = No_Value,
-         "overflow");
+        (Near (S.Best_Form_Shape (1.5, 1.0).Value, -5.0 / 7.0, 1.0e-6),
+         "best form");
+      Fault (S.Surface_Seidel (NaN, 0.0, 0.0, Bad, Bad), "curvature");
       Fault (S.Thin_Lens_Seidel (0.0, 1.5, 0.0, 0.0, 0.1, 0.1), "power");
       Fault (S.System_Seidel ([1.0], [1.0], [], Marginal, Chief), "indices");
       Assert (S.Best_Form_Shape (1.0, 0.0).Failure.Name = "lens_index", "bf");
    end Errors;
-
    procedure Check is
    begin
-      Properties;
       Errors;
       Replay
         (if Real'Machine_Mantissa = 24

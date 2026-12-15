@@ -1,5 +1,4 @@
 with Ricemath_Paraxial.Matrix;
-
 package body Ricemath_Paraxial.Seidel
   with SPARK_Mode => Off
 is
@@ -8,32 +7,26 @@ is
    package M is new Ricemath_Paraxial.Matrix (Real, Types);
    Nonfinite : constant String :=
      "a field of the result is not a finite value of the type";
-
    function Check_Ray (Name : String; R : Ray) return Error
    is (if Is_Finite (R.Height) and then Is_Finite (R.Slope)
        then None ("")
        else Invalid (Name, "the height and the slope must be finite"));
-
    function Check_Lens_Index (N : Real) return Error
    is (if not Is_Finite (N)
        then Invalid ("lens_index", "must be finite")
        elsif N <= One
        then Invalid ("lens_index", "must be greater than 1")
        else None (""));
-
    function Finite (S : Seidel_Sums) return Boolean
    is (Is_Finite (S.Spherical)
        and then Is_Finite (S.Coma)
        and then Is_Finite (S.Astigmatism)
        and then Is_Finite (S.Petzval)
        and then Is_Finite (S.Distortion));
-
-   --  Return the sums when all are finite, else No_Value.
    function Checked (S : Seidel_Sums) return Seidel_Results.Result
    is (if Finite (S)
        then (True, No_Value, 0, 0, S)
        else Seidel_Results.Fail (None (Nonfinite)));
-
    function Surface_Seidel
      (Curvature, Index_Before, Index_After : Real; Marginal, Chief : Ray)
       return Seidel_Results.Result
@@ -71,7 +64,6 @@ is
             -(Lag * Lag * C * Dn),
             V5));
    end Surface_Seidel;
-
    --  Trace one ray through the interface matrix, then the gap matrix.
    function Advance
      (C, N, N2, Gap : Real; R : Ray) return M.Ray_Results.Result;
@@ -92,12 +84,10 @@ is
          return (if F.Success then M.Trace_Ray (P.Value, F.Value) else F);
       end;
    end Advance;
-
    function All_Finite (A : Real_Array; Name : String) return Error
    is (if (for all X of A => Is_Finite (X))
        then None ("")
        else Invalid (Name, "must be finite"));
-
    function Check_System
      (Curvatures, Indices, Gaps : Real_Array; Marginal, Chief : Ray)
       return Error;
@@ -125,7 +115,6 @@ is
         or Check_Ray ("marginal", Marginal)
         or Check_Ray ("chief", Chief);
    end Check_System;
-
    function System_Seidel
      (Curvatures, Indices, Gaps : Real_Array; Marginal, Chief : Ray)
       return Seidel_Results.Result
@@ -178,7 +167,6 @@ is
       end loop;
       return (True, No_Value, 0, 0, Total);
    end System_Seidel;
-
    function Stop_Shift_Seidel
      (Sums : Seidel_Sums; E : Real) return Seidel_Results.Result
    is
@@ -202,7 +190,6 @@ is
             + Three * E2 * S.Coma
             + E2 * E * S.Spherical));
    end Stop_Shift_Seidel;
-
    function Thin_Lens_Seidel
      (Power, Lens_Index, Shape, Position, Height, Lagrange : Real)
       return Seidel_Results.Result
@@ -219,23 +206,21 @@ is
         or Check ("lagrange", Lagrange, False);
       N       : Real renames Lens_Index;
       D       : constant Real := N - One;
-      Three   : constant Real := Two + One;
-      Four    : constant Real := Two * Two;
       Ratio   : constant Real := N / D;
       Hp      : constant Real := Height * Height * Power;
       Bracket : constant Real :=
         Ratio
         * Ratio
         + (N + Two) / (N * D * D) * Shape * Shape
-        + Four * (N + One) / (N * D) * Shape * Position
-        + (Three * N + Two) / N * Position * Position;
+        + (Two * Two) * (N + One) / (N * D) * Shape * Position
+        + ((Two + One) * N + Two) / N * Position * Position;
    begin
       if E.Reason_Length > 0 then
          return Seidel_Results.Fail (E);
       end if;
       return
         Checked
-          ((Hp * Hp * Power * (Bracket / Four),
+          ((Hp * Hp * Power * (Bracket / (Two * Two)),
             Hp
             * Power
             * Lagrange
@@ -245,7 +230,6 @@ is
             Lagrange * Lagrange * Power / N,
             Zero));
    end Thin_Lens_Seidel;
-
    function Best_Form_Shape
      (Lens_Index, Position : Real) return Scalar_Results.Result
    is
