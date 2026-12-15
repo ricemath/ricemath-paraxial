@@ -73,6 +73,7 @@ procedure Check_API with SPARK_Mode => Off is
    procedure Check_Reader (Test : in out Fixture) is
       pragma Unreferenced (Test);
       use Fixture_Tables;
+      Bad : Table;
       Data : constant Table :=
         Parse
           ("# comment" & ASCII.LF & "a|b|c" & ASCII.LF & "|nan|" & ASCII.LF,
@@ -81,14 +82,13 @@ procedure Check_API with SPARK_Mode => Off is
       Assert
         (Cell (Data, 1, "a") = "" and Cell (Data, 1, "c") = "",
          "empty fields survive");
-      Assert
-        (Single.Is_NaN (Float (Number (Cell (Data, 1, "b")))), "NaN field");
+      Assert (Double.Is_NaN (Number (Cell (Data, 1, "b")))), "NaN");
       Assert
         (not Double.Is_Finite (Number ("inf")) and Number ("-inf") < 0.0,
          "infinite fields");
       Assert
         (abs (Number ("1.25e-3") - 0.00125) < Long_Float'Model_Epsilon,
-         "decimal field");
+         "decimal");
       Assert
         (Natural (Read ("tests/fixtures/values.tsv").Rows.Length) = 1335
          and Natural (Read ("tests/fixtures/values_f32.tsv").Rows.Length)
@@ -101,14 +101,11 @@ procedure Check_API with SPARK_Mode => Off is
          "CRLF line endings");
       Assert
         (Numbers ("-")'Length = 0 and Numbers ("1;2.5")'Length = 2,
-         "argument lists");
+         "lists");
       begin
-         declare
-            Bad : constant Table := Parse ("a|b" & ASCII.LF & "x", '|');
-         begin
-            Assert (Natural (Bad.Rows.Length) = 0, "bad row must raise");
-            Assert (False, "bad row accepted");
-         end;
+         Bad := Parse ("a|b" & ASCII.LF & "x", '|');
+         Assert (Bad.Rows.Is_Empty, "bad row must raise");
+         Assert (False, "bad row accepted");
       exception
          when Fault : Fixture_Error =>
             Assert
