@@ -5,6 +5,7 @@ with Fixture_Tables;    use Fixture_Tables;
 with Ricemath_Paraxial; use Ricemath_Paraxial;
 with Ricemath_Paraxial.Seidel;
 --  Tests exercise IEEE arithmetic outside SPARK.
+
 package body Seidel_Tests
   with SPARK_Mode => Off
 is

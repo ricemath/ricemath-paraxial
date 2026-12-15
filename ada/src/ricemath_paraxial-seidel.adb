@@ -1,4 +1,5 @@
 with Ricemath_Paraxial.Matrix;
+
 package body Ricemath_Paraxial.Seidel
   with SPARK_Mode => Off
 is
@@ -67,8 +68,7 @@ is
    --  Trace one ray through the interface matrix, then the gap matrix.
    function Advance
      (C, N, N2, Gap : Real; R : Ray) return M.Ray_Results.Result;
-   function Advance
-     (C, N, N2, Gap : Real; R : Ray) return M.Ray_Results.Result
+   function Advance (C, N, N2, Gap : Real; R : Ray) return M.Ray_Results.Result
    is
       I : constant M.Matrix_Results.Result := M.Curved_Interface (C, N, N2);
       P : constant M.Matrix_Results.Result := M.Propagation (Gap);
