@@ -28,12 +28,16 @@ is
 
    procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
       use type Ada.Containers.Count_Type;
+      Line_Text : constant String :=
+        (if Text'Length > 0 and then Text (Text'Last) = ASCII.CR
+         then Text (Text'First .. Text'Last - 1)
+         else Text);
    begin
       if Text'Length > 0 and then Text (Text'First) = '#' then
          return;
       end if;
       declare
-         Parts : constant Fields.Vector := Split (Text, ASCII.HT);
+         Parts : constant Fields.Vector := Split (Line_Text, ASCII.HT);
       begin
          if Data.Columns.Is_Empty then
             Data.Columns := Parts;

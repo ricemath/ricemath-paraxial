@@ -129,7 +129,11 @@ procedure Check_API with SPARK_Mode => Off is
          and Natural (Read ("tests/fixtures/values_f32.tsv").Rows.Length)
              = 1324,
          "row counts match Go TestFixtureTables");
-      Assert (Optional ("-").Present = False, "absent number");
+      Assert (not Optional ("-").Present, "absent number");
+      Assert
+        (Cell (Parse ("a" & ASCII.CR & ASCII.LF & "b" & ASCII.CR), 1, "a")
+         = "b",
+         "CRLF line endings");
       Assert
         (Numbers ("-")'Length = 0 and Numbers ("1;2.5")'Length = 2,
          "argument lists");

@@ -1,3 +1,5 @@
+with Ada.Exceptions;
+
 --  Replay comparisons use IEEE arithmetic outside SPARK.
 
 package body Fixture_Replay
@@ -74,8 +76,14 @@ is
                   end if;
                end if;
             exception
-               when Fixture_Error =>
-                  raise Fixture_Error with Name & " row" & Index'Image;
+               when Fault : Fixture_Error =>
+                  raise Fixture_Error
+                    with
+                      Name
+                      & " row"
+                      & Index'Image
+                      & ": "
+                      & Ada.Exceptions.Exception_Message (Fault);
             end;
          end if;
       end loop;
