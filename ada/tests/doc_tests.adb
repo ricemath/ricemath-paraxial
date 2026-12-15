@@ -7,7 +7,9 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Paraxial_Example;
 --  Tests read files and use text I/O outside SPARK.
 
-package body Doc_Tests with SPARK_Mode => Off is
+package body Doc_Tests
+  with SPARK_Mode => Off
+is
    use type Ada.Containers.Count_Type;
    package Lines is new Ada.Containers.Indefinite_Vectors (Positive, String);
    Page : constant String := "docs/ada.md";
