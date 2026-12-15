@@ -214,6 +214,31 @@ procedure Check_API with SPARK_Mode => Off is
       Assert
         (not Is_Finite (Neg_Infinity) and Neg_Infinity < -Max,
          "negative infinity");
+      --  Same values as go/ and the Rust Float tests; bound is 4 epsilon.
+      Assert (Same (Sqrt (4.0), 2.0) and Same (Sqrt (9.0), 3.0), "sqrt");
+      Assert (Same (Sqrt (-0.0), -0.0), "sqrt signed zero");
+      Assert (Is_NaN (Sqrt (-1.0)) and Is_NaN (Sqrt (NaN)), "sqrt NaN");
+      Assert (Sqrt (Infinity) > Max, "sqrt infinity");
+      Assert (Same (Atan2 (0.0, 1.0), 0.0), "atan2 zero");
+      Assert (Same (Atan2 (-0.0, 1.0), -0.0), "atan2 negative zero");
+      Assert (Same (Atan2 (0.0, -0.0), Pi), "atan2 zero over negative zero");
+      Assert (Same (Atan2 (-0.0, -1.0), -Pi), "atan2 negative zero, X < 0");
+      Assert (Is_NaN (Atan2 (NaN, 1.0)), "atan2 NaN");
+      Assert
+        (Absolute (Atan2 (1.0, 0.0) - Pi / 2.0) <= 4.0 * Epsilon,
+         "atan2 half pi");
+      Assert
+        (Absolute (Atan2 (1.0, -1.0) - 3.0 * Pi / 4.0) <= 4.0 * Epsilon,
+         "atan2 third quadrant");
+      Assert (Same (Hypot (3.0, 4.0), 5.0), "hypot");
+      Assert (Same (Hypot (-3.0, 4.0), 5.0), "hypot sign");
+      Assert (Hypot (Zero, -0.0) = Zero, "hypot zero");
+      Assert (Hypot (NaN, Infinity) > Max, "hypot infinity beats NaN");
+      Assert (Is_NaN (Hypot (NaN, 1.0)), "hypot NaN");
+      Assert
+        (Is_Finite
+           (Hypot (Max / 4.0, Max / 4.0)),
+         "hypot without overflow of the squares");
       Assert
         (Same (Good.Value.A, Identity.A)
          and Same (Good.Value.B, Identity.B)
