@@ -333,6 +333,7 @@ func TestDocsGoPageExamples(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
+	//nolint:gosec // The path is a test-owned temporary source file, passed as one argument without a shell.
 	cmd := exec.CommandContext(ctx, "go", "run", "-p=2", path)
 	cmd.Env = append(os.Environ(), "GOMAXPROCS=2", "GOPROXY=off", "GOWORK=off")
 	got, err := cmd.CombinedOutput()

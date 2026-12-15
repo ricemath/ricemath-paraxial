@@ -55,7 +55,9 @@ import paraxial "ricemath.com/paraxial"
 
 ## Quick start
 
-This program gets a result. It sends a beam with q parameter `i` through a lens of power 10 and prints the new q parameter.
+This program sends a beam with q parameter `i` metres through a lens with focal length 0.1 metres.
+At the input plane, the beam is at its waist and its Rayleigh range is 1 metre.
+The program prints the new q parameter in metres.
 
 ```go
 package main
@@ -183,7 +185,14 @@ Words to know:
 - **Refractive index:** a number that tells how much a material slows light. Vacuum has index 1.
 - **Waist:** the narrowest place of a beam.
 - **Rayleigh range:** the distance from the waist over which the beam area doubles.
-- **q parameter:** one complex number that holds both the position and the size of a beam.
+- **q parameter:** one complex number that holds both the position and the size of a beam. Its real part is the distance from the waist. Its positive imaginary part is the Rayleigh range.
+- **Gaussian beam:** a beam with its greatest brightness at the centre. Its radius is measured where brightness is 1/e^2 of the centre value.
+- **Gouy phase:** the extra phase shift that a beam gets near its waist.
+- **M squared (M2):** a beam quality number of at least 1. A value of 1 describes an ideal Gaussian beam.
+- **Radian:** an angle unit. A half turn is about 3.14159 radians.
+- **Focal length:** the distance from a lens to the point where parallel light meets.
+- **Principal and nodal points:** special axis points used to describe a thick optical system.
+- **Aperture stop:** the opening that limits the rays through a system.
 - **Cavity:** a space between two mirrors that traps light.
 - **Abbe number:** a number that tells how much the index of a glass changes with colour.
 - **Seidel sums:** five numbers that tell how large the main image errors (aberrations) of an optical surface are.
@@ -2001,7 +2010,7 @@ fmt.Printf("%.6g\n", w)
 A computing function returns its result and an error. The error is nil when the call worked. Read the result only when the error is nil.
 
 - `ErrInvalidInput` is the error for an input that is not finite or is out of its range. The concrete type is `*paraxial.InvalidInputError`. Its fields are `Name` (the input name, in the spelling of the Rust crate, for example `focal_length`) and `Reason`. The function checks the inputs in argument order and reports the first fault.
-- `ErrNoValue` is the error for valid inputs that have no finite result. The concrete type is `*paraxial.NoValueError`. Its field is `Reason`.
+- `ErrNoValue` means the function cannot return a finite result. `StopShiftSeidel` also uses this error for nonfinite input sums. The concrete type is `*paraxial.NoValueError`. Its field is `Reason`.
 
 Test an error with `errors.Is`, also through wrapped errors:
 
