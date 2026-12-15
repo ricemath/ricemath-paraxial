@@ -6,6 +6,7 @@ with Fixture_Replay;
 with Ricemath_Paraxial; use Ricemath_Paraxial;
 with Ricemath_Paraxial.Cavity;
 with Ricemath_Paraxial.Gaussian;
+with Ricemath_Paraxial.Beam;
 with Ricemath_Paraxial.Real_Math;
 --  Tests use IEEE arithmetic outside SPARK.
 
@@ -14,6 +15,7 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
    use T;
    package C is new Ricemath_Paraxial.Cavity (Real, T);
    package G is new Ricemath_Paraxial.Gaussian (Real, T);
+   package B is new Ricemath_Paraxial.Beam (Real, T);
    package Math is new Real_Math (Real, T);
    type Vector is array (Positive range <>) of Real;
    subtype Output is Vector (1 .. 2);
@@ -248,12 +250,78 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
             "unstable boundaries");
       end loop;
    end Cavity_Properties;
+   --  Given mode orders, when reduced, then HG and LG phases agree.
+   procedure Mode_Properties;
+   procedure Mode_Properties is
+      use Interfaces;
+   begin
+      for W of Vector'[0.001, 1.0e-20, 1.0e10] loop
+         Near
+           (G.Rayleigh_Range_M2 (W, 1.0e-6, One, One).Value,
+            G.Rayleigh_Range (W, 1.0e-6, One).Value,
+            0.0);
+         Near
+           (G.Divergence_Half_Angle_M2 (W, 1.0e-6, One, One).Value,
+            G.Divergence_Half_Angle (W, 1.0e-6, One).Value,
+            0.0);
+      end loop;
+      for Z of Vector'[-1.0e25, -1.0, -0.0, 0.0, 1.0e-25, 1.0, 1.0e20] loop
+         Near
+           (G.Gouy_Phase_Hermite_Gauss (One, Z, 0, 0).Value,
+            G.Gouy_Phase (One, Z).Value,
+            0.0);
+         for P in Unsigned_32 range 0 .. 20 loop
+            for L in Integer_32 range -20 .. 20 loop
+               Near
+                 (G.Gouy_Phase_Hermite_Gauss
+                    (One, Z, 2 * P, Unsigned_32 (abs L))
+                    .Value,
+                  G.Gouy_Phase_Laguerre_Gauss (One, Z, P, L).Value,
+                  0.0);
+            end loop;
+         end loop;
+      end loop;
+   end Mode_Properties;
+   --  Given round-trip rows, when q is propagated, then it is a fixed point.
+   procedure Fixed_Points;
+   procedure Fixed_Points is
+      Data : constant Table :=
+        Read
+          ((if Real'Size = Float'Size
+            then "tests/data/round_trip_f32.tsv"
+            else "tests/data/round_trip.tsv"));
+   begin
+      for Row in 1 .. Natural (Data.Rows.Length) loop
+         if Cell (Data, Row, "error") = "-" then
+            declare
+               A     : constant Number_Array :=
+                 Numbers (Cell (Data, Row, "args"));
+               M     : constant Ray_Matrix :=
+                 (Real (A (1)), Real (A (2)), Real (A (3)), Real (A (4)));
+               Q     : constant Complex := C.Round_Trip_Q (M).Value;
+               F     : constant Complex := B.Transform_Q (M, Q).Value;
+               Trace : constant Real := C.Round_Trip_Stability (M).Value;
+               Bound : constant Real :=
+                 Real (Number (Cell (Data, Row, "k")))
+                 * Epsilon
+                 * Math.Hypot (Q.Re, Q.Im)
+                 / Math.Sqrt ((One - Trace) * (One + Trace));
+            begin
+               Assert
+                 (Q.Im > Zero
+                  and abs (F.Re - Q.Re) <= Bound
+                  and abs (F.Im - Q.Im) <= Bound,
+                  "round-trip fixed point");
+            end;
+         end if;
+      end loop;
+   end Fixed_Points;
 begin
    Replay
      ((if Real'Size = Float'Size
        then "tests/fixtures/values_f32.tsv"
        else "tests/fixtures/values.tsv"),
-      (if Real'Size = Float'Size then 577 else 581),
+      (if Real'Size = Float'Size then 477 else 481),
       False);
    Replay
      ((if Real'Size = Float'Size
@@ -269,4 +337,6 @@ begin
       True);
    Gaussian_Properties;
    Cavity_Properties;
+   Mode_Properties;
+   Fixed_Points;
 end Cavity_Gaussian_Tests;
