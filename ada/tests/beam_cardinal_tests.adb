@@ -77,6 +77,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    function Pack is new Adapt (Image, C.Image_Results, Fields);
    function Pack is new Adapt (Ray_Matrix, C.Matrix_Results, Fields);
    function Pack is new Adapt (T.Cardinal_Points, C.Cardinal_Results, Fields);
+   function Evaluate (Name : Operation; A : Vector) return Outcomes.Result;
    function Evaluate (Name : Operation; A : Vector) return Outcomes.Result is
       M : constant Ray_Matrix := (A (1), A (2), A (3), A (4));
    begin
@@ -100,6 +101,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    end Evaluate;
    function Convert (A : Number_Array) return Vector
    is ([for V of A => From_F64 (V)]);
+   procedure Matching (A : Vector; R : Output; Bound : Real);
    procedure Matching (A : Vector; R : Output; Bound : Real) is
       D1, D2 : Real;
    begin
@@ -126,6 +128,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end;
       end loop;
    end Matching;
+   procedure Row_Check (Data : Table; Row : Positive; Name : Operation);
    procedure Row_Check (Data : Table; Row : Positive; Name : Operation) is
       A       : constant Vector :=
         Convert (Numbers (Cell (Data, Row, "args")));
@@ -174,6 +177,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end loop;
       end if;
    end Row_Check;
+   procedure Replay (Path : String; Expected : Natural; Header : String := "");
    procedure Replay (Path : String; Expected : Natural; Header : String := "")
    is
       Data  : Table := Read (Path);
@@ -201,6 +205,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       end loop;
       Assert (Count = Expected, Path & " row count" & Count'Image);
    end Replay;
+   procedure Near (Got, Want : Output; Bound : Real := 64.0 * Epsilon);
    procedure Near (Got, Want : Output; Bound : Real := 64.0 * Epsilon) is
    begin
       Assert
@@ -208,6 +213,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
             abs (Got (I) - Want (I)) <= Bound * (1.0 + abs Want (I))),
          "property fields");
    end Near;
+   procedure Expect_Error
+     (Name : Operation; A : Vector; Kind : Status_Kind; Input : String := "");
    procedure Expect_Error
      (Name : Operation; A : Vector; Kind : Status_Kind; Input : String := "")
    is
@@ -219,6 +226,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          and then (Kind = No_Value or else R.Failure.Name = Input),
          "error order: " & Name'Image);
    end Expect_Error;
+   function V (Name : Operation; A : Vector) return Output;
    function V (Name : Operation; A : Vector) return Output is
       R : constant Outcomes.Result := Evaluate (Name, A);
    begin
@@ -227,6 +235,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    end V;
    function Lens (F : Real) return Vector
    is ([1.0, 0.0, -1.0 / F, 1.0]);
+   procedure Properties;
    procedure Properties is
       Q                      : constant Output :=
         V (QL, [1.0, 0.0, 0.0, 1.0, -1.25, 0.5]);
@@ -260,6 +269,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          Near (Points, [1.0 / F, -F, F, others => 0.0]);
       end loop;
    end Properties;
+   procedure Cardinal_Checks;
    procedure Cardinal_Checks is
       R, Points : Output;
       M         : Ray_Matrix;
