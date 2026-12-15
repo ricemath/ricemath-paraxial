@@ -300,6 +300,15 @@ cargo clippy --offline --locked $J -p ricemath-paraxial --all-targets --features
 cargo test --offline --locked $J -p ricemath-paraxial --features simd
 cargo test --offline --locked $J -p ricemath-paraxial --no-default-features --features simd --test batch
 
+step "SIMD feature: ARM64 NEON lint and batch tests under the emulator"
+A64="aarch64-unknown-linux-gnu"
+A64_CFG=(--config "target.$A64.linker=\"aarch64-linux-gnu-gcc\""
+  --config "target.$A64.runner=[\"qemu-aarch64\",\"-L\",\"/usr/aarch64-linux-gnu\"]")
+cargo clippy --offline --locked $J -p ricemath-paraxial --all-targets --features simd \
+  --target "$A64" "${A64_CFG[@]}" -- -D warnings
+cargo test --offline --locked $J -p ricemath-paraxial --features simd --target "$A64" \
+  "${A64_CFG[@]}" --test batch
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
