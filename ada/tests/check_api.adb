@@ -10,6 +10,7 @@ with AUnit.Assertions;
 with AUnit.Test_Caller;
 with Ada.Text_IO;
 with Ricemath_Paraxial;
+with Ricemath_Paraxial.Real_Math;
 with Ada.Command_Line;
 with AUnit.Reporter.Text;
 with AUnit.Run;
