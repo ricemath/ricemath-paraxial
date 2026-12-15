@@ -38,7 +38,7 @@ is
      (Curvature, Index_Before, Index_After : Real; Marginal, Chief : Ray)
       return Seidel_Results.Result
    is
-      E : constant Error :=
+      E   : constant Error :=
         Check ("curvature", Curvature, False)
         or Check ("index_before", Index_Before)
         or Check ("index_after", Index_After)
@@ -63,9 +63,16 @@ is
       end if;
       return
         Checked
-          ((-(A * A * H * Du), -(A * Ab * H * Du), -(Ab * Ab * H * Du),
+          ((-(A * A * H * Du),
+            -(A * Ab * H * Du),
+            -(Ab * Ab * H * Du),
             -(Lag * Lag * C * Dn),
-            Ab * Hb * C * ((Hab + Hab) - Hb * A) * Dn - Ab * Ab * Ab * H * Dn2));
+            Ab
+            * Hb
+            * C
+            * ((Hab + Hab) - Hb * A)
+            * Dn
+            - Ab * Ab * Ab * H * Dn2));
    end Surface_Seidel;
 
    --  Trace one ray through the interface matrix, then the gap matrix.
@@ -81,21 +88,27 @@ is
       return Error is
    begin
       for C of Curvatures loop
-         if not Is_Finite (C) then return Invalid ("curvatures", "must be finite"); end if;
+         if not Is_Finite (C) then
+            return Invalid ("curvatures", "must be finite");
+         end if;
       end loop;
       if Indices'Length /= Curvatures'Length + 1 then
          return Invalid ("indices", "expected s + 1 indices");
       end if;
       for N of Indices loop
-         if not Is_Finite (N) then return Invalid ("indices", "must be finite");
-         elsif N <= Zero then return Invalid ("indices", "must be greater than 0");
+         if not Is_Finite (N) then
+            return Invalid ("indices", "must be finite");
+         elsif N <= Zero then
+            return Invalid ("indices", "must be greater than 0");
          end if;
       end loop;
       if Gaps'Length /= Natural'Max (Curvatures'Length, 1) - 1 then
          return Invalid ("gaps", "expected s - 1 gaps, or none for s = 0");
       end if;
       for G of Gaps loop
-         if not Is_Finite (G) then return Invalid ("gaps", "must be finite"); end if;
+         if not Is_Finite (G) then
+            return Invalid ("gaps", "must be finite");
+         end if;
       end loop;
       return Check_Ray ("marginal", Marginal) or Check_Ray ("chief", Chief);
    end Check_System;
@@ -110,7 +123,9 @@ is
       Mg    : Ray := Marginal;
       Ch    : Ray := Chief;
    begin
-      if E.Reason_Length > 0 then return Seidel_Results.Fail (E); end if;
+      if E.Reason_Length > 0 then
+         return Seidel_Results.Fail (E);
+      end if;
       for K in 0 .. Curvatures'Length - 1 loop
          declare
             C  : constant Real := Curvatures (Curvatures'First + K);
@@ -119,9 +134,12 @@ is
             S  : constant Seidel_Results.Result :=
               Surface_Seidel (C, N, N2, Mg, Ch);
          begin
-            if not S.Success then return S; end if;
+            if not S.Success then
+               return S;
+            end if;
             Total :=
-              (Total.Spherical + S.Value.Spherical, Total.Coma + S.Value.Coma,
+              (Total.Spherical + S.Value.Spherical,
+               Total.Coma + S.Value.Coma,
                Total.Astigmatism + S.Value.Astigmatism,
                Total.Petzval + S.Value.Petzval,
                Total.Distortion + S.Value.Distortion);
@@ -136,14 +154,19 @@ is
                     M.Propagation (Gaps (Gaps'First + K));
                   MR : constant M.Ray_Results.Result :=
                     (if I.Success and Sp.Success
-                     then Advance (I.Value, Sp.Value, Mg) else M.Ray_Results.Fail (None ("")));
+                     then Advance (I.Value, Sp.Value, Mg)
+                     else M.Ray_Results.Fail (None ("")));
                   CR : constant M.Ray_Results.Result :=
                     (if MR.Success
-                     then Advance (I.Value, Sp.Value, Ch) else MR);
+                     then Advance (I.Value, Sp.Value, Ch)
+                     else MR);
                begin
-                  if not I.Success then return Seidel_Results.Fail (I.Failure);
-                  elsif not Sp.Success then return Seidel_Results.Fail (Sp.Failure);
-                  elsif not CR.Success then return Seidel_Results.Fail (CR.Failure);
+                  if not I.Success then
+                     return Seidel_Results.Fail (I.Failure);
+                  elsif not Sp.Success then
+                     return Seidel_Results.Fail (Sp.Failure);
+                  elsif not CR.Success then
+                     return Seidel_Results.Fail (CR.Failure);
                   end if;
                   Mg := MR.Value;
                   Ch := CR.Value;
@@ -155,36 +178,34 @@ is
    end System_Seidel;
 
    function Stop_Shift_Seidel
-     (Sums : Seidel_Sums; E : Real) return Seidel_Results.Result is
+     (Sums : Seidel_Sums; E : Real) return Seidel_Results.Result
+   is
+      S     : Seidel_Sums renames Sums;
+      Three : constant Real := Two + One;
+      E2    : constant Real := E * E;
    begin
       if not Finite (Sums) then
          return Seidel_Results.Fail (None (Nonfinite));
       elsif not Is_Finite (E) then
          return Seidel_Results.Fail (Invalid ("e", "must be finite"));
       end if;
-      declare
-         S     : Seidel_Sums renames Sums;
-         Three : constant Real := Two + One;
-         E2    : constant Real := E * E;
-      begin
-         return
-           Checked
-             ((S.Spherical,
-               S.Coma + E * S.Spherical,
-               S.Astigmatism + Two * E * S.Coma + E2 * S.Spherical,
-               S.Petzval,
-               S.Distortion
-               + E * (Three * S.Astigmatism + S.Petzval)
-               + Three * E2 * S.Coma
-               + E2 * E * S.Spherical));
-      end;
+      return
+        Checked
+          ((S.Spherical,
+            S.Coma + E * S.Spherical,
+            S.Astigmatism + Two * E * S.Coma + E2 * S.Spherical,
+            S.Petzval,
+            S.Distortion
+            + E * (Three * S.Astigmatism + S.Petzval)
+            + Three * E2 * S.Coma
+            + E2 * E * S.Spherical));
    end Stop_Shift_Seidel;
 
    function Thin_Lens_Seidel
      (Power, Lens_Index, Shape, Position, Height, Lagrange : Real)
       return Seidel_Results.Result
    is
-      E : constant Error :=
+      E       : constant Error :=
         Check ("power", Power, False)
         or (if Is_Finite (Power) and then abs Power <= Zero
             then Invalid ("power", "must not be 0")
@@ -194,39 +215,33 @@ is
         or Check ("position", Position, False)
         or Check ("height", Height, False)
         or Check ("lagrange", Lagrange, False);
+      N       : Real renames Lens_Index;
+      D       : constant Real := N - One;
+      Three   : constant Real := Two + One;
+      Four    : constant Real := Two * Two;
+      Ratio   : constant Real := N / D;
+      Hp      : constant Real := Height * Height * Power;
+      Bracket : constant Real :=
+        Ratio
+        * Ratio
+        + (N + Two) / (N * D * D) * Shape * Shape
+        + Four * (N + One) / (N * D) * Shape * Position
+        + (Three * N + Two) / N * Position * Position;
    begin
       if E.Reason_Length > 0 then
          return Seidel_Results.Fail (E);
       end if;
-      declare
-         N       : constant Real := Lens_Index;
-         D       : constant Real := N - One;
-         Three   : constant Real := Two + One;
-         Four    : constant Real := Two * Two;
-         Ratio   : constant Real := N / D;
-         Hp      : constant Real := Height * Height * Power;
-         Bracket : constant Real :=
-           Ratio
-           * Ratio
-           + (N + Two) / (N * D * D) * Shape * Shape
-           + Four * (N + One) / (N * D) * Shape * Position
-           + (Three * N + Two) / N * Position * Position;
-      begin
-         return
-           Checked
-             ((Hp * Hp * Power * (Bracket / Four),
-               Hp
-               * Power
-               * Lagrange
-               * Half
-               * ((N + One)
-                  / (N * D)
-                  * Shape
-                  + (Two * N + One) / N * Position),
-               Lagrange * Lagrange * Power,
-               Lagrange * Lagrange * Power / N,
-               Zero));
-      end;
+      return
+        Checked
+          ((Hp * Hp * Power * (Bracket / Four),
+            Hp
+            * Power
+            * Lagrange
+            * Half
+            * ((N + One) / (N * D) * Shape + (Two * N + One) / N * Position),
+            Lagrange * Lagrange * Power,
+            Lagrange * Lagrange * Power / N,
+            Zero));
    end Thin_Lens_Seidel;
 
    function Best_Form_Shape
