@@ -13,8 +13,8 @@ package Ricemath_Paraxial.Lens with SPARK_Mode => Off is
       P1, P2 : Real;
    end record;
    package Power_Results is new Result_Types (Powers);
-   --  P1=(n-n0)c1; P2=(n0-n)c2; P=P1+P2-t*P1*P2/n.
-   --  M=(1-t*P1/n,t*n0/n,-P/n0,1-t*P2/n); t: length; c: inverse length.
+   --  P1=(n-n0)c1; P2=(n0-n)c2; P=P1+P2-t*P1*P2/n; n,n0>0: unitless.
+   --  M=(1-t*P1/n,t*n0/n,-P/n0,1-t*P2/n); t: length >=0; c: inverse length.
    --  Invalid_Input: bad inputs. No_Value: nonfinite fields.
    function Thick_Lens_Matrix
      (Curvature_1, Curvature_2, Thickness, Lens_Index, Medium_Index : Real)
