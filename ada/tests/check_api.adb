@@ -239,6 +239,15 @@ procedure Check_API with SPARK_Mode => Off is
       Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa bits");
       Assert (Same (From_F64 (0.1), Real (Long_Float'(0.1))), "from f64");
       Assert (Same (Real (To_F64 (0.5)), 0.5), "to f64");
+      Assert (Same (From_F64 (-0.0), -0.0), "conversion signed zero");
+      Assert (Is_NaN (From_F64 (Double.NaN)), "conversion NaN");
+      Assert
+        (not Is_Finite (From_F64 (Double.Infinity)), "conversion infinity");
+      if Real'Machine_Mantissa = 24 then
+         Assert
+           (not Is_Finite (From_F64 (Long_Float'Last)),
+            "conversion overflow rounds to infinity");
+      end if;
       Assert (Same (Absolute (-0.0), Zero), "absolute negative zero");
       Assert (Same (Absolute (-2.5), 2.5), "absolute value");
       Assert (Same (Minimum (NaN, Two), Two), "minimum first NaN");
