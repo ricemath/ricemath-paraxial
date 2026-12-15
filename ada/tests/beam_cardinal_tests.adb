@@ -80,18 +80,18 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
             R : constant C.Cardinal_Results.Result :=
               C.Cardinal_Points (M, A (5), A (6));
          begin
+            if not R.Success then
+               return Bad (R.Failure);
+            end if;
             return
-              (if R.Success
-               then
-                 Good
-                   ([R.Value.Power,
-                     R.Value.Front_Focal_Point,
-                     R.Value.Back_Focal_Point,
-                     R.Value.Front_Principal_Point,
-                     R.Value.Back_Principal_Point,
-                     R.Value.Front_Nodal_Point,
-                     R.Value.Back_Nodal_Point])
-               else Bad (R.Failure));
+              Good
+                ([R.Value.Power,
+                  R.Value.Front_Focal_Point,
+                  R.Value.Back_Focal_Point,
+                  R.Value.Front_Principal_Point,
+                  R.Value.Back_Principal_Point,
+                  R.Value.Front_Nodal_Point,
+                  R.Value.Back_Nodal_Point]);
          end;
       elsif Name = SI then
          declare
@@ -350,6 +350,22 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
             "determinant");
       end loop;
       Expect_Error (CP, [1.0, NaN, 0.0, 1.0, 0.0, 0.0], Invalid_Input, "m");
+      Assert (abs (-M.C * Points (2) + M.D) <= 64.0 * Epsilon, "front focus");
+      Assert
+        (abs (Points (3) - Points (5) - 1.5 / Points (1)) <= 64.0 * Epsilon,
+         "back focal length");
+      for D of Vector'(-0.25, 0.125) loop
+         R := Value (CP, [M.A, M.B - M.A * D, M.C, M.D - M.C * D, 1.0, 1.5]);
+         Near
+           (R,
+            [Points (1),
+             Points (2) - D,
+             Points (3),
+             Points (4) - D,
+             Points (5),
+             Points (6) - D,
+             Points (7)]);
+      end loop;
       Expect_Error
         (CP, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], Invalid_Input, "index_in");
       Expect_Error (CP, [4.0, 0.0, Min_Positive, 1.0, 1.0, 1.0], No_Value);
