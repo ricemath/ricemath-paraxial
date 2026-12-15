@@ -8,8 +8,7 @@ package Ricemath_Paraxial.Cardinal with SPARK_Mode => Off is
    package Matrix_Results is new Result_Types (Types.Ray_Matrix);
    --  r=n_in/n_out; P=-n_out*C; F=D/C; F'=-A/C; H=(D-r)/C;
    --  H'=(1-A)/C; N=(D-1)/C; N'=(r-A)/C; points: length; P: inverse length.
-   --  Invalid_Input: nonfinite m or nonpositive/nonfinite indices.
-   --  No_Value: C=0 or nonfinite result.
+   --  Invalid_Input: bad m/indices. No_Value: C=0 or nonfinite result.
    function Cardinal_Points
      (M : Types.Ray_Matrix; Index_In, Index_Out : Real)
       return Cardinal_Results.Result;
