@@ -20,3 +20,4 @@ Full gate has passed Rust, SIMD, and C checks reached so far. Hand-off remains p
 The full gate passed all eight Ada AUnit suites, formatting and SPARK, and is now checking the Python bindings.
 The full gate has reached Perl checks after passing the Ada and Python checks. No test or fixture coverage was removed.
 Gate reached MATLAB and XLL validation. The remaining implementation work is the reduction from 707 Ada additions to the 400-line budget.
+MATLAB checks completed and the gate reached the XLL cross build. The writable runtime directory was supplied only in the command environment.
