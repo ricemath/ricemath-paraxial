@@ -21,7 +21,6 @@ is
    procedure Chromatic;
    procedure Chromatic is
    begin
-      --  Given a doublet, when powers combine, then axial colour cancels.
       for I in 20 .. 94 loop
          for P of Vector'[-2.0, 0.1, 3.0] loop
             declare
