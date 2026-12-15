@@ -73,7 +73,6 @@ is
       return Waist_Results.Result
    is
       ZR, Radius : Real;
-      Q          : Complex_Results.Result;
    begin
       if not Finite (M) then
          return Bad_W (Invalid ("m", "each element must be finite"));
@@ -106,19 +105,23 @@ is
          return Bad_W (Invalid ("index_out", "must be greater than 0"));
       end if;
       ZR := ((Pi * Index_In) * W.Radius) * (W.Radius / Wavelength);
-      Q := Law (M, (-W.Position, ZR));
-      if not Q.Success then
-         return Bad_W (Q.Failure);
-      end if;
-      if Q.Value.Im <= Zero then
-         return Bad_W (None ("the output q has no positive imaginary part"));
-      end if;
-      Radius :=
-        Math.Sqrt (Wavelength / (Pi * Index_Out)) * Math.Sqrt (Q.Value.Im);
-      if not (Is_Finite (Radius) and Is_Finite (-Q.Value.Re)) then
-         return Bad_W (Nonfinite);
-      end if;
-      return (True, No_Value, 0, 0, (Radius, -Q.Value.Re));
+      declare
+         Q : constant Complex_Results.Result := Law (M, (-W.Position, ZR));
+      begin
+         if not Q.Success then
+            return Bad_W (Q.Failure);
+         end if;
+         if Q.Value.Im <= Zero then
+            return
+              Bad_W (None ("the output q has no positive imaginary part"));
+         end if;
+         Radius :=
+           Math.Sqrt (Wavelength / (Pi * Index_Out)) * Math.Sqrt (Q.Value.Im);
+         if not (Is_Finite (Radius) and Is_Finite (-Q.Value.Re)) then
+            return Bad_W (Nonfinite);
+         end if;
+         return (True, No_Value, 0, 0, (Radius, -Q.Value.Re));
+      end;
    end Waist_After_System;
    function Mode_Overlap (Q1, Q2 : Complex) return Scalar_Results.Result is
       Difference, Im1, Im2, Scale, X, A, B, Norm, V : Real;
