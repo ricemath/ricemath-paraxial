@@ -15,6 +15,13 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    subtype Output is Vector (1 .. 7);
    package Results is new Result_Types (Output);
    procedure Check is new Fixture_Replay.Check_Value (Real);
+   QL : constant String := "transform_q";
+   WA : constant String := "waist_after_system";
+   OV : constant String := "mode_overlap";
+   MM : constant String := "mode_matching_distances";
+   CP : constant String := "cardinal_points";
+   SI : constant String := "system_image";
+   MC : constant String := "matrix_from_cardinal";
    function Good (V : Vector) return Results.Result;
    function Good (V : Vector) return Results.Result is
       O : Output := [others => 0.0];
@@ -28,7 +35,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    function Evaluate (Name : String; A : Vector) return Results.Result is
       M : constant Ray_Matrix := (A (1), A (2), A (3), A (4));
    begin
-      if Name = "transform_q" then
+      if Name = QL then
          declare
             R : constant B.Complex_Results.Result :=
               B.Transform_Q (M, (A (5), A (6)));
@@ -38,7 +45,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
                then Good ([R.Value.Re, R.Value.Im])
                else Bad (R.Failure));
          end;
-      elsif Name = "waist_after_system" then
+      elsif Name = WA then
          declare
             R : constant B.Waist_Results.Result :=
               B.Waist_After_System (M, (A (5), A (6)), A (7), A (8), A (9));
@@ -48,7 +55,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
                then Good ([R.Value.Radius, R.Value.Position])
                else Bad (R.Failure));
          end;
-      elsif Name = "mode_overlap" then
+      elsif Name = OV then
          declare
             R : constant B.Scalar_Results.Result :=
               B.Mode_Overlap ((A (1), A (2)), (A (3), A (4)));
@@ -58,7 +65,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
                then Good ([R.Value, R.Value])
                else Bad (R.Failure));
          end;
-      elsif Name = "mode_matching_distances" then
+      elsif Name = MM then
          declare
             R : constant B.Distance_Results.Result :=
               B.Mode_Matching_Distances (A (1), A (2), A (3), A (4), A (5));
@@ -68,7 +75,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
                then Good ([R.Value.First, R.Value.Second])
                else Bad (R.Failure));
          end;
-      elsif Name = "cardinal_points" then
+      elsif Name = CP then
          declare
             R : constant C.Cardinal_Results.Result :=
               C.Cardinal_Points (M, A (5), A (6));
@@ -86,7 +93,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
                      R.Value.Back_Nodal_Point])
                else Bad (R.Failure));
          end;
-      elsif Name = "system_image" then
+      elsif Name = SI then
          declare
             R : constant C.Image_Results.Result := C.System_Image (M, A (5));
          begin
@@ -116,6 +123,33 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       end loop;
       return V;
    end Convert;
+   procedure Check_Matching (A : Vector; R : Output; Bound : Real);
+   procedure Check_Matching (A : Vector; R : Output; Bound : Real) is
+      D1, D2 : Real;
+   begin
+      for Branch in 1 .. 2 loop
+         D1 := (if Branch = 1 then R (1) else 2.0 * A (3) - R (1));
+         D2 := (if Branch = 1 then R (2) else 2.0 * A (3) - R (2));
+         declare
+            W : constant B.Waist_Results.Result :=
+              B.Waist_After_System
+                ((1.0 - D2 / A (3),
+                  D1 + D2 * (1.0 - D1 / A (3)),
+                  -1.0 / A (3),
+                  1.0 - D1 / A (3)),
+                 (A (1), 0.0),
+                 A (4),
+                 A (5),
+                 A (5));
+         begin
+            Assert
+              (W.Success
+               and then abs (W.Value.Radius - A (2)) <= Bound
+               and then abs W.Value.Position <= Bound,
+               "both matching solutions");
+         end;
+      end loop;
+   end Check_Matching;
    procedure Check_Row (Data : Table; Row : Positive; Name : String);
    procedure Check_Row (Data : Table; Row : Positive; Name : String) is
       R       : constant Results.Result :=
@@ -126,9 +160,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       K       : constant Number_Array := Numbers (Cell (Data, Row, "k"));
       X       : constant Number_Array := Numbers (Cell (Data, Row, "x"));
       Variant : constant String :=
-        (if Name = "transform_q"
-           or Name = "waist_after_system"
-           or Name = "cardinal_points"
+        (if Name = QL or Name = WA or Name = CP
          then Cell (Data, Row, "variant")
          else "");
       Index   : Positive := 1;
@@ -164,13 +196,19 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
             elsif Variant = "back_nodal_point"
             then 7
             else 1);
+         if Name = MM then
+            Check_Matching
+              (Convert (Numbers (Cell (Data, Row, "args"))),
+               R.Value,
+               Real (K (1) * Long_Float (Epsilon) * (S (1) + S (2))));
+         end if;
          for J in O'Range loop
             Check
               (R.Value (Index + J - 1),
                O (J),
                S (J),
                K (if K'Length = 1 then 1 else J),
-               (if X'Length = O'Length and Name /= "mode_matching_distances"
+               (if X'Length = O'Length and Name /= MM
                 then (True, X (J))
                 else (Present => False)));
          end loop;
@@ -195,13 +233,13 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          declare
             Name : constant String := Cell (Data, Row, "function");
          begin
-            if Name = "transform_q"
-              or Name = "waist_after_system"
-              or Name = "cardinal_points"
-              or Name = "mode_overlap"
-              or Name = "mode_matching_distances"
-              or Name = "system_image"
-              or Name = "matrix_from_cardinal"
+            if Name = QL
+              or Name = WA
+              or Name = CP
+              or Name = OV
+              or Name = MM
+              or Name = SI
+              or Name = MC
             then
                Count := Count + 1;
                Check_Row (Data, Row, Name);
@@ -242,7 +280,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    procedure Properties;
    procedure Properties is
       Q                      : constant Output :=
-        Value ("transform_q", [1.0, 0.0, 0.0, 1.0, -1.25, 0.5]);
+        Value (QL, [1.0, 0.0, 0.0, 1.0, -1.25, 0.5]);
       R, Step, Whole, Points : Output;
       Lens                   : Ray_Matrix;
       W, F                   : Real;
@@ -250,18 +288,15 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       Near (Q, [-1.25, 0.5, others => 0.0], 0.0);
       for D of Vector'(0.75, -0.5) loop
          Near
-           (Value ("transform_q", [1.0, D, 0.0, 1.0, 0.25, 0.5]),
+           (Value (QL, [1.0, D, 0.0, 1.0, 0.25, 0.5]),
             [0.25 + D, 0.5, others => 0.0],
             0.0);
       end loop;
       for Im of Vector'(0.0, -1.0, -0.0) loop
-         Expect_Error
-           ("transform_q", [1.0, 0.0, 0.0, 1.0, 1.0, Im], Invalid_Input, "q");
+         Expect_Error (QL, [1.0, 0.0, 0.0, 1.0, 1.0, Im], Invalid_Input, "q");
       end loop;
       Expect_Error
-        ("waist_after_system",
-         [1.0, 0.0, 0.0, -1.0, 0.001, 0.0, 1.0e-6, 1.0, 1.0],
-         No_Value);
+        (WA, [1.0, 0.0, 0.0, -1.0, 0.001, 0.0, 1.0e-6, 1.0, 1.0], No_Value);
       for K in 1 .. 4 loop
          F :=
            (case K is
@@ -270,17 +305,14 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
               when 3      => -3.0,
               when others => 0.1);
          Lens := (1.0, 0.0, -1.0 / F, 1.0);
-         R :=
-           Value ("transform_q", [Lens.A, Lens.B, Lens.C, Lens.D, 0.3, 1.2]);
-         Step := Value ("transform_q", [1.0, 0.5, 0.0, 1.0, R (1), R (2)]);
-         Whole :=
-           Value
-             ("transform_q", [1.0 + 0.5 * Lens.C, 0.5, Lens.C, 1.0, 0.3, 1.2]);
+         R := Value (QL, [Lens.A, Lens.B, Lens.C, Lens.D, 0.3, 1.2]);
+         Step := Value (QL, [1.0, 0.5, 0.0, 1.0, R (1), R (2)]);
+         Whole := Value (QL, [1.0 + 0.5 * Lens.C, 0.5, Lens.C, 1.0, 0.3, 1.2]);
          Near (Whole, Step);
          W := 0.5;
          R :=
            Value
-             ("waist_after_system",
+             (WA,
               [1.0,
                0.0,
                -1.0 / abs F,
@@ -295,8 +327,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
             [W / Real (Long_Float'(1.4142135623730951)),
              abs F / 2.0,
              others => 0.0]);
-         Points :=
-           Value ("cardinal_points", [1.0, 0.0, -1.0 / F, 1.0, 1.0, 1.0]);
+         Points := Value (CP, [1.0, 0.0, -1.0 / F, 1.0, 1.0, 1.0]);
          Near (Points, [1.0 / F, -F, F, others => 0.0]);
       end loop;
    end Properties;
@@ -306,9 +337,9 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       M         : Ray_Matrix;
    begin
       for P of Vector'(-3.0, 0.125, 2.0) loop
-         R := Value ("matrix_from_cardinal", [P, -0.25, 0.125, 1.0, 1.5]);
+         R := Value (MC, [P, -0.25, 0.125, 1.0, 1.5]);
          M := (R (1), R (2), R (3), R (4));
-         Points := Value ("cardinal_points", [M.A, M.B, M.C, M.D, 1.0, 1.5]);
+         Points := Value (CP, [M.A, M.B, M.C, M.D, 1.0, 1.5]);
          Assert (abs (Points (1) - P) <= 64.0 * Epsilon, "power round trip");
          Assert
            (abs (Points (4) + 0.25) <= 64.0 * Epsilon, "front round trip");
@@ -318,27 +349,14 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
            (abs (M.A * M.D - M.B * M.C - 1.0 / 1.5) <= 64.0 * Epsilon,
             "determinant");
       end loop;
+      Expect_Error (CP, [1.0, NaN, 0.0, 1.0, 0.0, 0.0], Invalid_Input, "m");
       Expect_Error
-        ("cardinal_points",
-         [1.0, NaN, 0.0, 1.0, 0.0, 0.0],
-         Invalid_Input,
-         "m");
-      Expect_Error
-        ("cardinal_points",
-         [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
-         Invalid_Input,
-         "index_in");
-      Expect_Error
-        ("cardinal_points", [4.0, 0.0, Min_Positive, 1.0, 1.0, 1.0], No_Value);
-      Expect_Error ("mode_overlap", [NaN, 0.0, NaN, 0.0], Invalid_Input, "q1");
-      Expect_Error
-        ("mode_matching_distances",
-         [0.0, NaN, 0.0, 0.0, 0.0],
-         Invalid_Input,
-         "waist_in");
-      Expect_Error
-        ("mode_matching_distances", [Max, 1.0, 1.0, 1.0, 1.0], No_Value);
-      R := Value ("mode_matching_distances", [1.0, 1.0, Pi, 1.0, 1.0]);
+        (CP, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], Invalid_Input, "index_in");
+      Expect_Error (CP, [4.0, 0.0, Min_Positive, 1.0, 1.0, 1.0], No_Value);
+      Expect_Error (OV, [NaN, 0.0, NaN, 0.0], Invalid_Input, "q1");
+      Expect_Error (MM, [0.0, NaN, 0.0, 0.0, 0.0], Invalid_Input, "waist_in");
+      Expect_Error (MM, [Max, 1.0, 1.0, 1.0, 1.0], No_Value);
+      R := Value (MM, [1.0, 1.0, Pi, 1.0, 1.0]);
       Near (R, [Pi, Pi, others => 0.0], 0.0);
    end Cardinal_Properties;
 begin
