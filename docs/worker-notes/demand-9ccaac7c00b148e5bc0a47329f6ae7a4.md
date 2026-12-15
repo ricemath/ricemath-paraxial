@@ -24,3 +24,4 @@ The repeated gate caught the repository-wide lint baseline rule. I removed the n
 No lint exception remains. The repository baseline check, Go linter, and all Go tests pass; the final gate rerun has passed Rust and C again.
 The final rerun passed all Go checks with zero lint issues, including race tests, cross builds, and the standalone module. Python and PyO3 tests passed again.
 The rerun passed the Python wheel and Perl distribution tests. MATLAB tests are finishing; Wine will use the writable runtime directory when the XLL harness starts.
+Wine still uses /run/user/1000 despite XDG_RUNTIME_DIR. All task checks pass, but the full gate remains blocked by that read-only runtime path; I am checking the gate's Wine environment before the final verification attempt.
