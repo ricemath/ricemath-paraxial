@@ -35,14 +35,21 @@ function edit(root: string, file: string, from: string, to: string): void {
 test("functions.json matches the JSDoc and holds 49 functions", () => {
   const run = addin(excel, "functions-json", "--check");
   assert.equal(run.status, 0, run.text);
-  const metadata = JSON.parse(readFileSync(join(excel, "generated/functions.json"), "utf8")) as Metadata;
+  const metadata = JSON.parse(
+    readFileSync(join(excel, "generated/functions.json"), "utf8"),
+  ) as Metadata;
   assert.equal(metadata.functions.length, 49);
 });
 
 test("one changed @param makes --check fail and name the function", () => {
   const root = copy();
   try {
-    edit(root, "src/functions.ts", "@param q Beam [re,im] in the same", "@param q Changed text in the same");
+    edit(
+      root,
+      "src/functions.ts",
+      "@param q Beam [re,im] in the same",
+      "@param q Changed text in the same",
+    );
     const run = addin(root, "functions-json", "--check");
     assert.notEqual(run.status, 0);
     assert.match(run.text, /differs at line/);
@@ -55,7 +62,12 @@ test("one changed @param makes --check fail and name the function", () => {
 test("a @param without text fails and names the function", () => {
   const root = copy();
   try {
-    edit(root, "src/functions.ts", "@param q Beam [re,im] in the same length unit; finite parts, im positive.", "@param q");
+    edit(
+      root,
+      "src/functions.ts",
+      "@param q Beam [re,im] in the same length unit; finite parts, im positive.",
+      "@param q",
+    );
     const run = addin(root, "functions-json");
     assert.notEqual(run.status, 0);
     assert.match(run.text, /TRANSFORM_Q: @param q has no text/);
@@ -69,7 +81,12 @@ test("the manifest passes, and a wrong namespace or missing resource fails", () 
   const wrong = copy();
   const missing = copy();
   try {
-    edit(wrong, "manifest.xml", 'id="Functions.Namespace" DefaultValue="PARAXIAL"', 'id="Functions.Namespace" DefaultValue="OTHER"');
+    edit(
+      wrong,
+      "manifest.xml",
+      'id="Functions.Namespace" DefaultValue="PARAXIAL"',
+      'id="Functions.Namespace" DefaultValue="OTHER"',
+    );
     const first = addin(wrong, "check-manifest");
     assert.notEqual(first.status, 0);
     assert.match(first.text, /namespace/);
@@ -84,6 +101,8 @@ test("the manifest passes, and a wrong namespace or missing resource fails", () 
 });
 
 test("the map of register.ts holds every id of functions.json and no other", () => {
-  const metadata = JSON.parse(readFileSync(join(excel, "generated/functions.json"), "utf8")) as Metadata;
+  const metadata = JSON.parse(
+    readFileSync(join(excel, "generated/functions.json"), "utf8"),
+  ) as Metadata;
   assert.deepEqual(Object.keys(registrations).sort(), metadata.functions.map((f) => f.id).sort());
 });

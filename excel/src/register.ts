@@ -6,7 +6,8 @@ import * as functions from "./functions.ts";
 
 // Ambient declarations for the few Office.js members used here (no typings package).
 type Handler = (...args: never[]) => unknown;
-declare const Office: { onReady(callback: () => void | Promise<void>): Promise<unknown> } | undefined;
+declare const Office:
+  { onReady(callback: () => void | Promise<void>): Promise<unknown> } | undefined;
 declare const CustomFunctions:
   | {
       associate(id: string, handler: Handler): void;
@@ -23,7 +24,10 @@ const CODES = {
 
 /** The one map from custom function id to implementation: every export, id in upper case. */
 export const registrations: Record<string, Handler> = Object.fromEntries(
-  Object.entries(functions).map(([name, handler]): [string, Handler] => [name.toUpperCase(), handler]),
+  Object.entries(functions).map(([name, handler]): [string, Handler] => [
+    name.toUpperCase(),
+    handler,
+  ]),
 );
 
 async function start(): Promise<void> {
