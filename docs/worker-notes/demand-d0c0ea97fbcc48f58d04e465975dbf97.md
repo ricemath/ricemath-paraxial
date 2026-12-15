@@ -2,3 +2,4 @@
 - Done: edited release.yml (no id-token, no auth action, env secret on the publish step, new header comment).
 - Done: added checkReleaseToken() plus a pass test and a negative test (job-level token, second-step token) in gate-prerequisites.mjs.
 - Next: run node --test on gate-prerequisites.mjs, then tools/gate.sh.
+- 2026-12-15T01:37:21Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-d0c0ea97fbcc48f58d04e465975dbf97.md.
