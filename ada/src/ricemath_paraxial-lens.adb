@@ -1,8 +1,7 @@
---  IEEE floating arithmetic is outside SPARK.
-
 package body Ricemath_Paraxial.Lens
   with SPARK_Mode => Off
 is
+   --  IEEE floating arithmetic is outside SPARK.
    use Types;
    use Scalar_Results, Matrix_Results, Image_Results, Power_Results;
    use Math;
