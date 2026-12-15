@@ -295,6 +295,11 @@ cargo test --offline --locked $J --workspace
 step "validation report is current"
 cargo run --offline --locked $J --example validation_report | diff - docs/validation-report.json
 
+step "SIMD feature: lint, tests and scalar no_std fallback"
+cargo clippy --offline --locked $J -p ricemath-paraxial --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J -p ricemath-paraxial --features simd
+cargo test --offline --locked $J -p ricemath-paraxial --no-default-features --features simd --test batch
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
