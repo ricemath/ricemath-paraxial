@@ -6,3 +6,4 @@ The merged work already has beam/cardinal packages and replay tests; the library
 The existing replay covers all seven functions, but several Rust property cases and cross-precision checks are absent. I will extend the Ada tests and preserve the existing API and fixture files.
 Added the four Rust composition cases, negative-determinant q behavior, afocal/overflow edges, and error-order cases. Next I will run AUnit and fill the remaining cross-precision checks.
 The baseline AUnit suite passes. Added matched-waist cases, overlap symmetry/self-coupling, focal/nodal identities, and thin-lens system-image comparisons; focused tests are rebuilding.
+The enhanced optical properties pass in both precisions. Added direct f32/f64 comparisons for q transforms, output waist, and all cardinal coordinates; next run is the full project gate.
