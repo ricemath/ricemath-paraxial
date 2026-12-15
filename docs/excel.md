@@ -1,6 +1,6 @@
 # ricemath-paraxial for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#vb)
 
 ## About
 
@@ -15,18 +15,30 @@ Each function takes plain numbers and gives back a number or a clear error.
 
 This page covers Excel. In Excel, each function is a worksheet function in the `PARAXIAL` name space. You type it in a cell, for example `=PARAXIAL.THIN_LENS_IMAGE(0.1, 0.2)`.
 
+The optical axis is the line through the centres of the lenses and mirrors.
+A ray has a height from this line and a slope (height change per unit distance).
+A refractive index tells how much a medium slows light; vacuum has index 1.
+Curvature is one divided by the radius of a surface; a flat surface has curvature 0.
+A Gaussian beam has its greatest brightness at its centre.
+Its waist is its narrowest place.
+Its radius is measured where brightness falls to about 13.5 percent of the centre value.
+The beam parameter `q` stores the beam size and wavefront curvature in two numbers.
+The Gouy phase is the extra phase change as the beam passes its waist.
+A radian is a unit of angle; a half turn is pi radians.
+A Seidel sum measures one of five image errors for rays near the optical axis.
+
 ## Install
 
 The add-in is not in AppSource. You build it from a checkout of this repository: `https://github.com/ricemath/ricemath-paraxial`. Nothing is published to npm.
 
 - **Supported:** an Excel that supports Office.js custom functions with a shared runtime (Excel on the web, Microsoft 365 for Windows and Mac). The add-in does its sums with a WebAssembly module, so it uses 64-bit floating-point numbers (`f64`) only.
 - **You need:** Node 22 or newer, Rust with the `wasm32-unknown-unknown` target, and TypeScript on your path.
-- **Office.js add-in or XLL:** an Office.js add-in is a small web page that Excel loads. It works on the web and on the desktop, and it does not need a Windows-only file. An XLL is a native Windows file that Excel loads as a add-in. It is the second route. It uses the C library and works on Windows desktop Excel only. See [the XLL page](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md). This page covers the Office.js add-in.
+- **Office.js add-in or XLL:** an Office.js add-in is a small web page that Excel loads. It works on the web and on the desktop, and it does not need a Windows-only file. An XLL is a native Windows file that Excel loads as an add-in. It is the second route. It uses the C library and works on Windows desktop Excel only. See [the XLL page](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md). This page covers the Office.js add-in.
 
 Build the add-in. Run this from the root of the checkout:
 
 ```sh
-cargo build --offline --locked -j 2 --release -p ricemath-paraxial-wasm --target wasm32-unknown-unknown
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-paraxial-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_paraxial_wasm.wasm target/wasm/ricemath_paraxial_wasm.wasm
 node excel/tools/addin.mjs build target/excel/dist
@@ -36,7 +48,7 @@ Then serve `target/excel/dist` as a web site over HTTPS at `localhost:3000`. Use
 
 ## Quick start
 
-Type these formulas in cells `A1` to `A3` of an empty worksheet. They use metres. The first formula gives the Rayleigh range of a 1 mm waist at 632.8 nm (about 4.96 m). The next two give the image of an object 0.2 m before a thin lens of 0.1 m focal length. The result spills into the cell on the right, so leave `B2` empty.
+Type these formulas in cells `A1` to `A2` of an empty worksheet. They use metres. The first formula gives the Rayleigh range of a 1 mm waist at 632.8 nm (about 4.96 m). The second gives the image of an object 0.2 m before a thin lens of 0.1 m focal length. The result spills into the cell on the right, so leave `B2` empty.
 
 ```text
 A1: =PARAXIAL.RAYLEIGH_RANGE(0.001, 0.0000006328, 1)
@@ -62,8 +74,16 @@ Without `IFERROR`, the cell shows `#NUM!`. Hover over the cell to read the reaso
 
 All function names use the `PARAXIAL` name space. Use one length unit (for example metres) in each call. Curvature and power use the inverse of that unit. Indices, slopes and the `a` and `d` of a matrix have no unit. Phases are in radians. Light travels toward increasing z.
 
+Use commas between arguments and columns, and semicolons between rows, in the English Excel locale.
+Use the separators for your locale if they differ.
+Keep the cells next to each result empty so that Excel can show all of it.
+A blocked result shows `#SPILL!`; clear the cells that block it.
+
 A matrix goes in as four cells `a, b, c, d` in row order. A ray is two cells `height, slope`. A beam parameter is two cells `re, im`. In a formula, write a list of numbers as an array constant, for example `{1,0,-2,1}`. A result with more than one number spills into the cells on the right (or below). Leave those cells empty.
 
+The examples use metres for length and inverse metres for curvature and power.
+Set the Excel number format to scientific notation with 11 decimal places to see 12 significant digits.
+Excel can show fewer digits with its default cell format.
 The examples show each result with 12 significant digits. Spilled cells are in order, separated by a comma. A semicolon starts a new row.
 
 | Function | What it does |
@@ -128,12 +148,12 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `m` | Cell range of numbers | length (one unit for all inputs) | Finite matrix [a,b,c,d]; a,d dimensionless, b length, c inverse length. | finite |
-| `q` | Cell range of numbers | length (one unit for all inputs) | Beam [re,im] in the same length unit; finite parts, im positive. | finite, positive |
+| `m` | Cell range of numbers | mixed; see Meaning | Finite matrix [a,b,c,d]; a,d dimensionless, b length, c inverse length. | 4 finite numbers |
+| `q` | Cell range of numbers | length (one unit for all inputs) | Beam [re,im] in the same length unit; finite parts, im positive. | 2 finite numbers; im > 0 |
 
-**Result:** The q parameter after the system. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row `[re, im]`, the real and imaginary parts of the new `q`. Both use your length unit.
 
-**Errors:** The cell shows `#NUM!` when an element of `m` or a part of `q` is not finite, or the result has no finite value. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an element of `m` or a part of `q` is not finite, or the result has no finite value. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -154,15 +174,15 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `m` | Cell range of numbers | length (one unit for all inputs) | Finite matrix [a,b,c,d]; a,d dimensionless, b length, c inverse length. | finite |
-| `waist` | Cell range of numbers | length (one unit for all inputs) | Input [radius,position], common length unit; radius positive, position finite. | finite, positive |
+| `m` | Cell range of numbers | mixed; see Meaning | Finite matrix [a,b,c,d]; a,d dimensionless, b length, c inverse length. | 4 finite numbers |
+| `waist` | Cell range of numbers | length (one unit for all inputs) | Input [radius,position], common length unit; radius positive, position finite. | 2 finite numbers; radius > 0 |
 | `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, same length unit. | finite, positive |
 | `index_in` | Number | none | Finite positive input refractive index, dimensionless. | finite, positive |
 | `index_out` | Number | none | Finite positive output refractive index, dimensionless. | finite, positive |
 
-**Result:** The new waist: its radius and its position. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row `[radius, position]` in your length unit. Position is measured from the output plane. A negative position is before that plane.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite or is not above 0 where it must be, or the result has no finite value. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not finite or is not above 0 where it must be, or the result has no finite value. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -183,12 +203,12 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `q1` | Cell range of numbers | length (one unit for all inputs) | First [re,im], common length unit; finite parts, im positive. | finite, positive |
-| `q2` | Cell range of numbers | length (one unit for all inputs) | Second [re,im], common length unit; finite parts, im positive. | finite, positive |
+| `q1` | Cell range of numbers | length (one unit for all inputs) | First [re,im], common length unit; finite parts, im positive. | 2 finite numbers; im > 0 |
+| `q2` | Cell range of numbers | length (one unit for all inputs) | Second [re,im], common length unit; finite parts, im positive. | 2 finite numbers; im > 0 |
 
-**Result:** A number from 0 to 1. A value of 1 means a perfect fit. The result is one number in one cell.
+**Result:** One number with no unit, from 0 to 1. It is the fraction of power that couples into the other beam. A value of 1 means a perfect fit.
 
-**Errors:** The cell shows `#NUM!` when `q1` or `q2` is not valid, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when `q1` or `q2` is not valid, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -215,7 +235,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, same length unit. | finite, positive |
 | `index` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
 
-**Result:** Two distances: from the first waist to the lens, and from the lens to the new waist. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One column of two numbers in your length unit. The first is the distance from the input waist to the lens. The second is the distance from the lens to the output waist.
 
 **Errors:** The cell shows `#NUM!` when an input is not finite or is not above 0, or the focal length is too short for this pair of waists. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -238,13 +258,13 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `m` | Cell range of numbers | length (one unit for all inputs) | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | finite |
+| `m` | Cell range of numbers | mixed; see Meaning | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | 4 finite numbers |
 | `index_in` | Number | none | Finite positive input index, dimensionless. | finite, positive |
 | `index_out` | Number | none | Finite positive output index, dimensionless. | finite, positive |
 
-**Result:** The power and the places of the focal, principal and nodal points. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row `[power, front_focal_point, back_focal_point, front_principal_point, back_principal_point, front_nodal_point, back_nodal_point]`. Power uses inverse length. All points use your length unit. Front points are measured from the input plane. Back points are measured from the output plane. Positive coordinates follow the light.
 
-**Errors:** The cell shows `#NUM!` when an input is not valid, or the system has no power (an afocal system has no finite points). Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not valid, or the system has no power (an afocal system has no finite points). Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -265,12 +285,12 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `m` | Cell range of numbers | length (one unit for all inputs) | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | finite |
+| `m` | Cell range of numbers | mixed; see Meaning | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | 4 finite numbers |
 | `object_distance` | Number | length (one unit for all inputs) | Finite object distance, length; positive before the input plane. | finite, positive |
 
-**Result:** An image: its distance and its magnification. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row `[distance, magnification]`. Distance uses your length unit and is positive after the output plane. Magnification has no unit. A negative value means an inverted image.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite, or the image is at infinity. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not finite, or the image is at infinity. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -297,7 +317,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | `index_in` | Number | none | Finite positive input index, dimensionless. | finite, positive |
 | `index_out` | Number | none | Finite positive output index, dimensionless. | finite, positive |
 
-**Result:** A ray matrix. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
 **Errors:** The cell shows `#NUM!` when an input is not valid, the power is 0, or a result is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -321,9 +341,9 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `length` | Number | length (one unit for all inputs) | Finite positive mirror separation, common length unit. | finite, positive |
-| `curvature` | Number | 1 / length | Finite inverse length; zero is flat. | finite |
+| `curvature` | Number | 1 / length | Finite inverse length; zero is flat. | finite; zero and negative values allowed |
 
-**Result:** The g number. The result is one number in one cell.
+**Result:** One number with no unit: the mirror g parameter. Use both mirrors to check cavity stability.
 
 **Errors:** The cell shows `#NUM!` when `length` is not finite or not above 0, or `curvature` is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -347,11 +367,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `length` | Number | length (one unit for all inputs) | Finite positive mirror separation, common length unit. | finite, positive |
-| `curvature_1` | Number | 1 / length | Finite first curvature, inverse length; zero is flat. | finite |
-| `curvature_2` | Number | 1 / length | Finite second curvature, inverse length; zero is flat. | finite |
+| `curvature_1` | Number | 1 / length | Finite first curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
+| `curvature_2` | Number | 1 / length | Finite second curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
 | `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, common length unit. | finite, positive |
 
-**Result:** A waist: its radius and its distance from the first mirror. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row `[radius, position]` in your length unit. Position is measured from mirror 1 toward mirror 2.
 
 **Errors:** The cell shows `#NUM!` when an input is not valid, or the cavity is not stable and has no steady beam. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -375,11 +395,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `length` | Number | length (one unit for all inputs) | Finite positive mirror separation, common length unit. | finite, positive |
-| `curvature_1` | Number | 1 / length | Finite first curvature, inverse length; zero is flat. | finite |
-| `curvature_2` | Number | 1 / length | Finite second curvature, inverse length; zero is flat. | finite |
+| `curvature_1` | Number | 1 / length | Finite first curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
+| `curvature_2` | Number | 1 / length | Finite second curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
 | `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, common length unit. | finite, positive |
 
-**Result:** Two radii: on the first mirror and on the second mirror. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One column of two radii in your length unit. The first is at mirror 1. The second is at mirror 2.
 
 **Errors:** The cell shows `#NUM!` when an input is not valid, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -403,8 +423,8 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `length` | Number | length (one unit for all inputs) | Finite positive mirror separation, common length unit. | finite, positive |
-| `curvature_1` | Number | 1 / length | Finite first curvature, inverse length; zero is flat. | finite |
-| `curvature_2` | Number | 1 / length | Finite second curvature, inverse length; zero is flat. | finite |
+| `curvature_1` | Number | 1 / length | Finite first curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
+| `curvature_2` | Number | 1 / length | Finite second curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
 
 **Result:** The phase, in radians. The result is one number in one cell.
 
@@ -429,11 +449,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `m` | Cell range of numbers | length (one unit for all inputs) | Finite [a,b,c,d], determinant one, b nonzero; a,d dimensionless, b length, c inverse length. | finite, nonzero |
+| `m` | Cell range of numbers | mixed; see Meaning | Finite [a,b,c,d], determinant one, b nonzero; a,d dimensionless, b length, c inverse length. | 4 finite numbers; determinant 1; b nonzero; absolute half-trace < 1 |
 
-**Result:** A number. The cavity is stable when its size is below 1. The result is one number in one cell.
+**Result:** One number with no unit: half the matrix trace. The function returns it only for a stable cavity, with absolute value below 1.
 
-**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -454,11 +474,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `m` | Cell range of numbers | length (one unit for all inputs) | Finite [a,b,c,d], determinant one, b nonzero; a,d dimensionless, b length, c inverse length. | finite, nonzero |
+| `m` | Cell range of numbers | mixed; see Meaning | Finite [a,b,c,d], determinant one, b nonzero; a,d dimensionless, b length, c inverse length. | 4 finite numbers; determinant 1; b nonzero; absolute half-trace < 1 |
 
-**Result:** The q parameter of the repeating beam, a complex number. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row `[re, im]` in your length unit. These are the real and imaginary parts of the repeating beam parameter. The imaginary part is positive.
 
-**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -479,11 +499,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `m` | Cell range of numbers | length (one unit for all inputs) | Finite [a,b,c,d], determinant one, b nonzero; a,d dimensionless, b length, c inverse length. | finite, nonzero |
+| `m` | Cell range of numbers | mixed; see Meaning | Finite [a,b,c,d], determinant one, b nonzero; a,d dimensionless, b length, c inverse length. | 4 finite numbers; determinant 1; b nonzero; absolute half-trace < 1 |
 
 **Result:** The phase, in radians. The result is one number in one cell.
 
-**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the cavity is not stable. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -492,7 +512,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 0.722734247813
 ```
 
-**Method:** The arc cosine of half of the sum of A and D.
+**Method:** Twice the signed arc cosine of half the trace, reduced to the range from 0 to two pi.
 
 ### `RAYLEIGH_RANGE`
 
@@ -638,11 +658,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `beam_radius` | Number | length (one unit for all inputs) | Finite positive 1/e^2 intensity radius, common length unit. | finite, positive |
-| `curvature` | Number | 1 / length | Finite inverse length; zero is flat. | finite |
+| `curvature` | Number | 1 / length | Finite inverse length; zero is flat. | finite; zero and negative values allowed |
 | `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, common length unit. | finite, positive |
 | `index` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
 
-**Result:** A waist: its radius and its distance from the measured place. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row `[radius, position]` in your length unit. Position is the waist coordinate minus the measurement-plane coordinate. It is negative when the waist is before the plane.
 
 **Errors:** The cell shows `#NUM!` when an input is not finite or is not above 0 where it must be, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -668,7 +688,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | `waist_radius` | Number | length (one unit for all inputs) | Finite positive 1/e^2 intensity waist radius, common length unit. | finite, positive |
 | `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, common length unit. | finite, positive |
 | `index` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
-| `m2` | Number | none | Finite beam quality factor at least one, dimensionless. | finite |
+| `m2` | Number | none | Finite beam quality factor at least one, dimensionless. | finite; >= 1 |
 
 **Result:** The Rayleigh range, in your length unit. The result is one number in one cell.
 
@@ -696,7 +716,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | `waist_radius` | Number | length (one unit for all inputs) | Finite positive 1/e^2 intensity waist radius, common length unit. | finite, positive |
 | `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, common length unit. | finite, positive |
 | `index` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
-| `m2` | Number | none | Finite beam quality factor at least one, dimensionless. | finite |
+| `m2` | Number | none | Finite beam quality factor at least one, dimensionless. | finite; >= 1 |
 
 **Result:** The half angle, in radians. The result is one number in one cell.
 
@@ -723,8 +743,8 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | --- | --- | --- | --- | --- |
 | `rayleigh_range` | Number | length (one unit for all inputs) | Finite positive Rayleigh range, common length unit. | finite, positive |
 | `z` | Number | length (one unit for all inputs) | Finite distance from waist along propagation, same length unit. | finite |
-| `m` | Number | none | Whole mode order, dimensionless, 0 to 4294967295. | whole |
-| `n` | Number | none | Whole mode order, dimensionless, 0 to 4294967295. | whole |
+| `m` | Number | none | Whole mode order, dimensionless, 0 to 4294967295. | whole number in the stated range |
+| `n` | Number | none | Whole mode order, dimensionless, 0 to 4294967295. | whole number in the stated range |
 
 **Result:** The phase, in radians. The result is one number in one cell.
 
@@ -751,12 +771,12 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | --- | --- | --- | --- | --- |
 | `rayleigh_range` | Number | length (one unit for all inputs) | Finite positive Rayleigh range, common length unit. | finite, positive |
 | `z` | Number | length (one unit for all inputs) | Finite distance from waist along propagation, same length unit. | finite |
-| `p` | Number | none | Whole radial order, dimensionless, 0 to 4294967295. | whole |
-| `l` | Number | none | Whole azimuthal order, dimensionless, -2147483648 to 2147483647. | whole |
+| `p` | Number | none | Whole radial order, dimensionless, 0 to 4294967295. | whole number in the stated range |
+| `l` | Number | none | Whole azimuthal order, dimensionless, -2147483648 to 2147483647. | whole number in the stated range |
 
 **Result:** The phase, in radians. The result is one number in one cell.
 
-**Errors:** The cell shows `#NUM!` when `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A mode order that is not a whole number from 0 to 4294967295 gives `#VALUE!`. Use a whole number in that range.
+**Errors:** The cell shows `#NUM!` when `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. `p` must be a whole number from 0 to 4294967295. `l` must be a whole number from -2147483648 to 2147483647. Other values give `#VALUE!`; use these ranges.
 
 **Example:**
 
@@ -777,13 +797,13 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvature_1` | Number | 1 / length | Finite first curvature, inverse length; zero is flat. | finite |
-| `curvature_2` | Number | 1 / length | Finite second curvature, inverse length; zero is flat. | finite |
-| `thickness` | Number | length (one unit for all inputs) | Finite nonnegative thickness, common length unit. | finite, nonnegative |
+| `curvature_1` | Number | 1 / length | Finite first curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
+| `curvature_2` | Number | 1 / length | Finite second curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
+| `thickness` | Number | length (one unit for all inputs) | Finite nonnegative thickness, common length unit. | finite; >= 0 |
 | `lens_index` | Number | none | Finite positive lens index, dimensionless. | finite, positive |
 | `medium_index` | Number | none | Finite positive surrounding index, dimensionless. | finite, positive |
 
-**Result:** A ray matrix. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
 **Errors:** The cell shows `#NUM!` when an input is not valid, or an element of the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -806,9 +826,9 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvature_1` | Number | 1 / length | Finite first curvature, inverse length; zero is flat. | finite |
-| `curvature_2` | Number | 1 / length | Finite second curvature, inverse length; zero is flat. | finite |
-| `thickness` | Number | length (one unit for all inputs) | Finite nonnegative thickness, common length unit. | finite, nonnegative |
+| `curvature_1` | Number | 1 / length | Finite first curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
+| `curvature_2` | Number | 1 / length | Finite second curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
+| `thickness` | Number | length (one unit for all inputs) | Finite nonnegative thickness, common length unit. | finite; >= 0 |
 | `lens_index` | Number | none | Finite positive lens index, dimensionless. | finite, positive |
 | `medium_index` | Number | none | Finite positive surrounding index, dimensionless. | finite, positive |
 
@@ -823,7 +843,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 0.100840336134
 ```
 
-**Method:** The focal length is minus one divided by the C element of the thick lens matrix, times the medium index.
+**Method:** The focal length is minus one divided by the C element of the thick lens matrix.
 
 ### `THIN_LENS_IMAGE`
 
@@ -838,7 +858,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | `focal_length` | Number | length (one unit for all inputs) | Finite nonzero focal length, common length unit. | finite, nonzero |
 | `object_distance` | Number | length (one unit for all inputs) | Finite object distance, length; positive before the input plane. | finite, positive |
 
-**Result:** An image: its distance behind the lens and its magnification. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row `[distance, magnification]`. Distance uses your length unit and is positive behind the lens. Magnification has no unit. A negative value means an inverted image.
 
 **Errors:** The cell shows `#NUM!` when an input is not finite, `focal_length` is 0, or the object is in the focal plane so the image is at infinity. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -863,9 +883,9 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | --- | --- | --- | --- | --- |
 | `index_d` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
 | `index_f` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
-| `index_c` | Number | none | Finite positive refractive index, dimensionless. Must differ from index_f. | finite, positive |
+| `index_c` | Number | none | Finite positive refractive index, dimensionless. Must differ from index_f. | finite, positive; distinct as stated |
 
-**Result:** The Abbe number. A high number means little colour spread. The result is one number in one cell.
+**Result:** One number with no unit: the Abbe number. A high number means little colour spread.
 
 **Errors:** The cell shows `#NUM!` when an index is not valid, `index_f` equals `index_c`, or the result is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -891,7 +911,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | `index_short` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
 | `index_long` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
 | `index_f` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
-| `index_c` | Number | none | Finite positive refractive index, dimensionless. Must differ from index_f. | finite, positive |
+| `index_c` | Number | none | Finite positive refractive index, dimensionless. Must differ from index_f. | finite, positive; distinct as stated |
 
 **Result:** The partial dispersion, a number without a unit. The result is one number in one cell.
 
@@ -946,7 +966,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | `abbe_1` | Number | none | Finite nonzero Abbe number, dimensionless. | finite, nonzero |
 | `abbe_2` | Number | none | Finite nonzero Abbe number, dimensionless; differs from abbe_1. | finite, nonzero |
 
-**Result:** Two powers: one for each lens. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One column of two powers in inverse length. The first is for lens 1. The second is for lens 2. Their sum is the requested total power.
 
 **Errors:** The cell shows `#NUM!` when an input is not finite or is 0, the two Abbe numbers are equal, or a result is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -1000,7 +1020,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | --- | --- | --- | --- | --- |
 | `distance` | Number | length (one unit for all inputs) | Finite signed distance, length. | finite |
 
-**Result:** A ray matrix. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
 **Errors:** The cell shows `#NUM!` when `distance` is NaN (not a number) or infinite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -1025,7 +1045,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | --- | --- | --- | --- | --- |
 | `focal_length` | Number | length (one unit for all inputs) | Finite nonzero focal length, length; negative for diverging. | finite, nonzero |
 
-**Result:** A ray matrix. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
 **Errors:** The cell shows `#NUM!` when `focal_length` is 0, NaN or infinite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -1048,9 +1068,9 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvature` | Number | 1 / length | Finite curvature, inverse length; zero is flat. Positive for concave. | finite, positive |
+| `curvature` | Number | 1 / length | Finite curvature, inverse length; zero is flat. Positive for concave. | finite; zero and negative values allowed |
 
-**Result:** A ray matrix. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
 **Errors:** The cell shows `#NUM!` when `curvature` is NaN or infinite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -1073,11 +1093,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvature` | Number | 1 / length | Finite curvature, inverse length; zero is flat. Positive for centre after surface. | finite, positive |
+| `curvature` | Number | 1 / length | Finite curvature, inverse length; zero is flat. Positive for centre after surface. | finite; zero and negative values allowed |
 | `index_before` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
 | `index_after` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
 
-**Result:** A ray matrix. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
 **Errors:** The cell shows `#NUM!` when `curvature` is not finite, or an index is not finite or is not above 0. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -1100,12 +1120,12 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `second` | Cell range of numbers | length (one unit for all inputs) | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | finite |
-| `first` | Cell range of numbers | length (one unit for all inputs) | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | finite |
+| `second` | Cell range of numbers | mixed; see Meaning | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | 4 finite numbers |
+| `first` | Cell range of numbers | mixed; see Meaning | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | 4 finite numbers |
 
-**Result:** A ray matrix. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
-**Errors:** The cell shows `#NUM!` when an element is not finite, or the result is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an element is not finite, or the result is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -1127,9 +1147,9 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `length` | Number | length (one unit for all inputs) | Finite signed medium length, length. | finite |
-| `gradient` | Number | 1 / length | Finite nonnegative gradient, inverse length. | finite, nonnegative |
+| `gradient` | Number | 1 / length | Finite nonnegative gradient, inverse length. | finite; >= 0 |
 
-**Result:** A ray matrix. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
 **Errors:** The cell shows `#NUM!` when an input is not finite, or the result is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -1152,12 +1172,14 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `m` | Cell range of numbers | length (one unit for all inputs) | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | finite |
-| `n` | Number | none | Integer pass count in [0,4294967295], dimensionless. | finite number |
+| `m` | Cell range of numbers | mixed; see Meaning | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | 4 finite numbers |
+| `n` | Number | none | Integer pass count in [0,4294967295], dimensionless. | whole number in the stated range |
 
-**Result:** A ray matrix. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
-**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or a product is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or a product is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
+
+A pass count outside 0 to 4294967295, or a fractional count, gives `#VALUE!`. Use a whole number in that range.
 
 **Example:**
 
@@ -1166,7 +1188,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 -0.250000000000, 0.125000000000, -6.25000000000, -0.875000000000
 ```
 
-**Method:** The matrix is multiplied by itself `n` times.
+**Method:** Binary exponentiation forms the matrix power with repeated squaring.
 
 ### `SYSTEM_MATRIX`
 
@@ -1178,11 +1200,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `elements` | Cell range of numbers | length (one unit for all inputs) | Finite matrices [a,b,c,d] in row order; a,d dimensionless, b length, c inverse length. | finite |
+| `elements` | Cell range of numbers | mixed; see Meaning | Finite matrices [a,b,c,d] in row order; a,d dimensionless, b length, c inverse length. | 4 finite numbers per matrix |
 
-**Result:** A ray matrix. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of four numbers: `[a, b, c, d]`. The matrix maps ray height and slope to their new values. `a` and `d` have no unit. `b` uses your length unit. `c` uses inverse length.
 
-**Errors:** The cell shows `#NUM!` when an element is not finite, or a product is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an element is not finite, or a product is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -1203,12 +1225,12 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `m` | Cell range of numbers | length (one unit for all inputs) | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | finite |
-| `ray` | Cell range of numbers | length (one unit for all inputs) | Finite [height,slope]; height length, slope dimensionless. | finite |
+| `m` | Cell range of numbers | mixed; see Meaning | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | 4 finite numbers |
+| `ray` | Cell range of numbers | height: length; slope: none | Finite [height,slope]; height length, slope dimensionless. | 2 finite numbers |
 
-**Result:** A ray with the new height and slope. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row `[height, slope]`. Height uses your length unit. Slope has no unit and is the tangent of the ray angle.
 
-**Errors:** The cell shows `#NUM!` when the matrix or the ray is not finite, or the result is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when the matrix or the ray is not finite, or the result is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -1229,14 +1251,14 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvature` | Number | 1 / length | Finite curvature, inverse length; zero is flat. Positive for centre after surface. | finite, positive |
+| `curvature` | Number | 1 / length | Finite curvature, inverse length; zero is flat. Positive for centre after surface. | finite; zero and negative values allowed |
 | `index_before` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
 | `index_after` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
-| `ray` | Cell range of numbers | length (one unit for all inputs) | Finite [height,slope]; height length, slope dimensionless. Slope is tan U, with |U| < pi/2. | finite |
+| `ray` | Cell range of numbers | length (one unit for all inputs) | Finite [height,slope]; height length, slope dimensionless. Slope is tan U, with absolute U < pi/2. | finite |
 
-**Result:** A ray after the surface. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row `[height, slope]`. Height uses your length unit. Slope has no unit and is the tangent of the ray angle.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite, an index is not above 0, or the ray does not leave the surface (total internal reflection). Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not finite, an index is not above 0, or the ray does not leave the surface (total internal reflection). Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -1258,11 +1280,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `distance` | Number | length (one unit for all inputs) | Finite signed axial distance, length. | finite |
-| `ray` | Cell range of numbers | length (one unit for all inputs) | Finite [height,slope]; height length, slope dimensionless. Slope is tan U. | finite |
+| `ray` | Cell range of numbers | height: length; slope: none | Finite [height,slope]; height length, slope dimensionless. Slope is tan U. | 2 finite numbers |
 
-**Result:** A ray at the end of the gap. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row `[height, slope]`. Height uses your length unit. Slope has no unit and is the tangent of the ray angle.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite, or the result is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not finite, or the result is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -1271,7 +1293,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 0.00600000000000, 0.0100000000000
 ```
 
-**Method:** The height grows by the tangent of the slope times the distance.
+**Method:** The height grows by the slope times the distance; slope is already the tangent of the ray angle.
 
 ### `DETERMINANT`
 
@@ -1283,11 +1305,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `m` | Cell range of numbers | length (one unit for all inputs) | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | finite |
+| `m` | Cell range of numbers | mixed; see Meaning | Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length. | 4 finite numbers |
 
-**Result:** One number. The result is one number in one cell.
+**Result:** One number with no unit: `a*d - b*c`. For a physical ray matrix, this is the input index divided by the output index.
 
-**Errors:** The cell shows `#NUM!` when an element is not finite, or the result is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an element is not finite, or the result is too large for the number type. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -1308,15 +1330,15 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `curvature` | Number | 1 / length | Finite curvature, inverse length; zero is flat. | finite |
+| `curvature` | Number | 1 / length | Finite curvature, inverse length; zero is flat. | finite; zero and negative values allowed |
 | `index_before` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
 | `index_after` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
-| `marginal` | Cell range of numbers | length (one unit for all inputs) | Finite [height,slope]; height length, slope dimensionless. Before refraction. | finite |
-| `chief` | Cell range of numbers | length (one unit for all inputs) | Finite [height,slope]; height length, slope dimensionless. Before refraction. | finite |
+| `marginal` | Cell range of numbers | height: length; slope: none | Finite [height,slope]; height length, slope dimensionless. Before refraction. | 2 finite numbers |
+| `chief` | Cell range of numbers | height: length; slope: none | Finite [height,slope]; height length, slope dimensionless. Before refraction. | 2 finite numbers |
 
-**Result:** The five Seidel sums for the surface. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of five numbers: `[spherical, coma, astigmatism, petzval, distortion]`. All five use your length unit. They describe blur from spherical surfaces, a comet-shaped blur, different line focuses, a curved image plane, and a change of image shape, in that order.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite, an index is not above 0, or a sum is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not finite, an index is not above 0, or a sum is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -1340,12 +1362,12 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | `curvatures` | Cell range of numbers | 1 / length | Finite curvatures, inverse length; s surfaces. | finite |
 | `indices` | Cell range of numbers | none | Finite positive indices, dimensionless; s+1 values. | finite, positive |
 | `gaps` | Cell range of numbers | length (one unit for all inputs) | Finite signed gaps, length; max(s-1,0) values. | finite |
-| `marginal` | Cell range of numbers | length (one unit for all inputs) | Finite [height,slope]; height length, slope dimensionless. Before surface 1. | finite |
-| `chief` | Cell range of numbers | length (one unit for all inputs) | Finite [height,slope]; height length, slope dimensionless. Before surface 1. | finite |
+| `marginal` | Cell range of numbers | height: length; slope: none | Finite [height,slope]; height length, slope dimensionless. Before surface 1. | 2 finite numbers |
+| `chief` | Cell range of numbers | height: length; slope: none | Finite [height,slope]; height length, slope dimensionless. Before surface 1. | 2 finite numbers |
 
-**Result:** The five Seidel sums for the whole system. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of five numbers: `[spherical, coma, astigmatism, petzval, distortion]`. All five use your length unit. They describe blur from spherical surfaces, a comet-shaped blur, different line focuses, a curved image plane, and a change of image shape, in that order.
 
-**Errors:** The cell shows `#NUM!` when the lists have lengths that do not fit, an input is not valid, or a sum is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when the lists have lengths that do not fit, an input is not valid, or a sum is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -1366,12 +1388,12 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `sums` | Cell range of numbers | length (one unit for all inputs) | Finite [spherical,coma,astigmatism,petzval,distortion], all length. | finite |
+| `sums` | Cell range of numbers | length (one unit for all inputs) | Finite [spherical,coma,astigmatism,petzval,distortion], all length. | 5 finite numbers |
 | `e` | Number | none | Finite stop shift factor, dimensionless. | finite |
 
-**Result:** The five Seidel sums for the new stop place. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of five numbers: `[spherical, coma, astigmatism, petzval, distortion]`. All five use your length unit. They describe blur from spherical surfaces, a comet-shaped blur, different line focuses, a curved image plane, and a change of image shape, in that order.
 
-**Errors:** The cell shows `#NUM!` when an input is not finite, or a result is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
+**Errors:** The cell shows `#NUM!` when an input is not finite, or a result is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table.
 
 **Example:**
 
@@ -1393,13 +1415,13 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `power` | Number | 1 / length | Finite nonzero power, inverse length. | finite, nonzero |
-| `lens_index` | Number | none | Finite refractive index greater than one, dimensionless. | finite, greater than one |
+| `lens_index` | Number | none | Finite refractive index greater than one, dimensionless. | finite; > 1 |
 | `shape` | Number | none | Finite (c1+c2)/(c1-c2), dimensionless. | finite |
 | `position` | Number | none | Finite (u+u')/(u-u'), dimensionless. | finite |
 | `height` | Number | length (one unit for all inputs) | Finite marginal height, length. | finite |
 | `lagrange` | Number | length (one unit for all inputs) | Finite invariant n*(h*ubar-hbar*u), length. | finite |
 
-**Result:** The five Seidel sums for the lens. The result is a list of numbers. It spills into neighbouring cells.
+**Result:** One row of five numbers: `[spherical, coma, astigmatism, petzval, distortion]`. All five use your length unit. They describe blur from spherical surfaces, a comet-shaped blur, different line focuses, a curved image plane, and a change of image shape, in that order.
 
 **Errors:** The cell shows `#NUM!` when an input is not valid, or a sum is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -1422,10 +1444,10 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `lens_index` | Number | none | Finite refractive index greater than one, dimensionless. | finite, greater than one |
+| `lens_index` | Number | none | Finite refractive index greater than one, dimensionless. | finite; > 1 |
 | `position` | Number | none | Finite (u+u')/(u-u'), dimensionless. | finite |
 
-**Result:** The shape factor of the best lens. The result is one number in one cell.
+**Result:** One number with no unit: the shape factor that gives the least spherical error.
 
 **Errors:** The cell shows `#NUM!` when an input is not finite, `lens_index` is not above 1, or the result is not finite. Hover over the cell to read the reason. Change the input so that it follows the limits in the table.
 
@@ -1445,7 +1467,7 @@ A function shows an error in the cell. The cell error depends on the cause.
 | Cell | Cause | What to do |
 | --- | --- | --- |
 | `#NUM!` | An input value is not valid (for example NaN, infinity, zero focal length). Or the inputs are valid but no answer exists (for example an unstable cavity). | Read the hover message. It has the form `name: reason`. Change that input. |
-| `#VALUE!` | The call is bad. For example, a mode order is not a whole number in range. | Read the hover message and correct the argument. |
+| `#VALUE!` | The call is bad. For example, a mode order is not a whole number in range, or a range has the wrong number of cells. | Read the hover message and correct the argument. |
 
 To handle an error in a worksheet, use `IFERROR`. A failed call gives no partial result.
 
@@ -1453,7 +1475,7 @@ To handle an error in a worksheet, use `IFERROR`. A failed call gives no partial
 
 - **Numbers:** all sums use 64-bit floating-point numbers (`f64`). No single-precision form exists in Excel.
 - **Cell ranges:** a range is read in row order. A range of the wrong size gives an error.
-- **Light:** it travels toward increasing z. A slope is the slope in the medium. It is not the index times the slope.
+- **Light:** it travels toward increasing z. A slope is the height change per unit axial distance in the medium. It is not the index times the slope.
 - **Waist position:** it is relative to the reference plane. It is negative before the plane.
 - **Glass data:** the add-in has no glass catalogue. You give the indices.
 - **Paraxial limit:** results of paraxial functions are good for small ray angles. The functions with `REAL_` in the name trace exact rays.
@@ -1476,84 +1498,11 @@ To report a fault or ask a question, open an issue: [issues](https://github.com/
 
 ## Technical notes
 
-This section is for maintainers.
+The worksheet functions use the 64-bit Rust engine through WebAssembly.
+The add-in converts cell ranges to numbers and puts the results in cells.
+For details of the signs and units, see [Number types](#number-types).
 
-### How it works
-
-`excel/src/functions.html` is the shared runtime page. It loads Office.js and `register.js`;
-after `Office.onReady`, registration fetches the wasm module, calls `setEngine`, installs the
-Excel error factory, and associates each exported function with its uppercase id.
-The manifest selects the namespace `PARAXIAL` and a long-lived shared runtime.
-`excel/generated/functions.json` is generated from the wrappers' `@customfunction`, `@param`
-and `@returns` JSDoc by `excel/tools/addin.mjs`. Reserved ABI members are excluded.
-
-The TypeScript wrappers reshape cell ranges and results; Rust computes the numeric results.
-The JavaScript wrapper in `wasm/js/paraxial.js` calls the Rust wasm exports, using the core
-crate and `libm`. The gate replays generated fixtures through Excel's wrappers and compares
-successful values bit for bit with the native Rust fixture-results producer. No numeric
-formula is reimplemented in Office.js. Use a module instance sequentially: its call buffers
-are shared. See [the wasm ABI and wrapper](wasm.md) for details.
-
-### Build and sideload
-
-These are **owner steps**, not sideload operations run by the gate. Use Node 22 or later,
-Rust with `wasm32-unknown-unknown`, and TypeScript on PATH. Build the wasm artifact first
-(the gate also builds and copies it):
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-paraxial-wasm --target wasm32-unknown-unknown
-mkdir -p target/wasm
-cp target/wasm32-unknown-unknown/release/ricemath_paraxial_wasm.wasm target/wasm/ricemath_paraxial_wasm.wasm
-node excel/tools/addin.mjs build target/excel/dist
-```
-
-Serve `target/excel/dist` as the web root over HTTPS on `localhost:3000`, using a trusted
-local development certificate. The manifest URLs are placeholders, not a hosted service.
-They point to `/excel/src/functions.html`, `/excel/src/register.js`, and
-`/excel/generated/functions.json`; the wasm module sits beside `register.js`, and the wrapper
-is under `/wasm/js/`. Keep that directory layout. In an Excel host supporting custom functions
-and shared runtime, choose **Insert > Add-ins > Upload My Add-in** and select
-`target/excel/dist/excel/manifest.xml`. Then enter a formula from the example below.
-
-The gate checks local manifest paths and resources. The online
-`office-addin-manifest validate target/excel/dist/excel/manifest.xml` is a separate owner check;
-it is not run by the gate. Test the actual host and certificate as part of owner sideload
-validation before distribution. No publish or AppSource submission is part of this build.
-
-### Lint and tests
-
-Install host tools once as an owner step (never as part of the gate):
-
-```sh
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-```
-
-The default prefix is `~/.local/share/ricemath-js-tools`; `RICEMATH_JS_TOOLS` can select another
-prefix. Put its `node_modules/.bin` on PATH. The package has no runtime dependencies and uses
-only erasable TypeScript. Run the full offline project gate from the repository root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The Excel steps check `functions.json` against JSDoc, run strict TypeScript checks for sources
-and tests, scan lint exceptions, run strict typescript-eslint and Prettier, check the manifest,
-run every `excel/tests/*.test.ts` under Node over the wasm module, and build the add-in.
-Required tools must be installed; a successful gate ends with `GATE GREEN`.
-The only lint exception syntax is `// eslint-disable-next-line <rule> -- <reason>` on the
-smallest affected line. Keep all Excel files Prettier clean.
-
-To run just the checked document example and its tests after building the wasm artifact:
-
-```sh
-node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_paraxial_wasm.wasm
-RICEMATH_PARAXIAL_WASM="$PWD/target/wasm/ricemath_paraxial_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
-```
-
-`docs.test.ts` checks every metadata id and argument, the sections, the source block, and each
-output line. A changed output line fails with its line number. These tests need no Excel host.
-
-### Example
+### Check the same calculations with Node
 
 The complete source is [excel/examples/example.ts](../excel/examples/example.ts).
 The first argument is the wasm module path. Five formulas cover matrix, Gaussian beam,
