@@ -33,18 +33,6 @@ procedure Check_API with SPARK_Mode => Off is
    procedure Check_Replay (Test : in out Fixture);
    procedure Check_Dispatch (Test : in out Fixture);
 
-   function Parse (Text : String) return Fixture_Tables.Table;
-   function Parse (Text : String) return Fixture_Tables.Table is
-      Copy : String := Text;
-   begin
-      for C of Copy loop
-         if C = '|' then
-            C := ASCII.HT;
-         end if;
-      end loop;
-      return Fixture_Tables.Parse (Copy);
-   end Parse;
-
    procedure Check_Dispatch (Test : in out Fixture) is
       pragma Unreferenced (Test);
       use Fixture_Replay;
@@ -59,14 +47,15 @@ procedure Check_API with SPARK_Mode => Off is
           else (True, No_Value, 0, 0, Args (1)));
       function Run is new Replay (Float, Evaluate);
       Data    : constant Fixture_Tables.Table :=
-        Parse
+        Fixture_Tables.Parse
           ("function|variant|args|error|o|scale|k|x"
            & ASCII.LF
            & "identity|-|1|-|1|0|0|1"
            & ASCII.LF
            & "identity|invalid|-|InvalidInput:a|-|-|-|-"
            & ASCII.LF
-           & "identity|none|-|NoValue|-|-|-|-");
+           & "identity|none|-|NoValue|-|-|-|-",
+           '|');
       Summary : Report := Run (Data, "identity");
    begin
       Assert
@@ -86,7 +75,8 @@ procedure Check_API with SPARK_Mode => Off is
       use Fixture_Tables;
       Data : constant Table :=
         Parse
-          ("# comment" & ASCII.LF & "a|b|c" & ASCII.LF & "|nan|" & ASCII.LF);
+          ("# comment" & ASCII.LF & "a|b|c" & ASCII.LF & "|nan|" & ASCII.LF,
+           '|');
    begin
       Assert
         (Cell (Data, 1, "a") = "" and Cell (Data, 1, "c") = "",
@@ -114,7 +104,7 @@ procedure Check_API with SPARK_Mode => Off is
          "argument lists");
       begin
          declare
-            Bad : constant Table := Parse ("a|b" & ASCII.LF & "x");
+            Bad : constant Table := Parse ("a|b" & ASCII.LF & "x", '|');
          begin
             Assert (Natural (Bad.Rows.Length) = 0, "bad row must raise");
             Assert (False, "bad row accepted");

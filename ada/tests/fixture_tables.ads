@@ -14,7 +14,8 @@ is
       Rows    : Records.Vector;
    end record;
    Fixture_Error : exception;
-   function Parse (Text : String) return Table;
+   function Parse
+     (Text : String; Separator : Character := ASCII.HT) return Table;
    function Read (Path : String) return Table;
    function Cell (Data : Table; Row : Positive; Column : String) return String;
    function Number (Text : String) return Long_Float;

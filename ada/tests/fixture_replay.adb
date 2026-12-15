@@ -31,13 +31,12 @@ is
       use Ricemath_Paraxial;
       Summary : Report;
       procedure Compare is new Check_Value (Real);
-      function Matches (Got : Outcome; Want : String) return Boolean
-      is (not Got.Success
-          and then (if Want = "NoValue"
-                    then Got.Failure.Kind = No_Value
-                    else
-                      Got.Failure.Kind = Invalid_Input
-                      and then Want = "InvalidInput:" & Got.Failure.Name));
+      function Error_Text (Got : Outcome) return String
+      is (if Got.Success
+          then "-"
+          elsif Got.Failure.Kind = No_Value
+          then "NoValue"
+          else "InvalidInput:" & Got.Failure.Name);
    begin
       for Index in 1 .. Natural (Data.Rows.Length) loop
          if Cell (Data, Index, "function") = Name then
@@ -50,13 +49,11 @@ is
                Want   : constant String := Field ("error");
                Mirror : constant Optional_Number := Optional (Field ("x"));
             begin
+               if Want /= Error_Text (Got) then
+                  raise Fixture_Error with "unexpected result kind or name";
+               end if;
                if Want /= "-" then
                   Summary.Error_Rows := Summary.Error_Rows + 1;
-                  if not Matches (Got, Want) then
-                     raise Fixture_Error with "unexpected error result";
-                  end if;
-               elsif not Got.Success then
-                  raise Fixture_Error with "unexpected failure";
                else
                   Compare
                     (Real (Got.Value),
@@ -72,9 +69,7 @@ is
                when Fault : Fixture_Error =>
                   raise Fixture_Error
                     with
-                      Name
-                      & " row"
-                      & Index'Image
+                      Index'Image
                       & ": "
                       & Ada.Exceptions.Exception_Message (Fault);
             end;

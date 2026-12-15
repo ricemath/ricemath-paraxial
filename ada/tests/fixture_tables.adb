@@ -24,7 +24,9 @@ is
       return Result;
    end Split;
 
-   function Parse (Text : String) return Table is
+   function Parse
+     (Text : String; Separator : Character := ASCII.HT) return Table
+   is
       use type Ada.Containers.Count_Type;
       Result : Table;
       Lines  : constant Fields.Vector := Split (Text, ASCII.LF);
@@ -41,7 +43,7 @@ is
               and then (Index < Lines.Last_Index or else Line /= "")
             then
                declare
-                  Parts : constant Fields.Vector := Split (Trimmed, ASCII.HT);
+                  Parts : constant Fields.Vector := Split (Trimmed, Separator);
                begin
                   if Result.Columns.Is_Empty then
                      Result.Columns := Parts;
