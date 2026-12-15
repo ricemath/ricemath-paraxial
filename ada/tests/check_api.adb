@@ -1,3 +1,7 @@
+with Fixture_Tables;
+with Fixture_Replay;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
 with AUnit.Test_Fixtures;
 with AUnit.Test_Suites;
 
@@ -25,6 +29,88 @@ procedure Check_API with SPARK_Mode => Off is
    procedure Check_Version (Test : in out Fixture);
    procedure Check_Errors (Test : in out Fixture);
    procedure Check_Constants (Test : in out Fixture);
+   procedure Check_Reader (Test : in out Fixture);
+   procedure Check_Replay (Test : in out Fixture);
+
+   procedure Check_Reader (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      use Fixture_Tables;
+      Tab  : constant Character := ASCII.HT;
+      Data : constant Table :=
+        Parse
+          ("# comment"
+           & ASCII.LF
+           & "a"
+           & Tab
+           & "b"
+           & Tab
+           & "c"
+           & ASCII.LF
+           & ""
+           & Tab
+           & "nan"
+           & Tab
+           & ""
+           & ASCII.LF);
+   begin
+      Assert
+        (Natural (Read ("tests/fixtures/values.tsv").Rows.Length)
+         = Natural (Read ("go/testdata/fixtures/values.tsv").Rows.Length),
+         "Given f64 fixtures, when read, then row counts equal Go inputs");
+      Assert
+        (Natural (Read ("tests/fixtures/values_f32.tsv").Rows.Length)
+         = Natural (Read ("go/testdata/fixtures/values_f32.tsv").Rows.Length),
+         "Given f32 fixtures, when read, then row counts equal Go inputs");
+      Assert
+        (Cell (Data, 1, "a") = "" and Cell (Data, 1, "c") = "",
+         "empty fields survive");
+      Assert
+        (Single.Is_NaN (Float (Number (Cell (Data, 1, "b")))), "NaN field");
+      Assert
+        (not Double.Is_Finite (Number ("inf")) and Number ("-inf") < 0.0,
+         "infinite fields");
+      Assert (Number ("1.25e-3") = 0.00125, "decimal field");
+      Assert (Optional ("-").Present = False, "absent number");
+      Assert
+        (Numbers ("-")'Length = 0 and Numbers ("1;2.5")'Length = 2,
+         "argument lists");
+      declare
+         Bad : constant Table := Parse ("a" & Tab & "b" & ASCII.LF & "x");
+      begin
+         Assert (Natural (Bad.Rows.Length) = 0, "bad row must raise");
+         Assert (False, "bad row accepted");
+      exception
+         when Fault : Fixture_Error =>
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (Fault), "line 2")
+               > 0,
+               "Given a bad row, when read, then the error names its line");
+      end;
+   end Check_Reader;
+
+   procedure Check_Replay (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      procedure Check is new Fixture_Replay.Check_Value (Long_Float);
+      procedure Check_32 is new Fixture_Replay.Check_Value (Float);
+      procedure Reject (Y, O, Scale, K : Long_Float) is
+      begin
+         Check (Y, O, Scale, K, Fixture_Tables.Optional ("-"));
+         Assert (False, "incorrect replay passed");
+      exception
+         when Fixture_Tables.Fixture_Error =>
+            null;
+      end Reject;
+   begin
+      Check (1.0, 1.0, 0.0, 0.0, Fixture_Tables.Optional ("1"));
+      Check (1.0 + 2.0**(-52), 1.0, 1.0, 1.0, Fixture_Tables.Optional ("1"));
+      Check_32
+        (1.0 + 2.0**(-23), 1.0, 1.0, 1.0, Fixture_Tables.Optional ("1"));
+      Reject (2.0, 1.0, 1.0, 1.0);
+      Reject (1.0 + 2.0**(-52), 1.0, 0.0, 1.0);
+      Reject (Double.NaN, 1.0, 1.0, 1.0);
+      Check (1.0, 1.0, 0.0, 0.0, Fixture_Tables.Optional ("2"));
+   end Check_Replay;
 
    procedure Check_Version (Test : in out Fixture) is
       pragma Unreferenced (Test);
@@ -118,6 +204,8 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Version", Check_Version'Access));
       Tests.Add_Test (Caller.Create ("Errors", Check_Errors'Access));
       Tests.Add_Test (Caller.Create ("Constants", Check_Constants'Access));
+      Tests.Add_Test (Caller.Create ("Fixture reader", Check_Reader'Access));
+      Tests.Add_Test (Caller.Create ("Replay bounds", Check_Replay'Access));
       return Tests;
    end Suite;
 
