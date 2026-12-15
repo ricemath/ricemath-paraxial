@@ -1,3 +1,4 @@
+with Beam_Cardinal_Tests;
 with Fixture_Tables;
 with Fixture_Replay;
 with Ada.Exceptions;
@@ -26,6 +27,15 @@ procedure Check_API with SPARK_Mode => Off is
 
    use Fixtures;
 
+   procedure Check_Beam_Cardinal (Test : in out Fixture);
+   procedure Check_Beam_Cardinal (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      procedure Single is new Beam_Cardinal_Tests (Float);
+      procedure Double is new Beam_Cardinal_Tests (Long_Float);
+   begin
+      Single;
+      Double;
+   end Check_Beam_Cardinal;
    procedure Check_Version (Test : in out Fixture);
    procedure Check_Errors (Test : in out Fixture);
    procedure Check_Constants (Test : in out Fixture);
@@ -234,6 +244,8 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Constants", Check_Constants'Access));
       Tests.Add_Test (Caller.Create ("Fixture reader", Check_Reader'Access));
       Tests.Add_Test (Caller.Create ("Replay bounds", Check_Replay'Access));
+      Tests.Add_Test
+        (Caller.Create ("Beam and cardinal", Check_Beam_Cardinal'Access));
       return Tests;
    end Suite;
 
