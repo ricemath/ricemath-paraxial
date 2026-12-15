@@ -12,12 +12,14 @@ is
    package L is new Ricemath_Paraxial.Lens (Real, T);
    type Vector is array (Positive range <>) of Real;
    type Cases is array (Positive range <>) of Vector (1 .. 5);
+   procedure Near (Got, Want, Scale : Real);
    procedure Near (Got, Want, Scale : Real) is
    begin
       Assert (abs (Got - Want) <= 16.0 * Epsilon * Scale, "lens property");
    end Near;
    procedure Replay is new Beam_Cardinal_Tests (Real, Lens_Only => True);
 
+   procedure Chromatic;
    procedure Chromatic is
    begin
       --  Given a doublet, when powers combine, then axial colour cancels.
