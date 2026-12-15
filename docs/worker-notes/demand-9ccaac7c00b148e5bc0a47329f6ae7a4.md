@@ -8,3 +8,4 @@ The gate passed Go formatting, static analysis, race tests, cross builds, and st
 Python ctypes tests passed (5,746), as did 28 pyo3 tests. The full gate continues through packaging and remaining bindings; no source or test change is needed for the budget fix.
 Wheel installation and its seven tests passed. The gate is running Perl checks; the documentation reduction remains 80 lines with all required content retained.
 Perl passed 20,420 tests; MATLAB lint and Octave checks passed. The gate has reached XLL checks, where the previous attempt reported a sandbox restriction.
+Finished the budget fix: 80 fewer documentation lines, with every function section and example retained. Go tests and page checks pass. The full gate exited 1 at the XLL Wine harness because /run/user/1000 is read-only; later gate checks could not run here.
