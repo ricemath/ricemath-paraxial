@@ -8,3 +8,4 @@ Added the four Rust composition cases, negative-determinant q behavior, afocal/o
 The baseline AUnit suite passes. Added matched-waist cases, overlap symmetry/self-coupling, focal/nodal identities, and thin-lens system-image comparisons; focused tests are rebuilding.
 The enhanced optical properties pass in both precisions. Added direct f32/f64 comparisons for q transforms, output waist, and all cardinal coordinates; next run is the full project gate.
 All seven AUnit tests pass, including both-precision replay and cross-width checks. The full gate is running; no fixture, Rust, Go, or API changes were needed.
+AUnit completes in 0.04 seconds with seven successful tests and no failures. The gate has passed its prerequisite checks, fixture manifest, specifications, and formatting, and is checking Rust and bindings.
