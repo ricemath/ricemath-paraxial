@@ -79,6 +79,9 @@ is
    --  Trace one ray through the interface matrix, then the gap matrix.
    function Advance
      (Interface_Matrix, Space : Ray_Matrix; R : Ray)
+      return M.Ray_Results.Result;
+   function Advance
+     (Interface_Matrix, Space : Ray_Matrix; R : Ray)
       return M.Ray_Results.Result
    is
       First : constant M.Ray_Results.Result :=
@@ -88,6 +91,9 @@ is
         (if First.Success then M.Trace_Ray (Space, First.Value) else First);
    end Advance;
 
+   function Check_System
+     (Curvatures, Indices, Gaps : Real_Array; Marginal, Chief : Ray)
+      return Error;
    function Check_System
      (Curvatures, Indices, Gaps : Real_Array; Marginal, Chief : Ray)
       return Error is
