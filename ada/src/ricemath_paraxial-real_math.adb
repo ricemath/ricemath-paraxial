@@ -6,6 +6,18 @@ is
    use Types;
    package Functions is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
+   function Value (V : Real) return Scalar_Results.Result
+   is (if Is_Finite (V)
+       then (True, No_Value, 0, 0, V)
+       else
+         Scalar_Results.Fail
+           (None ("the result is not a finite value of the type")));
+   function Value (V : Types.Waist) return Waist_Results.Result
+   is (if Is_Finite (V.Radius) and Is_Finite (V.Position)
+       then (True, No_Value, 0, 0, V)
+       else
+         Waist_Results.Fail
+           (None ("a field of the result is not a finite value of the type")));
    function Finite (M : Ray_Matrix) return Boolean
    is (Is_Finite (M.A)
        and Is_Finite (M.B)

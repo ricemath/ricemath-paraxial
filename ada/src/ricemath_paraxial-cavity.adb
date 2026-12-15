@@ -1,20 +1,12 @@
-with Ricemath_Paraxial.Real_Math;
 --  IEEE floating arithmetic is outside SPARK.
 
 package body Ricemath_Paraxial.Cavity
   with SPARK_Mode => Off
 is
    use Types;
-   package Math is new Real_Math (Real, Types);
    use Math;
    Nonfinite : constant Error :=
      None ("a field of the result is not a finite value of the type");
-   function Value (V : Real) return Scalar_Results.Result
-   is (if Is_Finite (V)
-       then (True, No_Value, 0, 0, V)
-       else
-         Scalar_Results.Fail
-           (None ("the result is not a finite value of the type")));
    type Terms is record
       U1, G1, G2, P, Q, Den : Real;
       Confocal              : Boolean;
@@ -83,10 +75,7 @@ is
             Position := (Length * (T.G2 * T.U1)) / T.Den;
          end if;
       end;
-      if not (Is_Finite (Radius) and Is_Finite (Position)) then
-         return Waist_Results.Fail (Nonfinite);
-      end if;
-      return (True, No_Value, 0, 0, (Radius, Position));
+      return Value (Waist'(Radius, Position));
    end Cavity_Waist;
    function Mirror_Spot_Radii
      (Length, Curvature_1, Curvature_2, Wavelength : Real)

@@ -1,3 +1,4 @@
+with Ricemath_Paraxial.Real_Math;
 with Interfaces;
 
 generic
@@ -7,8 +8,9 @@ generic
 package Ricemath_Paraxial.Gaussian with SPARK_Mode => Off is
    --  Each function checks inputs first. Bad inputs give Invalid_Input;
    --  Nonfinite results give No_Value; finite M2 must be at least one.
-   package Scalar_Results is new Result_Types (Real);
-   package Waist_Results is new Result_Types (Types.Waist);
+   package Math is new Real_Math (Real, Types);
+   package Scalar_Results renames Math.Scalar_Results;
+   package Waist_Results renames Math.Waist_Results;
    --  pi*n*w0**2/lambda: length. Inputs positive and finite.
    function Rayleigh_Range
      (Waist_Radius, Wavelength, Index : Real) return Scalar_Results.Result;

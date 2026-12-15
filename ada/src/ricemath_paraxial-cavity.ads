@@ -1,3 +1,5 @@
+with Ricemath_Paraxial.Real_Math;
+
 generic
    type Real is digits <>;
    with package Types is new Real_Types (Real);
@@ -6,8 +8,9 @@ package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
    --  All inputs are finite. Length and wavelength are positive.
    --  Bad inputs give Invalid_Input; nonfinite results give No_Value.
    --  An unstable cavity gives No_Value, except symmetric confocal mirrors.
-   package Scalar_Results is new Result_Types (Real);
-   package Waist_Results is new Result_Types (Types.Waist);
+   package Math is new Real_Math (Real, Types);
+   package Scalar_Results renames Math.Scalar_Results;
+   package Waist_Results renames Math.Waist_Results;
    package Complex_Results is new Result_Types (Types.Complex);
    type Spots is record
       First, Second : Real;

@@ -1,18 +1,10 @@
-with Ricemath_Paraxial.Real_Math;
 --  IEEE floating arithmetic is outside SPARK.
 
 package body Ricemath_Paraxial.Gaussian
   with SPARK_Mode => Off
 is
    use Types;
-   package Math is new Real_Math (Real, Types);
    use Math;
-   function Value (V : Real) return Scalar_Results.Result
-   is (if Is_Finite (V)
-       then (True, No_Value, 0, 0, V)
-       else
-         Scalar_Results.Fail
-           (None ("the result is not a finite value of the type")));
    function Inputs (W, Lambda, N : Real) return Error
    is (Check ("waist_radius", W)
        or Check ("wavelength", Lambda)
@@ -104,13 +96,7 @@ is
       ZR := (B / H) / H;
       Radius := Sqrt (Wavelength / K) * Sqrt (ZR);
       Position := -ZQ;
-      if not (Is_Finite (Radius) and Is_Finite (Position)) then
-         return
-           Waist_Results.Fail
-             (None
-                ("a field of the result is not a finite value of the type"));
-      end if;
-      return (True, No_Value, 0, 0, (Radius, Position));
+      return Value (Waist'(Radius, Position));
    end Waist_From_Beam;
    function Rayleigh_Range_M2
      (Waist_Radius, Wavelength, Index, M2 : Real) return Scalar_Results.Result
