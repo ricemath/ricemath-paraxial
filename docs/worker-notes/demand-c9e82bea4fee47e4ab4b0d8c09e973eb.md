@@ -14,3 +14,4 @@ This continuation adds fewer than 400 lines; the already merged packages remain 
 Rust beam/cardinal tests and the full native Rust suite pass. The gate has also passed doctests and is checking ARM64 SIMD and the remaining language bindings.
 The gate passed no_std tests, Rust documentation, the microcontroller build, C fixture replay, and the C smoke test. It is continuing through binding examples and platform checks.
 C examples and WebAssembly replay pass, including 6,658 bit-matched rows. The gate is now checking Go; all changes remain verified by the focused Ada suite.
+Go lint reports zero issues; its cache writes are unavailable in this checkout, but lint succeeds. The gate is running Go race tests and benchmarks.
