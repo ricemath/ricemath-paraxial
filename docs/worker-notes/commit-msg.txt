@@ -1,0 +1,6 @@
+PARAXIAL-EXCEL-4: functions.json, manifest, shared runtime page and add-in build
+
+Add excel/tools/addin.mjs, manifest.xml, register.ts, functions.html, addin.test.ts
+and the generated functions.json.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
