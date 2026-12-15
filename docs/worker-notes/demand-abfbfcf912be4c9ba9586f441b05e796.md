@@ -7,3 +7,4 @@ The merged page has all 49 examples, but generic result fields and internal sect
 Layout regressions failed as expected; corrected the page, array result fields, range units, mode limits, and the Office.js link. The shared page checker needs a scoped Excel-link exception.
 All 49 formula examples pass against wasm. Removed internal sections and corrected result layouts and error guidance; starting the full gate.
 Added an executable Quick start check, including the documented error code and message. All six focused documentation tests pass in under one second.
+The shared page checker and strict Excel ESLint pass. The full gate has passed documentation checks and lints and is running project tests.
