@@ -1,5 +1,6 @@
 with Ricemath_Paraxial.Lens;
 with Lens_Tests;
+with Matrix_Tests;
 with Gaussian_Tests;
 with Beam_Cardinal_Tests;
 with Ricemath_Paraxial.Beam;
@@ -60,6 +61,16 @@ procedure Check_API with SPARK_Mode => Off is
       Lens_32.Check;
       Lens_64.Check;
    end Check_Lens;
+   --  Given matrix fixtures, when replayed, then both widths pass.
+   procedure Check_Matrix (Test : in out Fixture);
+   procedure Check_Matrix (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      package Matrix_32 is new Matrix_Tests (Float);
+      package Matrix_64 is new Matrix_Tests (Long_Float);
+   begin
+      Matrix_32.Check;
+      Matrix_64.Check;
+   end Check_Matrix;
    --  Given ordinary inputs, when widths differ, then results agree to 1e-5.
    procedure Check_Widths (Test : in out Fixture);
    procedure Check_Widths (Test : in out Fixture) is
@@ -345,6 +356,7 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Widths", Check_Widths'Access));
       Tests.Add_Test (Caller.Create ("Gaussian", Check_Gaussian'Access));
       Tests.Add_Test (Caller.Create ("Lens", Check_Lens'Access));
+      Tests.Add_Test (Caller.Create ("Matrix", Check_Matrix'Access));
       return Tests;
    end Suite;
 

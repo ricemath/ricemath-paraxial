@@ -1,0 +1,59 @@
+with Interfaces;
+with Ricemath_Paraxial.Real_Math;
+
+generic
+   --  IEEE floating arithmetic is outside SPARK.
+   type Real is digits <>;
+   with package Types is new Real_Types (Real);
+package Ricemath_Paraxial.Matrix with SPARK_Mode => Off is
+   package Math is new Real_Math (Real, Types);
+   package Scalar_Results renames Math.Scalar_Results;
+   package Matrix_Results is new Result_Types (Types.Ray_Matrix);
+   package Ray_Results is new Result_Types (Types.Ray);
+   type Matrix_Array is array (Positive range <>) of Types.Ray_Matrix;
+   --  [[1,d],[0,1]]; d: length, any finite value. Invalid_Input: distance.
+   function Propagation (Distance : Real) return Matrix_Results.Result;
+   --  [[1,0],[-1/f,1]]; f: length. Invalid_Input: focal_length (0, nonfinite).
+   --  No_Value: nonfinite field.
+   function Thin_Lens (Focal_Length : Real) return Matrix_Results.Result;
+   --  [[1,0],[-2c,1]]; c: inverse length. Invalid_Input: curvature.
+   --  No_Value: nonfinite field.
+   function Curved_Mirror (Curvature : Real) return Matrix_Results.Result;
+   --  [[1,0],[(n1-n2)c/n2,n1/n2]]; c: inverse length; n: unitless, positive.
+   --  Invalid_Input: curvature, index_before, index_after. No_Value: field.
+   function Curved_Interface
+     (Curvature, Index_Before, Index_After : Real)
+      return Matrix_Results.Result;
+   --  second*first; unitless/length mix as in the ABCD convention.
+   --  Invalid_Input: second, first. No_Value: nonfinite field.
+   function Compose
+     (Second, First : Types.Ray_Matrix) return Matrix_Results.Result;
+   --  [[cos x,L sin(x)/x],[-g sin x,cos x]], x=g*L; L: length; g: 1/length.
+   --  Invalid_Input: length, gradient (negative). No_Value: x or field.
+   function Grin_Medium (Length, Gradient : Real) return Matrix_Results.Result;
+   --  m**n by squaring; n=0 gives the identity. Invalid_Input: m.
+   --  No_Value: nonfinite product.
+   function Matrix_Power
+     (M : Types.Ray_Matrix; N : Interfaces.Unsigned_32)
+      return Matrix_Results.Result;
+   --  e(k)*...*e(1); empty list gives the identity. Invalid_Input: elements.
+   --  No_Value: nonfinite product.
+   function System_Matrix
+     (Elements : Matrix_Array) return Matrix_Results.Result;
+   --  (A*y+B*u, C*y+D*u); y: length, u: slope. Invalid_Input: m, ray.
+   --  No_Value: nonfinite field.
+   function Trace_Ray
+     (M : Types.Ray_Matrix; R : Types.Ray) return Ray_Results.Result;
+   --  Exact refraction at a sphere; c: inverse length, n: positive, unitless.
+   --  Invalid_Input: curvature, index_before, index_after, ray.
+   --  No_Value: missed sphere, total internal reflection, backward ray.
+   function Real_Refract
+     (Curvature, Index_Before, Index_After : Real; R : Types.Ray)
+      return Ray_Results.Result;
+   --  (y+d*u, u); d, y: length. Invalid_Input: distance, ray.
+   --  No_Value: nonfinite field.
+   function Real_Transfer
+     (Distance : Real; R : Types.Ray) return Ray_Results.Result;
+   --  A*D-B*C; unitless. Invalid_Input: m. No_Value: nonfinite result.
+   function Determinant (M : Types.Ray_Matrix) return Scalar_Results.Result;
+end Ricemath_Paraxial.Matrix;
