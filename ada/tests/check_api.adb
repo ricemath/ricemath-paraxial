@@ -2,6 +2,7 @@ with Ricemath_Paraxial.Lens;
 with Lens_Tests;
 with Matrix_Tests;
 with Seidel_Tests;
+with Doc_Tests;
 with Gaussian_Tests;
 with Beam_Cardinal_Tests;
 with Ricemath_Paraxial.Beam;
@@ -72,6 +73,14 @@ procedure Check_API with SPARK_Mode => Off is
       Matrix_32.Check;
       Matrix_64.Check;
    end Check_Matrix;
+   --  Given docs/ada.md, when it is read, then the example and the function
+   --  list match the code.
+   procedure Check_Docs (Test : in out Fixture);
+   procedure Check_Docs (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+   begin
+      Doc_Tests.Check;
+   end Check_Docs;
    procedure Check_Seidel (Test : in out Fixture);
    procedure Check_Seidel (Test : in out Fixture) is
       pragma Unreferenced (Test);
@@ -368,6 +377,7 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Lens", Check_Lens'Access));
       Tests.Add_Test (Caller.Create ("Matrix", Check_Matrix'Access));
       Tests.Add_Test (Caller.Create ("Seidel", Check_Seidel'Access));
+      Tests.Add_Test (Caller.Create ("Docs", Check_Docs'Access));
       return Tests;
    end Suite;
 
