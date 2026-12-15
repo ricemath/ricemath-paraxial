@@ -14,7 +14,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    type Vector is array (Positive range <>) of Real;
    subtype Output is Vector (1 .. 7);
    package Results is new Result_Types (Output);
-   procedure Check is new Fixture_Replay.Check_V (Real);
+   procedure Check is new Fixture_Replay.Check_Value (Real);
    QL : constant String := "transform_q";
    WA : constant String := "waist_after_system";
    OV : constant String := "mode_overlap";
@@ -161,7 +161,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end if;
          for J in O'Range loop
             Check
-              (R.V (Index + J - 1),
+              (R.Value (Index + J - 1),
                O (J),
                S (J),
                K (if K'Length = 1 then 1 else J),
