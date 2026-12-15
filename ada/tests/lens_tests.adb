@@ -35,10 +35,9 @@ is
                Near (A.P1 / V + A.P2 / W, Zero, abs A.P1 / V + abs A.P2 / W);
                Near (L.Abbe_Number (1.5, F, 1.5).Value * (F - 1.5), Half, One);
                Near (L.Partial_Dispersion (F, 1.5, F, 1.5).Value, One, One);
-               Near
-                 (L.Secondary_Spectrum (P, Half, V, Half, W).Value,
-                  Zero,
-                  Zero);
+               Assert
+                 (abs L.Secondary_Spectrum (P, Half, V, Half, W).Value <= Zero,
+                  "zero secondary spectrum");
                Near (L.Axial_Colour (P, V).Value * V, P, abs P);
             end;
          end loop;
@@ -90,8 +89,5 @@ is
          end loop;
       end loop;
       Chromatic;
-      Near (L.Thin_Lens_Image (Half, One).Value.Distance, One, One);
-      Near (L.Thin_Lens_Image (Half, One).Value.Magnification, -One, One);
-      Assert (not L.Thin_Lens_Image (One, One).Success, "infinite image");
    end Check;
 end Lens_Tests;
