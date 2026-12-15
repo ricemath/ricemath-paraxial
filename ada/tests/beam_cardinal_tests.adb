@@ -95,7 +95,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
                then Good ([R.Value.Distance, R.Value.Magnification])
                else Bad (R.Failure));
          end;
-      elsif Name = "matrix_from_cardinal" then
+      else
          declare
             R : constant C.Matrix_Results.Result :=
               C.Matrix_From_Cardinal (A (1), A (2), A (3), A (4), A (5));
@@ -105,8 +105,6 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
                then Good ([R.Value.A, R.Value.B, R.Value.C, R.Value.D])
                else Bad (R.Failure));
          end;
-      else
-         raise Fixture_Error with "unknown function " & Name;
       end if;
    end Evaluate;
    function Convert (A : Number_Array) return Vector;
@@ -129,8 +127,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       X       : constant Number_Array := Numbers (Cell (Data, Row, "x"));
       Variant : constant String :=
         (if Name = "transform_q"
-         then Cell (Data, Row, "variant")
-         elsif Name = "waist_after_system" or Name = "cardinal_points"
+           or Name = "waist_after_system"
+           or Name = "cardinal_points"
          then Cell (Data, Row, "variant")
          else "");
       Index   : Positive := 1;

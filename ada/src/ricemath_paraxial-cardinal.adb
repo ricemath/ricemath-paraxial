@@ -4,6 +4,12 @@ is
    use Types;
    function Invalid (Name, Reason : String) return Error
    is ((Invalid_Input, Name'Length, Reason'Length, Reason, Name));
+   function Positive_Fault (Name : String; V : Real) return Error
+   is (Invalid
+         (Name,
+          (if Is_Finite (V)
+           then "must be greater than 0"
+           else "must be finite")));
    function None (Reason : String) return Error
    is ((No_Value, 0, Reason'Length, Reason));
    Nonfinite : constant Error :=
@@ -32,17 +38,11 @@ is
       if not Finite (M) then
          return Bad_C (Invalid ("m", "each element must be finite"));
       end if;
-      if not Is_Finite (Index_In) then
-         return Bad_C (Invalid ("index_in", "must be finite"));
+      if not (Is_Finite (Index_In) and Index_In > Zero) then
+         return Bad_C (Positive_Fault ("index_in", Index_In));
       end if;
-      if Index_In <= Zero then
-         return Bad_C (Invalid ("index_in", "must be greater than 0"));
-      end if;
-      if not Is_Finite (Index_Out) then
-         return Bad_C (Invalid ("index_out", "must be finite"));
-      end if;
-      if Index_Out <= Zero then
-         return Bad_C (Invalid ("index_out", "must be greater than 0"));
+      if not (Is_Finite (Index_Out) and Index_Out > Zero) then
+         return Bad_C (Positive_Fault ("index_out", Index_Out));
       end if;
       if abs M.C <= Zero then
          return
@@ -108,17 +108,11 @@ is
       if not Is_Finite (Back_Principal_Point) then
          return Bad_M (Invalid ("back_principal_point", "must be finite"));
       end if;
-      if not Is_Finite (Index_In) then
-         return Bad_M (Invalid ("index_in", "must be finite"));
+      if not (Is_Finite (Index_In) and Index_In > Zero) then
+         return Bad_M (Positive_Fault ("index_in", Index_In));
       end if;
-      if Index_In <= Zero then
-         return Bad_M (Invalid ("index_in", "must be greater than 0"));
-      end if;
-      if not Is_Finite (Index_Out) then
-         return Bad_M (Invalid ("index_out", "must be finite"));
-      end if;
-      if Index_Out <= Zero then
-         return Bad_M (Invalid ("index_out", "must be greater than 0"));
+      if not (Is_Finite (Index_Out) and Index_Out > Zero) then
+         return Bad_M (Positive_Fault ("index_out", Index_Out));
       end if;
       if abs Power <= Zero then
          return Bad_M (None ("zero power does not determine a finite matrix"));

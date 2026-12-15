@@ -6,6 +6,12 @@ is
    use Types;
    function Invalid (Name, Reason : String) return Error
    is ((Invalid_Input, Name'Length, Reason'Length, Reason, Name));
+   function Positive_Fault (Name : String; V : Real) return Error
+   is (Invalid
+         (Name,
+          (if Is_Finite (V)
+           then "must be greater than 0"
+           else "must be finite")));
    function None (Reason : String) return Error
    is ((No_Value, 0, Reason'Length, Reason));
    Nonfinite : constant Error :=
@@ -86,23 +92,14 @@ is
       if not Is_Finite (W.Position) then
          return Bad_W (Invalid ("waist", "the position must be finite"));
       end if;
-      if not Is_Finite (Wavelength) then
-         return Bad_W (Invalid ("wavelength", "must be finite"));
+      if not (Is_Finite (Wavelength) and Wavelength > Zero) then
+         return Bad_W (Positive_Fault ("wavelength", Wavelength));
       end if;
-      if Wavelength <= Zero then
-         return Bad_W (Invalid ("wavelength", "must be greater than 0"));
+      if not (Is_Finite (Index_In) and Index_In > Zero) then
+         return Bad_W (Positive_Fault ("index_in", Index_In));
       end if;
-      if not Is_Finite (Index_In) then
-         return Bad_W (Invalid ("index_in", "must be finite"));
-      end if;
-      if Index_In <= Zero then
-         return Bad_W (Invalid ("index_in", "must be greater than 0"));
-      end if;
-      if not Is_Finite (Index_Out) then
-         return Bad_W (Invalid ("index_out", "must be finite"));
-      end if;
-      if Index_Out <= Zero then
-         return Bad_W (Invalid ("index_out", "must be greater than 0"));
+      if not (Is_Finite (Index_Out) and Index_Out > Zero) then
+         return Bad_W (Positive_Fault ("index_out", Index_Out));
       end if;
       ZR := ((Pi * Index_In) * W.Radius) * (W.Radius / Wavelength);
       declare
@@ -163,35 +160,20 @@ is
    is
       F0, X, D1, D2 : Real;
    begin
-      if not Is_Finite (Waist_In) then
-         return Bad_D (Invalid ("waist_in", "must be finite"));
+      if not (Is_Finite (Waist_In) and Waist_In > Zero) then
+         return Bad_D (Positive_Fault ("waist_in", Waist_In));
       end if;
-      if Waist_In <= Zero then
-         return Bad_D (Invalid ("waist_in", "must be greater than 0"));
+      if not (Is_Finite (Waist_Out) and Waist_Out > Zero) then
+         return Bad_D (Positive_Fault ("waist_out", Waist_Out));
       end if;
-      if not Is_Finite (Waist_Out) then
-         return Bad_D (Invalid ("waist_out", "must be finite"));
+      if not (Is_Finite (Focal_Length) and Focal_Length > Zero) then
+         return Bad_D (Positive_Fault ("focal_length", Focal_Length));
       end if;
-      if Waist_Out <= Zero then
-         return Bad_D (Invalid ("waist_out", "must be greater than 0"));
+      if not (Is_Finite (Wavelength) and Wavelength > Zero) then
+         return Bad_D (Positive_Fault ("wavelength", Wavelength));
       end if;
-      if not Is_Finite (Focal_Length) then
-         return Bad_D (Invalid ("focal_length", "must be finite"));
-      end if;
-      if Focal_Length <= Zero then
-         return Bad_D (Invalid ("focal_length", "must be greater than 0"));
-      end if;
-      if not Is_Finite (Wavelength) then
-         return Bad_D (Invalid ("wavelength", "must be finite"));
-      end if;
-      if Wavelength <= Zero then
-         return Bad_D (Invalid ("wavelength", "must be greater than 0"));
-      end if;
-      if not Is_Finite (Index) then
-         return Bad_D (Invalid ("index", "must be finite"));
-      end if;
-      if Index <= Zero then
-         return Bad_D (Invalid ("index", "must be greater than 0"));
+      if not (Is_Finite (Index) and Index > Zero) then
+         return Bad_D (Positive_Fault ("index", Index));
       end if;
       F0 := ((Pi * Index) * Waist_In) * (Waist_Out / Wavelength);
       if not Is_Finite (F0) then
