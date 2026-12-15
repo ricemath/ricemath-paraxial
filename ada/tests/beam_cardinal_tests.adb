@@ -29,14 +29,14 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    subtype Output is Vector (1 .. 7);
    package Results is new Result_Types (Output);
    procedure Check is new Fixture_Replay.Check_Value (Real);
-   QL    : constant String := "transform_q";
-   WA    : constant String := "waist_after_system";
-   OV    : constant String := "mode_overlap";
-   MM    : constant String := "mode_matching_distances";
-   CP    : constant String := "cardinal_points";
-   SI    : constant String := "system_image";
-   MC    : constant String := "matrix_from_cardinal";
-   Names : constant Fixture_Tables.Fields.Vector :=
+   QL             : constant String := "transform_q";
+   WA             : constant String := "waist_after_system";
+   OV             : constant String := "mode_overlap";
+   MM             : constant String := "mode_matching_distances";
+   CP             : constant String := "cardinal_points";
+   SI             : constant String := "system_image";
+   MC             : constant String := "matrix_from_cardinal";
+   Names          : constant Fixture_Tables.Fields.Vector :=
      Parse
        (QL & "|" & WA & "|" & OV & "|" & MM & "|" & CP & "|" & SI & "|" & MC,
         '|')
