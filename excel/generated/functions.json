@@ -1,0 +1,132 @@
+{
+  "functions": [
+    {
+      "id": "TRANSFORM_Q",
+      "name": "TRANSFORM_Q",
+      "description": "Transform the Gaussian beam parameter through a ray transfer matrix.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite matrix [a,b,c,d]; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Beam [re,im] in the same length unit; finite parts, im positive.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WAIST_AFTER_SYSTEM",
+      "name": "WAIST_AFTER_SYSTEM",
+      "description": "Find the output waist relative to the output plane.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite matrix [a,b,c,d]; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "waist",
+          "description": "Input [radius,position], common length unit; radius positive, position finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_in",
+          "description": "Finite positive input refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_out",
+          "description": "Finite positive output refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODE_OVERLAP",
+      "name": "MODE_OVERLAP",
+      "description": "Compute TEM00 power coupling of coaxial beams in one medium and wavelength.",
+      "parameters": [
+        {
+          "name": "q1",
+          "description": "First [re,im], common length unit; finite parts, im positive.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q2",
+          "description": "Second [re,im], common length unit; finite parts, im positive.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MODE_MATCHING_DISTANCES",
+      "name": "MODE_MATCHING_DISTANCES",
+      "description": "Find thin-lens distances between specified Gaussian waists.",
+      "parameters": [
+        {
+          "name": "waist_in",
+          "description": "Finite positive input waist radius, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_out",
+          "description": "Finite positive output waist radius, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length",
+          "description": "Finite positive focal length, same length unit; at least pi*n*w1*w2/wavelength.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
