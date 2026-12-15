@@ -349,14 +349,23 @@ func TestDocsGoPageExamples(t *testing.T) {
 		fmt.Fprintf(&expected, "%s\nexample %d done\n", block[2], i)
 	}
 	source.WriteString("}\n")
-	path := filepath.Join(t.TempDir(), "examples.go")
+	dir, err := os.MkdirTemp(".", "page-example-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.RemoveAll(dir); err != nil {
+			t.Error(err)
+		}
+	})
+	path := filepath.Join(dir, "examples.go")
 	if err := os.WriteFile(path, []byte(source.String()), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	//nolint:gosec // The path is a test-owned temporary source file, passed as one argument without a shell.
-	cmd := exec.CommandContext(ctx, "go", "run", "-p=2", path)
+	cmd := exec.CommandContext(ctx, "go", "run", "-p=2", ".")
+	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOMAXPROCS=2", "GOPROXY=off", "GOWORK=off")
 	got, err := cmd.CombinedOutput()
 	if err != nil {
