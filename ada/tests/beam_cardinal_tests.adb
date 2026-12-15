@@ -96,7 +96,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    function Wrap is new Pack (Image, L.Image_Results, Fields);
    function Wrap is new Pack (Ray_Matrix, L.Matrix_Results, Fields);
    function Fields (V : L.Powers) return Vector
-   is ([V.First, V.Second]);
+   is ([V.P1, V.P2]);
    function Wrap is new Pack (L.Powers, L.Power_Results, Fields);
    Lens_Names     : constant Fixture_Tables.Fields.Vector :=
      Parse

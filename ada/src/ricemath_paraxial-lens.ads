@@ -10,7 +10,7 @@ package Ricemath_Paraxial.Lens with SPARK_Mode => Off is
    package Matrix_Results is new Result_Types (Types.Ray_Matrix);
    package Image_Results is new Result_Types (Types.Image);
    type Powers is record
-      First, Second : Real;
+      P1, P2 : Real;
    end record;
    package Power_Results is new Result_Types (Powers);
    --  P1=(n-n0)c1; P2=(n0-n)c2; P=P1+P2-t*P1*P2/n.

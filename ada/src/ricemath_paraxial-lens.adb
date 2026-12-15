@@ -140,7 +140,7 @@ is
         (Power * Abbe_1 / (Abbe_1 - Abbe_2),
          -Power * Abbe_2 / (Abbe_1 - Abbe_2));
       return
-        (if Is_Finite (V.First) and Is_Finite (V.Second)
+        (if Is_Finite (V.P1) and Is_Finite (V.P2)
          then (True, No_Value, 0, 0, V)
          else Fail (Nonfinite));
    end Achromat_Powers;

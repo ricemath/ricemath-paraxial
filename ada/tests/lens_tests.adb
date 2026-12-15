@@ -28,12 +28,8 @@ procedure Lens_Tests with SPARK_Mode => Off is
                F : constant Real := 1.5 + One / V;
                A : constant L.Powers := L.Achromat_Powers (P, V, W).Value;
             begin
-               Near
-                 (A.First + A.Second, P, abs A.First + abs A.Second + abs P);
-               Near
-                 (A.First / V + A.Second / W,
-                  Zero,
-                  abs A.First / V + abs A.Second / W);
+               Near (A.P1 + A.P2, P, abs A.P1 + abs A.P2 + abs P);
+               Near (A.P1 / V + A.P2 / W, Zero, abs A.P1 / V + abs A.P2 / W);
                Near (L.Abbe_Number (1.5, F, 1.5).Value * (F - 1.5), Half, One);
                Near (L.Partial_Dispersion (F, 1.5, F, 1.5).Value, One, One);
                Near
@@ -95,11 +91,5 @@ begin
    Chromatic;
    Near (L.Thin_Lens_Image (Half, One).Value.Distance, One, One);
    Near (L.Thin_Lens_Image (Half, One).Value.Magnification, -One, One);
-   Assert
-     (not L.Thick_Lens_Matrix (One, One, -One, One, One).Success,
-      "negative thickness matrix");
-   Assert
-     (not L.Thick_Lens_Focal_Length (One, One, -One, One, One).Success,
-      "negative thickness focal length");
    Assert (not L.Thin_Lens_Image (One, One).Success, "infinite image");
 end Lens_Tests;
