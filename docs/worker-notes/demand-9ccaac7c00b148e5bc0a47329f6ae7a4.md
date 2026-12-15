@@ -18,3 +18,4 @@ The gate passed Go lint with zero issues, all Go and cgo race tests, and benchma
 Go cross builds and standalone-module tests passed. The gate continued into Python tests after reporting two existing INP001 Python lint findings outside this task's paths; I did not change those files.
 The gate passed 5,746 Python tests and 28 PyO3 tests. It is building and testing the local wheel before the final binding checks; the Go documentation work is complete.
 The wheel build and its seven tests passed. Perl syntax and lint checks passed; the gate is running Perl distribution tests next.
+The gate passed 20,420 Perl assertions and MATLAB/Octave checks. It has reached the Excel XLL cross build and remaining add-in checks.
