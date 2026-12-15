@@ -33,125 +33,60 @@ procedure Check_API with SPARK_Mode => Off is
    procedure Check_Replay (Test : in out Fixture);
    procedure Check_Dispatch (Test : in out Fixture);
 
+   function Parse (Text : String) return Fixture_Tables.Table;
+   function Parse (Text : String) return Fixture_Tables.Table is
+      Copy : String := Text;
+   begin
+      for C of Copy loop
+         if C = '|' then
+            C := ASCII.HT;
+         end if;
+      end loop;
+      return Fixture_Tables.Parse (Copy);
+   end Parse;
+
    procedure Check_Dispatch (Test : in out Fixture) is
       pragma Unreferenced (Test);
       use Fixture_Replay;
       function Evaluate
+        (Variant : String; Args : Fixture_Tables.Number_Array) return Outcome;
+      function Evaluate
         (Variant : String; Args : Fixture_Tables.Number_Array) return Outcome
-      is
-      begin
-         if Variant = "invalid" then
-            return
-              (False, Invalid_Input, 1, 0, (Invalid_Input, 1, 0, "", "a"));
-         elsif Variant = "none" then
-            return (False, No_Value, 0, 0, (No_Value, 0, 0, ""));
-         else
-            return (True, No_Value, 0, 0, Args (1));
-         end if;
-      end Evaluate;
+      is (if Variant = "invalid"
+          then (False, Invalid_Input, 1, 0, (Invalid_Input, 1, 0, "", "a"))
+          elsif Variant = "none"
+          then (False, No_Value, 0, 0, (No_Value, 0, 0, ""))
+          else (True, No_Value, 0, 0, Args (1)));
       function Run is new Replay (Float, Evaluate);
-      Tab     : constant Character := ASCII.HT;
-      Text    : constant String :=
-        "function"
-        & Tab
-        & "variant"
-        & Tab
-        & "args"
-        & Tab
-        & "error"
-        & Tab
-        & "o"
-        & Tab
-        & "scale"
-        & Tab
-        & "k"
-        & Tab
-        & "x"
-        & ASCII.LF
-        & "identity"
-        & Tab
-        & "-"
-        & Tab
-        & "1"
-        & Tab
-        & "-"
-        & Tab
-        & "1"
-        & Tab
-        & "0"
-        & Tab
-        & "0"
-        & Tab
-        & "1"
-        & ASCII.LF
-        & "identity"
-        & Tab
-        & "invalid"
-        & Tab
-        & "-"
-        & Tab
-        & "InvalidInput:a"
-        & Tab
-        & "-"
-        & Tab
-        & "-"
-        & Tab
-        & "-"
-        & Tab
-        & "-"
-        & ASCII.LF
-        & "identity"
-        & Tab
-        & "none"
-        & Tab
-        & "-"
-        & Tab
-        & "NoValue"
-        & Tab
-        & "-"
-        & Tab
-        & "-"
-        & Tab
-        & "-"
-        & Tab
-        & "-";
-      Summary : Report;
+      Data    : constant Fixture_Tables.Table :=
+        Parse
+          ("function|variant|args|error|o|scale|k|x"
+           & ASCII.LF
+           & "identity|-|1|-|1|0|0|1"
+           & ASCII.LF
+           & "identity|invalid|-|InvalidInput:a|-|-|-|-"
+           & ASCII.LF
+           & "identity|none|-|NoValue|-|-|-|-");
+      Summary : Report := Run (Data, "identity");
    begin
-      declare
-         Data : constant Fixture_Tables.Table := Fixture_Tables.Parse (Text);
+      Assert
+        (Summary.Rows = 3 and Summary.Error_Rows = 2 and Summary.X_Rows = 1,
+         "dispatch checks values and error variants");
       begin
-         Summary := Run (Data, "identity");
-         Assert
-           (Summary.Rows = 3 and Summary.Error_Rows = 2 and Summary.X_Rows = 1,
-            "dispatch checks values and error variants");
-         begin
-            Summary := Run (Data, "absent");
-            Assert (False, "missing function passed");
-         exception
-            when Fixture_Tables.Fixture_Error =>
-               null;
-         end;
+         Summary := Run (Data, "absent");
+         Assert (False, "missing function passed");
+      exception
+         when Fixture_Tables.Fixture_Error =>
+            null;
       end;
    end Check_Dispatch;
 
    procedure Check_Reader (Test : in out Fixture) is
       pragma Unreferenced (Test);
       use Fixture_Tables;
-      Tab  : constant Character := ASCII.HT;
       Data : constant Table :=
         Parse
-          ("# comment"
-           & ASCII.LF
-           & "a"
-           & Tab
-           & "b"
-           & Tab
-           & "c"
-           & ASCII.LF
-           & Tab
-           & "nan"
-           & Tab
-           & ASCII.LF);
+          ("# comment" & ASCII.LF & "a|b|c" & ASCII.LF & "|nan|" & ASCII.LF);
    begin
       Assert
         (Natural (Read ("tests/fixtures/values.tsv").Rows.Length)
@@ -187,7 +122,7 @@ procedure Check_API with SPARK_Mode => Off is
          "argument lists");
       begin
          declare
-            Bad : constant Table := Parse ("a" & Tab & "b" & ASCII.LF & "x");
+            Bad : constant Table := Parse ("a|b" & ASCII.LF & "x");
          begin
             Assert (Natural (Bad.Rows.Length) = 0, "bad row must raise");
             Assert (False, "bad row accepted");
@@ -206,6 +141,7 @@ procedure Check_API with SPARK_Mode => Off is
       pragma Unreferenced (Test);
       procedure Check is new Fixture_Replay.Check_Value (Long_Float);
       procedure Check_32 is new Fixture_Replay.Check_Value (Float);
+      procedure Reject (Y, O, Scale, K : Long_Float);
       procedure Reject (Y, O, Scale, K : Long_Float) is
       begin
          Check (Y, O, Scale, K, Fixture_Tables.Optional ("-"));
