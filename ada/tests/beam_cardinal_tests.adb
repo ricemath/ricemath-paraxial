@@ -1,4 +1,3 @@
-with Ada.Characters.Handling;
 with Interfaces;
 with Ada.Strings.Fixed;
 with Ricemath_Paraxial.Cavity;
@@ -91,27 +90,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    function Pack_Result is new Pack (CC.Spots, CC.Spot_Results, Fields);
    function Pack_Result is new Pack (Real, G.Scalar_Results, Fields);
    function Pack_Result is new Pack (Waist, G.Waist_Results, Fields);
-   type Function_Name is
-     (g_parameter,
-      cavity_waist,
-      mirror_spot_radii,
-      gouy_phase_one_pass,
-      rayleigh_range,
-      beam_radius,
-      wavefront_curvature,
-      gouy_phase,
-      divergence_half_angle,
-      waist_from_beam,
-      round_trip_stability,
-      round_trip_q,
-      round_trip_gouy,
-      rayleigh_range_m2,
-      divergence_half_angle_m2,
-      gouy_phase_hermite_gauss,
-      gouy_phase_laguerre_gauss);
-   function Is_Cavity (Name : String) return Boolean
-   is (for some F in Function_Name =>
-         Ada.Characters.Handling.To_Lower (F'Image) = Name);
+   Cavity_Names : constant Fixture_Tables.Fields.Vector :=
+     Parse ("type|is|g_parameter|cavity_waist|mirror_spot_radii|gouy_phase_one_pass|rayleigh_range|beam_radius|wavefront_curvature|gouy_phase|divergence_half_angle|waist_from_beam|round_trip_stability|round_trip_q|round_trip_gouy|gouy_phase_hermite_gauss|gouy_phase_laguerre_gauss", '|').Columns;
    function Evaluate_Cavity
      (N : String; A : Number_Array) return Results.Result;
    function Evaluate_Cavity
@@ -123,46 +103,47 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       is (Interfaces.Unsigned_32 (A (I)));
    begin
       return
-        (case Function_Name'Value (N) is
-           when g_parameter               =>
+        (case Cavity_Names.Find_Index (N) is
+           when 3 =>
              Pack_Result (CC.G_Parameter (V (1), V (2))),
-           when cavity_waist              =>
+           when 4 =>
              Pack_Result (CC.Cavity_Waist (V (1), V (2), V (3), V (4))),
-           when mirror_spot_radii         =>
+           when 5 =>
              Pack_Result (CC.Mirror_Spot_Radii (V (1), V (2), V (3), V (4))),
-           when gouy_phase_one_pass       =>
+           when 6 =>
              Pack_Result (CC.Gouy_Phase_One_Pass (V (1), V (2), V (3))),
-           when round_trip_stability      =>
+           when 13 =>
              Pack_Result
                (CC.Round_Trip_Stability ((V (1), V (2), V (3), V (4)))),
-           when round_trip_q              =>
+           when 14 =>
              Pack_Result (CC.Round_Trip_Q ((V (1), V (2), V (3), V (4)))),
-           when round_trip_gouy           =>
+           when 15 =>
              Pack_Result (CC.Round_Trip_Gouy ((V (1), V (2), V (3), V (4)))),
-           when rayleigh_range            =>
+           when 7 =>
              Pack_Result (G.Rayleigh_Range (V (1), V (2), V (3))),
-           when beam_radius               =>
+           when 8 =>
              Pack_Result (G.Beam_Radius (V (1), V (2), V (3))),
-           when wavefront_curvature       =>
+           when 9 =>
              Pack_Result (G.Wavefront_Curvature (V (1), V (2))),
-           when gouy_phase                =>
+           when 10 =>
              Pack_Result (G.Gouy_Phase (V (1), V (2))),
-           when divergence_half_angle     =>
+           when 11 =>
              Pack_Result (G.Divergence_Half_Angle (V (1), V (2), V (3))),
-           when waist_from_beam           =>
+           when 12 =>
              Pack_Result (G.Waist_From_Beam (V (1), V (2), V (3), V (4))),
            when rayleigh_range_m2         =>
              Pack_Result (G.Rayleigh_Range_M2 (V (1), V (2), V (3), V (4))),
            when divergence_half_angle_m2  =>
              Pack_Result
                (G.Divergence_Half_Angle_M2 (V (1), V (2), V (3), V (4))),
-           when gouy_phase_hermite_gauss  =>
+           when 16 =>
              Pack_Result
                (G.Gouy_Phase_Hermite_Gauss (V (1), V (2), U (3), U (4))),
-           when gouy_phase_laguerre_gauss =>
+           when 17 =>
              Pack_Result
                (G.Gouy_Phase_Laguerre_Gauss
-                  (V (1), V (2), U (3), Interfaces.Integer_32 (A (4)))));
+                  (V (1), V (2), U (3), Interfaces.Integer_32 (A (4))))),
+           when others => raise Fixture_Error);
    end Evaluate_Cavity;
    function Evaluate (Name : String; A : Vector) return Results.Result;
    function Evaluate (Name : String; A : Vector) return Results.Result is
@@ -342,7 +323,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
             Name : constant String := Cell (Data, Row, "function");
          begin
             if (if Cavity_Only
-                then Is_Cavity (Name)
+                then Cavity_Names.Contains (Name)
                 else Beam_Names.Contains (Name))
             then
                Count := Count + 1;
