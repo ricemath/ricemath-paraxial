@@ -22,3 +22,4 @@ Wheel tests and all 20,420 Perl checks pass. MATLAB style, lint, metrics, and ga
 Octave replay and rare-status decoding pass. The gate is checking the Windows XLL and Office.js add-in; no implementation defects were found in the merged Ada packages.
 The first full gate stopped at Wine: /run/user/1000 is read-only. I will rerun with XDG_RUNTIME_DIR set to a writable target directory; this changes no source or gate behavior.
 The second full gate is running with a writable Wine runtime directory. The first run verified Ada and all checks before the environment-only Wine failure.
+The cached gate rerun has passed Rust checks again. Waiting for binding checks to reach the Wine harness with the writable runtime setting.
