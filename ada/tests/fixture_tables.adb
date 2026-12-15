@@ -101,7 +101,7 @@ is
    begin
       for Index in Data.Columns.First_Index .. Data.Columns.Last_Index loop
          if Data.Columns (Index) = Column then
-            return Data.Rows (Row) (Index);
+            return Data.Rows.Element (Row).Element (Index);
          end if;
       end loop;
       raise Fixture_Error with "missing column " & Column;

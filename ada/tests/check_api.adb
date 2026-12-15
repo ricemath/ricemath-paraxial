@@ -134,11 +134,13 @@ procedure Check_API with SPARK_Mode => Off is
       Assert
         (Numbers ("-")'Length = 0 and Numbers ("1;2.5")'Length = 2,
          "argument lists");
-      declare
-         Bad : constant Table := Parse ("a" & Tab & "b" & ASCII.LF & "x");
       begin
-         Assert (Natural (Bad.Rows.Length) = 0, "bad row must raise");
-         Assert (False, "bad row accepted");
+         declare
+            Bad : constant Table := Parse ("a" & Tab & "b" & ASCII.LF & "x");
+         begin
+            Assert (Natural (Bad.Rows.Length) = 0, "bad row must raise");
+            Assert (False, "bad row accepted");
+         end;
       exception
          when Fault : Fixture_Error =>
             Assert
