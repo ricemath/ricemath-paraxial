@@ -1,7 +1,6 @@
 with Interfaces;
 with Ada.Strings.Fixed;
 with Ricemath_Paraxial.Gaussian;
-with Ricemath_Paraxial.Real_Math;
 with AUnit.Assertions;  use AUnit.Assertions;
 with Fixture_Tables;    use Fixture_Tables;
 with Fixture_Replay;
@@ -16,7 +15,6 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    package B is new Ricemath_Paraxial.Beam (Real, T);
    package C is new Ricemath_Paraxial.Cardinal (Real, T);
    package G is new Ricemath_Paraxial.Gaussian (Real, T);
-   package Math is new Real_Math (Real, T);
    type Vector is array (Positive range <>) of Real;
    type Cardinal_Field is
      (Power,
