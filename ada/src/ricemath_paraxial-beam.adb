@@ -31,10 +31,10 @@ is
          Re := (NR * R + NI) / Den;
          Im := (NI * R - NR) / Den;
       end if;
-      return
-        (if All_Finite ([Re, Im])
-         then (True, No_Value, 0, 0, (Re, Im))
-         else Fail (Nonfinite));
+      if not (Is_Finite (Re) and Is_Finite (Im)) then
+         return Fail (Nonfinite);
+      end if;
+      return (True, No_Value, 0, 0, (Re, Im));
    end Law;
    function Transform_Q
      (M : Ray_Matrix; Q : Complex) return Complex_Results.Result
@@ -148,9 +148,9 @@ is
         * Math.Sqrt (One + F0 / Focal_Length);
       D1 := Focal_Length + (Waist_In / Waist_Out) * X;
       D2 := Focal_Length + (Waist_Out / Waist_In) * X;
-      return
-        (if All_Finite ([D1, D2])
-         then (True, No_Value, 0, 0, (D1, D2))
-         else Fail (Nonfinite));
+      if not (Is_Finite (D1) and Is_Finite (D2)) then
+         return Fail (Nonfinite);
+      end if;
+      return (True, No_Value, 0, 0, (D1, D2));
    end Mode_Matching_Distances;
 end Ricemath_Paraxial.Beam;

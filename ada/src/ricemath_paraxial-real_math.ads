@@ -12,9 +12,6 @@ package Ricemath_Paraxial.Real_Math with SPARK_Mode => Off is
    --  An empty reason marks a successful validation. Keep the first fault.
    function "or" (Left, Right : Error) return Error
    is (if Left.Reason_Length > 0 then Left else Right);
-   type Vector is array (Positive range <>) of Real;
-   function All_Finite (V : Vector) return Boolean
-   is (for all X of V => Types.Is_Finite (X));
    function Finite (M : Types.Ray_Matrix) return Boolean;
    function Check_Matrix (M : Types.Ray_Matrix) return Error;
    function Check

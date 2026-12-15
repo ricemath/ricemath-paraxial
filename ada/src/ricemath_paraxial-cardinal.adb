@@ -35,17 +35,17 @@ is
          (One - M.A) / M.C,
          (M.D - One) / M.C,
          (R - M.A) / M.C);
-      return
-        (if All_Finite
-              ([V.Power,
-                V.Front_Focal_Point,
-                V.Back_Focal_Point,
-                V.Front_Principal_Point,
-                V.Back_Principal_Point,
-                V.Front_Nodal_Point,
-                V.Back_Nodal_Point])
-         then (True, No_Value, 0, 0, V)
-         else Fail (Nonfinite));
+      if not (Is_Finite (V.Power)
+              and Is_Finite (V.Front_Focal_Point)
+              and Is_Finite (V.Back_Focal_Point)
+              and Is_Finite (V.Front_Principal_Point)
+              and Is_Finite (V.Back_Principal_Point)
+              and Is_Finite (V.Front_Nodal_Point)
+              and Is_Finite (V.Back_Nodal_Point))
+      then
+         return Fail (Nonfinite);
+      end if;
+      return (True, No_Value, 0, 0, V);
    end Cardinal_Points;
    function System_Image
      (M : Ray_Matrix; Object_Distance : Real) return Image_Results.Result
@@ -64,10 +64,10 @@ is
       end if;
       V :=
         (-(M.A * Object_Distance + M.B) / Den, (M.A * M.D - M.B * M.C) / Den);
-      return
-        (if All_Finite ([V.Distance, V.Magnification])
-         then (True, No_Value, 0, 0, V)
-         else Fail (Nonfinite));
+      if not (Is_Finite (V.Distance) and Is_Finite (V.Magnification)) then
+         return Fail (Nonfinite);
+      end if;
+      return (True, No_Value, 0, 0, V);
    end System_Image;
    function Matrix_From_Cardinal
      (Power, Front_Principal_Point, Back_Principal_Point, Index_In, Index_Out :
@@ -93,7 +93,9 @@ is
       A := One - C * Back_Principal_Point;
       D := R + C * Front_Principal_Point;
       M := (A, (A * D - R) / C, C, D);
-      return
-        (if Finite (M) then (True, No_Value, 0, 0, M) else Fail (Nonfinite));
+      if not Finite (M) then
+         return Fail (Nonfinite);
+      end if;
+      return (True, No_Value, 0, 0, M);
    end Matrix_From_Cardinal;
 end Ricemath_Paraxial.Cardinal;
