@@ -73,12 +73,24 @@ is
    end Surface_Seidel;
 
    --  Trace one ray through the interface matrix, then the gap matrix.
-   function Advance (Im, Sp : Ray_Matrix; R : Ray) return M.Ray_Results.Result;
-   function Advance (Im, Sp : Ray_Matrix; R : Ray) return M.Ray_Results.Result
+   function Advance
+     (C, N, N2, Gap : Real; R : Ray) return M.Ray_Results.Result;
+   function Advance
+     (C, N, N2, Gap : Real; R : Ray) return M.Ray_Results.Result
    is
-      F : constant M.Ray_Results.Result := M.Trace_Ray (Im, R);
+      I : constant M.Matrix_Results.Result := M.Curved_Interface (C, N, N2);
+      P : constant M.Matrix_Results.Result := M.Propagation (Gap);
    begin
-      return (if F.Success then M.Trace_Ray (Sp, F.Value) else F);
+      if not I.Success then
+         return M.Ray_Results.Fail (I.Failure);
+      elsif not P.Success then
+         return M.Ray_Results.Fail (P.Failure);
+      end if;
+      declare
+         F : constant M.Ray_Results.Result := M.Trace_Ray (I.Value, R);
+      begin
+         return (if F.Success then M.Trace_Ray (P.Value, F.Value) else F);
+      end;
    end Advance;
 
    function All_Finite (A : Real_Array; Name : String) return Error
@@ -149,24 +161,13 @@ is
             end if;
             if K < Gaps'Length then
                declare
-                  I  : constant M.Matrix_Results.Result :=
-                    M.Curved_Interface (C, N, N2);
-                  Sp : constant M.Matrix_Results.Result :=
-                    M.Propagation (Gaps (Gaps'First + K));
+                  G  : constant Real := Gaps (Gaps'First + K);
                   MR : constant M.Ray_Results.Result :=
-                    (if I.Success and Sp.Success
-                     then Advance (I.Value, Sp.Value, Mg)
-                     else M.Ray_Results.Fail (None ("")));
+                    Advance (C, N, N2, G, Mg);
                   CR : constant M.Ray_Results.Result :=
-                    (if MR.Success
-                     then Advance (I.Value, Sp.Value, Ch)
-                     else MR);
+                    (if MR.Success then Advance (C, N, N2, G, Ch) else MR);
                begin
-                  if not I.Success then
-                     return Seidel_Results.Fail (I.Failure);
-                  elsif not Sp.Success then
-                     return Seidel_Results.Fail (Sp.Failure);
-                  elsif not CR.Success then
+                  if not CR.Success then
                      return Seidel_Results.Fail (CR.Failure);
                   end if;
                   Mg := MR.Value;
