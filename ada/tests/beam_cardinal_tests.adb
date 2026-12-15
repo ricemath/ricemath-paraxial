@@ -13,8 +13,13 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    package C is new Ricemath_Paraxial.Cardinal (Real, T);
    type Vector is array (Positive range <>) of Real;
    type Cardinal_Field is
-     (Power, Front_Focal_Point, Back_Focal_Point, Front_Principal_Point,
-      Back_Principal_Point, Front_Nodal_Point, Back_Nodal_Point);
+     (Power,
+      Front_Focal_Point,
+      Back_Focal_Point,
+      Front_Principal_Point,
+      Back_Principal_Point,
+      Front_Nodal_Point,
+      Back_Nodal_Point);
    subtype Output is Vector (1 .. 7);
    package Results is new Result_Types (Output);
    procedure Check is new Fixture_Replay.Check_Value (Real);
@@ -299,5 +304,23 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       end loop;
       Expect_Error
         (CP, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], Invalid_Input, "index_in");
-      Expect_Error (CP, [4.0, 0.0, Min
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 839 bytes)
+      Expect_Error (CP, [4.0, 0.0, Min_Positive, 1.0, 1.0, 1.0], No_Value);
+      Expect_Error (OV, [NaN, 0.0, NaN, 0.0], Invalid_Input, "q1");
+      Expect_Error (MM, [0.0, NaN, 0.0, 0.0, 0.0], Invalid_Input, "waist_in");
+      Expect_Error (MM, [Max, 1.0, 1.0, 1.0, 1.0], No_Value);
+      R := V (MM, [1.0, 1.0, Pi, 1.0, 1.0]);
+      Near (R, [Pi, Pi, others => 0.0], 0.0);
+   end Cardinal_Properties;
+begin
+   Properties;
+   Cardinal_Properties;
+   if Real'Machine_Mantissa = 24 then
+      Replay ("tests/fixtures/values_f32.tsv", 221);
+      Replay ("tests/data/mode_matching_f32.tsv", 40, "variant|");
+      Replay ("tests/data/system_image_f32.tsv", 40, "|");
+   else
+      Replay ("tests/fixtures/values.tsv", 221);
+      Replay ("tests/data/mode_matching.tsv", 40, "variant|");
+      Replay ("tests/data/system_image.tsv", 40, "|");
+   end if;
+end Beam_Cardinal_Tests;
