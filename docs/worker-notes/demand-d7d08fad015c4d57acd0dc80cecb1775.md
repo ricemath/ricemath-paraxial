@@ -13,3 +13,5 @@ Replaced the enum/name conversion with the existing indexed Fields vector and sh
 Restarted the focused checks after adapter edits finished, avoiding a build racing with source changes.
 The port remains above the 400-line task budget after consolidation; all fixture and property coverage is retained.
 Fixed the remaining wrapper references after the dispatch rename. Final validation is in progress; the 400-line limit is not met.
+Final source passes whitespace checks. The Ada task adds 707 lines against its dependency base; further budget reduction is still required.
+All eight final AUnit suites passed, with no failed assertions or unexpected errors; formatting and SPARK passed. Full gate pending.
