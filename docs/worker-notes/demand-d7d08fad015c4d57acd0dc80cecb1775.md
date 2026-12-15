@@ -12,3 +12,4 @@ All 1,973 selected fixture rows pass both widths. A property check needs diagnos
 Corrected a property input: Rust tests waist recovery only at finite near-field positions; the added far-field case underflowed Float radius. Original curvature far-field checks remain.
 Integrated fixed-point properties into the existing normalized replay so extension files retain their header mapping; final replay count is 1,941 rows.
 Focused AUnit passes all eight suites in under one second, including both precisions, all replay rows, fixed points, and HG/LG equivalence. Full gate continues.
+GNAT requires private forward specifications under its style gate; restored them. Shared package error contracts keep the port concise.
