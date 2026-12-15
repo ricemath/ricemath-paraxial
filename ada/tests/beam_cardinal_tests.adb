@@ -15,134 +15,58 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    subtype Output is Vector (1 .. 7);
    package Results is new Result_Types (Output);
    procedure Check is new Fixture_Replay.Check_Value (Real);
+   function Good (V : Vector) return Results.Result is
+      O : Output := (others => 0.0);
+   begin
+      O (V'Range) := V;
+      return (True, No_Value, 0, 0, O);
+   end Good;
+   function Bad (E : Error) return Results.Result is
+     ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
    function Evaluate (Name : String; A : Vector) return Results.Result is
-      M : constant Ray_Matrix :=
-        (if A'Length >= 4
-         then (A (1), A (2), A (3), A (4))
-         else (1.0, 0.0, 0.0, 1.0));
+      M : constant Ray_Matrix := (A (1), A (2), A (3), A (4));
    begin
       if Name = "transform_q" then
          declare
-            R : constant B.Complex_Results.Result :=
-              B.Transform_Q (M, (A (5), A (6)));
+            R : constant B.Complex_Results.Result := B.Transform_Q (M, (A (5), A (6)));
          begin
-            if not R.Success then
-               return
-                 (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
-            end if;
-            return
-              (True,
-               No_Value,
-               0,
-               0,
-               (1 => R.Value.Re, 2 => R.Value.Im, others => 0.0));
+            return (if R.Success then Good ((R.Value.Re, R.Value.Im)) else Bad (R.Failure));
          end;
       elsif Name = "waist_after_system" then
          declare
-            R : constant B.Waist_Results.Result :=
-              B.Waist_After_System (M, (A (5), A (6)), A (7), A (8), A (9));
+            R : constant B.Waist_Results.Result := B.Waist_After_System (M, (A (5), A (6)), A (7), A (8), A (9));
          begin
-            if not R.Success then
-               return
-                 (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
-            end if;
-            return
-              (True,
-               No_Value,
-               0,
-               0,
-               (1 => R.Value.Radius, 2 => R.Value.Position, others => 0.0));
+            return (if R.Success then Good ((R.Value.Radius, R.Value.Position)) else Bad (R.Failure));
          end;
       elsif Name = "mode_overlap" then
          declare
-            R : constant B.Scalar_Results.Result :=
-              B.Mode_Overlap ((A (1), A (2)), (A (3), A (4)));
+            R : constant B.Scalar_Results.Result := B.Mode_Overlap ((A (1), A (2)), (A (3), A (4)));
          begin
-            if not R.Success then
-               return
-                 (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
-            end if;
-            return
-              (True,
-               No_Value,
-               0,
-               0,
-               (1 => R.Value, 2 => R.Value, others => 0.0));
+            return (if R.Success then Good ((R.Value, R.Value)) else Bad (R.Failure));
          end;
       elsif Name = "mode_matching_distances" then
          declare
-            R : constant B.Distance_Results.Result :=
-              B.Mode_Matching_Distances (A (1), A (2), A (3), A (4), A (5));
+            R : constant B.Distance_Results.Result := B.Mode_Matching_Distances (A (1), A (2), A (3), A (4), A (5));
          begin
-            if not R.Success then
-               return
-                 (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
-            end if;
-            return
-              (True,
-               No_Value,
-               0,
-               0,
-               (1 => R.Value.First, 2 => R.Value.Second, others => 0.0));
+            return (if R.Success then Good ((R.Value.First, R.Value.Second)) else Bad (R.Failure));
          end;
       elsif Name = "cardinal_points" then
          declare
-            R : constant C.Cardinal_Results.Result :=
-              C.Cardinal_Points (M, A (5), A (6));
+            R : constant C.Cardinal_Results.Result := C.Cardinal_Points (M, A (5), A (6));
          begin
-            if not R.Success then
-               return
-                 (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
-            end if;
-            return
-              (True,
-               No_Value,
-               0,
-               0,
-               (1 => R.Value.Power,
-                2 => R.Value.Front_Focal_Point,
-                3 => R.Value.Back_Focal_Point,
-                4 => R.Value.Front_Principal_Point,
-                5 => R.Value.Back_Principal_Point,
-                6 => R.Value.Front_Nodal_Point,
-                7 => R.Value.Back_Nodal_Point));
+            return (if R.Success then Good ((R.Value.Power, R.Value.Front_Focal_Point, R.Value.Back_Focal_Point, R.Value.Front_Principal_Point, R.Value.Back_Principal_Point, R.Value.Front_Nodal_Point, R.Value.Back_Nodal_Point)) else Bad (R.Failure));
          end;
       elsif Name = "system_image" then
          declare
             R : constant C.Image_Results.Result := C.System_Image (M, A (5));
          begin
-            if not R.Success then
-               return
-                 (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
-            end if;
-            return
-              (True,
-               No_Value,
-               0,
-               0,
-               (1      => R.Value.Distance,
-                2      => R.Value.Magnification,
-                others => 0.0));
+            return (if R.Success then Good ((R.Value.Distance, R.Value.Magnification)) else Bad (R.Failure));
          end;
       elsif Name = "matrix_from_cardinal" then
          declare
-            R : constant C.Matrix_Results.Result :=
-              C.Matrix_From_Cardinal (A (1), A (2), A (3), A (4), A (5));
+            R : constant C.Matrix_Results.Result := C.Matrix_From_Cardinal (A (1), A (2), A (3), A (4), A (5));
          begin
-            if not R.Success then
-               return
-                 (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
-            end if;
-            return
-              (True,
-               No_Value,
-               0,
-               0,
-               (1      => R.Value.A,
-                2      => R.Value.B,
-                3      => R.Value.C,
-                4      => R.Value.D,
-                others => 0.0));
+            return (if R.Success then Good ((R.Value.A, R.Value.B, R.Value.C, R.Value.D)) else Bad (R.Failure));
          end;
       else
          raise Fixture_Error with "unknown function " & Name;
@@ -156,6 +80,55 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       end loop;
       return V;
    end Convert;
+   procedure Check_Row (Data : Table; Row : Positive; Name : String) is
+                  R       : constant Results.Result :=
+                    Evaluate
+                      (Name, Convert (Numbers (Cell (Data, Row, "args"))));
+                  Err     : constant String := Cell (Data, Row, "error");
+                  O       : constant Number_Array :=
+                    Numbers (Cell (Data, Row, "o"));
+                  S       : constant Number_Array :=
+                    Numbers (Cell (Data, Row, "scale"));
+                  K       : constant Number_Array :=
+                    Numbers (Cell (Data, Row, "k"));
+                  X       : constant Number_Array :=
+                    Numbers (Cell (Data, Row, "x"));
+                  Variant : constant String :=
+                    (if Name = "transform_q"
+                     then Cell (Data, Row, "variant")
+                     elsif Name = "waist_after_system"
+                       or Name = "cardinal_points"
+                     then Cell (Data, Row, "variant")
+                     else "");
+                  Index   : Positive := 1;
+   begin
+                  Assert (R.Success = (Err = "-"), Name & Row'Image);
+                  if not R.Success then
+                     Assert
+                       ((Err = "NoValue" and R.Kind = No_Value)
+                        or else (R.Kind = Invalid_Input
+                                 and then R.Failure.Name = Err),
+                        Name & " error kind and input name");
+                  else
+                     Index := (if Variant = "im" or Variant = "position" or Variant = "front_focal_point" then 2
+                       elsif Variant = "back_focal_point" then 3
+                       elsif Variant = "front_principal_point" then 4
+                       elsif Variant = "back_principal_point" then 5
+                       elsif Variant = "front_nodal_point" then 6
+                       elsif Variant = "back_nodal_point" then 7 else 1);
+                     for J in O'Range loop
+                        Check
+                          (R.Value (Index + J - 1),
+                           O (J),
+                           S (J),
+                           K (if K'Length = 1 then 1 else J),
+                           (if X'Length = O'Length
+                              and Name /= "mode_matching_distances"
+                            then (True, X (J))
+                            else (Present => False)));
+                     end loop;
+                  end if;
+   end Check_Row;
    procedure Replay (Path : String; Expected : Natural) is
       Data  : Table := Read (Path);
       Count : Natural := 0;
@@ -194,65 +167,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
               or Name = "system_image"
               or Name = "matrix_from_cardinal"
             then
-               declare
-                  R       : constant Results.Result :=
-                    Evaluate
-                      (Name, Convert (Numbers (Cell (Data, Row, "args"))));
-                  Err     : constant String := Cell (Data, Row, "error");
-                  O       : constant Number_Array :=
-                    Numbers (Cell (Data, Row, "o"));
-                  S       : constant Number_Array :=
-                    Numbers (Cell (Data, Row, "scale"));
-                  K       : constant Number_Array :=
-                    Numbers (Cell (Data, Row, "k"));
-                  X       : constant Number_Array :=
-                    Numbers (Cell (Data, Row, "x"));
-                  Variant : constant String :=
-                    (if Path'Length > 0 and then Name = "transform_q"
-                     then Cell (Data, Row, "variant")
-                     elsif Name = "waist_after_system"
-                       or Name = "cardinal_points"
-                     then Cell (Data, Row, "variant")
-                     else "");
-                  Index   : Positive := 1;
-               begin
-                  Count := Count + 1;
-                  Assert (R.Success = (Err = "-"), Name & Row'Image);
-                  if not R.Success then
-                     Assert
-                       ((Err = "NoValue" and R.Kind = No_Value)
-                        or else (R.Kind = Invalid_Input
-                                 and then R.Failure.Name = Err),
-                        Name & " error kind and input name");
-                  else
-                     if Variant = "im" or Variant = "position" then
-                        Index := 2;
-                     elsif Variant = "back_focal_point" then
-                        Index := 3;
-                     elsif Variant = "front_focal_point" then
-                        Index := 2;
-                     elsif Variant = "front_principal_point" then
-                        Index := 4;
-                     elsif Variant = "back_principal_point" then
-                        Index := 5;
-                     elsif Variant = "front_nodal_point" then
-                        Index := 6;
-                     elsif Variant = "back_nodal_point" then
-                        Index := 7;
-                     end if;
-                     for J in O'Range loop
-                        Check
-                          (R.Value (Index + J - 1),
-                           O (J),
-                           S (J),
-                           K (if K'Length = 1 then 1 else J),
-                           (if X'Length = O'Length
-                              and Name /= "mode_matching_distances"
-                            then (True, X (J))
-                            else (Present => False)));
-                     end loop;
-                  end if;
-               end;
+               Count := Count + 1;
+               Check_Row (Data, Row, Name);
             end if;
          end;
       end loop;
@@ -281,7 +197,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       Q                      : constant Output :=
         Evaluate ("transform_q", (1.0, 0.0, 0.0, 1.0, -1.25, 0.5)).Value;
       R, Step, Whole, Points : Results.Result;
-      Lens, M                : Ray_Matrix;
+      Lens                   : Ray_Matrix;
       W, F                   : Real;
    begin
       Near (Q, (-1.25, 0.5, others => 0.0), 0.0);
@@ -339,6 +255,11 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
            Evaluate ("cardinal_points", (1.0, 0.0, -1.0 / F, 1.0, 1.0, 1.0));
          Near (Points.Value, (1.0 / F, -F, F, others => 0.0));
       end loop;
+   end Properties;
+   procedure Cardinal_Properties is
+      R, Points : Results.Result;
+      M : Ray_Matrix;
+   begin
       for P of Vector'(-3.0, 0.125, 2.0) loop
          R := Evaluate ("matrix_from_cardinal", (P, -0.25, 0.125, 1.0, 1.5));
          M := (R.Value (1), R.Value (2), R.Value (3), R.Value (4));
@@ -378,9 +299,10 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
         ("mode_matching_distances", (Max, 1.0, 1.0, 1.0, 1.0), No_Value);
       R := Evaluate ("mode_matching_distances", (1.0, 1.0, Pi, 1.0, 1.0));
       Near (R.Value, (Pi, Pi, others => 0.0), 0.0);
-   end Properties;
+   end Cardinal_Properties;
 begin
    Properties;
+   Cardinal_Properties;
    if Real'Machine_Mantissa = 24 then
       Replay ("tests/fixtures/values_f32.tsv", 221);
       Replay ("tests/data/mode_matching_f32.tsv", 40);
