@@ -6,7 +6,6 @@ with Fixture_Replay;
 with Ricemath_Paraxial; use Ricemath_Paraxial;
 with Ricemath_Paraxial.Cavity;
 with Ricemath_Paraxial.Gaussian;
-with Ricemath_Paraxial.Beam;
 with Ricemath_Paraxial.Real_Math;
 --  Tests use IEEE arithmetic outside SPARK.
 
@@ -15,7 +14,6 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
    use T;
    package C is new Ricemath_Paraxial.Cavity (Real, T);
    package G is new Ricemath_Paraxial.Gaussian (Real, T);
-   package B is new Ricemath_Paraxial.Beam (Real, T);
    package Math is new Real_Math (Real, T);
    type Vector is array (Positive range <>) of Real;
    subtype Output is Vector (1 .. 2);
@@ -114,7 +112,7 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
             N        : constant String := Cell (Data, Row, "function");
             Selected : constant Boolean :=
               Extra
-              or else N = "g_parameter"
+              or N = "g_parameter"
               or N = "cavity_waist"
               or N = "mirror_spot_radii"
               or N = "gouy_phase_one_pass"
