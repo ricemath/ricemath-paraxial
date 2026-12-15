@@ -158,6 +158,26 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          elsif Variant = "im" or Variant = "position" then
             Index := 2;
          end if;
+         if Name = OV then
+            declare
+               A         : constant Vector :=
+                 Convert (Numbers (Cell (Data, Row, "args")));
+               Reverse_Q : constant Results.Result :=
+                 Evaluate (OV, [A (3), A (4), A (1), A (2)]);
+               Self      : constant Results.Result :=
+                 Evaluate (OV, [A (1), A (2), A (1), A (2)]);
+            begin
+               Assert
+                 (Reverse_Q.Success and then Self.Success,
+                  "overlap properties succeed");
+               Assert
+                 (abs (R.Value (1) - Reverse_Q.Value (1)) <= 8.0 * Epsilon
+                  and abs (Self.Value (1) - One) <= 8.0 * Epsilon
+                  and R.Value (1) > Zero
+                  and R.Value (1) <= One,
+                  "overlap symmetry, identity and bounds");
+            end;
+         end if;
          if Name = MM then
             Check_Matching
               (Convert (Numbers (Cell (Data, Row, "args"))),
@@ -239,17 +259,20 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    procedure Product_Cases;
    procedure Product_Cases is
       type Cases is array (Positive range <>) of Vector (1 .. 4);
-      Inputs : constant Cases :=
-        [[0.5, 0.2, 0.3, 1.2], [-0.4, 2.0, -1.0, 0.25],
-         [1.5, -3.0, 0.0, 4.0], [0.1, 0.1, 10.0, 0.01]];
+      Inputs      : constant Cases :=
+        [[0.5, 0.2, 0.3, 1.2],
+         [-0.4, 2.0, -1.0, 0.25],
+         [1.5, -3.0, 0.0, 4.0],
+         [0.1, 0.1, 10.0, 0.01]];
       Step, Whole : Output;
    begin
       for A of Inputs loop
          Step := V (QL, Lens (A (2)) & [A (3), A (4)]);
          Step := V (QL, [1.0, A (1), 0.0, 1.0, Step (1), Step (2)]);
-         Whole := V
-           (QL, [1.0 - A (1) / A (2), A (1), -1.0 / A (2), 1.0,
-                 A (3), A (4)]);
+         Whole :=
+           V
+             (QL,
+              [1.0 - A (1) / A (2), A (1), -1.0 / A (2), 1.0, A (3), A (4)]);
          Near (Whole, Step);
       end loop;
    end Product_Cases;
@@ -260,10 +283,13 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    begin
       Near (R, [-1.0, -2.0, others => 0.0], 0.0);
       Expect_Error (QL, [NaN, 0.0, 0.0, 1.0, NaN, 0.0], Invalid_Input, "m");
-      Expect_Error (WA, [1.0, 0.0, 0.0, 1.0, 0.0, NaN, 0.0, 0.0, 0.0],
-                    Invalid_Input, "waist");
-      Expect_Error (CP, [1.0, 0.0, 0.0, 1.0, 1.0, Infinity],
-                    Invalid_Input, "index_out");
+      Expect_Error
+        (WA,
+         [1.0, 0.0, 0.0, 1.0, 0.0, NaN, 0.0, 0.0, 0.0],
+         Invalid_Input,
+         "waist");
+      Expect_Error
+        (CP, [1.0, 0.0, 0.0, 1.0, 1.0, Infinity], Invalid_Input, "index_out");
       for Z of Vector'(0.0, -0.0, Min_Positive) loop
          Expect_Error (CP, [4.0, 0.0, Z, 1.0, 1.0, 1.0], No_Value);
       end loop;
@@ -271,10 +297,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    end Signed_And_Ordered;
    procedure Properties;
    procedure Properties is
-      Q                      : constant Output :=
-        V (QL, [1.0, 0.0, 0.0, 1.0, -1.25, 0.5]);
-      R, Step, Whole, Points : Output;
-      W                      : constant Real := 0.5;
+      Q         : constant Output := V (QL, [1.0, 0.0, 0.0, 1.0, -1.25, 0.5]);
+      R, Points : Output;
    begin
       Near (Q, [-1.25, 0.5, others => 0.0], 0.0);
       for D of Vector'(0.75, -0.5) loop
@@ -288,19 +312,30 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       end loop;
       Expect_Error
         (WA, [1.0, 0.0, 0.0, -1.0, 0.001, 0.0, 1.0e-6, 1.0, 1.0], No_Value);
-      for F of Vector'(0.2, 2.0, -3.0, 0.1) loop
-         R := V (QL, Lens (F) & [0.3, 1.2]);
-         Step := V (QL, [1.0, 0.5, 0.0, 1.0, R (1), R (2)]);
-         Whole := V (QL, [1.0 - 0.5 / F, 0.5, -1.0 / F, 1.0, 0.3, 1.2]);
-         Near (Whole, Step);
-         R := V (WA, Lens (abs F) & [W, 0.0, Pi * W * W / abs F, 1.0, 1.0]);
-         Near
-           (R,
-            [W / Real (Long_Float'(1.4142135623730951)),
-             abs F / 2.0,
-             others => 0.0]);
+      for F of Vector'(0.125, 0.3, 2.0, -0.5) loop
          Points := V (CP, Lens (F) & [1.0, 1.0]);
          Near (Points, [1.0 / F, -F, F, others => 0.0]);
+      end loop;
+      for I in 1 .. 3 loop
+         declare
+            F : constant Real :=
+              (case I is
+                 when 1      => 1.0,
+                 when 2      => 2.0,
+                 when others => 0.25);
+            W : constant Real :=
+              (case I is
+                 when 1      => 1.0,
+                 when 2      => 0.5,
+                 when others => From_F64 (0.8));
+         begin
+            R := V (WA, Lens (F) & [W, 0.0, Pi * W * W / F, 1.0, 1.0]);
+            Near
+              (R,
+               [W / Real (Long_Float'(1.4142135623730951)),
+                F / 2.0,
+                others => 0.0]);
+         end;
       end loop;
    end Properties;
    procedure Cardinal_Properties;
@@ -345,8 +380,41 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       R := V (MM, [1.0, 1.0, Pi, 1.0, 1.0]);
       Near (R, [Pi, Pi, others => 0.0], 0.0);
    end Cardinal_Properties;
+   --  Given optical identities, when evaluated, then the ray relations hold.
+   procedure Optical_Identities;
+   procedure Optical_Identities is
+      R, Points : Output;
+      M         : constant Vector :=
+        [1.0 - 0.07 / 0.3,
+         0.02 + 0.07 * (1.0 - 0.02 / 0.3),
+         -1.0 / 0.3,
+         1.0 - 0.02 / 0.3];
+   begin
+      Points := V (CP, M & [1.0, 1.0]);
+      Assert
+        (abs (-M (3) * Points (2) + M (4)) <= 64.0 * Epsilon,
+         "front focus emits parallel ray");
+      Assert
+        (abs (Points (6) - Points (4)) <= Zero
+         and abs (Points (7) - Points (5)) <= Zero,
+         "nodal equals principal in one medium");
+      Points := V (CP, [1.0, 0.0, -0.5 / 1.5 / 0.02, 1.0 / 1.5, 1.0, 1.5]);
+      Assert
+        (abs (Points (3) - Points (5) - 1.5 / Points (1)) <= 64.0 * Epsilon,
+         "back focal length in different media");
+      Assert
+        (abs (Points (4) - Points (2) - 1.0 / Points (1)) <= 64.0 * Epsilon,
+         "front focal length in different media");
+      for F of Vector'(-2.0, 0.25, 3.0) loop
+         for S of Vector'(-3.0, 0.0, 0.125, 0.5, 4.0) loop
+            R := V (SI, Lens (F) & [S]);
+            Near (R, [S * F / (S - F), -F / (S - F), others => 0.0]);
+         end loop;
+      end loop;
+   end Optical_Identities;
 begin
    Product_Cases;
+   Optical_Identities;
    Signed_And_Ordered;
    Properties;
    Cardinal_Properties;
