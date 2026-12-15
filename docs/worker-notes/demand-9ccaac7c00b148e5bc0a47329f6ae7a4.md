@@ -7,3 +7,4 @@ The existing page has 49 computing sections, but misses constructors and has amb
 - 2026-12-15T02:01:30Z launcher: no commit for 62 s; 222 s elapsed. Files changed so far: docs/worker-notes/demand-9ccaac7c00b148e5bc0a47329f6ae7a4.md, go/docs_test.go.
 - 2026-12-15T02:02:32Z launcher: no commit for 60 s; 284 s elapsed. Files changed so far: docs/worker-notes/demand-9ccaac7c00b148e5bc0a47329f6ae7a4.md, go/docs_test.go.
 The new checks failed on the original page as expected. I added all five constructors, a linked function index, explicit error categories, units and limits, and replaced internal content in both guides.
+All 56 runnable examples match their documented output; the focused documentation tests and page checker pass. The full gate is running, with formatting and Go lint checks next.
