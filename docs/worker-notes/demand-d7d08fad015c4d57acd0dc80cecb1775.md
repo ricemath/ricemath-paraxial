@@ -21,3 +21,5 @@ The full gate passed all eight Ada AUnit suites, formatting and SPARK, and is no
 The full gate has reached Perl checks after passing the Ada and Python checks. No test or fixture coverage was removed.
 Gate reached MATLAB and XLL validation. The remaining implementation work is the reduction from 707 Ada additions to the 400-line budget.
 MATLAB checks completed and the gate reached the XLL cross build. The writable runtime directory was supplied only in the command environment.
+Full gate stopped at the XLL Wine harness without GATE GREEN. Reproducing its direct error; Ada checks remain green and the 400-line budget remains unmet.
+Stopped with passing Ada formatting, SPARK and eight AUnit suites; gnatcheck is unavailable. Wine fails to create /run/user/1000/wine/server-* on the read-only filesystem. Remaining: reduce 707 Ada additions to 400 and complete the full gate.
