@@ -7,6 +7,7 @@ pub(super) fn run<T: Float>(
     inputs: [&[T]; 3],
     output: &mut [Result<T, Error>],
     lane: fn(T, T, T) -> Result<T, Error>,
+    rayleigh: bool,
 ) -> Result<(), BatchError> {
     let [waist_radius, wavelength, index] = inputs;
     for (name, input) in ["waist_radius", "wavelength", "index"]
@@ -22,6 +23,11 @@ pub(super) fn run<T: Float>(
             });
         }
     }
+    #[cfg(feature = "simd")]
+    if crate::simd::run(inputs, output, rayleigh) {
+        return Ok(());
+    }
+    let _ = rayleigh;
     let mut lanes = waist_radius.iter().zip(wavelength).zip(index);
     for out in output.chunks_mut(64) {
         let mut scratch = [Ok(T::ZERO); 64];

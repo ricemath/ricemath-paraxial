@@ -37,7 +37,7 @@ impl core::error::Error for BatchError {}
 
 /// Rayleigh ranges for independent beam inputs, in scalar argument order.
 /// # Usage
-/// Pass equal-length slices; empty slices succeed. Each lane calls [`crate::rayleigh_range`].
+/// Pass equal-length slices; empty slices succeed. Each lane has the bits and errors of [`crate::rayleigh_range`].
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] for a wrong input length, without writing output.
 /// # Examples
@@ -53,12 +53,12 @@ pub fn rayleigh_range_batch<T: Float>(
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     let inputs = [waist_radius, wavelength, index];
-    kernel::run(inputs, output, rayleigh_range)
+    kernel::run(inputs, output, rayleigh_range, true)
 }
 
 /// Far-field half-angles for independent beam inputs, in radians.
 /// # Usage
-/// Pass equal-length slices; empty slices succeed. Each lane calls [`crate::divergence_half_angle`].
+/// Pass equal-length slices; empty slices succeed. Each lane has the bits and errors of [`crate::divergence_half_angle`].
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] for a wrong input length, without writing output.
 /// # Examples
@@ -74,19 +74,23 @@ pub fn divergence_half_angle_batch<T: Float>(
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     let inputs = [waist_radius, wavelength, index];
-    kernel::run(inputs, output, divergence_half_angle)
+    kernel::run(inputs, output, divergence_half_angle, false)
 }
 
-/// The active batch kernel name: `"scalar"`.
+/// The active batch kernel name: `"scalar"` or `"avx2"`.
 /// # Usage
 /// Use this to report the kernel used by the batch functions.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_paraxial::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_paraxial::batch_kernel()));
 /// ```
 /// # See also
 /// [`rayleigh_range_batch`], [`divergence_half_angle_batch`].
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::available() {
+        return "avx2";
+    }
     "scalar"
 }

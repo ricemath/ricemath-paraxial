@@ -60,6 +60,34 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
             }
         }
     }
+    // Given mixed magnitudes and domain errors, when vector widths and tails vary,
+    // then every lane keeps scalar bits and argument validation order.
+    let values = [
+        T::ZERO,
+        -T::ZERO,
+        T::ONE,
+        T::MAX,
+        T::MIN_POSITIVE,
+        T::MIN_POSITIVE * T::EPSILON,
+        T::NAN,
+        T::NEG_INFINITY,
+        T::from_f64(0.0037),
+        T::from_f64(1e-6),
+        -T::ONE,
+    ];
+    for count in 0..=33 {
+        let inputs: [Vec<T>; 3] = core::array::from_fn(|argument| {
+            (0..count)
+                .map(|i| values[(i * (argument + 1) + argument) % values.len()])
+                .collect()
+        });
+        let [a, b, c] = inputs;
+        let mut out = vec![Ok(T::ZERO); count];
+        assert!(batch(&a, &b, &c, &mut out).is_ok());
+        for (((got, a), b), c) in out.into_iter().zip(a).zip(b).zip(c) {
+            same(got, scalar(a, b, c));
+        }
+    }
     lengths(batch);
 }
 
@@ -110,7 +138,16 @@ fn lengths<T: Bits>(batch: Batch<T>) {
 fn fixture_bits_errors_lengths_and_boundaries() {
     check_beams::<f64>();
     check_beams::<f32>();
-    assert_eq!(batch_kernel(), "scalar");
+    let expected = "scalar";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    let mut expected = expected;
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2")
+        && std::env::var_os("RICEMATH_PARAXIAL_FORCE_SCALAR").is_none()
+    {
+        expected = "avx2";
+    }
+    assert_eq!(batch_kernel(), expected);
 }
 
 fn check_beams<T: Bits>() {
@@ -120,4 +157,15 @@ fn check_beams<T: Bits>() {
         divergence_half_angle,
         divergence_half_angle_batch,
     );
+}
+
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+#[test]
+fn forced_scalar_replays_batch_cases() {
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "fixture_bits_errors_lengths_and_boundaries"])
+        .env("RICEMATH_PARAXIAL_FORCE_SCALAR", "1")
+        .status()
+        .unwrap();
+    assert!(status.success());
 }
