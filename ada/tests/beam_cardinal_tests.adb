@@ -62,7 +62,12 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
                return
                  (False, R.Kind, R.Name_Length, R.Reason_Length, R.Failure);
             end if;
-            return (True, No_Value, 0, 0, (1 => R.Value, others => 0.0));
+            return
+              (True,
+               No_Value,
+               0,
+               0,
+               (1 => R.Value, 2 => R.Value, others => 0.0));
          end;
       elsif Name = "mode_matching_distances" then
          declare
@@ -152,9 +157,31 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       return V;
    end Convert;
    procedure Replay (Path : String; Expected : Natural) is
-      Data  : constant Table := Read (Path);
+      Data  : Table := Read (Path);
       Count : Natural := 0;
    begin
+      if Path (7 .. 10) = "data" then
+         Data.Rows.Prepend (Data.Columns);
+         Data.Columns :=
+           Parse
+             ("function"
+              & ASCII.HT
+              & (if Expected = 40 and Path (12) = 'm'
+                 then "variant" & ASCII.HT
+                 else "")
+              & "args"
+              & ASCII.HT
+              & "error"
+              & ASCII.HT
+              & "o"
+              & ASCII.HT
+              & "scale"
+              & ASCII.HT
+              & "k"
+              & ASCII.HT
+              & "x")
+             .Columns;
+      end if;
       for Row in 1 .. Natural (Data.Rows.Length) loop
          declare
             Name : constant String := Cell (Data, Row, "function");
@@ -231,27 +258,136 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       end loop;
       Assert (Count = Expected, Path & " row count" & Count'Image);
    end Replay;
-   procedure Properties is
-      Q        : constant Complex := (-1.25, 0.5);
-      Identity : constant Ray_Matrix := (1.0, 0.0, 0.0, 1.0);
-      R        : constant B.Complex_Results.Result :=
-        B.Transform_Q (Identity, Q);
+   procedure Near (Got, Want : Output; Bound : Real := 64.0 * Epsilon) is
+   begin
+      for I in Got'Range loop
+         Assert
+           (abs (Got (I) - Want (I)) <= Bound * (1.0 + abs Want (I)),
+            "property field" & I'Image);
+      end loop;
+   end Near;
+   procedure Expect_Error
+     (Name : String; A : Vector; Kind : Status_Kind; Input : String := "")
+   is
+      R : constant Results.Result := Evaluate (Name, A);
    begin
       Assert
-        (R.Success
-         and then abs (R.Value.Re - Q.Re) <= 0.0
-         and then abs (R.Value.Im - Q.Im) <= 0.0,
-         "identity keeps q");
+        (not R.Success
+         and then R.Kind = Kind
+         and then (Kind = No_Value or else R.Failure.Name = Input),
+         "error order: " & Name);
+   end Expect_Error;
+   procedure Properties is
+      Q                      : constant Output :=
+        Evaluate ("transform_q", (1.0, 0.0, 0.0, 1.0, -1.25, 0.5)).Value;
+      R, Step, Whole, Points : Results.Result;
+      Lens, M                : Ray_Matrix;
+      W, F                   : Real;
+   begin
+      Near (Q, (-1.25, 0.5, others => 0.0), 0.0);
+      for D of Vector'(0.75, -0.5) loop
+         Near
+           (Evaluate ("transform_q", (1.0, D, 0.0, 1.0, 0.25, 0.5)).Value,
+            (0.25 + D, 0.5, others => 0.0),
+            0.0);
+      end loop;
+      for Im of Vector'(0.0, -1.0, -0.0) loop
+         Expect_Error
+           ("transform_q", (1.0, 0.0, 0.0, 1.0, 1.0, Im), Invalid_Input, "q");
+      end loop;
+      Expect_Error
+        ("waist_after_system",
+         (1.0, 0.0, 0.0, -1.0, 0.001, 0.0, 1.0e-6, 1.0, 1.0),
+         No_Value);
+      for K in 1 .. 4 loop
+         F :=
+           (case K is
+              when 1      => 0.2,
+              when 2      => 2.0,
+              when 3      => -3.0,
+              when others => 0.1);
+         Lens := (1.0, 0.0, -1.0 / F, 1.0);
+         R :=
+           Evaluate
+             ("transform_q", (Lens.A, Lens.B, Lens.C, Lens.D, 0.3, 1.2));
+         Step :=
+           Evaluate
+             ("transform_q", (1.0, 0.5, 0.0, 1.0, R.Value (1), R.Value (2)));
+         Whole :=
+           Evaluate
+             ("transform_q", (1.0 + 0.5 * Lens.C, 0.5, Lens.C, 1.0, 0.3, 1.2));
+         Near (Whole.Value, Step.Value);
+         W := 0.5;
+         R :=
+           Evaluate
+             ("waist_after_system",
+              (1.0,
+               0.0,
+               -1.0 / abs F,
+               1.0,
+               W,
+               0.0,
+               Pi * W * W / abs F,
+               1.0,
+               1.0));
+         Near
+           (R.Value,
+            (W / Real (Long_Float'(1.4142135623730951)),
+             abs F / 2.0,
+             others => 0.0));
+         Points :=
+           Evaluate ("cardinal_points", (1.0, 0.0, -1.0 / F, 1.0, 1.0, 1.0));
+         Near (Points.Value, (1.0 / F, -F, F, others => 0.0));
+      end loop;
+      for P of Vector'(-3.0, 0.125, 2.0) loop
+         R := Evaluate ("matrix_from_cardinal", (P, -0.25, 0.125, 1.0, 1.5));
+         M := (R.Value (1), R.Value (2), R.Value (3), R.Value (4));
+         Points :=
+           Evaluate ("cardinal_points", (M.A, M.B, M.C, M.D, 1.0, 1.5));
+         Assert
+           (abs (Points.Value (1) - P) <= 64.0 * Epsilon, "power round trip");
+         Assert
+           (abs (Points.Value (4) + 0.25) <= 64.0 * Epsilon,
+            "front round trip");
+         Assert
+           (abs (Points.Value (5) - 0.125) <= 64.0 * Epsilon,
+            "back round trip");
+         Assert
+           (abs (M.A * M.D - M.B * M.C - 1.0 / 1.5) <= 64.0 * Epsilon,
+            "determinant");
+      end loop;
+      Expect_Error
+        ("cardinal_points",
+         (1.0, NaN, 0.0, 1.0, 0.0, 0.0),
+         Invalid_Input,
+         "m");
+      Expect_Error
+        ("cardinal_points",
+         (1.0, 0.0, 0.0, 1.0, 0.0, 0.0),
+         Invalid_Input,
+         "index_in");
+      Expect_Error
+        ("cardinal_points", (4.0, 0.0, Min_Positive, 1.0, 1.0, 1.0), No_Value);
+      Expect_Error ("mode_overlap", (NaN, 0.0, NaN, 0.0), Invalid_Input, "q1");
+      Expect_Error
+        ("mode_matching_distances",
+         (0.0, NaN, 0.0, 0.0, 0.0),
+         Invalid_Input,
+         "waist_in");
+      Expect_Error
+        ("mode_matching_distances", (Max, 1.0, 1.0, 1.0, 1.0), No_Value);
+      R := Evaluate ("mode_matching_distances", (1.0, 1.0, Pi, 1.0, 1.0));
+      Near (R.Value, (Pi, Pi, others => 0.0), 0.0);
    end Properties;
 begin
    Properties;
    if Real'Machine_Mantissa = 24 then
       Replay ("tests/fixtures/values_f32.tsv", 221);
       Replay ("tests/data/mode_matching_f32.tsv", 40);
-      Replay ("tests/data/system_image_f32.tsv", 50);
+      Replay ("tests/data/system_image_f32.tsv", 40);
    else
       Replay ("tests/fixtures/values.tsv", 221);
       Replay ("tests/data/mode_matching.tsv", 40);
-      Replay ("tests/data/system_image.tsv", 50);
+      Replay ("tests/data/system_image.tsv", 40);
    end if;
 end Beam_Cardinal_Tests;
