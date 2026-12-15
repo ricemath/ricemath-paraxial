@@ -1,4 +1,5 @@
 with Fixture_Tables;
+with Ricemath_Paraxial;
 
 --  Replay comparisons use IEEE arithmetic outside SPARK.
 
@@ -11,4 +12,15 @@ is
      (Got              : Real;
       Oracle, Scale, K : Long_Float;
       Mirror           : Fixture_Tables.Optional_Number);
+   package Results is new Ricemath_Paraxial.Result_Types (Long_Float);
+   type Report is record
+      Rows, Error_Rows, X_Rows : Natural := 0;
+   end record;
+   generic
+      type Real is digits <>;
+      with
+        function Evaluate
+          (Variant : String; Args : Fixture_Tables.Number_Array)
+           return Results.Result;
+   function Replay (Data : Fixture_Tables.Table; Name : String) return Report;
 end Fixture_Replay;

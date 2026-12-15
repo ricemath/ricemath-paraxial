@@ -127,7 +127,7 @@ is
       Parts : constant Fields.Vector := Split (Text, ';');
    begin
       if Text = "-" then
-         return (1 .. 0 => 0.0);
+         return [1 .. 0 => 0.0];
       end if;
       return Result : Number_Array (1 .. Natural (Parts.Length)) do
          for Index in Result'Range loop
