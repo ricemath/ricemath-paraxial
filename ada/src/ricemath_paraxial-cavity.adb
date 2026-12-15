@@ -20,6 +20,7 @@ is
       Confocal              : Boolean;
    end record;
    package Term_Results is new Result_Types (Terms);
+   function Factors (L, C1, C2, Lambda : Real) return Term_Results.Result;
    function Factors (L, C1, C2, Lambda : Real) return Term_Results.Result is
       E                               : constant Error :=
         Check ("length", L)

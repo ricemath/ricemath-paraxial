@@ -11,3 +11,4 @@ First AUnit run exposed mixed error encodings in fixture tables; replay now acce
 All 1,973 selected fixture rows pass both widths. A property check needs diagnosis; full gate is running independently.
 Corrected a property input: Rust tests waist recovery only at finite near-field positions; the added far-field case underflowed Float radius. Original curvature far-field checks remain.
 Integrated fixed-point properties into the existing normalized replay so extension files retain their header mapping; final replay count is 1,941 rows.
+Focused AUnit passes all eight suites in under one second, including both precisions, all replay rows, fixed points, and HG/LG equivalence. Full gate continues.
