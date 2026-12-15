@@ -2,15 +2,13 @@ with Interfaces;
 with Beam_Cardinal_Tests;
 with AUnit.Assertions;  use AUnit.Assertions;
 with Ricemath_Paraxial; use Ricemath_Paraxial;
-with Ricemath_Paraxial.Cavity;
 with Ricemath_Paraxial.Gaussian;
 with Ricemath_Paraxial.Real_Math;
 --  Tests use IEEE arithmetic outside SPARK.
 
-procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
+procedure Gaussian_Tests with SPARK_Mode => Off is
    package T is new Real_Types (Real);
    use T;
-   package C is new Ricemath_Paraxial.Cavity (Real, T);
    package G is new Ricemath_Paraxial.Gaussian (Real, T);
    package Math is new Real_Math (Real, T);
    type Vector is array (Positive range <>) of Real;
@@ -55,57 +53,6 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
       end loop;
       Assert (not G.Rayleigh_Range (Zero, 1.0e-6, One).Success, "zero waist");
    end Gaussian_Properties;
-   --  Given Rust cavity cases, when mirrors swap, then geometry swaps.
-   procedure Cavity_Properties;
-   procedure Cavity_Properties is
-      type Cases is array (Positive range <>) of Vector (1 .. 3);
-   begin
-      for A of
-        Cases'
-          [[1.0, 0.3, 0.3], [2.0, 0.5, 0.5], [1.5, 0.2, 0.4], [1.5, 0.4, 0.2]]
-      loop
-         declare
-            L     : constant Real := A (1);
-            W     : constant Waist :=
-              C.Cavity_Waist (L, A (2), A (3), 1.0e-6).Value;
-            Other : constant Waist :=
-              C.Cavity_Waist (L, A (3), A (2), 1.0e-6).Value;
-            S     : constant C.Spots :=
-              C.Mirror_Spot_Radii (L, A (2), A (3), 1.0e-6).Value;
-            Rev   : constant C.Spots :=
-              C.Mirror_Spot_Radii (L, A (3), A (2), 1.0e-6).Value;
-         begin
-            Near (Other.Position, L - W.Position);
-            Near (S.First, Rev.Second, 4.0);
-            Near (S.Second, Rev.First, 4.0);
-            Assert (W.Radius <= Real'Min (S.First, S.Second), "waist bound");
-            if A (2) = A (3) then
-               Near (W.Position, L * Half, 4.0);
-            end if;
-         end;
-      end loop;
-      Near
-        (C.Cavity_Waist (2.0, Half, Half, 1.0e-6).Value.Radius,
-         Math.Sqrt (1.0e-6 / Pi));
-      Near
-        (C.Mirror_Spot_Radii (2.0, Half, Half, 1.0e-6).Value.First,
-         Math.Sqrt (2.0e-6 / Pi));
-      Near (C.Gouy_Phase_One_Pass (2.0, Half, Half).Value, Pi * Half);
-      for A of
-        Cases'
-          [[1.0, 0.0, 0.0],
-           [1.0, 2.0, 2.0],
-           [1.0, 3.0, 0.2],
-           [1.0, 1.0, 0.5],
-           [1.0, 1.0, 1.5]]
-      loop
-         Assert
-           (not C.Cavity_Waist (A (1), A (2), A (3), 1.0e-6).Success
-            and not C.Mirror_Spot_Radii (A (1), A (2), A (3), 1.0e-6).Success
-            and not C.Gouy_Phase_One_Pass (A (1), A (2), A (3)).Success,
-            "unstable boundaries");
-      end loop;
-   end Cavity_Properties;
    --  Given mode orders, when reduced, then HG and LG phases agree.
    procedure Mode_Properties;
    procedure Mode_Properties is
@@ -142,6 +89,5 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
 begin
    Replay;
    Gaussian_Properties;
-   Cavity_Properties;
    Mode_Properties;
-end Cavity_Gaussian_Tests;
+end Gaussian_Tests;

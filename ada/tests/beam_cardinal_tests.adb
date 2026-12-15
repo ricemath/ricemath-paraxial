@@ -82,7 +82,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
      Pack (T.Cardinal_Points, C.Cardinal_Results, Fields);
    function Wrap is new Pack (Real, G.Scalar_Results, Fields);
    function Wrap is new Pack (Waist, G.Waist_Results, Fields);
-   Cavity_Names : constant Fixture_Tables.Fields.Vector :=
+   Gaussian_Names : constant Fixture_Tables.Fields.Vector :=
      Parse
        ("rayleigh_range|beam_radius|"
         & "wavefront_curvature|gouy_phase|"
@@ -92,16 +92,16 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
         & "gouy_phase_laguerre_gauss",
         '|')
        .Columns;
-   function Evaluate_Cavity
+   function Evaluate_Gaussian
      (N : String; A : Vector; Orders : Number_Array) return Results.Result;
-   function Evaluate_Cavity
+   function Evaluate_Gaussian
      (N : String; A : Vector; Orders : Number_Array) return Results.Result
    is
       function U (I : Positive) return Interfaces.Unsigned_32
       is (Interfaces.Unsigned_32 (Orders (I)));
    begin
       return
-        (case Cavity_Names.Find_Index (N) is
+        (case Gaussian_Names.Find_Index (N) is
            when 1 => Wrap (G.Rayleigh_Range (A (1), A (2), A (3))),
            when 2 => Wrap (G.Beam_Radius (A (1), A (2), A (3))),
            when 3 => Wrap (G.Wavefront_Curvature (A (1), A (2))),
@@ -120,7 +120,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
                (G.Gouy_Phase_Laguerre_Gauss
                   (A (1), A (2), U (3), Interfaces.Integer_32 (Orders (4)))),
            when others => raise Fixture_Error);
-   end Evaluate_Cavity;
+   end Evaluate_Gaussian;
    function Evaluate (Name : String; A : Vector) return Results.Result;
    function Evaluate (Name : String; A : Vector) return Results.Result is
       function M return Ray_Matrix
@@ -199,9 +199,9 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    procedure Check_Row (Data : Table; Row : Positive; Name : String);
    procedure Check_Row (Data : Table; Row : Positive; Name : String) is
       R       : constant Results.Result :=
-        (if Cavity_Only
+        (if Gaussian_Only
          then
-           Evaluate_Cavity
+           Evaluate_Gaussian
              (Name,
               Convert (Numbers (Cell (Data, Row, "args"))),
               Numbers (Cell (Data, Row, "args")))
@@ -212,7 +212,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       K       : constant Number_Array := Numbers (Cell (Data, Row, "k"));
       X       : constant Number_Array := Numbers (Cell (Data, Row, "x"));
       Variant : constant String :=
-        (if Cavity_Only or Name = QL or Name = WA or Name = CP
+        (if Gaussian_Only or Name = QL or Name = WA or Name = CP
          then Cell (Data, Row, "variant")
          else "");
       Index   : Positive := 1;
@@ -270,7 +270,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
              ("function|"
               & (if Header = "|" then "" else Header)
               & "args|error|o|"
-              & (if Cavity_Only then "o_dec|" else "")
+              & (if Gaussian_Only then "o_dec|" else "")
               & "scale|k|x",
               '|')
              .Columns;
@@ -279,8 +279,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          declare
             Name : constant String := Cell (Data, Row, "function");
          begin
-            if (if Cavity_Only
-                then Cavity_Names.Contains (Name)
+            if (if Gaussian_Only
+                then Gaussian_Names.Contains (Name)
                 else Beam_Names.Contains (Name))
             then
                Count := Count + 1;
@@ -479,7 +479,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       end loop;
    end Optical_Identities;
 begin
-   if Cavity_Only then
+   if Gaussian_Only then
       declare
          Suffix : constant String :=
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
