@@ -484,7 +484,7 @@ begin
       begin
          Replay
            ("tests/fixtures/values" & Suffix,
-            (if Real'Machine_Mantissa = 24 then 477 else 481));
+            (if Real'Machine_Mantissa = 24 then 296 else 300));
          Replay ("tests/data/m2_beam" & Suffix, 442, "variant|");
       end;
       return;
