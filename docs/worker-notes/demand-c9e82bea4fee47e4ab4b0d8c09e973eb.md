@@ -27,3 +27,4 @@ Ada build, formatting, and SPARK checks pass again in the gate rerun. Waiting fo
 The rerun passed all Python tests and wheel replay again. Perl and MATLAB checks are progressing; no further Ada changes are needed.
 The second run passed Perl again and is completing Octave replay. The only first-run blocking error was Wine's runtime path; the writable path is set for the rerun.
 Octave passed again. The gate is now at the XLL cross-build and Wine harness, with XDG_RUNTIME_DIR pointing under target/.
+Wine still chooses /run/user/1000 despite XDG_RUNTIME_DIR. I am checking the declared Wine invocation for another runtime override; no protected source changes will be made.
