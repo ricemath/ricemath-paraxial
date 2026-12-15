@@ -21,3 +21,4 @@ The wheel build and its seven tests passed. Perl syntax and lint checks passed; 
 The gate passed 20,420 Perl assertions and MATLAB/Octave checks. It has reached the Excel XLL cross build and remaining add-in checks.
 The gate stopped at Wine because /run/user/1000 is read-only. I will rerun the unchanged gate with XDG_RUNTIME_DIR under target/ and the Go lint cache under /tmp; no source changes are needed.
 The repeated gate caught the repository-wide lint baseline rule. I removed the new exception: examples now run with constant arguments from a test-owned temporary subfolder, which is cleaned after the test. I will rerun the gate with the writable Wine runtime directory.
+No lint exception remains. The repository baseline check, Go linter, and all Go tests pass; the final gate rerun has passed Rust and C again.
