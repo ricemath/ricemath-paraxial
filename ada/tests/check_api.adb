@@ -169,7 +169,9 @@ procedure Check_API with SPARK_Mode => Off is
    procedure Check_Real is
       package Values is new Real_Types (Real);
       use Values;
-      Pi_64    : constant Long_Float := 3.141592653589793;
+      package Math is new Ricemath_Paraxial.Real_Math (Real, Values);
+      use Math;
+      Pi_64   : constant Long_Float := 3.141592653589793;
       Identity : constant Ray_Matrix := (One, Zero, Zero, One);
       package Results is new Result_Types (Ray_Matrix);
       Good     : constant Results.Result := (True, No_Value, 0, 0, Identity);
