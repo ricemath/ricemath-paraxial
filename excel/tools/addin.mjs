@@ -19,15 +19,10 @@ function shape(type, where) {
 }
 
 function parseBlock(block, signature, file) {
-  const lines = block.split("\n").map((line) => line.replace(/^\s*\*\s?/, "").trim());
-  const tags = [];
-  const prose = [];
-  for (const line of lines) {
-    const tag = /^@(\w+)\s*(.*)$/.exec(line);
-    if (tag) tags.push([tag[1], tag[2]]);
-    else if (tags.length > 0 && line) tags[tags.length - 1][1] += ` ${line}`;
-    else if (line) prose.push(line);
-  }
+  const flat = block.split("\n").map((line) => line.replace(/^\s*\*\s?/, "").trim()).join(" ");
+  const [first, ...rest] = flat.split(/(?:^|\s)@(?=\w)/);
+  const prose = first.trim() ? [first.trim()] : [];
+  const tags = rest.map((part) => /^(\w+)\s*([\s\S]*)$/.exec(part).slice(1, 3).map((s) => s.trim()));
   const id = tags.find(([name]) => name === "customfunction")?.[1].trim();
   if (!id) return undefined;
   if (block.includes("Reserved ABI member")) return undefined;

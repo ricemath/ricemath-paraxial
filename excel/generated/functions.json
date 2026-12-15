@@ -127,6 +127,1281 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "CARDINAL_POINTS",
+      "name": "CARDINAL_POINTS",
+      "description": "Find system power and cardinal coordinates.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "index_in",
+          "description": "Finite positive input index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_out",
+          "description": "Finite positive output index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SYSTEM_IMAGE",
+      "name": "SYSTEM_IMAGE",
+      "description": "Find system image distance and signed magnification.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "object_distance",
+          "description": "Finite object distance, length; positive before the input plane.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MATRIX_FROM_CARDINAL",
+      "name": "MATRIX_FROM_CARDINAL",
+      "description": "Build a matrix from power and principal coordinates.",
+      "parameters": [
+        {
+          "name": "power",
+          "description": "Finite nonzero power, inverse length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_principal_point",
+          "description": "Finite front coordinate from input plane, length along light travel.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_principal_point",
+          "description": "Finite back coordinate from output plane, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_in",
+          "description": "Finite positive input index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_out",
+          "description": "Finite positive output index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "G_PARAMETER",
+      "name": "G_PARAMETER",
+      "description": "Compute the cavity g parameter; concave curvature is positive.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Finite positive mirror separation, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature",
+          "description": "Finite inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CAVITY_WAIST",
+      "name": "CAVITY_WAIST",
+      "description": "Find the stable two-mirror cavity waist; concave curvatures are positive.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Finite positive mirror separation, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_1",
+          "description": "Finite first curvature, inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2",
+          "description": "Finite second curvature, inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIRROR_SPOT_RADII",
+      "name": "MIRROR_SPOT_RADII",
+      "description": "Find stable cavity mirror spots; concave curvatures are positive.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Finite positive mirror separation, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_1",
+          "description": "Finite first curvature, inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2",
+          "description": "Finite second curvature, inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GOUY_PHASE_ONE_PASS",
+      "name": "GOUY_PHASE_ONE_PASS",
+      "description": "Find stable cavity phase; concave curvatures are positive.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Finite positive mirror separation, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_1",
+          "description": "Finite first curvature, inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2",
+          "description": "Finite second curvature, inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROUND_TRIP_STABILITY",
+      "name": "ROUND_TRIP_STABILITY",
+      "description": "Find half the trace of a stable round-trip matrix.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite [a,b,c,d], determinant one, b nonzero; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROUND_TRIP_Q",
+      "name": "ROUND_TRIP_Q",
+      "description": "Find the stable round-trip eigenmode.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite [a,b,c,d], determinant one, b nonzero; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUND_TRIP_GOUY",
+      "name": "ROUND_TRIP_GOUY",
+      "description": "Find the stable round-trip Gouy phase.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite [a,b,c,d], determinant one, b nonzero; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_RANGE",
+      "name": "RAYLEIGH_RANGE",
+      "description": "Compute a Gaussian beam Rayleigh range.",
+      "parameters": [
+        {
+          "name": "waist_radius",
+          "description": "Finite positive 1/e^2 intensity waist radius, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEAM_RADIUS",
+      "name": "BEAM_RADIUS",
+      "description": "Compute the Gaussian intensity radius at a plane.",
+      "parameters": [
+        {
+          "name": "waist_radius",
+          "description": "Finite positive 1/e^2 intensity waist radius, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rayleigh_range",
+          "description": "Finite positive Rayleigh range, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite distance from waist along propagation, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WAVEFRONT_CURVATURE",
+      "name": "WAVEFRONT_CURVATURE",
+      "description": "Compute wavefront curvature; zero at the waist.",
+      "parameters": [
+        {
+          "name": "rayleigh_range",
+          "description": "Finite positive Rayleigh range, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite distance from waist along propagation, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GOUY_PHASE",
+      "name": "GOUY_PHASE",
+      "description": "Compute Gouy phase relative to the waist.",
+      "parameters": [
+        {
+          "name": "rayleigh_range",
+          "description": "Finite positive Rayleigh range, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite distance from waist along propagation, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIVERGENCE_HALF_ANGLE",
+      "name": "DIVERGENCE_HALF_ANGLE",
+      "description": "Compute the paraxial far-field half-angle.",
+      "parameters": [
+        {
+          "name": "waist_radius",
+          "description": "Finite positive 1/e^2 intensity waist radius, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WAIST_FROM_BEAM",
+      "name": "WAIST_FROM_BEAM",
+      "description": "Recover waist from radius and wavefront curvature.",
+      "parameters": [
+        {
+          "name": "beam_radius",
+          "description": "Finite positive 1/e^2 intensity radius, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature",
+          "description": "Finite inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_RANGE_M2",
+      "name": "RAYLEIGH_RANGE_M2",
+      "description": "Compute the embedded Gaussian Rayleigh range.",
+      "parameters": [
+        {
+          "name": "waist_radius",
+          "description": "Finite positive 1/e^2 intensity waist radius, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Finite beam quality factor at least one, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIVERGENCE_HALF_ANGLE_M2",
+      "name": "DIVERGENCE_HALF_ANGLE_M2",
+      "description": "Compute the M-squared paraxial half-angle.",
+      "parameters": [
+        {
+          "name": "waist_radius",
+          "description": "Finite positive 1/e^2 intensity waist radius, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Finite beam quality factor at least one, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GOUY_PHASE_HERMITE_GAUSS",
+      "name": "GOUY_PHASE_HERMITE_GAUSS",
+      "description": "Compute Hermite-Gauss mode Gouy phase.",
+      "parameters": [
+        {
+          "name": "rayleigh_range",
+          "description": "Finite positive Rayleigh range, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite distance from waist along propagation, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Whole mode order, dimensionless, 0 to 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Whole mode order, dimensionless, 0 to 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GOUY_PHASE_LAGUERRE_GAUSS",
+      "name": "GOUY_PHASE_LAGUERRE_GAUSS",
+      "description": "Compute Laguerre-Gauss mode Gouy phase.",
+      "parameters": [
+        {
+          "name": "rayleigh_range",
+          "description": "Finite positive Rayleigh range, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite distance from waist along propagation, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Whole radial order, dimensionless, 0 to 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Whole azimuthal order, dimensionless, -2147483648 to 2147483647.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "THICK_LENS_MATRIX",
+      "name": "THICK_LENS_MATRIX",
+      "description": "Build a thick-lens vertex matrix; curvature is positive for centres after surfaces.",
+      "parameters": [
+        {
+          "name": "curvature_1",
+          "description": "Finite first curvature, inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2",
+          "description": "Finite second curvature, inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Finite nonnegative thickness, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lens_index",
+          "description": "Finite positive lens index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "medium_index",
+          "description": "Finite positive surrounding index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THICK_LENS_FOCAL_LENGTH",
+      "name": "THICK_LENS_FOCAL_LENGTH",
+      "description": "Find effective focal length; curvature is positive for centres after surfaces.",
+      "parameters": [
+        {
+          "name": "curvature_1",
+          "description": "Finite first curvature, inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2",
+          "description": "Finite second curvature, inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Finite nonnegative thickness, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lens_index",
+          "description": "Finite positive lens index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "medium_index",
+          "description": "Finite positive surrounding index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "THIN_LENS_IMAGE",
+      "name": "THIN_LENS_IMAGE",
+      "description": "Find the thin-lens image and signed magnification.",
+      "parameters": [
+        {
+          "name": "focal_length",
+          "description": "Finite nonzero focal length, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "object_distance",
+          "description": "Finite object distance, length; positive before the input plane.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ABBE_NUMBER",
+      "name": "ABBE_NUMBER",
+      "description": "Compute the Abbe number from supplied indices.",
+      "parameters": [
+        {
+          "name": "index_d",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_f",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_c",
+          "description": "Finite positive refractive index, dimensionless. Must differ from index_f.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARTIAL_DISPERSION",
+      "name": "PARTIAL_DISPERSION",
+      "description": "Compute relative partial dispersion.",
+      "parameters": [
+        {
+          "name": "index_short",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_long",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_f",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_c",
+          "description": "Finite positive refractive index, dimensionless. Must differ from index_f.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AXIAL_COLOUR",
+      "name": "AXIAL_COLOUR",
+      "description": "Compute first-order signed axial colour.",
+      "parameters": [
+        {
+          "name": "focal_length",
+          "description": "Finite nonzero focal length, length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe",
+          "description": "Finite nonzero Abbe number, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ACHROMAT_POWERS",
+      "name": "ACHROMAT_POWERS",
+      "description": "Compute contact-doublet component powers.",
+      "parameters": [
+        {
+          "name": "power",
+          "description": "Finite nonzero total power, inverse length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_1",
+          "description": "Finite nonzero Abbe number, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_2",
+          "description": "Finite nonzero Abbe number, dimensionless; differs from abbe_1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECONDARY_SPECTRUM",
+      "name": "SECONDARY_SPECTRUM",
+      "description": "Compute the secondary spectrum of a contact achromat.",
+      "parameters": [
+        {
+          "name": "focal_length",
+          "description": "Finite nonzero focal length, length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "partial_1",
+          "description": "Finite partial dispersion, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_1",
+          "description": "Finite nonzero Abbe number, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "partial_2",
+          "description": "Finite partial dispersion, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_2",
+          "description": "Finite nonzero Abbe number, dimensionless; differs from abbe_1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PROPAGATION",
+      "name": "PROPAGATION",
+      "description": "Build the free propagation matrix.",
+      "parameters": [
+        {
+          "name": "distance",
+          "description": "Finite signed distance, length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_LENS",
+      "name": "THIN_LENS",
+      "description": "Build the thin lens matrix.",
+      "parameters": [
+        {
+          "name": "focal_length",
+          "description": "Finite nonzero focal length, length; negative for diverging.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CURVED_MIRROR",
+      "name": "CURVED_MIRROR",
+      "description": "Build the unfolded mirror matrix.",
+      "parameters": [
+        {
+          "name": "curvature",
+          "description": "Finite curvature, inverse length; zero is flat. Positive for concave.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CURVED_INTERFACE",
+      "name": "CURVED_INTERFACE",
+      "description": "Build a refracting surface matrix.",
+      "parameters": [
+        {
+          "name": "curvature",
+          "description": "Finite curvature, inverse length; zero is flat. Positive for centre after surface.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_before",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_after",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPOSE",
+      "name": "COMPOSE",
+      "description": "Multiply second by first; the ray meets first first.",
+      "parameters": [
+        {
+          "name": "second",
+          "description": "Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "first",
+          "description": "Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GRIN_MEDIUM",
+      "name": "GRIN_MEDIUM",
+      "description": "Build a quadratic gradient-index medium matrix.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Finite signed medium length, length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradient",
+          "description": "Finite nonnegative gradient, inverse length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MATRIX_POWER",
+      "name": "MATRIX_POWER",
+      "description": "Compute repeated passes by binary exponentiation.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Integer pass count in [0,4294967295], dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SYSTEM_MATRIX",
+      "name": "SYSTEM_MATRIX",
+      "description": "Multiply matrices in traversal order; empty gives identity.",
+      "parameters": [
+        {
+          "name": "elements",
+          "description": "Finite matrices [a,b,c,d] in row order; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRACE_RAY",
+      "name": "TRACE_RAY",
+      "description": "Trace a paraxial ray through a matrix.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ray",
+          "description": "Finite [height,slope]; height length, slope dimensionless.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REAL_REFRACT",
+      "name": "REAL_REFRACT",
+      "description": "Trace exact meridional refraction at a spherical surface.",
+      "parameters": [
+        {
+          "name": "curvature",
+          "description": "Finite curvature, inverse length; zero is flat. Positive for centre after surface.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_before",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_after",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ray",
+          "description": "Finite [height,slope]; height length, slope dimensionless. Slope is tan U, with |U| < pi/2.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REAL_TRANSFER",
+      "name": "REAL_TRANSFER",
+      "description": "Transfer an exact ray along the axis.",
+      "parameters": [
+        {
+          "name": "distance",
+          "description": "Finite signed axial distance, length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ray",
+          "description": "Finite [height,slope]; height length, slope dimensionless. Slope is tan U.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DETERMINANT",
+      "name": "DETERMINANT",
+      "description": "Compute the matrix determinant.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Finite [a,b,c,d]; a,d dimensionless, b length, c inverse length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SURFACE_SEIDEL",
+      "name": "SURFACE_SEIDEL",
+      "description": "Compute the five spherical surface Seidel sums.",
+      "parameters": [
+        {
+          "name": "curvature",
+          "description": "Finite curvature, inverse length; zero is flat.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_before",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_after",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "marginal",
+          "description": "Finite [height,slope]; height length, slope dimensionless. Before refraction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "chief",
+          "description": "Finite [height,slope]; height length, slope dimensionless. Before refraction.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SYSTEM_SEIDEL",
+      "name": "SYSTEM_SEIDEL",
+      "description": "Sum surface Seidel coefficients in traversal order.",
+      "parameters": [
+        {
+          "name": "curvatures",
+          "description": "Finite curvatures, inverse length; s surfaces.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "indices",
+          "description": "Finite positive indices, dimensionless; s+1 values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gaps",
+          "description": "Finite signed gaps, length; max(s-1,0) values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "marginal",
+          "description": "Finite [height,slope]; height length, slope dimensionless. Before surface 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "chief",
+          "description": "Finite [height,slope]; height length, slope dimensionless. Before surface 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STOP_SHIFT_SEIDEL",
+      "name": "STOP_SHIFT_SEIDEL",
+      "description": "Apply chief ray shift by e times the marginal ray.",
+      "parameters": [
+        {
+          "name": "sums",
+          "description": "Finite [spherical,coma,astigmatism,petzval,distortion], all length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Finite stop shift factor, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_LENS_SEIDEL",
+      "name": "THIN_LENS_SEIDEL",
+      "description": "Compute thin lens Seidel sums in air with stop at lens.",
+      "parameters": [
+        {
+          "name": "power",
+          "description": "Finite nonzero power, inverse length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lens_index",
+          "description": "Finite refractive index greater than one, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite (c1+c2)/(c1-c2), dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "position",
+          "description": "Finite (u+u')/(u-u'), dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Finite marginal height, length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lagrange",
+          "description": "Finite invariant n*(h*ubar-hbar*u), length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BEST_FORM_SHAPE",
+      "name": "BEST_FORM_SHAPE",
+      "description": "Find the stationary spherical-aberration shape.",
+      "parameters": [
+        {
+          "name": "lens_index",
+          "description": "Finite refractive index greater than one, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "position",
+          "description": "Finite (u+u')/(u-u'), dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }
