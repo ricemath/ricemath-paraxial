@@ -55,7 +55,7 @@ A1: =PARAXIAL.RAYLEIGH_RANGE(0.001, 0.0000006328, 1)
 A2: =PARAXIAL.THIN_LENS_IMAGE(0.1, 0.2)
 ```
 
-Excel shows these values:
+With 12 significant digits, Excel shows these values:
 
 ```text
 A1: 4.96459016054
@@ -453,7 +453,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **Result:** One number with no unit: half the matrix trace. The function returns it only for a stable cavity, with absolute value below 1.
 
-**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table. An absolute half-trace of 1 or more gives `#NUM!`. Change the system to make a stable round trip. Supply a determinant-one matrix for a single medium.
+**Errors:** The cell shows `#NUM!` when an element of `m` is not finite, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A range with the wrong number of cells can give `#VALUE!`. Use the number of cells in the input table. A zero B element or an absolute half-trace of 1 or more gives `#NUM!`. Change the system to make a stable round trip. Supply a determinant-one matrix for a single medium.
 
 **Example:**
 

@@ -211,3 +211,32 @@ await test("Given each Example, when the formula runs, then the printed output a
     assert.equal(printed, format(result), `${fn.id} printed output`);
   }
 });
+
+await test("Given Quick start, when its calls run, then its values and error agree", async (): Promise<void> => {
+  const document = readFileSync(documentUrl, "utf8");
+  const quick = document.split("## Quick start\n")[1]?.split("\n## Functions")[0];
+  assert.ok(quick, "Quick start exists");
+  const module = process.env.RICEMATH_PARAXIAL_WASM;
+  assert.ok(module, "RICEMATH_PARAXIAL_WASM must name the wasm module");
+  setEngine(await load(await readFile(module)));
+  const table = functions as unknown as Record<string, Callable>;
+  const formulas = [...quick.matchAll(/^A([12]): =PARAXIAL\.([A-Z0-9_]+)\((.*)\)$/gm)];
+  assert.equal(formulas.length, 2, "both worksheet formulas exist");
+  for (const match of formulas) {
+    const call = table[(match[2] ?? "").toLowerCase()];
+    assert.ok(call, "Quick start calls an exported function");
+    const result = call(...splitArguments(match[3] ?? "").map(parseArgument));
+    const printed = format(result).replace(", ", "   B2: ");
+    assert.ok(quick.includes(`A${match[1] ?? ""}: ${printed}`), "Quick start output agrees");
+  }
+  assert.ok(quick.includes('=IFERROR(PARAXIAL.THIN_LENS(0), "focal length must not be 0")'));
+  assert.throws(
+    (): number[][] => functions.thin_lens(0),
+    (error: unknown): boolean => {
+      assert.ok(error instanceof Error && "code" in error);
+      assert.ok(quick.includes(String(error.code)) && quick.includes(error.message));
+      return true;
+    },
+    "the error example has the documented cell code and message",
+  );
+});

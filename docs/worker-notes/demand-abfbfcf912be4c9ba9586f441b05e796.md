@@ -6,3 +6,4 @@ The merged page has all 49 examples, but generic result fields and internal sect
 - 2026-12-15T05:18:00Z launcher: no commit for 60 s; 123 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, docs/worker-notes/demand-abfbfcf912be4c9ba9586f441b05e796.md, excel/tests/docs.test.ts, spec/batch.yaml, src/batch.rs, src/batch/kernel.rs, src/lib.rs, src/simd/mod.rs, src/simd/x86_64.rs, tests/batch.rs.
 Layout regressions failed as expected; corrected the page, array result fields, range units, mode limits, and the Office.js link. The shared page checker needs a scoped Excel-link exception.
 All 49 formula examples pass against wasm. Removed internal sections and corrected result layouts and error guidance; starting the full gate.
+Added an executable Quick start check, including the documented error code and message. All six focused documentation tests pass in under one second.
