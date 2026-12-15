@@ -8,13 +8,11 @@ is
    use Math;
    Nonfinite : constant Error :=
      None ("a field of the result is not a finite value of the type");
-   function Nonzero (Name : String; V : Real) return Error;
    function Nonzero (Name : String; V : Real) return Error
    is (Check (Name, V, False)
        or (if abs V <= Zero
            then Invalid (Name, "must not be 0")
            else None ("")));
-   function Check_Lens (C1, C2, Thickness, N, N0 : Real) return Error;
    function Check_Lens (C1, C2, Thickness, N, N0 : Real) return Error
    is (Check ("curvature_1", C1, False)
        or Check ("curvature_2", C2, False)
@@ -45,10 +43,8 @@ is
          (Thickness * Medium_Index) / Lens_Index,
          -(P / Medium_Index),
          One - (Thickness * P2) / Lens_Index);
-      if not Finite (M) then
-         return Fail (Nonfinite);
-      end if;
-      return (True, No_Value, 0, 0, M);
+      return
+        (if Finite (M) then (True, No_Value, 0, 0, M) else Fail (Nonfinite));
    end Thick_Lens_Matrix;
    function Thick_Lens_Focal_Length
      (Curvature_1, Curvature_2, Thickness, Lens_Index, Medium_Index : Real)
@@ -83,10 +79,10 @@ is
          then Focal_Length / (One - Focal_Length / Object_Distance)
          else Object_Distance / (Object_Distance / Focal_Length - One));
       V.Magnification := Focal_Length / (Focal_Length - Object_Distance);
-      if not (Is_Finite (V.Distance) and Is_Finite (V.Magnification)) then
-         return Fail (Nonfinite);
-      end if;
-      return (True, No_Value, 0, 0, V);
+      return
+        (if Is_Finite (V.Distance) and Is_Finite (V.Magnification)
+         then (True, No_Value, 0, 0, V)
+         else Fail (Nonfinite));
    end Thin_Lens_Image;
    function Abbe_Number
      (Index_D, Index_F, Index_C : Real) return Scalar_Results.Result
@@ -123,7 +119,6 @@ is
          (if E.Reason_Length > 0
           then Fail (E)
           else Math.Value (Focal_Length / Abbe)));
-   function Different (V1, V2 : Real) return Error;
    function Different (V1, V2 : Real) return Error
    is (if abs (V1 - V2) <= Zero
        then Invalid ("abbe_2", "must differ from abbe_1")
@@ -144,10 +139,10 @@ is
       V :=
         (Power * Abbe_1 / (Abbe_1 - Abbe_2),
          -Power * Abbe_2 / (Abbe_1 - Abbe_2));
-      if not (Is_Finite (V.First) and Is_Finite (V.Second)) then
-         return Fail (Nonfinite);
-      end if;
-      return (True, No_Value, 0, 0, V);
+      return
+        (if Is_Finite (V.First) and Is_Finite (V.Second)
+         then (True, No_Value, 0, 0, V)
+         else Fail (Nonfinite));
    end Achromat_Powers;
    function Secondary_Spectrum
      (Focal_Length, Partial_1, Abbe_1, Partial_2, Abbe_2 : Real)
@@ -164,7 +159,6 @@ is
          (if E.Reason_Length > 0
           then Fail (E)
           else
-            Scalar
-              (E,
-               Focal_Length * (Partial_1 - Partial_2) / (Abbe_1 - Abbe_2))));
+            Math.Value
+              (Focal_Length * (Partial_1 - Partial_2) / (Abbe_1 - Abbe_2))));
 end Ricemath_Paraxial.Lens;

@@ -527,17 +527,15 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    end Optical_Identities;
 begin
    if Lens_Only then
-      Replay
-        ("tests/fixtures/values"
-         & (if Real'Size = 32 then "_f32" else "")
-         & ".tsv",
-         (if Real'Size = 32 then 119 else 120));
-      Replay
-        ("tests/data/chromatic"
-         & (if Real'Size = 32 then "_f32" else "")
-         & ".tsv",
-         162,
-         "variant|");
+      declare
+         S : constant String :=
+           (if Real'Size = 32 then "_f32.tsv" else ".tsv");
+      begin
+         Replay
+           ("tests/fixtures/values" & S,
+            (if Real'Size = 32 then 119 else 120));
+         Replay ("tests/data/chromatic" & S, 162, "variant|");
+      end;
       return;
    end if;
    if Gaussian_Only then

@@ -16,6 +16,36 @@ procedure Lens_Tests with SPARK_Mode => Off is
       Assert (abs (Got - Want) <= 64.0 * Epsilon * Scale, "lens property");
    end Near;
    procedure Replay is new Beam_Cardinal_Tests (Real, Lens_Only => True);
+   procedure Chromatic;
+   procedure Chromatic is
+   begin
+      --  Given a doublet, when powers combine, then axial colour cancels.
+      for I in 20 .. 94 loop
+         for P of Vector'[-2.0, 0.1, 3.0] loop
+            declare
+               V : constant Real := Real (I);
+               W : constant Real := V + One;
+               F : constant Real := 1.5 + One / V;
+               A : constant L.Powers := L.Achromat_Powers (P, V, W).Value;
+            begin
+               Near
+                 (A.First + A.Second, P, abs A.First + abs A.Second + abs P);
+               Near
+                 (A.First / V + A.Second / W,
+                  Zero,
+                  abs A.First / V + abs A.Second / W);
+               Near (L.Abbe_Number (1.5, F, 1.5).Value * (F - 1.5), Half, One);
+               Near (L.Partial_Dispersion (F, 1.5, F, 1.5).Value, One, One);
+               Near
+                 (L.Secondary_Spectrum (P, Half, V, Half, W).Value,
+                  Zero,
+                  Zero);
+               Near (L.Axial_Colour (P, V).Value * V, P, abs P);
+            end;
+         end loop;
+      end loop;
+   end Chromatic;
+
 begin
    Replay;
    --  Given Rust lens cases, when traced, then both unit rays and det agree.
@@ -62,28 +92,7 @@ begin
          end;
       end loop;
    end loop;
-   --  Given a doublet, when powers combine, then axial colour cancels.
-   for I in 20 .. 94 loop
-      for P of Vector'[-2.0, 0.1, 3.0] loop
-         declare
-            V : constant Real := Real (I);
-            W : constant Real := V + One;
-            F : constant Real := 1.5 + One / V;
-            A : constant L.Powers := L.Achromat_Powers (P, V, W).Value;
-         begin
-            Near (A.First + A.Second, P, abs A.First + abs A.Second + abs P);
-            Near
-              (A.First / V + A.Second / W,
-               Zero,
-               abs A.First / V + abs A.Second / W);
-            Near (L.Abbe_Number (1.5, F, 1.5).Value * (F - 1.5), Half, One);
-            Near (L.Partial_Dispersion (F, 1.5, F, 1.5).Value, One, One);
-            Near
-              (L.Secondary_Spectrum (P, Half, V, Half, W).Value, Zero, Zero);
-            Near (L.Axial_Colour (P, V).Value * V, P, abs P);
-         end;
-      end loop;
-   end loop;
+   Chromatic;
    Near (L.Thin_Lens_Image (Half, One).Value.Distance, One, One);
    Near (L.Thin_Lens_Image (Half, One).Value.Magnification, -One, One);
    Assert
