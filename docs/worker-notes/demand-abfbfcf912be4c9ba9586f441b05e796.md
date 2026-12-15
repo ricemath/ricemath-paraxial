@@ -12,3 +12,4 @@ The shared page checker and strict Excel ESLint pass. The full gate has passed d
 Main Rust and C-wrapper tests passed. The gate is now running no_std checks before the language bindings and Excel build.
 no_std tests, rustdoc, and microcontroller build passed. Confirmed exactly 49 function sections and all seven required fields in each section.
 - 2026-12-15T05:24:11Z launcher: no commit for 60 s; 494 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, docs/excel.md, docs/worker-notes/demand-abfbfcf912be4c9ba9586f441b05e796.md, excel/tests/docs.test.ts, spec/batch.yaml, src/batch.rs, src/batch/kernel.rs, src/lib.rs, src/simd/mod.rs, src/simd/x86_64.rs.
+Full gate continues through the remaining binding and build checks; waiting for its final result.
