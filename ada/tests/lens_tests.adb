@@ -19,12 +19,15 @@ procedure Lens_Tests with SPARK_Mode => Off is
 begin
    Replay;
    --  Given Rust lens cases, when traced, then both unit rays and det agree.
-   for A of Cases'[[0.2, -0.1, 0.05, 1.5, 1.0],
-                  [-0.3, 0.1, 0.02, 1.7, 1.33],
-                  [0.0, 0.0, 0.1, 1.5, 1.0]] loop
+   for A of
+     Cases'
+       [[0.2, -0.1, 0.05, 1.5, 1.0],
+        [-0.3, 0.1, 0.02, 1.7, 1.33],
+        [0.0, 0.0, 0.1, 1.5, 1.0]]
+   loop
       declare
-         M : constant Ray_Matrix := L.Thick_Lens_Matrix
-           (A (1), A (2), A (3), A (4), A (5)).Value;
+         M    : constant Ray_Matrix :=
+           L.Thick_Lens_Matrix (A (1), A (2), A (3), A (4), A (5)).Value;
          Y, U : Real;
       begin
          Near (M.A * M.D - M.B * M.C, One, One);
@@ -39,8 +42,11 @@ begin
          end loop;
          if abs A (1) > Zero then
             Y := One / ((A (4) - A (5)) * (A (1) - A (2)) / A (5));
-            Near (L.Thick_Lens_Focal_Length
-              (A (1), A (2), Zero, A (4), A (5)).Value, Y, abs Y);
+            Near
+              (L.Thick_Lens_Focal_Length (A (1), A (2), Zero, A (4), A (5))
+                 .Value,
+               Y,
+               abs Y);
          end if;
       end;
    end loop;
@@ -66,11 +72,14 @@ begin
             A : constant L.Powers := L.Achromat_Powers (P, V, W).Value;
          begin
             Near (A.First + A.Second, P, abs A.First + abs A.Second + abs P);
-            Near (A.First / V + A.Second / W, Zero,
-                  abs A.First / V + abs A.Second / W);
+            Near
+              (A.First / V + A.Second / W,
+               Zero,
+               abs A.First / V + abs A.Second / W);
             Near (L.Abbe_Number (1.5, F, 1.5).Value * (F - 1.5), Half, One);
             Near (L.Partial_Dispersion (F, 1.5, F, 1.5).Value, One, One);
-            Near (L.Secondary_Spectrum (P, Half, V, Half, W).Value, Zero, Zero);
+            Near
+              (L.Secondary_Spectrum (P, Half, V, Half, W).Value, Zero, Zero);
             Near (L.Axial_Colour (P, V).Value * V, P, abs P);
          end;
       end loop;
