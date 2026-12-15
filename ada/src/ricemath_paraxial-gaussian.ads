@@ -6,7 +6,7 @@ generic
    --  IEEE floating arithmetic is outside SPARK.
 package Ricemath_Paraxial.Gaussian with SPARK_Mode => Off is
    --  Each function checks inputs first. Bad inputs give Invalid_Input;
-   --  nonfinite results give No_Value. Lengths share one unit.
+   --  Nonfinite results give No_Value; finite M2 must be at least one.
    package Scalar_Results is new Result_Types (Real);
    package Waist_Results is new Result_Types (Types.Waist);
    --  pi*n*w0**2/lambda: length. Inputs positive and finite.
@@ -29,11 +29,9 @@ package Ricemath_Paraxial.Gaussian with SPARK_Mode => Off is
      (Beam_Radius, Curvature, Wavelength, Index : Real)
       return Waist_Results.Result;
    --  pi*n*w0**2/(m2*lambda): length; m2 and n dimensionless.
-   --  Positive finite inputs; finite m2>=1. Errors follow the common rule.
    function Rayleigh_Range_M2
      (Waist_Radius, Wavelength, Index, M2 : Real) return Scalar_Results.Result;
    --  m2*lambda/(pi*n*w0): radians; lengths share a unit.
-   --  Positive finite inputs; finite m2>=1. Errors follow the common rule.
    function Divergence_Half_Angle_M2
      (Waist_Radius, Wavelength, Index, M2 : Real) return Scalar_Results.Result;
    --  (m+n+1)*atan2(z,zR): radians; lengths share a unit.
