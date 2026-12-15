@@ -100,32 +100,37 @@ is
    function Abbe_Number
      (Index_D, Index_F, Index_C : Real) return Scalar_Results.Result
    is (declare
-      E : constant Error :=
-        Check ("index_d", Index_D)
-        or Check ("index_f", Index_F)
-        or Check ("index_c", Index_C)
-        or Nonzero ("index_c", Index_F - Index_C);
+         E : constant Error :=
+           Check ("index_d", Index_D)
+           or Check ("index_f", Index_F)
+           or Check ("index_c", Index_C)
+           or Nonzero ("index_c", Index_F - Index_C);
        begin
-         (if E.Reason_Length > 0 then Fail (E) else Scalar (E, (Index_D - One) / (Index_F - Index_C))));
+         (if E.Reason_Length > 0
+          then Fail (E)
+          else Scalar (E, (Index_D - One) / (Index_F - Index_C))));
    function Partial_Dispersion
      (Index_Short, Index_Long, Index_F, Index_C : Real)
       return Scalar_Results.Result
    is (declare
-      E : constant Error :=
-        Check ("index_short", Index_Short)
-        or Check ("index_long", Index_Long)
-        or Check ("index_f", Index_F)
-        or Check ("index_c", Index_C)
-        or Nonzero ("index_c", Index_F - Index_C);
+         E : constant Error :=
+           Check ("index_short", Index_Short)
+           or Check ("index_long", Index_Long)
+           or Check ("index_f", Index_F)
+           or Check ("index_c", Index_C)
+           or Nonzero ("index_c", Index_F - Index_C);
        begin
-         (if E.Reason_Length > 0 then Fail (E) else Scalar (E, (Index_Short - Index_Long) / (Index_F - Index_C))));
+         (if E.Reason_Length > 0
+          then Fail (E)
+          else Scalar (E, (Index_Short - Index_Long) / (Index_F - Index_C))));
    function Axial_Colour
      (Focal_Length, Abbe : Real) return Scalar_Results.Result
    is (declare
-         E : constant Error := Nonzero ("focal_length", Focal_Length)
-           or Nonzero ("abbe", Abbe);
+         E : constant Error :=
+           Nonzero ("focal_length", Focal_Length) or Nonzero ("abbe", Abbe);
        begin
-         (if E.Reason_Length > 0 then Fail (E)
+         (if E.Reason_Length > 0
+          then Fail (E)
           else Scalar (E, Focal_Length / Abbe)));
    function Different (V1, V2 : Real) return Error;
    function Different (V1, V2 : Real) return Error
@@ -157,13 +162,18 @@ is
      (Focal_Length, Partial_1, Abbe_1, Partial_2, Abbe_2 : Real)
       return Scalar_Results.Result
    is (declare
-         E : constant Error := Nonzero ("focal_length", Focal_Length)
+         E : constant Error :=
+           Nonzero ("focal_length", Focal_Length)
            or Check ("partial_1", Partial_1, False)
            or Nonzero ("abbe_1", Abbe_1)
            or Check ("partial_2", Partial_2, False)
-           or Nonzero ("abbe_2", Abbe_2) or Different (Abbe_1, Abbe_2);
+           or Nonzero ("abbe_2", Abbe_2)
+           or Different (Abbe_1, Abbe_2);
        begin
-         (if E.Reason_Length > 0 then Fail (E)
-          else Scalar (E, Focal_Length * (Partial_1 - Partial_2)
-                       / (Abbe_1 - Abbe_2))));
+         (if E.Reason_Length > 0
+          then Fail (E)
+          else
+            Scalar
+              (E,
+               Focal_Length * (Partial_1 - Partial_2) / (Abbe_1 - Abbe_2))));
 end Ricemath_Paraxial.Lens;
