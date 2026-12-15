@@ -35,8 +35,8 @@ The gain is smaller than the width of the vector. The SIMD batch is about 1.6 to
 Repeat the measurement:
 
 ```sh
-cargo bench --bench batch
-cargo bench --bench batch --features simd
+nice -n 10 cargo bench --offline --locked -j 2 --bench batch
+nice -n 10 cargo bench --offline --locked -j 2 --bench batch --features simd
 ```
 
 The first command gives the columns "scalar loop" and "scalar kernel". The second gives the column "SIMD kernel".

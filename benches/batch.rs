@@ -1,5 +1,5 @@
-//! Batch benchmark without a harness crate. Run: `cargo bench --bench batch` and
-//! `cargo bench --bench batch --features simd`. Each row is one function and one size.
+//! Batch benchmark without a harness crate. Run: `cargo bench --offline --locked -j 2 --bench batch`
+//! and repeat with `--features simd`. Each row is one function and one size.
 //! Columns: nanoseconds per element for a scalar loop and for the batch call, and the batch kernel name.
 
 use core::hint::black_box;
