@@ -1042,7 +1042,11 @@ fn readme_examples_run_and_print_the_shown_result() {
                 .replace(",)", ")")
                 .replace(",}", "}")
         };
-        assert_eq!(squash(&readme_lines), squash(&trimmed(body)), "{name}: example text");
+        assert_eq!(
+            squash(&readme_lines),
+            squash(&trimmed(body)),
+            "{name}: example text"
+        );
     }
     assert!(blocks.next().is_none(), "a README block has no tested copy");
 }
