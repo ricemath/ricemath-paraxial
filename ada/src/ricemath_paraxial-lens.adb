@@ -60,7 +60,7 @@ is
       P1 := (Lens_Index - Medium_Index) * Curvature_1;
       P2 := (Medium_Index - Lens_Index) * Curvature_2;
       P := (P1 + P2) - ((Thickness * P1) * P2) / Lens_Index;
-      return Math.Value (Medium_Index / P);
+      return Value (Medium_Index / P);
    end Thick_Lens_Focal_Length;
    function Thin_Lens_Image
      (Focal_Length, Object_Distance : Real) return Image_Results.Result
@@ -94,7 +94,7 @@ is
        begin
          (if E.Reason_Length > 0
           then Fail (E)
-          else Math.Value ((Index_D - One) / (Index_F - Index_C))));
+          else Value ((Index_D - One) / (Index_F - Index_C))));
    function Partial_Dispersion
      (Index_Short, Index_Long, Index_F, Index_C : Real)
       return Scalar_Results.Result
@@ -108,7 +108,7 @@ is
        begin
          (if E.Reason_Length > 0
           then Fail (E)
-          else Math.Value ((Index_Short - Index_Long) / (Index_F - Index_C))));
+          else Value ((Index_Short - Index_Long) / (Index_F - Index_C))));
    function Axial_Colour
      (Focal_Length, Abbe : Real) return Scalar_Results.Result
    is (declare
@@ -117,7 +117,7 @@ is
        begin
          (if E.Reason_Length > 0
           then Fail (E)
-          else Math.Value (Focal_Length / Abbe)));
+          else Value (Focal_Length / Abbe)));
    function Different (V1, V2 : Real) return Error
    is (if abs (V1 - V2) <= Zero
        then Invalid ("abbe_2", "must differ from abbe_1")
@@ -158,6 +158,6 @@ is
          (if E.Reason_Length > 0
           then Fail (E)
           else
-            Math.Value
+            Value
               (Focal_Length * (Partial_1 - Partial_2) / (Abbe_1 - Abbe_2))));
 end Ricemath_Paraxial.Lens;
