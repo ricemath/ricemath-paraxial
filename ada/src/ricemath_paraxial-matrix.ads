@@ -38,7 +38,8 @@ package Ricemath_Paraxial.Matrix with SPARK_Mode => Off is
       return Matrix_Results.Result;
    --  e(k)*...*e(1); empty list gives the identity. Invalid_Input: elements.
    --  No_Value: nonfinite product.
-   function System_Matrix (Elements : Matrix_Array) return Matrix_Results.Result;
+   function System_Matrix
+     (Elements : Matrix_Array) return Matrix_Results.Result;
    --  (A*y+B*u, C*y+D*u); y: length, u: slope. Invalid_Input: m, ray.
    --  No_Value: nonfinite field.
    function Trace_Ray

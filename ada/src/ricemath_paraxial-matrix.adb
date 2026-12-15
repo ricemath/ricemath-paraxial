@@ -5,6 +5,7 @@ package body Ricemath_Paraxial.Matrix
 is
    --  IEEE floating arithmetic is outside SPARK.
    use Types;
+   use type Interfaces.Unsigned_32;
    use Matrix_Results, Ray_Results;
    use Math;
    package LF is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
@@ -93,7 +94,10 @@ is
             then None ("")
             else Invalid ("first", "each element must be finite"));
    begin
-      return (if E.Reason_Length > 0 then Fail (E) else Ok (Product (Second, First)));
+      return
+        (if E.Reason_Length > 0
+         then Fail (E)
+         else Ok (Product (Second, First)));
    end Compose;
 
    function Grin_Medium (Length, Gradient : Real) return Matrix_Results.Result
@@ -154,7 +158,8 @@ is
       return (True, No_Value, 0, 0, Result);
    end Matrix_Power;
 
-   function System_Matrix (Elements : Matrix_Array) return Matrix_Results.Result
+   function System_Matrix
+     (Elements : Matrix_Array) return Matrix_Results.Result
    is
       M : Ray_Matrix := Identity;
    begin
