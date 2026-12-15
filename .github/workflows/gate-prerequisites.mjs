@@ -310,6 +310,7 @@ const providers = {
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', wine: 'wine',
   'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user',
   mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
   ruff: 'ruff', tsc: 'typescript', gofumpt: 'mvdan.cc/gofumpt',
   goimports: 'golang.org/x/tools/cmd/goimports', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
