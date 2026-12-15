@@ -1,6 +1,0 @@
-Ada: cut replay dispatcher and its test to fit the bloat budget
-
-Check_Value (the tolerance comparison) stays. The Replay dispatcher
-and Check_Dispatch are removed; a follow-up row can add them.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
