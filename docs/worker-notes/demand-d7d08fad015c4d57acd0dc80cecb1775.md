@@ -2,3 +2,4 @@ Port cavity and Gaussian public functions to the native Ada generic library.
 Read the plan, existing Ada conventions, Rust definitions, and matching tests.
 Write replay and behavior tests first, then implement within ada/.
 Run focused Ada checks and the declared project gate; record any limits.
+- 2026-12-15T06:56:26Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-d7d08fad015c4d57acd0dc80cecb1775.md.
