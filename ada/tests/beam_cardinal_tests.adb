@@ -34,7 +34,9 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
               B.Transform_Q (M, (A (5), A (6)));
          begin
             return
-              (if R.Success then Good ([R.Re, R.Im]) else Bad (R.Failure));
+              (if R.Success
+               then Good ([R.Value.Re, R.Value.Im])
+               else Bad (R.Failure));
          end;
       elsif Name = "waist_after_system" then
          declare
@@ -43,7 +45,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          begin
             return
               (if R.Success
-               then Good ([R.Radius, R.Position])
+               then Good ([R.Value.Radius, R.Value.Position])
                else Bad (R.Failure));
          end;
       elsif Name = "mode_overlap" then
@@ -51,7 +53,10 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
             R : constant B.Scalar_Results.Result :=
               B.Mode_Overlap ((A (1), A (2)), (A (3), A (4)));
          begin
-            return (if R.Success then Good ([R, R]) else Bad (R.Failure));
+            return
+              (if R.Success
+               then Good ([R.Value, R.Value])
+               else Bad (R.Failure));
          end;
       elsif Name = "mode_matching_distances" then
          declare
@@ -60,7 +65,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          begin
             return
               (if R.Success
-               then Good ([R.First, R.Second])
+               then Good ([R.Value.First, R.Value.Second])
                else Bad (R.Failure));
          end;
       elsif Name = "cardinal_points" then
@@ -72,13 +77,13 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
               (if R.Success
                then
                  Good
-                   ([R.Power,
-                     R.Front_Focal_Point,
-                     R.Back_Focal_Point,
-                     R.Front_Principal_Point,
-                     R.Back_Principal_Point,
-                     R.Front_Nodal_Point,
-                     R.Back_Nodal_Point])
+                   ([R.Value.Power,
+                     R.Value.Front_Focal_Point,
+                     R.Value.Back_Focal_Point,
+                     R.Value.Front_Principal_Point,
+                     R.Value.Back_Principal_Point,
+                     R.Value.Front_Nodal_Point,
+                     R.Value.Back_Nodal_Point])
                else Bad (R.Failure));
          end;
       elsif Name = "system_image" then
@@ -87,7 +92,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          begin
             return
               (if R.Success
-               then Good ([R.Distance, R.Magnification])
+               then Good ([R.Value.Distance, R.Value.Magnification])
                else Bad (R.Failure));
          end;
       elsif Name = "matrix_from_cardinal" then
@@ -97,7 +102,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          begin
             return
               (if R.Success
-               then Good ([R.A, R.B, R.C, R.D])
+               then Good ([R.Value.A, R.Value.B, R.Value.C, R.Value.D])
                else Bad (R.Failure));
          end;
       else
@@ -155,7 +160,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
             else 1);
          for J in O'Range loop
             Check
-              (R (Index + J - 1),
+              (R.Value (Index + J - 1),
                O (J),
                S (J),
                K (if K'Length = 1 then 1 else J),
@@ -253,12 +258,14 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
               when others => 0.1);
          Lens := (1.0, 0.0, -1.0 / F, 1.0);
          R :=
-           Evaluate
-             ("transform_q", [Lens.A, Lens.B, Lens.C, Lens.D, 0.3, 1.2]);
-         Step := Evaluate ("transform_q", [1.0, 0.5, 0.0, 1.0, R (1), R (2)]);
+           Evaluate ("transform_q", [Lens.A, Lens.B, Lens.C, Lens.D, 0.3, 1.2])
+             .Value;
+         Step :=
+           Evaluate ("transform_q", [1.0, 0.5, 0.0, 1.0, R (1), R (2)]).Value;
          Whole :=
            Evaluate
-             ("transform_q", [1.0 + 0.5 * Lens.C, 0.5, Lens.C, 1.0, 0.3, 1.2]);
+             ("transform_q", [1.0 + 0.5 * Lens.C, 0.5, Lens.C, 1.0, 0.3, 1.2])
+             .Value;
          Near (Whole, Step);
          W := 0.5;
          R :=
@@ -272,14 +279,16 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
                0.0,
                Pi * W * W / abs F,
                1.0,
-               1.0]);
+               1.0])
+             .Value;
          Near
            (R,
             [W / Real (Long_Float'(1.4142135623730951)),
              abs F / 2.0,
              others => 0.0]);
          Points :=
-           Evaluate ("cardinal_points", [1.0, 0.0, -1.0 / F, 1.0, 1.0, 1.0]);
+           Evaluate ("cardinal_points", [1.0, 0.0, -1.0 / F, 1.0, 1.0, 1.0])
+             .Value;
          Near (Points, [1.0 / F, -F, F, others => 0.0]);
       end loop;
    end Properties;
@@ -294,7 +303,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
              .Value;
          M := (R (1), R (2), R (3), R (4));
          Points :=
-           Evaluate ("cardinal_points", [M.A, M.B, M.C, M.D, 1.0, 1.5]);
+           Evaluate ("cardinal_points", [M.A, M.B, M.C, M.D, 1.0, 1.5]).Value;
          Assert (abs (Points (1) - P) <= 64.0 * Epsilon, "power round trip");
          Assert
            (abs (Points (4) + 0.25) <= 64.0 * Epsilon, "front round trip");
