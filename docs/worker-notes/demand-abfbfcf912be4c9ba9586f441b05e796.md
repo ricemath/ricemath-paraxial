@@ -22,3 +22,4 @@ The gate stopped at Wine because /run/user/1000 is read-only. Rerunning with XDG
 Gate rerun continues with a writable Wine runtime directory; waiting for final validation.
 Gate rerun continues with a writable Wine runtime directory; waiting for final validation.
 Gate rerun continues with a writable Wine runtime directory; waiting for final validation.
+Gate rerun continues with a writable Wine runtime directory; waiting for final validation.
