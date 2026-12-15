@@ -32,7 +32,7 @@ is
          Im := (NI * R - NR) / Den;
       end if;
       return
-        (if Finite ([Re, Im])
+        (if All_Finite ([Re, Im])
          then (True, No_Value, 0, 0, (Re, Im))
          else Fail (Nonfinite));
    end Law;
@@ -149,7 +149,7 @@ is
       D1 := Focal_Length + (Waist_In / Waist_Out) * X;
       D2 := Focal_Length + (Waist_Out / Waist_In) * X;
       return
-        (if Finite ([D1, D2])
+        (if All_Finite ([D1, D2])
          then (True, No_Value, 0, 0, (D1, D2))
          else Fail (Nonfinite));
    end Mode_Matching_Distances;

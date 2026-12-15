@@ -13,7 +13,7 @@ package Ricemath_Paraxial.Real_Math with SPARK_Mode => Off is
    function "or" (Left, Right : Error) return Error
    is (if Left.Reason_Length > 0 then Left else Right);
    type Vector is array (Positive range <>) of Real;
-   function Finite (V : Vector) return Boolean
+   function All_Finite (V : Vector) return Boolean
    is (for all X of V => Types.Is_Finite (X));
    function Finite (M : Types.Ray_Matrix) return Boolean;
    function Check_Matrix (M : Types.Ray_Matrix) return Error;

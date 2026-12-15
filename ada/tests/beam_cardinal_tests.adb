@@ -41,8 +41,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       type Item is private;
       with package R is new Result_Types (Item);
       with function Fields (V : Item) return Vector;
-   function Pack (V : R.Result) return Outcomes.Result;
-   function Pack (V : R.Result) return Outcomes.Result
+   function Adapt (V : R.Result) return Outcomes.Result;
+   function Adapt (V : R.Result) return Outcomes.Result
    is (if V.Success
        then Good (Fields (V.Value))
        else Outcomes.Fail (V.Failure));
@@ -66,13 +66,13 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
         V.Back_Principal_Point,
         V.Front_Nodal_Point,
         V.Back_Nodal_Point]);
-   function Pack is new Pack (Complex, B.Complex_Results, Fields);
-   function Pack is new Pack (Waist, B.Waist_Results, Fields);
-   function Pack is new Pack (Real, B.Scalar_Results, Fields);
-   function Pack is new Pack (B.Distances, B.Distance_Results, Fields);
-   function Pack is new Pack (Image, C.Image_Results, Fields);
-   function Pack is new Pack (Ray_Matrix, C.Matrix_Results, Fields);
-   function Pack is new Pack (T.Cardinal_Points, C.Cardinal_Results, Fields);
+   function Pack is new Adapt (Complex, B.Complex_Results, Fields);
+   function Pack is new Adapt (Waist, B.Waist_Results, Fields);
+   function Pack is new Adapt (Real, B.Scalar_Results, Fields);
+   function Pack is new Adapt (B.Distances, B.Distance_Results, Fields);
+   function Pack is new Adapt (Image, C.Image_Results, Fields);
+   function Pack is new Adapt (Ray_Matrix, C.Matrix_Results, Fields);
+   function Pack is new Adapt (T.Cardinal_Points, C.Cardinal_Results, Fields);
    function Evaluate (Name : String; A : Vector) return Outcomes.Result is
       M : constant Ray_Matrix := (A (1), A (2), A (3), A (4));
    begin

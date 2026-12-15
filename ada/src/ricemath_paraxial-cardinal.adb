@@ -65,7 +65,7 @@ is
       V :=
         (-(M.A * Object_Distance + M.B) / Den, (M.A * M.D - M.B * M.C) / Den);
       return
-        (if Finite ([V.Distance, V.Magnification])
+        (if All_Finite ([V.Distance, V.Magnification])
          then (True, No_Value, 0, 0, V)
          else Fail (Nonfinite));
    end System_Image;
