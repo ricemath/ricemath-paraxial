@@ -4,6 +4,7 @@ package body Ricemath_Paraxial.Beam
   with SPARK_Mode => Off
 is
    use Types;
+   use Complex_Results, Waist_Results, Scalar_Results, Distance_Results;
    package Math is new Real_Math (Real, Types);
    use Math;
    Nonfinite : constant Error :=
@@ -17,7 +18,7 @@ is
       R, Den, Re, Im : Real;
    begin
       if abs DR <= Zero and abs DI <= Zero then
-         return Complex_Results.Fail (None ("C q + D is zero"));
+         return Fail (None ("C q + D is zero"));
       end if;
       if abs DR >= abs DI then
          R := DI / DR;
@@ -31,7 +32,7 @@ is
          Im := (NI * R - NR) / Den;
       end if;
       if not (Is_Finite (Re) and Is_Finite (Im)) then
-         return Complex_Results.Fail (Nonfinite);
+         return Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, (Re, Im));
    end Law;
@@ -41,16 +42,14 @@ is
       E : constant Error := Check_Matrix (M);
    begin
       if E.Reason_Length > 0 then
-         return Complex_Results.Fail (E);
+         return Fail (E);
       end if;
       if not (Is_Finite (Q.Re) and Is_Finite (Q.Im)) then
-         return
-           Complex_Results.Fail (Invalid ("q", "both parts must be finite"));
+         return Fail (Invalid ("q", "both parts must be finite"));
       end if;
       if Q.Im <= Zero then
          return
-           Complex_Results.Fail
-             (Invalid ("q", "the imaginary part must be greater than 0"));
+           Fail (Invalid ("q", "the imaginary part must be greater than 0"));
       end if;
       return Law (M, Q);
    end Transform_Q;
@@ -67,24 +66,22 @@ is
         or Check ("index_out", Index_Out);
    begin
       if E.Reason_Length > 0 then
-         return Waist_Results.Fail (E);
+         return Fail (E);
       end if;
       ZR := ((Pi * Index_In) * W.Radius) * (W.Radius / Wavelength);
       declare
          Q : constant Complex_Results.Result := Law (M, (-W.Position, ZR));
       begin
          if not Q.Success then
-            return Waist_Results.Fail (Q.Failure);
+            return Fail (Q.Failure);
          end if;
          if Q.Value.Im <= Zero then
-            return
-              Waist_Results.Fail
-                (None ("the output q has no positive imaginary part"));
+            return Fail (None ("the output q has no positive imaginary part"));
          end if;
          Radius :=
            Math.Sqrt (Wavelength / (Pi * Index_Out)) * Math.Sqrt (Q.Value.Im);
          if not (Is_Finite (Radius) and Is_Finite (-Q.Value.Re)) then
-            return Waist_Results.Fail (Nonfinite);
+            return Fail (Nonfinite);
          end if;
          return (True, No_Value, 0, 0, (Radius, -Q.Value.Re));
       end;
@@ -94,13 +91,13 @@ is
    begin
       if not Is_Finite (Q1.Re) or not Is_Finite (Q1.Im) or Q1.Im <= Zero then
          return
-           Scalar_Results.Fail
+           Fail
              (Invalid
                 ("q1", "finite parts and positive imaginary part required"));
       end if;
       if not Is_Finite (Q2.Re) or not Is_Finite (Q2.Im) or Q2.Im <= Zero then
          return
-           Scalar_Results.Fail
+           Fail
              (Invalid
                 ("q2", "finite parts and positive imaginary part required"));
       end if;
@@ -119,7 +116,7 @@ is
       Norm := Math.Hypot (X, A + B);
       V := (Two * A / Norm) * (Two * B / Norm);
       if not Is_Finite (V) then
-         return Scalar_Results.Fail (Nonfinite);
+         return Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, Minimum (V, One));
    end Mode_Overlap;
@@ -136,16 +133,14 @@ is
         or Check ("index", Index);
    begin
       if E.Reason_Length > 0 then
-         return Distance_Results.Fail (E);
+         return Fail (E);
       end if;
       F0 := ((Pi * Index) * Waist_In) * (Waist_Out / Wavelength);
       if not Is_Finite (F0) then
-         return Distance_Results.Fail (Nonfinite);
+         return Fail (Nonfinite);
       end if;
       if Focal_Length < F0 then
-         return
-           Distance_Results.Fail
-             (None ("focal length is below the matching threshold"));
+         return Fail (None ("focal length is below the matching threshold"));
       end if;
       X :=
         Math.Sqrt (Focal_Length - F0)
@@ -154,7 +149,7 @@ is
       D1 := Focal_Length + (Waist_In / Waist_Out) * X;
       D2 := Focal_Length + (Waist_Out / Waist_In) * X;
       if not (Is_Finite (D1) and Is_Finite (D2)) then
-         return Distance_Results.Fail (Nonfinite);
+         return Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, (D1, D2));
    end Mode_Matching_Distances;

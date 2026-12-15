@@ -15,24 +15,29 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    subtype Output is Vector (1 .. 7);
    package Results is new Result_Types (Output);
    procedure Check is new Fixture_Replay.Check_Value (Real);
-   QL : constant String := "transform_q";
-   WA : constant String := "waist_after_system";
-   OV : constant String := "mode_overlap";
-   MM : constant String := "mode_matching_distances";
-   CP : constant String := "cardinal_points";
-   SI : constant String := "system_image";
-   MC : constant String := "matrix_from_cardinal";
+   QL    : constant String := "transform_q";
+   WA    : constant String := "waist_after_system";
+   OV    : constant String := "mode_overlap";
+   MM    : constant String := "mode_matching_distances";
+   CP    : constant String := "cardinal_points";
+   SI    : constant String := "system_image";
+   MC    : constant String := "matrix_from_cardinal";
+   Names : constant Fixture_Tables.Fields.Vector :=
+     Parse
+       (QL & "|" & WA & "|" & OV & "|" & MM & "|" & CP & "|" & SI & "|" & MC,
+        '|')
+       .Columns;
    function Good (V : Vector) return Results.Result
    is ((True, No_Value, 0, 0, V & Vector'(1 .. 7 - V'Length => 0.0)));
-   function Bad (E : Error) return Results.Result
-   is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
    generic
       type Item is private;
       with package R is new Result_Types (Item);
       with function Fields (V : Item) return Vector;
    function Pack (V : R.Result) return Results.Result;
    function Pack (V : R.Result) return Results.Result
-   is (if V.Success then Good (Fields (V.Value)) else Bad (V.Failure));
+   is (if V.Success
+       then Good (Fields (V.Value))
+       else Results.Fail (V.Failure));
    function Fields (V : Complex) return Vector
    is ([V.Re, V.Im]);
    function Fields (V : Waist) return Vector
@@ -191,14 +196,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          declare
             Name : constant String := Cell (Data, Row, "function");
          begin
-            if Name = QL
-              or Name = WA
-              or Name = CP
-              or Name = OV
-              or Name = MM
-              or Name = SI
-              or Name = MC
-            then
+            if Names.Contains (Name) then
                Count := Count + 1;
                Check_Row (Data, Row, Name);
             end if;

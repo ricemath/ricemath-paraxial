@@ -4,6 +4,7 @@ package body Ricemath_Paraxial.Cardinal
   with SPARK_Mode => Off
 is
    use Types;
+   use Cardinal_Results, Image_Results, Matrix_Results;
    package Math is new Real_Math (Real, Types);
    use Math;
    Nonfinite : constant Error :=
@@ -20,12 +21,10 @@ is
         or Check ("index_out", Index_Out);
    begin
       if E.Reason_Length > 0 then
-         return Cardinal_Results.Fail (E);
+         return Fail (E);
       end if;
       if abs M.C <= Zero then
-         return
-           Cardinal_Results.Fail
-             (None ("an afocal system has no finite cardinal points"));
+         return Fail (None ("an afocal system has no finite cardinal points"));
       end if;
       R := Index_In / Index_Out;
       V :=
@@ -44,7 +43,7 @@ is
               and Is_Finite (V.Front_Nodal_Point)
               and Is_Finite (V.Back_Nodal_Point))
       then
-         return Cardinal_Results.Fail (Nonfinite);
+         return Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, V);
    end Cardinal_Points;
@@ -57,16 +56,16 @@ is
         Check_Matrix (M) or Check ("object_distance", Object_Distance, False);
    begin
       if E.Reason_Length > 0 then
-         return Image_Results.Fail (E);
+         return Fail (E);
       end if;
       Den := M.C * Object_Distance + M.D;
       if abs Den <= Zero then
-         return Image_Results.Fail (None ("the image is at infinity"));
+         return Fail (None ("the image is at infinity"));
       end if;
       V :=
         (-(M.A * Object_Distance + M.B) / Den, (M.A * M.D - M.B * M.C) / Den);
       if not (Is_Finite (V.Distance) and Is_Finite (V.Magnification)) then
-         return Image_Results.Fail (Nonfinite);
+         return Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, V);
    end System_Image;
@@ -84,12 +83,10 @@ is
         or Check ("index_out", Index_Out);
    begin
       if E.Reason_Length > 0 then
-         return Matrix_Results.Fail (E);
+         return Fail (E);
       end if;
       if abs Power <= Zero then
-         return
-           Matrix_Results.Fail
-             (None ("zero power does not determine a finite matrix"));
+         return Fail (None ("zero power does not determine a finite matrix"));
       end if;
       R := Index_In / Index_Out;
       C := -Power / Index_Out;
@@ -97,7 +94,7 @@ is
       D := R + C * Front_Principal_Point;
       M := (A, (A * D - R) / C, C, D);
       if not Finite (M) then
-         return Matrix_Results.Fail (Nonfinite);
+         return Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, M);
    end Matrix_From_Cardinal;
