@@ -21,3 +21,4 @@ Ada gate steps pass: build, formatting, SPARK (8 proved checks), and AUnit. gnat
 Python ctypes and pyo3 tests pass; the full gate is building its local wheel. No source changes remain after successful Ada verification.
 Full gate passed all 20,420 Perl tests and MATLAB style/lint/metric checks; MATLAB gateway validation is next.
 MATLAB rare-status decoder passed; the gate continues its Octave replay and package tests. Ada implementation and focused checks remain green.
+Full gate stopped at Wine: /run/user/1000 is read-only. Retry uses XDG_RUNTIME_DIR in target/xll/runtime; no gate source change. All Ada checks passed.
