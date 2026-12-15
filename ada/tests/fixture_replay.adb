@@ -62,7 +62,6 @@ is
                      Summary.X_Rows := Summary.X_Rows + 1;
                   end if;
                end if;
-
             end;
          end if;
       end loop;
