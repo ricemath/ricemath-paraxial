@@ -20,3 +20,4 @@ Ada gate steps pass: build, formatting, SPARK (8 proved checks), and AUnit. gnat
 - 2026-12-15T07:09:07Z launcher: no commit for 60 s; 850 s elapsed. Files changed so far: ada/src/ricemath_paraxial-cavity.adb, ada/src/ricemath_paraxial-cavity.ads, ada/src/ricemath_paraxial-gaussian.adb, ada/src/ricemath_paraxial-gaussian.ads, ada/tests/cavity_gaussian_tests.adb, ada/tests/cavity_gaussian_tests.ads, ada/tests/check_api.adb, docs/worker-notes/demand-d7d08fad015c4d57acd0dc80cecb1775.md.
 Python ctypes and pyo3 tests pass; the full gate is building its local wheel. No source changes remain after successful Ada verification.
 Full gate passed all 20,420 Perl tests and MATLAB style/lint/metric checks; MATLAB gateway validation is next.
+MATLAB rare-status decoder passed; the gate continues its Octave replay and package tests. Ada implementation and focused checks remain green.
