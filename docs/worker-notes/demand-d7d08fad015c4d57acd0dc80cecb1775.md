@@ -8,3 +8,5 @@ The initial focused run passed all eight AUnit suites and SPARK; gnatcheck is no
 Started the full gate with a writable Wine runtime directory; inlined simple checked functions to remove duplicate signatures.
 Inlined formulas need an Ada declare-expression syntax correction before the next focused run.
 Restored the adapter with the system Git reader after the output-limiting shim truncated a read; checking all edited Ada files again.
+Reduced repeated per-argument conversion in the fixture adapter; integer mode orders still bypass Float to preserve full-width values.
+Replaced the enum/name conversion with the existing indexed Fields vector and shortened cavity-only result wrappers.
