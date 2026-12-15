@@ -71,7 +71,11 @@ is
                -(A * Ab * H * Du),
                -(Ab * Ab * H * Du),
                -(Lag * Lag * C * Dn),
-               Ab * Hb * C * ((Hab + Hab) - Hb * A) * Dn
+               Ab
+               * Hb
+               * C
+               * ((Hab + Hab) - Hb * A)
+               * Dn
                - Ab * Ab * Ab * H * Dn2));
       end;
    end Surface_Seidel;
@@ -242,7 +246,8 @@ is
          Ratio   : constant Real := N / D;
          Hp      : constant Real := Height * Height * Power;
          Bracket : constant Real :=
-           Ratio * Ratio
+           Ratio
+           * Ratio
            + (N + Two) / (N * D * D) * Shape * Shape
            + Four * (N + One) / (N * D) * Shape * Position
            + (Three * N + Two) / N * Position * Position;
@@ -254,7 +259,9 @@ is
                * Power
                * Lagrange
                * Half
-               * ((N + One) / (N * D) * Shape
+               * ((N + One)
+                  / (N * D)
+                  * Shape
                   + (Two * N + One) / N * Position),
                Lagrange * Lagrange * Power,
                Lagrange * Lagrange * Power / N,

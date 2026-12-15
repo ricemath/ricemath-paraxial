@@ -67,8 +67,7 @@ is
                   Assert
                     ((Err = "NoValue" and R.Kind = No_Value)
                      or else (R.Kind = Invalid_Input
-                              and then
-                                Err = "InvalidInput:" & R.Failure.Name),
+                              and then Err = "InvalidInput:" & R.Failure.Name),
                      "error row" & Row'Image);
                end if;
             end;
@@ -183,19 +182,16 @@ is
       Fault (S.Surface_Seidel (2.0, 1.0, 1.5, Bad, Bad), "marginal");
       Fault (S.Surface_Seidel (2.0, 1.0, 1.5, Marginal, Bad), "chief");
       Assert
-        (S.Surface_Seidel (Max, 1.0, 1.5, Marginal, Marginal).Kind
-         = No_Value,
+        (S.Surface_Seidel (Max, 1.0, 1.5, Marginal, Marginal).Kind = No_Value,
          "overflow");
       Fault (S.Thin_Lens_Seidel (0.0, 1.5, 0.0, 0.0, 0.1, 0.1), "power");
-      Fault
-        (S.Thin_Lens_Seidel (1.0, 1.0, 0.0, 0.0, 0.1, 0.1), "lens_index");
+      Fault (S.Thin_Lens_Seidel (1.0, 1.0, 0.0, 0.0, 0.1, 0.1), "lens_index");
       Fault (S.System_Seidel ([1.0], [1.0], [], Marginal, Chief), "indices");
       Fault
         (S.System_Seidel ([1.0], [1.0, 1.5], [0.1], Marginal, Chief), "gaps");
       Fault (S.Stop_Shift_Seidel ((others => 1.0), NaN), "e");
       Assert
-        (S.Stop_Shift_Seidel ((NaN, 1.0, 1.0, 1.0, 1.0), NaN).Kind
-         = No_Value,
+        (S.Stop_Shift_Seidel ((NaN, 1.0, 1.0, 1.0, 1.0), NaN).Kind = No_Value,
          "sums are checked before e");
       Assert
         (S.Best_Form_Shape (1.0, 0.0).Failure.Name = "lens_index",

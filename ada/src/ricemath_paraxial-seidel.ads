@@ -15,16 +15,15 @@ package Ricemath_Paraxial.Seidel with SPARK_Mode => Off is
    --  c: inverse length; heights, sums: length; n, slopes: unitless.
    --  Invalid_Input: curvature, indices, marginal, chief. No_Value: overflow.
    function Surface_Seidel
-     (Curvature, Index_Before, Index_After : Real;
-      Marginal, Chief                      : Types.Ray)
+     (Curvature, Index_Before, Index_After : Real; Marginal, Chief : Types.Ray)
       return Seidel_Results.Result;
    --  Sum of Surface_Seidel, refracting and propagating both rays.
    --  c: inverse length; gaps: length; s surfaces, s+1 indices, s-1 gaps.
    --  Invalid_Input: curvatures, indices, gaps, marginal, chief.
    --  No_Value: overflow.
    function System_Seidel
-     (Curvatures, Indices, Gaps : Real_Array;
-      Marginal, Chief           : Types.Ray) return Seidel_Results.Result;
+     (Curvatures, Indices, Gaps : Real_Array; Marginal, Chief : Types.Ray)
+      return Seidel_Results.Result;
    --  II'=II+e*I, III'=III+2e*II+e*e*I, V'=V+e(3III+IV)+3e*e*II+e**3*I.
    --  e: unitless; sums: length. Invalid_Input: e. No_Value: sums, overflow.
    function Stop_Shift_Seidel
