@@ -132,7 +132,7 @@ func readModuleFile(t *testing.T, name string) string {
 }
 
 // firstMarkedExample returns the first docs:start code and the Output lines of its example.
-func firstMarkedExample(t *testing.T) (string, []string) {
+func firstMarkedExample(t *testing.T) (code string, output []string) {
 	t.Helper()
 	source := readModuleFile(t, "example_test.go")
 	file := must(parser.ParseFile(token.NewFileSet(), "example_test.go", source, 0))
@@ -166,9 +166,8 @@ func TestModuleReadmeSections(t *testing.T) {
 	readme := readModuleFile(t, "README.md")
 	pos := 0
 	for _, head := range []string{
-		"# paraxial\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/paraxial.svg)](https://pkg.go.dev/ricemath.com/paraxial)",
-		"## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n",
-		"## Versions\n", "## Documentation\n", "## Licence\n",
+		"# paraxial\n", "## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n",
+		"## Number types\n", "## Accuracy\n", "## Release notes\n", "## Help\n", "## Technical notes\n",
 	} {
 		i := strings.Index(readme[pos:], head)
 		if i < 0 {
@@ -181,7 +180,8 @@ func TestModuleReadmeSections(t *testing.T) {
 func TestModuleReadmeExample(t *testing.T) {
 	readme := readModuleFile(t, "README.md")
 	code, output := firstMarkedExample(t)
-	_, after, ok := strings.Cut(readme, "```go\n")
+	_, quick, _ := strings.Cut(readme, "## Quick start\n")
+	_, after, ok := strings.Cut(quick, "```go\n")
 	if !ok {
 		t.Fatal("README.md: no go block")
 	}
@@ -205,7 +205,7 @@ func TestModuleReadmeExample(t *testing.T) {
 	if got != code {
 		t.Errorf("README.md go block differs from example_test.go:\n got: %q\nwant: %q", got, code)
 	}
-	_, textAfter, ok := strings.Cut(readme, "```text\n")
+	_, textAfter, ok := strings.Cut(quick, "```text\n")
 	if !ok {
 		t.Fatal("README.md: no text block")
 	}
@@ -222,11 +222,11 @@ func TestModuleReadmeExample(t *testing.T) {
 }
 
 func TestModuleDocLinks(t *testing.T) {
-	link := regexp.MustCompile(`\]\(([^)]+)\)`)
+	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(readModuleFile(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if _, err := os.Stat(target); err != nil {
@@ -239,7 +239,7 @@ func TestModuleDocLinks(t *testing.T) {
 func TestModuleChangelogTopVersion(t *testing.T) {
 	log := readModuleFile(t, "CHANGELOG.md")
 	match := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
-	if match == nil || match[1] != Version {
+	if len(match) < 2 || match[1] != Version {
 		t.Fatalf("CHANGELOG.md top version: got %v, want %s", match, Version)
 	}
 	if !strings.Contains(log, "go/v<version>") {

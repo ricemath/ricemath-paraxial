@@ -71,6 +71,128 @@ static void docs_compare(const char *doc, const DocsLines *lines) {
     }
     if (strncmp(at, "```", 3) != 0) { (void)fprintf(stderr, "docs: block has more lines than the harness prints\n"); check(0); }
 }
+#define EX_MARKER "<!-- xll-example -->"
+#define EX_SLOTS 6
+#define EX_CELLS 256
+typedef struct { double d; XLOPER12 *p; } ExSlot;
+static XLOPER12 ex_ranges[EX_SLOTS];
+static XLOPER12 ex_cells[EX_SLOTS][EX_CELLS];
+static XLOPER12 *ex_dispatch(void (*fn)(void), const char *pat, const ExSlot *s) {
+#define EX_CASE(name, sig, ...) if (strcmp(pat, name) == 0) { typedef XLOPER12 *(WINAPI *Fn) sig; return ((Fn)fn)(__VA_ARGS__); }
+    EX_CASE("Q", (XLOPER12 *), s[0].p)
+    EX_CASE("B", (double), s[0].d)
+    EX_CASE("QQ", (XLOPER12 *, XLOPER12 *), s[0].p, s[1].p)
+    EX_CASE("BB", (double, double), s[0].d, s[1].d)
+    EX_CASE("QB", (XLOPER12 *, double), s[0].p, s[1].d)
+    EX_CASE("BQ", (double, XLOPER12 *), s[0].d, s[1].p)
+    EX_CASE("BBB", (double, double, double), s[0].d, s[1].d, s[2].d)
+    EX_CASE("QBB", (XLOPER12 *, double, double), s[0].p, s[1].d, s[2].d)
+    EX_CASE("BBBB", (double, double, double, double), s[0].d, s[1].d, s[2].d, s[3].d)
+    EX_CASE("BBBQ", (double, double, double, XLOPER12 *), s[0].d, s[1].d, s[2].d, s[3].p)
+    EX_CASE("BBBBB", (double, double, double, double, double), s[0].d, s[1].d, s[2].d, s[3].d, s[4].d)
+    EX_CASE("BBBBBB", (double, double, double, double, double, double), s[0].d, s[1].d, s[2].d, s[3].d, s[4].d, s[5].d)
+    EX_CASE("QQBBB", (XLOPER12 *, XLOPER12 *, double, double, double), s[0].p, s[1].p, s[2].d, s[3].d, s[4].d)
+    EX_CASE("BBBQQ", (double, double, double, XLOPER12 *, XLOPER12 *), s[0].d, s[1].d, s[2].d, s[3].p, s[4].p)
+#undef EX_CASE
+    return NULL;
+}
+/* Read one argument at *at: a number or a range {a, b; c, d}. Give 0 on a fault. */
+static int ex_argument(const char **at, unsigned slot, ExSlot *out) {
+    char *end = NULL;
+    while (**at == ' ') { ++*at; }
+    if (**at != '{') { out->d = strtod(*at, &end); *at = end; return end != NULL; }
+    ++*at;
+    int32_t count = 0;
+    int32_t rows = 1;
+    for (;;) {
+        const double v = strtod(*at, &end);
+        if (end == *at || count >= EX_CELLS) { return 0; }
+        ex_cells[slot][count].xltype = xltypeNum;
+        ex_cells[slot][count].val.num = v;
+        ++count;
+        *at = end;
+        while (**at == ' ') { ++*at; }
+        if (**at == ';') { ++rows; }
+        if (**at == '}') { ++*at; break; }
+        if (**at != ',' && **at != ';') { return 0; }
+        ++*at;
+    }
+    ex_ranges[slot].xltype = xltypeMulti;
+    ex_ranges[slot].val.array.lparray = ex_cells[slot];
+    ex_ranges[slot].val.array.rows = rows;
+    ex_ranges[slot].val.array.columns = count / rows;
+    out->p = &ex_ranges[slot];
+    return 1;
+}
+/* Parse the arguments and call one exported worksheet function. */
+static XLOPER12 *ex_call(HMODULE dll, const char *name, const char *type, const char *at) {
+    char pat[EX_SLOTS + 1] = {0};
+    size_t n = 0;
+    for (const char *t = type + 1; *t != '$' && n < EX_SLOTS; ++t) { pat[n++] = *t; }
+    ExSlot slots[EX_SLOTS] = {{0.0, NULL}};
+    for (size_t i = 0; i < n; ++i) {
+        if (!ex_argument(&at, (unsigned)i, &slots[i])) { check(0); return NULL; }
+        while (*at == ' ') { ++at; }
+        if (*at == ',') { ++at; }
+    }
+    void (*fn)(void) = (void (*)(void))GetProcAddress(dll, name);
+    return fn == NULL ? NULL : ex_dispatch(fn, pat, slots);
+}
+/* Run one example line `=PARAXIAL.ID(args) -> result` and compare. Mark the id in seen. */
+static void ex_line(HMODULE dll, const char *line, size_t length, unsigned char *seen) {
+    char text[512];
+    if (length >= sizeof(text)) { check(0); return; }
+    memcpy(text, line, length);
+    text[length] = '\0';
+    char *arrow = strstr(text, ") -> ");
+    char *open = strchr(text, '(');
+    if (strncmp(text, "=PARAXIAL.", 10) != 0 || arrow == NULL || open == NULL) { (void)fprintf(stderr, "docs: bad example line: %s\n", text); check(0); return; }
+    *open = '\0';
+    *arrow = '\0';
+    static const struct { const char *id; const char *fn; const char *type; } udfs[] = {
+#define UDF(c, id, shape, help) {#id, "xll_" #c, EXPECT_##shape},
+#include "udf_list.h"
+#undef UDF
+    };
+    for (size_t k = 0; k < sizeof(udfs) / sizeof(udfs[0]); ++k) {
+        if (strcmp(text + 10, udfs[k].id) != 0) { continue; }
+        const XLOPER12 *out = ex_call(dll, udfs[k].fn, udfs[k].type, open + 1);
+        char value[200];
+        docs_format(out, value, sizeof(value));
+        if (strcmp(value, arrow + 5) != 0) { (void)fprintf(stderr, "docs: example differs\n  document: %.*s\n  harness:  %s\n", (int)length, line, value); check(0); }
+        seen[k] = 1;
+        return;
+    }
+    (void)fprintf(stderr, "docs: unknown id in example: %s\n", text);
+    check(0);
+}
+/* Run every example block that follows an xll-example marker; each id needs one example. */
+static void docs_examples(HMODULE dll, const char *doc) {
+    unsigned char seen[64] = {0};
+    unsigned blocks = 0;
+    const char *at = doc;
+    while ((at = strstr(at, EX_MARKER)) != NULL) {
+        at = strstr(at, DOCS_FENCE);
+        if (at == NULL) { break; }
+        at += strlen(DOCS_FENCE);
+        ++blocks;
+        while (strncmp(at, "```", 3) != 0 && *at != '\0') {
+            const char *end = strchr(at, '\n');
+            const size_t length = end == NULL ? strlen(at) : (size_t)(end - at);
+            ex_line(dll, at, length, seen);
+            at += length + (end == NULL ? 0 : 1);
+        }
+    }
+    check(blocks > 0);
+    static const char *const ids[] = {
+#define UDF(c, id, shape, help) "PARAXIAL." #id,
+#include "udf_list.h"
+#undef UDF
+    };
+    for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); ++i) {
+        if (!seen[i]) { (void)fprintf(stderr, "docs: no example for %s\n", ids[i]); check(0); }
+    }
+}
 static void docs_check(HMODULE dll) {
     char *doc = docs_read();
     if (doc == NULL) { (void)fprintf(stderr, "docs: cannot read %s\n", DOCS_PATH); check(0); return; }
@@ -85,5 +207,6 @@ static void docs_check(HMODULE dll) {
     for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); ++i) {
         if (strstr(doc, ids[i]) == NULL) { (void)fprintf(stderr, "docs: id %s is not named in %s\n", ids[i], DOCS_PATH); check(0); }
     }
+    docs_examples(dll, doc);
     free(doc);
 }

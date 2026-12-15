@@ -43,7 +43,9 @@ function runGate({ missingTool, missingTarget, rustupFails = false, module, comp
       if (tool === 'perl' && module?.startsWith('Perl')) {
         body = `case "$1" in *'${module.slice(5)}'*) exit 9;; esac\nexit 0`;
       }
-      if (tool === 'python3' && module === 'Python pytest') body = 'exit 9';
+      if (tool === 'python3' && module?.startsWith('Python ')) {
+        body = `case "$*" in *'import ${module.slice(7)}'*) exit 9;; esac\nexit 0`;
+      }
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
     return spawnSync('/bin/bash', [gatePath], {
@@ -73,7 +75,7 @@ for (const target of targets) {
 test('Given failing rustup, when targets are checked, then the gate reports the failure', () => {
   failsEarly(runGate({ rustupFails: true }), 'cannot list installed Rust targets');
 });
-for (const module of ['Perl FFI::Platypus', 'Perl Test2::V0', 'Python pytest']) {
+for (const module of ['Perl FFI::Platypus', 'Perl Test2::V0', 'Python pytest', 'Python maturin']) {
   test(`Given missing ${module}, when the gate runs, then it fails before cargo`, () => {
     failsEarly(runGate({ module }), `required ${module.split(' ')[0]} module ${module.split(' ')[1]} is missing`);
   });
@@ -188,7 +190,7 @@ test('Given a filled doi in .zenodo.json, when the release check runs, then it f
 test('Given optional repository files, when the gate is read, then only file guards can skip', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.ok(skips.length > 0);
-  for (const line of skips) assert.match(line, /SKIPPED: no (C|JavaScript) files/);
+  for (const line of skips) assert.match(line, /SKIPPED: (?:no (?:C|JavaScript) files|excel\/(?:tools\/addin\.mjs|manifest\.xml) \(added by the add-in build row\))/);
   assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|if .*command -v|if .*rustup target/);
 });
 
@@ -244,21 +246,136 @@ test('Given release.yml, when read, then the trigger, permissions, jobs and pins
   assert.match(text, /^name: release$/m);
   assert.match(text, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\n/m);
   assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.doesNotMatch(text, /secrets\./);
-  const [top, jobs] = text.split(/^jobs:\n/m);
-  assert.doesNotMatch(top, /id-token/);
+  assert.deepEqual(text.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.doesNotMatch(text, /id-token|crates-io-auth-action/);
+  const [, jobs] = text.split(/^jobs:\n/m);
   const [check, publish] = jobs.split(/^ {2}publish-crate:\n/m);
   assert.match(check, /^ {2}check:\n/);
-  assert.doesNotMatch(check, /id-token|environment/);
+  assert.doesNotMatch(check, /secrets\.|environment/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write\n/m);
-  assert.match(publish, /^ {6}- uses: rust-lang\/crates-io-auth-action@[0-9a-f]{40} # v1\.0\.6\n {8}id: auth\n {8}if: steps\.exists\.outputs\.found == 'false'$/m);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal(text.split('id-token: write').length, 2);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {4}steps:\n/m);
+  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   const uses = text.split('\n').filter((line) => /^\s*-?\s*uses:/.test(line));
   assert.ok(uses.length > 0);
   for (const line of uses) assert.match(line, /uses: [\w.\/-]+@[0-9a-f]{40} # v\S+$/);
 });
+
+// Record setup commands without downloads or changes to the host.
+function setupCommands(contents) {
+  return temporary((dir) => {
+    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'cargo']) {
+      writeFileSync(join(dir, tool), '#!/bin/bash\nprintf "%s" "${0##*/}"\nprintf " <%s>" "$@"\nprintf "\\n"\n', { mode: 0o755 });
+    }
+    const result = spawnSync('/bin/bash', ['-c', contents], {
+      env: { PATH: dir }, encoding: 'utf8', timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  });
+}
+const setup = readFileSync(resolve('.github/workflows/gate-setup.sh'), 'utf8');
+const ci = readFileSync(resolve('.github/workflows/ci.yml'), 'utf8');
+const providers = {
+  'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
+  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', wine: 'wine',
+  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
+  ruff: 'ruff', tsc: 'typescript', gofumpt: 'mvdan.cc/gofumpt',
+  goimports: 'golang.org/x/tools/cmd/goimports', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
+  'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
+};
+// These commands come from Ubuntu 24.04, not from language package installers.
+const runnerTools = new Set([
+  'awk', 'basename', 'bash', 'cat', 'cmp', 'cp', 'cut', 'diff', 'dirname', 'env', 'find',
+  'git', 'grep', 'mkdir', 'mktemp', 'nice', 'perl', 'podchecker', 'printf', 'prove',
+  'python3', 'rm', 'sed', 'sort', 'tail', 'tar', 'test',
+]);
+
+function checkSetup(contents, gateText = gate, workflow = ci) {
+  const commands = setupCommands(contents);
+  const has = (name) => assert.ok(commands.includes(`<${name}>`), `setup must provide ${name}`);
+  const pythonPin = (name) => assert.match(commands,
+    new RegExp(`<${name}==[0-9]+\\.[0-9]+\\.[0-9]+>`), `setup must pin ${name}`);
+  const toolBlock = gateText.match(/for tool in ([\s\S]*?); do\n  require_tool/);
+  assert.ok(toolBlock, 'gate declares its required tools');
+  for (const tool of toolBlock[1].replaceAll('\\\n', ' ').trim().split(/\s+/)) {
+    if (runnerTools.has(tool)) continue;
+    if (tool === 'cargo' || tool === 'rustup') {
+      assert.match(workflow, /rustup toolchain install \d+\.\d+\.\d+ .*--component clippy,rustfmt/,
+        `workflow must provide ${tool}`);
+    } else if (tool === 'node' || tool === 'go') {
+      assert.match(workflow, new RegExp(`${tool}-version: ['"]?\\d+\\.\\d+\\.\\d+`),
+        `workflow must pin ${tool}`);
+    } else {
+      assert.ok(providers[tool], `no setup provider for ${tool}`);
+      const provider = providers[tool];
+      assert.ok(commands.includes(`<${provider}>`) || commands.includes(`<${provider}==`)
+        || commands.includes(`<${provider}@`), `setup must provide ${tool} (${provider})`);
+    }
+  }
+  for (const name of ['ruff', 'miss_hit']) pythonPin(name);
+  for (const match of gateText.matchAll(/python3 -c 'import (\w+)'/g)) pythonPin(match[1]);
+  // venv needs ensurepip, which Ubuntu packages separately from Python.
+  has('python3-venv');
+  has('libffi-platypus-perl');
+  has('libtest2-suite-perl');
+  for (const target of gateText.match(/for target in ([^;]+); do/)[1].split(/\s+/)) has(target);
+  for (const component of ['clippy', 'rustfmt']) assert.ok(workflow.includes(component), component);
+  for (const name of ['typescript', ...Object.values(providers).filter((value) => value.includes('/'))]) {
+    assert.match(commands, new RegExp(`<${name.replaceAll('.', '\\.')}@v?\\d+\\.\\d+\\.\\d+>`),
+      `setup must pin ${name}`);
+  }
+  // The root lock covers capi and wasm. pyo3 is excluded from that workspace.
+  for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    const lock = manifest.replace('Cargo.toml', 'Cargo.lock');
+    assert.ok(readFileSync(resolve(lock), 'utf8').includes('version ='), lock);
+    assert.ok(commands.split('\n').some((line) => line.startsWith('cargo <fetch> <--locked>')
+      && (manifest === 'Cargo.toml' ? !line.includes('<--manifest-path>')
+        : line.includes(`<--manifest-path> <${manifest}>`))), `setup must fetch ${lock}`);
+  }
+}
+
+test('Given all gate prerequisites, when setup runs, then tools are pinned and both locks are fetched', () => {
+  checkSetup(setup);
+});
+for (const name of new Set(['maturin', 'pytest', 'ruff', 'miss_hit', 'python3-venv',
+  'libffi-platypus-perl', 'libtest2-suite-perl', ...targets, ...Object.values(providers)])) {
+  test(`Given ${name} removed from setup, when coverage is checked, then it fails and names the tool`, () => {
+    assert.throws(() => checkSetup(setup.replaceAll(name, 'removed-provider')),
+      (error) => {
+        assert.ok(error.message.includes(name), error.message);
+        return true;
+      });
+  });
+}
+test('Given the pyo3 fetch removed, when coverage is checked, then it names its lockfile', () => {
+  assert.throws(() => checkSetup(setup.split('\n').filter((line) => !line.includes('python/pyo3')).join('\n')),
+    /setup must fetch python\/pyo3\/Cargo.lock/);
+});
+test('Given a new gate tool, when setup coverage is checked, then it names the missing provider', () => {
+  assert.throws(() => checkSetup(setup, gate.replace('for tool in c++', 'for tool in new-tool c++')),
+    /no setup provider for new-tool/);
+});
+
+for (const workflow of ['ci.yml', 'release.yml']) {
+  test(`Given ${workflow}, when gate setup is checked, then it supplies all prerequisites`, () => {
+    checkSetup(setup, gate, readFileSync(resolve('.github/workflows', workflow), 'utf8'));
+  });
+}
+test('Given a new Python module, when setup coverage is checked, then it names the missing pin', () => {
+  assert.throws(() => checkSetup(setup, gate + "\npython3 -c 'import missing_module'\n"),
+    /setup must pin missing_module/);
+});
+
+for (const name of ['maturin', 'pytest', 'ruff', 'miss_hit']) {
+  test(`Given unpinned ${name}, when setup coverage is checked, then it names the missing pin`, () => {
+    assert.throws(() => checkSetup(setup.replace(new RegExp(`${name}==[0-9.]+`), name)),
+      (error) => error.message.includes(`setup must pin ${name}`)
+        || error.message.includes(`(${name})`));
+  });
+}

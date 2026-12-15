@@ -1,0 +1,7 @@
+name = "ricemath_paraxial"
+description = "Native Ada paraxial optics types and value errors"
+version = "0.1.2"
+licenses = "MIT OR Apache-2.0"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice"]
+project-files = ["ricemath_paraxial.gpr"]

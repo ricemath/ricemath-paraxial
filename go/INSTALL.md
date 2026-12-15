@@ -16,7 +16,7 @@ go get ricemath.com/paraxial@latest
 Or get a fixed version:
 
 ```sh
-go get ricemath.com/paraxial@v0.1.1
+go get ricemath.com/paraxial@v0.1.2
 ```
 
 Import the package:

@@ -158,14 +158,14 @@ func check(t replaySink, ok bool, detail ...any) {
 	}
 }
 
-func replayModule[T Float](t *testing.T, call func(string, []T) ([]T, error), names, variants string, rows, errors []int) {
+func replayModule[T Float](t *testing.T, call func(string, []T) ([]T, error), names, variants string, rows, errorRows []int) {
 	for i, name := range strings.Fields(names) {
 		file, fields := "fixtures/values", strings.Fields(variants)[i]
 		if strings.Contains(fields, "/") {
 			file, fields = fields, ""
 		}
 		r := replay(t, file, name, fields, func(a []T) ([]T, error) { return call(name, a) })
-		check(t, r.Rows == rows[i] && r.ErrorRows == errors[i], name, r)
+		check(t, r.Rows == rows[i] && r.ErrorRows == errorRows[i], name, r)
 	}
 }
 
@@ -187,7 +187,7 @@ func TestReplayHelpers(t *testing.T) {
 	check(t, near(field("c", abcd(matrix([]float64{1, 2, 3, 4}))), 3, 0) && len(matrices([]float32{1, 0, 0, 1, 2, 0, 0, 2})) == 2 && len(args[float32]("-")) == 0 && near(ray([]float32{3, 4}).Slope, float32(4), 0), "structured helpers")
 }
 
-func replayTable[T Float](file string) (string, [][]string) {
+func replayTable[T Float](file string) (name string, all [][]string) {
 	if is32[T]() {
 		file += "_f32"
 	}
