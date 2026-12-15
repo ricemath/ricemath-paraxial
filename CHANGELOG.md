@@ -4,9 +4,13 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Add optional AVX2 batch kernels with runtime detection under feature `simd`.
+- Add optional ARM64 NEON batch kernels under feature `simd`. The gate lints and tests them with the emulator.
+  Results keep scalar bits. Builds without `std` use scalar kernels.
+
 - Add Rust batch APIs for Rayleigh range and divergence half-angle.
 - Check slice lengths before writes and retain each scalar lane result.
-- Report the current batch kernel as `scalar`.
+- Report the current batch kernel as `scalar`, `avx2` or `neon`.
 
 - Plain-language pages for the library and for each function.
 - A list of the languages that are under construction.
