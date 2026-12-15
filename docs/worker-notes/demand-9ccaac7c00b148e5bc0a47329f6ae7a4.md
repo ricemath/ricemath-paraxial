@@ -23,3 +23,4 @@ The gate stopped at Wine because /run/user/1000 is read-only. I will rerun the u
 The repeated gate caught the repository-wide lint baseline rule. I removed the new exception: examples now run with constant arguments from a test-owned temporary subfolder, which is cleaned after the test. I will rerun the gate with the writable Wine runtime directory.
 No lint exception remains. The repository baseline check, Go linter, and all Go tests pass; the final gate rerun has passed Rust and C again.
 The final rerun passed all Go checks with zero lint issues, including race tests, cross builds, and the standalone module. Python and PyO3 tests passed again.
+The rerun passed the Python wheel and Perl distribution tests. MATLAB tests are finishing; Wine will use the writable runtime directory when the XLL harness starts.
