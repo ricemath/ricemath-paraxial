@@ -147,6 +147,12 @@ fn fixture_bits_errors_lengths_and_boundaries() {
     {
         expected = "avx2";
     }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    let mut expected = expected;
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if !cfg!(feature = "std") || std::env::var_os("RICEMATH_PARAXIAL_FORCE_SCALAR").is_none() {
+        expected = "neon";
+    }
     assert_eq!(batch_kernel(), expected);
 }
 
@@ -159,6 +165,7 @@ fn check_beams<T: Bits>() {
     );
 }
 
+// Not for aarch64: under the emulator the test binary cannot start itself.
 #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
 #[test]
 fn forced_scalar_replays_batch_cases() {
