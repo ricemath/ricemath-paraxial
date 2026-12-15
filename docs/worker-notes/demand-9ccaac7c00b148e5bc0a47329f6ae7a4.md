@@ -11,3 +11,4 @@ All 56 runnable examples match their documented output; the focused documentatio
 The example runner needs one narrowly scoped Go security-lint exception because its source path is temporary; the comment explains that it passes a test-owned path without a shell. I also clarified slope conventions and the special StopShiftSeidel error.
 The complete pure-Go test suite passed. The documentation checks now also reject each missing field, missing example blocks, broken index links, and banned text without relying on another failure.
 The final Go suite and linter pass after the negative-check fixes. The gate has passed the Rust workspace tests and documentation examples; it is now checking no_std and language bindings.
+- 2026-12-15T02:07:17Z launcher: no commit for 61 s; 568 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-9ccaac7c00b148e5bc0a47329f6ae7a4.md, go/README.md, go/docs_test.go.
