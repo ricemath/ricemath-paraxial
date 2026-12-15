@@ -21,17 +21,7 @@ is
        and Is_Finite (M.B)
        and Is_Finite (M.C)
        and Is_Finite (M.D));
-   generic
-      type Value is private;
-      with package Results is new Result_Types (Value);
-   function Failure (E : Error) return Results.Result;
-   function Failure (E : Error) return Results.Result
-   is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
    package Math is new Real_Math (Real, Types);
-   function Bad_Q is new Failure (Complex, Complex_Results);
-   function Bad_W is new Failure (Waist, Waist_Results);
-   function Bad_S is new Failure (Real, Scalar_Results);
-   function Bad_D is new Failure (Distances, Distance_Results);
    function Law (M : Ray_Matrix; Q : Complex) return Complex_Results.Result;
    function Law (M : Ray_Matrix; Q : Complex) return Complex_Results.Result is
       NR             : constant Real := M.A * Q.Re + M.B;
@@ -41,7 +31,7 @@ is
       R, Den, Re, Im : Real;
    begin
       if abs DR <= Zero and abs DI <= Zero then
-         return Bad_Q (None ("C q + D is zero"));
+         return Complex_Results.Fail (None ("C q + D is zero"));
       end if;
       if abs DR >= abs DI then
          R := DI / DR;
@@ -55,7 +45,7 @@ is
          Im := (NI * R - NR) / Den;
       end if;
       if not (Is_Finite (Re) and Is_Finite (Im)) then
-         return Bad_Q (Nonfinite);
+         return Complex_Results.Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, (Re, Im));
    end Law;
@@ -63,14 +53,17 @@ is
      (M : Ray_Matrix; Q : Complex) return Complex_Results.Result is
    begin
       if not Finite (M) then
-         return Bad_Q (Invalid ("m", "each element must be finite"));
+         return
+           Complex_Results.Fail (Invalid ("m", "each element must be finite"));
       end if;
       if not (Is_Finite (Q.Re) and Is_Finite (Q.Im)) then
-         return Bad_Q (Invalid ("q", "both parts must be finite"));
+         return
+           Complex_Results.Fail (Invalid ("q", "both parts must be finite"));
       end if;
       if Q.Im <= Zero then
          return
-           Bad_Q (Invalid ("q", "the imaginary part must be greater than 0"));
+           Complex_Results.Fail
+             (Invalid ("q", "the imaginary part must be greater than 0"));
       end if;
       return Law (M, Q);
    end Transform_Q;
@@ -81,7 +74,8 @@ is
       ZR, Radius : Real;
    begin
       if not Finite (M) then
-         return Bad_W (Invalid ("m", "each element must be finite"));
+         return
+           Waist_Results.Fail (Invalid ("m", "each element must be finite"));
       end if;
       if not (Is_Finite (W.Radius) and W.Radius > Zero) then
          return
@@ -90,32 +84,35 @@ is
                 ("waist", "the radius must be finite and greater than 0"));
       end if;
       if not Is_Finite (W.Position) then
-         return Bad_W (Invalid ("waist", "the position must be finite"));
+         return
+           Waist_Results.Fail
+             (Invalid ("waist", "the position must be finite"));
       end if;
       if not (Is_Finite (Wavelength) and Wavelength > Zero) then
-         return Bad_W (Positive_Fault ("wavelength", Wavelength));
+         return Waist_Results.Fail (Positive_Fault ("wavelength", Wavelength));
       end if;
       if not (Is_Finite (Index_In) and Index_In > Zero) then
-         return Bad_W (Positive_Fault ("index_in", Index_In));
+         return Waist_Results.Fail (Positive_Fault ("index_in", Index_In));
       end if;
       if not (Is_Finite (Index_Out) and Index_Out > Zero) then
-         return Bad_W (Positive_Fault ("index_out", Index_Out));
+         return Waist_Results.Fail (Positive_Fault ("index_out", Index_Out));
       end if;
       ZR := ((Pi * Index_In) * W.Radius) * (W.Radius / Wavelength);
       declare
          Q : constant Complex_Results.Result := Law (M, (-W.Position, ZR));
       begin
          if not Q.Success then
-            return Bad_W (Q.Failure);
+            return Waist_Results.Fail (Q.Failure);
          end if;
          if Q.Value.Im <= Zero then
             return
-              Bad_W (None ("the output q has no positive imaginary part"));
+              Waist_Results.Fail
+                (None ("the output q has no positive imaginary part"));
          end if;
          Radius :=
            Math.Sqrt (Wavelength / (Pi * Index_Out)) * Math.Sqrt (Q.Value.Im);
          if not (Is_Finite (Radius) and Is_Finite (-Q.Value.Re)) then
-            return Bad_W (Nonfinite);
+            return Waist_Results.Fail (Nonfinite);
          end if;
          return (True, No_Value, 0, 0, (Radius, -Q.Value.Re));
       end;
@@ -150,7 +147,7 @@ is
       Norm := Math.Hypot (X, A + B);
       V := (Two * A / Norm) * (Two * B / Norm);
       if not Is_Finite (V) then
-         return Bad_S (Nonfinite);
+         return Scalar_Results.Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, Minimum (V, One));
    end Mode_Overlap;
@@ -161,26 +158,32 @@ is
       F0, X, D1, D2 : Real;
    begin
       if not (Is_Finite (Waist_In) and Waist_In > Zero) then
-         return Bad_D (Positive_Fault ("waist_in", Waist_In));
+         return Distance_Results.Fail (Positive_Fault ("waist_in", Waist_In));
       end if;
       if not (Is_Finite (Waist_Out) and Waist_Out > Zero) then
-         return Bad_D (Positive_Fault ("waist_out", Waist_Out));
+         return
+           Distance_Results.Fail (Positive_Fault ("waist_out", Waist_Out));
       end if;
       if not (Is_Finite (Focal_Length) and Focal_Length > Zero) then
-         return Bad_D (Positive_Fault ("focal_length", Focal_Length));
+         return
+           Distance_Results.Fail
+             (Positive_Fault ("focal_length", Focal_Length));
       end if;
       if not (Is_Finite (Wavelength) and Wavelength > Zero) then
-         return Bad_D (Positive_Fault ("wavelength", Wavelength));
+         return
+           Distance_Results.Fail (Positive_Fault ("wavelength", Wavelength));
       end if;
       if not (Is_Finite (Index) and Index > Zero) then
-         return Bad_D (Positive_Fault ("index", Index));
+         return Distance_Results.Fail (Positive_Fault ("index", Index));
       end if;
       F0 := ((Pi * Index) * Waist_In) * (Waist_Out / Wavelength);
       if not Is_Finite (F0) then
-         return Bad_D (Nonfinite);
+         return Distance_Results.Fail (Nonfinite);
       end if;
       if Focal_Length < F0 then
-         return Bad_D (None ("focal length is below the matching threshold"));
+         return
+           Distance_Results.Fail
+             (None ("focal length is below the matching threshold"));
       end if;
       X :=
         Math.Sqrt (Focal_Length - F0)
@@ -189,7 +192,7 @@ is
       D1 := Focal_Length + (Waist_In / Waist_Out) * X;
       D2 := Focal_Length + (Waist_Out / Waist_In) * X;
       if not (Is_Finite (D1) and Is_Finite (D2)) then
-         return Bad_D (Nonfinite);
+         return Distance_Results.Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, (D1, D2));
    end Mode_Matching_Distances;

@@ -19,15 +19,6 @@ is
        and Is_Finite (M.B)
        and Is_Finite (M.C)
        and Is_Finite (M.D));
-   generic
-      type Value is private;
-      with package Results is new Result_Types (Value);
-   function Failure (E : Error) return Results.Result;
-   function Failure (E : Error) return Results.Result
-   is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
-   function Bad_C is new Failure (Types.Cardinal_Points, Cardinal_Results);
-   function Bad_I is new Failure (Image, Image_Results);
-   function Bad_M is new Failure (Ray_Matrix, Matrix_Results);
    function Cardinal_Points
      (M : Ray_Matrix; Index_In, Index_Out : Real)
       return Cardinal_Results.Result
@@ -36,17 +27,21 @@ is
       V : Types.Cardinal_Points;
    begin
       if not Finite (M) then
-         return Bad_C (Invalid ("m", "each element must be finite"));
+         return
+           Cardinal_Results.Fail
+             (Invalid ("m", "each element must be finite"));
       end if;
       if not (Is_Finite (Index_In) and Index_In > Zero) then
-         return Bad_C (Positive_Fault ("index_in", Index_In));
+         return Cardinal_Results.Fail (Positive_Fault ("index_in", Index_In));
       end if;
       if not (Is_Finite (Index_Out) and Index_Out > Zero) then
-         return Bad_C (Positive_Fault ("index_out", Index_Out));
+         return
+           Cardinal_Results.Fail (Positive_Fault ("index_out", Index_Out));
       end if;
       if abs M.C <= Zero then
          return
-           Bad_C (None ("an afocal system has no finite cardinal points"));
+           Cardinal_Results.Fail
+             (None ("an afocal system has no finite cardinal points"));
       end if;
       R := Index_In / Index_Out;
       V :=
@@ -65,7 +60,7 @@ is
               and Is_Finite (V.Front_Nodal_Point)
               and Is_Finite (V.Back_Nodal_Point))
       then
-         return Bad_C (Nonfinite);
+         return Cardinal_Results.Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, V);
    end Cardinal_Points;
@@ -76,19 +71,21 @@ is
       V   : Image;
    begin
       if not Finite (M) then
-         return Bad_I (Invalid ("m", "each element must be finite"));
+         return
+           Image_Results.Fail (Invalid ("m", "each element must be finite"));
       end if;
       if not Is_Finite (Object_Distance) then
-         return Bad_I (Invalid ("object_distance", "must be finite"));
+         return
+           Image_Results.Fail (Invalid ("object_distance", "must be finite"));
       end if;
       Den := M.C * Object_Distance + M.D;
       if abs Den <= Zero then
-         return Bad_I (None ("the image is at infinity"));
+         return Image_Results.Fail (None ("the image is at infinity"));
       end if;
       V :=
         (-(M.A * Object_Distance + M.B) / Den, (M.A * M.D - M.B * M.C) / Den);
       if not (Is_Finite (V.Distance) and Is_Finite (V.Magnification)) then
-         return Bad_I (Nonfinite);
+         return Image_Results.Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, V);
    end System_Image;
@@ -100,22 +97,28 @@ is
       M          : Ray_Matrix;
    begin
       if not Is_Finite (Power) then
-         return Bad_M (Invalid ("power", "must be finite"));
+         return Matrix_Results.Fail (Invalid ("power", "must be finite"));
       end if;
       if not Is_Finite (Front_Principal_Point) then
-         return Bad_M (Invalid ("front_principal_point", "must be finite"));
+         return
+           Matrix_Results.Fail
+             (Invalid ("front_principal_point", "must be finite"));
       end if;
       if not Is_Finite (Back_Principal_Point) then
-         return Bad_M (Invalid ("back_principal_point", "must be finite"));
+         return
+           Matrix_Results.Fail
+             (Invalid ("back_principal_point", "must be finite"));
       end if;
       if not (Is_Finite (Index_In) and Index_In > Zero) then
-         return Bad_M (Positive_Fault ("index_in", Index_In));
+         return Matrix_Results.Fail (Positive_Fault ("index_in", Index_In));
       end if;
       if not (Is_Finite (Index_Out) and Index_Out > Zero) then
-         return Bad_M (Positive_Fault ("index_out", Index_Out));
+         return Matrix_Results.Fail (Positive_Fault ("index_out", Index_Out));
       end if;
       if abs Power <= Zero then
-         return Bad_M (None ("zero power does not determine a finite matrix"));
+         return
+           Matrix_Results.Fail
+             (None ("zero power does not determine a finite matrix"));
       end if;
       R := Index_In / Index_Out;
       C := -Power / Index_Out;
@@ -123,7 +126,7 @@ is
       D := R + C * Front_Principal_Point;
       M := (A, (A * D - R) / C, C, D);
       if not Finite (M) then
-         return Bad_M (Nonfinite);
+         return Matrix_Results.Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, M);
    end Matrix_From_Cardinal;

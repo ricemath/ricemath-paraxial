@@ -53,6 +53,10 @@ is
                Failure : Error (Kind, Name_Length, Reason_Length);
          end case;
       end record;
+      function Fail (E : Error) return Result
+      is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
+      function Ok (V : Value_Type) return Result
+      is ((True, No_Value, 0, 0, V));
    end Result_Types;
 
    generic

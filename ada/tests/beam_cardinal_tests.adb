@@ -26,88 +26,65 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    is ((True, No_Value, 0, 0, V & Vector'(1 .. 7 - V'Length => 0.0)));
    function Bad (E : Error) return Results.Result
    is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
-   subtype SR is B.Scalar_Results.Result;
-   subtype CR is C.Cardinal_Results.Result;
+   generic
+      type Item is private;
+      with package R is new Result_Types (Item);
+      with function Fields (V : Item) return Vector;
+   function Pack (V : R.Result) return Results.Result;
+   function Pack (V : R.Result) return Results.Result
+   is (if V.Success then Good (Fields (V.Value)) else Bad (V.Failure));
+   function Fields (V : Complex) return Vector
+   is ([V.Re, V.Im]);
+   function Fields (V : Waist) return Vector
+   is ([V.Radius, V.Position]);
+   function Fields (V : Real) return Vector
+   is ([V]);
+   function Fields (V : B.Distances) return Vector
+   is ([V.First, V.Second]);
+   function Fields (V : Image) return Vector
+   is ([V.Distance, V.Magnification]);
+   function Fields (V : Ray_Matrix) return Vector
+   is ([V.A, V.B, V.C, V.D]);
+   function Fields (V : T.Cardinal_Points) return Vector
+   is ([V.Power,
+        V.Front_Focal_Point,
+        V.Back_Focal_Point,
+        V.Front_Principal_Point,
+        V.Back_Principal_Point,
+        V.Front_Nodal_Point,
+        V.Back_Nodal_Point]);
+   function To_Output is new Pack (Complex, B.Complex_Results, Fields);
+   function To_Output is new Pack (Waist, B.Waist_Results, Fields);
+   function To_Output is new Pack (Real, B.Scalar_Results, Fields);
+   function To_Output is new Pack (B.Distances, B.Distance_Results, Fields);
+   function To_Output is new Pack (Image, C.Image_Results, Fields);
+   function To_Output is new Pack (Ray_Matrix, C.Matrix_Results, Fields);
+   function To_Output is new
+     Pack (T.Cardinal_Points, C.Cardinal_Results, Fields);
    function Evaluate (Name : String; A : Vector) return Results.Result;
    function Evaluate (Name : String; A : Vector) return Results.Result is
       M : constant Ray_Matrix := (A (1), A (2), A (3), A (4));
    begin
-      if Name = QL then
-         declare
-            R : constant B.Complex_Results.Result :=
-              B.Transform_Q (M, (A (5), A (6)));
-         begin
-            return
-              (if R.Success
-               then Good ([R.Value.Re, R.Value.Im])
-               else Bad (R.Failure));
-         end;
-      elsif Name = WA then
-         declare
-            R : constant B.Waist_Results.Result :=
-              B.Waist_After_System (M, (A (5), A (6)), A (7), A (8), A (9));
-         begin
-            return
-              (if R.Success
-               then Good ([R.Value.Radius, R.Value.Position])
-               else Bad (R.Failure));
-         end;
-      elsif Name = OV then
-         declare
-            R : constant SR := B.Mode_Overlap ((A (1), A (2)), (A (3), A (4)));
-         begin
-            return
-              (if R.Success
-               then Good ([R.Value, R.Value])
-               else Bad (R.Failure));
-         end;
-      elsif Name = MM then
-         declare
-            R : constant B.Distance_Results.Result :=
-              B.Mode_Matching_Distances (A (1), A (2), A (3), A (4), A (5));
-         begin
-            return
-              (if R.Success
-               then Good ([R.Value.First, R.Value.Second])
-               else Bad (R.Failure));
-         end;
-      elsif Name = CP then
-         declare
-            R : constant CR := C.Cardinal_Points (M, A (5), A (6));
-         begin
-            if not R.Success then
-               return Bad (R.Failure);
-            end if;
-            return
-              Good
-                ([R.Value.Power,
-                  R.Value.Front_Focal_Point,
-                  R.Value.Back_Focal_Point,
-                  R.Value.Front_Principal_Point,
-                  R.Value.Back_Principal_Point,
-                  R.Value.Front_Nodal_Point,
-                  R.Value.Back_Nodal_Point]);
-         end;
-      elsif Name = SI then
-         declare
-            R : constant C.Image_Results.Result := C.System_Image (M, A (5));
-         begin
-            return
-              (if R.Success
-               then Good ([R.Value.Distance, R.Value.Magnification])
-               else Bad (R.Failure));
-         end;
-      else
-         declare
-            R : constant C.Matrix_Results.Result :=
-              C.Matrix_From_Cardinal (A (1), A (2), A (3), A (4), A (5));
-         begin
-            return
-              (if R.Success
-               then Good ([R.Value.A, R.Value.B, R.Value.C, R.Value.D])
-               else Bad (R.Failure));
-         end;
-      end if;
+      return
+        (if Name = QL
+         then To_Output (B.Transform_Q (M, (A (5), A (6))))
+         elsif Name = WA
+         then
+           To_Output
+             (B.Waist_After_System (M, (A (5), A (6)), A (7), A (8), A (9)))
+         elsif Name = OV
+         then To_Output (B.Mode_Overlap ((A (1), A (2)), (A (3), A (4))))
+         elsif Name = MM
+         then
+           To_Output
+             (B.Mode_Matching_Distances (A (1), A (2), A (3), A (4), A (5)))
+         elsif Name = CP
+         then To_Output (C.Cardinal_Points (M, A (5), A (6)))
+         elsif Name = SI
+         then To_Output (C.System_Image (M, A (5)))
+         else
+           To_Output
+             (C.Matrix_From_Cardinal (A (1), A (2), A (3), A (4), A (5))));
    end Evaluate;
    function Convert (A : Number_Array) return Vector
    is ([for V of A => From_F64 (V)]);
