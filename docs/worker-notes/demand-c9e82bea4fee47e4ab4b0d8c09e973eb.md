@@ -2,3 +2,5 @@ I will inspect the plan and existing Ada beam/cardinal work.
 I will add or repair Ada fixture replay and ports of the Rust tests first.
 I will preserve Rust checks, arithmetic order, and error fields in the Ada packages.
 I will run focused Ada tests and tools/gate.sh, and record any limits here.
+The merged work already has beam/cardinal packages and replay tests; the library builds. I am checking missing Rust properties and runtime replay behavior before changing implementation.
+The existing replay covers all seven functions, but several Rust property cases and cross-precision checks are absent. I will extend the Ada tests and preserve the existing API and fixture files.
