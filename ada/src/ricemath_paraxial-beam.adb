@@ -4,24 +4,10 @@ package body Ricemath_Paraxial.Beam
   with SPARK_Mode => Off
 is
    use Types;
-   function Invalid (Name, Reason : String) return Error
-   is ((Invalid_Input, Name'Length, Reason'Length, Reason, Name));
-   function Positive_Fault (Name : String; V : Real) return Error
-   is (Invalid
-         (Name,
-          (if Is_Finite (V)
-           then "must be greater than 0"
-           else "must be finite")));
-   function None (Reason : String) return Error
-   is ((No_Value, 0, Reason'Length, Reason));
+   package Math is new Real_Math (Real, Types);
+   use Math;
    Nonfinite : constant Error :=
      None ("a field of the result is not a finite value of the type");
-   function Finite (M : Ray_Matrix) return Boolean
-   is (Is_Finite (M.A)
-       and Is_Finite (M.B)
-       and Is_Finite (M.C)
-       and Is_Finite (M.D));
-   package Math is new Real_Math (Real, Types);
    function Law (M : Ray_Matrix; Q : Complex) return Complex_Results.Result;
    function Law (M : Ray_Matrix; Q : Complex) return Complex_Results.Result is
       NR             : constant Real := M.A * Q.Re + M.B;
@@ -50,11 +36,12 @@ is
       return (True, No_Value, 0, 0, (Re, Im));
    end Law;
    function Transform_Q
-     (M : Ray_Matrix; Q : Complex) return Complex_Results.Result is
+     (M : Ray_Matrix; Q : Complex) return Complex_Results.Result
+   is
+      E : constant Error := Check_Matrix (M);
    begin
-      if not Finite (M) then
-         return
-           Complex_Results.Fail (Invalid ("m", "each element must be finite"));
+      if E.Reason_Length > 0 then
+         return Complex_Results.Fail (E);
       end if;
       if not (Is_Finite (Q.Re) and Is_Finite (Q.Im)) then
          return
@@ -72,30 +59,15 @@ is
       return Waist_Results.Result
    is
       ZR, Radius : Real;
+      E          : constant Error :=
+        Check_Matrix (M)
+        or Check_Waist (W)
+        or Check ("wavelength", Wavelength)
+        or Check ("index_in", Index_In)
+        or Check ("index_out", Index_Out);
    begin
-      if not Finite (M) then
-         return
-           Waist_Results.Fail (Invalid ("m", "each element must be finite"));
-      end if;
-      if not (Is_Finite (W.Radius) and W.Radius > Zero) then
-         return
-           Bad_W
-             (Invalid
-                ("waist", "the radius must be finite and greater than 0"));
-      end if;
-      if not Is_Finite (W.Position) then
-         return
-           Waist_Results.Fail
-             (Invalid ("waist", "the position must be finite"));
-      end if;
-      if not (Is_Finite (Wavelength) and Wavelength > Zero) then
-         return Waist_Results.Fail (Positive_Fault ("wavelength", Wavelength));
-      end if;
-      if not (Is_Finite (Index_In) and Index_In > Zero) then
-         return Waist_Results.Fail (Positive_Fault ("index_in", Index_In));
-      end if;
-      if not (Is_Finite (Index_Out) and Index_Out > Zero) then
-         return Waist_Results.Fail (Positive_Fault ("index_out", Index_Out));
+      if E.Reason_Length > 0 then
+         return Waist_Results.Fail (E);
       end if;
       ZR := ((Pi * Index_In) * W.Radius) * (W.Radius / Wavelength);
       declare
@@ -122,13 +94,13 @@ is
    begin
       if not Is_Finite (Q1.Re) or not Is_Finite (Q1.Im) or Q1.Im <= Zero then
          return
-           Bad_S
+           Scalar_Results.Fail
              (Invalid
                 ("q1", "finite parts and positive imaginary part required"));
       end if;
       if not Is_Finite (Q2.Re) or not Is_Finite (Q2.Im) or Q2.Im <= Zero then
          return
-           Bad_S
+           Scalar_Results.Fail
              (Invalid
                 ("q2", "finite parts and positive imaginary part required"));
       end if;
@@ -156,25 +128,15 @@ is
       return Distance_Results.Result
    is
       F0, X, D1, D2 : Real;
+      E             : constant Error :=
+        Check ("waist_in", Waist_In)
+        or Check ("waist_out", Waist_Out)
+        or Check ("focal_length", Focal_Length)
+        or Check ("wavelength", Wavelength)
+        or Check ("index", Index);
    begin
-      if not (Is_Finite (Waist_In) and Waist_In > Zero) then
-         return Distance_Results.Fail (Positive_Fault ("waist_in", Waist_In));
-      end if;
-      if not (Is_Finite (Waist_Out) and Waist_Out > Zero) then
-         return
-           Distance_Results.Fail (Positive_Fault ("waist_out", Waist_Out));
-      end if;
-      if not (Is_Finite (Focal_Length) and Focal_Length > Zero) then
-         return
-           Distance_Results.Fail
-             (Positive_Fault ("focal_length", Focal_Length));
-      end if;
-      if not (Is_Finite (Wavelength) and Wavelength > Zero) then
-         return
-           Distance_Results.Fail (Positive_Fault ("wavelength", Wavelength));
-      end if;
-      if not (Is_Finite (Index) and Index > Zero) then
-         return Distance_Results.Fail (Positive_Fault ("index", Index));
+      if E.Reason_Length > 0 then
+         return Distance_Results.Fail (E);
       end if;
       F0 := ((Pi * Index) * Waist_In) * (Waist_Out / Wavelength);
       if not Is_Finite (F0) then

@@ -1,42 +1,26 @@
+with Ricemath_Paraxial.Real_Math;
+
 package body Ricemath_Paraxial.Cardinal
   with SPARK_Mode => Off
 is
    use Types;
-   function Invalid (Name, Reason : String) return Error
-   is ((Invalid_Input, Name'Length, Reason'Length, Reason, Name));
-   function Positive_Fault (Name : String; V : Real) return Error
-   is (Invalid
-         (Name,
-          (if Is_Finite (V)
-           then "must be greater than 0"
-           else "must be finite")));
-   function None (Reason : String) return Error
-   is ((No_Value, 0, Reason'Length, Reason));
+   package Math is new Real_Math (Real, Types);
+   use Math;
    Nonfinite : constant Error :=
      None ("a field of the result is not a finite value of the type");
-   function Finite (M : Ray_Matrix) return Boolean
-   is (Is_Finite (M.A)
-       and Is_Finite (M.B)
-       and Is_Finite (M.C)
-       and Is_Finite (M.D));
    function Cardinal_Points
      (M : Ray_Matrix; Index_In, Index_Out : Real)
       return Cardinal_Results.Result
    is
       R : Real;
       V : Types.Cardinal_Points;
+      E : constant Error :=
+        Check_Matrix (M)
+        or Check ("index_in", Index_In)
+        or Check ("index_out", Index_Out);
    begin
-      if not Finite (M) then
-         return
-           Cardinal_Results.Fail
-             (Invalid ("m", "each element must be finite"));
-      end if;
-      if not (Is_Finite (Index_In) and Index_In > Zero) then
-         return Cardinal_Results.Fail (Positive_Fault ("index_in", Index_In));
-      end if;
-      if not (Is_Finite (Index_Out) and Index_Out > Zero) then
-         return
-           Cardinal_Results.Fail (Positive_Fault ("index_out", Index_Out));
+      if E.Reason_Length > 0 then
+         return Cardinal_Results.Fail (E);
       end if;
       if abs M.C <= Zero then
          return
@@ -69,14 +53,11 @@ is
    is
       Den : Real;
       V   : Image;
+      E   : constant Error :=
+        Check_Matrix (M) or Check ("object_distance", Object_Distance, False);
    begin
-      if not Finite (M) then
-         return
-           Image_Results.Fail (Invalid ("m", "each element must be finite"));
-      end if;
-      if not Is_Finite (Object_Distance) then
-         return
-           Image_Results.Fail (Invalid ("object_distance", "must be finite"));
+      if E.Reason_Length > 0 then
+         return Image_Results.Fail (E);
       end if;
       Den := M.C * Object_Distance + M.D;
       if abs Den <= Zero then
@@ -95,25 +76,15 @@ is
    is
       R, C, A, D : Real;
       M          : Ray_Matrix;
+      E          : constant Error :=
+        Check ("power", Power, False)
+        or Check ("front_principal_point", Front_Principal_Point, False)
+        or Check ("back_principal_point", Back_Principal_Point, False)
+        or Check ("index_in", Index_In)
+        or Check ("index_out", Index_Out);
    begin
-      if not Is_Finite (Power) then
-         return Matrix_Results.Fail (Invalid ("power", "must be finite"));
-      end if;
-      if not Is_Finite (Front_Principal_Point) then
-         return
-           Matrix_Results.Fail
-             (Invalid ("front_principal_point", "must be finite"));
-      end if;
-      if not Is_Finite (Back_Principal_Point) then
-         return
-           Matrix_Results.Fail
-             (Invalid ("back_principal_point", "must be finite"));
-      end if;
-      if not (Is_Finite (Index_In) and Index_In > Zero) then
-         return Matrix_Results.Fail (Positive_Fault ("index_in", Index_In));
-      end if;
-      if not (Is_Finite (Index_Out) and Index_Out > Zero) then
-         return Matrix_Results.Fail (Positive_Fault ("index_out", Index_Out));
+      if E.Reason_Length > 0 then
+         return Matrix_Results.Fail (E);
       end if;
       if abs Power <= Zero then
          return
