@@ -19,3 +19,4 @@ Full gate continues through the remaining binding and build checks; waiting for 
 Full gate continues through the remaining binding and build checks; waiting for its final result.
 Full gate continues through the remaining binding and build checks; waiting for its final result.
 The gate stopped at Wine because /run/user/1000 is read-only. Rerunning with XDG_RUNTIME_DIR inside target/runtime; no repository code change is needed.
+Gate rerun continues with a writable Wine runtime directory; waiting for final validation.
