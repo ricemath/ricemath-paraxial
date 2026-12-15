@@ -110,7 +110,16 @@ fn lengths<T: Bits>(batch: Batch<T>) {
 fn fixture_bits_errors_lengths_and_boundaries() {
     check_beams::<f64>();
     check_beams::<f32>();
-    assert_eq!(batch_kernel(), "scalar");
+    let expected = "scalar";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    let mut expected = expected;
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2")
+        && std::env::var_os("RICEMATH_PARAXIAL_FORCE_SCALAR").is_none()
+    {
+        expected = "avx2";
+    }
+    assert_eq!(batch_kernel(), expected);
 }
 
 fn check_beams<T: Bits>() {
@@ -120,4 +129,15 @@ fn check_beams<T: Bits>() {
         divergence_half_angle,
         divergence_half_angle_batch,
     );
+}
+
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+#[test]
+fn forced_scalar_replays_batch_cases() {
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "fixture_bits_errors_lengths_and_boundaries"])
+        .env("RICEMATH_PARAXIAL_FORCE_SCALAR", "1")
+        .status()
+        .unwrap();
+    assert!(status.success());
 }
