@@ -60,7 +60,7 @@ await test("Given the example source, when documented, then its source block is 
 });
 
 interface Metadata {
-  functions: { id: string; parameters: { name: string }[] }[];
+  functions: { id: string; parameters: { name: string; dimensionality: string }[] }[];
 }
 
 type Callable = (...args: (number | number[][])[]) => number | number[][];
@@ -120,7 +120,17 @@ function format(result: number | number[][]): string {
 
 await test("Given the page, when read, then it has the user-page layout and no internal text", (): void => {
   const document = readFileSync(documentUrl, "utf8");
-  const order = ["# ", "**Languages:**", "## Install", "## Quick start", "## Functions"];
+  assert.ok(document.startsWith("# ricemath-paraxial for Excel\n"), "page starts with its title");
+  assert.match(
+    document.split("\n")[2] ?? "",
+    /\[Excel\]\(https:\/\/github\.com\/ricemath\/ricemath-paraxial\/blob\/main\/docs\/excel\.md\)/,
+    "the language bar links Excel to this page",
+  );
+  const order = [
+    "# ", "**Languages:**", "## About", "## Install", "## Quick start", "## Functions",
+    "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help",
+    "## Technical notes",
+  ];
   let at = -1;
   for (const part of order) {
     const next = document.indexOf(part, at + 1);
@@ -142,11 +152,10 @@ await test("Given the page, when read, then it has the user-page layout and no i
     "the page marker is the last line",
   );
   assert.ok(document.includes("**[justanyone.com](https://justanyone.com)**"), "footer exists");
-  const body = document.split("\n## Technical notes")[0] ?? "";
   for (const banned of [
     "## Status",
     "## Why this route",
-    "## Lint and tests",
+    "Lint and tests",
     "PLAN.md",
     "dev-0",
     "mutants",
@@ -155,7 +164,7 @@ await test("Given the page, when read, then it has the user-page layout and no i
     "route X",
     "names no overlap",
   ])
-    assert.ok(!body.includes(banned), `banned text ${banned} is absent`);
+    assert.ok(!document.includes(banned), `banned text ${banned} is absent`);
   assert.doesNotMatch(document, /TODO/);
 });
 
@@ -167,6 +176,9 @@ await test("Given every public function, when documented, then it has all seven 
       assert.ok(section.includes(`**${field}:**`), `${fn.id} has ${field}`);
     assert.ok(section.includes("| Name | Type | Unit | Meaning | Limits |"), `${fn.id} table`);
     assert.ok(section.includes(`=PARAXIAL.${fn.id}(`), `${fn.id} Call`);
+    assert.doesNotMatch(section, /The result is a list of numbers/, `${fn.id} names its fields`);
+    if (fn.parameters.some((parameter): boolean => parameter.dimensionality === "matrix"))
+      assert.ok(section.includes("#VALUE!"), `${fn.id} explains a wrong-size range`);
     for (const parameter of fn.parameters)
       assert.ok(section.includes(`| \`${parameter.name}\` |`), `${fn.id}.${parameter.name}`);
     assert.ok(document.includes(`](#${fn.id.toLowerCase()})`), `${fn.id} is in the index`);
