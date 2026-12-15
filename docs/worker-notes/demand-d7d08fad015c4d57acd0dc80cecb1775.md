@@ -12,3 +12,5 @@ Consolidated cavity/Gaussian fixture replay into the existing beam/cardinal runn
 The common runner removes duplicate replay logic but total row additions still exceed 400 lines. Preserve coverage while checking the resulting refactor.
 Full gate reached XLL/Wine but failed because wineserver tried to create a directory under read-only /run/user/1000. Preparing a writable runtime directory for the next gate run.
 A writable XDG_RUNTIME_DIR did not change the Wine failure. The 400-line total remains unmet; finishing with a tested refactor rather than dropping API or coverage.
+The shared replay exposed an integer conversion regression at maximum mode orders; fixed it by retaining Long_Float fixture arguments until the integer cast, as in the original test.
+Final status: shared fixture runner and result completion are written; the 400-line budget is still not met. Full gate is blocked by Wine runtime permissions; gnatcheck is unavailable.
