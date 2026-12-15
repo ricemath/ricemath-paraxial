@@ -107,8 +107,10 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
            when 3      => Wrap (G.Wavefront_Curvature (A (1), A (2))),
            when 4      => Wrap (G.Gouy_Phase (A (1), A (2))),
            when 5      => Wrap (G.Divergence_Half_Angle (A (1), A (2), A (3))),
-           when 6      => Wrap (G.Waist_From_Beam (A (1), A (2), A (3), A (4))),
-           when 7      => Wrap (G.Rayleigh_Range_M2 (A (1), A (2), A (3), A (4))),
+           when 6      =>
+             Wrap (G.Waist_From_Beam (A (1), A (2), A (3), A (4))),
+           when 7      =>
+             Wrap (G.Rayleigh_Range_M2 (A (1), A (2), A (3), A (4))),
            when 8      =>
              Wrap (G.Divergence_Half_Angle_M2 (A (1), A (2), A (3), A (4))),
            when 9      =>
