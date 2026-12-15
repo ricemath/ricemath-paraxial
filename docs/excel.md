@@ -176,7 +176,14 @@ separators below use the English Excel locale; adapt them for your Excel locale.
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
-OUTPUT_PENDING
+Formula | Result (12 significant digits; spilled rows separated by ;)
+=PARAXIAL.PROPAGATION(0.5) | 1.00000000000, 0.500000000000, 0.00000000000, 1.00000000000
+=PARAXIAL.RAYLEIGH_RANGE(0.001,0.000001,1) | 3.14159265359
+=PARAXIAL.TRANSFORM_Q({1,0,-2,1},{0,1}) | -0.400000000000, 0.200000000000
+=PARAXIAL.CAVITY_WAIST(0.5,1,1,0.0000006328) | 0.000295330715056, 0.250000000000
+=PARAXIAL.THIN_LENS_IMAGE(0.5,1.5) | 0.750000000000, -0.500000000000
+=PARAXIAL.THIN_LENS(0) | #NUM! (focal_length: must not be 0)
+=PARAXIAL.GOUY_PHASE_HERMITE_GAUSS(1,1,0.5,0) | #VALUE! (: mode order out of range)
 ```
 
 ```ts
