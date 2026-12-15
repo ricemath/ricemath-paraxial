@@ -135,7 +135,7 @@ procedure Check_API with SPARK_Mode => Off is
       use Values;
       package Math is new Ricemath_Paraxial.Real_Math (Real, Values);
       use Math;
-      Pi_64   : constant Long_Float := 3.141592653589793;
+      Pi_64    : constant Long_Float := 3.141592653589793;
       Identity : constant Ray_Matrix := (One, Zero, Zero, One);
       package Results is new Result_Types (Ray_Matrix);
       Good     : constant Results.Result := (True, No_Value, 0, 0, Identity);
@@ -202,8 +202,7 @@ procedure Check_API with SPARK_Mode => Off is
       Assert (Hypot (NaN, Infinity) > Max, "hypot infinity beats NaN");
       Assert (Is_NaN (Hypot (NaN, 1.0)), "hypot NaN");
       Assert
-        (Is_Finite
-           (Hypot (Max / 4.0, Max / 4.0)),
+        (Is_Finite (Hypot (Max / 4.0, Max / 4.0)),
          "hypot without overflow of the squares");
       Assert
         (Same (Good.Value.A, Identity.A)

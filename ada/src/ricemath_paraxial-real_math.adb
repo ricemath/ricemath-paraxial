@@ -27,8 +27,10 @@ is
       --  Ada has no value for (0, 0) and no sign for Y = 0: IEEE gives
       --  0 or pi, with the sign of Y.
       Negative := One / Y < Zero;
-      Base := (if X < Zero or else (X = Zero and then One / X < Zero)
-               then Pi else Zero);
+      Base :=
+        (if X < Zero or else (X = Zero and then One / X < Zero)
+         then Pi
+         else Zero);
       return (if Negative then -Base else Base);
    end Atan2;
 
