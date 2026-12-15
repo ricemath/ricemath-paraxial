@@ -235,6 +235,40 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    end V;
    function Lens (F : Real) return Vector
    is ([1.0, 0.0, -1.0 / F, 1.0]);
+   --  Given Rust property cases, when transformed, then composition agrees.
+   procedure Product_Cases;
+   procedure Product_Cases is
+      type Cases is array (Positive range <>) of Vector (1 .. 4);
+      Inputs : constant Cases :=
+        [[0.5, 0.2, 0.3, 1.2], [-0.4, 2.0, -1.0, 0.25],
+         [1.5, -3.0, 0.0, 4.0], [0.1, 0.1, 10.0, 0.01]];
+      Step, Whole : Output;
+   begin
+      for A of Inputs loop
+         Step := V (QL, Lens (A (2)) & [A (3), A (4)]);
+         Step := V (QL, [1.0, A (1), 0.0, 1.0, Step (1), Step (2)]);
+         Whole := V
+           (QL, [1.0 - A (1) / A (2), A (1), -1.0 / A (2), 1.0,
+                 A (3), A (4)]);
+         Near (Whole, Step);
+      end loop;
+   end Product_Cases;
+   --  Given finite q, when det(m)<0, then transform_q keeps its signed Im.
+   procedure Signed_And_Ordered;
+   procedure Signed_And_Ordered is
+      R : constant Output := V (QL, [1.0, 0.0, 0.0, -1.0, 1.0, 2.0]);
+   begin
+      Near (R, [-1.0, -2.0, others => 0.0], 0.0);
+      Expect_Error (QL, [NaN, 0.0, 0.0, 1.0, NaN, 0.0], Invalid_Input, "m");
+      Expect_Error (WA, [1.0, 0.0, 0.0, 1.0, 0.0, NaN, 0.0, 0.0, 0.0],
+                    Invalid_Input, "waist");
+      Expect_Error (CP, [1.0, 0.0, 0.0, 1.0, 1.0, Infinity],
+                    Invalid_Input, "index_out");
+      for Z of Vector'(0.0, -0.0, Min_Positive) loop
+         Expect_Error (CP, [4.0, 0.0, Z, 1.0, 1.0, 1.0], No_Value);
+      end loop;
+      Expect_Error (CP, [1.0, 0.0, -2.0, 1.0, 1.0, Max], No_Value);
+   end Signed_And_Ordered;
    procedure Properties;
    procedure Properties is
       Q                      : constant Output :=
@@ -312,6 +346,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       Near (R, [Pi, Pi, others => 0.0], 0.0);
    end Cardinal_Properties;
 begin
+   Product_Cases;
+   Signed_And_Ordered;
    Properties;
    Cardinal_Properties;
    if Real'Machine_Mantissa = 24 then
