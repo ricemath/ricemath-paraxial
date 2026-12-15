@@ -80,16 +80,18 @@ is
       return (if F.Success then M.Trace_Ray (Sp, F.Value) else F);
    end Advance;
 
+   function All_Finite (A : Real_Array; Name : String) return Error
+   is (if (for all X of A => Is_Finite (X))
+       then None ("")
+       else Invalid (Name, "must be finite"));
+
    function Check_System
      (Curvatures, Indices, Gaps : Real_Array; Marginal, Chief : Ray)
       return Error is
    begin
-      for C of Curvatures loop
-         if not Is_Finite (C) then
-            return Invalid ("curvatures", "must be finite");
-         end if;
-      end loop;
-      if Indices'Length /= Curvatures'Length + 1 then
+      if not (for all C of Curvatures => Is_Finite (C)) then
+         return All_Finite (Curvatures, "curvatures");
+      elsif Indices'Length /= Curvatures'Length + 1 then
          return Invalid ("indices", "expected s + 1 indices");
       end if;
       for N of Indices loop
@@ -102,12 +104,10 @@ is
       if Gaps'Length /= Natural'Max (Curvatures'Length, 1) - 1 then
          return Invalid ("gaps", "expected s - 1 gaps, or none for s = 0");
       end if;
-      for G of Gaps loop
-         if not Is_Finite (G) then
-            return Invalid ("gaps", "must be finite");
-         end if;
-      end loop;
-      return Check_Ray ("marginal", Marginal) or Check_Ray ("chief", Chief);
+      return
+        All_Finite (Gaps, "gaps")
+        or Check_Ray ("marginal", Marginal)
+        or Check_Ray ("chief", Chief);
    end Check_System;
 
    function System_Seidel
