@@ -1,5 +1,6 @@
 with Ada.Characters.Handling;
 with Ada.Text_IO;
+with Ada.Strings.Unbounded;
 with Ricemath_Paraxial;
 
 --  Test I/O and IEEE number parsing are outside SPARK.
@@ -9,7 +10,6 @@ package body Fixture_Tables
 is
    function Split (Text : String; Separator : Character) return Fields.Vector;
    procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
-   procedure Check_Header (Data : Table);
 
    function Split (Text : String; Separator : Character) return Fields.Vector
    is
@@ -43,22 +43,12 @@ is
             Data.Columns := Parts;
          elsif Parts.Length /= Data.Columns.Length then
             raise Fixture_Error
-              with
-                "fixture line"
-                & Line'Image
-                & ": field count differs from header";
+              with "fixture line" & Line'Image & ": bad field count";
          else
             Data.Rows.Append (Parts);
          end if;
       end;
    end Add_Line;
-
-   procedure Check_Header (Data : Table) is
-   begin
-      if Data.Columns.Is_Empty then
-         raise Fixture_Error with "fixture has no header";
-      end if;
-   end Check_Header;
 
    function Parse (Text : String) return Table is
       Result : Table;
@@ -75,23 +65,23 @@ is
       if First <= Text'Last then
          Add_Line (Result, Text (First .. Text'Last), Line);
       end if;
-      Check_Header (Result);
+      if Result.Columns.Is_Empty then
+         raise Fixture_Error with "fixture has no header";
+      end if;
       return Result;
    end Parse;
 
    function Read (Path : String) return Table is
-      File   : Ada.Text_IO.File_Type;
-      Result : Table;
-      Line   : Positive := 1;
+      File : Ada.Text_IO.File_Type;
+      use Ada.Strings.Unbounded;
+      Text : Unbounded_String;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
-         Add_Line (Result, Ada.Text_IO.Get_Line (File), Line);
-         Line := Line + 1;
+         Append (Text, Ada.Text_IO.Get_Line (File) & ASCII.LF);
       end loop;
       Ada.Text_IO.Close (File);
-      Check_Header (Result);
-      return Result;
+      return Parse (To_String (Text));
    exception
       when others =>
          if Ada.Text_IO.Is_Open (File) then

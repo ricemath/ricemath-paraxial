@@ -12,21 +12,8 @@ is
      (Got              : Real;
       Oracle, Scale, K : Long_Float;
       Mirror           : Fixture_Tables.Optional_Number);
-   --  No defaults: variable-size error text uses the secondary stack.
-   type Outcome
-     (Success                    : Boolean;
-      Kind                       : Ricemath_Paraxial.Status_Kind;
-      Name_Length, Reason_Length : Natural)
-   is record
-      case Success is
-         when True =>
-            Value : Long_Float;
-
-         when False =>
-            Failure :
-              Ricemath_Paraxial.Error (Kind, Name_Length, Reason_Length);
-      end case;
-   end record;
+   package Results is new Ricemath_Paraxial.Result_Types (Long_Float);
+   subtype Outcome is Results.Result;
    type Report is record
       Rows, Error_Rows, X_Rows : Natural := 0;
    end record;

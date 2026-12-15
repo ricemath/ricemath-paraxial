@@ -31,31 +31,24 @@ is
       use Ricemath_Paraxial;
       Summary : Report;
       procedure Compare is new Check_Value (Real);
-      function Matches (Got : Outcome; Want : String) return Boolean;
-      function Matches (Got : Outcome; Want : String) return Boolean is
-      begin
-         if Got.Success then
-            return False;
-         elsif Want = "NoValue" then
-            return Got.Failure.Kind = No_Value;
-         else
-            return
-              Got.Failure.Kind = Invalid_Input
-              and then Want = "InvalidInput:" & Got.Failure.Name;
-         end if;
-      end Matches;
+      function Matches (Got : Outcome; Want : String) return Boolean
+      is (not Got.Success
+          and then (if Want = "NoValue"
+                    then Got.Failure.Kind = No_Value
+                    else
+                      Got.Failure.Kind = Invalid_Input
+                      and then Want = "InvalidInput:" & Got.Failure.Name));
    begin
       for Index in 1 .. Natural (Data.Rows.Length) loop
          if Cell (Data, Index, "function") = Name then
             Summary.Rows := Summary.Rows + 1;
             declare
+               function Field (Column : String) return String
+               is (Cell (Data, Index, Column));
                Got    : constant Outcome :=
-                 Evaluate
-                   (Cell (Data, Index, "variant"),
-                    Numbers (Cell (Data, Index, "args")));
-               Want   : constant String := Cell (Data, Index, "error");
-               Mirror : constant Optional_Number :=
-                 Optional (Cell (Data, Index, "x"));
+                 Evaluate (Field ("variant"), Numbers (Field ("args")));
+               Want   : constant String := Field ("error");
+               Mirror : constant Optional_Number := Optional (Field ("x"));
             begin
                if Want /= "-" then
                   Summary.Error_Rows := Summary.Error_Rows + 1;
@@ -67,9 +60,9 @@ is
                else
                   Compare
                     (Real (Got.Value),
-                     Number (Cell (Data, Index, "o")),
-                     Number (Cell (Data, Index, "scale")),
-                     Number (Cell (Data, Index, "k")),
+                     Number (Field ("o")),
+                     Number (Field ("scale")),
+                     Number (Field ("k")),
                      Mirror);
                   if Mirror.Present then
                      Summary.X_Rows := Summary.X_Rows + 1;

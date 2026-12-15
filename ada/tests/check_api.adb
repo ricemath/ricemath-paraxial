@@ -37,8 +37,6 @@ procedure Check_API with SPARK_Mode => Off is
       pragma Unreferenced (Test);
       use Fixture_Replay;
       function Evaluate
-        (Variant : String; Args : Fixture_Tables.Number_Array) return Outcome;
-      function Evaluate
         (Variant : String; Args : Fixture_Tables.Number_Array) return Outcome
       is
       begin
@@ -98,11 +96,9 @@ procedure Check_API with SPARK_Mode => Off is
            & Tab
            & "c"
            & ASCII.LF
-           & ""
            & Tab
            & "nan"
            & Tab
-           & ""
            & ASCII.LF);
    begin
       Assert
@@ -158,7 +154,6 @@ procedure Check_API with SPARK_Mode => Off is
       pragma Unreferenced (Test);
       procedure Check is new Fixture_Replay.Check_Value (Long_Float);
       procedure Check_32 is new Fixture_Replay.Check_Value (Float);
-      procedure Reject (Y, O, Scale, K : Long_Float);
       procedure Reject (Y, O, Scale, K : Long_Float) is
       begin
          Check (Y, O, Scale, K, Fixture_Tables.Optional ("-"));
