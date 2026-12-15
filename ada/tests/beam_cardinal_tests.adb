@@ -112,61 +112,63 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    function Is_Cavity (Name : String) return Boolean
    is (for some F in Function_Name =>
          Ada.Characters.Handling.To_Lower (F'Image) = Name);
-   function Evaluate_Cavity (N : String; A : Vector) return Results.Result;
-   function Evaluate_Cavity (N : String; A : Vector) return Results.Result is
+   function Evaluate_Cavity
+     (N : String; A : Number_Array) return Results.Result;
+   function Evaluate_Cavity
+     (N : String; A : Number_Array) return Results.Result
+   is
+      function V (I : Positive) return Real
+      is (Real (A (I)));
       function U (I : Positive) return Interfaces.Unsigned_32
       is (Interfaces.Unsigned_32 (A (I)));
    begin
       return
         (case Function_Name'Value (N) is
            when g_parameter               =>
-             Pack_Result (CC.G_Parameter (A (1), A (2))),
+             Pack_Result (CC.G_Parameter (V (1), V (2))),
            when cavity_waist              =>
-             Pack_Result (CC.Cavity_Waist (A (1), A (2), A (3), A (4))),
+             Pack_Result (CC.Cavity_Waist (V (1), V (2), V (3), V (4))),
            when mirror_spot_radii         =>
-             Pack_Result (CC.Mirror_Spot_Radii (A (1), A (2), A (3), A (4))),
+             Pack_Result (CC.Mirror_Spot_Radii (V (1), V (2), V (3), V (4))),
            when gouy_phase_one_pass       =>
-             Pack_Result (CC.Gouy_Phase_One_Pass (A (1), A (2), A (3))),
+             Pack_Result (CC.Gouy_Phase_One_Pass (V (1), V (2), V (3))),
            when round_trip_stability      =>
              Pack_Result
-               (CC.Round_Trip_Stability ((A (1), A (2), A (3), A (4)))),
+               (CC.Round_Trip_Stability ((V (1), V (2), V (3), V (4)))),
            when round_trip_q              =>
-             Pack_Result (CC.Round_Trip_Q ((A (1), A (2), A (3), A (4)))),
+             Pack_Result (CC.Round_Trip_Q ((V (1), V (2), V (3), V (4)))),
            when round_trip_gouy           =>
-             Pack_Result (CC.Round_Trip_Gouy ((A (1), A (2), A (3), A (4)))),
+             Pack_Result (CC.Round_Trip_Gouy ((V (1), V (2), V (3), V (4)))),
            when rayleigh_range            =>
-             Pack_Result (G.Rayleigh_Range (A (1), A (2), A (3))),
+             Pack_Result (G.Rayleigh_Range (V (1), V (2), V (3))),
            when beam_radius               =>
-             Pack_Result (G.Beam_Radius (A (1), A (2), A (3))),
+             Pack_Result (G.Beam_Radius (V (1), V (2), V (3))),
            when wavefront_curvature       =>
-             Pack_Result (G.Wavefront_Curvature (A (1), A (2))),
+             Pack_Result (G.Wavefront_Curvature (V (1), V (2))),
            when gouy_phase                =>
-             Pack_Result (G.Gouy_Phase (A (1), A (2))),
+             Pack_Result (G.Gouy_Phase (V (1), V (2))),
            when divergence_half_angle     =>
-             Pack_Result (G.Divergence_Half_Angle (A (1), A (2), A (3))),
+             Pack_Result (G.Divergence_Half_Angle (V (1), V (2), V (3))),
            when waist_from_beam           =>
-             Pack_Result (G.Waist_From_Beam (A (1), A (2), A (3), A (4))),
+             Pack_Result (G.Waist_From_Beam (V (1), V (2), V (3), V (4))),
            when rayleigh_range_m2         =>
-             Pack_Result (G.Rayleigh_Range_M2 (A (1), A (2), A (3), A (4))),
+             Pack_Result (G.Rayleigh_Range_M2 (V (1), V (2), V (3), V (4))),
            when divergence_half_angle_m2  =>
              Pack_Result
-               (G.Divergence_Half_Angle_M2 (A (1), A (2), A (3), A (4))),
+               (G.Divergence_Half_Angle_M2 (V (1), V (2), V (3), V (4))),
            when gouy_phase_hermite_gauss  =>
              Pack_Result
-               (G.Gouy_Phase_Hermite_Gauss (A (1), A (2), U (3), U (4))),
+               (G.Gouy_Phase_Hermite_Gauss (V (1), V (2), U (3), U (4))),
            when gouy_phase_laguerre_gauss =>
              Pack_Result
                (G.Gouy_Phase_Laguerre_Gauss
-                  (A (1), A (2), U (3), Interfaces.Integer_32 (A (4)))));
+                  (V (1), V (2), U (3), Interfaces.Integer_32 (A (4)))));
    end Evaluate_Cavity;
    function Evaluate (Name : String; A : Vector) return Results.Result;
    function Evaluate (Name : String; A : Vector) return Results.Result is
       function M return Ray_Matrix
       is ((A (1), A (2), A (3), A (4)));
    begin
-      if Cavity_Only then
-         return Evaluate_Cavity (Name, A);
-      end if;
       return
         (if Name = QL
          then Pack_Result (B.Transform_Q (M, (A (5), A (6))))
@@ -236,10 +238,32 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          and abs (F.Im - Q.Im) <= Bound,
          "round-trip fixed point");
    end Check_Fixed;
+   procedure Check_Overlap (Data : Table; Row : Positive; R : Results.Result);
+   procedure Check_Overlap (Data : Table; Row : Positive; R : Results.Result)
+   is
+      A         : constant Vector :=
+        Convert (Numbers (Cell (Data, Row, "args")));
+      Reverse_Q : constant Results.Result :=
+        Evaluate (OV, [A (3), A (4), A (1), A (2)]);
+      Self      : constant Results.Result :=
+        Evaluate (OV, [A (1), A (2), A (1), A (2)]);
+   begin
+      Assert
+        (Reverse_Q.Success and then Self.Success,
+         "overlap properties succeed");
+      Assert
+        (abs (R.Value (1) - Reverse_Q.Value (1)) <= 8.0 * Epsilon
+         and abs (Self.Value (1) - One) <= 8.0 * Epsilon
+         and R.Value (1) > Zero
+         and R.Value (1) <= One,
+         "overlap symmetry, identity and bounds");
+   end Check_Overlap;
    procedure Check_Row (Data : Table; Row : Positive; Name : String);
    procedure Check_Row (Data : Table; Row : Positive; Name : String) is
       R       : constant Results.Result :=
-        Evaluate (Name, Convert (Numbers (Cell (Data, Row, "args"))));
+        (if Cavity_Only
+         then Evaluate_Cavity (Name, Numbers (Cell (Data, Row, "args")))
+         else Evaluate (Name, Convert (Numbers (Cell (Data, Row, "args")))));
       Err     : constant String := Cell (Data, Row, "error");
       O       : constant Number_Array := Numbers (Cell (Data, Row, "o"));
       S       : constant Number_Array := Numbers (Cell (Data, Row, "scale"));
@@ -271,24 +295,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
             Index := 2;
          end if;
          if Name = OV then
-            declare
-               A         : constant Vector :=
-                 Convert (Numbers (Cell (Data, Row, "args")));
-               Reverse_Q : constant Results.Result :=
-                 Evaluate (OV, [A (3), A (4), A (1), A (2)]);
-               Self      : constant Results.Result :=
-                 Evaluate (OV, [A (1), A (2), A (1), A (2)]);
-            begin
-               Assert
-                 (Reverse_Q.Success and then Self.Success,
-                  "overlap properties succeed");
-               Assert
-                 (abs (R.Value (1) - Reverse_Q.Value (1)) <= 8.0 * Epsilon
-                  and abs (Self.Value (1) - One) <= 8.0 * Epsilon
-                  and R.Value (1) > Zero
-                  and R.Value (1) <= One,
-                  "overlap symmetry, identity and bounds");
-            end;
+            Check_Overlap (Data, Row, R);
          end if;
          if Name = MM then
             Check_Matching
