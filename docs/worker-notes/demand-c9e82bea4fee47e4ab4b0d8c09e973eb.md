@@ -19,3 +19,5 @@ Go race tests and benchmark checks pass. Cross-platform Go builds are in progres
 The full gate reran Ada successfully: build, formatting, eight SPARK proofs, and seven AUnit tests pass; gnatcheck is unavailable and skipped. Python tests pass, but the existing Python lint step reports two INP001 findings outside this task; the gate continues.
 Python pyo3 build, clippy, and 28 extension tests pass. The gate is testing the packaged wheel and remaining bindings; the two pre-existing Python namespace lint findings remain outside the authorized Ada scope.
 Wheel tests and all 20,420 Perl checks pass. MATLAB style, lint, metrics, and gateway lint pass; the gate is running Octave and Excel checks.
+Octave replay and rare-status decoding pass. The gate is checking the Windows XLL and Office.js add-in; no implementation defects were found in the merged Ada packages.
+The first full gate stopped at Wine: /run/user/1000 is read-only. I will rerun with XDG_RUNTIME_DIR set to a writable target directory; this changes no source or gate behavior.
