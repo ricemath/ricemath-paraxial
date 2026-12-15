@@ -77,12 +77,12 @@ pub fn divergence_half_angle_batch<T: Float>(
     kernel::run(inputs, output, divergence_half_angle, false)
 }
 
-/// The active batch kernel name: `"scalar"` or `"avx2"`.
+/// The active batch kernel name: `"scalar"`, `"avx2"` or `"neon"`.
 /// # Usage
 /// Use this to report the kernel used by the batch functions.
 /// # Examples
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_paraxial::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_paraxial::batch_kernel()));
 /// ```
 /// # See also
 /// [`rayleigh_range_batch`], [`divergence_half_angle_batch`].
@@ -90,7 +90,7 @@ pub fn divergence_half_angle_batch<T: Float>(
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") { "neon" } else { "avx2" };
     }
     "scalar"
 }
