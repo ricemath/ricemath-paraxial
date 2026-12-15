@@ -166,7 +166,9 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
    procedure Near (Got, Want : Real; Factor : Real := 64.0);
    procedure Near (Got, Want : Real; Factor : Real := 64.0) is
    begin
-      Assert (abs (Got - Want) <= Factor * Epsilon * abs Want, "property");
+      Assert
+        (abs (Got - Want) <= Factor * Epsilon * abs Want,
+         "property got" & Got'Image & " want" & Want'Image);
    end Near;
    --  Given the Rust Gaussian cases, when evaluated, then relations hold.
    procedure Gaussian_Properties;
