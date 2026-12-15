@@ -17,3 +17,4 @@ C examples and WebAssembly replay pass, including 6,658 bit-matched rows. The ga
 Go lint reports zero issues; its cache writes are unavailable in this checkout, but lint succeeds. The gate is running Go race tests and benchmarks.
 Go race tests and benchmark checks pass. Cross-platform Go builds are in progress; the focused Ada test results remain seven successes in 0.04 seconds.
 The full gate reran Ada successfully: build, formatting, eight SPARK proofs, and seven AUnit tests pass; gnatcheck is unavailable and skipped. Python tests pass, but the existing Python lint step reports two INP001 findings outside this task; the gate continues.
+Python pyo3 build, clippy, and 28 extension tests pass. The gate is testing the packaged wheel and remaining bindings; the two pre-existing Python namespace lint findings remain outside the authorized Ada scope.
