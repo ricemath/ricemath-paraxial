@@ -43,7 +43,9 @@ await test("Given the document, when the example runs, then every output line ag
   compareLines(expected, run.stdout);
   const changed = expected.split("\n");
   changed[1] = `${changed[1] ?? ""} changed`;
-  assert.throws((): void => compareLines(changed.join("\n"), run.stdout), /output line 2/);
+  assert.throws((): void => {
+    compareLines(changed.join("\n"), run.stdout);
+  }, /output line 2/);
 });
 
 await test("Given the example source, when documented, then its source block is exact", (): void => {
