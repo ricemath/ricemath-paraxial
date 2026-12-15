@@ -26,3 +26,4 @@ Full gate stopped at Wine: /run/user/1000 is read-only. Retry uses XDG_RUNTIME_D
 Wine ignores the writable XDG_RUNTIME_DIR here and still tries /run/user/1000; checked the harness directly. Ada tests pass after the final explanatory SPARK comment.
 Retry again reaches Ada successfully. Wine also fails with TMPDIR in target/, so the remaining whole-gate limitation is the sandbox runtime path.
 Corrected aggregate replay count: 964 Float rows plus 971 Long_Float rows equals 1,935; all pass. The 17 public functions and Ada tests are complete; whole-gate Wine execution is sandbox-blocked.
+The retry passed final Ada compilation, formatting, all SPARK checks and all eight AUnit suites. It is finishing the unchanged binding checks before the reproducible Wine blocker.
