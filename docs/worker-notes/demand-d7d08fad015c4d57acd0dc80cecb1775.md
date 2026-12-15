@@ -14,3 +14,4 @@ Integrated fixed-point properties into the existing normalized replay so extensi
 Focused AUnit passes all eight suites in under one second, including both precisions, all replay rows, fixed points, and HG/LG equivalence. Full gate continues.
 GNAT requires private forward specifications under its style gate; restored them. Shared package error contracts keep the port concise.
 Final focused build and all eight AUnit suites pass; formatting passes. Gate has passed Rust, no_std, ARM64 SIMD, and C replay checks.
+Gate reached Go race tests after successful wasm replay and Go lint; cache write warnings are environmental and lint reports zero issues.
