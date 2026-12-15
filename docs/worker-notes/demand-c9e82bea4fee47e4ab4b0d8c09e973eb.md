@@ -13,3 +13,4 @@ Review confirms public formulas, units, and error comments are present. The full
 This continuation adds fewer than 400 lines; the already merged packages remain unchanged. All current changes stay in Ada tests and the required worker note. The gate has passed lint and is running the existing Rust tests.
 Rust beam/cardinal tests and the full native Rust suite pass. The gate has also passed doctests and is checking ARM64 SIMD and the remaining language bindings.
 The gate passed no_std tests, Rust documentation, the microcontroller build, C fixture replay, and the C smoke test. It is continuing through binding examples and platform checks.
+C examples and WebAssembly replay pass, including 6,658 bit-matched rows. The gate is now checking Go; all changes remain verified by the focused Ada suite.
