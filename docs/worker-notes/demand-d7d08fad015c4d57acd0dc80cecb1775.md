@@ -12,3 +12,4 @@ Reduced repeated per-argument conversion in the fixture adapter; integer mode or
 Replaced the enum/name conversion with the existing indexed Fields vector and shortened cavity-only result wrappers.
 Restarted the focused checks after adapter edits finished, avoiding a build racing with source changes.
 The port remains above the 400-line task budget after consolidation; all fixture and property coverage is retained.
+Fixed the remaining wrapper references after the dispatch rename. Final validation is in progress; the 400-line limit is not met.

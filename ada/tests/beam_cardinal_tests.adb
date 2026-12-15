@@ -119,8 +119,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
              Wrap (CC.Mirror_Spot_Radii (A (1), A (2), A (3), A (4))),
            when 4      => Wrap (CC.Gouy_Phase_One_Pass (A (1), A (2), A (3))),
            when 11     =>
-             Pack_Result
-               (CC.Round_Trip_Stability ((A (1), A (2), A (3), A (4)))),
+             Wrap (CC.Round_Trip_Stability ((A (1), A (2), A (3), A (4)))),
            when 12     =>
              Wrap (CC.Round_Trip_Q ((A (1), A (2), A (3), A (4)))),
            when 13     =>
@@ -135,13 +134,11 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
            when 14     =>
              Wrap (G.Rayleigh_Range_M2 (A (1), A (2), A (3), A (4))),
            when 15     =>
-             Pack_Result
-               (G.Divergence_Half_Angle_M2 (A (1), A (2), A (3), A (4))),
+             Wrap (G.Divergence_Half_Angle_M2 (A (1), A (2), A (3), A (4))),
            when 16     =>
-             Pack_Result
-               (G.Gouy_Phase_Hermite_Gauss (A (1), A (2), U (3), U (4))),
+             Wrap (G.Gouy_Phase_Hermite_Gauss (A (1), A (2), U (3), U (4))),
            when 17     =>
-             Pack_Result
+             Wrap
                (G.Gouy_Phase_Laguerre_Gauss
                   (A (1), A (2), U (3), Interfaces.Integer_32 (Orders (4)))),
            when others => raise Fixture_Error);
