@@ -24,3 +24,4 @@ The first full gate stopped at Wine: /run/user/1000 is read-only. I will rerun w
 The second full gate is running with a writable Wine runtime directory. The first run verified Ada and all checks before the environment-only Wine failure.
 The cached gate rerun has passed Rust checks again. Waiting for binding checks to reach the Wine harness with the writable runtime setting.
 Ada build, formatting, and SPARK checks pass again in the gate rerun. Waiting for the remaining binding stages and the final gate status.
+The rerun passed all Python tests and wheel replay again. Perl and MATLAB checks are progressing; no further Ada changes are needed.
