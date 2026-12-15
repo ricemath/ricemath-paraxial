@@ -15,3 +15,4 @@ The final Go suite and linter pass after the negative-check fixes. The gate has 
 The gate passed no_std tests, microcontroller builds, optimized C checks, and C examples. No Go placeholder exists on the under-construction page, so that file needs no change.
 The gate passed all 51 C page examples and WebAssembly checks. It has reached Go build, formatting, and static analysis; the focused Go checks remain green.
 The gate passed Go lint with zero issues, all Go and cgo race tests, and benchmarks. It is checking cross builds and the standalone module before the remaining binding checks.
+Go cross builds and standalone-module tests passed. The gate continued into Python tests after reporting two existing INP001 Python lint findings outside this task's paths; I did not change those files.
