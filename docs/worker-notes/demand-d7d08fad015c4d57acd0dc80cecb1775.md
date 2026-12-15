@@ -18,3 +18,4 @@ All eight final AUnit suites passed, with no failed assertions or unexpected err
 The full gate is progressing through the repository checks. The final Ada implementation and both-precision tests remain unchanged.
 Full gate has passed Rust, SIMD, and C checks reached so far. Hand-off remains partial because the 400-line limit is unmet.
 The full gate passed all eight Ada AUnit suites, formatting and SPARK, and is now checking the Python bindings.
+The full gate has reached Perl checks after passing the Ada and Python checks. No test or fixture coverage was removed.
