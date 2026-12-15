@@ -5,27 +5,35 @@ package body Ricemath_Paraxial.Gaussian
 is
    use Types;
    use Math;
-   function Inputs (W, Lambda, N : Real) return Error
-   is (Check ("waist_radius", W)
-       or Check ("wavelength", Lambda)
-       or Check ("index", N));
-   function Inputs_M2 (W, Lambda, N, M2 : Real) return Error
-   is (Inputs (W, Lambda, N)
-       or Check ("m2", M2, False)
-       or (if M2 < One
-           then Invalid ("m2", "must be at least 1")
-           else None ("")));
-   function Rayleigh_Range (W, Lambda, N : Real) return Scalar_Results.Result
+   function Scale
+     (W, Lambda, N, M2 : Real; Divergence : Boolean)
+      return Scalar_Results.Result;
+   function Scale
+     (W, Lambda, N, M2 : Real; Divergence : Boolean)
+      return Scalar_Results.Result
    is
-      E : constant Error := Inputs (W, Lambda, N);
+      E : constant Error :=
+        Check ("waist_radius", W)
+        or Check ("wavelength", Lambda)
+        or Check ("index", N)
+        or Check ("m2", M2, False)
+        or (if M2 < One
+            then Invalid ("m2", "must be at least 1")
+            else None (""));
       K : Real;
    begin
       if E.Reason_Length > 0 then
          return Scalar_Results.Fail (E);
       end if;
       K := Pi * N;
-      return Value ((K * W) * (W / Lambda));
-   end Rayleigh_Range;
+      return
+        Value
+          (if Divergence
+           then (M2 * Lambda) / (K * W)
+           else ((K * W) * (W / Lambda)) / M2);
+   end Scale;
+   function Rayleigh_Range (W, Lambda, N : Real) return Scalar_Results.Result
+   is (Scale (W, Lambda, N, One, False));
    function Beam_Radius (W, ZR, Z : Real) return Scalar_Results.Result is
       E : constant Error :=
         Check ("waist_radius", W)
@@ -59,16 +67,7 @@ is
    end Gouy_Phase;
    function Divergence_Half_Angle
      (W, Lambda, N : Real) return Scalar_Results.Result
-   is
-      E : constant Error := Inputs (W, Lambda, N);
-      K : Real;
-   begin
-      if E.Reason_Length > 0 then
-         return Scalar_Results.Fail (E);
-      end if;
-      K := Pi * N;
-      return Value (Lambda / (K * W));
-   end Divergence_Half_Angle;
+   is (Scale (W, Lambda, N, One, True));
    function Waist_From_Beam
      (W, C, Lambda, N : Real) return Waist_Results.Result
    is
@@ -93,28 +92,10 @@ is
    end Waist_From_Beam;
    function Rayleigh_Range_M2
      (W, Lambda, N, M2 : Real) return Scalar_Results.Result
-   is
-      E : constant Error := Inputs_M2 (W, Lambda, N, M2);
-      K : Real;
-   begin
-      if E.Reason_Length > 0 then
-         return Scalar_Results.Fail (E);
-      end if;
-      K := Pi * N;
-      return Value (((K * W) * (W / Lambda)) / M2);
-   end Rayleigh_Range_M2;
+   is (Scale (W, Lambda, N, M2, False));
    function Divergence_Half_Angle_M2
      (W, Lambda, N, M2 : Real) return Scalar_Results.Result
-   is
-      E : constant Error := Inputs_M2 (W, Lambda, N, M2);
-      K : Real;
-   begin
-      if E.Reason_Length > 0 then
-         return Scalar_Results.Fail (E);
-      end if;
-      K := Pi * N;
-      return Value ((M2 * Lambda) / (K * W));
-   end Divergence_Half_Angle_M2;
+   is (Scale (W, Lambda, N, M2, True));
    function Gouy_Phase_Hermite_Gauss
      (ZR, Z : Real; M, N : Interfaces.Unsigned_32) return Scalar_Results.Result
    is
