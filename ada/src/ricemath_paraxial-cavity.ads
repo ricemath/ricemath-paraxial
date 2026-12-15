@@ -11,13 +11,22 @@ package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
    package Math is new Real_Math (Real, Types);
    package Scalar_Results renames Math.Scalar_Results;
    package Waist_Results renames Math.Waist_Results;
+   use Types;
+   use Math;
    package Complex_Results is new Result_Types (Types.Complex);
    type Spots is record
       First, Second : Real;
    end record;
    package Spot_Results is new Result_Types (Spots);
    --  g=1-L*c: dimensionless; L positive, c finite in inverse length.
-   function G_Parameter (L, C : Real) return Scalar_Results.Result;
+   function G_Parameter (L, C : Real) return Scalar_Results.Result
+   is ((declare
+          E : constant Error :=
+            Check ("length", L) or Check ("curvature", C, False);
+        begin
+          (if E.Reason_Length > 0
+           then Scalar_Results.Fail (E)
+           else Value (One - L * C))));
    --  w0=sqrt((lambda*L/pi)*sqrt(p*q)/abs(den)); z=L*g2*u1/den.
    --  p=g1*g2; q=1-p; den=g1+g2-2*p; u1=L*c1. Units: length.
    function Cavity_Waist

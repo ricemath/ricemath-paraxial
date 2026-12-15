@@ -5,3 +5,5 @@ Found 17 implemented functions and repeated dispatch/validation code; consolidat
 Shortened formula parameter names and started the focused Ada checks before further consolidation.
 Combined the four Gaussian scale functions under one checked formula helper; fixture bounds remain unchanged.
 The initial focused run passed all eight AUnit suites and SPARK; gnatcheck is not installed. Continuing to reduce dispatch overhead.
+Started the full gate with a writable Wine runtime directory; inlined simple checked functions to remove duplicate signatures.
+Inlined formulas need an Ada declare-expression syntax correction before the next focused run.

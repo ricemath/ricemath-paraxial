@@ -34,17 +34,6 @@ is
    end Scale;
    function Rayleigh_Range (W, Lambda, N : Real) return Scalar_Results.Result
    is (Scale (W, Lambda, N, One, False));
-   function Beam_Radius (W, ZR, Z : Real) return Scalar_Results.Result is
-      E : constant Error :=
-        Check ("waist_radius", W)
-        or Check ("rayleigh_range", ZR)
-        or Check ("z", Z, False);
-   begin
-      if E.Reason_Length > 0 then
-         return Scalar_Results.Fail (E);
-      end if;
-      return Value (W * Hypot (One, Z / ZR));
-   end Beam_Radius;
    function Wavefront_Curvature (ZR, Z : Real) return Scalar_Results.Result is
       E : constant Error :=
         Check ("rayleigh_range", ZR) or Check ("z", Z, False);
@@ -56,15 +45,6 @@ is
       H := Hypot (Z, ZR);
       return Value ((Z / H) / H);
    end Wavefront_Curvature;
-   function Gouy_Phase (ZR, Z : Real) return Scalar_Results.Result is
-      E : constant Error :=
-        Check ("rayleigh_range", ZR) or Check ("z", Z, False);
-   begin
-      if E.Reason_Length > 0 then
-         return Scalar_Results.Fail (E);
-      end if;
-      return Value (Atan2 (Z, ZR));
-   end Gouy_Phase;
    function Divergence_Half_Angle
      (W, Lambda, N : Real) return Scalar_Results.Result
    is (Scale (W, Lambda, N, One, True));
@@ -96,29 +76,4 @@ is
    function Divergence_Half_Angle_M2
      (W, Lambda, N, M2 : Real) return Scalar_Results.Result
    is (Scale (W, Lambda, N, M2, True));
-   function Gouy_Phase_Hermite_Gauss
-     (ZR, Z : Real; M, N : Interfaces.Unsigned_32) return Scalar_Results.Result
-   is
-      Phase : constant Scalar_Results.Result := Gouy_Phase (ZR, Z);
-   begin
-      if not Phase.Success then
-         return Phase;
-      end if;
-      return
-        Value (Real (Long_Float (M) + Long_Float (N) + 1.0) * Phase.Value);
-   end Gouy_Phase_Hermite_Gauss;
-   function Gouy_Phase_Laguerre_Gauss
-     (ZR, Z : Real; P : Interfaces.Unsigned_32; L : Interfaces.Integer_32)
-      return Scalar_Results.Result
-   is
-      Phase : constant Scalar_Results.Result := Gouy_Phase (ZR, Z);
-   begin
-      if not Phase.Success then
-         return Phase;
-      end if;
-      return
-        Value
-          (Real (2.0 * Long_Float (P) + abs Long_Float (L) + 1.0)
-           * Phase.Value);
-   end Gouy_Phase_Laguerre_Gauss;
 end Ricemath_Paraxial.Gaussian;

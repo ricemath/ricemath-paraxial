@@ -40,15 +40,6 @@ is
       end if;
       return (True, No_Value, 0, 0, (U1, G1, G2, P, Q, Den, Confocal));
    end Factors;
-   function G_Parameter (L, C : Real) return Scalar_Results.Result is
-      E : constant Error :=
-        Check ("length", L) or Check ("curvature", C, False);
-   begin
-      if E.Reason_Length > 0 then
-         return Scalar_Results.Fail (E);
-      end if;
-      return Value (One - L * C);
-   end G_Parameter;
    function Cavity_Waist (L, C1, C2, Lambda : Real) return Waist_Results.Result
    is
       R                : constant Term_Results.Result :=
