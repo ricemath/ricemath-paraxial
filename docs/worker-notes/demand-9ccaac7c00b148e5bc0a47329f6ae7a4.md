@@ -13,3 +13,4 @@ The complete pure-Go test suite passed. The documentation checks now also reject
 The final Go suite and linter pass after the negative-check fixes. The gate has passed the Rust workspace tests and documentation examples; it is now checking no_std and language bindings.
 - 2026-12-15T02:07:17Z launcher: no commit for 61 s; 568 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-9ccaac7c00b148e5bc0a47329f6ae7a4.md, go/README.md, go/docs_test.go.
 The gate passed no_std tests, microcontroller builds, optimized C checks, and C examples. No Go placeholder exists on the under-construction page, so that file needs no change.
+The gate passed all 51 C page examples and WebAssembly checks. It has reached Go build, formatting, and static analysis; the focused Go checks remain green.
