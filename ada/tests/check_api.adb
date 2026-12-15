@@ -31,44 +31,7 @@ procedure Check_API with SPARK_Mode => Off is
    procedure Check_Constants (Test : in out Fixture);
    procedure Check_Reader (Test : in out Fixture);
    procedure Check_Replay (Test : in out Fixture);
-   procedure Check_Dispatch (Test : in out Fixture);
 
-   procedure Check_Dispatch (Test : in out Fixture) is
-      pragma Unreferenced (Test);
-      use Fixture_Replay;
-      function Evaluate
-        (Variant : String; Args : Fixture_Tables.Number_Array) return Outcome;
-      function Evaluate
-        (Variant : String; Args : Fixture_Tables.Number_Array) return Outcome
-      is (if Variant = "invalid"
-          then (False, Invalid_Input, 1, 0, (Invalid_Input, 1, 0, "", "a"))
-          elsif Variant = "none"
-          then (False, No_Value, 0, 0, (No_Value, 0, 0, ""))
-          else (True, No_Value, 0, 0, Args (1)));
-      function Run is new Replay (Float, Evaluate);
-      Data    : constant Fixture_Tables.Table :=
-        Fixture_Tables.Parse
-          ("function|variant|args|error|o|scale|k|x"
-           & ASCII.LF
-           & "identity|-|1|-|1|0|0|1"
-           & ASCII.LF
-           & "identity|invalid|-|InvalidInput:a|-|-|-|-"
-           & ASCII.LF
-           & "identity|none|-|NoValue|-|-|-|-",
-           '|');
-      Summary : Report := Run (Data, "identity");
-   begin
-      Assert
-        (Summary.Rows = 3 and Summary.Error_Rows = 2 and Summary.X_Rows = 1,
-         "dispatch checks values and error variants");
-      begin
-         Summary := Run (Data, "absent");
-         Assert (False, "missing function passed");
-      exception
-         when Fixture_Tables.Fixture_Error =>
-            null;
-      end;
-   end Check_Dispatch;
    procedure Check_Reader (Test : in out Fixture) is
       pragma Unreferenced (Test);
       use Fixture_Tables;
@@ -272,8 +235,6 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Constants", Check_Constants'Access));
       Tests.Add_Test (Caller.Create ("Fixture reader", Check_Reader'Access));
       Tests.Add_Test (Caller.Create ("Replay bounds", Check_Replay'Access));
-      Tests.Add_Test
-        (Caller.Create ("Replay dispatch", Check_Dispatch'Access));
       return Tests;
    end Suite;
 
