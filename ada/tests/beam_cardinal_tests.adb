@@ -1,3 +1,4 @@
+with Ada.Characters.Handling;
 with AUnit.Assertions;  use AUnit.Assertions;
 with Fixture_Tables;    use Fixture_Tables;
 with Fixture_Replay;
@@ -23,18 +24,21 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    subtype Output is Vector (1 .. 7);
    package Outcomes is new Result_Types (Output);
    procedure Check is new Fixture_Replay.Check_Value (Real);
-   QL    : constant String := "transform_q";
-   WA    : constant String := "waist_after_system";
-   OV    : constant String := "mode_overlap";
-   MM    : constant String := "mode_matching_distances";
-   CP    : constant String := "cardinal_points";
-   SI    : constant String := "system_image";
-   MC    : constant String := "matrix_from_cardinal";
-   Names : constant Fixture_Tables.Fields.Vector :=
-     Parse
-       (QL & "|" & WA & "|" & OV & "|" & MM & "|" & CP & "|" & SI & "|" & MC,
-        '|')
-       .Columns;
+   type Operation is
+     (Transform_Q,
+      Waist_After_System,
+      Mode_Overlap,
+      Mode_Matching_Distances,
+      Cardinal_Points,
+      System_Image,
+      Matrix_From_Cardinal);
+   QL : constant Operation := Transform_Q;
+   WA : constant Operation := Waist_After_System;
+   OV : constant Operation := Mode_Overlap;
+   MM : constant Operation := Mode_Matching_Distances;
+   CP : constant Operation := Cardinal_Points;
+   SI : constant Operation := System_Image;
+   MC : constant Operation := Matrix_From_Cardinal;
    function Good (V : Vector) return Outcomes.Result
    is ((True, No_Value, 0, 0, V & Vector'(1 .. 7 - V'Length => 0.0)));
    generic
@@ -73,7 +77,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    function Pack is new Adapt (Image, C.Image_Results, Fields);
    function Pack is new Adapt (Ray_Matrix, C.Matrix_Results, Fields);
    function Pack is new Adapt (T.Cardinal_Points, C.Cardinal_Results, Fields);
-   function Evaluate (Name : String; A : Vector) return Outcomes.Result is
+   function Evaluate (Name : Operation; A : Vector) return Outcomes.Result is
       M : constant Ray_Matrix := (A (1), A (2), A (3), A (4));
    begin
       return
@@ -122,7 +126,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end;
       end loop;
    end Matching;
-   procedure Row_Check (Data : Table; Row : Positive; Name : String) is
+   procedure Row_Check (Data : Table; Row : Positive; Name : Operation) is
       A       : constant Vector :=
         Convert (Numbers (Cell (Data, Row, "args")));
       R       : constant Outcomes.Result := Evaluate (Name, A);
@@ -137,7 +141,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          else "");
       Idx     : Positive := 1;
    begin
-      Assert (R.Success = (Err = "-"), Name & Row'Image);
+      Assert (R.Success = (Err = "-"), Name'Image & Row'Image);
       if not R.Success then
          Assert
            ((Err = "NoValue" and R.Kind = No_Value)
@@ -145,7 +149,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
                      and then (R.Failure.Name = Err
                                or else "InvalidInput:" & R.Failure.Name
                                        = Err)),
-            Name & Row'Image & ": " & Display (R.Failure));
+            Name'Image & Row'Image & ": " & Display (R.Failure));
       else
          if Name = CP then
             Idx := Cardinal_Field'Pos (Cardinal_Field'Value (Variant)) + 1;
@@ -186,27 +190,26 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
              .Columns;
       end if;
       for Row in 1 .. Natural (Data.Rows.Length) loop
-         declare
-            Name : constant String := Cell (Data, Row, "function");
-         begin
-            if Names.Contains (Name) then
+         for Name in Operation loop
+            if Ada.Characters.Handling.To_Lower (Name'Image)
+              = Cell (Data, Row, "function")
+            then
                Count := Count + 1;
                Row_Check (Data, Row, Name);
             end if;
-         end;
+         end loop;
       end loop;
       Assert (Count = Expected, Path & " row count" & Count'Image);
    end Replay;
    procedure Near (Got, Want : Output; Bound : Real := 64.0 * Epsilon) is
    begin
-      for I in Got'Range loop
-         Assert
-           (abs (Got (I) - Want (I)) <= Bound * (1.0 + abs Want (I)),
-            "property field" & I'Image);
-      end loop;
+      Assert
+        ((for all I in Got'Range =>
+            abs (Got (I) - Want (I)) <= Bound * (1.0 + abs Want (I))),
+         "property fields");
    end Near;
    procedure Expect_Error
-     (Name : String; A : Vector; Kind : Status_Kind; Input : String := "")
+     (Name : Operation; A : Vector; Kind : Status_Kind; Input : String := "")
    is
       R : constant Outcomes.Result := Evaluate (Name, A);
    begin
@@ -214,12 +217,12 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
         (not R.Success
          and then R.Kind = Kind
          and then (Kind = No_Value or else R.Failure.Name = Input),
-         "error order: " & Name);
+         "error order: " & Name'Image);
    end Expect_Error;
-   function V (Name : String; A : Vector) return Output is
+   function V (Name : Operation; A : Vector) return Output is
       R : constant Outcomes.Result := Evaluate (Name, A);
    begin
-      Assert (R.Success, Name & " success");
+      Assert (R.Success, Name'Image & " success");
       return R.Value;
    end V;
    function Lens (F : Real) return Vector
