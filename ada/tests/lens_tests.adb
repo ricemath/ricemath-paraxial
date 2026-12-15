@@ -1,7 +1,6 @@
-with Beam_Cardinal_Tests;
+with Beam_Cardinal_Tests, Ricemath_Paraxial.Lens;
 with AUnit.Assertions;  use AUnit.Assertions;
 with Ricemath_Paraxial; use Ricemath_Paraxial;
-with Ricemath_Paraxial.Lens;
 --  Floating arithmetic is outside SPARK.
 
 package body Lens_Tests
