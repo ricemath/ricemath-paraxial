@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with AUnit.Assertions;  use AUnit.Assertions;
 with Fixture_Replay;
 with Fixture_Tables;    use Fixture_Tables;
@@ -15,21 +16,14 @@ is
    Marginal : constant Ray := (0.02, -0.03);
    Chief    : constant Ray := (0.01, 0.04);
    Bad      : constant Ray := (NaN, Infinity);
-   type Vector is array (Positive range <>) of Real;
 
    function Near (A, B, Bound : Real) return Boolean
    is (abs (A - B) <= Bound);
 
+   --  The first letter of the variant names the field.
    function Pick (R : T.Seidel_Sums; V : String) return Real
-   is (if V = "spherical"
-       then R.Spherical
-       elsif V = "coma"
-       then R.Coma
-       elsif V = "astigmatism"
-       then R.Astigmatism
-       elsif V = "petzval"
-       then R.Petzval
-       else R.Distortion);
+   is ((R.Spherical, R.Coma, R.Astigmatism, R.Petzval, R.Distortion)
+         (Ada.Strings.Fixed.Index ("scapd", V (V'First .. V'First))));
 
    --  Given surface_seidel fixture rows, when replayed, then values and
    --  error kinds and input names match.
