@@ -226,10 +226,17 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          and then (Kind = No_Value or else R.Failure.Name = Input),
          "error order: " & Name);
    end Expect_Error;
+   function Value (Name : String; A : Vector) return Output;
+   function Value (Name : String; A : Vector) return Output is
+      R : constant Results.Result := Evaluate (Name, A);
+   begin
+      Assert (R.Success, Name & " property requires success");
+      return R.Value;
+   end Value;
    procedure Properties;
    procedure Properties is
       Q                      : constant Output :=
-        Evaluate ("transform_q", [1.0, 0.0, 0.0, 1.0, -1.25, 0.5]).Value;
+        Value ("transform_q", [1.0, 0.0, 0.0, 1.0, -1.25, 0.5]);
       R, Step, Whole, Points : Output;
       Lens                   : Ray_Matrix;
       W, F                   : Real;
@@ -237,7 +244,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       Near (Q, [-1.25, 0.5, others => 0.0], 0.0);
       for D of Vector'(0.75, -0.5) loop
          Near
-           (Evaluate ("transform_q", [1.0, D, 0.0, 1.0, 0.25, 0.5]).Value,
+           (Value ("transform_q", [1.0, D, 0.0, 1.0, 0.25, 0.5]),
             [0.25 + D, 0.5, others => 0.0],
             0.0);
       end loop;
@@ -258,18 +265,15 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
               when others => 0.1);
          Lens := (1.0, 0.0, -1.0 / F, 1.0);
          R :=
-           Evaluate ("transform_q", [Lens.A, Lens.B, Lens.C, Lens.D, 0.3, 1.2])
-             .Value;
-         Step :=
-           Evaluate ("transform_q", [1.0, 0.5, 0.0, 1.0, R (1), R (2)]).Value;
+           Value ("transform_q", [Lens.A, Lens.B, Lens.C, Lens.D, 0.3, 1.2]);
+         Step := Value ("transform_q", [1.0, 0.5, 0.0, 1.0, R (1), R (2)]);
          Whole :=
-           Evaluate
-             ("transform_q", [1.0 + 0.5 * Lens.C, 0.5, Lens.C, 1.0, 0.3, 1.2])
-             .Value;
+           Value
+             ("transform_q", [1.0 + 0.5 * Lens.C, 0.5, Lens.C, 1.0, 0.3, 1.2]);
          Near (Whole, Step);
          W := 0.5;
          R :=
-           Evaluate
+           Value
              ("waist_after_system",
               [1.0,
                0.0,
@@ -279,16 +283,14 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
                0.0,
                Pi * W * W / abs F,
                1.0,
-               1.0])
-             .Value;
+               1.0]);
          Near
            (R,
             [W / Real (Long_Float'(1.4142135623730951)),
              abs F / 2.0,
              others => 0.0]);
          Points :=
-           Evaluate ("cardinal_points", [1.0, 0.0, -1.0 / F, 1.0, 1.0, 1.0])
-             .Value;
+           Value ("cardinal_points", [1.0, 0.0, -1.0 / F, 1.0, 1.0, 1.0]);
          Near (Points, [1.0 / F, -F, F, others => 0.0]);
       end loop;
    end Properties;
@@ -298,12 +300,9 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       M         : Ray_Matrix;
    begin
       for P of Vector'(-3.0, 0.125, 2.0) loop
-         R :=
-           Evaluate ("matrix_from_cardinal", [P, -0.25, 0.125, 1.0, 1.5])
-             .Value;
+         R := Value ("matrix_from_cardinal", [P, -0.25, 0.125, 1.0, 1.5]);
          M := (R (1), R (2), R (3), R (4));
-         Points :=
-           Evaluate ("cardinal_points", [M.A, M.B, M.C, M.D, 1.0, 1.5]).Value;
+         Points := Value ("cardinal_points", [M.A, M.B, M.C, M.D, 1.0, 1.5]);
          Assert (abs (Points (1) - P) <= 64.0 * Epsilon, "power round trip");
          Assert
            (abs (Points (4) + 0.25) <= 64.0 * Epsilon, "front round trip");
@@ -333,8 +332,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          "waist_in");
       Expect_Error
         ("mode_matching_distances", [Max, 1.0, 1.0, 1.0, 1.0], No_Value);
-      R :=
-        Evaluate ("mode_matching_distances", [1.0, 1.0, Pi, 1.0, 1.0]).Value;
+      R := Value ("mode_matching_distances", [1.0, 1.0, Pi, 1.0, 1.0]);
       Near (R, [Pi, Pi, others => 0.0], 0.0);
    end Cardinal_Properties;
 begin
