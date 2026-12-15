@@ -165,11 +165,8 @@ fn check_beams<T: Bits>() {
     );
 }
 
-#[cfg(all(
-    feature = "simd",
-    feature = "std",
-    any(target_arch = "x86_64", target_arch = "aarch64")
-))]
+// Not for aarch64: under the emulator the test binary cannot start itself.
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
 #[test]
 fn forced_scalar_replays_batch_cases() {
     let status = std::process::Command::new(std::env::current_exe().unwrap())
