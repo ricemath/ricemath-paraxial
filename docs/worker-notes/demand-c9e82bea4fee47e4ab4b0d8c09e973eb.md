@@ -26,3 +26,4 @@ The cached gate rerun has passed Rust checks again. Waiting for binding checks t
 Ada build, formatting, and SPARK checks pass again in the gate rerun. Waiting for the remaining binding stages and the final gate status.
 The rerun passed all Python tests and wheel replay again. Perl and MATLAB checks are progressing; no further Ada changes are needed.
 The second run passed Perl again and is completing Octave replay. The only first-run blocking error was Wine's runtime path; the writable path is set for the rerun.
+Octave passed again. The gate is now at the XLL cross-build and Wine harness, with XDG_RUNTIME_DIR pointing under target/.
