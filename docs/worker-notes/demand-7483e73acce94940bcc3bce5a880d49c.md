@@ -38,3 +38,4 @@ The second gate stopped at Wine: its default runtime directory under /run/user/1
 The focused Wine harness also failed on the same read-only runtime path despite XDG_RUNTIME_DIR. This is an environment limit. I will validate the remaining Excel steps separately and report that the full gate could not reach GATE GREEN here.
 The final gate attempt and separate Excel checks are being monitored. The Wine runtime restriction remains the known full-gate blocker; task documents and tests are complete.
 The final gate attempt and separate Excel checks are being monitored. The Wine runtime restriction remains the known full-gate blocker; task documents and tests are complete.
+The final gate attempt and separate Excel checks are being monitored. The Wine runtime restriction remains the known full-gate blocker; task documents and tests are complete.
