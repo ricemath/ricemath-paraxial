@@ -3,8 +3,6 @@
 package body Ricemath_Paraxial.Cavity
   with SPARK_Mode => Off
 is
-   use Types;
-   use Math;
    Nonfinite : constant Error :=
      None ("a field of the result is not a finite value of the type");
    type Terms is record

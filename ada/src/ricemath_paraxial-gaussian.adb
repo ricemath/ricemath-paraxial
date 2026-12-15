@@ -3,8 +3,6 @@
 package body Ricemath_Paraxial.Gaussian
   with SPARK_Mode => Off
 is
-   use Types;
-   use Math;
    function Scale
      (W, Lambda, N, M2 : Real; Divergence : Boolean)
       return Scalar_Results.Result;
