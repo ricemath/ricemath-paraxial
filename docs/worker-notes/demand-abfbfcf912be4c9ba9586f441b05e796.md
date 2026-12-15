@@ -24,3 +24,4 @@ Gate rerun continues with a writable Wine runtime directory; waiting for final v
 Gate rerun continues with a writable Wine runtime directory; waiting for final validation.
 Gate rerun continues with a writable Wine runtime directory; waiting for final validation.
 Wine ignores the XDG runtime override and still requires read-only /run/user/1000. Running the remaining Excel gate checks directly; full gate cannot reach its final line in this sandbox.
+Completed: all 49 examples and Quick start verified; shared page checker and self-test pass; all 45 Excel tests, strict types, lint, formatting, manifest and add-in build pass. Full gate attempted twice but Wine cannot write /run/user/1000; XLL UDF harness and rare-status decoder require a writable runtime environment.
