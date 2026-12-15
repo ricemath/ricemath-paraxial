@@ -531,7 +531,7 @@ begin
         ("tests/fixtures/values"
          & (if Real'Size = 32 then "_f32" else "")
          & ".tsv",
-         120);
+         (if Real'Size = 32 then 119 else 120));
       Replay
         ("tests/data/chromatic"
          & (if Real'Size = 32 then "_f32" else "")
