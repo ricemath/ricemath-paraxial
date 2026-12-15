@@ -23,3 +23,4 @@ Full gate passed all 20,420 Perl tests and MATLAB style/lint/metric checks; MATL
 MATLAB rare-status decoder passed; the gate continues its Octave replay and package tests. Ada implementation and focused checks remain green.
 Full gate stopped at Wine: /run/user/1000 is read-only. Retry uses XDG_RUNTIME_DIR in target/xll/runtime; no gate source change. All Ada checks passed.
 - 2026-12-15T07:13:10Z launcher: no commit for 61 s; 1094 s elapsed. Files changed so far: ada/src/ricemath_paraxial-cavity.adb, ada/src/ricemath_paraxial-cavity.ads, ada/src/ricemath_paraxial-gaussian.adb, ada/src/ricemath_paraxial-gaussian.ads, ada/tests/cavity_gaussian_tests.adb, ada/tests/cavity_gaussian_tests.ads, ada/tests/check_api.adb, docs/worker-notes/demand-d7d08fad015c4d57acd0dc80cecb1775.md.
+Wine ignores the writable XDG_RUNTIME_DIR here and still tries /run/user/1000; checked the harness directly. Ada tests pass after the final explanatory SPARK comment.
