@@ -1,1 +1,2 @@
 Start: check existing docs/ada.md, ada/alire.toml, examples, README, under-construction; fill gaps.
+- 2026-12-15T15:30:32Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-c3ecd86fb25e49e4b64ca4bb1b78348b.md.
