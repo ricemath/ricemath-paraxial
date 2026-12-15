@@ -50,7 +50,7 @@ procedure Check_API with SPARK_Mode => Off is
       Single;
       Double;
    end Check_Gaussian;
-   --  Given lens fixtures and Rust properties, when replayed, then both widths pass.
+   --  Given lens fixtures and properties, when replayed, then both widths pass.
    procedure Check_Lens (Test : in out Fixture);
    procedure Check_Lens (Test : in out Fixture) is
       pragma Unreferenced (Test);
