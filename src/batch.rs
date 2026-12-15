@@ -53,7 +53,7 @@ pub fn rayleigh_range_batch<T: Float>(
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     let inputs = [waist_radius, wavelength, index];
-    kernel::run(inputs, output, rayleigh_range)
+    kernel::run(inputs, output, rayleigh_range, true)
 }
 
 /// Far-field half-angles for independent beam inputs, in radians.
@@ -74,19 +74,23 @@ pub fn divergence_half_angle_batch<T: Float>(
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     let inputs = [waist_radius, wavelength, index];
-    kernel::run(inputs, output, divergence_half_angle)
+    kernel::run(inputs, output, divergence_half_angle, false)
 }
 
-/// The active batch kernel name: `"scalar"`.
+/// The active batch kernel name: `"scalar"` or `"avx2"`.
 /// # Usage
 /// Use this to report the kernel used by the batch functions.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_paraxial::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_paraxial::batch_kernel()));
 /// ```
 /// # See also
 /// [`rayleigh_range_batch`], [`divergence_half_angle_batch`].
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::available() {
+        return "avx2";
+    }
     "scalar"
 }
