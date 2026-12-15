@@ -43,15 +43,15 @@ procedure Check_API with SPARK_Mode => Off is
    procedure Check_Gaussian (Test : in out Fixture);
    procedure Check_Gaussian (Test : in out Fixture) is
       pragma Unreferenced (Test);
-      procedure Lens_32 is new Lens_Tests (Float);
-      procedure Lens_64 is new Lens_Tests (Long_Float);
+      package Lens_32 is new Lens_Tests (Float);
+      package Lens_64 is new Lens_Tests (Long_Float);
       procedure Single is new Gaussian_Tests (Float);
       procedure Double is new Gaussian_Tests (Long_Float);
    begin
       Single;
       Double;
-      Lens_32;
-      Lens_64;
+      Lens_32.Check;
+      Lens_64.Check;
    end Check_Gaussian;
    --  Given ordinary inputs, when widths differ, then results agree to 1e-5.
    procedure Check_Widths (Test : in out Fixture);
