@@ -5,7 +5,7 @@ generic
    with package Types is new Real_Types (Real);
    --  IEEE floating arithmetic is outside SPARK.
 package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
-   --  All inputs are finite. Length and wavelength are positive.
+   --  All inputs are finite. L and wavelength are positive.
    --  Bad inputs give Invalid_Input; nonfinite results give No_Value.
    --  An unstable cavity gives No_Value, except symmetric confocal mirrors.
    package Math is new Real_Math (Real, Types);
@@ -17,22 +17,19 @@ package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
    end record;
    package Spot_Results is new Result_Types (Spots);
    --  g=1-L*c: dimensionless; L positive, c finite in inverse length.
-   function G_Parameter
-     (Length, Curvature : Real) return Scalar_Results.Result;
+   function G_Parameter (L, C : Real) return Scalar_Results.Result;
    --  w0=sqrt((lambda*L/pi)*sqrt(p*q)/abs(den)); z=L*g2*u1/den.
    --  p=g1*g2; q=1-p; den=g1+g2-2*p; u1=L*c1. Units: length.
    function Cavity_Waist
-     (Length, Curvature_1, Curvature_2, Wavelength : Real)
-      return Waist_Results.Result;
+     (L, C1, C2, Lambda : Real) return Waist_Results.Result;
    --  w1=sqrt((lambda*L/pi)*sqrt(g2/(g1*q))); w2 swaps g1,g2.
    --  Radii: length; curvatures: inverse length; g=1-L*c; q=1-g1*g2.
    function Mirror_Spot_Radii
-     (Length, Curvature_1, Curvature_2, Wavelength : Real)
-      return Spot_Results.Result;
+     (L, C1, C2, Lambda : Real) return Spot_Results.Result;
    --  atan2(sqrt(1-g1*g2),sign(g1)*sqrt(g1*g2)): radians.
    --  L positive; curvatures finite in inverse length; g=1-L*c.
    function Gouy_Phase_One_Pass
-     (Length, Curvature_1, Curvature_2 : Real) return Scalar_Results.Result;
+     (L, C1, C2 : Real) return Scalar_Results.Result;
    --  t=(A+D)/2: dimensionless; B: length; C: inverse length; det=1.
    --  Invalid_Input: nonfinite m; No_Value: abs(t)>=1 or B=0.
    function Round_Trip_Stability

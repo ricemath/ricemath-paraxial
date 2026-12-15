@@ -15,118 +15,110 @@ is
        or (if M2 < One
            then Invalid ("m2", "must be at least 1")
            else None ("")));
-   function Rayleigh_Range
-     (Waist_Radius, Wavelength, Index : Real) return Scalar_Results.Result
+   function Rayleigh_Range (W, Lambda, N : Real) return Scalar_Results.Result
    is
-      E : constant Error := Inputs (Waist_Radius, Wavelength, Index);
+      E : constant Error := Inputs (W, Lambda, N);
       K : Real;
    begin
       if E.Reason_Length > 0 then
          return Scalar_Results.Fail (E);
       end if;
-      K := Pi * Index;
-      return Value ((K * Waist_Radius) * (Waist_Radius / Wavelength));
+      K := Pi * N;
+      return Value ((K * W) * (W / Lambda));
    end Rayleigh_Range;
-   function Beam_Radius
-     (Waist_Radius, Rayleigh_Range, Z : Real) return Scalar_Results.Result
-   is
+   function Beam_Radius (W, ZR, Z : Real) return Scalar_Results.Result is
       E : constant Error :=
-        Check ("waist_radius", Waist_Radius)
-        or Check ("rayleigh_range", Rayleigh_Range)
+        Check ("waist_radius", W)
+        or Check ("rayleigh_range", ZR)
         or Check ("z", Z, False);
    begin
       if E.Reason_Length > 0 then
          return Scalar_Results.Fail (E);
       end if;
-      return Value (Waist_Radius * Hypot (One, Z / Rayleigh_Range));
+      return Value (W * Hypot (One, Z / ZR));
    end Beam_Radius;
-   function Wavefront_Curvature
-     (Rayleigh_Range, Z : Real) return Scalar_Results.Result
-   is
+   function Wavefront_Curvature (ZR, Z : Real) return Scalar_Results.Result is
       E : constant Error :=
-        Check ("rayleigh_range", Rayleigh_Range) or Check ("z", Z, False);
+        Check ("rayleigh_range", ZR) or Check ("z", Z, False);
       H : Real;
    begin
       if E.Reason_Length > 0 then
          return Scalar_Results.Fail (E);
       end if;
-      H := Hypot (Z, Rayleigh_Range);
+      H := Hypot (Z, ZR);
       return Value ((Z / H) / H);
    end Wavefront_Curvature;
-   function Gouy_Phase (Rayleigh_Range, Z : Real) return Scalar_Results.Result
-   is
+   function Gouy_Phase (ZR, Z : Real) return Scalar_Results.Result is
       E : constant Error :=
-        Check ("rayleigh_range", Rayleigh_Range) or Check ("z", Z, False);
+        Check ("rayleigh_range", ZR) or Check ("z", Z, False);
    begin
       if E.Reason_Length > 0 then
          return Scalar_Results.Fail (E);
       end if;
-      return Value (Atan2 (Z, Rayleigh_Range));
+      return Value (Atan2 (Z, ZR));
    end Gouy_Phase;
    function Divergence_Half_Angle
-     (Waist_Radius, Wavelength, Index : Real) return Scalar_Results.Result
+     (W, Lambda, N : Real) return Scalar_Results.Result
    is
-      E : constant Error := Inputs (Waist_Radius, Wavelength, Index);
+      E : constant Error := Inputs (W, Lambda, N);
       K : Real;
    begin
       if E.Reason_Length > 0 then
          return Scalar_Results.Fail (E);
       end if;
-      K := Pi * Index;
-      return Value (Wavelength / (K * Waist_Radius));
+      K := Pi * N;
+      return Value (Lambda / (K * W));
    end Divergence_Half_Angle;
    function Waist_From_Beam
-     (Beam_Radius, Curvature, Wavelength, Index : Real)
-      return Waist_Results.Result
+     (W, C, Lambda, N : Real) return Waist_Results.Result
    is
       E                                 : constant Error :=
-        Check ("beam_radius", Beam_Radius)
-        or Check ("curvature", Curvature, False)
-        or Check ("wavelength", Wavelength)
-        or Check ("index", Index);
+        Check ("beam_radius", W)
+        or Check ("curvature", C, False)
+        or Check ("wavelength", Lambda)
+        or Check ("index", N);
       K, B, H, ZQ, ZR, Radius, Position : Real;
    begin
       if E.Reason_Length > 0 then
          return Waist_Results.Fail (E);
       end if;
-      K := Pi * Index;
-      B := (Wavelength / (K * Beam_Radius)) / Beam_Radius;
-      H := Hypot (Curvature, B);
-      ZQ := (Curvature / H) / H;
+      K := Pi * N;
+      B := (Lambda / (K * W)) / W;
+      H := Hypot (C, B);
+      ZQ := (C / H) / H;
       ZR := (B / H) / H;
-      Radius := Sqrt (Wavelength / K) * Sqrt (ZR);
+      Radius := Sqrt (Lambda / K) * Sqrt (ZR);
       Position := -ZQ;
       return Value (Waist'(Radius, Position));
    end Waist_From_Beam;
    function Rayleigh_Range_M2
-     (Waist_Radius, Wavelength, Index, M2 : Real) return Scalar_Results.Result
+     (W, Lambda, N, M2 : Real) return Scalar_Results.Result
    is
-      E : constant Error := Inputs_M2 (Waist_Radius, Wavelength, Index, M2);
+      E : constant Error := Inputs_M2 (W, Lambda, N, M2);
       K : Real;
    begin
       if E.Reason_Length > 0 then
          return Scalar_Results.Fail (E);
       end if;
-      K := Pi * Index;
-      return Value (((K * Waist_Radius) * (Waist_Radius / Wavelength)) / M2);
+      K := Pi * N;
+      return Value (((K * W) * (W / Lambda)) / M2);
    end Rayleigh_Range_M2;
    function Divergence_Half_Angle_M2
-     (Waist_Radius, Wavelength, Index, M2 : Real) return Scalar_Results.Result
+     (W, Lambda, N, M2 : Real) return Scalar_Results.Result
    is
-      E : constant Error := Inputs_M2 (Waist_Radius, Wavelength, Index, M2);
+      E : constant Error := Inputs_M2 (W, Lambda, N, M2);
       K : Real;
    begin
       if E.Reason_Length > 0 then
          return Scalar_Results.Fail (E);
       end if;
-      K := Pi * Index;
-      return Value ((M2 * Wavelength) / (K * Waist_Radius));
+      K := Pi * N;
+      return Value ((M2 * Lambda) / (K * W));
    end Divergence_Half_Angle_M2;
    function Gouy_Phase_Hermite_Gauss
-     (Rayleigh_Range, Z : Real; M, N : Interfaces.Unsigned_32)
-      return Scalar_Results.Result
+     (ZR, Z : Real; M, N : Interfaces.Unsigned_32) return Scalar_Results.Result
    is
-      Phase : constant Scalar_Results.Result := Gouy_Phase (Rayleigh_Range, Z);
+      Phase : constant Scalar_Results.Result := Gouy_Phase (ZR, Z);
    begin
       if not Phase.Success then
          return Phase;
@@ -135,11 +127,10 @@ is
         Value (Real (Long_Float (M) + Long_Float (N) + 1.0) * Phase.Value);
    end Gouy_Phase_Hermite_Gauss;
    function Gouy_Phase_Laguerre_Gauss
-     (Rayleigh_Range, Z : Real;
-      P                 : Interfaces.Unsigned_32;
-      L                 : Interfaces.Integer_32) return Scalar_Results.Result
+     (ZR, Z : Real; P : Interfaces.Unsigned_32; L : Interfaces.Integer_32)
+      return Scalar_Results.Result
    is
-      Phase : constant Scalar_Results.Result := Gouy_Phase (Rayleigh_Range, Z);
+      Phase : constant Scalar_Results.Result := Gouy_Phase (ZR, Z);
    begin
       if not Phase.Success then
          return Phase;

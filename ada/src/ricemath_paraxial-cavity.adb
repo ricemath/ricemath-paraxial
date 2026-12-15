@@ -40,22 +40,19 @@ is
       end if;
       return (True, No_Value, 0, 0, (U1, G1, G2, P, Q, Den, Confocal));
    end Factors;
-   function G_Parameter (Length, Curvature : Real) return Scalar_Results.Result
-   is
+   function G_Parameter (L, C : Real) return Scalar_Results.Result is
       E : constant Error :=
-        Check ("length", Length) or Check ("curvature", Curvature, False);
+        Check ("length", L) or Check ("curvature", C, False);
    begin
       if E.Reason_Length > 0 then
          return Scalar_Results.Fail (E);
       end if;
-      return Value (One - Length * Curvature);
+      return Value (One - L * C);
    end G_Parameter;
-   function Cavity_Waist
-     (Length, Curvature_1, Curvature_2, Wavelength : Real)
-      return Waist_Results.Result
+   function Cavity_Waist (L, C1, C2, Lambda : Real) return Waist_Results.Result
    is
       R                : constant Term_Results.Result :=
-        Factors (Length, Curvature_1, Curvature_2, Wavelength);
+        Factors (L, C1, C2, Lambda);
       Radius, Position : Real;
       T                : Terms;
    begin
@@ -64,30 +61,28 @@ is
       end if;
       T := R.Value;
       if T.Confocal then
-         Radius := Sqrt (((Wavelength * Length) / Pi) * Half);
-         Position := Length * Half;
+         Radius := Sqrt (((Lambda * L) / Pi) * Half);
+         Position := L * Half;
       else
          Radius :=
            Sqrt
-             (((Wavelength * Length) / Pi)
-              * ((Sqrt (T.P) * Sqrt (T.Q)) / abs T.Den));
-         Position := (Length * (T.G2 * T.U1)) / T.Den;
+             (((Lambda * L) / Pi) * ((Sqrt (T.P) * Sqrt (T.Q)) / abs T.Den));
+         Position := (L * (T.G2 * T.U1)) / T.Den;
       end if;
       return Value (Waist'(Radius, Position));
    end Cavity_Waist;
    function Mirror_Spot_Radii
-     (Length, Curvature_1, Curvature_2, Wavelength : Real)
-      return Spot_Results.Result
+     (L, C1, C2, Lambda : Real) return Spot_Results.Result
    is
       R                : constant Term_Results.Result :=
-        Factors (Length, Curvature_1, Curvature_2, Wavelength);
+        Factors (L, C1, C2, Lambda);
       K, First, Second : Real;
       T                : Terms;
    begin
       if not R.Success then
          return Spot_Results.Fail (R.Failure);
       end if;
-      K := (Wavelength * Length) / Pi;
+      K := (Lambda * L) / Pi;
       T := R.Value;
       if T.Confocal then
          First := Sqrt (K);
@@ -101,11 +96,9 @@ is
       end if;
       return (True, No_Value, 0, 0, (First, Second));
    end Mirror_Spot_Radii;
-   function Gouy_Phase_One_Pass
-     (Length, Curvature_1, Curvature_2 : Real) return Scalar_Results.Result
+   function Gouy_Phase_One_Pass (L, C1, C2 : Real) return Scalar_Results.Result
    is
-      R    : constant Term_Results.Result :=
-        Factors (Length, Curvature_1, Curvature_2, One);
+      R    : constant Term_Results.Result := Factors (L, C1, C2, One);
       Root : Real;
    begin
       if not R.Success then
