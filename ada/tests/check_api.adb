@@ -85,9 +85,7 @@ procedure Check_API with SPARK_Mode => Off is
       Assert
         (not Double.Is_Finite (Number ("inf")) and Number ("-inf") < 0.0,
          "infinite fields");
-      Assert
-        (abs (Number ("1.25e-3") - 0.00125) < Long_Float'Model_Epsilon,
-         "decimal");
+      Assert (abs (Number ("1.25e-3") - 0.00125) < 1.0e-18, "decimal");
       Assert
         (Natural (Read ("tests/fixtures/values.tsv").Rows.Length) = 1335
          and Natural (Read ("tests/fixtures/values_f32.tsv").Rows.Length)
@@ -199,17 +197,16 @@ procedure Check_API with SPARK_Mode => Off is
       Assert (Same (Real (To_F64 (0.5)), 0.5), "to f64");
       Assert (Same (From_F64 (-0.0), -0.0), "conversion signed zero");
       Assert (Is_NaN (From_F64 (Double.NaN)), "conversion NaN");
+      Assert (not Is_Finite (From_F64 (Double.Infinity)), "infinity cast");
       Assert
-        (not Is_Finite (From_F64 (Double.Infinity)), "conversion infinity");
-      if Real'Machine_Mantissa = 24 then
-         Assert
-           (not Is_Finite (From_F64 (Long_Float'Last)),
-            "conversion overflow rounds to infinity");
-      end if;
+        (Real'Machine_Mantissa /= 24
+         or else not Is_Finite (From_F64 (Long_Float'Last)),
+         "overflow");
       Assert (Same (Absolute (-0.0), Zero), "absolute negative zero");
       Assert (Same (Absolute (-2.5), 2.5), "absolute value");
-      Assert (Same (Minimum (NaN, Two), Two), "minimum first NaN");
-      Assert (Same (Maximum (NaN, Two), Two), "maximum first NaN");
+      Assert
+        (Same (Minimum (NaN, Two), Two) and Same (Maximum (NaN, Two), Two),
+         "first NaN");
       Assert (Is_NaN (Minimum (Two, NaN)), "minimum second NaN");
       Assert (Is_NaN (Maximum (Two, NaN)), "maximum second NaN");
       Assert (Same (Minimum (Zero, -0.0), -0.0), "minimum signed zero");

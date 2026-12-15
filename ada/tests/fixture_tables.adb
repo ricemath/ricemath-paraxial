@@ -3,6 +3,7 @@ with Ada.Text_IO;
 with Ada.Strings.Unbounded;
 with Ricemath_Paraxial;
 --  Test I/O and IEEE number parsing are outside SPARK.
+
 package body Fixture_Tables
   with SPARK_Mode => Off
 is
@@ -91,26 +92,22 @@ is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
       package Values renames Ricemath_Paraxial.Double;
    begin
-      if Lower = "nan" then
-         return Values.NaN;
-      elsif Lower = "inf" or Lower = "+inf" then
-         return Values.Infinity;
-      elsif Lower = "-inf" then
-         return Values.Neg_Infinity;
-      end if;
-      return Long_Float'Value (Text);
+      return
+        (if Lower = "nan"
+         then Values.NaN
+         elsif Lower = "inf" or Lower = "+inf"
+         then Values.Infinity
+         elsif Lower = "-inf"
+         then Values.Neg_Infinity
+         else Long_Float'Value (Text));
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad number " & Text;
    end Number;
    function Optional (Text : String) return Optional_Number
    is (if Text = "-" then (Present => False) else (True, Number (Text)));
-   function Numbers (Text : String) return Number_Array is
-      Parts : constant Fields.Vector := Split (Text, ';');
-   begin
-      if Text = "-" then
-         return [1 .. 0 => 0.0];
-      end if;
-      return [for Part of Parts => Number (Part)];
-   end Numbers;
+   function Numbers (Text : String) return Number_Array
+   is (if Text = "-"
+       then [1 .. 0 => 0.0]
+       else [for Part of Split (Text, ';') => Number (Part)]);
 end Fixture_Tables;
