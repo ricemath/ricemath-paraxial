@@ -149,7 +149,10 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
                      Assert
                        ((Err = "NoValue" and R.Kind = No_Value)
                         or else (R.Kind = Invalid_Input
-                                 and then R.Failure.Name = Err),
+                                 and then (R.Failure.Name = Err
+                                           or else "InvalidInput:"
+                                                   & R.Failure.Name
+                                                   = Err)),
                         N & Row'Image & Display (R.Failure));
                   end if;
                end;

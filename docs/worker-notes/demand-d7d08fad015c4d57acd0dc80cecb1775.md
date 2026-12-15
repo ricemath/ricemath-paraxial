@@ -6,3 +6,4 @@ Run focused Ada checks and the declared project gate; record any limits.
 Tests written first for all 17 functions; replay covers the main and extension tables in both widths.
 Implemented Gaussian formulas with Rust operation order and checked-result errors; next implement cavity and compile.
 Cavity implementation now includes stable near-flat factors, confocal branch, and all round-trip functions.
+Native library compiles. Corrected Ada boolean syntax in replay selection; compiling AUnit before checking numerical tolerances.
