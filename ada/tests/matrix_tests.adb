@@ -148,8 +148,10 @@ is
    begin
       Rust_Tests;
       Properties;
-      Replay
-        (if Small then "tests/fixtures/values_f32.tsv" else "tests/fixtures/values.tsv",
-         (if Small then 323 else 329));
+      if Small then
+         Replay ("tests/fixtures/values_f32.tsv", 323);
+      else
+         Replay ("tests/fixtures/values.tsv", 329);
+      end if;
    end Check;
 end Matrix_Tests;
