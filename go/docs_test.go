@@ -322,7 +322,7 @@ func TestDocsGoPageRejectsDamage(t *testing.T) {
 		}
 	}
 	for _, text := range []string{"## Status", "## Why this route", "## Lint and tests", "PLAN.md", "dev-0", "mutants", "fixture", "route O", "route X", "names no overlap"} {
-		if len(goPageFaults(page+"\n"+text)) == 0 {
+		if len(goPageFaults(strings.Replace(page, "<!-- user-page -->", text+"\n<!-- user-page -->", 1))) == 0 {
 			t.Errorf("accepted %s", text)
 		}
 	}
