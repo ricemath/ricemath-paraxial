@@ -1,9 +1,12 @@
+with Ricemath_Paraxial.Real_Math;
+
 generic
    type Real is digits <>;
    with package Types is new Real_Types (Real);
    --  IEEE floating arithmetic is outside SPARK.
 package Ricemath_Paraxial.Lens with SPARK_Mode => Off is
-   package Scalar_Results is new Result_Types (Real);
+   package Math is new Real_Math (Real, Types);
+   package Scalar_Results renames Math.Scalar_Results;
    package Matrix_Results is new Result_Types (Types.Ray_Matrix);
    package Image_Results is new Result_Types (Types.Image);
    type Powers is record
@@ -11,8 +14,7 @@ package Ricemath_Paraxial.Lens with SPARK_Mode => Off is
    end record;
    package Power_Results is new Result_Types (Powers);
    --  P1=(n-n0)c1; P2=(n0-n)c2; P=P1+P2-t*P1*P2/n.
-   --  Matrix=(1-t*P1/n,t*n0/n,-P/n0,1-t*P2/n).
-   --  t: length >=0; c: inverse length; indices: positive, unitless.
+   --  M=(1-t*P1/n,t*n0/n,-P/n0,1-t*P2/n); t: length; c: inverse length.
    --  Invalid_Input: bad inputs. No_Value: nonfinite fields.
    function Thick_Lens_Matrix
      (Curvature_1, Curvature_2, Thickness, Lens_Index, Medium_Index : Real)
@@ -34,8 +36,7 @@ package Ricemath_Paraxial.Lens with SPARK_Mode => Off is
    function Partial_Dispersion
      (Index_Short, Index_Long, Index_F, Index_C : Real)
       return Scalar_Results.Result;
-   --  f/V: length; unitless V. Invalid_Input: nonfinite/zero inputs.
-   --  No_Value: nonfinite result.
+   --  f/V: length; unitless V. Invalid_Input: bad/zero; No_Value: overflow.
    function Axial_Colour
      (Focal_Length, Abbe : Real) return Scalar_Results.Result;
    --  (P*V1/(V1-V2),-P*V2/(V1-V2)); P: inverse length; V: unitless.

@@ -1,4 +1,3 @@
-with Ricemath_Paraxial.Real_Math;
 --  IEEE floating arithmetic is outside SPARK.
 
 package body Ricemath_Paraxial.Lens
@@ -6,7 +5,6 @@ package body Ricemath_Paraxial.Lens
 is
    use Types;
    use Scalar_Results, Matrix_Results, Image_Results, Power_Results;
-   package Math is new Real_Math (Real, Types);
    use Math;
    Nonfinite : constant Error :=
      None ("a field of the result is not a finite value of the type");
@@ -26,13 +24,6 @@ is
            else None (""))
        or Check ("lens_index", N)
        or Check ("medium_index", N0));
-   function Scalar (E : Error; V : Real) return Scalar_Results.Result;
-   function Scalar (E : Error; V : Real) return Scalar_Results.Result
-   is (if E.Reason_Length > 0
-       then Fail (E)
-       elsif Is_Finite (V)
-       then (True, No_Value, 0, 0, V)
-       else Fail (None ("the result is not a finite value of the type")));
    function Thick_Lens_Matrix
      (Curvature_1, Curvature_2, Thickness, Lens_Index, Medium_Index : Real)
       return Matrix_Results.Result
@@ -74,7 +65,7 @@ is
       P1 := (Lens_Index - Medium_Index) * Curvature_1;
       P2 := (Medium_Index - Lens_Index) * Curvature_2;
       P := (P1 + P2) - ((Thickness * P1) * P2) / Lens_Index;
-      return Scalar (E, Medium_Index / P);
+      return Math.Value (Medium_Index / P);
    end Thick_Lens_Focal_Length;
    function Thin_Lens_Image
      (Focal_Length, Object_Distance : Real) return Image_Results.Result
@@ -108,7 +99,7 @@ is
        begin
          (if E.Reason_Length > 0
           then Fail (E)
-          else Scalar (E, (Index_D - One) / (Index_F - Index_C))));
+          else Math.Value ((Index_D - One) / (Index_F - Index_C))));
    function Partial_Dispersion
      (Index_Short, Index_Long, Index_F, Index_C : Real)
       return Scalar_Results.Result
@@ -122,7 +113,7 @@ is
        begin
          (if E.Reason_Length > 0
           then Fail (E)
-          else Scalar (E, (Index_Short - Index_Long) / (Index_F - Index_C))));
+          else Math.Value ((Index_Short - Index_Long) / (Index_F - Index_C))));
    function Axial_Colour
      (Focal_Length, Abbe : Real) return Scalar_Results.Result
    is (declare
@@ -131,7 +122,7 @@ is
        begin
          (if E.Reason_Length > 0
           then Fail (E)
-          else Scalar (E, Focal_Length / Abbe)));
+          else Math.Value (Focal_Length / Abbe)));
    function Different (V1, V2 : Real) return Error;
    function Different (V1, V2 : Real) return Error
    is (if abs (V1 - V2) <= Zero

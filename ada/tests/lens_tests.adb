@@ -84,5 +84,13 @@ begin
          end;
       end loop;
    end loop;
+   Near (L.Thin_Lens_Image (Half, One).Value.Distance, One, One);
+   Near (L.Thin_Lens_Image (Half, One).Value.Magnification, -One, One);
+   Assert
+     (not L.Thick_Lens_Matrix (One, One, -One, One, One).Success,
+      "negative thickness matrix");
+   Assert
+     (not L.Thick_Lens_Focal_Length (One, One, -One, One, One).Success,
+      "negative thickness focal length");
    Assert (not L.Thin_Lens_Image (One, One).Success, "infinite image");
 end Lens_Tests;
