@@ -60,6 +60,34 @@ fn check<T: Bits>(name: &str, scalar: Scalar<T>, batch: Batch<T>) {
             }
         }
     }
+    // Given mixed magnitudes and domain errors, when vector widths and tails vary,
+    // then every lane keeps scalar bits and argument validation order.
+    let values = [
+        T::ZERO,
+        -T::ZERO,
+        T::ONE,
+        T::MAX,
+        T::MIN_POSITIVE,
+        T::MIN_POSITIVE * T::EPSILON,
+        T::NAN,
+        T::NEG_INFINITY,
+        T::from_f64(0.0037),
+        T::from_f64(1e-6),
+        -T::ONE,
+    ];
+    for count in 0..=33 {
+        let inputs: [Vec<T>; 3] = core::array::from_fn(|argument| {
+            (0..count)
+                .map(|i| values[(i * (argument + 1) + argument) % values.len()])
+                .collect()
+        });
+        let [a, b, c] = inputs;
+        let mut out = vec![Ok(T::ZERO); count];
+        assert!(batch(&a, &b, &c, &mut out).is_ok());
+        for (((got, a), b), c) in out.into_iter().zip(a).zip(b).zip(c) {
+            same(got, scalar(a, b, c));
+        }
+    }
     lengths(batch);
 }
 
