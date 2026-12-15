@@ -50,21 +50,73 @@ procedure Check_API with SPARK_Mode => Off is
          end if;
       end Evaluate;
       function Run is new Replay (Float, Evaluate);
-      Text    : String :=
-        "function|variant|args|error|o|scale|k|x"
+      Tab     : constant Character := ASCII.HT;
+      Text    : constant String :=
+        "function"
+        & Tab
+        & "variant"
+        & Tab
+        & "args"
+        & Tab
+        & "error"
+        & Tab
+        & "o"
+        & Tab
+        & "scale"
+        & Tab
+        & "k"
+        & Tab
+        & "x"
         & ASCII.LF
-        & "identity|-|1|-|1|0|0|1"
+        & "identity"
+        & Tab
+        & "-"
+        & Tab
+        & "1"
+        & Tab
+        & "-"
+        & Tab
+        & "1"
+        & Tab
+        & "0"
+        & Tab
+        & "0"
+        & Tab
+        & "1"
         & ASCII.LF
-        & "identity|invalid|-|InvalidInput:a|-|-|-|-"
+        & "identity"
+        & Tab
+        & "invalid"
+        & Tab
+        & "-"
+        & Tab
+        & "InvalidInput:a"
+        & Tab
+        & "-"
+        & Tab
+        & "-"
+        & Tab
+        & "-"
+        & Tab
+        & "-"
         & ASCII.LF
-        & "identity|none|-|NoValue|-|-|-|-";
+        & "identity"
+        & Tab
+        & "none"
+        & Tab
+        & "-"
+        & Tab
+        & "NoValue"
+        & Tab
+        & "-"
+        & Tab
+        & "-"
+        & Tab
+        & "-"
+        & Tab
+        & "-";
       Summary : Report;
    begin
-      for C of Text loop
-         if C = '|' then
-            C := ASCII.HT;
-         end if;
-      end loop;
       declare
          Data : constant Fixture_Tables.Table := Fixture_Tables.Parse (Text);
       begin

@@ -8,9 +8,6 @@ with Ricemath_Paraxial;
 package body Fixture_Tables
   with SPARK_Mode => Off
 is
-   function Split (Text : String; Separator : Character) return Fields.Vector;
-   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
-
    function Split (Text : String; Separator : Character) return Fields.Vector
    is
       Result : Fields.Vector;
@@ -52,19 +49,13 @@ is
 
    function Parse (Text : String) return Table is
       Result : Table;
-      First  : Positive := Text'First;
-      Line   : Positive := 1;
+      Lines  : constant Fields.Vector := Split (Text, ASCII.LF);
    begin
-      for Index in Text'Range loop
-         if Text (Index) = ASCII.LF then
-            Add_Line (Result, Text (First .. Index - 1), Line);
-            First := Index + 1;
-            Line := Line + 1;
+      for Index in Lines.First_Index .. Lines.Last_Index loop
+         if Index < Lines.Last_Index or else Lines (Index) /= "" then
+            Add_Line (Result, Lines (Index), Index);
          end if;
       end loop;
-      if First <= Text'Last then
-         Add_Line (Result, Text (First .. Text'Last), Line);
-      end if;
       if Result.Columns.Is_Empty then
          raise Fixture_Error with "fixture has no header";
       end if;
