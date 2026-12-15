@@ -28,8 +28,7 @@ package Ricemath_Paraxial.Seidel with SPARK_Mode => Off is
      (Sums : Types.Seidel_Sums; E : Real) return Seidel_Results.Result;
    --  Thin lens in air, stop at the lens; p: 1/length; X, Y, n: unitless;
    --  X=(c1+c2)/(c1-c2), Y=(u+u')/(u-u'); h, H, sums: length.
-   --  Invalid_Input: power (0), lens_index (<=1), other inputs.
-   --  No_Value: overflow.
+   --  Invalid_Input: power (0), lens_index (<=1), inputs. No_Value: overflow.
    function Thin_Lens_Seidel
      (Power, Lens_Index, Shape, Position, Height, Lagrange : Real)
       return Seidel_Results.Result;

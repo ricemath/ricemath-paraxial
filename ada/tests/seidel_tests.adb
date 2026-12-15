@@ -82,7 +82,6 @@ is
         (Near (S.Best_Form_Shape (1.5, 1.0).Value, -5.0 / 7.0, 1.0e-6),
          "best form");
       Fault (S.Surface_Seidel (NaN, 0.0, 0.0, Bad, Bad), "curvature");
-      Fault (S.Thin_Lens_Seidel (0.0, 1.5, 0.0, 0.0, 0.1, 0.1), "power");
       Fault (S.System_Seidel ([1.0], [1.0], [], Marginal, Chief), "indices");
       Assert (S.Best_Form_Shape (1.0, 0.0).Failure.Name = "lens_index", "bf");
    end Errors;

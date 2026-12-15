@@ -19,11 +19,10 @@ is
        then Invalid ("lens_index", "must be greater than 1")
        else None (""));
    function Finite (S : Seidel_Sums) return Boolean
-   is (Is_Finite (S.Spherical)
-       and then Is_Finite (S.Coma)
-       and then Is_Finite (S.Astigmatism)
-       and then Is_Finite (S.Petzval)
-       and then Is_Finite (S.Distortion));
+   is (for all X of
+         Real_Array'
+           (S.Spherical, S.Coma, S.Astigmatism, S.Petzval, S.Distortion) =>
+         Is_Finite (X));
    function Checked (S : Seidel_Sums) return Seidel_Results.Result
    is (if Finite (S)
        then (True, No_Value, 0, 0, S)
