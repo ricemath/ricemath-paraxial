@@ -32,7 +32,7 @@ function edit(root: string, file: string, from: string, to: string): void {
   writeFileSync(path, text.replace(from, to));
 }
 
-test("functions.json matches the JSDoc and holds 49 functions", () => {
+await test("functions.json matches the JSDoc and holds 49 functions", () => {
   const run = addin(excel, "functions-json", "--check");
   assert.equal(run.status, 0, run.text);
   const metadata = JSON.parse(
@@ -41,7 +41,7 @@ test("functions.json matches the JSDoc and holds 49 functions", () => {
   assert.equal(metadata.functions.length, 49);
 });
 
-test("one changed @param makes --check fail and name the function", () => {
+await test("one changed @param makes --check fail and name the function", () => {
   const root = copy();
   try {
     edit(
@@ -59,7 +59,7 @@ test("one changed @param makes --check fail and name the function", () => {
   }
 });
 
-test("a @param without text fails and names the function", () => {
+await test("a @param without text fails and names the function", () => {
   const root = copy();
   try {
     edit(
@@ -76,7 +76,7 @@ test("a @param without text fails and names the function", () => {
   }
 });
 
-test("the manifest passes, and a wrong namespace or missing resource fails", () => {
+await test("the manifest passes, and a wrong namespace or missing resource fails", () => {
   assert.equal(addin(excel, "check-manifest").status, 0);
   const wrong = copy();
   const missing = copy();
@@ -100,7 +100,7 @@ test("the manifest passes, and a wrong namespace or missing resource fails", () 
   }
 });
 
-test("the map of register.ts holds every id of functions.json and no other", () => {
+await test("the map of register.ts holds every id of functions.json and no other", () => {
   const metadata = JSON.parse(
     readFileSync(join(excel, "generated/functions.json"), "utf8"),
   ) as Metadata;

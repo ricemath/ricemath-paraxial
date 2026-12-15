@@ -36,7 +36,7 @@ async function start(): Promise<void> {
   const response = await fetch("ricemath_paraxial_wasm.wasm");
   setEngine(await load(await response.arrayBuffer()));
   setErrorFactory(
-    (code, message) => new custom.Error(custom.ErrorCode[CODES[code]] ?? CODES[code], message),
+    (code, message) => new custom.Error(custom.ErrorCode[CODES[code]], message),
   );
   for (const [id, handler] of Object.entries(registrations)) custom.associate(id, handler);
 }
