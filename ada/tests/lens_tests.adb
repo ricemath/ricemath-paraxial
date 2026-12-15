@@ -41,8 +41,54 @@ is
          end loop;
       end loop;
    end Chromatic;
+   --  Given invalid lens inputs, when checked, then Rust error texts and order hold.
+   procedure Errors;
+   procedure Errors is
+      procedure Fault (E : Error; Name, Reason : String);
+      procedure Fault (E : Error; Name, Reason : String) is
+      begin
+         Assert
+           (E.Kind = Invalid_Input
+            and then E.Name = Name
+            and then E.Reason = Reason,
+            "lens input error: " & Name);
+      end Fault;
+   begin
+      Fault
+        (L.Thick_Lens_Matrix (NaN, NaN, -One, Zero, Zero).Failure,
+         "curvature_1",
+         "must be finite");
+      Fault
+        (L.Thick_Lens_Focal_Length (Zero, NaN, -One, Zero, Zero).Failure,
+         "curvature_2",
+         "must be finite");
+      Fault
+        (L.Thick_Lens_Matrix (Zero, Zero, -One, Zero, Zero).Failure,
+         "thickness",
+         "must be at least 0");
+      Fault
+        (L.Thin_Lens_Image (Zero, NaN).Failure,
+         "focal_length",
+         "must not be 0");
+      Assert
+        (L.Thick_Lens_Matrix (Max, -Max, One, Max, One).Failure.Reason
+         = "a field of the result is not a finite value of the type",
+         "matrix overflow text");
+      for F of Vector'[Half, -Half] loop
+         declare
+            V : constant Image := L.Thin_Lens_Image (F, Two * F).Value;
+            R : constant L.Image_Results.Result := L.Thin_Lens_Image (F, F);
+         begin
+            Near (V.Distance, Two * F, abs F);
+            Near (V.Magnification, -One, One);
+            Assert
+              (not R.Success and then R.Kind = No_Value, "image at infinity");
+         end;
+      end loop;
+   end Errors;
    procedure Check is
    begin
+      Errors;
       Replay;
       for A of
         Cases'
