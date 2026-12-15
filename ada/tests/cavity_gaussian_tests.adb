@@ -44,58 +44,64 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
    function P is new Pack (Waist, C.Waist_Results, Fields);
    function P is new Pack (Complex, C.Complex_Results, Fields);
    function P is new Pack (C.Spots, C.Spot_Results, Fields);
+   Names : constant Fixture_Tables.Fields.Vector :=
+     Parse
+       ("g_parameter|cavity_waist|mirror_spot_radii|gouy_phase_one_pass|"
+        & "rayleigh_range|beam_radius|wavefront_curvature|gouy_phase|"
+        & "divergence_half_angle|waist_from_beam",
+        '|')
+       .Columns;
    function Evaluate (N : String; A : Number_Array) return Results.Result;
    function Evaluate (N : String; A : Number_Array) return Results.Result is
       function V (I : Positive) return Real
       is (Real (A (I)));
    begin
-      if N = "g_parameter" then
-         return P (C.G_Parameter (V (1), V (2)));
-      elsif N = "cavity_waist" then
-         return P (C.Cavity_Waist (V (1), V (2), V (3), V (4)));
-      elsif N = "mirror_spot_radii" then
-         return P (C.Mirror_Spot_Radii (V (1), V (2), V (3), V (4)));
-      elsif N = "gouy_phase_one_pass" then
-         return P (C.Gouy_Phase_One_Pass (V (1), V (2), V (3)));
-      elsif N = "round_trip_stability" then
-         return P (C.Round_Trip_Stability ((V (1), V (2), V (3), V (4))));
-      elsif N = "round_trip_q" then
-         return P (C.Round_Trip_Q ((V (1), V (2), V (3), V (4))));
-      elsif N = "round_trip_gouy" then
-         return P (C.Round_Trip_Gouy ((V (1), V (2), V (3), V (4))));
-      elsif N = "rayleigh_range" then
-         return P (G.Rayleigh_Range (V (1), V (2), V (3)));
-      elsif N = "beam_radius" then
-         return P (G.Beam_Radius (V (1), V (2), V (3)));
-      elsif N = "wavefront_curvature" then
-         return P (G.Wavefront_Curvature (V (1), V (2)));
-      elsif N = "gouy_phase" then
-         return P (G.Gouy_Phase (V (1), V (2)));
-      elsif N = "divergence_half_angle" then
-         return P (G.Divergence_Half_Angle (V (1), V (2), V (3)));
-      elsif N = "waist_from_beam" then
-         return P (G.Waist_From_Beam (V (1), V (2), V (3), V (4)));
-      elsif N = "rayleigh_range_m2" then
-         return P (G.Rayleigh_Range_M2 (V (1), V (2), V (3), V (4)));
-      elsif N = "divergence_half_angle_m2" then
-         return P (G.Divergence_Half_Angle_M2 (V (1), V (2), V (3), V (4)));
-      elsif N = "gouy_phase_hermite_gauss" then
-         return
+      return
+        (if N = "g_parameter"
+         then P (C.G_Parameter (V (1), V (2)))
+         elsif N = "cavity_waist"
+         then P (C.Cavity_Waist (V (1), V (2), V (3), V (4)))
+         elsif N = "mirror_spot_radii"
+         then P (C.Mirror_Spot_Radii (V (1), V (2), V (3), V (4)))
+         elsif N = "gouy_phase_one_pass"
+         then P (C.Gouy_Phase_One_Pass (V (1), V (2), V (3)))
+         elsif N = "round_trip_stability"
+         then P (C.Round_Trip_Stability ((V (1), V (2), V (3), V (4))))
+         elsif N = "round_trip_q"
+         then P (C.Round_Trip_Q ((V (1), V (2), V (3), V (4))))
+         elsif N = "round_trip_gouy"
+         then P (C.Round_Trip_Gouy ((V (1), V (2), V (3), V (4))))
+         elsif N = "rayleigh_range"
+         then P (G.Rayleigh_Range (V (1), V (2), V (3)))
+         elsif N = "beam_radius"
+         then P (G.Beam_Radius (V (1), V (2), V (3)))
+         elsif N = "wavefront_curvature"
+         then P (G.Wavefront_Curvature (V (1), V (2)))
+         elsif N = "gouy_phase"
+         then P (G.Gouy_Phase (V (1), V (2)))
+         elsif N = "divergence_half_angle"
+         then P (G.Divergence_Half_Angle (V (1), V (2), V (3)))
+         elsif N = "waist_from_beam"
+         then P (G.Waist_From_Beam (V (1), V (2), V (3), V (4)))
+         elsif N = "rayleigh_range_m2"
+         then P (G.Rayleigh_Range_M2 (V (1), V (2), V (3), V (4)))
+         elsif N = "divergence_half_angle_m2"
+         then P (G.Divergence_Half_Angle_M2 (V (1), V (2), V (3), V (4)))
+         elsif N = "gouy_phase_hermite_gauss"
+         then
            P
              (G.Gouy_Phase_Hermite_Gauss
                 (V (1),
                  V (2),
                  Interfaces.Unsigned_32 (A (3)),
-                 Interfaces.Unsigned_32 (A (4))));
-      else
-         return
+                 Interfaces.Unsigned_32 (A (4))))
+         else
            P
              (G.Gouy_Phase_Laguerre_Gauss
                 (V (1),
                  V (2),
                  Interfaces.Unsigned_32 (A (3)),
-                 Interfaces.Integer_32 (A (4))));
-      end if;
+                 Interfaces.Integer_32 (A (4)))));
    end Evaluate;
    --  Given a stable matrix, when q is propagated, then q is a fixed point.
    procedure Check_Fixed (A : Number_Array; K : Real);
@@ -132,18 +138,7 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
       for Row in 1 .. Natural (Data.Rows.Length) loop
          declare
             N        : constant String := Cell (Data, Row, "function");
-            Selected : constant Boolean :=
-              Extra
-              or N = "g_parameter"
-              or N = "cavity_waist"
-              or N = "mirror_spot_radii"
-              or N = "gouy_phase_one_pass"
-              or N = "rayleigh_range"
-              or N = "beam_radius"
-              or N = "wavefront_curvature"
-              or N = "gouy_phase"
-              or N = "divergence_half_angle"
-              or N = "waist_from_beam";
+            Selected : constant Boolean := Extra or Names.Contains (N);
          begin
             if Selected then
                Count := Count + 1;
