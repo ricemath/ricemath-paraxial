@@ -24,11 +24,7 @@ is
    function Pack (R : M.Matrix_Results.Result) return Results.Result
    is (if R.Success
        then
-         (True,
-          No_Value,
-          0,
-          0,
-          [R.Value.A, R.Value.B, R.Value.C, R.Value.D])
+         (True, No_Value, 0, 0, [R.Value.A, R.Value.B, R.Value.C, R.Value.D])
        else Results.Fail (R.Failure));
    function Pack (R : M.Ray_Results.Result) return Results.Result
    is (if R.Success
@@ -110,9 +106,9 @@ is
    --  Given the Rust unit tests, when ported, then the same values and errors.
    procedure Rust_Tests;
    procedure Rust_Tests is
-      S : constant Ray_Matrix := (1.0, 2.0, 3.0, 4.0);
-      F : constant Ray_Matrix := (5.0, 6.0, 7.0, 8.0);
-      P : constant Ray_Matrix := (19.0, 22.0, 43.0, 50.0);
+      S   : constant Ray_Matrix := (1.0, 2.0, 3.0, 4.0);
+      F   : constant Ray_Matrix := (5.0, 6.0, 7.0, 8.0);
+      P   : constant Ray_Matrix := (19.0, 22.0, 43.0, 50.0);
       Bad : constant Ray_Matrix := (1.0, NaN, 0.0, 1.0);
       Id  : constant Ray_Matrix := (1.0, 0.0, 0.0, 1.0);
       procedure Fault (E : Error; Name : String);
@@ -151,8 +147,7 @@ is
       Assert
         (M.Real_Refract (1.0, 1.0, 1.5, (2.0, 0.0)).Kind = No_Value, "miss");
       Assert
-        (M.Matrix_Power ((Max, 0.0, 0.0, 1.0), 2).Kind = No_Value,
-         "overflow");
+        (M.Matrix_Power ((Max, 0.0, 0.0, 1.0), 2).Kind = No_Value, "overflow");
    end Properties;
    procedure Check is
       Small : constant Boolean := Real'Machine_Mantissa < 30;

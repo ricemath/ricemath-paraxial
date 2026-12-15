@@ -9,11 +9,11 @@ is
    use Matrix_Results, Ray_Results;
    use Math;
    package LF is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
-   Nonfinite   : constant Error :=
+   Nonfinite  : constant Error :=
      None ("a field of the result is not a finite value of the type");
-   Not_Finite  : constant Error :=
+   Not_Finite : constant Error :=
      None ("the result is not a finite value of the type");
-   Identity    : constant Ray_Matrix := (One, Zero, Zero, One);
+   Identity   : constant Ray_Matrix := (One, Zero, Zero, One);
 
    function Ok (M : Ray_Matrix) return Matrix_Results.Result
    is (if Finite (M) then (True, No_Value, 0, 0, M) else Fail (Nonfinite));
@@ -64,8 +64,7 @@ is
    end Curved_Mirror;
 
    function Curved_Interface
-     (Curvature, Index_Before, Index_After : Real)
-      return Matrix_Results.Result
+     (Curvature, Index_Before, Index_After : Real) return Matrix_Results.Result
    is
       E : constant Error :=
         Check ("curvature", Curvature, False)
@@ -83,8 +82,7 @@ is
                Index_Before / Index_After)));
    end Curved_Interface;
 
-   function Compose
-     (Second, First : Ray_Matrix) return Matrix_Results.Result
+   function Compose (Second, First : Ray_Matrix) return Matrix_Results.Result
    is
       E : constant Error :=
         (if Finite (Second)
@@ -102,7 +100,7 @@ is
 
    function Grin_Medium (Length, Gradient : Real) return Matrix_Results.Result
    is
-      E       : constant Error :=
+      E             : constant Error :=
         Check ("length", Length, False)
         or Check ("gradient", Gradient, False)
         or (if Gradient < Zero
@@ -123,7 +121,8 @@ is
       S := From_F64 (LF.Sin (To_F64 (X)));
       C := From_F64 (LF.Cos (To_F64 (X)));
       Sinc :=
-        (if abs X < From_F64 (1.0E-4) then One - X * X / From_F64 (6.0)
+        (if abs X < From_F64 (1.0E-4)
+         then One - X * X / From_F64 (6.0)
          else S / X);
       return Ok ((C, Length * Sinc, -Gradient * S, C));
    end Grin_Medium;
@@ -194,15 +193,31 @@ is
      (Curvature, Index_Before, Index_After : Real; R : Ray)
       return Ray_Results.Result
    is
-      E : constant Error :=
+      E     : constant Error :=
         Check ("curvature", Curvature, False)
         or Check ("index_before", Index_Before)
         or Check ("index_after", Index_After)
         or Check_Ray (R);
-      C : constant Real := Curvature;
-      Y : constant Real := R.Height;
-      T : constant Real := R.Slope;
-      Mm, L, B, Disc, S, PY, PZ, NY, NZ, Cos_I, Sin_I, Mu, K, Cos_R, G, DY, DZ,
+      C     : constant Real := Curvature;
+      Y     : constant Real := R.Height;
+      T     : constant Real := R.Slope;
+      Mm,
+      L,
+      B,
+      Disc,
+      S,
+      PY,
+      PZ,
+      NY,
+      NZ,
+      Cos_I,
+      Sin_I,
+      Mu,
+      K,
+      Cos_R,
+      G,
+      DY,
+      DZ,
       Slope : Real;
    begin
       if E.Reason_Length > 0 then
@@ -231,21 +246,20 @@ is
       end if;
       Cos_R := Sqrt (K);
       G :=
-        ((Index_After - Index_Before) * (Index_After + Index_Before)
+        ((Index_After - Index_Before)
+         * (Index_After + Index_Before)
          / (Index_After * Index_After))
         / (Cos_R + Mu * Cos_I);
       DY := Mu * L + G * NY;
       DZ := Mu * Mm + G * NZ;
       if DZ <= Zero then
-         return
-           Fail (None ("the refracted ray is not travelling forward"));
+         return Fail (None ("the refracted ray is not travelling forward"));
       end if;
       Slope := DY / DZ;
       return Ok ((PY - PZ * Slope, Slope));
    end Real_Refract;
 
-   function Real_Transfer
-     (Distance : Real; R : Ray) return Ray_Results.Result
+   function Real_Transfer (Distance : Real; R : Ray) return Ray_Results.Result
    is
       E : constant Error :=
         Check ("distance", Distance, False) or Check_Ray (R);
@@ -262,7 +276,6 @@ is
         (if Finite (M)
          then Value (M.A * M.D - M.B * M.C)
          else
-           Scalar_Results.Fail
-             (Invalid ("m", "each element must be finite")));
+           Scalar_Results.Fail (Invalid ("m", "each element must be finite")));
    end Determinant;
 end Ricemath_Paraxial.Matrix;
