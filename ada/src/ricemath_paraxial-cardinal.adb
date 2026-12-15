@@ -36,7 +36,7 @@ is
          (M.D - One) / M.C,
          (R - M.A) / M.C);
       return
-        (if Finite
+        (if All_Finite
               ([V.Power,
                 V.Front_Focal_Point,
                 V.Back_Focal_Point,
