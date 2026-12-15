@@ -39,10 +39,10 @@ is
       type Value_Type is private;
    package Result_Types is
       type Result
-        (Success       : Boolean := True;
-         Kind          : Status_Kind := No_Value;
-         Name_Length   : Natural := 0;
-         Reason_Length : Natural := 0)
+        (Success       : Boolean;
+         Kind          : Status_Kind;
+         Name_Length   : Natural;
+         Reason_Length : Natural)
       is record
          case Success is
             when True =>

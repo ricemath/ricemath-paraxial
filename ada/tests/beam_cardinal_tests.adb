@@ -139,8 +139,16 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
       if not R.Success then
          Assert
            ((Err = "NoValue" and R.Kind = No_Value)
-            or else (R.Kind = Invalid_Input and then R.Failure.Name = Err),
-            Name & " error kind and input name");
+            or else (R.Kind = Invalid_Input
+                     and then (R.Failure.Name = Err
+                               or else "InvalidInput:" & R.Failure.Name
+                                       = Err)),
+            Name
+            & Row'Image
+            & " error: "
+            & Err
+            & "; got "
+            & Display (R.Failure));
       else
          Index :=
            (if Variant = "im"
