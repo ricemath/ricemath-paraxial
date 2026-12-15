@@ -1029,7 +1029,20 @@ fn readme_examples_run_and_print_the_shown_result() {
             .split_once("// end")
             .unwrap()
             .0;
-        assert_eq!(readme_lines, trimmed(body), "{name}: example text");
+        // The README breaks long lines the rustfmt way (one argument per line,
+        // trailing comma, long comments on two lines), so compare the text
+        // without white space, comment marks and those trailing commas.
+        let squash = |lines: &[String]| -> String {
+            lines
+                .concat()
+                .replace("//", "")
+                .replace(',', ", ")
+                .split_whitespace()
+                .collect::<String>()
+                .replace(",)", ")")
+                .replace(",}", "}")
+        };
+        assert_eq!(squash(&readme_lines), squash(&trimmed(body)), "{name}: example text");
     }
     assert!(blocks.next().is_none(), "a README block has no tested copy");
 }
