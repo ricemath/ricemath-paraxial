@@ -44,7 +44,6 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
    function P is new Pack (Waist, C.Waist_Results, Fields);
    function P is new Pack (Complex, C.Complex_Results, Fields);
    function P is new Pack (C.Spots, C.Spot_Results, Fields);
-   function Evaluate (N : String; A : Number_Array) return Results.Result;
    function Evaluate (N : String; A : Number_Array) return Results.Result is
       function V (I : Positive) return Real
       is (Real (A (I)));
@@ -98,7 +97,6 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
       end if;
    end Evaluate;
    --  Given a stable matrix, when q is propagated, then q is a fixed point.
-   procedure Check_Fixed (A : Number_Array; K : Real);
    procedure Check_Fixed (A : Number_Array; K : Real) is
       M     : constant Ray_Matrix :=
         (Real (A (1)), Real (A (2)), Real (A (3)), Real (A (4)));
@@ -118,7 +116,6 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
          "round-trip fixed point");
    end Check_Fixed;
    --  Given generated rows, when replayed, then O/X and error names agree.
-   procedure Replay (Path : String; Expected : Natural; Extra : Boolean);
    procedure Replay (Path : String; Expected : Natural; Extra : Boolean) is
       Data  : Table := Read (Path);
       Count : Natural := 0;
@@ -188,7 +185,6 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
       end loop;
       Assert (Count = Expected, Path & Count'Image);
    end Replay;
-   procedure Near (Got, Want : Real; Factor : Real := 64.0);
    procedure Near (Got, Want : Real; Factor : Real := 64.0) is
    begin
       Assert
@@ -196,7 +192,6 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
          "property got" & Got'Image & " want" & Want'Image);
    end Near;
    --  Given the Rust Gaussian cases, when evaluated, then relations hold.
-   procedure Gaussian_Properties;
    procedure Gaussian_Properties is
       W0     : constant Real := 0.001;
       ZR     : constant Real := 1.5;
@@ -229,7 +224,6 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
       Assert (not G.Rayleigh_Range (Zero, 1.0e-6, One).Success, "zero waist");
    end Gaussian_Properties;
    --  Given Rust cavity cases, when mirrors swap, then geometry swaps.
-   procedure Cavity_Properties;
    procedure Cavity_Properties is
       type Cases is array (Positive range <>) of Vector (1 .. 3);
    begin
@@ -280,7 +274,6 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
       end loop;
    end Cavity_Properties;
    --  Given mode orders, when reduced, then HG and LG phases agree.
-   procedure Mode_Properties;
    procedure Mode_Properties is
       use Interfaces;
    begin
