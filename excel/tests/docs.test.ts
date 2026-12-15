@@ -18,8 +18,8 @@ function block(document: string, language: string): string {
 }
 
 function compareLines(expected: string, actual: string): void {
-  const wanted = expected.trimEnd().split("\n");
-  const got = actual.trimEnd().split("\n");
+  const wanted = expected.split("\n");
+  const got = actual.split("\n");
   for (let i = 0; i < Math.max(wanted.length, got.length); i++) {
     assert.equal(got[i], wanted[i], `Excel example output line ${String(i + 1)}`);
   }
