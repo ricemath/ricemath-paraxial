@@ -97,6 +97,26 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
                  Interfaces.Integer_32 (A (4))));
       end if;
    end Evaluate;
+   --  Given a stable matrix, when q is propagated, then q is a fixed point.
+   procedure Check_Fixed (A : Number_Array; K : Real);
+   procedure Check_Fixed (A : Number_Array; K : Real) is
+      M     : constant Ray_Matrix :=
+        (Real (A (1)), Real (A (2)), Real (A (3)), Real (A (4)));
+      Q     : constant Complex := C.Round_Trip_Q (M).Value;
+      F     : constant Complex := B.Transform_Q (M, Q).Value;
+      Trace : constant Real := C.Round_Trip_Stability (M).Value;
+      Bound : constant Real :=
+        K
+        * Epsilon
+        * Math.Hypot (Q.Re, Q.Im)
+        / Math.Sqrt ((One - Trace) * (One + Trace));
+   begin
+      Assert
+        (Q.Im > Zero
+         and abs (F.Re - Q.Re) <= Bound
+         and abs (F.Im - Q.Im) <= Bound,
+         "round-trip fixed point");
+   end Check_Fixed;
    --  Given generated rows, when replayed, then O/X and error names agree.
    procedure Replay (Path : String; Expected : Natural; Extra : Boolean);
    procedure Replay (Path : String; Expected : Natural; Extra : Boolean) is
@@ -141,6 +161,11 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
                begin
                   Assert (R.Success = (Err = "-"), N & Row'Image);
                   if R.Success then
+                     if Ada.Strings.Fixed.Head (N, 11) = "round_trip_" then
+                        Check_Fixed
+                          (Numbers (Cell (Data, Row, "args")),
+                           Real (Number (Cell (Data, Row, "k"))));
+                     end if;
                      Check
                        (R.Value (Index),
                         Number (Cell (Data, Row, "o")),
@@ -286,40 +311,7 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
          end loop;
       end loop;
    end Mode_Properties;
-   --  Given round-trip rows, when q is propagated, then it is a fixed point.
-   procedure Fixed_Points;
-   procedure Fixed_Points is
-      Data : constant Table :=
-        Read
-          ((if Real'Size = Float'Size
-            then "tests/data/round_trip_f32.tsv"
-            else "tests/data/round_trip.tsv"));
-   begin
-      for Row in 1 .. Natural (Data.Rows.Length) loop
-         if Cell (Data, Row, "error") = "-" then
-            declare
-               A     : constant Number_Array :=
-                 Numbers (Cell (Data, Row, "args"));
-               M     : constant Ray_Matrix :=
-                 (Real (A (1)), Real (A (2)), Real (A (3)), Real (A (4)));
-               Q     : constant Complex := C.Round_Trip_Q (M).Value;
-               F     : constant Complex := B.Transform_Q (M, Q).Value;
-               Trace : constant Real := C.Round_Trip_Stability (M).Value;
-               Bound : constant Real :=
-                 Real (Number (Cell (Data, Row, "k")))
-                 * Epsilon
-                 * Math.Hypot (Q.Re, Q.Im)
-                 / Math.Sqrt ((One - Trace) * (One + Trace));
-            begin
-               Assert
-                 (Q.Im > Zero
-                  and abs (F.Re - Q.Re) <= Bound
-                  and abs (F.Im - Q.Im) <= Bound,
-                  "round-trip fixed point");
-            end;
-         end if;
-      end loop;
-   end Fixed_Points;
+
 begin
    Replay
      ((if Real'Size = Float'Size
@@ -342,5 +334,4 @@ begin
    Gaussian_Properties;
    Cavity_Properties;
    Mode_Properties;
-   Fixed_Points;
 end Cavity_Gaussian_Tests;

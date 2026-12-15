@@ -15,7 +15,7 @@ package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
    function G_Parameter
      (Length, Curvature : Real) return Scalar_Results.Result;
    --  w0=sqrt((lambda*L/pi)*sqrt(p*q)/abs(den)); z=L*g2*u1/den.
-   --  p=g1*g2; q=1-p; den=g1+g2-2*p; u1=L*c1. Outputs: length.
+   --  p=g1*g2; q=1-p; den=g1+g2-2*p; u1=L*c1. Units: length.
    --  Invalid_Input for bad L,c1,c2,lambda; No_Value if unstable/nonfinite.
    function Cavity_Waist
      (Length, Curvature_1, Curvature_2, Wavelength : Real)
@@ -31,9 +31,8 @@ package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
    --  Invalid_Input for bad inputs; No_Value if unstable/nonfinite.
    function Gouy_Phase_One_Pass
      (Length, Curvature_1, Curvature_2 : Real) return Scalar_Results.Result;
-   --  t=(A+D)/2: dimensionless. Caller supplies determinant one.
-   --  B: length; C: inverse length. Invalid_Input for nonfinite m.
-   --  No_Value if abs(t)>=1 or B=0.
+   --  t=(A+D)/2: dimensionless; B: length; C: inverse length; det=1.
+   --  Invalid_Input: nonfinite m; No_Value: abs(t)>=1 or B=0.
    function Round_Trip_Stability
      (M : Types.Ray_Matrix) return Scalar_Results.Result;
    --  1/q=(D-A)/(2*B)-i*sqrt(1-t*t)/abs(B): inverse length.
@@ -41,8 +40,7 @@ package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
    --  with positive Im(q). Caller supplies determinant one.
    function Round_Trip_Q (M : Types.Ray_Matrix) return Complex_Results.Result;
    --  theta=atan2(sqrt((1-t)*(1+t)),t); theta if B>0 else 2*pi-theta.
-   --  Radians; determinant one. Invalid_Input for nonfinite m;
-   --  No_Value if unstable or B=0.
+   --  Radians. Invalid_Input: nonfinite m; No_Value: unstable or B=0.
    function Round_Trip_Gouy
      (M : Types.Ray_Matrix) return Scalar_Results.Result;
 end Ricemath_Paraxial.Cavity;

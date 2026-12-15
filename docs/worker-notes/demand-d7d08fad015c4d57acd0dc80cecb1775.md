@@ -10,3 +10,4 @@ Native library compiles. Corrected Ada boolean syntax in replay selection; compi
 First AUnit run exposed mixed error encodings in fixture tables; replay now accepts both exact input-name forms.
 All 1,973 selected fixture rows pass both widths. A property check needs diagnosis; full gate is running independently.
 Corrected a property input: Rust tests waist recovery only at finite near-field positions; the added far-field case underflowed Float radius. Original curvature far-field checks remain.
+Integrated fixed-point properties into the existing normalized replay so extension files retain their header mapping; final replay count is 1,941 rows.
