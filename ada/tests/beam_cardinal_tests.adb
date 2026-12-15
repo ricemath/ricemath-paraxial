@@ -26,8 +26,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    is ((True, No_Value, 0, 0, V & Vector'(1 .. 7 - V'Length => 0.0)));
    function Bad (E : Error) return Results.Result
    is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
-   subtype SR is B.SRs.Result;
-   subtype CR is C.CRs.Result;
+   subtype SR is B.Scalar_Results.Result;
+   subtype CR is C.Cardinal_Results.Result;
    function Evaluate (Name : String; A : Vector) return Results.Result;
    function Evaluate (Name : String; A : Vector) return Results.Result is
       M : constant Ray_Matrix := (A (1), A (2), A (3), A (4));
