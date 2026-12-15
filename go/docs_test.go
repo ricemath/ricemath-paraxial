@@ -254,21 +254,43 @@ func TestDocsGoPageFunctions(t *testing.T) {
 				continue
 			}
 			section, _, _ = strings.Cut(section, "\n#")
-			for _, field := range []string{"In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"} {
-				if !strings.Contains(section, "**"+field+":**") {
-					t.Errorf("%s missing %s", name, field)
-				}
-			}
-			for _, required := range []string{"| Name | Type | Unit | Meaning | Limits |", "```go\n", "```text\n", "func " + name, "paraxial." + name, "\n| [`" + name + "`](#" + strings.ToLower(name) + ") |"} {
-				target := section
-				if strings.HasPrefix(required, "\n| [") {
-					target = readme
-				}
-				if !strings.Contains(target, required) {
-					t.Errorf("%s missing %q", name, required)
-				}
+			for _, fault := range goFunctionFaults(name, section, readme) {
+				t.Errorf("%s: %s", name, fault)
 			}
 		}
+	}
+}
+
+func goFunctionFaults(name, section, page string) []string {
+	var faults []string
+	for _, field := range []string{"In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"} {
+		if !strings.Contains(section, "**"+field+":**") {
+			faults = append(faults, "missing "+field)
+		}
+	}
+	for _, required := range []string{"| Name | Type | Unit | Meaning | Limits |", "```go\n", "```text\n", "func " + name, "paraxial." + name} {
+		if !strings.Contains(section, required) {
+			faults = append(faults, "missing "+required)
+		}
+	}
+	if !strings.Contains(page, "\n| [`"+name+"`](#"+strings.ToLower(name)+") |") {
+		faults = append(faults, "missing index link")
+	}
+	return faults
+}
+
+// Given an incomplete function section, when checked, then each missing field fails.
+func TestDocsGoFunctionRejectsDamage(t *testing.T) {
+	page := readModuleFile(t, "README.md")
+	_, section, _ := strings.Cut(page, "### `Propagation`\n")
+	section, _, _ = strings.Cut(section, "\n### ")
+	for _, text := range []string{"**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**", "| Name | Type | Unit | Meaning | Limits |", "```go\n", "```text\n"} {
+		if len(goFunctionFaults("Propagation", strings.ReplaceAll(section, text, ""), page)) == 0 {
+			t.Errorf("accepted missing %s", text)
+		}
+	}
+	if len(goFunctionFaults("Propagation", section, strings.ReplaceAll(page, "(#propagation)", "(#wrong)"))) == 0 {
+		t.Error("accepted broken function index")
 	}
 }
 
