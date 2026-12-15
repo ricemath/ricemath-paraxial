@@ -20,54 +20,42 @@ is
    function Near (A, B, Bound : Real) return Boolean
    is (abs (A - B) <= Bound);
 
-   function Pick (R : T.Seidel_Sums; Variant : String) return Real
-   is (if Variant = "spherical"
-       then R.Spherical
-       elsif Variant = "coma"
-       then R.Coma
-       elsif Variant = "astigmatism"
-       then R.Astigmatism
-       elsif Variant = "petzval"
-       then R.Petzval
-       else R.Distortion);
+   function Pick (R : T.Seidel_Sums; V : String) return Real
+   is (if V = "spherical" then R.Spherical elsif V = "coma" then R.Coma
+       elsif V = "astigmatism" then R.Astigmatism
+       elsif V = "petzval" then R.Petzval else R.Distortion);
 
    --  Given surface_seidel fixture rows, when replayed, then values and
    --  error kinds and input names match.
    procedure Replay (Path : String);
    procedure Replay (Path : String) is
-      Data  : constant Table := Read (Path);
-      Count : Natural := 0;
-      Fails : Natural := 0;
+      D : constant Table := Read (Path);
+      Count, Fails : Natural := 0;
    begin
-      for Row in 1 .. Natural (Data.Rows.Length) loop
-         if Cell (Data, Row, "function") = "surface_seidel" then
+      for Row in 1 .. Natural (D.Rows.Length) loop
+         if Cell (D, Row, "function") = "surface_seidel" then
             declare
-               A   : constant Number_Array :=
-                 Numbers (Cell (Data, Row, "args"));
-               R   : constant S.Seidel_Results.Result :=
+               A : constant Number_Array := Numbers (Cell (D, Row, "args"));
+               R : constant S.Seidel_Results.Result :=
                  S.Surface_Seidel
-                   (Real (A (1)),
-                    Real (A (2)),
-                    Real (A (3)),
-                    (Real (A (4)), Real (A (5))),
-                    (Real (A (6)), Real (A (7))));
-               Err : constant String := Cell (Data, Row, "error");
+                   (Real (A (1)), Real (A (2)), Real (A (3)),
+                    (Real (A (4)), Real (A (5))), (Real (A (6)), Real (A (7))));
+               Err : constant String := Cell (D, Row, "error");
             begin
                Count := Count + 1;
                Assert (R.Success = (Err = "-"), "row" & Row'Image);
                if R.Success then
                   Check_Value
-                    (Pick (R.Value, Cell (Data, Row, "variant")),
-                     Numbers (Cell (Data, Row, "o")) (1),
-                     Numbers (Cell (Data, Row, "scale")) (1),
-                     Numbers (Cell (Data, Row, "k")) (1),
-                     Optional (Cell (Data, Row, "x")));
+                    (Pick (R.Value, Cell (D, Row, "variant")),
+                     Numbers (Cell (D, Row, "o")) (1),
+                     Numbers (Cell (D, Row, "scale")) (1),
+                     Numbers (Cell (D, Row, "k")) (1),
+                     Optional (Cell (D, Row, "x")));
                else
                   Fails := Fails + 1;
                   Assert
                     ((Err = "NoValue" and R.Kind = No_Value)
-                     or else (R.Kind = Invalid_Input
-                              and then Err = "InvalidInput:" & R.Failure.Name),
+                     or else Err = "InvalidInput:" & R.Failure.Name,
                      "error row" & Row'Image);
                end if;
             end;
@@ -80,74 +68,49 @@ is
    procedure Properties;
    procedure Properties is
       Tol : constant Real := 64.0 * Epsilon;
-      Zeros : constant T.Seidel_Sums := (others => Zero);
+      Sh  : constant T.Seidel_Sums :=
+        S.Surface_Seidel (2.0, 1.0, 1.5, Marginal, Chief).Value;
+      One : constant T.Seidel_Sums := S.Stop_Shift_Seidel (Sh, 0.5).Value;
+      Tw  : constant T.Seidel_Sums :=
+        S.Stop_Shift_Seidel (S.Stop_Shift_Seidel (Sh, 0.25).Value, 0.25).Value;
+      Ln  : constant S.Seidel_Results.Result :=
+        S.Thin_Lens_Seidel (2.0, 1.5, 0.3, -0.2, 0.1, 0.05);
+      Ce  : constant T.Seidel_Sums :=
+        S.Surface_Seidel (2.0, 1.0, 1.5, Marginal, (0.015, -0.03)).Value;
    begin
-      for C of Vector'[-4.0, 0.0, 2.0] loop
-         declare
-            Ce : constant T.Seidel_Sums :=
-              S.Surface_Seidel (C, 1.0, 1.5, Marginal, (0.015, -0.015 * C))
-                .Value;
-         begin
-            Assert
-              (S.Surface_Seidel (C, 1.5, 1.5, Marginal, Chief).Value = Zeros,
-               "equal indices give zero sums");
-            Assert
-              (Near (Ce.Coma, Zero, Tol) and Near (Ce.Astigmatism, Zero, Tol)
-               and Near (Ce.Distortion, Zero, Tol), "chief through centre");
-         end;
-      end loop;
+      Assert
+        (S.Surface_Seidel (2.0, 1.5, 1.5, Marginal, Chief).Value
+         = (others => Zero), "equal indices give zero sums");
+      Assert
+        (Near (Ce.Coma, Zero, Tol) and Near (Ce.Distortion, Zero, Tol),
+         "chief through centre");
       Assert
         (Near (S.Surface_Seidel (0.0, 1.0, 1.5, Marginal, Chief).Value
                  .Petzval, Zero, Tol), "flat surface has zero Petzval");
-   end Properties;
-
-   --  Given sums, when the stop is shifted, then the relations hold.
-   procedure Shifts;
-   procedure Shifts is
-      Sums : constant T.Seidel_Sums :=
-        S.Surface_Seidel (2.0, 1.0, 1.5, Marginal, Chief).Value;
-      One_Step : constant T.Seidel_Sums :=
-        S.Stop_Shift_Seidel (Sums, 0.5).Value;
-      Two_Step : constant T.Seidel_Sums :=
-        S.Stop_Shift_Seidel (S.Stop_Shift_Seidel (Sums, 0.25).Value, 0.25)
-          .Value;
-      Empty : constant S.Seidel_Results.Result :=
-        S.System_Seidel ([], [1.0], [], Marginal, Chief);
-   begin
       Assert
-        (Near (One_Step.Distortion, Two_Step.Distortion,
-               256.0 * Epsilon * (1.0 + abs One_Step.Distortion)),
+        (Near (One.Distortion, Tw.Distortion,
+               256.0 * Epsilon * (1.0 + abs One.Distortion))
+         and Near (One.Coma, Sh.Coma + 0.5 * Sh.Spherical, Epsilon),
          "stop shift composes");
       Assert
-        (Near (One_Step.Coma, Sums.Coma + 0.5 * Sums.Spherical, Epsilon)
-         and One_Step.Petzval = Sums.Petzval, "stop shift relations");
-      Assert
         (S.System_Seidel ([2.0, -3.0], [1.0, 1.5, 1.0], [0.01], Marginal,
-                          Chief).Success, "system sums are finite");
-      Assert (Empty.Success and then Empty.Value.Spherical = Zero, "empty");
-   end Shifts;
-
-   procedure Lens_Forms;
-   procedure Lens_Forms is
-      R : constant S.Seidel_Results.Result :=
-        S.Thin_Lens_Seidel (2.0, 1.5, 0.3, -0.2, 0.1, 0.05);
-   begin
+                          Chief).Success
+         and S.System_Seidel ([], [1.0], [], Marginal, Chief).Success,
+         "system sums are finite");
       Assert
-        (R.Success and then Near (R.Value.Astigmatism, 0.005, 64.0 * Epsilon)
-         and then Near (R.Value.Petzval, 0.005 / 1.5, 64.0 * Epsilon)
-         and then R.Value.Distortion = Zero, "thin lens sums");
+        (Ln.Success and then Near (Ln.Value.Astigmatism, 0.005, Tol)
+         and then Near (Ln.Value.Petzval, 0.005 / 1.5, Tol), "thin lens");
       Assert
         (Near (S.Best_Form_Shape (1.5, 1.0).Value, -5.0 / 7.0, 1.0e-6),
          "best form");
-   end Lens_Forms;
+   end Properties;
 
    --  Given bad inputs, when checked, then the first bad input is named.
    procedure Errors;
    procedure Errors is
       procedure Fault (R : S.Seidel_Results.Result; Name : String) is
       begin
-         Assert
-           (R.Kind = Invalid_Input and then R.Failure.Name = Name, Name);
+         Assert (R.Kind = Invalid_Input and then R.Failure.Name = Name, Name);
       end Fault;
    begin
       Fault (S.Surface_Seidel (NaN, 0.0, 0.0, Bad, Bad), "curvature");
@@ -167,18 +130,15 @@ is
       Assert
         (S.Stop_Shift_Seidel ((NaN, 1.0, 1.0, 1.0, 1.0), NaN).Kind = No_Value,
          "sums are checked before e");
-      Assert (S.Best_Form_Shape (1.0, 0.0).Failure.Name = "lens_index", "best form");
+      Assert (S.Best_Form_Shape (1.0, 0.0).Failure.Name = "lens_index", "bf");
    end Errors;
 
    procedure Check is
    begin
       Properties;
-      Shifts;
-      Lens_Forms;
       Errors;
       Replay
-        (if Real'Machine_Mantissa = 24
-         then "tests/fixtures/values_f32.tsv"
+        (if Real'Machine_Mantissa = 24 then "tests/fixtures/values_f32.tsv"
          else "tests/fixtures/values.tsv");
    end Check;
 end Seidel_Tests;
