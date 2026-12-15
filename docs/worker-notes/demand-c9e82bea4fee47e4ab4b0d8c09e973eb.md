@@ -16,3 +16,4 @@ The gate passed no_std tests, Rust documentation, the microcontroller build, C f
 C examples and WebAssembly replay pass, including 6,658 bit-matched rows. The gate is now checking Go; all changes remain verified by the focused Ada suite.
 Go lint reports zero issues; its cache writes are unavailable in this checkout, but lint succeeds. The gate is running Go race tests and benchmarks.
 Go race tests and benchmark checks pass. Cross-platform Go builds are in progress; the focused Ada test results remain seven successes in 0.04 seconds.
+The full gate reran Ada successfully: build, formatting, eight SPARK proofs, and seven AUnit tests pass; gnatcheck is unavailable and skipped. Python tests pass, but the existing Python lint step reports two INP001 findings outside this task; the gate continues.
