@@ -22,13 +22,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    CP : constant String := "cardinal_points";
    SI : constant String := "system_image";
    MC : constant String := "matrix_from_cardinal";
-   function Good (V : Vector) return Results.Result;
-   function Good (V : Vector) return Results.Result is
-      O : Output := [others => 0.0];
-   begin
-      O (V'Range) := V;
-      return (True, No_Value, 0, 0, O);
-   end Good;
+   function Good (V : Vector) return Results.Result
+   is ((True, No_Value, 0, 0, V & Vector'(1 .. 7 - V'Length => 0.0)));
    function Bad (E : Error) return Results.Result
    is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
    function Evaluate (Name : String; A : Vector) return Results.Result;
@@ -114,15 +109,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          end;
       end if;
    end Evaluate;
-   function Convert (A : Number_Array) return Vector;
-   function Convert (A : Number_Array) return Vector is
-      V : Vector (A'Range);
-   begin
-      for I in A'Range loop
-         V (I) := From_F64 (A (I));
-      end loop;
-      return V;
-   end Convert;
+   function Convert (A : Number_Array) return Vector
+   is ([for V of A => From_F64 (V)]);
    procedure Check_Matching (A : Vector; R : Output; Bound : Real);
    procedure Check_Matching (A : Vector; R : Output; Bound : Real) is
       D1, D2 : Real;

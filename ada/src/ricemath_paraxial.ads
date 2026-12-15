@@ -38,6 +38,7 @@ is
    generic
       type Value_Type is private;
    package Result_Types is
+      --  No defaults: returned errors use their actual string lengths.
       type Result
         (Success       : Boolean;
          Kind          : Status_Kind;
