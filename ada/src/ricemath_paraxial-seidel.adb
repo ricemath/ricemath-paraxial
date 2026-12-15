@@ -73,6 +73,7 @@ is
    end Surface_Seidel;
 
    --  Trace one ray through the interface matrix, then the gap matrix.
+   function Advance (Im, Sp : Ray_Matrix; R : Ray) return M.Ray_Results.Result;
    function Advance (Im, Sp : Ray_Matrix; R : Ray) return M.Ray_Results.Result
    is
       F : constant M.Ray_Results.Result := M.Trace_Ray (Im, R);
@@ -85,6 +86,9 @@ is
        then None ("")
        else Invalid (Name, "must be finite"));
 
+   function Check_System
+     (Curvatures, Indices, Gaps : Real_Array; Marginal, Chief : Ray)
+      return Error;
    function Check_System
      (Curvatures, Indices, Gaps : Real_Array; Marginal, Chief : Ray)
       return Error is

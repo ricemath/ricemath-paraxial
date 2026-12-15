@@ -21,9 +21,13 @@ is
    is (abs (A - B) <= Bound);
 
    --  The first letter of the variant names the field.
-   function Pick (R : T.Seidel_Sums; V : String) return Real
-   is ((R.Spherical, R.Coma, R.Astigmatism, R.Petzval, R.Distortion)
-         (Ada.Strings.Fixed.Index ("scapd", V (V'First .. V'First))));
+   function Pick (R : T.Seidel_Sums; V : String) return Real;
+   function Pick (R : T.Seidel_Sums; V : String) return Real is
+      F : constant array (1 .. 5) of Real :=
+        [R.Spherical, R.Coma, R.Astigmatism, R.Petzval, R.Distortion];
+   begin
+      return F (Ada.Strings.Fixed.Index ("scapd", V (V'First .. V'First)));
+   end Pick;
 
    --  Given surface_seidel fixture rows, when replayed, then values and
    --  error kinds and input names match.
@@ -102,6 +106,7 @@ is
    --  Given bad inputs, when checked, then the first bad input is named.
    procedure Errors;
    procedure Errors is
+      procedure Fault (R : S.Seidel_Results.Result; Name : String);
       procedure Fault (R : S.Seidel_Results.Result; Name : String) is
       begin
          Assert (R.Kind = Invalid_Input and then R.Failure.Name = Name, Name);
