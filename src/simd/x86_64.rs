@@ -1,8 +1,8 @@
 //! AVX2 arithmetic in scalar operation order, with scalar tails and lane checks.
 
 use core::arch::x86_64::{
-    _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_mul_pd,
-    _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd, _mm256_storeu_ps,
+    _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_mul_pd, _mm256_mul_ps,
+    _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd, _mm256_storeu_ps,
 };
 
 use crate::error::{check_positive, value};
@@ -57,7 +57,11 @@ macro_rules! lanes {
                         .and_then(|()| value(T::from_f64(result.to_f64())));
                 }
             }
-            let lane = if rayleigh { rayleigh_range } else { divergence_half_angle };
+            let lane = if rayleigh {
+                rayleigh_range
+            } else {
+                divergence_half_angle
+            };
             for (slot, ((a, b), c)) in chunks.into_remainder().iter_mut().zip(inputs) {
                 *slot = lane(*a, *b, *c);
             }
@@ -65,8 +69,26 @@ macro_rules! lanes {
     };
 }
 
-lanes!(wide, f64, 4, _mm256_loadu_pd, _mm256_storeu_pd, _mm256_set1_pd, _mm256_mul_pd, _mm256_div_pd);
-lanes!(narrow, f32, 8, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_set1_ps, _mm256_mul_ps, _mm256_div_ps);
+lanes!(
+    wide,
+    f64,
+    4,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd,
+    _mm256_set1_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd
+);
+lanes!(
+    narrow,
+    f32,
+    8,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps,
+    _mm256_set1_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps
+);
 
 pub(super) unsafe fn run<T: Float>(
     inputs: [&[T]; 3],
