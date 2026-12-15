@@ -15,9 +15,19 @@ The package covers ray transfer matrices, Gaussian beams, laser cavities, lenses
 It is a port of the Rust crate `ricemath-paraxial` of the same repository.
 It is pure Go. It uses the standard library only. It needs no cgo and no other module.
 
+The batch functions are in the Rust library only.
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel
+
 ## Install
 
-Go has no release of this module today, so `go get` does not work yet. Build it from a checkout of the repository:
+Install the module in your Go application:
+
+```sh
+go get ricemath.com/paraxial@latest
+```
+
+For direct access to the repository (`GOPROXY=direct`), use Go 1.25 or later.
+You can also build from a checkout of the repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-paraxial.git
@@ -45,7 +55,9 @@ import paraxial "ricemath.com/paraxial"
 
 ## Quick start
 
-This program gets a result. It sends a beam with q parameter `i` through a lens of power 10 and prints the new q parameter.
+This program sends a beam with q parameter `i` metres through a lens with focal length 0.1 metres.
+At the input plane, the beam is at its waist and its Rayleigh range is 1 metre.
+The program prints the new q parameter in metres.
 
 ```go
 package main
@@ -102,19 +114,66 @@ error: invalid input distance: must be finite
 
 ## Functions
 
-The package has 49 functions. Each function takes the type `T`, which is `float32` or `float64`. Each name in the table links to its section.
+The package has 49 computing functions and five constructors.
+In the signatures below, `T` means `float32`, `float64`, or a named type based on either one.
+Each name in the table links to its section.
 
 | Name | Use |
 |---|---|
-|  | In plain words |
-|  | Words to know |
-| [`Propagation`](#propagation), [`ThinLens`](#thinlens), [`CurvedMirror`](#curvedmirror), [`CurvedInterface`](#curvedinterface), [`Compose`](#compose), [`GrinMedium`](#grinmedium), [`MatrixPower`](#matrixpower), [`SystemMatrix`](#systemmatrix), [`TraceRay`](#traceray), [`RealRefract`](#realrefract), [`RealTransfer`](#realtransfer), [`Determinant`](#determinant) | Ray matrices |
-| [`RayleighRange`](#rayleighrange), [`BeamRadius`](#beamradius), [`WavefrontCurvature`](#wavefrontcurvature), [`GouyPhase`](#gouyphase), [`DivergenceHalfAngle`](#divergencehalfangle), [`WaistFromBeam`](#waistfrombeam), [`RayleighRangeM2`](#rayleighrangem2), [`DivergenceHalfAngleM2`](#divergencehalfanglem2), [`GouyPhaseHermiteGauss`](#gouyphasehermitegauss), [`GouyPhaseLaguerreGauss`](#gouyphaselaguerregauss) | Gaussian beams |
-| [`TransformQ`](#transformq), [`WaistAfterSystem`](#waistaftersystem), [`ModeOverlap`](#modeoverlap), [`ModeMatchingDistances`](#modematchingdistances) | Beams through systems |
-| [`GParameter`](#gparameter), [`CavityWaist`](#cavitywaist), [`MirrorSpotRadii`](#mirrorspotradii), [`GouyPhaseOnePass`](#gouyphaseonepass), [`RoundTripStability`](#roundtripstability), [`RoundTripQ`](#roundtripq), [`RoundTripGouy`](#roundtripgouy) | Cavities |
-| [`ThickLensMatrix`](#thicklensmatrix), [`ThickLensFocalLength`](#thicklensfocallength), [`ThinLensImage`](#thinlensimage), [`AbbeNumber`](#abbenumber), [`PartialDispersion`](#partialdispersion), [`AxialColour`](#axialcolour), [`AchromatPowers`](#achromatpowers), [`SecondarySpectrum`](#secondaryspectrum) | Lenses |
-| [`NewCardinalPoints`](#newcardinalpoints), [`SystemImage`](#systemimage), [`MatrixFromCardinal`](#matrixfromcardinal) | Focal, principal and nodal points |
-| [`SurfaceSeidel`](#surfaceseidel), [`SystemSeidel`](#systemseidel), [`StopShiftSeidel`](#stopshiftseidel), [`ThinLensSeidel`](#thinlensseidel), [`BestFormShape`](#bestformshape) | Seidel aberrations |
+| [`Propagation`](#propagation) | Gives the matrix for light that travels through free space. |
+| [`ThinLens`](#thinlens) | Gives the matrix for a thin lens. |
+| [`CurvedMirror`](#curvedmirror) | Gives the matrix for a curved mirror, drawn as if the light goes straight on. |
+| [`CurvedInterface`](#curvedinterface) | Gives the matrix for one curved surface between two materials. |
+| [`Compose`](#compose) | Joins two matrices into one. |
+| [`GrinMedium`](#grinmedium) | Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. |
+| [`MatrixPower`](#matrixpower) | Repeats the same system many times. |
+| [`SystemMatrix`](#systemmatrix) | Joins a list of parts into one matrix. |
+| [`TraceRay`](#traceray) | Follows one ray through a system. |
+| [`RealRefract`](#realrefract) | Bends one ray at a curved surface with the exact law of refraction. |
+| [`RealTransfer`](#realtransfer) | Moves one ray straight through free space with no small-angle rule. |
+| [`Determinant`](#determinant) | Gives a check number for a matrix. |
+| [`RayleighRange`](#rayleighrange) | Tells you how far a laser beam stays narrow after its waist. |
+| [`BeamRadius`](#beamradius) | Tells you how wide a laser beam is at a given distance from its waist. |
+| [`WavefrontCurvature`](#wavefrontcurvature) | Tells you how much the wave front of a beam bends at a given distance from the waist. |
+| [`GouyPhase`](#gouyphase) | Tells you the extra phase that a beam gets on its way through the waist. |
+| [`DivergenceHalfAngle`](#divergencehalfangle) | Tells you how fast a laser beam spreads out far from its waist. |
+| [`WaistFromBeam`](#waistfrombeam) | Finds the waist of a beam when you know its radius and wave front curvature at one place. |
+| [`RayleighRangeM2`](#rayleighrangem2) | Works like `rayleigh_range` for a real laser beam that is not perfect. |
+| [`DivergenceHalfAngleM2`](#divergencehalfanglem2) | Works like `divergence_half_angle` for a real laser beam that is not perfect. |
+| [`GouyPhaseHermiteGauss`](#gouyphasehermitegauss) | Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. |
+| [`GouyPhaseLaguerreGauss`](#gouyphaselaguerregauss) | Tells you the Gouy phase of a beam that has a pattern of bright rings. |
+| [`TransformQ`](#transformq) | Tells you how a lens system changes a laser beam. |
+| [`WaistAfterSystem`](#waistaftersystem) | Tells you where a beam focuses and how wide the new waist is after a lens system. |
+| [`ModeOverlap`](#modeoverlap) | Tells you how well two beams fit each other. |
+| [`ModeMatchingDistances`](#modematchingdistances) | Tells you where to put a lens so that one beam waist is turned into another. |
+| [`GParameter`](#gparameter) | Gives the g number of one mirror of a cavity. |
+| [`CavityWaist`](#cavitywaist) | Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. |
+| [`MirrorSpotRadii`](#mirrorspotradii) | Tells you how wide the beam is on each mirror of a cavity. |
+| [`GouyPhaseOnePass`](#gouyphaseonepass) | Tells you the extra phase of the beam on one trip from one mirror to the other. |
+| [`RoundTripStability`](#roundtripstability) | Tells you if a cavity is stable when you know the matrix of one round trip. |
+| [`RoundTripQ`](#roundtripq) | Finds the beam that repeats itself after one round trip. |
+| [`RoundTripGouy`](#roundtripgouy) | Tells you the Gouy phase of one full round trip. |
+| [`ThickLensMatrix`](#thicklensmatrix) | Gives the matrix for a lens that has a real thickness. |
+| [`ThickLensFocalLength`](#thicklensfocallength) | Tells you the focal length of a lens that has a real thickness. |
+| [`ThinLensImage`](#thinlensimage) | Tells you where a thin lens makes the image of an object and how much it enlarges it. |
+| [`AbbeNumber`](#abbenumber) | Tells you how much the colour of the light changes the index of a glass. |
+| [`PartialDispersion`](#partialdispersion) | Tells you how a glass changes the index between two chosen colours, compared with the whole spread. |
+| [`AxialColour`](#axialcolour) | Tells you how far the focus of a single lens moves between colours. |
+| [`AchromatPowers`](#achromatpowers) | Splits the power of a lens pair so that two colours focus at the same point. |
+| [`SecondarySpectrum`](#secondaryspectrum) | Tells you the colour error that stays in a doublet after two colours are joined. |
+| [`NewCardinalPoints`](#newcardinalpoints) | Finds the special points of a lens system: the focal points, the principal points and the nodal points. |
+| [`SystemImage`](#systemimage) | Tells you where a whole system makes the image of an object. |
+| [`MatrixFromCardinal`](#matrixfromcardinal) | Builds the matrix of a system from its power and principal points. |
+| [`SurfaceSeidel`](#surfaceseidel) | Tells you how much one curved surface adds to each of the five main image errors. |
+| [`SystemSeidel`](#systemseidel) | Tells you the five main image errors of a whole system of surfaces. |
+| [`StopShiftSeidel`](#stopshiftseidel) | Tells you how the five image errors change when you move the aperture stop. |
+| [`ThinLensSeidel`](#thinlensseidel) | Tells you the five main image errors of one thin lens. |
+| [`BestFormShape`](#bestformshape) | Tells you the lens shape that gives the least spherical error. |
+| [`NewRayMatrix`](#newraymatrix) | Make a ray matrix. |
+| [`RayMatrixIdentity`](#raymatrixidentity) | Make a matrix that leaves a ray unchanged. |
+| [`NewRay`](#newray) | Make a ray. |
+| [`NewComplex`](#newcomplex) | Make a complex number. |
+| [`NewWaist`](#newwaist) | Make a beam waist. |
 
 Words to know:
 
@@ -126,27 +185,52 @@ Words to know:
 - **Refractive index:** a number that tells how much a material slows light. Vacuum has index 1.
 - **Waist:** the narrowest place of a beam.
 - **Rayleigh range:** the distance from the waist over which the beam area doubles.
-- **q parameter:** one complex number that holds both the position and the size of a beam.
+- **q parameter:** one complex number that holds both the position and the size of a beam. Its real part is the distance from the waist. Its positive imaginary part is the Rayleigh range.
+- **Gaussian beam:** a beam with its greatest brightness at the centre. Its radius is measured where brightness is 1/e^2 of the centre value.
+- **Gouy phase:** the extra phase shift that a beam gets near its waist.
+- **M squared (M2):** a beam quality number of at least 1. A value of 1 describes an ideal Gaussian beam.
+- **Radian:** an angle unit. A half turn is about 3.14159 radians.
+- **Focal length:** the distance from a lens to the point where parallel light meets.
+- **Principal and nodal points:** special axis points used to describe a thick optical system.
+- **Aperture stop:** the opening that limits the rays through a system.
 - **Cavity:** a space between two mirrors that traps light.
 - **Abbe number:** a number that tells how much the index of a glass changes with colour.
 - **Seidel sums:** five numbers that tell how large the main image errors (aberrations) of an optical surface are.
 
-Choose one length unit for wavelengths, distances, ray heights, beam radii, q components, cardinal coordinates and Seidel sums. Angles and Gouy phases are in radians.
+Choose one length unit for wavelengths, distances, ray heights, beam radii, q components, cardinal coordinates and Seidel sums.
+All examples below use metres.
+The glass indices and dispersion values are example inputs, not a glass catalogue.
+Use values for your own material and wavelengths.
+
+To run a function example, copy its code into `func main()` in the first Quick start program.
+Keep the `fmt` and `paraxial` imports.
+Each example uses `float64`.
+Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+A printed struct lists its fields in the order stated in **Result**.
+
+A paraxial ray uses a small angle in radians for its slope.
+A real ray uses the tangent of its angle, which has no unit.
+Curvature is positive when the centre of a refracting sphere is after the surface.
+A concave cavity mirror has positive curvature.
+Mirror matrices use an unfolded path: the reflected light continues along the positive axis.
 
 ### `Propagation`
 
 **In plain words:** Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
 
-- **Call:** `func Propagation[T Float](distance T) (RayMatrix[T], error)`
-- **Inputs:**
+**Call:** `func Propagation[T Float](distance T) (RayMatrix[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `distance` | `T` | length | length of the gap | Any finite number. A negative number moves the ray backward. |
+| `distance` | `T` (`float32` or `float64`) | length | length of the gap | Any finite number. A negative number moves the ray backward. |
 
-- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** The function fails when `distance` is NaN (not a number) or infinite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `distance` is not finite. Correct the named input to meet the limits above.
+
+**Example:**
 
 ```go
 m, err := paraxial.Propagation(0.5)
@@ -160,22 +244,25 @@ fmt.Printf("%.6g\n", m)
 {1 0.5 0 1}
 ```
 
-- **Method:** The height grows by the slope times the distance, and the slope stays the same.
+**Method:** The height grows by the slope times the distance, and the slope stays the same.
 
 ### `ThinLens`
 
 **In plain words:** Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
 
-- **Call:** `func ThinLens[T Float](focalLength T) (RayMatrix[T], error)`
-- **Inputs:**
+**Call:** `func ThinLens[T Float](focalLength T) (RayMatrix[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focalLength` | `T` | length | focal length | Any finite number except 0. A negative number is a diverging lens. |
+| `focalLength` | `T` (`float32` or `float64`) | length | focal length | Any finite number except 0. A negative number is a diverging lens. |
 
-- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** The function fails when `focal_length` is 0, NaN or infinite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `focalLength` is not finite or is 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 m, err := paraxial.ThinLens(0.1)
@@ -189,22 +276,25 @@ fmt.Printf("%.6g\n", m)
 {1 0 -10 1}
 ```
 
-- **Method:** The height stays the same and the slope changes by minus the height divided by the focal length.
+**Method:** The height stays the same and the slope changes by minus the height divided by the focal length.
 
 ### `CurvedMirror`
 
 **In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
 
-- **Call:** `func CurvedMirror[T Float](curvature T) (RayMatrix[T], error)`
-- **Inputs:**
+**Call:** `func CurvedMirror[T Float](curvature T) (RayMatrix[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature` | `T` | 1 / length | one divided by the mirror radius | Any finite number. 0 is a flat mirror. |
+| `curvature` | `T` (`float32` or `float64`) | 1 / length | one divided by the mirror radius | Any finite number. 0 is a flat mirror. |
 
-- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** The function fails when `curvature` is NaN or infinite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `curvature` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 m, err := paraxial.CurvedMirror(2.0)
@@ -218,24 +308,27 @@ fmt.Printf("%.6g\n", m)
 {1 0 -4 1}
 ```
 
-- **Method:** The slope changes by minus two times the curvature times the height.
+**Method:** The slope changes by minus two times the curvature times the height.
 
 ### `CurvedInterface`
 
 **In plain words:** Gives the matrix for one curved surface between two materials. Use it for one face of a lens.
 
-- **Call:** `func CurvedInterface[T Float](curvature, indexBefore, indexAfter T) (RayMatrix[T], error)`
-- **Inputs:**
+**Call:** `func CurvedInterface[T Float](curvature, indexBefore, indexAfter T) (RayMatrix[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature` | `T` | 1 / length | one divided by the radius | Any finite number. 0 is flat. |
-| `indexBefore` | `T` | none | refractive index in front of the surface | above 0. |
-| `indexAfter` | `T` | none | refractive index behind the surface | above 0. |
+| `curvature` | `T` (`float32` or `float64`) | 1 / length | one divided by the radius | Any finite number. 0 is flat. |
+| `indexBefore` | `T` (`float32` or `float64`) | none | refractive index in front of the surface | Finite and above 0. |
+| `indexAfter` | `T` (`float32` or `float64`) | none | refractive index behind the surface | Finite and above 0. |
 
-- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** The function fails when `curvature` is not finite, or an index is not finite or is not above 0. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `curvature` is not finite, or either index is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 m, err := paraxial.CurvedInterface(10.0, 1.0, 1.5)
@@ -249,23 +342,26 @@ fmt.Printf("%.6g\n", m)
 {1 0 -3.33333 0.666667}
 ```
 
-- **Method:** Snell's law for small angles gives a slope change from the curvature and the two indices.
+**Method:** Snell's law for small angles gives a slope change from the curvature and the two indices.
 
 ### `Compose`
 
 **In plain words:** Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
 
-- **Call:** `func Compose[T Float](second, first RayMatrix[T]) (RayMatrix[T], error)`
-- **Inputs:**
+**Call:** `func Compose[T Float](second, first RayMatrix[T]) (RayMatrix[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `second` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of the part that light meets second | none stated |
+| `second` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of the part that light meets second | Finite fields. |
 | `first` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of the part that light meets first | All elements are finite. |
 
-- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** The function fails when an element is not finite, or the result is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any element of `second` or `first` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 second := paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0)
@@ -281,23 +377,26 @@ fmt.Printf("%.6g\n", m)
 {1 0.5 -10 -4}
 ```
 
-- **Method:** The two matrices are multiplied, with `second` on the left.
+**Method:** The two matrices are multiplied, with `second` on the left.
 
 ### `GrinMedium`
 
 **In plain words:** Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. Use it to follow light through such a rod.
 
-- **Call:** `func GrinMedium[T Float](length, gradient T) (RayMatrix[T], error)`
-- **Inputs:**
+**Call:** `func GrinMedium[T Float](length, gradient T) (RayMatrix[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | `T` | length | length of the rod | Finite. |
-| `gradient` | `T` | 1 / length | strength of the index change | Finite. |
+| `length` | `T` (`float32` or `float64`) | length | length of the rod | Finite. |
+| `gradient` | `T` (`float32` or `float64`) | 1 / length | strength of the index change | Finite and at least 0. |
 
-- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** The function fails when an input is not finite, or the result is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `length` or `gradient` is not finite, or `gradient` is negative. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 m, err := paraxial.GrinMedium(0.1, 4.0)
@@ -311,23 +410,26 @@ fmt.Printf("%.6g\n", m)
 {0.921061 0.0973546 -1.55767 0.921061}
 ```
 
-- **Method:** The ray path in the rod is a sine wave, and the matrix holds sine and cosine terms of the gradient times the length.
+**Method:** The ray path in the rod is a sine wave, and the matrix holds sine and cosine terms of the gradient times the length.
 
 ### `MatrixPower`
 
 **In plain words:** Repeats the same system many times. Use it when light goes through the same part again and again, for example in a ring.
 
-- **Call:** `func MatrixPower[T Float](m RayMatrix[T], n uint32) (RayMatrix[T], error)`
-- **Inputs:**
+**Call:** `func MatrixPower[T Float](m RayMatrix[T], n uint32) (RayMatrix[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of one pass, with finite elements | none stated |
-| `n` | `uint32` | none | the number of passes, a whole number of 0 or more | none stated |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of one pass, with finite elements | Finite fields. |
+| `n` | `uint32` | none | the number of passes, a whole number of 0 or more | 0 to 4,294,967,295. |
 
-- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** The function fails when an element of `m` is not finite, or a product is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any element of `m` is not finite, even when `n` is 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 m := paraxial.NewRayMatrix(1.0, 0.5, 0.0, 1.0)
@@ -342,22 +444,25 @@ fmt.Printf("%.6g\n", p)
 {1 1.5 0 1}
 ```
 
-- **Method:** The matrix is multiplied by itself `n` times.
+**Method:** Binary exponentiation calculates the matrix power by repeated squaring.
 
 ### `SystemMatrix`
 
 **In plain words:** Joins a list of parts into one matrix. Use it for a whole system, such as a lens and a gap.
 
-- **Call:** `func SystemMatrix[T Float](elements []RayMatrix[T]) (RayMatrix[T], error)`
-- **Inputs:**
+**Call:** `func SystemMatrix[T Float](elements []RayMatrix[T]) (RayMatrix[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `elements` | `[]RayMatrix[T]` | A, D: none; B: length; C: 1 / length | a list of matrices in the order that the light meets them | Each element is finite. |
 
-- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** The function fails when an element is not finite, or a product is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element in `elements` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 elements := []paraxial.RayMatrix[float64]{
@@ -375,23 +480,26 @@ fmt.Printf("%.6g\n", m)
 {1 0.2 -10 -1}
 ```
 
-- **Method:** The matrices are multiplied in order, with the first part on the right.
+**Method:** The matrices are multiplied in order, with the first part on the right.
 
 ### `TraceRay`
 
 **In plain words:** Follows one ray through a system. Use it to find the height and slope of a ray after the system.
 
-- **Call:** `func TraceRay[T Float](m RayMatrix[T], ray Ray[T]) (Ray[T], error)`
-- **Inputs:**
+**Call:** `func TraceRay[T Float](m RayMatrix[T], ray Ray[T]) (Ray[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the system matrix, with finite elements | none stated |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the system matrix, with finite elements | Finite fields. |
 | `ray` | `Ray[T]` | height: length; slope: radians | the start height, in your length unit, and the start slope, in radians | Both are finite. |
 
-- **Result:** Type: `Ray[T]`, then an `error`. A ray with the new height and slope. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the slope in radians (the tangent of the angle for the real-ray functions).
-- **Errors:** The function fails when the matrix or the ray is not finite, or the result is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `Ray[T]`, then an `error`. A ray with the new height and slope. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the small ray angle in radians.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any field of `m` or `ray` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 m := paraxial.NewRayMatrix(1.0, 0.2, -10.0, -1.0)
@@ -406,25 +514,29 @@ fmt.Printf("%.6g\n", r)
 {0.003 -0.02}
 ```
 
-- **Method:** The matrix is multiplied by the height and slope of the ray.
+**Method:** The matrix is multiplied by the height and slope of the ray.
 
 ### `RealRefract`
 
 **In plain words:** Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
 
-- **Call:** `func RealRefract[T Float](curvature, indexBefore, indexAfter T, ray Ray[T]) (Ray[T], error)`
-- **Inputs:**
+**Call:** `func RealRefract[T Float](curvature, indexBefore, indexAfter T, ray Ray[T]) (Ray[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature` | `T` | 1 / length | one divided by the radius | Finite. |
-| `indexBefore` | `T` | none | index before the surface | above 0. |
-| `indexAfter` | `T` | none | index after the surface | above 0. |
-| `ray` | `Ray[T]` | height: length; slope: radians | the height and the tangent of the slope angle | Both are finite. |
+| `curvature` | `T` (`float32` or `float64`) | 1 / length | one divided by the radius | Finite. |
+| `indexBefore` | `T` (`float32` or `float64`) | none | index before the surface | Finite and above 0. |
+| `indexAfter` | `T` (`float32` or `float64`) | none | index after the surface | Finite and above 0. |
+| `ray` | `Ray[T]` | height: length; slope: none | the height and the tangent of the slope angle | Both are finite. |
 
-- **Result:** Type: `Ray[T]`, then an `error`. A ray after the surface. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the slope in radians (the tangent of the angle for the real-ray functions).
-- **Errors:** The function fails when an input is not finite, an index is not above 0, or the ray does not leave the surface (total internal reflection). In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `Ray[T]`, then an `error`. A ray after the surface. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the tangent of the ray angle, with no unit.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `curvature` or either ray field is not finite, or either index is not finite or is at most 0. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when the ray misses the near side of the sphere, total internal reflection occurs, the incident or refracted ray does not travel forwards, or a result is not finite. Reduce the height or angle, or change the indices to permit forward refraction.
+
+**Example:**
 
 ```go
 r, err := paraxial.RealRefract(2.0, 1.0, 1.5, paraxial.NewRay(0.01, 0.0))
@@ -438,23 +550,26 @@ fmt.Printf("%.6g\n", r)
 {0.0100007 -0.0066677}
 ```
 
-- **Method:** Snell's law is applied to the true angle of the ray with the surface.
+**Method:** Snell's law is applied to the true angle of the ray with the surface.
 
 ### `RealTransfer`
 
 **In plain words:** Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
 
-- **Call:** `func RealTransfer[T Float](distance T, ray Ray[T]) (Ray[T], error)`
-- **Inputs:**
+**Call:** `func RealTransfer[T Float](distance T, ray Ray[T]) (Ray[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `distance` | `T` | length | length of the gap | Finite. |
-| `ray` | `Ray[T]` | height: length; slope: radians | the height and the tangent of the slope angle | Both are finite. |
+| `distance` | `T` (`float32` or `float64`) | length | length of the gap | Finite. |
+| `ray` | `Ray[T]` | height: length; slope: none | the height and the tangent of the slope angle | Both are finite. |
 
-- **Result:** Type: `Ray[T]`, then an `error`. A ray at the end of the gap. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the slope in radians (the tangent of the angle for the real-ray functions).
-- **Errors:** The function fails when an input is not finite, or the result is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `Ray[T]`, then an `error`. A ray at the end of the gap. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the tangent of the ray angle, with no unit.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `distance` or either ray field is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 r, err := paraxial.RealTransfer(0.1, paraxial.NewRay(0.01, 0.05))
@@ -468,22 +583,25 @@ fmt.Printf("%.6g\n", r)
 {0.015 0.05}
 ```
 
-- **Method:** The height grows by the tangent of the slope times the distance.
+**Method:** The height grows by the tangent of the slope times the distance.
 
 ### `Determinant`
 
 **In plain words:** Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
 
-- **Call:** `func Determinant[T Float](m RayMatrix[T]) (T, error)`
-- **Inputs:**
+**Call:** `func Determinant[T Float](m RayMatrix[T]) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | a matrix with finite elements | none stated |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | a matrix with finite elements | Finite fields. |
 
-- **Result:** Type: `T`, then an `error`. One number. The type `T` is the float type of the call.
-- **Errors:** The function fails when an element is not finite, or the result is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The determinant `A*D-B*C`, with no unit. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any element of `m` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 m := paraxial.NewRayMatrix(2.0, 1.0, 1.0, 1.0)
@@ -498,24 +616,27 @@ fmt.Printf("%.6g\n", d)
 1
 ```
 
-- **Method:** The product of the two diagonal elements minus the product of the other two.
+**Method:** The product of the two diagonal elements minus the product of the other two.
 
 ### `RayleighRange`
 
 **In plain words:** Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
 
-- **Call:** `func RayleighRange[T Float](waistRadius, wavelength, index T) (T, error)`
-- **Inputs:**
+**Call:** `func RayleighRange[T Float](waistRadius, wavelength, index T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `waistRadius` | `T` | length | radius of the waist | Finite and above 0. |
-| `wavelength` | `T` | length | vacuum wavelength | Finite and above 0. |
-| `index` | `T` | none | refractive index of the medium | Finite and above 0. |
+| `waistRadius` | `T` (`float32` or `float64`) | length | radius of the waist | Finite and above 0. |
+| `wavelength` | `T` (`float32` or `float64`) | length | vacuum wavelength | Finite and above 0. |
+| `index` | `T` (`float32` or `float64`) | none | refractive index of the medium | Finite and above 0. |
 
-- **Result:** Type: `T`, then an `error`. The Rayleigh range, in your length unit. The type `T` is the float type of the call.
-- **Errors:** The function fails when an input is not finite or is not above 0, or the result is too large for the number type. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The Rayleigh range, in your length unit. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 r, err := paraxial.RayleighRange(0.001, 1.064e-6, 1.0)
@@ -529,24 +650,27 @@ fmt.Printf("%.6g\n", r)
 2.95262
 ```
 
-- **Method:** Pi times the waist radius squared times the index, divided by the wavelength.
+**Method:** Pi times the waist radius squared times the index, divided by the wavelength.
 
 ### `BeamRadius`
 
 **In plain words:** Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
 
-- **Call:** `func BeamRadius[T Float](waistRadius, rayleighRange, z T) (T, error)`
-- **Inputs:**
+**Call:** `func BeamRadius[T Float](waistRadius, rayleighRange, z T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `waistRadius` | `T` | length | radius at the waist | Finite and above 0. |
-| `rayleighRange` | `T` | length | the Rayleigh range | Finite and above 0. |
-| `z` | `T` | length | distance from the waist | Finite. Positive is after the waist. |
+| `waistRadius` | `T` (`float32` or `float64`) | length | radius at the waist | Finite and above 0. |
+| `rayleighRange` | `T` (`float32` or `float64`) | length | the Rayleigh range | Finite and above 0. |
+| `z` | `T` (`float32` or `float64`) | length | distance from the waist | Finite. Positive is after the waist. |
 
-- **Result:** Type: `T`, then an `error`. The beam radius at `z`, in your length unit. The type `T` is the float type of the call.
-- **Errors:** The function fails when `waist_radius` or `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The beam radius at `z`, in your length unit. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `waistRadius` or `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 w, err := paraxial.BeamRadius(0.001, 2.95, 3.0)
@@ -560,23 +684,26 @@ fmt.Printf("%.6g\n", w)
 0.00142625
 ```
 
-- **Method:** The waist radius times the square root of one plus the square of `z` over the Rayleigh range.
+**Method:** The waist radius times the square root of one plus the square of `z` over the Rayleigh range.
 
 ### `WavefrontCurvature`
 
 **In plain words:** Tells you how much the wave front of a beam bends at a given distance from the waist. Use it to match a beam to a mirror.
 
-- **Call:** `func WavefrontCurvature[T Float](rayleighRange, z T) (T, error)`
-- **Inputs:**
+**Call:** `func WavefrontCurvature[T Float](rayleighRange, z T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rayleighRange` | `T` | length | the Rayleigh range | Finite and above 0. |
-| `z` | `T` | length | distance from the waist | Finite. |
+| `rayleighRange` | `T` (`float32` or `float64`) | length | the Rayleigh range | Finite and above 0. |
+| `z` | `T` (`float32` or `float64`) | length | distance from the waist | Finite. |
 
-- **Result:** Type: `T`, then an `error`. The curvature, in 1 per your length unit. It is 0 at the waist. The type `T` is the float type of the call.
-- **Errors:** The function fails when `rayleigh_range` is not finite or not above 0, or `z` is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The curvature, in 1 per your length unit. It is 0 at the waist. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 c, err := paraxial.WavefrontCurvature(2.95, 3.0)
@@ -590,23 +717,26 @@ fmt.Printf("%.6g\n", c)
 0.169468
 ```
 
-- **Method:** `z` divided by the sum of `z` squared and the Rayleigh range squared.
+**Method:** `z` divided by the sum of `z` squared and the Rayleigh range squared.
 
 ### `GouyPhase`
 
 **In plain words:** Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
 
-- **Call:** `func GouyPhase[T Float](rayleighRange, z T) (T, error)`
-- **Inputs:**
+**Call:** `func GouyPhase[T Float](rayleighRange, z T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rayleighRange` | `T` | length | the Rayleigh range | Finite and above 0. |
-| `z` | `T` | length | distance from the waist | Finite. |
+| `rayleighRange` | `T` (`float32` or `float64`) | length | the Rayleigh range | Finite and above 0. |
+| `z` | `T` (`float32` or `float64`) | length | distance from the waist | Finite. |
 
-- **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
-- **Errors:** The function fails when `rayleigh_range` is not finite or not above 0, or `z` is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 g, err := paraxial.GouyPhase(2.95, 3.0)
@@ -620,24 +750,27 @@ fmt.Printf("%.6g\n", g)
 0.793801
 ```
 
-- **Method:** The arc tangent of `z` divided by the Rayleigh range.
+**Method:** The arc tangent of `z` divided by the Rayleigh range.
 
 ### `DivergenceHalfAngle`
 
 **In plain words:** Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
 
-- **Call:** `func DivergenceHalfAngle[T Float](waistRadius, wavelength, index T) (T, error)`
-- **Inputs:**
+**Call:** `func DivergenceHalfAngle[T Float](waistRadius, wavelength, index T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `waistRadius` | `T` | length | radius of the waist | Finite and above 0. |
-| `wavelength` | `T` | length | vacuum wavelength | Finite and above 0. |
-| `index` | `T` | none | refractive index | Finite and above 0. |
+| `waistRadius` | `T` (`float32` or `float64`) | length | radius of the waist | Finite and above 0. |
+| `wavelength` | `T` (`float32` or `float64`) | length | vacuum wavelength | Finite and above 0. |
+| `index` | `T` (`float32` or `float64`) | none | refractive index | Finite and above 0. |
 
-- **Result:** Type: `T`, then an `error`. The half angle, in radians. The type `T` is the float type of the call.
-- **Errors:** The function fails when an input is not finite or is not above 0. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The half angle, in radians. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 t, err := paraxial.DivergenceHalfAngle(0.001, 1.064e-6, 1.0)
@@ -651,25 +784,28 @@ fmt.Printf("%.6g\n", t)
 0.000338682
 ```
 
-- **Method:** The wavelength divided by pi, the index and the waist radius.
+**Method:** The wavelength divided by pi, the index and the waist radius.
 
 ### `WaistFromBeam`
 
 **In plain words:** Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
 
-- **Call:** `func WaistFromBeam[T Float](beamRadius, curvature, wavelength, index T) (Waist[T], error)`
-- **Inputs:**
+**Call:** `func WaistFromBeam[T Float](beamRadius, curvature, wavelength, index T) (Waist[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `beamRadius` | `T` | length | radius at the measured place | Finite and above 0. |
-| `curvature` | `T` | 1 / length | wave front curvature there | Finite. |
-| `wavelength` | `T` | length | vacuum wavelength | Finite and above 0. |
-| `index` | `T` | none | refractive index | Finite and above 0. |
+| `beamRadius` | `T` (`float32` or `float64`) | length | radius at the measured place | Finite and above 0. |
+| `curvature` | `T` (`float32` or `float64`) | 1 / length | wave front curvature there | Finite. |
+| `wavelength` | `T` (`float32` or `float64`) | length | vacuum wavelength | Finite and above 0. |
+| `index` | `T` (`float32` or `float64`) | none | refractive index | Finite and above 0. |
 
-- **Result:** Type: `Waist[T]`, then an `error`. A waist: its radius and its distance from the measured place. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the place of the waist on the axis, a length.
-- **Errors:** The function fails when an input is not finite or is not above 0 where it must be, or the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `Waist[T]`, then an `error`. A waist: its radius and its distance from the measured place. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the signed distance from the measurement plane to the waist. A negative value puts the waist before that plane.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `beamRadius`, `wavelength`, or `index` is not finite or is at most 0, or `curvature` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 w, err := paraxial.WaistFromBeam(0.0012, 0.4, 1.064e-6, 1.0)
@@ -683,25 +819,28 @@ fmt.Printf("%.6g\n", w)
 {0.000608235 -1.85773}
 ```
 
-- **Method:** The q parameter is built from the radius and the curvature, and the waist is read from it.
+**Method:** The q parameter is built from the radius and the curvature, and the waist is read from it.
 
 ### `RayleighRangeM2`
 
 **In plain words:** Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
 
-- **Call:** `func RayleighRangeM2[T Float](waistRadius, wavelength, index, m2 T) (T, error)`
-- **Inputs:**
+**Call:** `func RayleighRangeM2[T Float](waistRadius, wavelength, index, m2 T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `waistRadius` | `T` | length | radius of the waist | Finite and above 0. |
-| `wavelength` | `T` | length | vacuum wavelength | Finite and above 0. |
-| `index` | `T` | none | refractive index | Finite and above 0. |
-| `m2` | `T` | none | the M squared value | Finite and at least 1. |
+| `waistRadius` | `T` (`float32` or `float64`) | length | radius of the waist | Finite and above 0. |
+| `wavelength` | `T` (`float32` or `float64`) | length | vacuum wavelength | Finite and above 0. |
+| `index` | `T` (`float32` or `float64`) | none | refractive index | Finite and above 0. |
+| `m2` | `T` (`float32` or `float64`) | none | the M squared value | Finite and at least 1. |
 
-- **Result:** Type: `T`, then an `error`. The Rayleigh range, in your length unit. The type `T` is the float type of the call.
-- **Errors:** The function fails when an input is not finite or is not above 0, or `m2` is below 1. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The Rayleigh range, in your length unit. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when a radius, wavelength, or index is not finite or is at most 0, or `m2` is not finite or is below 1. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 r, err := paraxial.RayleighRangeM2(0.001, 1.064e-6, 1.0, 1.5)
@@ -715,25 +854,28 @@ fmt.Printf("%.6g\n", r)
 1.96842
 ```
 
-- **Method:** The ideal Rayleigh range divided by `m2`.
+**Method:** The ideal Rayleigh range divided by `m2`.
 
 ### `DivergenceHalfAngleM2`
 
 **In plain words:** Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
 
-- **Call:** `func DivergenceHalfAngleM2[T Float](waistRadius, wavelength, index, m2 T) (T, error)`
-- **Inputs:**
+**Call:** `func DivergenceHalfAngleM2[T Float](waistRadius, wavelength, index, m2 T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `waistRadius` | `T` | length | radius of the waist | Finite and above 0. |
-| `wavelength` | `T` | length | vacuum wavelength | Finite and above 0. |
-| `index` | `T` | none | refractive index | Finite and above 0. |
-| `m2` | `T` | none | the M squared value | Finite and at least 1. |
+| `waistRadius` | `T` (`float32` or `float64`) | length | radius of the waist | Finite and above 0. |
+| `wavelength` | `T` (`float32` or `float64`) | length | vacuum wavelength | Finite and above 0. |
+| `index` | `T` (`float32` or `float64`) | none | refractive index | Finite and above 0. |
+| `m2` | `T` (`float32` or `float64`) | none | the M squared value | Finite and at least 1. |
 
-- **Result:** Type: `T`, then an `error`. The half angle, in radians. The type `T` is the float type of the call.
-- **Errors:** The function fails when an input is not finite or is not above 0, or `m2` is below 1. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The half angle, in radians. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when a radius, wavelength, or index is not finite or is at most 0, or `m2` is not finite or is below 1. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 t, err := paraxial.DivergenceHalfAngleM2(0.001, 1.064e-6, 1.0, 1.5)
@@ -747,25 +889,28 @@ fmt.Printf("%.6g\n", t)
 0.000508023
 ```
 
-- **Method:** The ideal half angle times `m2`.
+**Method:** The ideal half angle times `m2`.
 
 ### `GouyPhaseHermiteGauss`
 
 **In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
 
-- **Call:** `func GouyPhaseHermiteGauss[T Float](rayleighRange, z T, m, n uint32) (T, error)`
-- **Inputs:**
+**Call:** `func GouyPhaseHermiteGauss[T Float](rayleighRange, z T, m, n uint32) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rayleighRange` | `T` | length | the Rayleigh range | Finite and above 0. |
-| `z` | `T` | length | distance from the waist | Finite. |
-| `m` | `uint32` | none | mode number across, a whole number of 0 or more | none stated |
-| `n` | `uint32` | none | mode number up and down, a whole number of 0 or more | none stated |
+| `rayleighRange` | `T` (`float32` or `float64`) | length | the Rayleigh range | Finite and above 0. |
+| `z` | `T` (`float32` or `float64`) | length | distance from the waist | Finite. |
+| `m` | `uint32` | none | mode number across, a whole number of 0 or more | 0 to 4,294,967,295. |
+| `n` | `uint32` | none | mode number up and down, a whole number of 0 or more | 0 to 4,294,967,295. |
 
-- **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
-- **Errors:** The function fails when `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 g, err := paraxial.GouyPhaseHermiteGauss(2.95, 3.0, 1, 2)
@@ -779,25 +924,28 @@ fmt.Printf("%.6g\n", g)
 3.17521
 ```
 
-- **Method:** The Gouy phase of the basic beam times `m` plus `n` plus 1.
+**Method:** The Gouy phase of the basic beam times `m` plus `n` plus 1.
 
 ### `GouyPhaseLaguerreGauss`
 
 **In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
 
-- **Call:** `func GouyPhaseLaguerreGauss[T Float](rayleighRange, z T, p uint32, l int32) (T, error)`
-- **Inputs:**
+**Call:** `func GouyPhaseLaguerreGauss[T Float](rayleighRange, z T, p uint32, l int32) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rayleighRange` | `T` | length | the Rayleigh range | Finite and above 0. |
-| `z` | `T` | length | distance from the waist | Finite. |
-| `p` | `uint32` | none | ring number, a whole number of 0 or more | none stated |
-| `l` | `int32` | none | twist number, any whole number | none stated |
+| `rayleighRange` | `T` (`float32` or `float64`) | length | the Rayleigh range | Finite and above 0. |
+| `z` | `T` (`float32` or `float64`) | length | distance from the waist | Finite. |
+| `p` | `uint32` | none | ring number, a whole number of 0 or more | 0 to 4,294,967,295. |
+| `l` | `int32` | none | twist number, any whole number | -2,147,483,648 to 2,147,483,647. |
 
-- **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
-- **Errors:** The function fails when `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 g, err := paraxial.GouyPhaseLaguerreGauss(2.95, 3.0, 1, -2)
@@ -811,23 +959,27 @@ fmt.Printf("%.6g\n", g)
 3.96901
 ```
 
-- **Method:** The Gouy phase of the basic beam times two times `p` plus the size of `l` plus 1.
+**Method:** The Gouy phase of the basic beam times two times `p` plus the size of `l` plus 1.
 
 ### `TransformQ`
 
 **In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
 
-- **Call:** `func TransformQ[T Float](m RayMatrix[T], q Complex[T]) (Complex[T], error)`
-- **Inputs:**
+**Call:** `func TransformQ[T Float](m RayMatrix[T], q Complex[T]) (Complex[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the system matrix | All elements are finite. |
-| `q` | `Complex[T]` | length | the q parameter of the beam before the system, a complex number with finite parts | The imaginary part must describe a real beam. |
+| `q` | `Complex[T]` | length | the q parameter of the beam before the system, a complex number with finite parts | Both parts finite; `Im` above 0. |
 
-- **Result:** Type: `Complex[T]`, then an `error`. The q parameter after the system. The `Complex[T]` is a struct. `Re` and `Im` are the real and imaginary parts, both in length units.
-- **Errors:** The function fails when an element of `m` or a part of `q` is not finite, or the result has no finite value. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `Complex[T]`, then an `error`. The q parameter after the system. The `Complex[T]` is a struct. `Re` and `Im` are the real and imaginary parts, both in length units.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element or q component is not finite, or `q.Im` is at most 0. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when `C*q+D` is 0 or a result is not finite. Use a matrix with a nonzero denominator and a finite output.
+
+**Example:**
 
 ```go
 m := paraxial.NewRayMatrix(1.0, 0.2, 0.0, 1.0)
@@ -842,26 +994,30 @@ fmt.Printf("%.6g\n", q)
 {0.2 1}
 ```
 
-- **Method:** The q law: the new q is (A q + B) divided by (C q + D).
+**Method:** The q law: the new q is (A q + B) divided by (C q + D).
 
 ### `WaistAfterSystem`
 
 **In plain words:** Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
 
-- **Call:** `func WaistAfterSystem[T Float](m RayMatrix[T], waist Waist[T], wavelength, indexIn, indexOut T) (Waist[T], error)`
-- **Inputs:**
+**Call:** `func WaistAfterSystem[T Float](m RayMatrix[T], waist Waist[T], wavelength, indexIn, indexOut T) (Waist[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the system matrix | All elements are finite. |
-| `waist` | `Waist[T]` | length | the waist before the system: its radius and its position | none stated |
-| `wavelength` | `T` | length | vacuum wavelength | Finite and above 0. |
-| `indexIn` | `T` | none | index before the system | above 0. |
-| `indexOut` | `T` | none | index after the system | above 0. |
+| `waist` | `Waist[T]` | length | the waist before the system: its radius and its position | Finite fields; radius above 0. |
+| `wavelength` | `T` (`float32` or `float64`) | length | vacuum wavelength | Finite and above 0. |
+| `indexIn` | `T` (`float32` or `float64`) | none | index before the system | Finite and above 0. |
+| `indexOut` | `T` (`float32` or `float64`) | none | index after the system | Finite and above 0. |
 
-- **Result:** Type: `Waist[T]`, then an `error`. The new waist: its radius and its position. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the place of the waist on the axis, a length.
-- **Errors:** The function fails when an input is not finite or is not above 0 where it must be, or the result has no finite value. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `Waist[T]`, then an `error`. The new waist: its radius and its position. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the signed distance from the output reference plane to the waist. A negative value puts the waist before that plane.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element or waist field is not finite, `waist.Radius` is at most 0, or a wavelength or index is not finite or is at most 0. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when the q denominator is 0, the output q has no positive imaginary part, or a result is not finite. Use a physical system with a finite positive beam size.
+
+**Example:**
 
 ```go
 m := paraxial.NewRayMatrix(1.0, 0.2, -5.0, 0.0)
@@ -876,23 +1032,26 @@ fmt.Printf("%.6g\n", w)
 {6.77363e-05 0.2}
 ```
 
-- **Method:** The q law is applied to the beam at the waist, and the new waist is read from the result.
+**Method:** The q law is applied to the beam at the waist, and the new waist is read from the result.
 
 ### `ModeOverlap`
 
 **In plain words:** Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
 
-- **Call:** `func ModeOverlap[T Float](q1, q2 Complex[T]) (T, error)`
-- **Inputs:**
+**Call:** `func ModeOverlap[T Float](q1, q2 Complex[T]) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `q1` | `Complex[T]` | length | the q parameter of the first beam | none stated |
-| `q2` | `Complex[T]` | length | the q parameter of the second beam | Both must have finite parts and describe real beams, in the same medium, wavelength and length unit. |
+| `q1` | `Complex[T]` | length | the q parameter of the first beam | Both parts finite; `Im` above 0. |
+| `q2` | `Complex[T]` | length | the q parameter of the second beam | Both parts finite; `Im` above 0. Use the same medium, wavelength and length unit for both beams. |
 
-- **Result:** Type: `T`, then an `error`. A number from 0 to 1. A value of 1 means a perfect fit. The type `T` is the float type of the call.
-- **Errors:** The function fails when `q1` or `q2` is not valid, or the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. A fraction of beam power from 0 to 1, with no unit. A value of 1 means a perfect fit. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either q value has a nonfinite part or an imaginary part at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 o, err := paraxial.ModeOverlap(paraxial.NewComplex(0.0, 0.3), paraxial.NewComplex(0.05, 0.4))
@@ -906,26 +1065,30 @@ fmt.Printf("%.6g\n", o)
 0.974619
 ```
 
-- **Method:** The overlap integral of two Gaussian beams in closed form.
+**Method:** The overlap integral of two Gaussian beams in closed form.
 
 ### `ModeMatchingDistances`
 
 **In plain words:** Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
 
-- **Call:** `func ModeMatchingDistances[T Float](waistIn, waistOut, focalLength, wavelength, index T) (d1, d2 T, err error)`
-- **Inputs:**
+**Call:** `func ModeMatchingDistances[T Float](waistIn, waistOut, focalLength, wavelength, index T) (d1, d2 T, err error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `waistIn` | `T` | length | radius of the first waist | Above 0. |
-| `waistOut` | `T` | length | radius of the wanted waist | Above 0. |
-| `focalLength` | `T` | length | focal length of the lens | Above 0. |
-| `wavelength` | `T` | length | vacuum wavelength | Above 0. |
-| `index` | `T` | none | refractive index | Above 0. |
+| `waistIn` | `T` (`float32` or `float64`) | length | radius of the first waist | Finite and above 0. |
+| `waistOut` | `T` (`float32` or `float64`) | length | radius of the wanted waist | Finite and above 0. |
+| `focalLength` | `T` (`float32` or `float64`) | length | focal length of the lens | Finite and above 0. |
+| `wavelength` | `T` (`float32` or `float64`) | length | vacuum wavelength | Finite and above 0. |
+| `index` | `T` (`float32` or `float64`) | none | refractive index | Finite and above 0. |
 
-- **Result:** Type: 2 values of type `T`, then an `error`. Two distances: from the first waist to the lens, and from the lens to the new waist. The type `T` is the float type of the call.
-- **Errors:** The function fails when an input is not finite or is not above 0, or the focal length is too short for this pair of waists. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: 2 values of type `T`, then an `error`. Two distances in length units: `d1` from the first waist to the lens, and `d2` from the lens to the new waist. This is the solution with the plus sign in both distances. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite or is at most 0. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when `focalLength` is below `pi*index*waistIn*waistOut/wavelength`, or an intermediate value or result is not finite. Increase the focal length to the threshold or reduce the waist radii.
+
+**Example:**
 
 ```go
 d1, d2, err := paraxial.ModeMatchingDistances(0.0005, 0.001, 2.0, 1.064e-6, 1.0)
@@ -939,23 +1102,26 @@ fmt.Printf("%.6g %.6g\n", d1, d2)
 2.67463 4.69852
 ```
 
-- **Method:** The distances come from the condition that the lens must turn the first waist into the second.
+**Method:** The distances come from the condition that the lens must turn the first waist into the second.
 
 ### `GParameter`
 
 **In plain words:** Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
 
-- **Call:** `func GParameter[T Float](length, curvature T) (T, error)`
-- **Inputs:**
+**Call:** `func GParameter[T Float](length, curvature T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | `T` | length | distance between the mirrors | Finite and above 0. |
-| `curvature` | `T` | 1 / length | mirror curvature | Finite. |
+| `length` | `T` (`float32` or `float64`) | length | distance between the mirrors | Finite and above 0. |
+| `curvature` | `T` (`float32` or `float64`) | 1 / length | mirror curvature | Finite. |
 
-- **Result:** Type: `T`, then an `error`. The g number. The type `T` is the float type of the call.
-- **Errors:** The function fails when `length` is not finite or not above 0, or `curvature` is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The g parameter `1-length*curvature`, with no unit. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `length` is not finite or is at most 0, or `curvature` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 g, err := paraxial.GParameter(0.5, 1.0)
@@ -969,25 +1135,29 @@ fmt.Printf("%.6g\n", g)
 0.5
 ```
 
-- **Method:** One minus the length times the curvature.
+**Method:** One minus the length times the curvature.
 
 ### `CavityWaist`
 
 **In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
 
-- **Call:** `func CavityWaist[T Float](length, curvature1, curvature2, wavelength T) (Waist[T], error)`
-- **Inputs:**
+**Call:** `func CavityWaist[T Float](length, curvature1, curvature2, wavelength T) (Waist[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | `T` | length | distance between the mirrors | Finite and above 0. |
-| `curvature1` | `T` | 1 / length | curvature of the first mirror | Finite. |
-| `curvature2` | `T` | 1 / length | curvature of the second mirror | Finite. |
-| `wavelength` | `T` | length | wavelength in the cavity | Finite and above 0. |
+| `length` | `T` (`float32` or `float64`) | length | distance between the mirrors | Finite and above 0. |
+| `curvature1` | `T` (`float32` or `float64`) | 1 / length | curvature of the first mirror | Finite. |
+| `curvature2` | `T` (`float32` or `float64`) | 1 / length | curvature of the second mirror | Finite. |
+| `wavelength` | `T` (`float32` or `float64`) | length | wavelength in the cavity | Finite and above 0. |
 
-- **Result:** Type: `Waist[T]`, then an `error`. A waist: its radius and its distance from the first mirror. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the place of the waist on the axis, a length.
-- **Errors:** The function fails when an input is not valid, or the cavity is not stable and has no steady beam. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `Waist[T]`, then an `error`. A waist: its radius and its distance from the first mirror. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the distance from the first mirror towards the second mirror.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `length` or `wavelength` is not finite or is at most 0, or either curvature is not finite. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when the cavity is unstable or a result is not finite. Choose `0 < g1*g2 < 1`, where `gi = 1-length*curvaturei`. The symmetric confocal case `g1 = g2 = 0` is also accepted.
+
+**Example:**
 
 ```go
 w, err := paraxial.CavityWaist(0.5, 1.0, 1.0, 1.064e-6)
@@ -1001,25 +1171,29 @@ fmt.Printf("%.6g\n", w)
 {0.000382954 0.25}
 ```
 
-- **Method:** The waist comes from the g numbers of the two mirrors.
+**Method:** The waist comes from the g numbers of the two mirrors.
 
 ### `MirrorSpotRadii`
 
 **In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
 
-- **Call:** `func MirrorSpotRadii[T Float](length, curvature1, curvature2, wavelength T) (x, y T, err error)`
-- **Inputs:**
+**Call:** `func MirrorSpotRadii[T Float](length, curvature1, curvature2, wavelength T) (x, y T, err error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | `T` | length | distance between the mirrors | Finite and above 0. |
-| `curvature1` | `T` | 1 / length | curvature of the first mirror | Finite. |
-| `curvature2` | `T` | 1 / length | curvature of the second mirror | Finite. |
-| `wavelength` | `T` | length | wavelength in the cavity | Finite and above 0. |
+| `length` | `T` (`float32` or `float64`) | length | distance between the mirrors | Finite and above 0. |
+| `curvature1` | `T` (`float32` or `float64`) | 1 / length | curvature of the first mirror | Finite. |
+| `curvature2` | `T` (`float32` or `float64`) | 1 / length | curvature of the second mirror | Finite. |
+| `wavelength` | `T` (`float32` or `float64`) | length | wavelength in the cavity | Finite and above 0. |
 
-- **Result:** Type: 2 values of type `T`, then an `error`. Two radii: on the first mirror and on the second mirror. The type `T` is the float type of the call.
-- **Errors:** The function fails when an input is not valid, or the cavity is not stable. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: 2 values of type `T`, then an `error`. Two radii in length units: `x` on the first mirror and `y` on the second mirror. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `length` or `wavelength` is not finite or is at most 0, or either curvature is not finite. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when the cavity is unstable or a result is not finite. Choose `0 < g1*g2 < 1`, where `gi = 1-length*curvaturei`. The symmetric confocal case `g1 = g2 = 0` is also accepted.
+
+**Example:**
 
 ```go
 x, y, err := paraxial.MirrorSpotRadii(0.5, 1.0, 1.0, 1.064e-6)
@@ -1033,24 +1207,28 @@ fmt.Printf("%.6g %.6g\n", x, y)
 0.000442197 0.000442197
 ```
 
-- **Method:** The radii come from the g numbers of the two mirrors and the wavelength.
+**Method:** The radii come from the g numbers of the two mirrors and the wavelength.
 
 ### `GouyPhaseOnePass`
 
 **In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
 
-- **Call:** `func GouyPhaseOnePass[T Float](length, curvature1, curvature2 T) (T, error)`
-- **Inputs:**
+**Call:** `func GouyPhaseOnePass[T Float](length, curvature1, curvature2 T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `length` | `T` | length | distance between the mirrors | Finite and above 0. |
-| `curvature1` | `T` | 1 / length | curvature of the first mirror | Finite. |
-| `curvature2` | `T` | 1 / length | curvature of the second mirror | Finite. |
+| `length` | `T` (`float32` or `float64`) | length | distance between the mirrors | Finite and above 0. |
+| `curvature1` | `T` (`float32` or `float64`) | 1 / length | curvature of the first mirror | Finite. |
+| `curvature2` | `T` (`float32` or `float64`) | 1 / length | curvature of the second mirror | Finite. |
 
-- **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
-- **Errors:** The function fails when an input is not valid, or the cavity is not stable. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `length` is not finite or is at most 0, or either curvature is not finite. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when the cavity is unstable or a result is not finite. Choose `0 < g1*g2 < 1`, where `gi = 1-length*curvaturei`. The symmetric confocal case `g1 = g2 = 0` is also accepted.
+
+**Example:**
 
 ```go
 g, err := paraxial.GouyPhaseOnePass(0.5, 1.0, 1.0)
@@ -1064,22 +1242,26 @@ fmt.Printf("%.6g\n", g)
 1.0472
 ```
 
-- **Method:** The arc cosine of the signed square root of the product of the two g numbers.
+**Method:** The arc cosine of the signed square root of the product of the two g numbers.
 
 ### `RoundTripStability`
 
 **In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
 
-- **Call:** `func RoundTripStability[T Float](m RayMatrix[T]) (T, error)`
-- **Inputs:**
+**Call:** `func RoundTripStability[T Float](m RayMatrix[T]) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of one full round trip | All elements are finite. |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of one full round trip | Finite elements; determinant 1; `B` not 0; absolute value of `(A+D)/2` below 1. The determinant is a caller requirement; it is not checked. |
 
-- **Result:** Type: `T`, then an `error`. A number. The cavity is stable when its size is below 1. The type `T` is the float type of the call.
-- **Errors:** The function fails when an element of `m` is not finite, or the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The half trace `(A+D)/2`, with no unit. A stable mode has an absolute value below 1 and `B` not 0. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element is not finite. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when the absolute half trace is at least 1 or `B` is 0. Use a stable round-trip matrix with nonzero `B`.
+
+**Example:**
 
 ```go
 m := paraxial.NewRayMatrix(0.5, 1.0, -0.75, 0.5)
@@ -1094,22 +1276,26 @@ fmt.Printf("%.6g\n", s)
 0.5
 ```
 
-- **Method:** Half of the sum of A and D of the round trip matrix.
+**Method:** Half of the sum of A and D of the round trip matrix.
 
 ### `RoundTripQ`
 
 **In plain words:** Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
 
-- **Call:** `func RoundTripQ[T Float](m RayMatrix[T]) (Complex[T], error)`
-- **Inputs:**
+**Call:** `func RoundTripQ[T Float](m RayMatrix[T]) (Complex[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of one full round trip | All elements are finite. |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of one full round trip | Finite elements; determinant 1; `B` not 0; absolute value of `(A+D)/2` below 1. The determinant is a caller requirement; it is not checked. |
 
-- **Result:** Type: `Complex[T]`, then an `error`. The q parameter of the repeating beam, a complex number. The `Complex[T]` is a struct. `Re` and `Im` are the real and imaginary parts, both in length units.
-- **Errors:** The function fails when an element of `m` is not finite, or the cavity is not stable. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `Complex[T]`, then an `error`. The q parameter of the repeating beam, a complex number. The `Complex[T]` is a struct. `Re` and `Im` are the real and imaginary parts, both in length units.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element is not finite. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when the absolute half trace is at least 1, `B` is 0, a result is not finite, or the positive imaginary part cannot be represented. Use a stable matrix and a length unit that keeps the mode representable.
+
+**Example:**
 
 ```go
 m := paraxial.NewRayMatrix(0.5, 1.0, -0.75, 0.5)
@@ -1124,22 +1310,26 @@ fmt.Printf("%.6g\n", q)
 {0 1.1547}
 ```
 
-- **Method:** The q law is set equal to q, and the result is solved for q.
+**Method:** The q law is set equal to q, and the result is solved for q.
 
 ### `RoundTripGouy`
 
 **In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
 
-- **Call:** `func RoundTripGouy[T Float](m RayMatrix[T]) (T, error)`
-- **Inputs:**
+**Call:** `func RoundTripGouy[T Float](m RayMatrix[T]) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of one full round trip | All elements are finite. |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the matrix of one full round trip | Finite elements; determinant 1; `B` not 0; absolute value of `(A+D)/2` below 1. The determinant is a caller requirement; it is not checked. |
 
-- **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
-- **Errors:** The function fails when an element of `m` is not finite, or the cavity is not stable. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element is not finite. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when the absolute half trace is at least 1 or `B` is 0. Use a stable round-trip matrix with nonzero `B`.
+
+**Example:**
 
 ```go
 m := paraxial.NewRayMatrix(0.5, 1.0, -0.75, 0.5)
@@ -1154,26 +1344,29 @@ fmt.Printf("%.6g\n", g)
 1.0472
 ```
 
-- **Method:** The arc cosine of half of the sum of A and D.
+**Method:** The arc cosine of half of the sum of A and D.
 
 ### `ThickLensMatrix`
 
 **In plain words:** Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
 
-- **Call:** `func ThickLensMatrix[T Float](curvature1, curvature2, thickness, lensIndex, mediumIndex T) (RayMatrix[T], error)`
-- **Inputs:**
+**Call:** `func ThickLensMatrix[T Float](curvature1, curvature2, thickness, lensIndex, mediumIndex T) (RayMatrix[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature1` | `T` | 1 / length | curvature of the first face | Finite. |
-| `curvature2` | `T` | 1 / length | curvature of the second face | Finite. |
-| `thickness` | `T` | length | thickness on the axis | Finite. |
-| `lensIndex` | `T` | none | index of the glass | above 0. |
-| `mediumIndex` | `T` | none | index around the lens | above 0. |
+| `curvature1` | `T` (`float32` or `float64`) | 1 / length | curvature of the first face | Finite. |
+| `curvature2` | `T` (`float32` or `float64`) | 1 / length | curvature of the second face | Finite. |
+| `thickness` | `T` (`float32` or `float64`) | length | thickness on the axis | Finite and at least 0. |
+| `lensIndex` | `T` (`float32` or `float64`) | none | index of the glass | Finite and above 0. |
+| `mediumIndex` | `T` (`float32` or `float64`) | none | index around the lens | Finite and above 0. |
 
-- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** The function fails when an input is not valid, or an element of the result is too large. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either curvature is not finite, `thickness` is not finite or is negative, or either index is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 m, err := paraxial.ThickLensMatrix(10.0, -10.0, 0.01, 1.5, 1.0)
@@ -1187,26 +1380,30 @@ fmt.Printf("%.6g\n", m)
 {0.966667 0.00666667 -9.83333 0.966667}
 ```
 
-- **Method:** The matrices of the first face, the glass and the second face are multiplied.
+**Method:** The matrices of the first face, the glass and the second face are multiplied.
 
 ### `ThickLensFocalLength`
 
 **In plain words:** Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
 
-- **Call:** `func ThickLensFocalLength[T Float](curvature1, curvature2, thickness, lensIndex, mediumIndex T) (T, error)`
-- **Inputs:**
+**Call:** `func ThickLensFocalLength[T Float](curvature1, curvature2, thickness, lensIndex, mediumIndex T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature1` | `T` | 1 / length | curvature of the first face | Finite. |
-| `curvature2` | `T` | 1 / length | curvature of the second face | Finite. |
-| `thickness` | `T` | length | thickness on the axis | Finite. |
-| `lensIndex` | `T` | none | index of the glass | above 0. |
-| `mediumIndex` | `T` | none | index around the lens | above 0. |
+| `curvature1` | `T` (`float32` or `float64`) | 1 / length | curvature of the first face | Finite. |
+| `curvature2` | `T` (`float32` or `float64`) | 1 / length | curvature of the second face | Finite. |
+| `thickness` | `T` (`float32` or `float64`) | length | thickness on the axis | Finite and at least 0. |
+| `lensIndex` | `T` (`float32` or `float64`) | none | index of the glass | Finite and above 0. |
+| `mediumIndex` | `T` (`float32` or `float64`) | none | index around the lens | Finite and above 0. |
 
-- **Result:** Type: `T`, then an `error`. The focal length, in your length unit. The type `T` is the float type of the call.
-- **Errors:** The function fails when an input is not valid, or the lens has no power (it is afocal) so the focal length is infinite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The focal length, in your length unit. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either curvature is not finite, `thickness` is not finite or is negative, or either index is not finite or is at most 0. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when the lens power is 0 or the focal length is not finite. Use a lens with nonzero power and a representable focal length.
+
+**Example:**
 
 ```go
 f, err := paraxial.ThickLensFocalLength(10.0, -10.0, 0.01, 1.5, 1.0)
@@ -1220,23 +1417,27 @@ fmt.Printf("%.6g\n", f)
 0.101695
 ```
 
-- **Method:** The focal length is minus one divided by the C element of the thick lens matrix, times the medium index.
+**Method:** The focal length is minus one divided by the C element of the thick lens matrix, times the medium index.
 
 ### `ThinLensImage`
 
 **In plain words:** Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
 
-- **Call:** `func ThinLensImage[T Float](focalLength, objectDistance T) (Image[T], error)`
-- **Inputs:**
+**Call:** `func ThinLensImage[T Float](focalLength, objectDistance T) (Image[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focalLength` | `T` | length | focal length | Finite and not 0. |
-| `objectDistance` | `T` | length | distance from the object to the lens | Finite. |
+| `focalLength` | `T` (`float32` or `float64`) | length | focal length | Finite and not 0. |
+| `objectDistance` | `T` (`float32` or `float64`) | length | distance from the object to the lens | Finite. |
 
-- **Result:** Type: `Image[T]`, then an `error`. An image: its distance behind the lens and its magnification. The `Image[T]` is a struct. `Distance` is the distance from the system to the image, a length. `Magnification` has no unit.
-- **Errors:** The function fails when an input is not finite, `focal_length` is 0, or the object is in the focal plane so the image is at infinity. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `Image[T]`, then an `error`. An image: its distance behind the lens and its magnification. The `Image[T]` is a struct. `Distance` is the distance from the system to the image, a length. `Magnification` is the signed image height divided by the object height, with no unit. A negative value means an inverted image. A negative `Distance` means a virtual image.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either input is not finite, or `focalLength` is 0. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when `objectDistance` equals `focalLength` or a result is not finite. Move the object away from the focal plane.
+
+**Example:**
 
 ```go
 img, err := paraxial.ThinLensImage(0.1, 0.2)
@@ -1250,24 +1451,27 @@ fmt.Printf("%.6g\n", img)
 {0.2 -1}
 ```
 
-- **Method:** The thin lens equation: one over the image distance equals one over the focal length minus one over the object distance.
+**Method:** The thin lens equation: one over the image distance equals one over the focal length minus one over the object distance.
 
 ### `AbbeNumber`
 
 **In plain words:** Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
 
-- **Call:** `func AbbeNumber[T Float](indexD, indexF, indexC T) (T, error)`
-- **Inputs:**
+**Call:** `func AbbeNumber[T Float](indexD, indexF, indexC T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `indexD` | `T` | none | index at the yellow d line | Finite and above 0. |
-| `indexF` | `T` | none | index at the blue F line | Finite and above 0. |
-| `indexC` | `T` | none | index at the red C line | Finite and above 0, and not equal to `index_f`. |
+| `indexD` | `T` (`float32` or `float64`) | none | index at the yellow d line | Finite and above 0. |
+| `indexF` | `T` (`float32` or `float64`) | none | index at the blue F line | Finite and above 0. |
+| `indexC` | `T` (`float32` or `float64`) | none | index at the red C line | Finite and above 0, and not equal to `indexF`. |
 
-- **Result:** Type: `T`, then an `error`. The Abbe number. A high number means little colour spread. The type `T` is the float type of the call.
-- **Errors:** The function fails when an index is not valid, `index_f` equals `index_c`, or the result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The Abbe number. A high number means little colour spread. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any index is not finite or is at most 0, or `indexF-indexC` is 0 or not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 v, err := paraxial.AbbeNumber(1.5168, 1.5224, 1.5143)
@@ -1281,25 +1485,28 @@ fmt.Printf("%.6g\n", v)
 63.8025
 ```
 
-- **Method:** The index at d minus 1, divided by the index at F minus the index at C.
+**Method:** The index at d minus 1, divided by the index at F minus the index at C.
 
 ### `PartialDispersion`
 
 **In plain words:** Tells you how a glass changes the index between two chosen colours, compared with the whole spread. Use it to choose glasses that remove colour errors.
 
-- **Call:** `func PartialDispersion[T Float](indexShort, indexLong, indexF, indexC T) (T, error)`
-- **Inputs:**
+**Call:** `func PartialDispersion[T Float](indexShort, indexLong, indexF, indexC T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `indexShort` | `T` | none | index at the shorter wavelength | Finite and above 0. |
-| `indexLong` | `T` | none | index at the longer wavelength | Finite and above 0. |
-| `indexF` | `T` | none | index at the F line | Finite and above 0. |
-| `indexC` | `T` | none | index at the C line | Finite and above 0, and not equal to `index_f`. |
+| `indexShort` | `T` (`float32` or `float64`) | none | index at the shorter wavelength | Finite and above 0. |
+| `indexLong` | `T` (`float32` or `float64`) | none | index at the longer wavelength | Finite and above 0. |
+| `indexF` | `T` (`float32` or `float64`) | none | index at the F line | Finite and above 0. |
+| `indexC` | `T` (`float32` or `float64`) | none | index at the C line | Finite and above 0, and not equal to `indexF`. |
 
-- **Result:** Type: `T`, then an `error`. The partial dispersion, a number without a unit. The type `T` is the float type of the call.
-- **Errors:** The function fails when an index is not valid, `index_f` equals `index_c`, or the result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The partial dispersion, a number without a unit. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any index is not finite or is at most 0, or `indexF-indexC` is 0 or not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 p, err := paraxial.PartialDispersion(1.5228, 1.5168, 1.5224, 1.5143)
@@ -1313,23 +1520,26 @@ fmt.Printf("%.6g\n", p)
 0.740741
 ```
 
-- **Method:** The index difference of the two chosen colours divided by the index at F minus the index at C.
+**Method:** The index difference of the two chosen colours divided by the index at F minus the index at C.
 
 ### `AxialColour`
 
 **In plain words:** Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
 
-- **Call:** `func AxialColour[T Float](focalLength, abbe T) (T, error)`
-- **Inputs:**
+**Call:** `func AxialColour[T Float](focalLength, abbe T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focalLength` | `T` | length | focal length | Finite and not 0. |
-| `abbe` | `T` | none | Abbe number of the glass | Finite and not 0. |
+| `focalLength` | `T` (`float32` or `float64`) | length | focal length | Finite and not 0. |
+| `abbe` | `T` (`float32` or `float64`) | none | Abbe number of the glass | Finite and not 0. |
 
-- **Result:** Type: `T`, then an `error`. The focus shift, in your length unit. The type `T` is the float type of the call.
-- **Errors:** The function fails when an input is not finite or is 0, or the result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The focus shift, in your length unit. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either input is not finite or is 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 s, err := paraxial.AxialColour(0.1, 64.17)
@@ -1343,24 +1553,27 @@ fmt.Printf("%.6g\n", s)
 0.00155836
 ```
 
-- **Method:** The focal length divided by the Abbe number.
+**Method:** The focal length divided by the Abbe number.
 
 ### `AchromatPowers`
 
 **In plain words:** Splits the power of a lens pair so that two colours focus at the same point. Use it to design a doublet.
 
-- **Call:** `func AchromatPowers[T Float](power, abbe1, abbe2 T) (p1, p2 T, err error)`
-- **Inputs:**
+**Call:** `func AchromatPowers[T Float](power, abbe1, abbe2 T) (p1, p2 T, err error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `power` | `T` | 1 / length | the wanted power of the pair | Finite and not 0. |
-| `abbe1` | `T` | none | Abbe number of the first glass | Finite and not 0. |
-| `abbe2` | `T` | none | Abbe number of the second glass | Finite, not 0 and not equal to `abbe_1`. |
+| `power` | `T` (`float32` or `float64`) | 1 / length | the wanted power of the pair | Finite and not 0. |
+| `abbe1` | `T` (`float32` or `float64`) | none | Abbe number of the first glass | Finite and not 0. |
+| `abbe2` | `T` (`float32` or `float64`) | none | Abbe number of the second glass | Finite, not 0 and not equal to `abbe1`. |
 
-- **Result:** Type: 2 values of type `T`, then an `error`. Two powers: one for each lens. The type `T` is the float type of the call.
-- **Errors:** The function fails when an input is not finite or is 0, the two Abbe numbers are equal, or a result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: 2 values of type `T`, then an `error`. Two powers in 1 per length: `p1` for the first lens and `p2` for the second lens. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite or is 0, or the two Abbe numbers are equal. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 p1, p2, err := paraxial.AchromatPowers(10.0, 64.17, 36.37)
@@ -1374,26 +1587,29 @@ fmt.Printf("%.6g %.6g\n", p1, p2)
 23.0827 -13.0827
 ```
 
-- **Method:** The two powers add up to the total power, and their colour effects cancel.
+**Method:** The two powers add up to the total power, and their colour effects cancel.
 
 ### `SecondarySpectrum`
 
 **In plain words:** Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
 
-- **Call:** `func SecondarySpectrum[T Float](focalLength, partial1, abbe1, partial2, abbe2 T) (T, error)`
-- **Inputs:**
+**Call:** `func SecondarySpectrum[T Float](focalLength, partial1, abbe1, partial2, abbe2 T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focalLength` | `T` | length | focal length of the pair | Finite and not 0. |
-| `partial1` | `T` | none | partial dispersion of the first glass | Finite. |
-| `abbe1` | `T` | none | Abbe number of the first glass | Finite and not 0. |
-| `partial2` | `T` | none | partial dispersion of the second glass | Finite. |
-| `abbe2` | `T` | none | Abbe number of the second glass | Finite, not 0 and not equal to `abbe_1`. |
+| `focalLength` | `T` (`float32` or `float64`) | length | focal length of the pair | Finite and not 0. |
+| `partial1` | `T` (`float32` or `float64`) | none | partial dispersion of the first glass | Finite. |
+| `abbe1` | `T` (`float32` or `float64`) | none | Abbe number of the first glass | Finite and not 0. |
+| `partial2` | `T` (`float32` or `float64`) | none | partial dispersion of the second glass | Finite. |
+| `abbe2` | `T` (`float32` or `float64`) | none | Abbe number of the second glass | Finite, not 0 and not equal to `abbe1`. |
 
-- **Result:** Type: `T`, then an `error`. The focus shift that stays, in your length unit. The type `T` is the float type of the call.
-- **Errors:** The function fails when an input is not valid, the two Abbe numbers are equal, or the result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The focus shift that stays, in your length unit. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite, `focalLength` or either Abbe number is 0, or the two Abbe numbers are equal. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 s, err := paraxial.SecondarySpectrum(0.1, 0.5349, 64.17, 0.5600, 36.37)
@@ -1407,24 +1623,28 @@ fmt.Printf("%.6g\n", s)
 -9.02878e-05
 ```
 
-- **Method:** The focal length times the difference of the partial dispersions divided by the difference of the Abbe numbers.
+**Method:** The focal length times the difference of the partial dispersions divided by the difference of the Abbe numbers.
 
 ### `NewCardinalPoints`
 
 **In plain words:** Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
 
-- **Call:** `func NewCardinalPoints[T Float](m RayMatrix[T], indexIn, indexOut T) (CardinalPoints[T], error)`
-- **Inputs:**
+**Call:** `func NewCardinalPoints[T Float](m RayMatrix[T], indexIn, indexOut T) (CardinalPoints[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the system matrix | All elements are finite. |
-| `indexIn` | `T` | none | index in front of the system | Finite and above 0. |
-| `indexOut` | `T` | none | index behind the system | Finite and above 0. |
+| `indexIn` | `T` (`float32` or `float64`) | none | index in front of the system | Finite and above 0. |
+| `indexOut` | `T` (`float32` or `float64`) | none | index behind the system | Finite and above 0. |
 
-- **Result:** Type: `CardinalPoints[T]`, then an `error`. The power and the places of the focal, principal and nodal points. The `CardinalPoints[T]` is a struct. `Power` is the optical power, 1 per length. `FrontFocalPoint`, `BackFocalPoint`, `FrontPrincipalPoint`, `BackPrincipalPoint`, `FrontNodalPoint` and `BackNodalPoint` are places on the axis, each a length.
-- **Errors:** The function fails when an input is not valid, or the system has no power (an afocal system has no finite points). In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `CardinalPoints[T]`, then an `error`. The power and the places of the focal, principal and nodal points. The `CardinalPoints[T]` is a struct. `Power` is the optical power, 1 per length. `FrontFocalPoint`, `BackFocalPoint`, `FrontPrincipalPoint`, `BackPrincipalPoint`, `FrontNodalPoint` and `BackNodalPoint` are signed places on the axis, each a length. Front points refer to the input plane. Back points refer to the output plane. Positive coordinates follow the light.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element is not finite, or either index is not finite or is at most 0. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when `m.C` is 0 or a result is not finite. Use a system with nonzero power.
+
+**Example:**
 
 ```go
 m := paraxial.NewRayMatrix(1.0, 0.01, -10.0, 0.9)
@@ -1439,23 +1659,27 @@ fmt.Printf("%.6g\n", c)
 {10 -0.09 0.1 0.01 -0 0.01 -0}
 ```
 
-- **Method:** The points are read from the elements of the matrix and the two indices.
+**Method:** The points are read from the elements of the matrix and the two indices.
 
 ### `SystemImage`
 
 **In plain words:** Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
 
-- **Call:** `func SystemImage[T Float](m RayMatrix[T], objectDistance T) (Image[T], error)`
-- **Inputs:**
+**Call:** `func SystemImage[T Float](m RayMatrix[T], objectDistance T) (Image[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the system matrix, from the object plane to the image plane | All elements are finite. |
-| `objectDistance` | `T` | length | distance from the front of the system to the object | Finite. |
+| `m` | `RayMatrix[T]` | A, D: none; B: length; C: 1 / length | the system matrix, from its input plane to its output plane | All elements are finite. |
+| `objectDistance` | `T` (`float32` or `float64`) | length | distance from the front of the system to the object | Finite. |
 
-- **Result:** Type: `Image[T]`, then an `error`. An image: its distance and its magnification. The `Image[T]` is a struct. `Distance` is the distance from the system to the image, a length. `Magnification` has no unit.
-- **Errors:** The function fails when an input is not finite, or the image is at infinity. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `Image[T]`, then an `error`. An image: its distance and its magnification. The `Image[T]` is a struct. `Distance` is the distance from the system to the image, a length. `Magnification` is the signed image height divided by the object height, with no unit. A negative value means an inverted image. A negative `Distance` means a virtual image.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element or `objectDistance` is not finite. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when `m.C*objectDistance+m.D` is 0 or a result is not finite. Move the object away from the position that sends the image to infinity.
+
+**Example:**
 
 ```go
 m := paraxial.NewRayMatrix(1.0, 0.01, -10.0, 0.9)
@@ -1470,26 +1694,30 @@ fmt.Printf("%.6g\n", img)
 {0.190909 -0.909091}
 ```
 
-- **Method:** The image is where the ray height after the system is 0 for any start slope.
+**Method:** The image is where the ray height after the system is 0 for any start slope.
 
 ### `MatrixFromCardinal`
 
 **In plain words:** Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
 
-- **Call:** `func MatrixFromCardinal[T Float](power, frontPrincipalPoint, backPrincipalPoint, indexIn, indexOut T) (RayMatrix[T], error)`
-- **Inputs:**
+**Call:** `func MatrixFromCardinal[T Float](power, frontPrincipalPoint, backPrincipalPoint, indexIn, indexOut T) (RayMatrix[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `power` | `T` | 1 / length | the power of the system | Finite and not 0. |
-| `frontPrincipalPoint` | `T` | length | place of the front principal point | Finite. |
-| `backPrincipalPoint` | `T` | length | place of the back principal point | Finite. |
-| `indexIn` | `T` | none | index in front | Finite and above 0. |
-| `indexOut` | `T` | none | index behind | Finite and above 0. |
+| `power` | `T` (`float32` or `float64`) | 1 / length | the power of the system | Finite and not 0. |
+| `frontPrincipalPoint` | `T` (`float32` or `float64`) | length | place of the front principal point | Finite. |
+| `backPrincipalPoint` | `T` (`float32` or `float64`) | length | place of the back principal point | Finite. |
+| `indexIn` | `T` (`float32` or `float64`) | none | index in front | Finite and above 0. |
+| `indexOut` | `T` (`float32` or `float64`) | none | index behind | Finite and above 0. |
 
-- **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
-- **Errors:** The function fails when an input is not valid, the power is 0, or a result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when the power or a principal point is not finite, or either index is not finite or is at most 0. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when `power` is 0 or a result is not finite. Use a nonzero power that gives finite elements.
+
+**Example:**
 
 ```go
 m, err := paraxial.MatrixFromCardinal(10.0, 0.003, -0.003, 1.0, 1.0)
@@ -1503,26 +1731,29 @@ fmt.Printf("%.6g\n", m)
 {0.97 0.00591 -10 0.97}
 ```
 
-- **Method:** This is the reverse of `cardinal_points`: the matrix is built from the power, the two principal points and the indices.
+**Method:** This is the reverse of `cardinal_points`: the matrix is built from the power, the two principal points and the indices.
 
 ### `SurfaceSeidel`
 
 **In plain words:** Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
 
-- **Call:** `func SurfaceSeidel[T Float](curvature, indexBefore, indexAfter T, marginal, chief Ray[T]) (SeidelSums[T], error)`
-- **Inputs:**
+**Call:** `func SurfaceSeidel[T Float](curvature, indexBefore, indexAfter T, marginal, chief Ray[T]) (SeidelSums[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `curvature` | `T` | 1 / length | curvature of the surface | Finite. |
-| `indexBefore` | `T` | none | index before the surface | above 0. |
-| `indexAfter` | `T` | none | index after the surface | above 0. |
+| `curvature` | `T` (`float32` or `float64`) | 1 / length | curvature of the surface | Finite. |
+| `indexBefore` | `T` (`float32` or `float64`) | none | index before the surface | Finite and above 0. |
+| `indexAfter` | `T` (`float32` or `float64`) | none | index after the surface | Finite and above 0. |
 | `marginal` | `Ray[T]` | height: length; slope: radians | the marginal ray (a ray from the axis point at the edge of the opening), as height and slope | Finite. |
 | `chief` | `Ray[T]` | height: length; slope: radians | the chief ray (a ray through the centre of the opening), as height and slope | Finite. |
 
-- **Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the surface. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
-- **Errors:** The function fails when an input is not finite, an index is not above 0, or a sum is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the surface. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when a curvature or ray field is not finite, or either index is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 s, err := paraxial.SurfaceSeidel(10.0, 1.0, 1.5, paraxial.NewRay(0.01, 0.0), paraxial.NewRay(0.0, 0.1))
@@ -1536,26 +1767,29 @@ fmt.Printf("%.6g\n", s)
 {2.22222e-06 2.22222e-06 2.22222e-06 3.33333e-06 5.55556e-06}
 ```
 
-- **Method:** The third-order formulas of Seidel for a spherical surface.
+**Method:** The third-order formulas of Seidel for a spherical surface.
 
 ### `SystemSeidel`
 
 **In plain words:** Tells you the five main image errors of a whole system of surfaces. Use it to judge a lens design.
 
-- **Call:** `func SystemSeidel[T Float](curvatures, indices, gaps []T, marginal, chief Ray[T]) (SeidelSums[T], error)`
-- **Inputs:**
+**Call:** `func SystemSeidel[T Float](curvatures, indices, gaps []T, marginal, chief Ray[T]) (SeidelSums[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `curvatures` | `[]T` | 1 / length | a list with the curvature of each surface | Finite. |
-| `indices` | `[]T` | none | a list with the index before the first surface and the index after each surface. It has one more element than `curvatures` | Above 0. |
-| `gaps` | `[]T` | length | a list with the distance from each surface to the next one. It has one element fewer than `curvatures` | Finite. |
-| `marginal` | `Ray[T]` | height: length; slope: radians | the marginal ray at the first surface | none stated |
-| `chief` | `Ray[T]` | height: length; slope: radians | the chief ray at the first surface | none stated |
+| `indices` | `[]T` | none | a list with the index before the first surface and the index after each surface. It has one more element than `curvatures` | Finite and above 0. |
+| `gaps` | `[]T` | length | a list with the distance from each surface to the next one. It has `max(len(curvatures)-1, 0)` elements | Finite. |
+| `marginal` | `Ray[T]` | height: length; slope: radians | the marginal ray at the first surface | Finite fields. |
+| `chief` | `Ray[T]` | height: length; slope: radians | the chief ray at the first surface | Finite fields. |
 
-- **Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the whole system. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
-- **Errors:** The function fails when the lists have lengths that do not fit, an input is not valid, or a sum is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the whole system. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when a curvature, gap, or ray field is not finite, an index is not finite or is at most 0, or a slice has the wrong length. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 marginal := paraxial.NewRay(0.01, 0.0)
@@ -1571,23 +1805,27 @@ fmt.Printf("%.6g\n", s)
 {9.7573e-06 -3.62131e-06 6.75394e-06 5e-06 7.48644e-07}
 ```
 
-- **Method:** The rays are traced surface by surface, and the sums of all surfaces are added.
+**Method:** The rays are traced surface by surface, and the sums of all surfaces are added.
 
 ### `StopShiftSeidel`
 
 **In plain words:** Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
 
-- **Call:** `func StopShiftSeidel[T Float](sums SeidelSums[T], e T) (SeidelSums[T], error)`
-- **Inputs:**
+**Call:** `func StopShiftSeidel[T Float](sums SeidelSums[T], e T) (SeidelSums[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `sums` | `SeidelSums[T]` | length | the five Seidel sums for the first stop place | Finite. |
-| `e` | `T` | none | the stop shift, a number without a unit | Finite. |
+| `e` | `T` (`float32` or `float64`) | none | the stop shift, a number without a unit | Finite. |
 
-- **Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the new stop place. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
-- **Errors:** The function fails when an input is not finite, or a result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the new stop place. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `e` is not finite and all input sums are finite. Correct the named input to meet the limits above.
+`ErrNoValue` (`*paraxial.NoValueError`) when any input sum or output sum is not finite. Supply finite sums and reduce the shift if the output overflows.
+
+**Example:**
 
 ```go
 sums := paraxial.SeidelSums[float64]{Spherical: 0.1, Coma: 0.02, Astigmatism: 0.01, Petzval: 0.005, Distortion: 0.0}
@@ -1602,27 +1840,30 @@ fmt.Printf("%.6g\n", s)
 {0.1 0.07 0.055 0.005 0.045}
 ```
 
-- **Method:** The chief ray is changed by `e` times the marginal ray, and the sums follow from the Seidel shift formulas.
+**Method:** The chief ray is changed by `e` times the marginal ray, and the sums follow from the Seidel shift formulas.
 
 ### `ThinLensSeidel`
 
 **In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
 
-- **Call:** `func ThinLensSeidel[T Float](power, lensIndex, shape, position, height, lagrange T) (SeidelSums[T], error)`
-- **Inputs:**
+**Call:** `func ThinLensSeidel[T Float](power, lensIndex, shape, position, height, lagrange T) (SeidelSums[T], error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `power` | `T` | 1 / length | power of the lens | Finite and not 0. |
-| `lensIndex` | `T` | none | index of the glass | Finite and above 1. |
-| `shape` | `T` | none | the shape factor of the lens | Finite. |
-| `position` | `T` | none | the object position factor | Finite. |
-| `height` | `T` | length | marginal ray height at the lens | Finite. |
-| `lagrange` | `T` | none | the Lagrange invariant of the system | Finite. |
+| `power` | `T` (`float32` or `float64`) | 1 / length | power of the lens | Finite and not 0. |
+| `lensIndex` | `T` (`float32` or `float64`) | none | index of the glass | Finite and above 1. |
+| `shape` | `T` (`float32` or `float64`) | none | the shape factor of the lens | Finite. |
+| `position` | `T` (`float32` or `float64`) | none | the object position factor | Finite. |
+| `height` | `T` (`float32` or `float64`) | length | marginal ray height at the lens | Finite. |
+| `lagrange` | `T` (`float32` or `float64`) | length | the Lagrange invariant of the system | Finite. |
 
-- **Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the lens. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
-- **Errors:** The function fails when an input is not valid, or a sum is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the lens. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite, `power` is 0, or `lensIndex` is at most 1. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 s, err := paraxial.ThinLensSeidel(10.0, 1.5, 0.0, 0.0, 0.01, 0.001)
@@ -1636,23 +1877,26 @@ fmt.Printf("%.6g\n", s)
 {2.25e-05 0 1e-05 6.66667e-06 0}
 ```
 
-- **Method:** The thin lens formulas for the Seidel sums use the power, the index, the shape and the position.
+**Method:** The thin lens formulas for the Seidel sums use the power, the index, the shape and the position.
 
 ### `BestFormShape`
 
 **In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
 
-- **Call:** `func BestFormShape[T Float](lensIndex, position T) (T, error)`
-- **Inputs:**
+**Call:** `func BestFormShape[T Float](lensIndex, position T) (T, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `lensIndex` | `T` | none | index of the glass | Finite and above 1. |
-| `position` | `T` | none | the object position factor | Finite. |
+| `lensIndex` | `T` (`float32` or `float64`) | none | index of the glass | Finite and above 1. |
+| `position` | `T` (`float32` or `float64`) | none | the object position factor | Finite. |
 
-- **Result:** Type: `T`, then an `error`. The shape factor of the best lens. The type `T` is the float type of the call.
-- **Errors:** The function fails when an input is not finite, `lens_index` is not above 1, or the result is not finite. In that case it returns `ErrInvalidInput`, as `*paraxial.InvalidInputError`. Its `Name` field holds the name of the input. Correct that input. If all inputs are valid but the result is not a finite number, the function returns `ErrNoValue`, as `*paraxial.NoValueError`. Then use inputs that give a finite result.
-- **Example:**
+**Result:** Type: `T`, then an `error`. The shape factor of the best lens. The type `T` is the float type of the call.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either input is not finite, or `lensIndex` is at most 1. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
 
 ```go
 x, err := paraxial.BestFormShape(1.5, 0.0)
@@ -1666,14 +1910,174 @@ fmt.Printf("%.6g\n", x)
 -0
 ```
 
-- **Method:** The shape that sets the spherical sum to its smallest value.
+**Method:** The shape that sets the spherical sum to its smallest value.
+
+### `NewRayMatrix`
+
+**In plain words:** Makes a ray matrix from its four elements. Use it when you already know the matrix.
+
+**Call:** `func NewRayMatrix[T Float](a, b, c, d T) RayMatrix[T]`
+
+This constructor does not check its inputs.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a, d` | `T` (`float32` or `float64`) | none | diagonal elements | No check here; use finite values for computing functions. |
+| `b` | `T` (`float32` or `float64`) | length | height per slope | No check here; use finite values for computing functions. |
+| `c` | `T` (`float32` or `float64`) | 1 / length | slope per height | No check here; use finite values for computing functions. |
+
+**Result:** A `RayMatrix[T]` with fields `A`, `B`, `C`, `D`, in that order. `A` and `D` have no unit. `B` has length units. `C` has inverse length units.
+
+**Errors:** None. No error value is returned. Computing functions check the fields later.
+
+**Example:**
+
+```go
+m := paraxial.NewRayMatrix(1.0, 0.1, 0.0, 1.0)
+fmt.Printf("%.6g\n", m)
+```
+
+```text
+{1 0.1 0 1}
+```
+
+**Method:** The constructor sets the struct fields directly.
+
+### `RayMatrixIdentity`
+
+**In plain words:** Makes a matrix that leaves a ray unchanged. Use it as the start of a system.
+
+**Call:** `func RayMatrixIdentity[T Float]() RayMatrix[T]`
+
+This constructor does not check its inputs.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| None | — | — | No value arguments. Specify `T`, for example `[float64]`. | — |
+
+**Result:** A `RayMatrix[T]` with fields `A=1`, `B=0`, `C=0`, `D=1`. `A` and `D` have no unit. `B` has length units. `C` has inverse length units.
+
+**Errors:** None. No error value is returned. Computing functions check the fields later.
+
+**Example:**
+
+```go
+m := paraxial.RayMatrixIdentity[float64]()
+fmt.Printf("%.6g\n", m)
+```
+
+```text
+{1 0 0 1}
+```
+
+**Method:** The constructor sets the struct fields directly.
+
+### `NewRay`
+
+**In plain words:** Makes a ray from its height and slope. Use it to set the ray at a reference plane.
+
+**Call:** `func NewRay[T Float](height, slope T) Ray[T]`
+
+This constructor does not check its inputs.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `height` | `T` (`float32` or `float64`) | length | height above the axis | No check here; use finite values for computing functions. |
+| `slope` | `T` (`float32` or `float64`) | none | tangent of the ray angle; the small angle in radians for paraxial use | No check here; use finite values for computing functions. |
+
+**Result:** A `Ray[T]` with fields `Height` and `Slope`, in that order. `Height` has length units. `Slope` has no unit.
+
+**Errors:** None. No error value is returned. Computing functions check the fields later.
+
+**Example:**
+
+```go
+r := paraxial.NewRay(0.002, 0.01)
+fmt.Printf("%.6g\n", r)
+```
+
+```text
+{0.002 0.01}
+```
+
+**Method:** The constructor sets the struct fields directly.
+
+### `NewComplex`
+
+**In plain words:** Makes a complex number from its real and imaginary parts. Use it to set a beam q parameter.
+
+**Call:** `func NewComplex[T Float](re, im T) Complex[T]`
+
+This constructor does not check its inputs.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | `T` (`float32` or `float64`) | length for q | real part | No check here; use finite values for computing functions. |
+| `im` | `T` (`float32` or `float64`) | length for q | imaginary part | No check here; use finite values for computing functions. |
+
+**Result:** A `Complex[T]` with fields `Re` and `Im`, in that order. Both have length units when used as a q parameter.
+
+**Errors:** None. No error value is returned. Computing functions check the fields later.
+
+**Example:**
+
+```go
+q := paraxial.NewComplex(0.1, 0.5)
+fmt.Printf("%.6g\n", q)
+```
+
+```text
+{0.1 0.5}
+```
+
+**Method:** The constructor sets the struct fields directly.
+
+### `NewWaist`
+
+**In plain words:** Makes a beam waist from its radius and position. Use it to set the input beam for a system.
+
+**Call:** `func NewWaist[T Float](radius, position T) Waist[T]`
+
+This constructor does not check its inputs.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `radius` | `T` (`float32` or `float64`) | length | beam radius at its narrowest plane | No check here; use finite values for computing functions. |
+| `position` | `T` (`float32` or `float64`) | length | signed distance from the reference plane to the waist; negative is before it | No check here; use finite values for computing functions. |
+
+**Result:** A `Waist[T]` with fields `Radius` and `Position`, in that order. Both have length units.
+
+**Errors:** None. No error value is returned. Computing functions check the fields later.
+
+**Example:**
+
+```go
+w := paraxial.NewWaist(0.001, -0.2)
+fmt.Printf("%.6g\n", w)
+```
+
+```text
+{0.001 -0.2}
+```
+
+**Method:** The constructor sets the struct fields directly.
 
 ## Errors
 
 A computing function returns its result and an error. The error is nil when the call worked. Read the result only when the error is nil.
 
 - `ErrInvalidInput` is the error for an input that is not finite or is out of its range. The concrete type is `*paraxial.InvalidInputError`. Its fields are `Name` (the input name, in the spelling of the Rust crate, for example `focal_length`) and `Reason`. The function checks the inputs in argument order and reports the first fault.
-- `ErrNoValue` is the error for valid inputs that have no finite result. The concrete type is `*paraxial.NoValueError`. Its field is `Reason`.
+- `ErrNoValue` means the function cannot return a finite result. `StopShiftSeidel` also uses this error for nonfinite input sums. The concrete type is `*paraxial.NoValueError`. Its field is `Reason`.
 
 Test an error with `errors.Is`, also through wrapped errors:
 
@@ -1697,7 +2101,7 @@ The error text is `invalid input {name}: {reason}` or `no value: {reason}`.
 ## Number types
 
 - `Float` is the set of supported types: `float32`, `float64` and named types of them. Each function takes a type argument `T`. Go infers it from the arguments. Name it when Go cannot infer it, for example `paraxial.RayMatrixIdentity[float32]()`.
-- Plain numbers such as `0.5` are `float64`. Write `float32(0.5)` or use typed variables to work in single precision. The functions give the same results in the same steps for `float32`, but each result is a `float32`.
+- Plain numbers such as `0.5` are `float64`. Write `float32(0.5)` or use typed variables to work in single precision. Stored intermediate values and results use type `T`. Single precision has less range and precision than double precision.
 - Go computes `float32` transcendental operations (for example `sin` and `exp`) in `float64` and rounds the result back to `float32`.
 - Whole-number inputs have the types `uint32` (for `n`, `m`, `p`) and `int32` (for `l`).
 - The value types are `RayMatrix[T]` (fields `A`, `B`, `C`, `D`), `Ray[T]` (`Height`, `Slope`), `Complex[T]` (`Re`, `Im`), `Waist[T]` (`Radius`, `Position`), `Image[T]` (`Distance`, `Magnification`), `CardinalPoints[T]` and `SeidelSums[T]`. Their fields are exported.
@@ -1715,7 +2119,7 @@ The largest error that the validation report of the Rust core shows is 0.927 of 
 
 ## Release notes
 
-The newest release is first. Go has no release today. The entries show what a Go user can see.
+The newest entry is first. See the module [change list](CHANGELOG.md) for Go release details.
 
 - **0.1.1 (2026-12-12), repository:** the Go package is in the repository. It has ray transfer matrices, ray tracing and system matrices. It has Gaussian beam functions, the q law and mode matching. It has two-mirror cavity functions, thick and thin lens, cardinal point and imaging functions, chromatic functions and Seidel sums. The errors work with `errors.Is` and `errors.As`. Build it from a checkout, as the Install section shows.
 - **0.1.0 (2026-12-08), Rust crate:** the first release of the crate on crates.io, with 25 functions in `f32` and `f64`. The Go package has these 25 functions and 24 more.
@@ -1728,38 +2132,23 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ## Technical notes
 
-This part is for people who maintain the package.
+Use these relations for rays close to the optical axis and small angles.
+They do not model full lens design, glass dispersion tables, or large-angle beam propagation.
+`RealRefract` and `RealTransfer` trace a real ray with a tangent slope.
+The Gaussian and Seidel calculations still use their stated approximations.
 
-### Layout and checks
+Go uses its standard `math` package.
+Products that feed a sum use `T(x*y) + z` to round the product before the sum.
+This prevents a fused multiply-add operation (FMA) from changing that rounding.
 
-- Each release is a git tag of the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version v0 makes no stability promise.
-- Products that feed a sum use `T(x*y) + z`. The explicit conversion rounds the product. It stops a processor from fusing the addition into one multiply-add (FMA). This keeps the rounding of the reference values.
-- The tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, and the pairs in `tests/data/`. The pairs are `grin_power`, `real_ray`, `m2_beam`, `mode_matching`, `round_trip`, `chromatic`, `system_image`, `system_seidel` and `thin_lens_seidel`, each as `.tsv` and `_f32.tsv`. They check the bounds, independent values, errors and properties in both precisions. The reference files come from `tools/oracle/`.
-- `tools/gate.sh` runs the Go steps from `go/`: `go build ./...`, `go vet ./...`, `gofumpt -l .`, `goimports -l .`, `staticcheck ./...`, `golangci-lint run ./...`, `go test -race -count=1 ./...` and a one-iteration benchmark run. It also builds for linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x with `CGO_ENABLED=0`, and runs `go vet` for linux/s390x. Without a C compiler it runs the tests with `CGO_ENABLED=0`. It forbids `require` lines and `go.sum`.
-- `docs/go.md` has the table of Rust names and Go names. `go/example_test.go` and `go/docs_test.go` check the examples of this page and of `docs/go.md`. `TestDocsGoPageExamples` runs each `go` block of the Functions section and of the Quick start, and compares its output with the `text` block after it.
-- Run `go test -race -run 'Example|Docs' -v ./...` in `go/` to check only the examples and the documents.
-
-### The cgo package
-
-Import `ricemath.com/paraxial/cgo` as `paraxialcgo` to get the Rust results through the C library. It needs cgo and a C compiler. Build the static library first, from the repository root:
-
-```sh
-cargo build --release -p ricemath-paraxial-capi
-cd go
-go test -race ./cgo
-go test -run '^$' -bench . -benchtime 1x ./cgo/
-```
-
-- The link uses `target/release/libricemath_paraxial_capi.a`, `dl`, `pthread` and `m`. The measured host is Linux/amd64.
-- The package wraps all 25 C computations. Unsuffixed functions use `float64`. The `F32` functions use `float32`. The helpers are `ErrorKind`, `ErrorKindName` and `Version`. The package doc lists the 24 computations that have no C entry point.
-- Each call owns its error detail record, also for concurrent calls. Invalid inputs give `*paraxial.InvalidInputError`. Missing values give `*paraxial.NoValueError`. A failure at the C boundary names its C status. `SystemMatrix` takes at most 64 elements and reports `elements_len` for a longer slice. The pure Go function has no such limit.
-- One run on `Intel(R) Xeon(R) CPU @ 2.80GHz` (one iteration, cold-call costs included): `BenchmarkSurfaceSeidelGo` 7912 ns/op, `BenchmarkSurfaceSeidelCgo` 12448 ns/op, `BenchmarkTransformQGo` 1847 ns/op, `BenchmarkTransformQCgo` 4659 ns/op.
-- Both packages agree with the Rust results inside the bound. In that run, 1098 of 1136 `float64` rows and 1112 of 1120 `float32` rows have equal bits.
-- Use the pure Go package by default: it has all 49 computations, simple cross builds and no native build. Use cgo when you need the exact Rust results of a C-covered computation. With `CGO_ENABLED=0` only the documentation of the cgo package builds.
+The optional package `ricemath.com/paraxial/cgo` calls the Rust C library.
+Use it when you need the Rust result for a function that the C library provides.
+It needs a C compiler, the static library, and the `ricemath_capi` build tag.
+See the [Go build guide](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/go.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
 
-
+<!-- user-page -->

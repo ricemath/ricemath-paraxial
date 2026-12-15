@@ -241,12 +241,38 @@ test('Given a failing cargo, when the crates.io check runs, then it fails', () =
   assert.match(result.stderr, /gate: ERROR: .*cargo package --list failed/);
 });
 
+// The organisation token is allowed in one place only: the env of the cargo publish step.
+function checkReleaseToken(text) {
+  assert.doesNotMatch(text, /id-token|crates-io-auth-action/);
+  assert.equal(text.split('secrets.').length, 2, 'secrets. occurs exactly once');
+  const publish = text.split(/^ {2}publish-crate:\n/m)[1];
+  assert.ok(publish, 'publish-crate job exists');
+  assert.match(
+    publish,
+    /^ {8}if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/m,
+  );
+}
+
+test('Given release.yml, when the token check runs, then it passes', () => {
+  checkReleaseToken(readFileSync(resolve('.github/workflows/release.yml'), 'utf8'));
+});
+test('Given the token at job level or in a second step, when the token check runs, then it fails', () => {
+  const text = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
+  const jobLevel = text.replace(
+    '    environment: crates-io\n',
+    '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n',
+  );
+  assert.notEqual(jobLevel, text);
+  assert.throws(() => checkReleaseToken(jobLevel));
+  const secondStep = `${text}      - name: Other\n        run: echo\n        env:\n          CARGO_REGISTRY_TOKEN: \${{ secrets.CARGO_REGISTRY_TOKEN }}\n`;
+  assert.throws(() => checkReleaseToken(secondStep));
+});
+
 test('Given release.yml, when read, then the trigger, permissions, jobs and pins are safe', () => {
   const text = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
   assert.match(text, /^name: release$/m);
   assert.match(text, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\n/m);
   assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.doesNotMatch(text, /secrets\./);
   const [top, jobs] = text.split(/^jobs:\n/m);
   assert.doesNotMatch(top, /id-token/);
   const [check, publish] = jobs.split(/^ {2}publish-crate:\n/m);
@@ -256,10 +282,8 @@ test('Given release.yml, when read, then the trigger, permissions, jobs and pins
   assert.match(check, /cargo publish --dry-run --locked/);
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write\n/m);
-  assert.match(publish, /^ {6}- uses: rust-lang\/crates-io-auth-action@[0-9a-f]{40} # v1\.0\.6\n {8}id: auth\n {8}if: steps\.exists\.outputs\.found == 'false'$/m);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal(text.split('id-token: write').length, 2);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {4}steps:\n/m);
+  checkReleaseToken(text);
   const uses = text.split('\n').filter((line) => /^\s*-?\s*uses:/.test(line));
   assert.ok(uses.length > 0);
   for (const line of uses) assert.match(line, /uses: [\w.\/-]+@[0-9a-f]{40} # v\S+$/);

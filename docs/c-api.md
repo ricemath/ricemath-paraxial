@@ -13,6 +13,9 @@ Each function takes plain numbers and gives back a number or a clear error.
 
 The C library is a thin layer over the Rust library. It adds no formula. Each result has the same bits as the Rust result. It has 49 functions in double precision (`double`) and in single precision (`float`, with names that end in `_f32`). The header also works in C++.
 
+The batch functions are in the Rust library only.
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel
+
 ## Install
 
 The C library is in this repository. It is in no package registry. You need a Rust toolchain (`cargo`) and a C compiler.

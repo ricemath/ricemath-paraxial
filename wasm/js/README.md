@@ -14,6 +14,9 @@ Each function takes plain numbers and gives back a number or a clear error.
 This package gives you these functions in JavaScript and TypeScript. It has type declarations.
 Every number comes from the packaged `paraxial.wasm` file (the library, built as WebAssembly). The JavaScript wrapper computes nothing.
 
+The batch functions are in the Rust library only.
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel
+
 ## Install
 
 ```sh
