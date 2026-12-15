@@ -37,11 +37,10 @@ procedure Check_API with SPARK_Mode => Off is
       pragma Unreferenced (Test);
       use Fixture_Replay;
       function Evaluate
-        (Variant : String; Args : Fixture_Tables.Number_Array)
-         return Results.Result;
+        (Variant : String; Args : Fixture_Tables.Number_Array) return Outcome;
       function Evaluate
-        (Variant : String; Args : Fixture_Tables.Number_Array)
-         return Results.Result is
+        (Variant : String; Args : Fixture_Tables.Number_Array) return Outcome
+      is
       begin
          if Variant = "invalid" then
             return

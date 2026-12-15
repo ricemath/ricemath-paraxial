@@ -29,8 +29,8 @@ is
       use Ricemath_Paraxial;
       Summary : Report;
       procedure Compare is new Check_Value (Real);
-      function Matches (Got : Results.Result; Want : String) return Boolean;
-      function Matches (Got : Results.Result; Want : String) return Boolean is
+      function Matches (Got : Outcome; Want : String) return Boolean;
+      function Matches (Got : Outcome; Want : String) return Boolean is
       begin
          if Got.Success then
             return False;
@@ -47,7 +47,7 @@ is
          if Cell (Data, Index, "function") = Name then
             Summary.Rows := Summary.Rows + 1;
             declare
-               Got    : constant Results.Result :=
+               Got    : constant Outcome :=
                  Evaluate
                    (Cell (Data, Index, "variant"),
                     Numbers (Cell (Data, Index, "args")));
