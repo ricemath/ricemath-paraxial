@@ -37,7 +37,7 @@ impl core::error::Error for BatchError {}
 
 /// Rayleigh ranges for independent beam inputs, in scalar argument order.
 /// # Usage
-/// Pass equal-length slices; empty slices succeed. Each lane calls [`crate::rayleigh_range`].
+/// Pass equal-length slices; empty slices succeed. Each lane has the bits and errors of [`crate::rayleigh_range`].
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] for a wrong input length, without writing output.
 /// # Examples
@@ -58,7 +58,7 @@ pub fn rayleigh_range_batch<T: Float>(
 
 /// Far-field half-angles for independent beam inputs, in radians.
 /// # Usage
-/// Pass equal-length slices; empty slices succeed. Each lane calls [`crate::divergence_half_angle`].
+/// Pass equal-length slices; empty slices succeed. Each lane has the bits and errors of [`crate::divergence_half_angle`].
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] for a wrong input length, without writing output.
 /// # Examples
