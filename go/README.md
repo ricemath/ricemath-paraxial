@@ -205,6 +205,7 @@ Use values for your own material and wavelengths.
 To run a function example, copy its code into `func main()` in the first Quick start program.
 Keep the `fmt` and `paraxial` imports.
 Each example uses `float64`.
+Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 A printed struct lists its fields in the order stated in **Result**.
 
 A paraxial ray uses a small angle in radians for its slope.
@@ -228,7 +229,6 @@ Mirror matrices use an unfolded path: the reflected light continues along the po
 **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `distance` is not finite. Correct the named input to meet the limits above.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -260,9 +260,7 @@ fmt.Printf("%.6g\n", m)
 
 **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `focalLength` is not finite or is 0. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `focalLength` is not finite or is 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -294,9 +292,7 @@ fmt.Printf("%.6g\n", m)
 
 **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `curvature` is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `curvature` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -330,9 +326,7 @@ fmt.Printf("%.6g\n", m)
 
 **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `curvature` is not finite, or either index is not finite or is at most 0. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `curvature` is not finite, or either index is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -365,9 +359,7 @@ fmt.Printf("%.6g\n", m)
 
 **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any element of `second` or `first` is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any element of `second` or `first` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -402,9 +394,7 @@ fmt.Printf("%.6g\n", m)
 
 **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `length` or `gradient` is not finite, or `gradient` is negative. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `length` or `gradient` is not finite, or `gradient` is negative. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -437,9 +427,7 @@ fmt.Printf("%.6g\n", m)
 
 **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any element of `m` is not finite, even when `n` is 0. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any element of `m` is not finite, even when `n` is 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -472,9 +460,7 @@ fmt.Printf("%.6g\n", p)
 
 **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element in `elements` is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element in `elements` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -511,9 +497,7 @@ fmt.Printf("%.6g\n", m)
 
 **Result:** Type: `Ray[T]`, then an `error`. A ray with the new height and slope. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the small ray angle in radians.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any field of `m` or `ray` is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any field of `m` or `ray` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -551,7 +535,6 @@ fmt.Printf("%.6g\n", r)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `curvature` or either ray field is not finite, or either index is not finite or is at most 0. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when the ray misses the near side of the sphere, total internal reflection occurs, the incident or refracted ray does not travel forwards, or a result is not finite. Reduce the height or angle, or change the indices to permit forward refraction.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -584,9 +567,7 @@ fmt.Printf("%.6g\n", r)
 
 **Result:** Type: `Ray[T]`, then an `error`. A ray at the end of the gap. The `Ray[T]` is a struct. `Height` is a length. `Slope` is the tangent of the ray angle, with no unit.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `distance` or either ray field is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `distance` or either ray field is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -618,9 +599,7 @@ fmt.Printf("%.6g\n", r)
 
 **Result:** Type: `T`, then an `error`. The determinant `A*D-B*C`, with no unit. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any element of `m` is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any element of `m` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -655,9 +634,7 @@ fmt.Printf("%.6g\n", d)
 
 **Result:** Type: `T`, then an `error`. The Rayleigh range, in your length unit. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite or is at most 0. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -691,9 +668,7 @@ fmt.Printf("%.6g\n", r)
 
 **Result:** Type: `T`, then an `error`. The beam radius at `z`, in your length unit. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `waistRadius` or `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `waistRadius` or `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -726,9 +701,7 @@ fmt.Printf("%.6g\n", w)
 
 **Result:** Type: `T`, then an `error`. The curvature, in 1 per your length unit. It is 0 at the waist. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -761,9 +734,7 @@ fmt.Printf("%.6g\n", c)
 
 **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -797,9 +768,7 @@ fmt.Printf("%.6g\n", g)
 
 **Result:** Type: `T`, then an `error`. The half angle, in radians. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite or is at most 0. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -834,9 +803,7 @@ fmt.Printf("%.6g\n", t)
 
 **Result:** Type: `Waist[T]`, then an `error`. A waist: its radius and its distance from the measured place. The `Waist[T]` is a struct. `Radius` is the beam radius at the waist, a length. `Position` is the signed distance from the measurement plane to the waist. A negative value puts the waist before that plane.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `beamRadius`, `wavelength`, or `index` is not finite or is at most 0, or `curvature` is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `beamRadius`, `wavelength`, or `index` is not finite or is at most 0, or `curvature` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -871,9 +838,7 @@ fmt.Printf("%.6g\n", w)
 
 **Result:** Type: `T`, then an `error`. The Rayleigh range, in your length unit. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when a radius, wavelength, or index is not finite or is at most 0, or `m2` is not finite or is below 1. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when a radius, wavelength, or index is not finite or is at most 0, or `m2` is not finite or is below 1. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -908,9 +873,7 @@ fmt.Printf("%.6g\n", r)
 
 **Result:** Type: `T`, then an `error`. The half angle, in radians. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when a radius, wavelength, or index is not finite or is at most 0, or `m2` is not finite or is below 1. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when a radius, wavelength, or index is not finite or is at most 0, or `m2` is not finite or is below 1. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -945,9 +908,7 @@ fmt.Printf("%.6g\n", t)
 
 **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -982,9 +943,7 @@ fmt.Printf("%.6g\n", g)
 
 **Result:** Type: `T`, then an `error`. The phase, in radians. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `rayleighRange` is not finite or is at most 0, or `z` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -1019,7 +978,6 @@ fmt.Printf("%.6g\n", g)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element or q component is not finite, or `q.Im` is at most 0. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when `C*q+D` is 0 or a result is not finite. Use a matrix with a nonzero denominator and a finite output.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1058,7 +1016,6 @@ fmt.Printf("%.6g\n", q)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element or waist field is not finite, `waist.Radius` is at most 0, or a wavelength or index is not finite or is at most 0. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when the q denominator is 0, the output q has no positive imaginary part, or a result is not finite. Use a physical system with a finite positive beam size.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1092,9 +1049,7 @@ fmt.Printf("%.6g\n", w)
 
 **Result:** Type: `T`, then an `error`. A fraction of beam power from 0 to 1, with no unit. A value of 1 means a perfect fit. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either q value has a nonfinite part or an imaginary part at most 0. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either q value has a nonfinite part or an imaginary part at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -1132,7 +1087,6 @@ fmt.Printf("%.6g\n", o)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite or is at most 0. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when `focalLength` is below `pi*index*waistIn*waistOut/wavelength`, or an intermediate value or result is not finite. Increase the focal length to the threshold or reduce the waist radii.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1165,9 +1119,7 @@ fmt.Printf("%.6g %.6g\n", d1, d2)
 
 **Result:** Type: `T`, then an `error`. The g parameter `1-length*curvature`, with no unit. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `length` is not finite or is at most 0, or `curvature` is not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `length` is not finite or is at most 0, or `curvature` is not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -1204,7 +1156,6 @@ fmt.Printf("%.6g\n", g)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `length` or `wavelength` is not finite or is at most 0, or either curvature is not finite. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when the cavity is unstable or a result is not finite. Choose `0 < g1*g2 < 1`, where `gi = 1-length*curvaturei`. The symmetric confocal case `g1 = g2 = 0` is also accepted.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1241,7 +1192,6 @@ fmt.Printf("%.6g\n", w)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `length` or `wavelength` is not finite or is at most 0, or either curvature is not finite. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when the cavity is unstable or a result is not finite. Choose `0 < g1*g2 < 1`, where `gi = 1-length*curvaturei`. The symmetric confocal case `g1 = g2 = 0` is also accepted.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1277,7 +1227,6 @@ fmt.Printf("%.6g %.6g\n", x, y)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `length` is not finite or is at most 0, or either curvature is not finite. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when the cavity is unstable or a result is not finite. Choose `0 < g1*g2 < 1`, where `gi = 1-length*curvaturei`. The symmetric confocal case `g1 = g2 = 0` is also accepted.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1311,7 +1260,6 @@ fmt.Printf("%.6g\n", g)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element is not finite. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when the absolute half trace is at least 1 or `B` is 0. Use a stable round-trip matrix with nonzero `B`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1346,7 +1294,6 @@ fmt.Printf("%.6g\n", s)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element is not finite. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when the absolute half trace is at least 1, `B` is 0, a result is not finite, or the positive imaginary part cannot be represented. Use a stable matrix and a length unit that keeps the mode representable.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1381,7 +1328,6 @@ fmt.Printf("%.6g\n", q)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element is not finite. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when the absolute half trace is at least 1 or `B` is 0. Use a stable round-trip matrix with nonzero `B`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1418,9 +1364,7 @@ fmt.Printf("%.6g\n", g)
 
 **Result:** Type: `RayMatrix[T]`, then an `error`. A ray matrix. The `RayMatrix[T]` is a struct. `A` and `D` have no unit. `B` is a length. `C` is 1 per length.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either curvature is not finite, `thickness` is not finite or is negative, or either index is not finite or is at most 0. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either curvature is not finite, `thickness` is not finite or is negative, or either index is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -1458,7 +1402,6 @@ fmt.Printf("%.6g\n", m)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either curvature is not finite, `thickness` is not finite or is negative, or either index is not finite or is at most 0. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when the lens power is 0 or the focal length is not finite. Use a lens with nonzero power and a representable focal length.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1493,7 +1436,6 @@ fmt.Printf("%.6g\n", f)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either input is not finite, or `focalLength` is 0. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when `objectDistance` equals `focalLength` or a result is not finite. Move the object away from the focal plane.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1527,9 +1469,7 @@ fmt.Printf("%.6g\n", img)
 
 **Result:** Type: `T`, then an `error`. The Abbe number. A high number means little colour spread. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any index is not finite or is at most 0, or `indexF-indexC` is 0 or not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any index is not finite or is at most 0, or `indexF-indexC` is 0 or not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -1564,9 +1504,7 @@ fmt.Printf("%.6g\n", v)
 
 **Result:** Type: `T`, then an `error`. The partial dispersion, a number without a unit. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any index is not finite or is at most 0, or `indexF-indexC` is 0 or not finite. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any index is not finite or is at most 0, or `indexF-indexC` is 0 or not finite. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -1599,9 +1537,7 @@ fmt.Printf("%.6g\n", p)
 
 **Result:** Type: `T`, then an `error`. The focus shift, in your length unit. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either input is not finite or is 0. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either input is not finite or is 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -1635,9 +1571,7 @@ fmt.Printf("%.6g\n", s)
 
 **Result:** Type: 2 values of type `T`, then an `error`. Two powers in 1 per length: `p1` for the first lens and `p2` for the second lens. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite or is 0, or the two Abbe numbers are equal. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite or is 0, or the two Abbe numbers are equal. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -1673,9 +1607,7 @@ fmt.Printf("%.6g %.6g\n", p1, p2)
 
 **Result:** Type: `T`, then an `error`. The focus shift that stays, in your length unit. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite, `focalLength` or either Abbe number is 0, or the two Abbe numbers are equal. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite, `focalLength` or either Abbe number is 0, or the two Abbe numbers are equal. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -1711,7 +1643,6 @@ fmt.Printf("%.6g\n", s)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element is not finite, or either index is not finite or is at most 0. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when `m.C` is 0 or a result is not finite. Use a system with nonzero power.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1747,7 +1678,6 @@ fmt.Printf("%.6g\n", c)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any matrix element or `objectDistance` is not finite. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when `m.C*objectDistance+m.D` is 0 or a result is not finite. Move the object away from the position that sends the image to infinity.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1786,7 +1716,6 @@ fmt.Printf("%.6g\n", img)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when the power or a principal point is not finite, or either index is not finite or is at most 0. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when `power` is 0 or a result is not finite. Use a nonzero power that gives finite elements.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1822,9 +1751,7 @@ fmt.Printf("%.6g\n", m)
 
 **Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the surface. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when a curvature or ray field is not finite, or either index is not finite or is at most 0. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when a curvature or ray field is not finite, or either index is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -1860,9 +1787,7 @@ fmt.Printf("%.6g\n", s)
 
 **Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the whole system. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when a curvature, gap, or ray field is not finite, an index is not finite or is at most 0, or a slice has the wrong length. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when a curvature, gap, or ray field is not finite, an index is not finite or is at most 0, or a slice has the wrong length. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -1899,7 +1824,6 @@ fmt.Printf("%.6g\n", s)
 
 **Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `e` is not finite and all input sums are finite. Correct the named input to meet the limits above.
 `ErrNoValue` (`*paraxial.NoValueError`) when any input sum or output sum is not finite. Supply finite sums and reduce the shift if the output overflows.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
 
 **Example:**
 
@@ -1937,9 +1861,7 @@ fmt.Printf("%.6g\n", s)
 
 **Result:** Type: `SeidelSums[T]`, then an `error`. The five Seidel sums for the lens. The `SeidelSums[T]` is a struct. `Spherical`, `Coma`, `Astigmatism`, `Petzval` and `Distortion` are the five Seidel sums, each a length.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite, `power` is 0, or `lensIndex` is at most 1. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when any input is not finite, `power` is 0, or `lensIndex` is at most 1. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
@@ -1972,9 +1894,7 @@ fmt.Printf("%.6g\n", s)
 
 **Result:** Type: `T`, then an `error`. The shape factor of the best lens. The type `T` is the float type of the call.
 
-**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either input is not finite, or `lensIndex` is at most 1. Correct the named input to meet the limits above.
-`ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
-Use `errors.Is` to check the sentinel and `errors.As` to read the details; see [Errors](#errors).
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when either input is not finite, or `lensIndex` is at most 1. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when an intermediate value or result is not finite. Use less extreme inputs or use `float64`.
 
 **Example:**
 
