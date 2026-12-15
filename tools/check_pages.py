@@ -127,7 +127,10 @@ def check_page(label: str, text: str, funcs: list[str], reference: str) -> list[
         return []
     faults: list[str] = []
     base = label.rsplit("/", 1)[-1]
-    if LANGUAGES not in text:
+    languages = LANGUAGES
+    if label == "docs/excel.md":
+        languages = languages.replace("docs/excel-xll.md", "docs/excel.md")
+    if languages not in text:
         faults.append(f"{label}: the Languages line is missing or changed")
     if FOOTER not in text:
         faults.append(f"{label}: the footer text is missing or changed")
@@ -165,6 +168,9 @@ def self_test() -> int:
         "## Release notes\n\nNew.\n\n" + FOOTER + MARKER + "\n"
     )
     funcs = ["rafter_length"]
+    excel = good.replace("docs/excel-xll.md", "docs/excel.md")
+    assert check_page("docs/excel.md", excel, funcs, ref) == [], "Excel links to its own page"
+    assert check_page("docs/excel.md", good, funcs, ref), "the XLL link does not identify Office.js"
     assert check_page("p.md", good, funcs, ref) == [], "a good page must pass"
     assert check_page("p.md", "no marker here", funcs, ref) == [], "no marker, no check"
     cases = {
