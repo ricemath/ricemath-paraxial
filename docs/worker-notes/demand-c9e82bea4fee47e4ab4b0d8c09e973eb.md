@@ -21,3 +21,4 @@ Python pyo3 build, clippy, and 28 extension tests pass. The gate is testing the 
 Wheel tests and all 20,420 Perl checks pass. MATLAB style, lint, metrics, and gateway lint pass; the gate is running Octave and Excel checks.
 Octave replay and rare-status decoding pass. The gate is checking the Windows XLL and Office.js add-in; no implementation defects were found in the merged Ada packages.
 The first full gate stopped at Wine: /run/user/1000 is read-only. I will rerun with XDG_RUNTIME_DIR set to a writable target directory; this changes no source or gate behavior.
+The second full gate is running with a writable Wine runtime directory. The first run verified Ada and all checks before the environment-only Wine failure.
