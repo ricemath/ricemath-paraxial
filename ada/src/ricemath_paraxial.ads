@@ -89,6 +89,17 @@ is
       function Is_Finite (Value : Real) return Boolean
       is (Value >= -Max and then Value <= Max);
 
+      function From_F64 (Value : Long_Float) return Real
+      is (Real (Value));
+      function To_F64 (Value : Real) return Long_Float
+      is (Long_Float (Value));
+      function Absolute (Value : Real) return Real
+      is (abs Value);
+      function Minimum (Left, Right : Real) return Real
+      is (if Left < Right then Left else Right);
+      function Maximum (Left, Right : Real) return Real
+      is (if Left > Right then Left else Right);
+
       type Ray_Matrix is record
          A, B, C, D : Real;
       end record;

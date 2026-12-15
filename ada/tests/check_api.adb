@@ -233,6 +233,16 @@ procedure Check_API with SPARK_Mode => Off is
       Assert
         (Same (Min_Positive, 2.0**(Real'Machine_Emin - 1)), "normal minimum");
       Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa bits");
+      Assert (Same (From_F64 (0.1), Real (Long_Float'(0.1))), "from f64");
+      Assert (Same (Real (To_F64 (0.5)), 0.5), "to f64");
+      Assert (Same (Absolute (-0.0), Zero), "absolute negative zero");
+      Assert (Same (Absolute (-2.5), 2.5), "absolute value");
+      Assert (Same (Minimum (NaN, Two), Two), "minimum first NaN");
+      Assert (Same (Maximum (NaN, Two), Two), "maximum first NaN");
+      Assert (Is_NaN (Minimum (Two, NaN)), "minimum second NaN");
+      Assert (Is_NaN (Maximum (Two, NaN)), "maximum second NaN");
+      Assert (Same (Minimum (Zero, -0.0), -0.0), "minimum signed zero");
+      Assert (Same (Maximum (-0.0, Zero), Zero), "maximum signed zero");
       Assert (Is_NaN (NaN), "quiet NaN");
       Assert (not Is_Finite (Infinity) and Infinity > Max, "infinity");
       Assert
