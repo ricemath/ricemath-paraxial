@@ -1,8 +1,6 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
-
 --  Test I/O and IEEE number parsing are outside SPARK.
-
 package Fixture_Tables
   with SPARK_Mode => Off
 is
@@ -23,7 +21,6 @@ is
       case Present is
          when True =>
             Value : Long_Float;
-
          when False =>
             null;
       end case;

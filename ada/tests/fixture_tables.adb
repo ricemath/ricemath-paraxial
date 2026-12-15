@@ -2,9 +2,7 @@ with Ada.Characters.Handling;
 with Ada.Text_IO;
 with Ada.Strings.Unbounded;
 with Ricemath_Paraxial;
-
 --  Test I/O and IEEE number parsing are outside SPARK.
-
 package body Fixture_Tables
   with SPARK_Mode => Off
 is
@@ -23,7 +21,6 @@ is
       Result.Append (Text (First .. Text'Last));
       return Result;
    end Split;
-
    function Parse
      (Text : String; Separator : Character := ASCII.HT) return Table
    is
@@ -62,7 +59,6 @@ is
       end if;
       return Result;
    end Parse;
-
    function Read (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
       use Ada.Strings.Unbounded;
@@ -81,7 +77,6 @@ is
          end if;
          raise;
    end Read;
-
    function Cell (Data : Table; Row : Positive; Column : String) return String
    is
    begin
@@ -92,7 +87,6 @@ is
       end loop;
       raise Fixture_Error with "missing column " & Column;
    end Cell;
-
    function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
       package Values renames Ricemath_Paraxial.Double;
@@ -109,10 +103,8 @@ is
       when Constraint_Error =>
          raise Fixture_Error with "bad number " & Text;
    end Number;
-
    function Optional (Text : String) return Optional_Number
    is (if Text = "-" then (Present => False) else (True, Number (Text)));
-
    function Numbers (Text : String) return Number_Array is
       Parts : constant Fields.Vector := Split (Text, ';');
    begin

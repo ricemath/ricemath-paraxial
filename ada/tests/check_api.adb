@@ -69,11 +69,10 @@ procedure Check_API with SPARK_Mode => Off is
             null;
       end;
    end Check_Dispatch;
-
    procedure Check_Reader (Test : in out Fixture) is
       pragma Unreferenced (Test);
       use Fixture_Tables;
-      Bad : Table;
+      Bad  : Table;
       Data : constant Table :=
         Parse
           ("# comment" & ASCII.LF & "a|b|c" & ASCII.LF & "|nan|" & ASCII.LF,
@@ -82,7 +81,7 @@ procedure Check_API with SPARK_Mode => Off is
       Assert
         (Cell (Data, 1, "a") = "" and Cell (Data, 1, "c") = "",
          "empty fields survive");
-      Assert (Double.Is_NaN (Number (Cell (Data, 1, "b")))), "NaN");
+      Assert (Double.Is_NaN (Number (Cell (Data, 1, "b"))), "NaN");
       Assert
         (not Double.Is_Finite (Number ("inf")) and Number ("-inf") < 0.0,
          "infinite fields");
@@ -100,8 +99,7 @@ procedure Check_API with SPARK_Mode => Off is
          = "b",
          "CRLF line endings");
       Assert
-        (Numbers ("-")'Length = 0 and Numbers ("1;2.5")'Length = 2,
-         "lists");
+        (Numbers ("-")'Length = 0 and Numbers ("1;2.5")'Length = 2, "lists");
       begin
          Bad := Parse ("a|b" & ASCII.LF & "x", '|');
          Assert (Bad.Rows.Is_Empty, "bad row must raise");
@@ -115,7 +113,6 @@ procedure Check_API with SPARK_Mode => Off is
                "Given a bad row, when read, then the error names its line");
       end;
    end Check_Reader;
-
    procedure Check_Replay (Test : in out Fixture) is
       pragma Unreferenced (Test);
       procedure Check is new Fixture_Replay.Check_Value (Long_Float);
@@ -139,7 +136,6 @@ procedure Check_API with SPARK_Mode => Off is
       Reject (Double.NaN, 1.0, 1.0, 1.0);
       Check (1.0, 1.0, 0.0, 0.0, Fixture_Tables.Optional ("2"));
    end Check_Replay;
-
    procedure Check_Version (Test : in out Fixture) is
       pragma Unreferenced (Test);
       File  : Ada.Text_IO.File_Type;

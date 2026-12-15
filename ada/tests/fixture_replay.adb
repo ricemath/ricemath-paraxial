@@ -1,7 +1,5 @@
 with Ada.Exceptions;
-
 --  Replay comparisons use IEEE arithmetic outside SPARK.
-
 package body Fixture_Replay
   with SPARK_Mode => Off
 is

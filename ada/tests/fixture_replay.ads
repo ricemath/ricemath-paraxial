@@ -1,8 +1,6 @@
 with Fixture_Tables;
 with Ricemath_Paraxial;
-
 --  Replay comparisons use IEEE arithmetic outside SPARK.
-
 package Fixture_Replay
   with SPARK_Mode => Off
 is
