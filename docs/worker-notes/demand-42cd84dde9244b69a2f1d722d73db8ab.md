@@ -1,0 +1,1 @@
+Plan: add src/simd/aarch64.rs (NEON, vmulq/vdivq, no fma), wire it in src/simd/mod.rs and batch_kernel, extend tests/batch.rs, add gate steps (clippy + qemu test for aarch64) and require_tool/require_target entries.
