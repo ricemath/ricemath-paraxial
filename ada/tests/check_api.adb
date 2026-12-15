@@ -93,6 +93,7 @@ procedure Check_API with SPARK_Mode => Off is
       pragma Unreferenced (Test);
       procedure Check is new Fixture_Replay.Check_Value (Long_Float);
       procedure Check_32 is new Fixture_Replay.Check_Value (Float);
+      procedure Reject (Y, O, Scale, K : Long_Float);
       procedure Reject (Y, O, Scale, K : Long_Float) is
       begin
          Check (Y, O, Scale, K, Fixture_Tables.Optional ("-"));
