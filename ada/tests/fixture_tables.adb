@@ -7,6 +7,10 @@ with Ricemath_Paraxial;
 package body Fixture_Tables
   with SPARK_Mode => Off
 is
+   function Split (Text : String; Separator : Character) return Fields.Vector;
+   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
+   procedure Check_Header (Data : Table);
+
    function Split (Text : String; Separator : Character) return Fields.Vector
    is
       Result : Fields.Vector;

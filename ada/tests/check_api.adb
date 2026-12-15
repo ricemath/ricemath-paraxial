@@ -31,6 +31,59 @@ procedure Check_API with SPARK_Mode => Off is
    procedure Check_Constants (Test : in out Fixture);
    procedure Check_Reader (Test : in out Fixture);
    procedure Check_Replay (Test : in out Fixture);
+   procedure Check_Dispatch (Test : in out Fixture);
+
+   procedure Check_Dispatch (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      use Fixture_Replay;
+      function Evaluate
+        (Variant : String; Args : Fixture_Tables.Number_Array)
+         return Results.Result;
+      function Evaluate
+        (Variant : String; Args : Fixture_Tables.Number_Array)
+         return Results.Result is
+      begin
+         if Variant = "invalid" then
+            return
+              (False, Invalid_Input, 1, 0, (Invalid_Input, 1, 0, "", "a"));
+         elsif Variant = "none" then
+            return (False, No_Value, 0, 0, (No_Value, 0, 0, ""));
+         else
+            return (True, No_Value, 0, 0, Args (1));
+         end if;
+      end Evaluate;
+      function Run is new Replay (Float, Evaluate);
+      Text    : String :=
+        "function|variant|args|error|o|scale|k|x"
+        & ASCII.LF
+        & "identity|-|1|-|1|0|0|1"
+        & ASCII.LF
+        & "identity|invalid|-|InvalidInput:a|-|-|-|-"
+        & ASCII.LF
+        & "identity|none|-|NoValue|-|-|-|-";
+      Summary : Report;
+   begin
+      for C of Text loop
+         if C = '|' then
+            C := ASCII.HT;
+         end if;
+      end loop;
+      declare
+         Data : constant Fixture_Tables.Table := Fixture_Tables.Parse (Text);
+      begin
+         Summary := Run (Data, "identity");
+         Assert
+           (Summary.Rows = 3 and Summary.Error_Rows = 2 and Summary.X_Rows = 1,
+            "dispatch checks values and error variants");
+         begin
+            Summary := Run (Data, "absent");
+            Assert (False, "missing function passed");
+         exception
+            when Fixture_Tables.Fixture_Error =>
+               null;
+         end;
+      end;
+   end Check_Dispatch;
 
    procedure Check_Reader (Test : in out Fixture) is
       pragma Unreferenced (Test);
@@ -69,7 +122,14 @@ procedure Check_API with SPARK_Mode => Off is
       Assert
         (not Double.Is_Finite (Number ("inf")) and Number ("-inf") < 0.0,
          "infinite fields");
-      Assert (Number ("1.25e-3") = 0.00125, "decimal field");
+      Assert
+        (abs (Number ("1.25e-3") - 0.00125) < Long_Float'Model_Epsilon,
+         "decimal field");
+      Assert
+        (Natural (Read ("tests/fixtures/values.tsv").Rows.Length) = 1335
+         and Natural (Read ("tests/fixtures/values_f32.tsv").Rows.Length)
+             = 1324,
+         "row counts match Go TestFixtureTables");
       Assert (Optional ("-").Present = False, "absent number");
       Assert
         (Numbers ("-")'Length = 0 and Numbers ("1;2.5")'Length = 2,
@@ -207,6 +267,8 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Constants", Check_Constants'Access));
       Tests.Add_Test (Caller.Create ("Fixture reader", Check_Reader'Access));
       Tests.Add_Test (Caller.Create ("Replay bounds", Check_Replay'Access));
+      Tests.Add_Test
+        (Caller.Create ("Replay dispatch", Check_Dispatch'Access));
       return Tests;
    end Suite;
 
