@@ -33,3 +33,5 @@ Gate progress: Rust, SIMD, NEON, no_std, C, WebAssembly, Go and Ada checks passe
 The full gate remains active in the binding and packaging checks. No task-file edits are pending.
 The full gate remains active in the binding and packaging checks. No task-file edits are pending.
 The full gate remains active in the binding and packaging checks. No task-file edits are pending.
+The full gate has finished; its final exit and output will be checked before handoff.
+The second gate stopped at Wine: its default runtime directory under /run/user/1000 is read-only. I will rerun the gate with XDG_RUNTIME_DIR in target/xll/runtime; no source or gate edits are needed for this sandbox limit.
