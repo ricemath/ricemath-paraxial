@@ -41,7 +41,7 @@ is
          end loop;
       end loop;
    end Chromatic;
-   --  Given invalid inputs, when checked, then Rust error texts and order hold.
+   --  Given invalid inputs, when checked, then Rust error order holds.
    procedure Errors;
    procedure Errors is
       procedure Fault (E : Error; Name, Reason : String);
