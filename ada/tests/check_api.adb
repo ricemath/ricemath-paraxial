@@ -1,7 +1,6 @@
 with Fixture_Tables;
 with Fixture_Replay;
 with Ada.Exceptions;
-with Ada.Strings.Fixed;
 with AUnit.Test_Fixtures;
 with AUnit.Test_Suites;
 
@@ -105,9 +104,8 @@ procedure Check_API with SPARK_Mode => Off is
       exception
          when Fault : Fixture_Error =>
             Assert
-              (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (Fault), "line 2")
-               > 0,
+              (Ada.Exceptions.Exception_Message (Fault)
+               = "fixture line 2: bad field count",
                "Given a bad row, when read, then the error names its line");
       end;
    end Check_Reader;
