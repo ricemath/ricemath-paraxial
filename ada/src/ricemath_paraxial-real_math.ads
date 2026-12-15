@@ -5,6 +5,13 @@ generic
    type Real is digits <>;
    with package Types is new Real_Types (Real);
 package Ricemath_Paraxial.Real_Math with SPARK_Mode => Off is
+   function Invalid (Name, Reason : String) return Error
+   is ((Invalid_Input, Name'Length, Reason'Length, Reason, Name));
+   function None (Reason : String) return Error
+   is ((No_Value, 0, Reason'Length, Reason));
+   --  An empty reason marks a successful validation. Keep the first fault.
+   function "or" (Left, Right : Error) return Error
+   is (if Left.Reason_Length > 0 then Left else Right);
    function Finite (M : Types.Ray_Matrix) return Boolean;
    function Check_Matrix (M : Types.Ray_Matrix) return Error;
    function Check

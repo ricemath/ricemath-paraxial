@@ -35,13 +35,6 @@ is
           and then Fault.Reason_Length <= Natural'Last - 16 - Fault.Name_Length
         else Fault.Reason_Length <= Natural'Last - 10);
 
-   function Invalid (Name, Reason : String) return Error
-   is ((Invalid_Input, Name'Length, Reason'Length, Reason, Name));
-   function None (Reason : String) return Error
-   is ((No_Value, 0, Reason'Length, Reason));
-   --  An empty reason marks a successful validation. Keep the first fault.
-   function "or" (Left, Right : Error) return Error
-   is (if Left.Reason_Length > 0 then Left else Right);
    generic
       type Value_Type is private;
    package Result_Types is
@@ -62,8 +55,6 @@ is
       end record;
       function Fail (E : Error) return Result
       is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
-      function Ok (V : Value_Type) return Result
-      is ((True, No_Value, 0, 0, V));
    end Result_Types;
 
    generic
