@@ -29,14 +29,14 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    subtype Output is Vector (1 .. 7);
    package Results is new Result_Types (Output);
    procedure Check is new Fixture_Replay.Check_Value (Real);
-   QL           : constant String := "transform_q";
-   WA           : constant String := "waist_after_system";
-   OV           : constant String := "mode_overlap";
-   MM           : constant String := "mode_matching_distances";
-   CP           : constant String := "cardinal_points";
-   SI           : constant String := "system_image";
-   MC           : constant String := "matrix_from_cardinal";
-   Beam_Names   : constant Fixture_Tables.Fields.Vector :=
+   QL    : constant String := "transform_q";
+   WA    : constant String := "waist_after_system";
+   OV    : constant String := "mode_overlap";
+   MM    : constant String := "mode_matching_distances";
+   CP    : constant String := "cardinal_points";
+   SI    : constant String := "system_image";
+   MC    : constant String := "matrix_from_cardinal";
+   Names : constant Fixture_Tables.Fields.Vector :=
      Parse
        (QL & "|" & WA & "|" & OV & "|" & MM & "|" & CP & "|" & SI & "|" & MC,
         '|')
@@ -102,20 +102,18 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    begin
       return
         (case Gaussian_Names.Find_Index (N) is
-           when 1 => Wrap (G.Rayleigh_Range (A (1), A (2), A (3))),
-           when 2 => Wrap (G.Beam_Radius (A (1), A (2), A (3))),
-           when 3 => Wrap (G.Wavefront_Curvature (A (1), A (2))),
-           when 4 => Wrap (G.Gouy_Phase (A (1), A (2))),
-           when 5 => Wrap (G.Divergence_Half_Angle (A (1), A (2), A (3))),
-           when 6 =>
-             Wrap (G.Waist_From_Beam (A (1), A (2), A (3), A (4))),
-           when 7 =>
-             Wrap (G.Rayleigh_Range_M2 (A (1), A (2), A (3), A (4))),
-           when 8 =>
+           when 1      => Wrap (G.Rayleigh_Range (A (1), A (2), A (3))),
+           when 2      => Wrap (G.Beam_Radius (A (1), A (2), A (3))),
+           when 3      => Wrap (G.Wavefront_Curvature (A (1), A (2))),
+           when 4      => Wrap (G.Gouy_Phase (A (1), A (2))),
+           when 5      => Wrap (G.Divergence_Half_Angle (A (1), A (2), A (3))),
+           when 6      => Wrap (G.Waist_From_Beam (A (1), A (2), A (3), A (4))),
+           when 7      => Wrap (G.Rayleigh_Range_M2 (A (1), A (2), A (3), A (4))),
+           when 8      =>
              Wrap (G.Divergence_Half_Angle_M2 (A (1), A (2), A (3), A (4))),
-           when 9 =>
+           when 9      =>
              Wrap (G.Gouy_Phase_Hermite_Gauss (A (1), A (2), U (3), U (4))),
-           when 10 =>
+           when 10     =>
              Wrap
                (G.Gouy_Phase_Laguerre_Gauss
                   (A (1), A (2), U (3), Interfaces.Integer_32 (Orders (4)))),
@@ -281,7 +279,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          begin
             if (if Gaussian_Only
                 then Gaussian_Names.Contains (Name)
-                else Beam_Names.Contains (Name))
+                else Names.Contains (Name))
             then
                Count := Count + 1;
                Check_Row (Data, Row, Name);

@@ -311,8 +311,7 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Replay bounds", Check_Replay'Access));
       Tests.Add_Test (Caller.Create ("Optics", Check_Beam_Cardinal'Access));
       Tests.Add_Test (Caller.Create ("Widths", Check_Widths'Access));
-      Tests.Add_Test
-        (Caller.Create ("Gaussian", Check_Gaussian'Access));
+      Tests.Add_Test (Caller.Create ("Gaussian", Check_Gaussian'Access));
       return Tests;
    end Suite;
 
