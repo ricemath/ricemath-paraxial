@@ -35,3 +35,4 @@ The full gate remains active in the binding and packaging checks. No task-file e
 The full gate remains active in the binding and packaging checks. No task-file edits are pending.
 The full gate has finished; its final exit and output will be checked before handoff.
 The second gate stopped at Wine: its default runtime directory under /run/user/1000 is read-only. I will rerun the gate with XDG_RUNTIME_DIR in target/xll/runtime; no source or gate edits are needed for this sandbox limit.
+The focused Wine harness also failed on the same read-only runtime path despite XDG_RUNTIME_DIR. This is an environment limit. I will validate the remaining Excel steps separately and report that the full gate could not reach GATE GREEN here.
