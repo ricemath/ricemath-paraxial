@@ -1,6 +1,7 @@
 with Ricemath_Paraxial.Real_Math;
 
-generic  --  IEEE floating arithmetic is outside SPARK.
+generic
+   --  IEEE floating arithmetic is outside SPARK.
    type Real is digits <>;
    with package Types is new Real_Types (Real);
 package Ricemath_Paraxial.Lens with SPARK_Mode => Off is
