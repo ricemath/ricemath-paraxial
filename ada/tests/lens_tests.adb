@@ -1,8 +1,9 @@
 with Beam_Cardinal_Tests;
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;  use AUnit.Assertions;
 with Ricemath_Paraxial; use Ricemath_Paraxial;
 with Ricemath_Paraxial.Lens;
 --  Floating arithmetic is outside SPARK.
+
 procedure Lens_Tests with SPARK_Mode => Off is
    package T is new Real_Types (Real);
    use T;

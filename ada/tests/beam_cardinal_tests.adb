@@ -95,25 +95,35 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    function Wrap is new Pack (Real, L.Scalar_Results, Fields);
    function Wrap is new Pack (Image, L.Image_Results, Fields);
    function Wrap is new Pack (Ray_Matrix, L.Matrix_Results, Fields);
-   function Fields (V : L.Powers) return Vector is ([V.First, V.Second]);
+   function Fields (V : L.Powers) return Vector
+   is ([V.First, V.Second]);
    function Wrap is new Pack (L.Powers, L.Power_Results, Fields);
-   Lens_Names : constant Fixture_Tables.Fields.Vector :=
-     Parse ("thick_lens_matrix|thick_lens_focal_length|thin_lens_image|"
-       & "abbe_number|partial_dispersion|axial_colour|achromat_powers|"
-       & "secondary_spectrum", '|').Columns;
+   Lens_Names     : constant Fixture_Tables.Fields.Vector :=
+     Parse
+       ("thick_lens_matrix|thick_lens_focal_length|thin_lens_image|"
+        & "abbe_number|partial_dispersion|axial_colour|achromat_powers|"
+        & "secondary_spectrum",
+        '|')
+       .Columns;
    function Evaluate_Lens (N : String; A : Vector) return Results.Result;
    function Evaluate_Lens (N : String; A : Vector) return Results.Result is
    begin
-      return (case Lens_Names.Find_Index (N) is
-         when 1 => Wrap (L.Thick_Lens_Matrix (A (1), A (2), A (3), A (4), A (5))),
-         when 2 => Wrap (L.Thick_Lens_Focal_Length (A (1), A (2), A (3), A (4), A (5))),
-         when 3 => Wrap (L.Thin_Lens_Image (A (1), A (2))),
-         when 4 => Wrap (L.Abbe_Number (A (1), A (2), A (3))),
-         when 5 => Wrap (L.Partial_Dispersion (A (1), A (2), A (3), A (4))),
-         when 6 => Wrap (L.Axial_Colour (A (1), A (2))),
-         when 7 => Wrap (L.Achromat_Powers (A (1), A (2), A (3))),
-         when 8 => Wrap (L.Secondary_Spectrum (A (1), A (2), A (3), A (4), A (5))),
-         when others => raise Fixture_Error);
+      return
+        (case Lens_Names.Find_Index (N) is
+           when 1      =>
+             Wrap (L.Thick_Lens_Matrix (A (1), A (2), A (3), A (4), A (5))),
+           when 2      =>
+             Wrap
+               (L.Thick_Lens_Focal_Length (A (1), A (2), A (3), A (4), A (5))),
+           when 3      => Wrap (L.Thin_Lens_Image (A (1), A (2))),
+           when 4      => Wrap (L.Abbe_Number (A (1), A (2), A (3))),
+           when 5      =>
+             Wrap (L.Partial_Dispersion (A (1), A (2), A (3), A (4))),
+           when 6      => Wrap (L.Axial_Colour (A (1), A (2))),
+           when 7      => Wrap (L.Achromat_Powers (A (1), A (2), A (3))),
+           when 8      =>
+             Wrap (L.Secondary_Spectrum (A (1), A (2), A (3), A (4), A (5))),
+           when others => raise Fixture_Error);
    end Evaluate_Lens;
    function Evaluate_Gaussian
      (N : String; A : Vector; Orders : Number_Array) return Results.Result;
@@ -222,7 +232,9 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    procedure Check_Row (Data : Table; Row : Positive; Name : String);
    procedure Check_Row (Data : Table; Row : Positive; Name : String) is
       R       : constant Results.Result :=
-        (if Lens_Only then Evaluate_Lens (Name, Convert (Numbers (Cell (Data, Row, "args"))))
+        (if Lens_Only
+         then
+           Evaluate_Lens (Name, Convert (Numbers (Cell (Data, Row, "args"))))
          elsif Gaussian_Only
          then
            Evaluate_Gaussian
@@ -254,8 +266,14 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          if Name = CP then
             Index := Cardinal_Field'Pos (Cardinal_Field'Value (Variant)) + 1;
          elsif Lens_Only then
-            Index := (if Variant = "b" or Variant = "magnification" or Variant = "2" then 2
-                      elsif Variant = "c" then 3 elsif Variant = "d" then 4 else 1);
+            Index :=
+              (if Variant = "b" or Variant = "magnification" or Variant = "2"
+               then 2
+               elsif Variant = "c"
+               then 3
+               elsif Variant = "d"
+               then 4
+               else 1);
          elsif Variant = "im"
            or Variant = "position"
            or Variant = "mirror_2"
@@ -306,7 +324,8 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
          declare
             Name : constant String := Cell (Data, Row, "function");
          begin
-            if (if Lens_Only then Lens_Names.Contains (Name)
+            if (if Lens_Only
+                then Lens_Names.Contains (Name)
                 elsif Gaussian_Only
                 then Gaussian_Names.Contains (Name)
                 else Names.Contains (Name))
@@ -508,8 +527,17 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    end Optical_Identities;
 begin
    if Lens_Only then
-      Replay ("tests/fixtures/values" & (if Real'Size = 32 then "_f32" else "") & ".tsv", 120);
-      Replay ("tests/data/chromatic" & (if Real'Size = 32 then "_f32" else "") & ".tsv", 162, "variant|");
+      Replay
+        ("tests/fixtures/values"
+         & (if Real'Size = 32 then "_f32" else "")
+         & ".tsv",
+         120);
+      Replay
+        ("tests/data/chromatic"
+         & (if Real'Size = 32 then "_f32" else "")
+         & ".tsv",
+         162,
+         "variant|");
       return;
    end if;
    if Gaussian_Only then
