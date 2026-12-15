@@ -262,7 +262,7 @@ procedure Beam_Cardinal_Tests with SPARK_Mode => Off is
    function Value (Name : String; A : Vector) return Output is
       R : constant Results.Result := Evaluate (Name, A);
    begin
-      Assert (R.Success, Name & " property requires success");
+      Assert (R.Success, Name & " success");
       return R.Value;
    end Value;
    procedure Properties;
