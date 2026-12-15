@@ -12,9 +12,7 @@ const marker = "<!-- expected output of excel/examples/example.ts -->";
 function block(document: string, language: string): string {
   const example = document.split(marker)[1];
   assert.ok(example, "Excel example output marker exists");
-  const content = example
-    .split(`\u0060\u0060\u0060${language}\n`)[1]
-    ?.split("\n\u0060\u0060\u0060")[0];
+  const content = example.split("```" + language + "\n")[1]?.split("\n```")[0];
   assert.ok(content, `${language} block follows the example marker`);
   return content + "\n";
 }
@@ -38,7 +36,7 @@ await test("Given the document, when the example runs, then every output line ag
       fileURLToPath(new URL("../examples/example.ts", import.meta.url)),
       module,
     ],
-    { encoding: "utf8" },
+    { encoding: "utf8", timeout: 15000 },
   );
   assert.equal(run.status, 0, run.stderr);
   const expected = block(document, "text");
@@ -63,17 +61,11 @@ await test("Given the metadata, when the reference is read, then every id and se
   for (const fn of metadata.functions) {
     const line = document
       .split("\n")
-      .find((row: string): boolean => row.startsWith(`| \u0060PARAXIAL.${fn.id}\u0060 |`));
+      .find((row: string): boolean => row.startsWith(`| \`PARAXIAL.${fn.id}\` |`));
     assert.ok(line, `${fn.id} is documented`);
     for (const parameter of fn.parameters)
-      assert.ok(
-        line.includes(`\u0060${parameter.name}\u0060`),
-        `${fn.id}.${parameter.name} is documented`,
-      );
-    assert.ok(
-      line.includes(`\u0060${fn.id.toLowerCase()}\u0060`),
-      `${fn.id} names its Rust function`,
-    );
+      assert.ok(line.includes(`\`${parameter.name}\``), `${fn.id}.${parameter.name} is documented`);
+    assert.ok(line.includes(`\`${fn.id.toLowerCase()}\``), `${fn.id} names its Rust function`);
   }
   for (const section of [
     "Status",
