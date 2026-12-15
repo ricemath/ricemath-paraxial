@@ -16,3 +16,4 @@ GNAT requires private forward specifications under its style gate; restored them
 Final focused build and all eight AUnit suites pass; formatting passes. Gate has passed Rust, no_std, ARM64 SIMD, and C replay checks.
 Gate reached Go race tests after successful wasm replay and Go lint; cache write warnings are environmental and lint reports zero issues.
 Gate passed Go race tests and all five cross builds; Ada checks are running. The port adds 799 Ada lines in six new files and the test registration.
+Ada gate steps pass: build, formatting, SPARK (8 proved checks), and AUnit. gnatcheck is unavailable and skipped by the declared gate. Unrelated Python lint reports two implicit-namespace errors; gate continues.
