@@ -23,3 +23,4 @@ Octave replay and rare-status decoding pass. The gate is checking the Windows XL
 The first full gate stopped at Wine: /run/user/1000 is read-only. I will rerun with XDG_RUNTIME_DIR set to a writable target directory; this changes no source or gate behavior.
 The second full gate is running with a writable Wine runtime directory. The first run verified Ada and all checks before the environment-only Wine failure.
 The cached gate rerun has passed Rust checks again. Waiting for binding checks to reach the Wine harness with the writable runtime setting.
+Ada build, formatting, and SPARK checks pass again in the gate rerun. Waiting for the remaining binding stages and the final gate status.
