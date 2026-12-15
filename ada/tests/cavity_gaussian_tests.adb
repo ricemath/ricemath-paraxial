@@ -1,13 +1,9 @@
-with AUnit.Assertions;  use AUnit.Assertions;
 with Interfaces;
-with Ada.Strings.Fixed;
-with Ada.Characters.Handling;
-with Fixture_Tables;    use Fixture_Tables;
-with Fixture_Replay;
+with Beam_Cardinal_Tests;
+with AUnit.Assertions;  use AUnit.Assertions;
 with Ricemath_Paraxial; use Ricemath_Paraxial;
 with Ricemath_Paraxial.Cavity;
 with Ricemath_Paraxial.Gaussian;
-with Ricemath_Paraxial.Beam;
 with Ricemath_Paraxial.Real_Math;
 --  Tests use IEEE arithmetic outside SPARK.
 
@@ -16,180 +12,9 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
    use T;
    package C is new Ricemath_Paraxial.Cavity (Real, T);
    package G is new Ricemath_Paraxial.Gaussian (Real, T);
-   package B is new Ricemath_Paraxial.Beam (Real, T);
    package Math is new Real_Math (Real, T);
    type Vector is array (Positive range <>) of Real;
-   subtype Output is Vector (1 .. 2);
-   package Results is new Result_Types (Output);
-   procedure Check is new Fixture_Replay.Check_Value (Real);
-   function Fields (V : Real) return Output
-   is ([V, V]);
-   function Fields (V : Waist) return Output
-   is ([V.Radius, V.Position]);
-   function Fields (V : Complex) return Output
-   is ([V.Re, V.Im]);
-   function Fields (V : C.Spots) return Output
-   is ([V.First, V.Second]);
-   generic
-      type Item is private;
-      with package R is new Result_Types (Item);
-      with function Fields (V : Item) return Output;
-   function Pack (V : R.Result) return Results.Result;
-   function Pack (V : R.Result) return Results.Result
-   is (if V.Success
-       then (True, No_Value, 0, 0, Fields (V.Value))
-       else Results.Fail (V.Failure));
-   function P is new Pack (Real, G.Scalar_Results, Fields);
-   function P is new Pack (Waist, G.Waist_Results, Fields);
-   function P is new Pack (Real, C.Scalar_Results, Fields);
-   function P is new Pack (Waist, C.Waist_Results, Fields);
-   function P is new Pack (Complex, C.Complex_Results, Fields);
-   function P is new Pack (C.Spots, C.Spot_Results, Fields);
-   type Function_Name is
-     (g_parameter,
-      cavity_waist,
-      mirror_spot_radii,
-      gouy_phase_one_pass,
-      rayleigh_range,
-      beam_radius,
-      wavefront_curvature,
-      gouy_phase,
-      divergence_half_angle,
-      waist_from_beam,
-      round_trip_stability,
-      round_trip_q,
-      round_trip_gouy,
-      rayleigh_range_m2,
-      divergence_half_angle_m2,
-      gouy_phase_hermite_gauss,
-      gouy_phase_laguerre_gauss);
-   function Evaluate (N : String; A : Number_Array) return Results.Result;
-   function Evaluate (N : String; A : Number_Array) return Results.Result is
-      function V (I : Positive) return Real
-      is (Real (A (I)));
-      function U (I : Positive) return Interfaces.Unsigned_32
-      is (Interfaces.Unsigned_32 (A (I)));
-   begin
-      return
-        (case Function_Name'Value (N) is
-           when g_parameter               => P (C.G_Parameter (V (1), V (2))),
-           when cavity_waist              =>
-             P (C.Cavity_Waist (V (1), V (2), V (3), V (4))),
-           when mirror_spot_radii         =>
-             P (C.Mirror_Spot_Radii (V (1), V (2), V (3), V (4))),
-           when gouy_phase_one_pass       =>
-             P (C.Gouy_Phase_One_Pass (V (1), V (2), V (3))),
-           when round_trip_stability      =>
-             P (C.Round_Trip_Stability ((V (1), V (2), V (3), V (4)))),
-           when round_trip_q              =>
-             P (C.Round_Trip_Q ((V (1), V (2), V (3), V (4)))),
-           when round_trip_gouy           =>
-             P (C.Round_Trip_Gouy ((V (1), V (2), V (3), V (4)))),
-           when rayleigh_range            =>
-             P (G.Rayleigh_Range (V (1), V (2), V (3))),
-           when beam_radius               =>
-             P (G.Beam_Radius (V (1), V (2), V (3))),
-           when wavefront_curvature       =>
-             P (G.Wavefront_Curvature (V (1), V (2))),
-           when gouy_phase                => P (G.Gouy_Phase (V (1), V (2))),
-           when divergence_half_angle     =>
-             P (G.Divergence_Half_Angle (V (1), V (2), V (3))),
-           when waist_from_beam           =>
-             P (G.Waist_From_Beam (V (1), V (2), V (3), V (4))),
-           when rayleigh_range_m2         =>
-             P (G.Rayleigh_Range_M2 (V (1), V (2), V (3), V (4))),
-           when divergence_half_angle_m2  =>
-             P (G.Divergence_Half_Angle_M2 (V (1), V (2), V (3), V (4))),
-           when gouy_phase_hermite_gauss  =>
-             P (G.Gouy_Phase_Hermite_Gauss (V (1), V (2), U (3), U (4))),
-           when gouy_phase_laguerre_gauss =>
-             P
-               (G.Gouy_Phase_Laguerre_Gauss
-                  (V (1), V (2), U (3), Interfaces.Integer_32 (A (4)))));
-   end Evaluate;
-   --  Given a stable matrix, when q is propagated, then q is a fixed point.
-   procedure Check_Fixed (A : Number_Array; K : Real);
-   procedure Check_Fixed (A : Number_Array; K : Real) is
-      M     : constant Ray_Matrix :=
-        (Real (A (1)), Real (A (2)), Real (A (3)), Real (A (4)));
-      Q     : constant Complex := C.Round_Trip_Q (M).Value;
-      F     : constant Complex := B.Transform_Q (M, Q).Value;
-      Trace : constant Real := C.Round_Trip_Stability (M).Value;
-      Bound : constant Real :=
-        K
-        * Epsilon
-        * Math.Hypot (Q.Re, Q.Im)
-        / Math.Sqrt ((One - Trace) * (One + Trace));
-   begin
-      Assert
-        (Q.Im > Zero
-         and abs (F.Re - Q.Re) <= Bound
-         and abs (F.Im - Q.Im) <= Bound,
-         "round-trip fixed point");
-   end Check_Fixed;
-   --  Given generated rows, when replayed, then O/X and error names agree.
-   procedure Replay (Path : String; Expected : Natural; Extra : Boolean);
-   procedure Replay (Path : String; Expected : Natural; Extra : Boolean) is
-      Data  : Table := Read (Path);
-      Count : Natural := 0;
-   begin
-      if Extra then
-         Data.Rows.Prepend (Data.Columns);
-         Data.Columns :=
-           Parse ("function|variant|args|error|o|o_dec|scale|k|x", '|')
-             .Columns;
-      end if;
-      for Row in 1 .. Natural (Data.Rows.Length) loop
-         declare
-            N        : constant String := Cell (Data, Row, "function");
-            Selected : constant Boolean :=
-              Extra
-              or else (for some F in g_parameter .. waist_from_beam =>
-                         Ada.Characters.Handling.To_Lower (F'Image) = N);
-         begin
-            if Selected then
-               Count := Count + 1;
-               declare
-                  R       : constant Results.Result :=
-                    Evaluate (N, Numbers (Cell (Data, Row, "args")));
-                  Err     : constant String := Cell (Data, Row, "error");
-                  Variant : constant String := Cell (Data, Row, "variant");
-                  Index   : constant Positive :=
-                    (if Variant = "position"
-                       or Variant = "mirror_2"
-                       or Ada.Strings.Fixed.Tail (Variant, 3) = ".im"
-                     then 2
-                     else 1);
-               begin
-                  Assert (R.Success = (Err = "-"), N & Row'Image);
-                  if R.Success then
-                     if Ada.Strings.Fixed.Head (N, 11) = "round_trip_" then
-                        Check_Fixed
-                          (Numbers (Cell (Data, Row, "args")),
-                           Real (Number (Cell (Data, Row, "k"))));
-                     end if;
-                     Check
-                       (R.Value (Index),
-                        Number (Cell (Data, Row, "o")),
-                        Number (Cell (Data, Row, "scale")),
-                        Number (Cell (Data, Row, "k")),
-                        Optional (Cell (Data, Row, "x")));
-                  else
-                     Assert
-                       ((Err = "NoValue" and R.Kind = No_Value)
-                        or else (R.Kind = Invalid_Input
-                                 and then (R.Failure.Name = Err
-                                           or else "InvalidInput:"
-                                                   & R.Failure.Name
-                                                   = Err)),
-                        N & Row'Image & Display (R.Failure));
-                  end if;
-               end;
-            end if;
-         end;
-      end loop;
-      Assert (Count = Expected, Path & Count'Image);
-   end Replay;
+   procedure Replay is new Beam_Cardinal_Tests (Real, True);
    procedure Near (Got, Want : Real; Factor : Real := 64.0);
    procedure Near (Got, Want : Real; Factor : Real := 64.0) is
    begin
@@ -315,24 +140,7 @@ procedure Cavity_Gaussian_Tests with SPARK_Mode => Off is
    end Mode_Properties;
 
 begin
-   Replay
-     ((if Real'Size = Float'Size
-       then "tests/fixtures/values_f32.tsv"
-       else "tests/fixtures/values.tsv"),
-      (if Real'Size = Float'Size then 477 else 481),
-      False);
-   Replay
-     ((if Real'Size = Float'Size
-       then "tests/data/m2_beam_f32.tsv"
-       else "tests/data/m2_beam.tsv"),
-      442,
-      True);
-   Replay
-     ((if Real'Size = Float'Size
-       then "tests/data/round_trip_f32.tsv"
-       else "tests/data/round_trip.tsv"),
-      (if Real'Size = Float'Size then 45 else 48),
-      True);
+   Replay;
    Gaussian_Properties;
    Cavity_Properties;
    Mode_Properties;
