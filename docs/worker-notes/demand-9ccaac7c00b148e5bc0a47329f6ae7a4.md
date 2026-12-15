@@ -3,3 +3,4 @@ I will read the repository rules and public Go API, then verify all example outp
 I will strengthen the Go documentation checks and keep the companion guide consistent.
 I will run focused Go checks, the page checker, and the full project gate.
 - 2026-12-15T01:59:55Z launcher: no commit for 60 s; 127 s elapsed. Files changed so far: docs/worker-notes/demand-9ccaac7c00b148e5bc0a47329f6ae7a4.md.
+The existing page has 49 computing sections, but misses constructors and has ambiguous errors; I will cover all 54 functions and execute every example in one bounded Go run.

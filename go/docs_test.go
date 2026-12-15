@@ -1,14 +1,18 @@
 package paraxial
 
 import (
-	"go/ast"
+	"context"
+ "fmt"
+ "go/ast"
 	"go/parser"
 	"go/token"
 	"os"
+ "os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
+ "time"
 )
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
@@ -75,50 +79,15 @@ func checkGoDocOutput(t *testing.T, doc string, output []string) {
 	}
 }
 
+// Given the companion guide, when checked, then it links to the complete user API.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readGoDoc(t)
-	for _, section := range []string{"Status", "Use", "API", "Errors", "Results and bits", "Tests", "Example"} {
-		if !strings.Contains(doc, "## "+section+"\n") {
-			t.Errorf("missing section %s", section)
-		}
-	}
-	for _, text := range []string{"within each fixture row's tolerance", "not bit-identical", "T(x*y) + z", "FMA"} {
-		if !strings.Contains(doc, text) {
-			t.Errorf("missing numerical contract %q", text)
-		}
-	}
-	if strings.Contains(doc, "TODO") {
-		t.Error("unfinished document")
-	}
-	// Read the existing coverage map so the document follows the same API list.
-	file := must(parser.ParseFile(token.NewFileSet(), "seidel_test.go", nil, 0))
-	names := map[string]bool{}
-	ast.Inspect(file, func(node ast.Node) bool {
-		fn, ok := node.(*ast.FuncDecl)
-		if ok && fn.Name.Name != "TestEveryRustFunctionHasAGoFunction" {
-			return false
-		}
-		pair, ok := node.(*ast.KeyValueExpr)
-		if !ok {
-			return true
-		}
-		index, ok := pair.Value.(*ast.IndexExpr)
-		if ok {
-			name, ok := index.X.(*ast.Ident)
-			if ok {
-				names[name.Name] = true
-			}
-		}
-		return true
-	})
-	if len(names) != 49 {
-		t.Fatalf("coverage map names: got %d, want 49", len(names))
-	}
-	for name := range names {
-		if !strings.Contains(doc, "`"+name+"`") {
-			t.Errorf("docs/go.md missing function %s", name)
-		}
-	}
+ doc := readGoDoc(t)
+ if !strings.Contains(doc, "[Go user page](../go/README.md)") {
+  t.Error("docs/go.md must link to the complete Go user page")
+ }
+ for _, banned := range []string{"## Status", "## Tests", "fixture", "PLAN.md", "route O", "route X"} {
+  if strings.Contains(doc, banned) { t.Errorf("docs/go.md contains %q", banned) }
+ }
 }
 
 func readGoDoc(t *testing.T) string {
@@ -257,4 +226,83 @@ func TestModuleHasNoReplaceLine(t *testing.T) {
 			t.Errorf("%s: has a replace line or the old module path", e.Name())
 		}
 	}
+}
+
+// Given exported functions, when the user page is checked, then each has a complete section.
+func TestDocsGoPageFunctions(t *testing.T) {
+ readme := readModuleFile(t, "README.md")
+ for _, fault := range goPageFaults(readme) { t.Error(fault) }
+ for _, entry := range must(os.ReadDir(".")) {
+  if !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") { continue }
+  file := must(parser.ParseFile(token.NewFileSet(), entry.Name(), nil, 0))
+  for _, decl := range file.Decls {
+   fn, ok := decl.(*ast.FuncDecl)
+   if !ok || fn.Recv != nil || !fn.Name.IsExported() { continue }
+   name := fn.Name.Name
+   heading := "### `"+name+"`\n"
+   _, section, ok := strings.Cut(readme, heading)
+   if !ok { t.Errorf("missing section for %s", name); continue }
+   section, _, _ = strings.Cut(section, "\n#")
+   for _, field := range []string{"In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"} {
+    if !strings.Contains(section, "**"+field+":**") { t.Errorf("%s missing %s", name, field) }
+   }
+   for _, required := range []string{"| Name | Type | Unit | Meaning | Limits |", "```go\n", "```text\n", "func "+name, "paraxial."+name, "\n| [`"+name+"`](#"+strings.ToLower(name)+") |"} {
+    target := section
+    if strings.HasPrefix(required, "\n| [") { target = readme }
+    if !strings.Contains(target, required) { t.Errorf("%s missing %q", name, required) }
+   }
+  }
+ }
+}
+
+func goPageFaults(page string) []string {
+ var faults []string
+ if !strings.HasPrefix(page, "# paraxial\n\n**Languages:**") { faults = append(faults, "title or Languages bar missing") }
+ if !strings.HasSuffix(strings.TrimSpace(page), "<!-- user-page -->") { faults = append(faults, "user-page marker missing from end") }
+ if !strings.Contains(page, "**[justanyone.com](https://justanyone.com)**") { faults = append(faults, "footer missing") }
+ for _, banned := range []string{"## Status", "## Why this route", "## Lint and tests", "PLAN.md", "dev-0", "mutants", "fixture", "route O", "route X", "names no overlap"} {
+  if strings.Contains(strings.ToLower(page), strings.ToLower(banned)) { faults = append(faults, "banned text: "+banned) }
+ }
+ return faults
+}
+
+// Given a damaged page, when validated, then missing framing and internal terms fail.
+func TestDocsGoPageRejectsDamage(t *testing.T) {
+ page := readModuleFile(t, "README.md")
+ for _, text := range []string{"<!-- user-page -->", "**Languages:**", "**[justanyone.com](https://justanyone.com)**"} {
+  if len(goPageFaults(strings.ReplaceAll(page, text, ""))) == 0 { t.Errorf("accepted missing %s", text) }
+ }
+ for _, text := range []string{"## Status", "## Why this route", "## Lint and tests", "PLAN.md", "dev-0", "mutants", "fixture", "route O", "route X", "names no overlap"} {
+  if len(goPageFaults(page+"\n"+text)) == 0 { t.Errorf("accepted %s", text) }
+ }
+}
+
+// Given the quick start and function calls, when executed, then every printed result matches.
+func TestDocsGoPageExamples(t *testing.T) {
+ page := readModuleFile(t, "README.md")
+ _, page, _ = strings.Cut(page, "## Quick start\n")
+ page, _, _ = strings.Cut(page, "## Errors\n")
+ blocks := regexp.MustCompile("(?s)```go\n(.*?)\n```\n\n```text\n(.*?)\n```").FindAllStringSubmatch(page, -1)
+ if len(blocks) != 56 { t.Fatalf("got %d runnable examples, want 56", len(blocks)) }
+ var source, expected strings.Builder
+ source.WriteString("package main\nimport (\"fmt\"; \"errors\"; \"math\"; paraxial \"ricemath.com/paraxial\")\nfunc main() {\n")
+ for i, block := range blocks {
+  code := block[1]
+  if strings.HasPrefix(code, "package main") {
+   _, code, _ = strings.Cut(code, "func main() {\n")
+   code = strings.TrimSuffix(code, "\n}")
+  }
+  fmt.Fprintf(&source, "func() {\n%s\n}()\nfmt.Println(\"example %d done\")\n", code, i)
+  fmt.Fprintf(&expected, "%s\nexample %d done\n", block[2], i)
+ }
+ source.WriteString("}\n")
+ path := filepath.Join(t.TempDir(), "examples.go")
+ if err := os.WriteFile(path, []byte(source.String()), 0o600); err != nil { t.Fatal(err) }
+ ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+ defer cancel()
+ cmd := exec.CommandContext(ctx, "go", "run", "-p=2", path)
+ cmd.Env = append(os.Environ(), "GOMAXPROCS=2", "GOPROXY=off", "GOWORK=off")
+ got, err := cmd.CombinedOutput()
+ if err != nil { t.Fatalf("run examples: %v\n%s", err, got) }
+ if string(got) != expected.String() { t.Errorf("example outputs differ:\ngot:\n%s\nwant:\n%s", got, expected.String()) }
 }
