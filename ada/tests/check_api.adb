@@ -89,14 +89,6 @@ procedure Check_API with SPARK_Mode => Off is
           ("# comment" & ASCII.LF & "a|b|c" & ASCII.LF & "|nan|" & ASCII.LF);
    begin
       Assert
-        (Natural (Read ("tests/fixtures/values.tsv").Rows.Length)
-         = Natural (Read ("go/testdata/fixtures/values.tsv").Rows.Length),
-         "Given f64 fixtures, when read, then row counts equal Go inputs");
-      Assert
-        (Natural (Read ("tests/fixtures/values_f32.tsv").Rows.Length)
-         = Natural (Read ("go/testdata/fixtures/values_f32.tsv").Rows.Length),
-         "Given f32 fixtures, when read, then row counts equal Go inputs");
-      Assert
         (Cell (Data, 1, "a") = "" and Cell (Data, 1, "c") = "",
          "empty fields survive");
       Assert
@@ -111,7 +103,7 @@ procedure Check_API with SPARK_Mode => Off is
         (Natural (Read ("tests/fixtures/values.tsv").Rows.Length) = 1335
          and Natural (Read ("tests/fixtures/values_f32.tsv").Rows.Length)
              = 1324,
-         "row counts match Go TestFixtureTables");
+         "Given fixtures, when read, then counts match Go TestFixtureTables");
       Assert (not Optional ("-").Present, "absent number");
       Assert
         (Cell (Parse ("a" & ASCII.CR & ASCII.LF & "b" & ASCII.CR), 1, "a")

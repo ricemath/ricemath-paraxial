@@ -13,7 +13,12 @@ is
       Oracle, Scale, K : Long_Float;
       Mirror           : Fixture_Tables.Optional_Number);
    package Results is new Ricemath_Paraxial.Result_Types (Long_Float);
-   subtype Outcome is Results.Result;
+   --  Omit defaults so error strings do not reserve their maximum stack size.
+   type Outcome
+     (Success                    : Boolean;
+      Kind                       : Ricemath_Paraxial.Status_Kind;
+      Name_Length, Reason_Length : Natural)
+   is new Results.Result (Success, Kind, Name_Length, Reason_Length);
    type Report is record
       Rows, Error_Rows, X_Rows : Natural := 0;
    end record;

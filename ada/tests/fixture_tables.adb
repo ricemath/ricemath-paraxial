@@ -120,10 +120,6 @@ is
       if Text = "-" then
          return [1 .. 0 => 0.0];
       end if;
-      return Result : Number_Array (1 .. Natural (Parts.Length)) do
-         for Index in Result'Range loop
-            Result (Index) := Number (Parts (Index));
-         end loop;
-      end return;
+      return [for Part of Parts => Number (Part)];
    end Numbers;
 end Fixture_Tables;
