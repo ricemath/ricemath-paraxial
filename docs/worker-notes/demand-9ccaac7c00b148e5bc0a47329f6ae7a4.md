@@ -4,3 +4,4 @@ I will run the focused Go documentation tests and the repository gate before fin
 The 446-line finding matches the net change from the task base. I removed 48 repeated guidance lines and joined 32 wrapped error descriptions without losing content; focused checks are next.
 Go tests and both page checks pass; all 56 printed examples remain verified. The net change is now 370 lines including these notes, below 400; the full gate is running.
 The full gate has passed page checks, Rust lint and tests, no_std checks, and C tests so far. I am waiting for the remaining language checks without changing gate behavior.
+The gate passed Go formatting, static analysis, race tests, cross builds, and standalone-module tests. It is now checking Ada and the other bindings.
