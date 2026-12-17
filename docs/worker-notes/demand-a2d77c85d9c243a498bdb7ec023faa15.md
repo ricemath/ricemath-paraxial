@@ -8,6 +8,8 @@ Next: gofmt/gofumpt/goimports, vet, golangci-lint, and the lens and seidel tests
 gofmt, gofumpt and goimports print nothing. go vet, golangci-lint and go test (65 passed) are green. check_lints reports 4 baseline exceptions, unchanged. staticcheck -tags ricemath_capi is green with STATICCHECK_CACHE under target/staticcheck. US-locale misspell on go/ is quiet.
 Next: run tools/gate.sh. About 5 minutes remain if the gate is still going, record that and stop.
 Gate stopped in wasm/tests/readme.mjs: FORCE_COLOR painted the example line, so the text did not match the page. Not caused by this Go edit. Re-run the gate with FORCE_COLOR and NO_COLOR unset.
+Second gate, color unset: Go section passed (gofumpt, goimports, staticcheck, golangci-lint 0 issues, race tests, cross builds, module-alone tests). Stopped in Ada SPARK: failed to create semaphore: Permission denied. Python and later steps did not run. Sites are fixed; baseline unchanged.
+Done. The public name stays axial_colour at runtime via axialPublished.
 - 2026-12-17T10:59:41Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-a2d77c85d9c243a498bdb7ec023faa15.md.
 - 2026-12-17T11:01:45Z launcher: no commit for 63 s; 395 s elapsed. Files changed so far: docs/worker-notes/demand-a2d77c85d9c243a498bdb7ec023faa15.md, go/lens_test.go, go/seidel_test.go.
 - 2026-12-17T11:03:46Z launcher: no commit for 60 s; 517 s elapsed. Files changed so far: docs/worker-notes/demand-a2d77c85d9c243a498bdb7ec023faa15.md, go/lens_test.go, go/seidel_test.go.
