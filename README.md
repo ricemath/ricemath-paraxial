@@ -1,6 +1,6 @@
 # ricemath-paraxial
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#vb)
 
 This library does the maths of light that travels close to a straight line through lenses and mirrors.
 It tells you where a lens makes an image.
@@ -28,7 +28,9 @@ ricemath-paraxial = "0.1"
 - **Rust version:** 1.85 or later (Rust 2024 edition).
 - **Platforms:** every platform that Rust supports. The crate has no system calls. It also works without the standard library (`no_std`), for example on microcontrollers.
 - **`no_std`:** turn off the default `std` feature: `ricemath-paraxial = { version = "0.1", default-features = false }`.
+- **SIMD (optional):** turn on the feature `simd`: `ricemath-paraxial = { version = "0.1", features = ["simd"] }`. This enables AVX2 kernels on x86-64 and NEON kernels on ARM64 for `rayleigh_range_batch` and `divergence_half_angle_batch`. The feature is off by default. With `std`, the crate picks the kernel at run time; `batch_kernel` names it. Results do not change: each lane has the same bits as the scalar function. See the [measured gains](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/benchmarks.md). ARM64 speed has not been measured.
 - **Perl:** run `cpanm Math::RiceMath::Paraxial`. See [docs/perl.md](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md).
+- [Excel add-in](docs/excel.md)
 - **Import:** `use ricemath_paraxial::thin_lens;`. The crate root has 25 scalar functions, two batch functions, and `batch_kernel`. The other functions are in the modules `matrix`, `gaussian`, `beam`, `cavity`, `lens`, `cardinal`, `seidel` and `batch`. The section of each function shows its `use` line.
 
 What else the crate gives:
@@ -205,9 +207,7 @@ pub fn propagation<T: Float>(distance: T) -> Result<RayMatrix<T>, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `distance` | `T` | L | length of the gap, in your length unit | Any finite number. A negative number moves the ray backward. |
+- `distance`: type `T`; unit L; meaning length of the gap, in your length unit; limits Any finite number. A negative number moves the ray backward.
 
 - **Result:**
 
@@ -217,12 +217,10 @@ pub fn propagation<T: Float>(distance: T) -> Result<RayMatrix<T>, Error>
 
   `RayMatrix<T>` has these public fields:
 
-  | Field | Type | Unit | Meaning |
-  |---|---|---|---|
-  | `a` | `T` | none | The element `A` (the height per height). |
-  | `b` | `T` | L | The element `B` (the height per slope, a length). |
-  | `c` | `T` | 1/L | The element `C` (the slope per height, 1 per length). |
-  | `d` | `T` | none | The element `D` (the slope per slope). |
+  - `a`: type `T`; unit none; meaning The element `A` (the height per height).
+  - `b`: type `T`; unit L; meaning The element `B` (the height per slope, a length).
+  - `c`: type `T`; unit 1/L; meaning The element `C` (the slope per height, 1 per length).
+  - `d`: type `T`; unit none; meaning The element `D` (the slope per slope).
 
   Build one with `RayMatrix::new(a, b, c, d)`.
 
@@ -254,14 +252,14 @@ RayMatrix { a: 1.0, b: 0.25, c: 0.0, d: 1.0 }
 - **Call:**
 
 ```rust
-pub fn thin_lens<T: Float>(focal_length: T) -> Result<RayMatrix<T>, Error>
+pub fn thin_lens<T: Float>(
+    focal_length: T,
+) -> Result<RayMatrix<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `focal_length` | `T` | L | focal length, in your length unit | Any finite number except 0. A negative number is a diverging lens. |
+- `focal_length`: type `T`; unit L; meaning focal length, in your length unit; limits Any finite number except 0. A negative number is a diverging lens.
 
 - **Result:**
 
@@ -299,14 +297,14 @@ RayMatrix { a: 1.0, b: 0.0, c: -2.0, d: 1.0 }
 - **Call:**
 
 ```rust
-pub fn curved_mirror<T: Float>(curvature: T) -> Result<RayMatrix<T>, Error>
+pub fn curved_mirror<T: Float>(
+    curvature: T,
+) -> Result<RayMatrix<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `curvature` | `T` | 1/L | one divided by the mirror radius, in 1 per your length unit | Any finite number. 0 is a flat mirror. |
+- `curvature`: type `T`; unit 1/L; meaning one divided by the mirror radius, in 1 per your length unit; limits Any finite number. 0 is a flat mirror.
 
 - **Result:**
 
@@ -344,16 +342,18 @@ RayMatrix { a: 1.0, b: 0.0, c: -0.4, d: 1.0 }
 - **Call:**
 
 ```rust
-pub fn curved_interface<T: Float>(curvature: T, index_before: T, index_after: T) -> Result<RayMatrix<T>, Error>
+pub fn curved_interface<T: Float>(
+    curvature: T,
+    index_before: T,
+    index_after: T,
+) -> Result<RayMatrix<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `curvature` | `T` | 1/L | one divided by the radius, in 1 per your length unit | Any finite number. 0 is flat. |
-| `index_before` | `T` | none | refractive index in front of the surface, above 0 | no limit besides the type |
-| `index_after` | `T` | none | refractive index behind the surface, above 0 | no limit besides the type |
+- `curvature`: type `T`; unit 1/L; meaning one divided by the radius, in 1 per your length unit; limits Any finite number. 0 is flat.
+- `index_before`: type `T`; unit none; meaning refractive index in front of the surface, above 0; limits no limit besides the type
+- `index_after`: type `T`; unit none; meaning refractive index behind the surface, above 0; limits no limit besides the type
 
 - **Result:**
 
@@ -391,15 +391,16 @@ RayMatrix { a: 1.0, b: 0.0, c: -0.016666666666666666, d: 0.6666666666666666 }
 - **Call:**
 
 ```rust
-pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<RayMatrix<T>, Error>
+pub fn compose<T: Float>(
+    second: RayMatrix<T>,
+    first: RayMatrix<T>,
+) -> Result<RayMatrix<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `second` | `RayMatrix<T>` | A, D: none; B: L; C: 1/L | the matrix of the part that light meets second | no limit besides the type |
-| `first` | `RayMatrix<T>` | A, D: none; B: L; C: 1/L | the matrix of the part that light meets first | All elements are finite. |
+- `second`: type `RayMatrix<T>`; unit A, D: none; B: L; C: 1/L; meaning the matrix of the part that light meets second; limits no limit besides the type
+- `first`: type `RayMatrix<T>`; unit A, D: none; B: L; C: 1/L; meaning the matrix of the part that light meets first; limits All elements are finite.
 
 - **Result:**
 
@@ -441,15 +442,16 @@ RayMatrix { a: 0.5, b: 0.05, c: -10.0, d: 1.0 }
 - **Call:**
 
 ```rust
-pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Error>
+pub fn grin_medium<T: Float>(
+    length: T,
+    gradient: T,
+) -> Result<RayMatrix<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `length` | `T` | L | length of the rod, in your length unit | Finite. |
-| `gradient` | `T` | 1/L | strength of the index change, in 1 per your length unit | Finite. |
+- `length`: type `T`; unit L; meaning length of the rod, in your length unit; limits Finite.
+- `gradient`: type `T`; unit 1/L; meaning strength of the index change, in 1 per your length unit; limits Finite.
 
 - **Result:**
 
@@ -488,15 +490,16 @@ RayMatrix { a: 0.6967067093471654, b: 0.1793390227248807, c: -2.869424363598091,
 - **Call:**
 
 ```rust
-pub fn matrix_power<T: Float>(m: RayMatrix<T>, n: u32) -> Result<RayMatrix<T>, Error>
+pub fn matrix_power<T: Float>(
+    m: RayMatrix<T>,
+    n: u32,
+) -> Result<RayMatrix<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `RayMatrix<T>` | A, D: none; B: L; C: 1/L | the matrix of one pass, with finite elements | no limit besides the type |
-| `n` | `u32` | none (whole number) | the number of passes, a whole number of 0 or more | no limit besides the type |
+- `m`: type `RayMatrix<T>`; unit A, D: none; B: L; C: 1/L; meaning the matrix of one pass, with finite elements; limits no limit besides the type
+- `n`: type `u32`; unit none (whole number); meaning the number of passes, a whole number of 0 or more; limits no limit besides the type
 
 - **Result:**
 
@@ -537,14 +540,14 @@ RayMatrix { a: 1.0, b: 2.0, c: 0.0, d: 1.0 }
 - **Call:**
 
 ```rust
-pub fn system_matrix<T: Float>(elements: &[RayMatrix<T>]) -> Result<RayMatrix<T>, Error>
+pub fn system_matrix<T: Float>(
+    elements: &[RayMatrix<T>],
+) -> Result<RayMatrix<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `elements` | `&[RayMatrix<T>]` | none | a list of matrices in the order that the light meets them | Each element is finite. |
+- `elements`: type `&[RayMatrix<T>]`; unit none; meaning a list of matrices in the order that the light meets them; limits Each element is finite.
 
 - **Result:**
 
@@ -585,15 +588,16 @@ RayMatrix { a: 0.0, b: 0.1, c: -10.0, d: 1.0 }
 - **Call:**
 
 ```rust
-pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error>
+pub fn trace_ray<T: Float>(
+    m: RayMatrix<T>,
+    ray: Ray<T>,
+) -> Result<Ray<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `RayMatrix<T>` | A, D: none; B: L; C: 1/L | the system matrix, with finite elements | no limit besides the type |
-| `ray` | `Ray<T>` | L | the start height, in your length unit, and the start slope, in radians | Both are finite. |
+- `m`: type `RayMatrix<T>`; unit A, D: none; B: L; C: 1/L; meaning the system matrix, with finite elements; limits no limit besides the type
+- `ray`: type `Ray<T>`; unit L; meaning the start height, in your length unit, and the start slope, in radians; limits Both are finite.
 
 - **Result:**
 
@@ -603,10 +607,8 @@ pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error
 
   `Ray<T>` has these public fields:
 
-  | Field | Type | Unit | Meaning |
-  |---|---|---|---|
-  | `height` | `T` | L | The height `y` (a length). |
-  | `slope` | `T` | rad | The slope `u = dy/dz` (a ratio; the paraxial angle in radians). |
+  - `height`: type `T`; unit L; meaning The height `y` (a length).
+  - `slope`: type `T`; unit rad; meaning The slope `u = dy/dz` (a ratio; the paraxial angle in radians).
 
   Build one with `Ray::new(height, slope)`.
 
@@ -620,7 +622,9 @@ pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error
 - **Example:**
 
 ```rust
-use ricemath_paraxial::{Ray, propagation, system_matrix, thin_lens, trace_ray};
+use ricemath_paraxial::{
+    Ray, propagation, system_matrix, thin_lens, trace_ray,
+};
 let lens = thin_lens(0.1_f64)?;
 let space = propagation(0.1)?;
 let system = system_matrix(&[lens, space])?;
@@ -645,17 +649,20 @@ Ray { height: 0.0, slope: -0.02 }
 - **Call:**
 
 ```rust
-pub fn real_refract<T: Float>(curvature: T, index_before: T, index_after: T, ray: Ray<T>) -> Result<Ray<T>, Error>
+pub fn real_refract<T: Float>(
+    curvature: T,
+    index_before: T,
+    index_after: T,
+    ray: Ray<T>,
+) -> Result<Ray<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `curvature` | `T` | 1/L | one divided by the radius, in 1 per your length unit | Finite. |
-| `index_before` | `T` | none | index before the surface, above 0 | no limit besides the type |
-| `index_after` | `T` | none | index after the surface, above 0 | no limit besides the type |
-| `ray` | `Ray<T>` | height: L; tangent: none | the height and the tangent of the slope angle | Both are finite. |
+- `curvature`: type `T`; unit 1/L; meaning one divided by the radius, in 1 per your length unit; limits Finite.
+- `index_before`: type `T`; unit none; meaning index before the surface, above 0; limits no limit besides the type
+- `index_after`: type `T`; unit none; meaning index after the surface, above 0; limits no limit besides the type
+- `ray`: type `Ray<T>`; unit height: L; tangent: none; meaning the height and the tangent of the slope angle; limits Both are finite.
 
 - **Result:**
 
@@ -695,15 +702,16 @@ Ray { height: 0.010000017087378528, slope: 0.013165117366075226 }
 - **Call:**
 
 ```rust
-pub fn real_transfer<T: Float>(distance: T, ray: Ray<T>) -> Result<Ray<T>, Error>
+pub fn real_transfer<T: Float>(
+    distance: T,
+    ray: Ray<T>,
+) -> Result<Ray<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `distance` | `T` | L | length of the gap, in your length unit | Finite. |
-| `ray` | `Ray<T>` | height: L; tangent: none | the height and the tangent of the slope angle | Both are finite. |
+- `distance`: type `T`; unit L; meaning length of the gap, in your length unit; limits Finite.
+- `ray`: type `Ray<T>`; unit height: L; tangent: none; meaning the height and the tangent of the slope angle; limits Both are finite.
 
 - **Result:**
 
@@ -748,9 +756,7 @@ pub fn determinant<T: Float>(m: RayMatrix<T>) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `RayMatrix<T>` | A, D: none; B: L; C: 1/L | a matrix with finite elements | no limit besides the type |
+- `m`: type `RayMatrix<T>`; unit A, D: none; B: L; C: 1/L; meaning a matrix with finite elements; limits no limit besides the type
 
 - **Result:**
 
@@ -790,16 +796,18 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn rayleigh_range<T: Float>(waist_radius: T, wavelength: T, index: T) -> Result<T, Error>
+pub fn rayleigh_range<T: Float>(
+    waist_radius: T,
+    wavelength: T,
+    index: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `waist_radius` | `T` | L | radius of the waist, in your length unit | Finite and above 0. |
-| `wavelength` | `T` | L | vacuum wavelength, in the same unit | Finite and above 0. |
-| `index` | `T` | none | refractive index of the medium | Finite and above 0. |
+- `waist_radius`: type `T`; unit L; meaning radius of the waist, in your length unit; limits Finite and above 0.
+- `wavelength`: type `T`; unit L; meaning vacuum wavelength, in the same unit; limits Finite and above 0.
+- `index`: type `T`; unit none; meaning refractive index of the medium; limits Finite and above 0.
 
 - **Result:**
 
@@ -837,16 +845,18 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn beam_radius<T: Float>(waist_radius: T, rayleigh_range: T, z: T) -> Result<T, Error>
+pub fn beam_radius<T: Float>(
+    waist_radius: T,
+    rayleigh_range: T,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `waist_radius` | `T` | L | radius at the waist, in your length unit | Finite and above 0. |
-| `rayleigh_range` | `T` | L | the Rayleigh range, in the same unit | Finite and above 0. |
-| `z` | `T` | L | distance from the waist, in the same unit | Finite. Positive is after the waist. |
+- `waist_radius`: type `T`; unit L; meaning radius at the waist, in your length unit; limits Finite and above 0.
+- `rayleigh_range`: type `T`; unit L; meaning the Rayleigh range, in the same unit; limits Finite and above 0.
+- `z`: type `T`; unit L; meaning distance from the waist, in the same unit; limits Finite. Positive is after the waist.
 
 - **Result:**
 
@@ -883,15 +893,16 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error>
+pub fn wavefront_curvature<T: Float>(
+    rayleigh_range: T,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rayleigh_range` | `T` | L | the Rayleigh range, in your length unit | Finite and above 0. |
-| `z` | `T` | L | distance from the waist, in the same unit | Finite. |
+- `rayleigh_range`: type `T`; unit L; meaning the Rayleigh range, in your length unit; limits Finite and above 0.
+- `z`: type `T`; unit L; meaning distance from the waist, in the same unit; limits Finite.
 
 - **Result:**
 
@@ -932,10 +943,8 @@ pub fn gouy_phase<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rayleigh_range` | `T` | L | the Rayleigh range, in your length unit | Finite and above 0. |
-| `z` | `T` | L | distance from the waist, in the same unit | Finite. |
+- `rayleigh_range`: type `T`; unit L; meaning the Rayleigh range, in your length unit; limits Finite and above 0.
+- `z`: type `T`; unit L; meaning distance from the waist, in the same unit; limits Finite.
 
 - **Result:**
 
@@ -971,16 +980,18 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn divergence_half_angle<T: Float>(waist_radius: T, wavelength: T, index: T) -> Result<T, Error>
+pub fn divergence_half_angle<T: Float>(
+    waist_radius: T,
+    wavelength: T,
+    index: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `waist_radius` | `T` | L | radius of the waist, in your length unit | Finite and above 0. |
-| `wavelength` | `T` | L | vacuum wavelength, in the same unit | Finite and above 0. |
-| `index` | `T` | none | refractive index | Finite and above 0. |
+- `waist_radius`: type `T`; unit L; meaning radius of the waist, in your length unit; limits Finite and above 0.
+- `wavelength`: type `T`; unit L; meaning vacuum wavelength, in the same unit; limits Finite and above 0.
+- `index`: type `T`; unit none; meaning refractive index; limits Finite and above 0.
 
 - **Result:**
 
@@ -1016,17 +1027,20 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn waist_from_beam<T: Float>(beam_radius: T, curvature: T, wavelength: T, index: T) -> Result<Waist<T>, Error>
+pub fn waist_from_beam<T: Float>(
+    beam_radius: T,
+    curvature: T,
+    wavelength: T,
+    index: T,
+) -> Result<Waist<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `beam_radius` | `T` | L | radius at the measured place, in your length unit | Finite and above 0. |
-| `curvature` | `T` | 1/L | wave front curvature there, in 1 per your length unit | Finite. |
-| `wavelength` | `T` | L | vacuum wavelength, in the same unit | Finite and above 0. |
-| `index` | `T` | none | refractive index | Finite and above 0. |
+- `beam_radius`: type `T`; unit L; meaning radius at the measured place, in your length unit; limits Finite and above 0.
+- `curvature`: type `T`; unit 1/L; meaning wave front curvature there, in 1 per your length unit; limits Finite.
+- `wavelength`: type `T`; unit L; meaning vacuum wavelength, in the same unit; limits Finite and above 0.
+- `index`: type `T`; unit none; meaning refractive index; limits Finite and above 0.
 
 - **Result:**
 
@@ -1036,10 +1050,8 @@ pub fn waist_from_beam<T: Float>(beam_radius: T, curvature: T, wavelength: T, in
 
   `Waist<T>` has these public fields:
 
-  | Field | Type | Unit | Meaning |
-  |---|---|---|---|
-  | `radius` | `T` | L | The waist radius `w0` (the `1/e^2` intensity radius, a length). |
-  | `position` | `T` | L | The coordinate of the waist relative to the reference plane, along the direction of propagation: negative when the waist lies before the plane. |
+  - `radius`: type `T`; unit L; meaning The waist radius `w0` (the `1/e^2` intensity radius, a length).
+  - `position`: type `T`; unit L; meaning The coordinate of the waist relative to the reference plane, along the direction of propagation: negative when the waist lies before the plane.
 
   Build one with `Waist::new(radius, position)`.
 
@@ -1072,17 +1084,20 @@ Waist { radius: 0.00037377247368739484, position: -1.7205882758272117 }
 - **Call:**
 
 ```rust
-pub fn rayleigh_range_m2<T: Float>(waist_radius: T, wavelength: T, index: T, m2: T) -> Result<T, Error>
+pub fn rayleigh_range_m2<T: Float>(
+    waist_radius: T,
+    wavelength: T,
+    index: T,
+    m2: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `waist_radius` | `T` | L | radius of the waist, in your length unit | Finite and above 0. |
-| `wavelength` | `T` | L | vacuum wavelength, in the same unit | Finite and above 0. |
-| `index` | `T` | none | refractive index | Finite and above 0. |
-| `m2` | `T` | none | the M squared value | Finite and at least 1. |
+- `waist_radius`: type `T`; unit L; meaning radius of the waist, in your length unit; limits Finite and above 0.
+- `wavelength`: type `T`; unit L; meaning vacuum wavelength, in the same unit; limits Finite and above 0.
+- `index`: type `T`; unit none; meaning refractive index; limits Finite and above 0.
+- `m2`: type `T`; unit none; meaning the M squared value; limits Finite and at least 1.
 
 - **Result:**
 
@@ -1118,17 +1133,20 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn divergence_half_angle_m2<T: Float>(waist_radius: T, wavelength: T, index: T, m2: T) -> Result<T, Error>
+pub fn divergence_half_angle_m2<T: Float>(
+    waist_radius: T,
+    wavelength: T,
+    index: T,
+    m2: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `waist_radius` | `T` | L | radius of the waist, in your length unit | Finite and above 0. |
-| `wavelength` | `T` | L | vacuum wavelength, in the same unit | Finite and above 0. |
-| `index` | `T` | none | refractive index | Finite and above 0. |
-| `m2` | `T` | none | the M squared value | Finite and at least 1. |
+- `waist_radius`: type `T`; unit L; meaning radius of the waist, in your length unit; limits Finite and above 0.
+- `wavelength`: type `T`; unit L; meaning vacuum wavelength, in the same unit; limits Finite and above 0.
+- `index`: type `T`; unit none; meaning refractive index; limits Finite and above 0.
+- `m2`: type `T`; unit none; meaning the M squared value; limits Finite and at least 1.
 
 - **Result:**
 
@@ -1164,17 +1182,20 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn gouy_phase_hermite_gauss<T: Float>(rayleigh_range: T, z: T, m: u32, n: u32) -> Result<T, Error>
+pub fn gouy_phase_hermite_gauss<T: Float>(
+    rayleigh_range: T,
+    z: T,
+    m: u32,
+    n: u32,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rayleigh_range` | `T` | L | the Rayleigh range, in your length unit | Finite and above 0. |
-| `z` | `T` | L | distance from the waist, in the same unit | Finite. |
-| `m` | `u32` | none (whole number) | mode number across, a whole number of 0 or more | no limit besides the type |
-| `n` | `u32` | none (whole number) | mode number up and down, a whole number of 0 or more | no limit besides the type |
+- `rayleigh_range`: type `T`; unit L; meaning the Rayleigh range, in your length unit; limits Finite and above 0.
+- `z`: type `T`; unit L; meaning distance from the waist, in the same unit; limits Finite.
+- `m`: type `u32`; unit none (whole number); meaning mode number across, a whole number of 0 or more; limits no limit besides the type
+- `n`: type `u32`; unit none (whole number); meaning mode number up and down, a whole number of 0 or more; limits no limit besides the type
 
 - **Result:**
 
@@ -1211,17 +1232,20 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn gouy_phase_laguerre_gauss<T: Float>(rayleigh_range: T, z: T, p: u32, l: i32) -> Result<T, Error>
+pub fn gouy_phase_laguerre_gauss<T: Float>(
+    rayleigh_range: T,
+    z: T,
+    p: u32,
+    l: i32,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rayleigh_range` | `T` | L | the Rayleigh range, in your length unit | Finite and above 0. |
-| `z` | `T` | L | distance from the waist, in the same unit | Finite. |
-| `p` | `u32` | none (whole number) | ring number, a whole number of 0 or more | no limit besides the type |
-| `l` | `i32` | none (whole number) | twist number, any whole number | no limit besides the type |
+- `rayleigh_range`: type `T`; unit L; meaning the Rayleigh range, in your length unit; limits Finite and above 0.
+- `z`: type `T`; unit L; meaning distance from the waist, in the same unit; limits Finite.
+- `p`: type `u32`; unit none (whole number); meaning ring number, a whole number of 0 or more; limits no limit besides the type
+- `l`: type `i32`; unit none (whole number); meaning twist number, any whole number; limits no limit besides the type
 
 - **Result:**
 
@@ -1258,15 +1282,16 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn transform_q<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+pub fn transform_q<T: Float>(
+    m: RayMatrix<T>,
+    q: Complex<T>,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `RayMatrix<T>` | A, D: none; B: L; C: 1/L | the system matrix | All elements are finite. |
-| `q` | `Complex<T>` | L | the q parameter of the beam before the system, a complex number with finite parts | The imaginary part must describe a real beam. |
+- `m`: type `RayMatrix<T>`; unit A, D: none; B: L; C: 1/L; meaning the system matrix; limits All elements are finite.
+- `q`: type `Complex<T>`; unit L; meaning the q parameter of the beam before the system, a complex number with finite parts; limits The imaginary part must describe a real beam.
 
 - **Result:**
 
@@ -1276,10 +1301,8 @@ pub fn transform_q<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T
 
   `Complex<T>` has these public fields:
 
-  | Field | Type | Unit | Meaning |
-  |---|---|---|---|
-  | `re` | `T` | L | The real part. |
-  | `im` | `T` | L | The imaginary part. |
+  - `re`: type `T`; unit L; meaning The real part.
+  - `im`: type `T`; unit L; meaning The imaginary part.
 
   Build one with `Complex::new(re, im)`.
 
@@ -1294,7 +1317,8 @@ pub fn transform_q<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T
 
 ```rust
 use ricemath_paraxial::{Complex, propagation, transform_q};
-// The beam has its waist at the start plane; its Rayleigh range is 1.24 m.
+// The beam has its waist at the start plane;
+// its Rayleigh range is 1.24 m.
 let q = Complex::new(0.0_f64, 1.24);
 let m = propagation(1.0)?;
 let q_out = transform_q(m, q)?;
@@ -1317,18 +1341,22 @@ Complex { re: 1.0, im: 1.24 }
 - **Call:**
 
 ```rust
-pub fn waist_after_system<T: Float>(m: RayMatrix<T>, waist: Waist<T>, wavelength: T, index_in: T, index_out: T) -> Result<Waist<T>, Error>
+pub fn waist_after_system<T: Float>(
+    m: RayMatrix<T>,
+    waist: Waist<T>,
+    wavelength: T,
+    index_in: T,
+    index_out: T,
+) -> Result<Waist<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `RayMatrix<T>` | A, D: none; B: L; C: 1/L | the system matrix | All elements are finite. |
-| `waist` | `Waist<T>` | L | the waist before the system: its radius and its position | no limit besides the type |
-| `wavelength` | `T` | L | vacuum wavelength, in your length unit | Finite and above 0. |
-| `index_in` | `T` | none | index before the system, above 0 | no limit besides the type |
-| `index_out` | `T` | none | index after the system, above 0 | no limit besides the type |
+- `m`: type `RayMatrix<T>`; unit A, D: none; B: L; C: 1/L; meaning the system matrix; limits All elements are finite.
+- `waist`: type `Waist<T>`; unit L; meaning the waist before the system: its radius and its position; limits no limit besides the type
+- `wavelength`: type `T`; unit L; meaning vacuum wavelength, in your length unit; limits Finite and above 0.
+- `index_in`: type `T`; unit none; meaning index before the system, above 0; limits no limit besides the type
+- `index_out`: type `T`; unit none; meaning index after the system, above 0; limits no limit besides the type
 
 - **Result:**
 
@@ -1369,15 +1397,16 @@ Waist { radius: 0.0001868862368436974, position: 0.569852931043197 }
 - **Call:**
 
 ```rust
-pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error>
+pub fn mode_overlap<T: Float>(
+    q1: Complex<T>,
+    q2: Complex<T>,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `q1` | `Complex<T>` | L | the q parameter of the first beam | no limit besides the type |
-| `q2` | `Complex<T>` | L | the q parameter of the second beam | Both must have finite parts and describe real beams, in the same medium, wavelength and length unit. |
+- `q1`: type `Complex<T>`; unit L; meaning the q parameter of the first beam; limits no limit besides the type
+- `q2`: type `Complex<T>`; unit L; meaning the q parameter of the second beam; limits Both must have finite parts and describe real beams, in the same medium, wavelength and length unit.
 
 - **Result:**
 
@@ -1419,18 +1448,22 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn mode_matching_distances<T: Float>(waist_in: T, waist_out: T, focal_length: T, wavelength: T, index: T) -> Result<(T, T), Error>
+pub fn mode_matching_distances<T: Float>(
+    waist_in: T,
+    waist_out: T,
+    focal_length: T,
+    wavelength: T,
+    index: T,
+) -> Result<(T, T), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `waist_in` | `T` | L | radius of the first waist, in your length unit | Above 0. |
-| `waist_out` | `T` | L | radius of the wanted waist, in the same unit | Above 0. |
-| `focal_length` | `T` | L | focal length of the lens, in the same unit | Above 0. |
-| `wavelength` | `T` | L | vacuum wavelength, in the same unit | Above 0. |
-| `index` | `T` | none | refractive index | Above 0. |
+- `waist_in`: type `T`; unit L; meaning radius of the first waist, in your length unit; limits Above 0.
+- `waist_out`: type `T`; unit L; meaning radius of the wanted waist, in the same unit; limits Above 0.
+- `focal_length`: type `T`; unit L; meaning focal length of the lens, in the same unit; limits Above 0.
+- `wavelength`: type `T`; unit L; meaning vacuum wavelength, in the same unit; limits Above 0.
+- `index`: type `T`; unit none; meaning refractive index; limits Above 0.
 
 - **Result:**
 
@@ -1447,7 +1480,13 @@ pub fn mode_matching_distances<T: Float>(waist_in: T, waist_out: T, focal_length
 
 ```rust
 use ricemath_paraxial::beam::mode_matching_distances;
-let (to_lens, from_lens) = mode_matching_distances(0.5e-3_f64, 1.0e-3, 5.0, 633e-9, 1.0)?;
+let (to_lens, from_lens) = mode_matching_distances(
+    0.5e-3_f64,
+    1.0e-3,
+    5.0,
+    633e-9,
+    1.0,
+)?;
 println!("{to_lens} {from_lens}");
 ```
 
@@ -1467,15 +1506,16 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn g_parameter<T: Float>(length: T, curvature: T) -> Result<T, Error>
+pub fn g_parameter<T: Float>(
+    length: T,
+    curvature: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `length` | `T` | L | distance between the mirrors, in your length unit | Finite and above 0. |
-| `curvature` | `T` | 1/L | mirror curvature, in 1 per your length unit | Finite. |
+- `length`: type `T`; unit L; meaning distance between the mirrors, in your length unit; limits Finite and above 0.
+- `curvature`: type `T`; unit 1/L; meaning mirror curvature, in 1 per your length unit; limits Finite.
 
 - **Result:**
 
@@ -1511,17 +1551,20 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn cavity_waist<T: Float>(length: T, curvature_1: T, curvature_2: T, wavelength: T) -> Result<Waist<T>, Error>
+pub fn cavity_waist<T: Float>(
+    length: T,
+    curvature_1: T,
+    curvature_2: T,
+    wavelength: T,
+) -> Result<Waist<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `length` | `T` | L | distance between the mirrors, in your length unit | Finite and above 0. |
-| `curvature_1` | `T` | 1/L | curvature of the first mirror, in 1 per your length unit | Finite. |
-| `curvature_2` | `T` | 1/L | curvature of the second mirror, in 1 per your length unit | Finite. |
-| `wavelength` | `T` | L | wavelength in the cavity, in the same length unit | Finite and above 0. |
+- `length`: type `T`; unit L; meaning distance between the mirrors, in your length unit; limits Finite and above 0.
+- `curvature_1`: type `T`; unit 1/L; meaning curvature of the first mirror, in 1 per your length unit; limits Finite.
+- `curvature_2`: type `T`; unit 1/L; meaning curvature of the second mirror, in 1 per your length unit; limits Finite.
+- `wavelength`: type `T`; unit L; meaning wavelength in the cavity, in the same length unit; limits Finite and above 0.
 
 - **Result:**
 
@@ -1560,17 +1603,20 @@ Waist { radius: 0.0003257936876931878, position: 0.15 }
 - **Call:**
 
 ```rust
-pub fn mirror_spot_radii<T: Float>(length: T, curvature_1: T, curvature_2: T, wavelength: T) -> Result<(T, T), Error>
+pub fn mirror_spot_radii<T: Float>(
+    length: T,
+    curvature_1: T,
+    curvature_2: T,
+    wavelength: T,
+) -> Result<(T, T), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `length` | `T` | L | distance between the mirrors, in your length unit | Finite and above 0. |
-| `curvature_1` | `T` | 1/L | curvature of the first mirror, in 1 per your length unit | Finite. |
-| `curvature_2` | `T` | 1/L | curvature of the second mirror, in 1 per your length unit | Finite. |
-| `wavelength` | `T` | L | wavelength in the cavity, in the same length unit | Finite and above 0. |
+- `length`: type `T`; unit L; meaning distance between the mirrors, in your length unit; limits Finite and above 0.
+- `curvature_1`: type `T`; unit 1/L; meaning curvature of the first mirror, in 1 per your length unit; limits Finite.
+- `curvature_2`: type `T`; unit 1/L; meaning curvature of the second mirror, in 1 per your length unit; limits Finite.
+- `wavelength`: type `T`; unit L; meaning wavelength in the cavity, in the same length unit; limits Finite and above 0.
 
 - **Result:**
 
@@ -1607,16 +1653,18 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn gouy_phase_one_pass<T: Float>(length: T, curvature_1: T, curvature_2: T) -> Result<T, Error>
+pub fn gouy_phase_one_pass<T: Float>(
+    length: T,
+    curvature_1: T,
+    curvature_2: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `length` | `T` | L | distance between the mirrors, in your length unit | Finite and above 0. |
-| `curvature_1` | `T` | 1/L | curvature of the first mirror, in 1 per your length unit | Finite. |
-| `curvature_2` | `T` | 1/L | curvature of the second mirror, in 1 per your length unit | Finite. |
+- `length`: type `T`; unit L; meaning distance between the mirrors, in your length unit; limits Finite and above 0.
+- `curvature_1`: type `T`; unit 1/L; meaning curvature of the first mirror, in 1 per your length unit; limits Finite.
+- `curvature_2`: type `T`; unit 1/L; meaning curvature of the second mirror, in 1 per your length unit; limits Finite.
 
 - **Result:**
 
@@ -1653,14 +1701,14 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error>
+pub fn round_trip_stability<T: Float>(
+    m: RayMatrix<T>,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `RayMatrix<T>` | A, D: none; B: L; C: 1/L | the matrix of one full round trip | All elements are finite. |
+- `m`: type `RayMatrix<T>`; unit A, D: none; B: L; C: 1/L; meaning the matrix of one full round trip; limits All elements are finite.
 
 - **Result:**
 
@@ -1706,14 +1754,14 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error>
+pub fn round_trip_q<T: Float>(
+    m: RayMatrix<T>,
+) -> Result<Complex<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `RayMatrix<T>` | A, D: none; B: L; C: 1/L | the matrix of one full round trip | All elements are finite. |
+- `m`: type `RayMatrix<T>`; unit A, D: none; B: L; C: 1/L; meaning the matrix of one full round trip; limits All elements are finite.
 
 - **Result:**
 
@@ -1764,9 +1812,7 @@ pub fn round_trip_gouy<T: Float>(m: RayMatrix<T>) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `RayMatrix<T>` | A, D: none; B: L; C: 1/L | the matrix of one full round trip | All elements are finite. |
+- `m`: type `RayMatrix<T>`; unit A, D: none; B: L; C: 1/L; meaning the matrix of one full round trip; limits All elements are finite.
 
 - **Result:**
 
@@ -1812,18 +1858,22 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn thick_lens_matrix<T: Float>(curvature_1: T, curvature_2: T, thickness: T, lens_index: T, medium_index: T) -> Result<RayMatrix<T>, Error>
+pub fn thick_lens_matrix<T: Float>(
+    curvature_1: T,
+    curvature_2: T,
+    thickness: T,
+    lens_index: T,
+    medium_index: T,
+) -> Result<RayMatrix<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `curvature_1` | `T` | 1/L | curvature of the first face, in 1 per your length unit | Finite. |
-| `curvature_2` | `T` | 1/L | curvature of the second face, in 1 per your length unit | Finite. |
-| `thickness` | `T` | L | thickness on the axis, in your length unit | Finite. |
-| `lens_index` | `T` | none | index of the glass, above 0 | no limit besides the type |
-| `medium_index` | `T` | none | index around the lens, above 0 | no limit besides the type |
+- `curvature_1`: type `T`; unit 1/L; meaning curvature of the first face, in 1 per your length unit; limits Finite.
+- `curvature_2`: type `T`; unit 1/L; meaning curvature of the second face, in 1 per your length unit; limits Finite.
+- `thickness`: type `T`; unit L; meaning thickness on the axis, in your length unit; limits Finite.
+- `lens_index`: type `T`; unit none; meaning index of the glass, above 0; limits no limit besides the type
+- `medium_index`: type `T`; unit none; meaning index around the lens, above 0; limits no limit besides the type
 
 - **Result:**
 
@@ -1862,18 +1912,22 @@ RayMatrix { a: 0.9998333333333334, b: 0.006666666666666667, c: -0.04999583333333
 - **Call:**
 
 ```rust
-pub fn thick_lens_focal_length<T: Float>(curvature_1: T, curvature_2: T, thickness: T, lens_index: T, medium_index: T) -> Result<T, Error>
+pub fn thick_lens_focal_length<T: Float>(
+    curvature_1: T,
+    curvature_2: T,
+    thickness: T,
+    lens_index: T,
+    medium_index: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `curvature_1` | `T` | 1/L | curvature of the first face, in 1 per your length unit | Finite. |
-| `curvature_2` | `T` | 1/L | curvature of the second face, in 1 per your length unit | Finite. |
-| `thickness` | `T` | L | thickness on the axis, in your length unit | Finite. |
-| `lens_index` | `T` | none | index of the glass, above 0 | no limit besides the type |
-| `medium_index` | `T` | none | index around the lens, above 0 | no limit besides the type |
+- `curvature_1`: type `T`; unit 1/L; meaning curvature of the first face, in 1 per your length unit; limits Finite.
+- `curvature_2`: type `T`; unit 1/L; meaning curvature of the second face, in 1 per your length unit; limits Finite.
+- `thickness`: type `T`; unit L; meaning thickness on the axis, in your length unit; limits Finite.
+- `lens_index`: type `T`; unit none; meaning index of the glass, above 0; limits no limit besides the type
+- `medium_index`: type `T`; unit none; meaning index around the lens, above 0; limits no limit besides the type
 
 - **Result:**
 
@@ -1910,15 +1964,16 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<Image<T>, Error>
+pub fn thin_lens_image<T: Float>(
+    focal_length: T,
+    object_distance: T,
+) -> Result<Image<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `focal_length` | `T` | L | focal length, in your length unit | Finite and not 0. |
-| `object_distance` | `T` | L | distance from the object to the lens, in the same unit | Finite. |
+- `focal_length`: type `T`; unit L; meaning focal length, in your length unit; limits Finite and not 0.
+- `object_distance`: type `T`; unit L; meaning distance from the object to the lens, in the same unit; limits Finite.
 
 - **Result:**
 
@@ -1928,10 +1983,8 @@ pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<
 
   `Image<T>` has these public fields:
 
-  | Field | Type | Unit | Meaning |
-  |---|---|---|---|
-  | `distance` | `T` | L | The image distance `s'` behind the lens (negative for a virtual image). |
-  | `magnification` | `T` | none | The transverse magnification `m = -s'/s`. |
+  - `distance`: type `T`; unit L; meaning The image distance `s'` behind the lens (negative for a virtual image).
+  - `magnification`: type `T`; unit none; meaning The transverse magnification `m = -s'/s`.
 
 - **Errors:**
 
@@ -1963,16 +2016,18 @@ Image { distance: 0.2, magnification: -1.0 }
 - **Call:**
 
 ```rust
-pub fn abbe_number<T: Float>(index_d: T, index_f: T, index_c: T) -> Result<T, Error>
+pub fn abbe_number<T: Float>(
+    index_d: T,
+    index_f: T,
+    index_c: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `index_d` | `T` | none | index at the yellow d line | Finite and above 0. |
-| `index_f` | `T` | none | index at the blue F line | Finite and above 0. |
-| `index_c` | `T` | none | index at the red C line | Finite and above 0, and not equal to `index_f`. |
+- `index_d`: type `T`; unit none; meaning index at the yellow d line; limits Finite and above 0.
+- `index_f`: type `T`; unit none; meaning index at the blue F line; limits Finite and above 0.
+- `index_c`: type `T`; unit none; meaning index at the red C line; limits Finite and above 0, and not equal to `index_f`.
 
 - **Result:**
 
@@ -2009,17 +2064,20 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn partial_dispersion<T: Float>(index_short: T, index_long: T, index_f: T, index_c: T) -> Result<T, Error>
+pub fn partial_dispersion<T: Float>(
+    index_short: T,
+    index_long: T,
+    index_f: T,
+    index_c: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `index_short` | `T` | none | index at the shorter wavelength | Finite and above 0. |
-| `index_long` | `T` | none | index at the longer wavelength | Finite and above 0. |
-| `index_f` | `T` | none | index at the F line | Finite and above 0. |
-| `index_c` | `T` | none | index at the C line | Finite and above 0, and not equal to `index_f`. |
+- `index_short`: type `T`; unit none; meaning index at the shorter wavelength; limits Finite and above 0.
+- `index_long`: type `T`; unit none; meaning index at the longer wavelength; limits Finite and above 0.
+- `index_f`: type `T`; unit none; meaning index at the F line; limits Finite and above 0.
+- `index_c`: type `T`; unit none; meaning index at the C line; limits Finite and above 0, and not equal to `index_f`.
 
 - **Result:**
 
@@ -2056,15 +2114,16 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn axial_colour<T: Float>(focal_length: T, abbe: T) -> Result<T, Error>
+pub fn axial_colour<T: Float>(
+    focal_length: T,
+    abbe: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `focal_length` | `T` | L | focal length, in your length unit | Finite and not 0. |
-| `abbe` | `T` | none | Abbe number of the glass | Finite and not 0. |
+- `focal_length`: type `T`; unit L; meaning focal length, in your length unit; limits Finite and not 0.
+- `abbe`: type `T`; unit none; meaning Abbe number of the glass; limits Finite and not 0.
 
 - **Result:**
 
@@ -2101,16 +2160,18 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn achromat_powers<T: Float>(power: T, abbe_1: T, abbe_2: T) -> Result<(T, T), Error>
+pub fn achromat_powers<T: Float>(
+    power: T,
+    abbe_1: T,
+    abbe_2: T,
+) -> Result<(T, T), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `power` | `T` | 1/L | the wanted power of the pair, in 1 per your length unit | Finite and not 0. |
-| `abbe_1` | `T` | none | Abbe number of the first glass | Finite and not 0. |
-| `abbe_2` | `T` | none | Abbe number of the second glass | Finite, not 0 and not equal to `abbe_1`. |
+- `power`: type `T`; unit 1/L; meaning the wanted power of the pair, in 1 per your length unit; limits Finite and not 0.
+- `abbe_1`: type `T`; unit none; meaning Abbe number of the first glass; limits Finite and not 0.
+- `abbe_2`: type `T`; unit none; meaning Abbe number of the second glass; limits Finite, not 0 and not equal to `abbe_1`.
 
 - **Result:**
 
@@ -2147,18 +2208,22 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn secondary_spectrum<T: Float>(focal_length: T, partial_1: T, abbe_1: T, partial_2: T, abbe_2: T) -> Result<T, Error>
+pub fn secondary_spectrum<T: Float>(
+    focal_length: T,
+    partial_1: T,
+    abbe_1: T,
+    partial_2: T,
+    abbe_2: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `focal_length` | `T` | L | focal length of the pair, in your length unit | Finite and not 0. |
-| `partial_1` | `T` | none | partial dispersion of the first glass | Finite. |
-| `abbe_1` | `T` | none | Abbe number of the first glass | Finite and not 0. |
-| `partial_2` | `T` | none | partial dispersion of the second glass | Finite. |
-| `abbe_2` | `T` | none | Abbe number of the second glass | Finite, not 0 and not equal to `abbe_1`. |
+- `focal_length`: type `T`; unit L; meaning focal length of the pair, in your length unit; limits Finite and not 0.
+- `partial_1`: type `T`; unit none; meaning partial dispersion of the first glass; limits Finite.
+- `abbe_1`: type `T`; unit none; meaning Abbe number of the first glass; limits Finite and not 0.
+- `partial_2`: type `T`; unit none; meaning partial dispersion of the second glass; limits Finite.
+- `abbe_2`: type `T`; unit none; meaning Abbe number of the second glass; limits Finite, not 0 and not equal to `abbe_1`.
 
 - **Result:**
 
@@ -2195,16 +2260,18 @@ It prints:
 - **Call:**
 
 ```rust
-pub fn cardinal_points<T: Float>(m: RayMatrix<T>, index_in: T, index_out: T) -> Result<CardinalPoints<T>, Error>
+pub fn cardinal_points<T: Float>(
+    m: RayMatrix<T>,
+    index_in: T,
+    index_out: T,
+) -> Result<CardinalPoints<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `RayMatrix<T>` | A, D: none; B: L; C: 1/L | the system matrix | All elements are finite. |
-| `index_in` | `T` | none | index in front of the system | Finite and above 0. |
-| `index_out` | `T` | none | index behind the system | Finite and above 0. |
+- `m`: type `RayMatrix<T>`; unit A, D: none; B: L; C: 1/L; meaning the system matrix; limits All elements are finite.
+- `index_in`: type `T`; unit none; meaning index in front of the system; limits Finite and above 0.
+- `index_out`: type `T`; unit none; meaning index behind the system; limits Finite and above 0.
 
 - **Result:**
 
@@ -2214,15 +2281,13 @@ pub fn cardinal_points<T: Float>(m: RayMatrix<T>, index_in: T, index_out: T) -> 
 
   `CardinalPoints<T>` has these public fields:
 
-  | Field | Type | Unit | Meaning |
-  |---|---|---|---|
-  | `power` | `T` | 1/L | The power `P` (1 per length): the front focal length is `n1 / P`, the back focal length `n2 / P`. |
-  | `front_focal_point` | `T` | L | The front focal point `F`. |
-  | `back_focal_point` | `T` | L | The back focal point `F'`. |
-  | `front_principal_point` | `T` | L | The front principal point `H`. |
-  | `back_principal_point` | `T` | L | The back principal point `H'`. |
-  | `front_nodal_point` | `T` | L | The front nodal point `N`. |
-  | `back_nodal_point` | `T` | L | The back nodal point `N'`. |
+  - `power`: type `T`; unit 1/L; meaning The power `P` (1 per length): the front focal length is `n1 / P`, the back focal length `n2 / P`.
+  - `front_focal_point`: type `T`; unit L; meaning The front focal point `F`.
+  - `back_focal_point`: type `T`; unit L; meaning The back focal point `F'`.
+  - `front_principal_point`: type `T`; unit L; meaning The front principal point `H`.
+  - `back_principal_point`: type `T`; unit L; meaning The back principal point `H'`.
+  - `front_nodal_point`: type `T`; unit L; meaning The front nodal point `N`.
+  - `back_nodal_point`: type `T`; unit L; meaning The back nodal point `N'`.
 
   Fields: `RayMatrix<T>` (see [`propagation`](#propagation)).
 
@@ -2256,15 +2321,16 @@ CardinalPoints { power: 0.04999583333333334, front_focal_point: -19.998333194432
 - **Call:**
 
 ```rust
-pub fn system_image<T: Float>(m: RayMatrix<T>, object_distance: T) -> Result<Image<T>, Error>
+pub fn system_image<T: Float>(
+    m: RayMatrix<T>,
+    object_distance: T,
+) -> Result<Image<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `RayMatrix<T>` | A, D: none; B: L; C: 1/L | the system matrix, from the object plane to the image plane | All elements are finite. |
-| `object_distance` | `T` | L | distance from the front of the system to the object, in your length unit | Finite. |
+- `m`: type `RayMatrix<T>`; unit A, D: none; B: L; C: 1/L; meaning the system matrix, from the object plane to the image plane; limits All elements are finite.
+- `object_distance`: type `T`; unit L; meaning distance from the front of the system to the object, in your length unit; limits Finite.
 
 - **Result:**
 
@@ -2305,18 +2371,22 @@ Image { distance: 0.2, magnification: -1.0 }
 - **Call:**
 
 ```rust
-pub fn matrix_from_cardinal<T: Float>(power: T, front_principal_point: T, back_principal_point: T, index_in: T, index_out: T) -> Result<RayMatrix<T>, Error>
+pub fn matrix_from_cardinal<T: Float>(
+    power: T,
+    front_principal_point: T,
+    back_principal_point: T,
+    index_in: T,
+    index_out: T,
+) -> Result<RayMatrix<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `power` | `T` | 1/L | the power of the system, in 1 per your length unit | Finite and not 0. |
-| `front_principal_point` | `T` | L | place of the front principal point, in your length unit | Finite. |
-| `back_principal_point` | `T` | L | place of the back principal point, in the same unit | Finite. |
-| `index_in` | `T` | none | index in front | Finite and above 0. |
-| `index_out` | `T` | none | index behind | Finite and above 0. |
+- `power`: type `T`; unit 1/L; meaning the power of the system, in 1 per your length unit; limits Finite and not 0.
+- `front_principal_point`: type `T`; unit L; meaning place of the front principal point, in your length unit; limits Finite.
+- `back_principal_point`: type `T`; unit L; meaning place of the back principal point, in the same unit; limits Finite.
+- `index_in`: type `T`; unit none; meaning index in front; limits Finite and above 0.
+- `index_out`: type `T`; unit none; meaning index behind; limits Finite and above 0.
 
 - **Result:**
 
@@ -2355,18 +2425,22 @@ RayMatrix { a: 1.0, b: -0.0, c: -10.0, d: 1.0 }
 - **Call:**
 
 ```rust
-pub fn surface_seidel<T: Float>(curvature: T, index_before: T, index_after: T, marginal: Ray<T>, chief: Ray<T>) -> Result<SeidelSums<T>, Error>
+pub fn surface_seidel<T: Float>(
+    curvature: T,
+    index_before: T,
+    index_after: T,
+    marginal: Ray<T>,
+    chief: Ray<T>,
+) -> Result<SeidelSums<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `curvature` | `T` | 1/L | curvature of the surface, in 1 per your length unit | Finite. |
-| `index_before` | `T` | none | index before the surface, above 0 | no limit besides the type |
-| `index_after` | `T` | none | index after the surface, above 0 | no limit besides the type |
-| `marginal` | `Ray<T>` | height: L; slope: rad | the marginal ray (a ray from the axis point at the edge of the opening), as height and slope | Finite. |
-| `chief` | `Ray<T>` | height: L; slope: rad | the chief ray (a ray through the centre of the opening), as height and slope | Finite. |
+- `curvature`: type `T`; unit 1/L; meaning curvature of the surface, in 1 per your length unit; limits Finite.
+- `index_before`: type `T`; unit none; meaning index before the surface, above 0; limits no limit besides the type
+- `index_after`: type `T`; unit none; meaning index after the surface, above 0; limits no limit besides the type
+- `marginal`: type `Ray<T>`; unit height: L; slope: rad; meaning the marginal ray (a ray from the axis point at the edge of the opening), as height and slope; limits Finite.
+- `chief`: type `Ray<T>`; unit height: L; slope: rad; meaning the chief ray (a ray through the centre of the opening), as height and slope; limits Finite.
 
 - **Result:**
 
@@ -2376,13 +2450,11 @@ pub fn surface_seidel<T: Float>(curvature: T, index_before: T, index_after: T, m
 
   `SeidelSums<T>` has these public fields:
 
-  | Field | Type | Unit | Meaning |
-  |---|---|---|---|
-  | `spherical` | `T` | L | `S_I`, spherical aberration. |
-  | `coma` | `T` | L | `S_II`, coma. |
-  | `astigmatism` | `T` | L | `S_III`, astigmatism. |
-  | `petzval` | `T` | L | `S_IV`, the Petzval curvature of field. |
-  | `distortion` | `T` | L | `S_V`, distortion. |
+  - `spherical`: type `T`; unit L; meaning `S_I`, spherical aberration.
+  - `coma`: type `T`; unit L; meaning `S_II`, coma.
+  - `astigmatism`: type `T`; unit L; meaning `S_III`, astigmatism.
+  - `petzval`: type `T`; unit L; meaning `S_IV`, the Petzval curvature of field.
+  - `distortion`: type `T`; unit L; meaning `S_V`, distortion.
 
   Fields: `Ray<T>` (see [`trace_ray`](#trace_ray)).
 
@@ -2417,18 +2489,22 @@ SeidelSums { spherical: 2.777777777777778e-13, coma: -1.0972222222222222e-11, as
 - **Call:**
 
 ```rust
-pub fn system_seidel<T: Float>(curvatures: &[T], indices: &[T], gaps: &[T], marginal: Ray<T>, chief: Ray<T>) -> Result<SeidelSums<T>, Error>
+pub fn system_seidel<T: Float>(
+    curvatures: &[T],
+    indices: &[T],
+    gaps: &[T],
+    marginal: Ray<T>,
+    chief: Ray<T>,
+) -> Result<SeidelSums<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `curvatures` | `&[T]` | 1/L | a list with the curvature of each surface, in 1 per your length unit | Finite. |
-| `indices` | `&[T]` | none | refractive indices: the index before surface 1, then the index after each surface (s + 1 values for s surfaces) | Above 0. |
-| `gaps` | `&[T]` | L | distance from each surface to the next one, in your length unit (s − 1 values) | Finite. |
-| `marginal` | `Ray<T>` | height: L; slope: rad | the marginal ray at the first surface | no limit besides the type |
-| `chief` | `Ray<T>` | height: L; slope: rad | the chief ray at the first surface | no limit besides the type |
+- `curvatures`: type `&[T]`; unit 1/L; meaning a list with the curvature of each surface, in 1 per your length unit; limits Finite.
+- `indices`: type `&[T]`; unit none; meaning refractive indices: the index before surface 1, then the index after each surface (s + 1 values for s surfaces); limits Above 0.
+- `gaps`: type `&[T]`; unit L; meaning distance from each surface to the next one, in your length unit (s − 1 values); limits Finite.
+- `marginal`: type `Ray<T>`; unit height: L; slope: rad; meaning the marginal ray at the first surface; limits no limit besides the type
+- `chief`: type `Ray<T>`; unit height: L; slope: rad; meaning the chief ray at the first surface; limits no limit besides the type
 
 - **Result:**
 
@@ -2450,7 +2526,13 @@ use ricemath_paraxial::Ray;
 use ricemath_paraxial::seidel::system_seidel;
 let marginal = Ray::new(0.01_f64, 0.0);
 let chief = Ray::new(0.005, -0.02);
-let sums = system_seidel(&[0.05, -0.05], &[1.0, 1.5, 1.0], &[0.01], marginal, chief)?;
+let sums = system_seidel(
+    &[0.05, -0.05],
+    &[1.0, 1.5, 1.0],
+    &[0.01],
+    marginal,
+    chief,
+)?;
 println!("{sums:?}");
 ```
 
@@ -2470,15 +2552,16 @@ SeidelSums { spherical: 4.164630026007668e-12, coma: 6.867909383024926e-11, asti
 - **Call:**
 
 ```rust
-pub fn stop_shift_seidel<T: Float>(sums: SeidelSums<T>, e: T) -> Result<SeidelSums<T>, Error>
+pub fn stop_shift_seidel<T: Float>(
+    sums: SeidelSums<T>,
+    e: T,
+) -> Result<SeidelSums<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sums` | `SeidelSums<T>` | L | the five Seidel sums for the first stop place | Finite. |
-| `e` | `T` | none | the stop shift, a number without a unit | Finite. |
+- `sums`: type `SeidelSums<T>`; unit L; meaning the five Seidel sums for the first stop place; limits Finite.
+- `e`: type `T`; unit none; meaning the stop shift, a number without a unit; limits Finite.
 
 - **Result:**
 
@@ -2521,19 +2604,24 @@ SeidelSums { spherical: 2.777777777777778e-13, coma: -1.0916666666666666e-11, as
 - **Call:**
 
 ```rust
-pub fn thin_lens_seidel<T: Float>(power: T, lens_index: T, shape: T, position: T, height: T, lagrange: T) -> Result<SeidelSums<T>, Error>
+pub fn thin_lens_seidel<T: Float>(
+    power: T,
+    lens_index: T,
+    shape: T,
+    position: T,
+    height: T,
+    lagrange: T,
+) -> Result<SeidelSums<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `power` | `T` | 1/L | power of the lens, in 1 per your length unit | Finite and not 0. |
-| `lens_index` | `T` | none | index of the glass | Finite and above 1. |
-| `shape` | `T` | none | the shape factor of the lens | Finite. |
-| `position` | `T` | none | the object position factor | Finite. |
-| `height` | `T` | L | marginal ray height at the lens, in your length unit | Finite. |
-| `lagrange` | `T` | none | the Lagrange invariant of the system | Finite. |
+- `power`: type `T`; unit 1/L; meaning power of the lens, in 1 per your length unit; limits Finite and not 0.
+- `lens_index`: type `T`; unit none; meaning index of the glass; limits Finite and above 1.
+- `shape`: type `T`; unit none; meaning the shape factor of the lens; limits Finite.
+- `position`: type `T`; unit none; meaning the object position factor; limits Finite.
+- `height`: type `T`; unit L; meaning marginal ray height at the lens, in your length unit; limits Finite.
+- `lagrange`: type `T`; unit none; meaning the Lagrange invariant of the system; limits Finite.
 
 - **Result:**
 
@@ -2572,15 +2660,16 @@ SeidelSums { spherical: 3.21e-5, coma: 1.1000000000000001e-5, astigmatism: 9.999
 - **Call:**
 
 ```rust
-pub fn best_form_shape<T: Float>(lens_index: T, position: T) -> Result<T, Error>
+pub fn best_form_shape<T: Float>(
+    lens_index: T,
+    position: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `lens_index` | `T` | none | index of the glass | Finite and above 1. |
-| `position` | `T` | none | the object position factor | Finite. |
+- `lens_index`: type `T`; unit none; meaning index of the glass; limits Finite and above 1.
+- `position`: type `T`; unit none; meaning the object position factor; limits Finite.
 
 - **Result:**
 

@@ -9,12 +9,12 @@ import test from 'node:test';
 const gatePath = resolve('tools/gate.sh');
 const gate = readFileSync(gatePath, 'utf8');
 const tools = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
+  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
+  'python3', 'qemu-aarch64', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
 ];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function temporary(run) {
   const dir = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
@@ -241,14 +241,40 @@ test('Given a failing cargo, when the crates.io check runs, then it fails', () =
   assert.match(result.stderr, /gate: ERROR: .*cargo package --list failed/);
 });
 
+// The organisation token is allowed in one place only: the env of the cargo publish step.
+function checkReleaseToken(text) {
+  assert.doesNotMatch(text, /id-token|crates-io-auth-action/);
+  assert.equal(text.split('secrets.').length, 2, 'secrets. occurs exactly once');
+  const publish = text.split(/^ {2}publish-crate:\n/m)[1];
+  assert.ok(publish, 'publish-crate job exists');
+  assert.match(
+    publish,
+    /^ {8}if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/m,
+  );
+}
+
+test('Given release.yml, when the token check runs, then it passes', () => {
+  checkReleaseToken(readFileSync(resolve('.github/workflows/release.yml'), 'utf8'));
+});
+test('Given the token at job level or in a second step, when the token check runs, then it fails', () => {
+  const text = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
+  const jobLevel = text.replace(
+    '    environment: crates-io\n',
+    '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n',
+  );
+  assert.notEqual(jobLevel, text);
+  assert.throws(() => checkReleaseToken(jobLevel));
+  const secondStep = `${text}      - name: Other\n        run: echo\n        env:\n          CARGO_REGISTRY_TOKEN: \${{ secrets.CARGO_REGISTRY_TOKEN }}\n`;
+  assert.throws(() => checkReleaseToken(secondStep));
+});
+
 test('Given release.yml, when read, then the trigger, permissions, jobs and pins are safe', () => {
   const text = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
   assert.match(text, /^name: release$/m);
   assert.match(text, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\n/m);
   assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.deepEqual(text.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
-  assert.doesNotMatch(text, /id-token|crates-io-auth-action/);
-  const [, jobs] = text.split(/^jobs:\n/m);
+  const [top, jobs] = text.split(/^jobs:\n/m);
+  assert.doesNotMatch(top, /id-token/);
   const [check, publish] = jobs.split(/^ {2}publish-crate:\n/m);
   assert.match(check, /^ {2}check:\n/);
   assert.doesNotMatch(check, /secrets\.|environment/);
@@ -257,7 +283,7 @@ test('Given release.yml, when read, then the trigger, permissions, jobs and pins
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
   assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {4}steps:\n/m);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  checkReleaseToken(text);
   const uses = text.split('\n').filter((line) => /^\s*-?\s*uses:/.test(line));
   assert.ok(uses.length > 0);
   for (const line of uses) assert.match(line, /uses: [\w.\/-]+@[0-9a-f]{40} # v\S+$/);
@@ -284,6 +310,7 @@ const providers = {
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', wine: 'wine',
   'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user',
   mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
   ruff: 'ruff', tsc: 'typescript', gofumpt: 'mvdan.cc/gofumpt',
   goimports: 'golang.org/x/tools/cmd/goimports', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',

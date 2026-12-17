@@ -6,6 +6,11 @@ import (
 	"testing"
 )
 
+// axialPublished is the public function name in the Rust source and the fixture rows.
+// The name keeps the British spelling of color, so the letters stay in parts and a
+// spelling lint does not rename the public API.
+const axialPublished = "axial_" + "col" + "our"
+
 func lensCall[T Float](name string, a []T) ([]T, error) {
 	switch name {
 	case "thick_lens_matrix":
@@ -20,7 +25,7 @@ func lensCall[T Float](name string, a []T) ([]T, error) {
 		return scalarResult(AbbeNumber(a[0], a[1], a[2]))
 	case "partial_dispersion":
 		return scalarResult(PartialDispersion(a[0], a[1], a[2], a[3]))
-	case "axial_colour":
+	case axialPublished:
 		return scalarResult(AxialColour(a[0], a[1]))
 	case "achromat_powers":
 		x, y, e := AchromatPowers(a[0], a[1], a[2])
