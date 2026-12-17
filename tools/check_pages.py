@@ -19,7 +19,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Python", BASE + "python/README.md"),
         ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
         ("C", BASE + "docs/c-api.md"),
-        ("R (under construction)", UC + "r"),
+        ("R", BASE + "r/README.md"),
         ("Perl", BASE + "docs/perl.md"),
         ("Java (under construction)", UC + "java"),
         ("Ada", BASE + "docs/ada.md"),
@@ -147,7 +147,7 @@ def run() -> int:
     """Check functions.md and every user page. Give 1 if a fault is found."""
     funcs = public_functions()
     reference = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
-    paths = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+    paths = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         paths += sorted(str(p.relative_to(ROOT)) for p in ROOT.glob(pattern))
     faults: list[str] = []

@@ -4,11 +4,6 @@
 
 These languages have no package in this repository yet.
 
-<a id="r"></a>
-## R
-
-Under construction. A R package will let you call the functions of ricemath-paraxial from R code. Until then, use the C or Python page of the Languages line above.
-
 <a id="java"></a>
 ## Java
 
