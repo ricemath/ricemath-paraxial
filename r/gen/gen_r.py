@@ -235,3 +235,11 @@ template = (ROOT / "r/gen/README.in.md").read_text(encoding="utf-8")
 write("README.md", template.replace("@LANGUAGES@", check_pages.LANGUAGES)
       .replace("@REFERENCE@", "\n".join(reference)).replace("@VERSION@", VERSION)
       .replace("@FOOTER@", check_pages.FOOTER + check_pages.MARKER))
+
+# The number of values of each argument, for the replay test (-1: an array).
+shapes = []
+for name, params in funcs:
+    sizes = [-1 if p in lens else len(structs.get(typ, [0]))
+             for typ, star, const, p in params if typ != "size_t" and (const or not star)]
+    shapes.append(f"  {name} = c({', '.join(f'{n}L' for n in sizes)})")
+write("tests/testthat/helper-shapes.R", f"# {NOTE}\nshapes <- list(\n" + ",\n".join(shapes) + "\n)")
