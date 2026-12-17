@@ -35,12 +35,28 @@ KIND = {"double": "c_double", "float": "c_float", "uint32_t": "c_int32_t",
         "int32_t": "c_int32_t", "size_t": "c_size_t"}
 
 
+LENS = set(re.findall(r"size_t (\w+)_len", HEADER))
+
+
+def wrap(text):
+    """Break a long line at commas, with Fortran continuation marks."""
+    lines = []
+    while len(text) > 100:
+        cut = text.rfind(", ", 0, 98)
+        if cut < 0:
+            break
+        lines.append(text[: cut + 1] + " &")
+        text = " " * (len(text) - len(text.lstrip()) + 4) + text[cut + 2 :]
+    return "\n".join([*lines, text])
+
+
 def decl(typ, star, const, pname, raw):
     """Give the Fortran declaration of one parameter."""
     if typ == "rm_paraxial_error_detail":
         return f"type(c_ptr), value :: {pname}"
     if typ in structs:
-        return f"type({typ}), intent({'in' if const else 'out'}) :: {pname}"
+        dims = f"({'*' if raw else ':'})" if star and const and pname in LENS else ""
+        return f"type({typ}), intent({'in' if const else 'out'}) :: {pname}{dims}"
     k = KIND[typ]
     if star and const:
         return f"real({k}), intent(in) :: {pname}({'*' if raw else ':'})"
@@ -182,7 +198,7 @@ for name, params in funcs:
     w(f"    status = c_{name}({', '.join(args)})")
     w(f"  end subroutine {name}")
 w("end module ricemath_paraxial")
-(ROOT / "fortran/src/ricemath_paraxial.f90").write_text("\n".join(out) + "\n", encoding="utf-8")
+(ROOT / "fortran/src/ricemath_paraxial.f90").write_text("\n".join(wrap(x) for x in out) + "\n", encoding="utf-8")
 
 # Replay dispatcher for the functions that the fixtures cover.
 d = []
@@ -268,4 +284,4 @@ for suffix, kind in (("", "c_double"), ("_f32", "c_float")):
     dw("    end select")
     dw(f"  end subroutine call_function{suffix}")
 dw("end module replay_dispatch")
-(ROOT / "fortran/test/replay_dispatch.f90").write_text("\n".join(d) + "\n", encoding="utf-8")
+(ROOT / "fortran/test/replay_dispatch.f90").write_text("\n".join(wrap(x) for x in d) + "\n", encoding="utf-8")
