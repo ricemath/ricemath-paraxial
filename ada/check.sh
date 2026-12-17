@@ -72,9 +72,9 @@ if ada_available gprls \
   && gprls -aP/usr/share/gpr -P aunit >/dev/null 2>&1; then
   printf '%s\n' 'with "aunit";' "with \"$PWD/ada/ricemath_paraxial.gpr\";" \
     'project Tests is' \
-    "   for Source_Dirs use (\"$PWD/ada/tests\");" \
+    "   for Source_Dirs use (\"$PWD/ada/tests\", \"$PWD/ada/examples\");" \
     '   for Object_Dir use "tests";' '   for Exec_Dir use "bin";' \
-    '   for Main use ("check_api.adb");' \
+    '   for Main use ("check_api.adb", "paraxial_demo.adb");' \
     '   package Compiler renames Ricemath_Paraxial.Compiler;' \
     'end Tests;' > "$ADA_BUILD_ROOT/tests.gpr"
   nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"

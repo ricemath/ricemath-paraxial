@@ -4,7 +4,8 @@ with Interfaces;
 package Ricemath_Paraxial
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.2";
+   pragma Elaborate_Body;
+   Version : constant String := "0.1.1";
 
    type Status_Kind is (Invalid_Input, No_Value);
    type Error
@@ -37,11 +38,12 @@ is
    generic
       type Value_Type is private;
    package Result_Types is
+      --  No defaults: returned errors use their actual string lengths.
       type Result
-        (Success       : Boolean := True;
-         Kind          : Status_Kind := No_Value;
-         Name_Length   : Natural := 0;
-         Reason_Length : Natural := 0)
+        (Success       : Boolean;
+         Kind          : Status_Kind;
+         Name_Length   : Natural;
+         Reason_Length : Natural)
       is record
          case Success is
             when True =>
@@ -51,6 +53,8 @@ is
                Failure : Error (Kind, Name_Length, Reason_Length);
          end case;
       end record;
+      function Fail (E : Error) return Result
+      is ((False, E.Kind, E.Name_Length, E.Reason_Length, E));
    end Result_Types;
 
    generic
@@ -88,6 +92,17 @@ is
       is (Value /= Value);
       function Is_Finite (Value : Real) return Boolean
       is (Value >= -Max and then Value <= Max);
+
+      function From_F64 (Value : Long_Float) return Real
+      is (Real (Value));
+      function To_F64 (Value : Real) return Long_Float
+      is (Long_Float (Value));
+      function Absolute (Value : Real) return Real
+      is (abs Value);
+      function Minimum (Left, Right : Real) return Real
+      is (if Left < Right then Left else Right);
+      function Maximum (Left, Right : Real) return Real
+      is (if Left > Right then Left else Right);
 
       type Ray_Matrix is record
          A, B, C, D : Real;
