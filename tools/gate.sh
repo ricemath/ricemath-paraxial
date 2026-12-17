@@ -3,7 +3,8 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+# $HOME/.local/rlang/bin is last: its cc, gcc and make must not hide the system tools.
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -24,7 +25,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   aarch64-linux-gnu-gcc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
-  python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -33,6 +34,8 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+Rscript --vanilla -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0L else 1L)' \
+  || fail "required R package testthat is missing"
 # maturin: the program on PATH (pipx, cargo install, pip) or else the Python module.
 command -v maturin >/dev/null 2>&1 || python3 -c 'import maturin' >/dev/null 2>&1 \
   || fail "required Python module maturin is missing (no maturin program on PATH either)"
@@ -641,5 +644,18 @@ step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs build target/excel/dist
 else printf 'SKIPPED: excel/tools/addin.mjs (added by the add-in build row)\n'; fi
 printf 'Excel steps: %s seconds\n' "$((SECONDS - EXCEL_START))"
+
+R_START=$SECONDS
+step "R: build the package and replay fixtures"
+test -f target/release/libricemath_paraxial_capi.so || fail "required capi shared library is missing"
+mkdir -p target/r/lib
+cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/r/fixture_results.tsv
+RICEMATH_CAPI_INCLUDE="$PWD/capi/include" RICEMATH_CAPI_LIBDIR="$PWD/target/release" \
+  R CMD INSTALL --no-multiarch --library="$PWD/target/r/lib" r
+RICEMATH_PARAXIAL_RESULTS="$PWD/target/r/fixture_results.tsv" \
+  R_LIBS="$PWD/target/r/lib" \
+  LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+  Rscript --vanilla -e 'results <- as.data.frame(testthat::test_dir("r/tests/testthat", stop_on_failure = TRUE)); failed <- sum(results$failed) + sum(results$error); if (failed > 0) quit(status = 1)'
+printf 'R steps: %s seconds\n' "$((SECONDS - R_START))"
 
 printf '\nGATE GREEN\n'

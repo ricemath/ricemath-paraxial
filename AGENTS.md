@@ -102,6 +102,12 @@
     Units with floating arithmetic use `SPARK_Mode => Off` with a one-line reason.
     Other units use `SPARK_Mode => On`. Tests must finish in under one minute.
 
+13. The R package `r/` (`ricemath.paraxial`) calls the C library through `.Call`
+    wrappers in `r/src/`. R rows edit only `r/` (this setup also `tools/gate.sh`,
+    `tools/check_pages.py`, `AGENTS.md` and the Languages line of the user pages).
+    Keep the R steps of `tools/gate.sh` green. Tests use testthat and finish in
+    under one minute. Write no GPL code.
+
 ## 7. Where things are
 
 | Path | Content |
