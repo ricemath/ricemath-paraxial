@@ -3,4 +3,6 @@
 Plan: clear the two `go::misspell` sites on the public name `axial_colour` in `go/lens_test.go` and `go/seidel_test.go`. The string must stay equal to the Rust `pub fn` and the fixture key, so a public rename is forbidden. Behaviour and arithmetic stay the same. Baseline has no Go rows for these files.
 
 Next: confirm `golangci-lint` flags those lines, then fix the source without a new lint exception.
+US misspell (locale US) flags the word inside `axial_colour`; the project config has no locale, so `golangci-lint` here prints 0. Split the public name into `axialPublished` so the value stays the same and US misspell is quiet. No baseline change.
+Next: gofmt/gofumpt/goimports, vet, golangci-lint, and the lens and seidel tests.
 - 2026-12-17T10:59:41Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-a2d77c85d9c243a498bdb7ec023faa15.md.

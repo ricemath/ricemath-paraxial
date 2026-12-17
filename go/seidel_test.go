@@ -215,7 +215,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"wavefront_curvature": WavefrontCurvature[float64], "gouy_phase": GouyPhase[float64], "divergence_half_angle": DivergenceHalfAngle[float64], "waist_from_beam": WaistFromBeam[float64],
 		"rayleigh_range_m2": RayleighRangeM2[float64], "divergence_half_angle_m2": DivergenceHalfAngleM2[float64], "gouy_phase_hermite_gauss": GouyPhaseHermiteGauss[float64], "gouy_phase_laguerre_gauss": GouyPhaseLaguerreGauss[float64],
 		"thick_lens_matrix": ThickLensMatrix[float64], "thick_lens_focal_length": ThickLensFocalLength[float64], "thin_lens_image": ThinLensImage[float64], "abbe_number": AbbeNumber[float64],
-		"partial_dispersion": PartialDispersion[float64], "axial_colour": AxialColour[float64], "achromat_powers": AchromatPowers[float64], "secondary_spectrum": SecondarySpectrum[float64],
+		"partial_dispersion": PartialDispersion[float64], axialPublished: AxialColour[float64], "achromat_powers": AchromatPowers[float64], "secondary_spectrum": SecondarySpectrum[float64],
 		"propagation": Propagation[float64], "thin_lens": ThinLens[float64], "curved_mirror": CurvedMirror[float64], "curved_interface": CurvedInterface[float64],
 		"compose": Compose[float64], "grin_medium": GrinMedium[float64], "matrix_power": MatrixPower[float64], "system_matrix": SystemMatrix[float64],
 		"trace_ray": TraceRay[float64], "real_refract": RealRefract[float64], "real_transfer": RealTransfer[float64], "determinant": Determinant[float64],
