@@ -1,0 +1,11 @@
+Package: ricemath.paraxial
+Title: Paraxial Optics and Gaussian Beams
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "justanyone@gmail.com")
+Description: Ray transfer matrices, Gaussian beams, laser cavities, lenses and Seidel sums.
+    Calls the C library of 'ricemath-paraxial'.
+License: MIT | Apache License 2.0
+SystemRequirements: the ricemath_paraxial_capi C library
+Encoding: UTF-8
+Suggests: testthat
+Config/testthat/edition: 3

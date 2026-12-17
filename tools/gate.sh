@@ -3,7 +3,8 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+# $HOME/.local/rlang/bin is last: its cc, gcc and make must not hide the system tools.
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -582,7 +583,7 @@ printf 'XLL steps: %s seconds\n' "$((SECONDS - XLL_START))"
 
 EXCEL_START=$SECONDS
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$HOME/.local/rlang/bin:$JS_TOOLS/node_modules/.bin:$PATH"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 require_tool node
 require_tool tsc
 require_tool eslint
