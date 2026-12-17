@@ -1,0 +1,10 @@
+name = "ricemath_paraxial"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Fortran binding (iso_c_binding) of the ricemath-paraxial C library"
+
+[build]
+auto-executables = false
+auto-tests = true
+link = ["ricemath_paraxial_capi", "dl", "pthread", "m"]
