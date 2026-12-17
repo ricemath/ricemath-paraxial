@@ -2,13 +2,15 @@
 
 Run from the repository root: python3 -I r/gen/gen_r.py
 """
+import importlib
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-import check_pages  # noqa: E402  (the Languages line and footer have one source)
+# The Languages line and footer have one source.
+check_pages = importlib.import_module("check_pages")
 
 HEADER = (ROOT / "capi/include/ricemath_paraxial.h").read_text(encoding="utf-8")
 DOC = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
