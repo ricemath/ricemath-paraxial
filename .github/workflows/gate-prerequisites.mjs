@@ -12,7 +12,7 @@ const tools = [
   'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'python3', 'qemu-aarch64', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
+  'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
 ];
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
@@ -46,6 +46,7 @@ function runGate({ missingTool, missingTarget, rustupFails = false, module, comp
       if (tool === 'python3' && module?.startsWith('Python ')) {
         body = `case "$*" in *'import ${module.slice(7)}'*) exit 9;; esac\nexit 0`;
       }
+      if (tool === 'Rscript' && module === 'R testthat') body = 'exit 9';
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
     return spawnSync('/bin/bash', [gatePath], {
@@ -80,6 +81,9 @@ for (const module of ['Perl FFI::Platypus', 'Perl Test2::V0', 'Python pytest', '
     failsEarly(runGate({ module }), `required ${module.split(' ')[0]} module ${module.split(' ')[1]} is missing`);
   });
 }
+test('Given missing R testthat, when the gate runs, then it fails before cargo', () => {
+  failsEarly(runGate({ module: 'R testthat' }), 'required R package testthat is missing');
+});
 for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
   test(`Given missing ${name}, when the gate runs, then it fails before builds`, () => {
     failsEarly(runGate({ component }), `required Rust component ${name} is not installed`);
@@ -311,6 +315,7 @@ const providers = {
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', wine: 'wine',
   'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user',
+  R: 'r-base-dev', Rscript: 'r-base-dev',
   mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
   ruff: 'ruff', tsc: 'typescript', gofumpt: 'mvdan.cc/gofumpt',
   goimports: 'golang.org/x/tools/cmd/goimports', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
@@ -351,6 +356,7 @@ function checkSetup(contents, gateText = gate, workflow = ci) {
   has('python3-venv');
   has('libffi-platypus-perl');
   has('libtest2-suite-perl');
+  has('r-cran-testthat');
   for (const target of gateText.match(/for target in ([^;]+); do/)[1].split(/\s+/)) has(target);
   for (const component of ['clippy', 'rustfmt']) assert.ok(workflow.includes(component), component);
   for (const name of ['typescript', ...Object.values(providers).filter((value) => value.includes('/'))]) {
@@ -371,7 +377,7 @@ test('Given all gate prerequisites, when setup runs, then tools are pinned and b
   checkSetup(setup);
 });
 for (const name of new Set(['maturin', 'pytest', 'ruff', 'miss_hit', 'python3-venv',
-  'libffi-platypus-perl', 'libtest2-suite-perl', ...targets, ...Object.values(providers)])) {
+  'libffi-platypus-perl', 'libtest2-suite-perl', 'r-cran-testthat', ...targets, ...Object.values(providers)])) {
   test(`Given ${name} removed from setup, when coverage is checked, then it fails and names the tool`, () => {
     assert.throws(() => checkSetup(setup.replaceAll(name, 'removed-provider')),
       (error) => {
