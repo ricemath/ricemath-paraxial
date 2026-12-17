@@ -235,6 +235,7 @@ for suffix, kind in (("", "c_double"), ("_f32", "c_float")):
                 args.append(f"o_{pname}")
             elif star and const and typ in structs:
                 decls.append(f"type({typ}), allocatable :: elems(:)")
+                slice_type = typ
                 args.append("elems")
             elif typ in structs:
                 n = len(structs[typ])
@@ -251,7 +252,7 @@ for suffix, kind in (("", "c_double"), ("_f32", "c_float")):
             dw(f"        allocate (elems(nx / 4))")
             dw("        do i = 1, nx / 4")
             ctor = ", ".join(f"s(4 * i - {3 - j})" for j in range(4))
-            dw(f"          elems(i) = {[t for t, st, c, p in params if p == 'elements'][0]}({ctor})")
+            dw(f"          elems(i) = {slice_type}({ctor})")
             dw("        end do")
         dw(f"        call {name}({', '.join(args)}, status)")
         dw("        if (status == 0) then")
