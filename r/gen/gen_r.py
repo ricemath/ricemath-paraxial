@@ -57,7 +57,7 @@ def wrapper(name, params):
             rargs.append(p)
             if typ in structs:
                 size = len(structs[typ])
-                body.append(f"  size_t n_{p} = length_of({p}_, {size}, \"{p}\");")
+                body.append(f'  size_t n_{p} = length_of({p}_, {size}, "{p}");')
                 body.append(f"  {typ} *{p} = ({typ} *)R_alloc(n_{p} + 1, sizeof({typ}));")
                 body.append(f"  for (size_t i = 0; i < n_{p}; i++) {{")
                 for k, f in enumerate(structs[typ]):
@@ -65,7 +65,7 @@ def wrapper(name, params):
                 body.append("  }")
                 checks.append(f"  {p} <- as.double(unlist({p}, use.names = FALSE))")
             else:
-                body.append(f"  size_t n_{p} = length_of({p}_, 1, \"{p}\");")
+                body.append(f'  size_t n_{p} = length_of({p}_, 1, "{p}");')
                 body.append(f"  {typ} *{p} = ({typ} *)R_alloc(n_{p} + 1, sizeof({typ}));")
                 body.append(f"  for (size_t i = 0; i < n_{p}; i++) {p}[i] = ({typ})REAL({p}_)[i];")
                 checks.append(f"  {p} <- as.double({p})")
@@ -73,7 +73,7 @@ def wrapper(name, params):
         elif typ in structs:
             rargs.append(p)
             n = len(structs[typ])
-            body.append(f"  need({p}_, {n}, \"{p}\");")
+            body.append(f'  need({p}_, {n}, "{p}");')
             body.append(f"  {typ} {p};")
             for k, f in enumerate(structs[typ]):
                 body.append(f"  {p}.{f} = REAL({p}_)[{k}];")
@@ -81,10 +81,10 @@ def wrapper(name, params):
             checks.append(f"  {p} <- number({p}, {n}L)")
         else:
             rargs.append(p)
-            body.append(f"  need({p}_, 1, \"{p}\");")
+            body.append(f'  need({p}_, 1, "{p}");')
             if typ in ("uint32_t", "int32_t"):
                 lo, hi = ("0.0", "4294967295.0") if typ == "uint32_t" else ("-2147483648.0", "2147483647.0")
-                body.append(f"  {typ} {p} = ({typ})whole({p}_, {lo}, {hi}, \"{p}\");")
+                body.append(f'  {typ} {p} = ({typ})whole({p}_, {lo}, {hi}, "{p}");')
             else:
                 body.append(f"  {typ} {p} = ({typ})REAL({p}_)[0];")
             call.append(p)
@@ -99,7 +99,7 @@ def wrapper(name, params):
     lines += [f"  REAL(result)[{i}] = (double){expr};" for i, (expr, _) in enumerate(outs)]
     if any(label for _, label in outs):
         lines.append(f"  SEXP names = PROTECT(Rf_allocVector(STRSXP, {len(outs)}));")
-        lines += [f"  SET_STRING_ELT(names, {i}, Rf_mkChar(\"{label}\"));" for i, (_, label) in enumerate(outs)]
+        lines += [f'  SET_STRING_ELT(names, {i}, Rf_mkChar("{label}"));' for i, (_, label) in enumerate(outs)]
         lines += ["  Rf_setAttrib(result, R_NamesSymbol, names);", "  UNPROTECT(1);"]
     lines += ["  UNPROTECT(1);", "  return result;", "}"]
     return "\n".join(lines), rargs, checks
@@ -189,7 +189,7 @@ write("src/Makevars", f"""# {NOTE}
 PKG_CPPFLAGS = -I"$(RICEMATH_CAPI_INCLUDE)"
 PKG_LIBS = -L"$(RICEMATH_CAPI_LIBDIR)" -Wl,-rpath,"$(RICEMATH_CAPI_LIBDIR)" -lricemath_paraxial_capi""")
 write("R/functions.R", "\n".join(r_parts))
-write("NAMESPACE", f"# {NOTE}\nuseDynLib(ricemath.paraxial, .registration = TRUE, .fixes = \"C_\")\n"
+write("NAMESPACE", f'# {NOTE}\nuseDynLib(ricemath.paraxial, .registration = TRUE, .fixes = "C_")\n'
       + "".join(f"export({e})\n" for e in exports) + "S3method(print, paraxial_none)\n" * 0)
 write("DESCRIPTION", f"""Package: {PKG}
 Title: Paraxial Optics and Gaussian Beams
