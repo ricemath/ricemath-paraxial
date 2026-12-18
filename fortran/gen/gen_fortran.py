@@ -50,8 +50,9 @@ def wrap(text: str) -> str:
     return "\n".join([*lines, text])
 
 
-def decl(typ: str, star: bool, const: bool, pname: str, raw: bool) -> str:  # noqa: FBT001
+def decl(p: tuple[str, bool, bool, str], *, raw: bool) -> str:
     """Give the Fortran declaration of one parameter."""
+    typ, star, const, pname = p
     if typ == "rm_paraxial_error_detail":
         return f"type(c_ptr), value :: {pname}"
     if typ in structs:
@@ -122,7 +123,7 @@ for name, params in funcs:
     w(f"        bind(c, name='{PREFIX}{name}') result(r)")
     w("      import")
     for p in params:
-        w("      " + decl(*p, raw=True))
+        w("      " + decl(p, raw=True))
     w("      integer(c_int32_t) :: r")
     w(f"    end function c_{name}")
 w("  end interface")
@@ -184,7 +185,7 @@ for name, params in funcs:
     user = [p for p in params if p[0] != "rm_paraxial_error_detail" and not p[3].endswith("_len")]
     w(f"  subroutine {name}({', '.join([p[3] for p in user] + ['status', 'detail'])})")
     for p in user:
-        w("    " + decl(*p, raw=False))
+        w("    " + decl(p, raw=False))
     w("    integer(c_int32_t), intent(out) :: status")
     w("    type(rm_paraxial_error_detail), intent(out), target, optional :: detail")
     w("    type(c_ptr) :: dp")
