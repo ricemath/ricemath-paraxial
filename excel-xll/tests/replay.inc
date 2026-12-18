@@ -1,4 +1,4 @@
-/* Fixture replay included by harness.c for the existing gate link. */
+/* Fixture replay included by harness.c (.inc: not a separate unit) for the existing gate link. */
 #include <stdlib.h>
 #include <errno.h>
 #include <limits.h>
