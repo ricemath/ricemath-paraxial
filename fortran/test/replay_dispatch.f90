@@ -493,8 +493,7 @@ contains
         type(rm_paraxial_ray_matrix_f32) :: o_out
         allocate (elems(nx / 4))
         do i = 1, nx / 4
-          elems(i) = rm_paraxial_ray_matrix_f32(s(4 * i - 3), s(4 * i - 2), s(4 * i - 1), &
-              s(4 * i - 0))
+          elems(i) = rm_paraxial_ray_matrix_f32(s(4 * i - 3), s(4 * i - 2), s(4 * i - 1), s(4 * i - 0))
         end do
         call compose_f32(elems, elems, o_out, status)
         if (status == 0) then
@@ -533,8 +532,7 @@ contains
         real(c_float) :: o_out
         allocate (elems(nx / 4))
         do i = 1, nx / 4
-          elems(i) = rm_paraxial_ray_matrix_f32(s(4 * i - 3), s(4 * i - 2), s(4 * i - 1), &
-              s(4 * i - 0))
+          elems(i) = rm_paraxial_ray_matrix_f32(s(4 * i - 3), s(4 * i - 2), s(4 * i - 1), s(4 * i - 0))
         end do
         call determinant_f32(elems, o_out, status)
         if (status == 0) then
@@ -717,8 +715,7 @@ contains
         type(rm_paraxial_cardinal_points_result_f32) :: o_out
         allocate (elems(nx / 4))
         do i = 1, nx / 4
-          elems(i) = rm_paraxial_ray_matrix_f32(s(4 * i - 3), s(4 * i - 2), s(4 * i - 1), &
-              s(4 * i - 0))
+          elems(i) = rm_paraxial_ray_matrix_f32(s(4 * i - 3), s(4 * i - 2), s(4 * i - 1), s(4 * i - 0))
         end do
         call cardinal_points_f32(elems, s(1), s(2), o_out, status)
         if (status == 0) then
@@ -782,8 +779,7 @@ contains
         type(rm_paraxial_ray_matrix_f32) :: o_out
         allocate (elems(nx / 4))
         do i = 1, nx / 4
-          elems(i) = rm_paraxial_ray_matrix_f32(s(4 * i - 3), s(4 * i - 2), s(4 * i - 1), &
-              s(4 * i - 0))
+          elems(i) = rm_paraxial_ray_matrix_f32(s(4 * i - 3), s(4 * i - 2), s(4 * i - 1), s(4 * i - 0))
         end do
         call system_matrix_f32(elems, o_out, status)
         if (status == 0) then

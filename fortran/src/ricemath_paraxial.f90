@@ -3,10 +3,8 @@ module ricemath_paraxial
   use, intrinsic :: iso_c_binding
   implicit none
   private
-  public :: rm_paraxial_error_detail, detail_reason, detail_field, error_kind, error_kind_name, &
-      version
-  public :: RM_PARAXIAL_OK, RM_PARAXIAL_INVALID_INPUT, RM_PARAXIAL_NO_VALUE, &
-      RM_PARAXIAL_NULL_POINTER
+  public :: rm_paraxial_error_detail, detail_reason, detail_field, error_kind, error_kind_name, version
+  public :: RM_PARAXIAL_OK, RM_PARAXIAL_INVALID_INPUT, RM_PARAXIAL_NO_VALUE, RM_PARAXIAL_NULL_POINTER
   public :: RM_PARAXIAL_PANIC, RM_PARAXIAL_UNKNOWN_ERROR, RM_PARAXIAL_MAX_ELEMENTS
   integer(c_int32_t), parameter :: RM_PARAXIAL_OK = 0, RM_PARAXIAL_INVALID_INPUT = 1
   integer(c_int32_t), parameter :: RM_PARAXIAL_NO_VALUE = 2, RM_PARAXIAL_NULL_POINTER = 3
@@ -566,8 +564,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_gouy_phase_one_pass_f32
-    function c_thick_lens_matrix(curvature_1, curvature_2, thickness, lens_index, medium_index, &
-        out, detail) &
+    function c_thick_lens_matrix(curvature_1, curvature_2, thickness, lens_index, medium_index, out, detail) &
         bind(c, name='rm_paraxial_thick_lens_matrix') result(r)
       import
       real(c_double), value :: curvature_1
@@ -579,8 +576,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_thick_lens_matrix
-    function c_thick_lens_matrix_f32(curvature_1, curvature_2, thickness, lens_index, &
-        medium_index, out, detail) &
+    function c_thick_lens_matrix_f32(curvature_1, curvature_2, thickness, lens_index, medium_index, out, detail) &
         bind(c, name='rm_paraxial_thick_lens_matrix_f32') result(r)
       import
       real(c_float), value :: curvature_1
@@ -592,8 +588,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_thick_lens_matrix_f32
-    function c_thick_lens_focal_length(curvature_1, curvature_2, thickness, lens_index, &
-        medium_index, out, detail) &
+    function c_thick_lens_focal_length(curvature_1, curvature_2, thickness, lens_index, medium_index, out, detail) &
         bind(c, name='rm_paraxial_thick_lens_focal_length') result(r)
       import
       real(c_double), value :: curvature_1
@@ -605,8 +600,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_thick_lens_focal_length
-    function c_thick_lens_focal_length_f32(curvature_1, curvature_2, thickness, lens_index, &
-        medium_index, out, detail) &
+    function c_thick_lens_focal_length_f32(curvature_1, curvature_2, thickness, lens_index, medium_index, out, detail) &
         bind(c, name='rm_paraxial_thick_lens_focal_length_f32') result(r)
       import
       real(c_float), value :: curvature_1
@@ -668,8 +662,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_surface_seidel
-    function c_surface_seidel_f32(curvature, index_before, index_after, marginal, chief, out, &
-        detail) &
+    function c_surface_seidel_f32(curvature, index_before, index_after, marginal, chief, out, detail) &
         bind(c, name='rm_paraxial_surface_seidel_f32') result(r)
       import
       real(c_float), value :: curvature
@@ -811,8 +804,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_secondary_spectrum
-    function c_secondary_spectrum_f32(focal_length, partial_1, abbe_1, partial_2, abbe_2, out, &
-        detail) &
+    function c_secondary_spectrum_f32(focal_length, partial_1, abbe_1, partial_2, abbe_2, out, detail) &
         bind(c, name='rm_paraxial_secondary_spectrum_f32') result(r)
       import
       real(c_float), value :: focal_length
@@ -855,8 +847,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_thin_lens_seidel
-    function c_thin_lens_seidel_f32(power, lens_index, shape, position, height, lagrange, out, &
-        detail) &
+    function c_thin_lens_seidel_f32(power, lens_index, shape, position, height, lagrange, out, detail) &
         bind(c, name='rm_paraxial_thin_lens_seidel_f32') result(r)
       import
       real(c_float), value :: power
@@ -923,8 +914,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_system_image_f32
-    function c_matrix_from_cardinal(power, front_principal_point, back_principal_point, index_in, &
-        index_out, out, detail) &
+    function c_matrix_from_cardinal(power, front_principal_point, back_principal_point, index_in, index_out, out, detail) &
         bind(c, name='rm_paraxial_matrix_from_cardinal') result(r)
       import
       real(c_double), value :: power
@@ -936,8 +926,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_matrix_from_cardinal
-    function c_matrix_from_cardinal_f32(power, front_principal_point, back_principal_point, &
-        index_in, index_out, out, detail) &
+    function c_matrix_from_cardinal_f32(power, front_principal_point, back_principal_point, index_in, index_out, out, detail) &
         bind(c, name='rm_paraxial_matrix_from_cardinal_f32') result(r)
       import
       real(c_float), value :: power
@@ -1103,8 +1092,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_matrix_power_f32
-    function c_mirror_spot_radii(length, curvature_1, curvature_2, wavelength, out_mirror_1, &
-        out_mirror_2, detail) &
+    function c_mirror_spot_radii(length, curvature_1, curvature_2, wavelength, out_mirror_1, out_mirror_2, detail) &
         bind(c, name='rm_paraxial_mirror_spot_radii') result(r)
       import
       real(c_double), value :: length
@@ -1116,8 +1104,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_mirror_spot_radii
-    function c_mirror_spot_radii_f32(length, curvature_1, curvature_2, wavelength, out_mirror_1, &
-        out_mirror_2, detail) &
+    function c_mirror_spot_radii_f32(length, curvature_1, curvature_2, wavelength, out_mirror_1, out_mirror_2, detail) &
         bind(c, name='rm_paraxial_mirror_spot_radii_f32') result(r)
       import
       real(c_float), value :: length
@@ -1129,8 +1116,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_mirror_spot_radii_f32
-    function c_mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index, &
-        out_distance_in, out_distance_out, detail) &
+    function c_mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index, out_distance_in, out_distance_out, detail) &
         bind(c, name='rm_paraxial_mode_matching_distances') result(r)
       import
       real(c_double), value :: waist_in
@@ -1143,8 +1129,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_mode_matching_distances
-    function c_mode_matching_distances_f32(waist_in, waist_out, focal_length, wavelength, index, &
-        out_distance_in, out_distance_out, detail) &
+    function c_mode_matching_distances_f32(waist_in, waist_out, focal_length, wavelength, index, out_distance_in, out_distance_out, detail) &
         bind(c, name='rm_paraxial_mode_matching_distances_f32') result(r)
       import
       real(c_float), value :: waist_in
@@ -1179,8 +1164,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_achromat_powers_f32
-    function c_system_seidel(curvatures, curvatures_len, indices, indices_len, gaps, gaps_len, &
-        marginal, chief, out, detail) &
+    function c_system_seidel(curvatures, curvatures_len, indices, indices_len, gaps, gaps_len, marginal, chief, out, detail) &
         bind(c, name='rm_paraxial_system_seidel') result(r)
       import
       real(c_double), intent(in) :: curvatures(*)
@@ -1195,8 +1179,7 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_system_seidel
-    function c_system_seidel_f32(curvatures, curvatures_len, indices, indices_len, gaps, &
-        gaps_len, marginal, chief, out, detail) &
+    function c_system_seidel_f32(curvatures, curvatures_len, indices, indices_len, gaps, gaps_len, marginal, chief, out, detail) &
         bind(c, name='rm_paraxial_system_seidel_f32') result(r)
       import
       real(c_float), intent(in) :: curvatures(*)
@@ -1214,7 +1197,7 @@ module ricemath_paraxial
     function c_system_matrix(elements, elements_len, out, detail) &
         bind(c, name='rm_paraxial_system_matrix') result(r)
       import
-      type(rm_paraxial_ray_matrix), intent(in) :: elements(*)
+      type(rm_paraxial_ray_matrix), intent(in) :: elements
       integer(c_size_t), value :: elements_len
       type(rm_paraxial_ray_matrix), intent(out) :: out
       type(c_ptr), value :: detail
@@ -1223,7 +1206,7 @@ module ricemath_paraxial
     function c_system_matrix_f32(elements, elements_len, out, detail) &
         bind(c, name='rm_paraxial_system_matrix_f32') result(r)
       import
-      type(rm_paraxial_ray_matrix_f32), intent(in) :: elements(*)
+      type(rm_paraxial_ray_matrix_f32), intent(in) :: elements
       integer(c_size_t), value :: elements_len
       type(rm_paraxial_ray_matrix_f32), intent(out) :: out
       type(c_ptr), value :: detail
@@ -1695,8 +1678,7 @@ contains
     if (present(detail)) dp = c_loc(detail)
     status = c_gouy_phase_one_pass_f32(length, curvature_1, curvature_2, out, dp)
   end subroutine gouy_phase_one_pass_f32
-  subroutine thick_lens_matrix(curvature_1, curvature_2, thickness, lens_index, medium_index, &
-      out, status, detail)
+  subroutine thick_lens_matrix(curvature_1, curvature_2, thickness, lens_index, medium_index, out, status, detail)
     real(c_double), intent(in) :: curvature_1
     real(c_double), intent(in) :: curvature_2
     real(c_double), intent(in) :: thickness
@@ -1708,11 +1690,9 @@ contains
     type(c_ptr) :: dp
     dp = c_null_ptr
     if (present(detail)) dp = c_loc(detail)
-    status = c_thick_lens_matrix(curvature_1, curvature_2, thickness, lens_index, medium_index, &
-        out, dp)
+    status = c_thick_lens_matrix(curvature_1, curvature_2, thickness, lens_index, medium_index, out, dp)
   end subroutine thick_lens_matrix
-  subroutine thick_lens_matrix_f32(curvature_1, curvature_2, thickness, lens_index, medium_index, &
-      out, status, detail)
+  subroutine thick_lens_matrix_f32(curvature_1, curvature_2, thickness, lens_index, medium_index, out, status, detail)
     real(c_float), intent(in) :: curvature_1
     real(c_float), intent(in) :: curvature_2
     real(c_float), intent(in) :: thickness
@@ -1724,11 +1704,9 @@ contains
     type(c_ptr) :: dp
     dp = c_null_ptr
     if (present(detail)) dp = c_loc(detail)
-    status = c_thick_lens_matrix_f32(curvature_1, curvature_2, thickness, lens_index, &
-        medium_index, out, dp)
+    status = c_thick_lens_matrix_f32(curvature_1, curvature_2, thickness, lens_index, medium_index, out, dp)
   end subroutine thick_lens_matrix_f32
-  subroutine thick_lens_focal_length(curvature_1, curvature_2, thickness, lens_index, &
-      medium_index, out, status, detail)
+  subroutine thick_lens_focal_length(curvature_1, curvature_2, thickness, lens_index, medium_index, out, status, detail)
     real(c_double), intent(in) :: curvature_1
     real(c_double), intent(in) :: curvature_2
     real(c_double), intent(in) :: thickness
@@ -1740,11 +1718,9 @@ contains
     type(c_ptr) :: dp
     dp = c_null_ptr
     if (present(detail)) dp = c_loc(detail)
-    status = c_thick_lens_focal_length(curvature_1, curvature_2, thickness, lens_index, &
-        medium_index, out, dp)
+    status = c_thick_lens_focal_length(curvature_1, curvature_2, thickness, lens_index, medium_index, out, dp)
   end subroutine thick_lens_focal_length
-  subroutine thick_lens_focal_length_f32(curvature_1, curvature_2, thickness, lens_index, &
-      medium_index, out, status, detail)
+  subroutine thick_lens_focal_length_f32(curvature_1, curvature_2, thickness, lens_index, medium_index, out, status, detail)
     real(c_float), intent(in) :: curvature_1
     real(c_float), intent(in) :: curvature_2
     real(c_float), intent(in) :: thickness
@@ -1756,8 +1732,7 @@ contains
     type(c_ptr) :: dp
     dp = c_null_ptr
     if (present(detail)) dp = c_loc(detail)
-    status = c_thick_lens_focal_length_f32(curvature_1, curvature_2, thickness, lens_index, &
-        medium_index, out, dp)
+    status = c_thick_lens_focal_length_f32(curvature_1, curvature_2, thickness, lens_index, medium_index, out, dp)
   end subroutine thick_lens_focal_length_f32
   subroutine thin_lens_image(focal_length, object_distance, out, status, detail)
     real(c_double), intent(in) :: focal_length
@@ -1805,8 +1780,7 @@ contains
     if (present(detail)) dp = c_loc(detail)
     status = c_cardinal_points_f32(m, index_in, index_out, out, dp)
   end subroutine cardinal_points_f32
-  subroutine surface_seidel(curvature, index_before, index_after, marginal, chief, out, status, &
-      detail)
+  subroutine surface_seidel(curvature, index_before, index_after, marginal, chief, out, status, detail)
     real(c_double), intent(in) :: curvature
     real(c_double), intent(in) :: index_before
     real(c_double), intent(in) :: index_after
@@ -1820,8 +1794,7 @@ contains
     if (present(detail)) dp = c_loc(detail)
     status = c_surface_seidel(curvature, index_before, index_after, marginal, chief, out, dp)
   end subroutine surface_seidel
-  subroutine surface_seidel_f32(curvature, index_before, index_after, marginal, chief, out, &
-      status, detail)
+  subroutine surface_seidel_f32(curvature, index_before, index_after, marginal, chief, out, status, detail)
     real(c_float), intent(in) :: curvature
     real(c_float), intent(in) :: index_before
     real(c_float), intent(in) :: index_after
@@ -1977,8 +1950,7 @@ contains
     if (present(detail)) dp = c_loc(detail)
     status = c_axial_colour_f32(focal_length, abbe, out, dp)
   end subroutine axial_colour_f32
-  subroutine secondary_spectrum(focal_length, partial_1, abbe_1, partial_2, abbe_2, out, status, &
-      detail)
+  subroutine secondary_spectrum(focal_length, partial_1, abbe_1, partial_2, abbe_2, out, status, detail)
     real(c_double), intent(in) :: focal_length
     real(c_double), intent(in) :: partial_1
     real(c_double), intent(in) :: abbe_1
@@ -1992,8 +1964,7 @@ contains
     if (present(detail)) dp = c_loc(detail)
     status = c_secondary_spectrum(focal_length, partial_1, abbe_1, partial_2, abbe_2, out, dp)
   end subroutine secondary_spectrum
-  subroutine secondary_spectrum_f32(focal_length, partial_1, abbe_1, partial_2, abbe_2, out, &
-      status, detail)
+  subroutine secondary_spectrum_f32(focal_length, partial_1, abbe_1, partial_2, abbe_2, out, status, detail)
     real(c_float), intent(in) :: focal_length
     real(c_float), intent(in) :: partial_1
     real(c_float), intent(in) :: abbe_1
@@ -2029,8 +2000,7 @@ contains
     if (present(detail)) dp = c_loc(detail)
     status = c_stop_shift_seidel_f32(sums, e, out, dp)
   end subroutine stop_shift_seidel_f32
-  subroutine thin_lens_seidel(power, lens_index, shape, position, height, lagrange, out, status, &
-      detail)
+  subroutine thin_lens_seidel(power, lens_index, shape, position, height, lagrange, out, status, detail)
     real(c_double), intent(in) :: power
     real(c_double), intent(in) :: lens_index
     real(c_double), intent(in) :: shape
@@ -2045,8 +2015,7 @@ contains
     if (present(detail)) dp = c_loc(detail)
     status = c_thin_lens_seidel(power, lens_index, shape, position, height, lagrange, out, dp)
   end subroutine thin_lens_seidel
-  subroutine thin_lens_seidel_f32(power, lens_index, shape, position, height, lagrange, out, &
-      status, detail)
+  subroutine thin_lens_seidel_f32(power, lens_index, shape, position, height, lagrange, out, status, detail)
     real(c_float), intent(in) :: power
     real(c_float), intent(in) :: lens_index
     real(c_float), intent(in) :: shape
@@ -2127,8 +2096,7 @@ contains
     if (present(detail)) dp = c_loc(detail)
     status = c_system_image_f32(m, object_distance, out, dp)
   end subroutine system_image_f32
-  subroutine matrix_from_cardinal(power, front_principal_point, back_principal_point, index_in, &
-      index_out, out, status, detail)
+  subroutine matrix_from_cardinal(power, front_principal_point, back_principal_point, index_in, index_out, out, status, detail)
     real(c_double), intent(in) :: power
     real(c_double), intent(in) :: front_principal_point
     real(c_double), intent(in) :: back_principal_point
@@ -2140,11 +2108,9 @@ contains
     type(c_ptr) :: dp
     dp = c_null_ptr
     if (present(detail)) dp = c_loc(detail)
-    status = c_matrix_from_cardinal(power, front_principal_point, back_principal_point, index_in, &
-        index_out, out, dp)
+    status = c_matrix_from_cardinal(power, front_principal_point, back_principal_point, index_in, index_out, out, dp)
   end subroutine matrix_from_cardinal
-  subroutine matrix_from_cardinal_f32(power, front_principal_point, back_principal_point, &
-      index_in, index_out, out, status, detail)
+  subroutine matrix_from_cardinal_f32(power, front_principal_point, back_principal_point, index_in, index_out, out, status, detail)
     real(c_float), intent(in) :: power
     real(c_float), intent(in) :: front_principal_point
     real(c_float), intent(in) :: back_principal_point
@@ -2156,8 +2122,7 @@ contains
     type(c_ptr) :: dp
     dp = c_null_ptr
     if (present(detail)) dp = c_loc(detail)
-    status = c_matrix_from_cardinal_f32(power, front_principal_point, back_principal_point, &
-        index_in, index_out, out, dp)
+    status = c_matrix_from_cardinal_f32(power, front_principal_point, back_principal_point, index_in, index_out, out, dp)
   end subroutine matrix_from_cardinal_f32
   subroutine round_trip_stability(m, out, status, detail)
     type(rm_paraxial_ray_matrix), intent(in) :: m
@@ -2345,8 +2310,7 @@ contains
     if (present(detail)) dp = c_loc(detail)
     status = c_matrix_power_f32(m, n, out, dp)
   end subroutine matrix_power_f32
-  subroutine mirror_spot_radii(length, curvature_1, curvature_2, wavelength, out_mirror_1, &
-      out_mirror_2, status, detail)
+  subroutine mirror_spot_radii(length, curvature_1, curvature_2, wavelength, out_mirror_1, out_mirror_2, status, detail)
     real(c_double), intent(in) :: length
     real(c_double), intent(in) :: curvature_1
     real(c_double), intent(in) :: curvature_2
@@ -2358,11 +2322,9 @@ contains
     type(c_ptr) :: dp
     dp = c_null_ptr
     if (present(detail)) dp = c_loc(detail)
-    status = c_mirror_spot_radii(length, curvature_1, curvature_2, wavelength, out_mirror_1, &
-        out_mirror_2, dp)
+    status = c_mirror_spot_radii(length, curvature_1, curvature_2, wavelength, out_mirror_1, out_mirror_2, dp)
   end subroutine mirror_spot_radii
-  subroutine mirror_spot_radii_f32(length, curvature_1, curvature_2, wavelength, out_mirror_1, &
-      out_mirror_2, status, detail)
+  subroutine mirror_spot_radii_f32(length, curvature_1, curvature_2, wavelength, out_mirror_1, out_mirror_2, status, detail)
     real(c_float), intent(in) :: length
     real(c_float), intent(in) :: curvature_1
     real(c_float), intent(in) :: curvature_2
@@ -2374,11 +2336,9 @@ contains
     type(c_ptr) :: dp
     dp = c_null_ptr
     if (present(detail)) dp = c_loc(detail)
-    status = c_mirror_spot_radii_f32(length, curvature_1, curvature_2, wavelength, out_mirror_1, &
-        out_mirror_2, dp)
+    status = c_mirror_spot_radii_f32(length, curvature_1, curvature_2, wavelength, out_mirror_1, out_mirror_2, dp)
   end subroutine mirror_spot_radii_f32
-  subroutine mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index, &
-      out_distance_in, out_distance_out, status, detail)
+  subroutine mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index, out_distance_in, out_distance_out, status, detail)
     real(c_double), intent(in) :: waist_in
     real(c_double), intent(in) :: waist_out
     real(c_double), intent(in) :: focal_length
@@ -2391,11 +2351,9 @@ contains
     type(c_ptr) :: dp
     dp = c_null_ptr
     if (present(detail)) dp = c_loc(detail)
-    status = c_mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index, &
-        out_distance_in, out_distance_out, dp)
+    status = c_mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index, out_distance_in, out_distance_out, dp)
   end subroutine mode_matching_distances
-  subroutine mode_matching_distances_f32(waist_in, waist_out, focal_length, wavelength, index, &
-      out_distance_in, out_distance_out, status, detail)
+  subroutine mode_matching_distances_f32(waist_in, waist_out, focal_length, wavelength, index, out_distance_in, out_distance_out, status, detail)
     real(c_float), intent(in) :: waist_in
     real(c_float), intent(in) :: waist_out
     real(c_float), intent(in) :: focal_length
@@ -2408,8 +2366,7 @@ contains
     type(c_ptr) :: dp
     dp = c_null_ptr
     if (present(detail)) dp = c_loc(detail)
-    status = c_mode_matching_distances_f32(waist_in, waist_out, focal_length, wavelength, index, &
-        out_distance_in, out_distance_out, dp)
+    status = c_mode_matching_distances_f32(waist_in, waist_out, focal_length, wavelength, index, out_distance_in, out_distance_out, dp)
   end subroutine mode_matching_distances_f32
   subroutine achromat_powers(power, abbe_1, abbe_2, out_power_1, out_power_2, status, detail)
     real(c_double), intent(in) :: power
@@ -2449,8 +2406,7 @@ contains
     type(c_ptr) :: dp
     dp = c_null_ptr
     if (present(detail)) dp = c_loc(detail)
-    status = c_system_seidel(curvatures, int(size(curvatures), c_size_t), indices, &
-        int(size(indices), c_size_t), gaps, int(size(gaps), c_size_t), marginal, chief, out, dp)
+    status = c_system_seidel(curvatures, int(size(curvatures), c_size_t), indices, int(size(indices), c_size_t), gaps, int(size(gaps), c_size_t), marginal, chief, out, dp)
   end subroutine system_seidel
   subroutine system_seidel_f32(curvatures, indices, gaps, marginal, chief, out, status, detail)
     real(c_float), intent(in) :: curvatures(:)
@@ -2464,11 +2420,10 @@ contains
     type(c_ptr) :: dp
     dp = c_null_ptr
     if (present(detail)) dp = c_loc(detail)
-    status = c_system_seidel_f32(curvatures, int(size(curvatures), c_size_t), indices, &
-        int(size(indices), c_size_t), gaps, int(size(gaps), c_size_t), marginal, chief, out, dp)
+    status = c_system_seidel_f32(curvatures, int(size(curvatures), c_size_t), indices, int(size(indices), c_size_t), gaps, int(size(gaps), c_size_t), marginal, chief, out, dp)
   end subroutine system_seidel_f32
   subroutine system_matrix(elements, out, status, detail)
-    type(rm_paraxial_ray_matrix), intent(in) :: elements(:)
+    type(rm_paraxial_ray_matrix), intent(in) :: elements
     type(rm_paraxial_ray_matrix), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
@@ -2478,7 +2433,7 @@ contains
     status = c_system_matrix(elements, int(size(elements), c_size_t), out, dp)
   end subroutine system_matrix
   subroutine system_matrix_f32(elements, out, status, detail)
-    type(rm_paraxial_ray_matrix_f32), intent(in) :: elements(:)
+    type(rm_paraxial_ray_matrix_f32), intent(in) :: elements
     type(rm_paraxial_ray_matrix_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
