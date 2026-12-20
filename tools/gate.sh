@@ -441,7 +441,7 @@ cp LICENSE-MIT LICENSE-APACHE python/
 mapfile -t WHEELS < <(find target/pyo3-wheels -maxdepth 1 -name 'pyrmathparaxial-*.whl' | sort)
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathparaxial wheel, found ${#WHEELS[@]}"
 WHEEL=${WHEELS[0]}
-[[ "$(basename "$WHEEL")" =~ ^pyrmathparaxial-0\.1\.1-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "unexpected wheel name $WHEEL"
+[[ "$(basename "$WHEEL")" =~ ^pyrmathparaxial-0\.1\.2-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "unexpected wheel name $WHEEL"
 python3 -I - "$WHEEL" <<'PY_WHEEL'
 import sys
 import zipfile

@@ -2745,7 +2745,7 @@ The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/
 
 Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md) has the full list for all languages.
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - The README has a plain-language description of the library and a section for each function.
 

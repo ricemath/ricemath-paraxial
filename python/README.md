@@ -25,7 +25,7 @@ pip install pyrmathparaxial
 - Python: CPython 3.11 and later.
 - Platforms: Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64).
 - The package has no dependency. It uses only the Python standard library.
-- The current release is 0.1.1 (2026-12-10) on PyPI.
+- The current release is 0.1.2 (2026-12-14) on PyPI.
 
 Then put this line at the top of your program:
 
@@ -1557,7 +1557,7 @@ Python does no optics arithmetic. The package calls the Rust crate [`ricemath-pa
 
 Newest first. The [full changelog](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md) has all changes.
 
-- **Unreleased:** this page now explains each function with its inputs, result, errors and an example.
+- **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1 (2026-12-10):** the first release of the Python package on PyPI. It has the same functions as the Rust crate, in f64 and f32.
 
 ## Help

@@ -997,7 +997,7 @@ The add-in gives the same bits as the C library of this repository, for each fun
 
 Newest first. This list shows only what an Excel user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).
 
-- **Unreleased:** this page has a plain-language section for each function, with a checked example.
+- **0.1.2 (2026-12-14):** this page has a plain-language section for each function, with a checked example.
 - **0.1.1 (2026-12-12):** the Excel add-in (XLL) has the 35 functions `PARAXIAL.<ID>`. You build it from a checkout of this repository. It is not in a package registry and it is not signed.
 - **0.1.0 (2026-12-08):** first release of the Rust crate on crates.io, with 25 functions. The Excel add-in was not part of this release.
 

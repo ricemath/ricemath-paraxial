@@ -77,14 +77,14 @@ my $ran = eval {
     is( system( 'make',           'distcheck' ),   0, 'make distcheck' );
     is( system( 'make',           'dist' ),        0, 'make dist' );
     my @archives = glob '*.tar.gz';
-    is( \@archives, ['Math-RiceMath-Paraxial-v0.1.1.tar.gz'], 'release tarball name' );
+    is( \@archives, ['Math-RiceMath-Paraxial-v0.1.2.tar.gz'], 'release tarball name' );
 
     # Given the tarball outside git, when installed and tested, then it passes.
     my $unpacked = tempdir( DIR => '/tmp', CLEANUP => 1 );
     my $archive  = Archive::Tar->new( $archives[0], 1 );
     chdir $unpacked                       or croak "Cannot enter $unpacked: $OS_ERROR";
     $archive->extract()                   or croak 'Cannot unpack the distribution';
-    chdir 'Math-RiceMath-Paraxial-v0.1.1' or croak "Cannot enter distribution: $OS_ERROR";
+    chdir 'Math-RiceMath-Paraxial-v0.1.2' or croak "Cannot enter distribution: $OS_ERROR";
     local $ENV{RICEMATH_PARAXIAL_RESULTS} = undef;
     is( system( $EXECUTABLE_NAME, 'Makefile.PL' ), 0, 'unpacked perl Makefile.PL' );
     is( system( 'make',           'test' ),        0, 'unpacked make test' );

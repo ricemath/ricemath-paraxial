@@ -2558,7 +2558,7 @@ sha256sum -c SHA256SUMS.txt
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).
 
-- **Unreleased:** this page has a section for every function, with an example that the checks run.
+- **0.1.2 (2026-12-14):** this page has a section for every function, with an example that the checks run.
 - **0.1.1 (2026-12-12):** the C library, static and shared and as a `no_std` static library, with a header that lists every function in `double` and `float`. It is in this repository and in no package registry.
 - **0.1.0 (2026-12-08):** the Rust crate only. The C library was not in this release.
 
