@@ -2,7 +2,7 @@
 
 Release notes for users of `ricemath-paraxial`.
 
-## Unreleased
+## 0.1.2 (2026-12-14)
 
 - Add optional AVX2 batch kernels with runtime detection under feature `simd`.
 - Add optional ARM64 NEON batch kernels under feature `simd`. The gate lints and tests them with the emulator.
@@ -14,6 +14,9 @@ Release notes for users of `ricemath-paraxial`.
 
 - Plain-language pages for the library and for each function.
 - A list of the languages that are under construction.
+- Rust: new batch functions `rayleigh_range_batch` and `divergence_half_angle_batch` take slices and write a slice of results. Each lane has the same bits, or the same error, as the plain function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
+- Python: the package `pyrmathparaxial` 0.1.2 has the new pages.
+- No change to the other functions or their results.
 
 ## 0.1.1 (2026-12-12)
 

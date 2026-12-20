@@ -1352,7 +1352,7 @@ The gate compares each MATLAB function with the Rust result. The largest differe
 
 Newest first. This list shows only what a MATLAB or Octave user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).
 
-- **Unreleased:** this page has a plain-language section for each function.
+- **0.1.2 (2026-12-14):** this page has a plain-language section for each function.
 - **0.1.1 (2026-12-12):** the C library has a header with every function in `f64` and `f32`. The MATLAB and Octave binding builds from a checkout of this repository. It is not in a package registry.
 - **0.1.0 (2026-12-08):** first release of the Rust crate on crates.io, with 25 functions. The MATLAB and Octave binding was not part of this release.
 

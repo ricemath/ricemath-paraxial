@@ -8,7 +8,7 @@ use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Paraxial::FFI;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 
 # Discovery is lazy: importing the Perl API does not require a native library.
@@ -109,7 +109,7 @@ Math::RiceMath::Paraxial - Paraxial ray matrices, Gaussian beams, cavities, lens
 
 =head1 VERSION
 
-This document describes version v0.1.1.
+This document describes version v0.1.2.
 
 =head1 SYNOPSIS
 
