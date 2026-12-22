@@ -1,0 +1,459 @@
+package main
+import ("fmt"; "errors"; "math"; paraxial "ricemath.com/paraxial")
+func main() {
+func() {
+	m := paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0)
+	q, err := paraxial.TransformQ(m, paraxial.NewComplex(0.0, 1.0))
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("transform_q: %.10g %.10g\n", q.Re, q.Im)
+}()
+fmt.Println("example 0 done")
+func() {
+	_, err := paraxial.Propagation(math.NaN())
+	fmt.Printf("invalid input: %t\n", errors.Is(err, paraxial.ErrInvalidInput))
+	var detail *paraxial.InvalidInputError
+	if errors.As(err, &detail) {
+		fmt.Printf("field: %s; reason: %s\n", detail.Name, detail.Reason)
+	}
+	fmt.Printf("error: %v\n", err)
+}()
+fmt.Println("example 1 done")
+func() {
+m, err := paraxial.Propagation(0.5)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", m)
+}()
+fmt.Println("example 2 done")
+func() {
+m, err := paraxial.ThinLens(0.1)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", m)
+}()
+fmt.Println("example 3 done")
+func() {
+m, err := paraxial.CurvedMirror(2.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", m)
+}()
+fmt.Println("example 4 done")
+func() {
+m, err := paraxial.CurvedInterface(10.0, 1.0, 1.5)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", m)
+}()
+fmt.Println("example 5 done")
+func() {
+second := paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0)
+first := paraxial.NewRayMatrix(1.0, 0.5, 0.0, 1.0)
+m, err := paraxial.Compose(second, first)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", m)
+}()
+fmt.Println("example 6 done")
+func() {
+m, err := paraxial.GrinMedium(0.1, 4.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", m)
+}()
+fmt.Println("example 7 done")
+func() {
+m := paraxial.NewRayMatrix(1.0, 0.5, 0.0, 1.0)
+p, err := paraxial.MatrixPower(m, 3)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", p)
+}()
+fmt.Println("example 8 done")
+func() {
+elements := []paraxial.RayMatrix[float64]{
+	paraxial.NewRayMatrix(1.0, 0.2, 0.0, 1.0),
+	paraxial.NewRayMatrix(1.0, 0.0, -10.0, 1.0),
+}
+m, err := paraxial.SystemMatrix(elements)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", m)
+}()
+fmt.Println("example 9 done")
+func() {
+m := paraxial.NewRayMatrix(1.0, 0.2, -10.0, -1.0)
+r, err := paraxial.TraceRay(m, paraxial.NewRay(0.001, 0.01))
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", r)
+}()
+fmt.Println("example 10 done")
+func() {
+r, err := paraxial.RealRefract(2.0, 1.0, 1.5, paraxial.NewRay(0.01, 0.0))
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", r)
+}()
+fmt.Println("example 11 done")
+func() {
+r, err := paraxial.RealTransfer(0.1, paraxial.NewRay(0.01, 0.05))
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", r)
+}()
+fmt.Println("example 12 done")
+func() {
+m := paraxial.NewRayMatrix(2.0, 1.0, 1.0, 1.0)
+d, err := paraxial.Determinant(m)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", d)
+}()
+fmt.Println("example 13 done")
+func() {
+r, err := paraxial.RayleighRange(0.001, 1.064e-6, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", r)
+}()
+fmt.Println("example 14 done")
+func() {
+w, err := paraxial.BeamRadius(0.001, 2.95, 3.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", w)
+}()
+fmt.Println("example 15 done")
+func() {
+c, err := paraxial.WavefrontCurvature(2.95, 3.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", c)
+}()
+fmt.Println("example 16 done")
+func() {
+g, err := paraxial.GouyPhase(2.95, 3.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", g)
+}()
+fmt.Println("example 17 done")
+func() {
+t, err := paraxial.DivergenceHalfAngle(0.001, 1.064e-6, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", t)
+}()
+fmt.Println("example 18 done")
+func() {
+w, err := paraxial.WaistFromBeam(0.0012, 0.4, 1.064e-6, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", w)
+}()
+fmt.Println("example 19 done")
+func() {
+r, err := paraxial.RayleighRangeM2(0.001, 1.064e-6, 1.0, 1.5)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", r)
+}()
+fmt.Println("example 20 done")
+func() {
+t, err := paraxial.DivergenceHalfAngleM2(0.001, 1.064e-6, 1.0, 1.5)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", t)
+}()
+fmt.Println("example 21 done")
+func() {
+g, err := paraxial.GouyPhaseHermiteGauss(2.95, 3.0, 1, 2)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", g)
+}()
+fmt.Println("example 22 done")
+func() {
+g, err := paraxial.GouyPhaseLaguerreGauss(2.95, 3.0, 1, -2)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", g)
+}()
+fmt.Println("example 23 done")
+func() {
+m := paraxial.NewRayMatrix(1.0, 0.2, 0.0, 1.0)
+q, err := paraxial.TransformQ(m, paraxial.NewComplex(0.0, 1.0))
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", q)
+}()
+fmt.Println("example 24 done")
+func() {
+m := paraxial.NewRayMatrix(1.0, 0.2, -5.0, 0.0)
+w, err := paraxial.WaistAfterSystem(m, paraxial.NewWaist(0.001, 0.0), 1.064e-6, 1.0, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", w)
+}()
+fmt.Println("example 25 done")
+func() {
+o, err := paraxial.ModeOverlap(paraxial.NewComplex(0.0, 0.3), paraxial.NewComplex(0.05, 0.4))
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", o)
+}()
+fmt.Println("example 26 done")
+func() {
+d1, d2, err := paraxial.ModeMatchingDistances(0.0005, 0.001, 2.0, 1.064e-6, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", d1, d2)
+}()
+fmt.Println("example 27 done")
+func() {
+g, err := paraxial.GParameter(0.5, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", g)
+}()
+fmt.Println("example 28 done")
+func() {
+w, err := paraxial.CavityWaist(0.5, 1.0, 1.0, 1.064e-6)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", w)
+}()
+fmt.Println("example 29 done")
+func() {
+x, y, err := paraxial.MirrorSpotRadii(0.5, 1.0, 1.0, 1.064e-6)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", x, y)
+}()
+fmt.Println("example 30 done")
+func() {
+g, err := paraxial.GouyPhaseOnePass(0.5, 1.0, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", g)
+}()
+fmt.Println("example 31 done")
+func() {
+m := paraxial.NewRayMatrix(0.5, 1.0, -0.75, 0.5)
+s, err := paraxial.RoundTripStability(m)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", s)
+}()
+fmt.Println("example 32 done")
+func() {
+m := paraxial.NewRayMatrix(0.5, 1.0, -0.75, 0.5)
+q, err := paraxial.RoundTripQ(m)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", q)
+}()
+fmt.Println("example 33 done")
+func() {
+m := paraxial.NewRayMatrix(0.5, 1.0, -0.75, 0.5)
+g, err := paraxial.RoundTripGouy(m)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", g)
+}()
+fmt.Println("example 34 done")
+func() {
+m, err := paraxial.ThickLensMatrix(10.0, -10.0, 0.01, 1.5, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", m)
+}()
+fmt.Println("example 35 done")
+func() {
+f, err := paraxial.ThickLensFocalLength(10.0, -10.0, 0.01, 1.5, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", f)
+}()
+fmt.Println("example 36 done")
+func() {
+img, err := paraxial.ThinLensImage(0.1, 0.2)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", img)
+}()
+fmt.Println("example 37 done")
+func() {
+v, err := paraxial.AbbeNumber(1.5168, 1.5224, 1.5143)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", v)
+}()
+fmt.Println("example 38 done")
+func() {
+p, err := paraxial.PartialDispersion(1.5228, 1.5168, 1.5224, 1.5143)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", p)
+}()
+fmt.Println("example 39 done")
+func() {
+s, err := paraxial.AxialColour(0.1, 64.17)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", s)
+}()
+fmt.Println("example 40 done")
+func() {
+p1, p2, err := paraxial.AchromatPowers(10.0, 64.17, 36.37)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", p1, p2)
+}()
+fmt.Println("example 41 done")
+func() {
+s, err := paraxial.SecondarySpectrum(0.1, 0.5349, 64.17, 0.5600, 36.37)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", s)
+}()
+fmt.Println("example 42 done")
+func() {
+m := paraxial.NewRayMatrix(1.0, 0.01, -10.0, 0.9)
+c, err := paraxial.NewCardinalPoints(m, 1.0, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", c)
+}()
+fmt.Println("example 43 done")
+func() {
+m := paraxial.NewRayMatrix(1.0, 0.01, -10.0, 0.9)
+img, err := paraxial.SystemImage(m, 0.2)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", img)
+}()
+fmt.Println("example 44 done")
+func() {
+m, err := paraxial.MatrixFromCardinal(10.0, 0.003, -0.003, 1.0, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", m)
+}()
+fmt.Println("example 45 done")
+func() {
+s, err := paraxial.SurfaceSeidel(10.0, 1.0, 1.5, paraxial.NewRay(0.01, 0.0), paraxial.NewRay(0.0, 0.1))
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", s)
+}()
+fmt.Println("example 46 done")
+func() {
+marginal := paraxial.NewRay(0.01, 0.0)
+chief := paraxial.NewRay(0.0, 0.1)
+s, err := paraxial.SystemSeidel([]float64{10.0, -5.0}, []float64{1.0, 1.5, 1.0}, []float64{0.01}, marginal, chief)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", s)
+}()
+fmt.Println("example 47 done")
+func() {
+sums := paraxial.SeidelSums[float64]{Spherical: 0.1, Coma: 0.02, Astigmatism: 0.01, Petzval: 0.005, Distortion: 0.0}
+s, err := paraxial.StopShiftSeidel(sums, 0.5)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", s)
+}()
+fmt.Println("example 48 done")
+func() {
+s, err := paraxial.ThinLensSeidel(10.0, 1.5, 0.0, 0.0, 0.01, 0.001)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", s)
+}()
+fmt.Println("example 49 done")
+func() {
+x, err := paraxial.BestFormShape(1.5, 0.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", x)
+}()
+fmt.Println("example 50 done")
+func() {
+m := paraxial.NewRayMatrix(1.0, 0.1, 0.0, 1.0)
+fmt.Printf("%.6g\n", m)
+}()
+fmt.Println("example 51 done")
+func() {
+m := paraxial.RayMatrixIdentity[float64]()
+fmt.Printf("%.6g\n", m)
+}()
+fmt.Println("example 52 done")
+func() {
+r := paraxial.NewRay(0.002, 0.01)
+fmt.Printf("%.6g\n", r)
+}()
+fmt.Println("example 53 done")
+func() {
+q := paraxial.NewComplex(0.1, 0.5)
+fmt.Printf("%.6g\n", q)
+}()
+fmt.Println("example 54 done")
+func() {
+w := paraxial.NewWaist(0.001, -0.2)
+fmt.Printf("%.6g\n", w)
+}()
+fmt.Println("example 55 done")
+}
