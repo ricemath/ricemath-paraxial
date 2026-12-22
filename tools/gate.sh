@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc \
   aarch64-linux-gnu-gcc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -412,6 +412,15 @@ tar -cf - go | tar -xf - -C "$tmp"
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff
 )
 rm -rf "$tmp"
+
+step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)"
+cargo build --offline --locked $J --release -p ricemath-paraxial-capi
+mkdir -p target/java/classes target/java/test target/java/doc
+javac --release 22 -Xlint:all -Werror -d target/java/classes $(find java/src/main/java -name '*.java')
+javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/test $(find java/src/test/java -name '*.java')
+java --enable-native-access=ALL-UNNAMED -Dricemath.paraxial.lib="$PWD/target/release/libricemath_paraxial_capi.so" \
+  -Dricemath.root="$PWD" -cp target/java/classes:target/java/test com.ricemath.paraxial.AllTests
+javadoc --release 22 -Xdoclint:all -Xwerror -quiet -d target/java/doc -sourcepath java/src/main/java com.ricemath.paraxial
 
 step "Ada: optional toolchain and AUnit checks"
 bash ada/check.sh
