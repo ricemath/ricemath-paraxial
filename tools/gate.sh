@@ -420,7 +420,8 @@ javac --release 22 -Xlint:all -Werror -d target/java/classes $(find java/src/mai
 javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/test $(find java/src/test/java -name '*.java')
 java --enable-native-access=ALL-UNNAMED -Dricemath.paraxial.lib="$PWD/target/release/libricemath_paraxial_capi.so" \
   -Dricemath.root="$PWD" -cp target/java/classes:target/java/test com.ricemath.paraxial.AllTests
-javadoc --release 22 -Xdoclint:all -Xwerror -quiet -d target/java/doc -sourcepath java/src/main/java com.ricemath.paraxial
+step "Java: bundled jar replay, loader cleanup, Maven metadata and workflow"
+bash java/check.sh
 
 step "Ada: optional toolchain and AUnit checks"
 bash ada/check.sh

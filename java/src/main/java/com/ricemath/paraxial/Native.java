@@ -30,16 +30,23 @@ final class Native {
     /** Gives the file name of the C library on this system. */
     static String fileName() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        if (os.contains("win")) {
+        if (os.startsWith("windows")) {
             return "ricemath_paraxial_capi.dll";
         }
-        return os.contains("mac") ? "libricemath_paraxial_capi.dylib" : "libricemath_paraxial_capi.so";
+        return os.contains("mac") || os.contains("darwin") ? "libricemath_paraxial_capi.dylib" : "libricemath_paraxial_capi.so";
     }
-    private static String platform() {
+    static String platform() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
-        String name = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
-        return name + "-" + arch;
+        String name = os.startsWith("windows") ? "windows"
+                : os.contains("mac") || os.contains("darwin") ? "macos"
+                : os.contains("linux") ? "linux" : os.replace(' ', '-');
+        String architecture = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return name + "-" + architecture;
     }
     private static SymbolLookup tryPath(String path, String origin, List<String> failures) {
         try {
@@ -50,19 +57,46 @@ final class Native {
         }
     }
     private static SymbolLookup fromJar(List<String> failures) {
-        String resource = "native/" + platform() + "/" + fileName();
+        String resource = "/native/" + platform() + "/" + fileName();
+        Path directory = null;
+        Arena arena = null;
         try (InputStream in = Native.class.getResourceAsStream(resource)) {
             if (in == null) {
                 failures.add("the jar has no " + resource);
                 return null;
             }
-            Path file = Files.createTempFile("ricemath-paraxial-", "-" + fileName());
-            file.toFile().deleteOnExit();
-            Files.copy(in, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            return SymbolLookup.libraryLookup(file, Arena.global());
+            // createTempDirectory is owner-only on POSIX and inherits the user's ACL on Windows.
+            directory = Files.createTempDirectory("ricemath-paraxial-");
+            Path file = directory.resolve(fileName());
+            Files.copy(in, file);
+            arena = Arena.ofShared();
+            SymbolLookup loaded = SymbolLookup.libraryLookup(file, arena);
+            Arena libraryArena = arena;
+            Path folder = directory;
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                // Unload first so that Windows permits deletion of the DLL.
+                libraryArena.close();
+                removeExtraction(folder);
+            }, "ricemath-paraxial-cleanup"));
+            return loaded;
         } catch (IOException | IllegalArgumentException e) {
+            if (arena != null) {
+                arena.close();
+            }
+            if (directory != null) {
+                removeExtraction(directory);
+            }
             failures.add("the library in the jar cannot be loaded: " + e.getMessage());
             return null;
+        }
+    }
+    private static void removeExtraction(Path directory) {
+        try {
+            Files.deleteIfExists(directory.resolve(fileName()));
+            Files.deleteIfExists(directory);
+        } catch (IOException e) {
+            directory.toFile().deleteOnExit();
+            directory.resolve(fileName()).toFile().deleteOnExit();
         }
     }
     private static synchronized SymbolLookup lookup() {
