@@ -85,6 +85,8 @@ jobs:
       - name: Build one jar with all native libraries, sources and javadoc
         run: |
           test "$(find java/target/native-resources/native -type f | wc -l)" -eq 5
+          mkdir -p java/target/native-resources/META-INF
+          cp LICENSE-MIT LICENSE-APACHE NOTICE java/target/native-resources/META-INF/
           mvn --batch-mode --no-transfer-progress -f java/pom.xml package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -181,6 +183,8 @@ jobs:
           MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: |
+          mkdir -p java/target/native-resources/META-INF
+          cp LICENSE-MIT LICENSE-APACHE NOTICE java/target/native-resources/META-INF/
           export JAVA_HOME="$JAVA_HOME_25_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           # Pass settings through a pipe; no credentials are written to a settings file.

@@ -15,6 +15,8 @@ if [ "$#" -eq 0 ]; then
   esac
   mkdir -p "target/java/resources/native/$platform"
   cp "target/release/$file" "target/java/resources/native/$platform/"
+  mkdir -p target/java/resources/META-INF
+  cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
   jar --create --file target/java/ricemath-paraxial.jar -C target/java/classes . -C target/java/resources .
   jar_file=target/java/ricemath-paraxial.jar
 else
