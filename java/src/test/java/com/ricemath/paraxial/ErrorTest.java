@@ -50,10 +50,12 @@ public final class ErrorTest {
             t.check(true, "null element");
         }
         try {
-            Paraxial.systemMatrix(new Paraxial.RayMatrix[0]);
-            t.check(false, "empty system accepted");
+            Paraxial.RayMatrix[] many = new Paraxial.RayMatrix[65];
+            java.util.Arrays.fill(many, new Paraxial.RayMatrix(1.0, 0.0, 0.0, 1.0));
+            Paraxial.systemMatrix(many);
+            t.check(false, "65 elements accepted");
         } catch (ParaxialException e) {
-            t.check(e.kind() != null, "empty system kind");
+            t.check(e.kind() == ParaxialException.Kind.INVALID_INPUT, "65 elements: " + e.kind());
         }
         t.check(Paraxial.version().length() > 0, "version");
         ProcessBuilder pb = new ProcessBuilder(Path_java(), "--enable-native-access=ALL-UNNAMED",
