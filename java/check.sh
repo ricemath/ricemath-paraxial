@@ -17,7 +17,8 @@ if [ "$#" -eq 0 ]; then
   cp "target/release/$file" "target/java/resources/native/$platform/"
   mkdir -p target/java/resources/META-INF
   cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
-  jar --create --file target/java/ricemath-paraxial.jar -C target/java/classes . -C target/java/resources .
+  jar_tool=$(dirname "$(readlink -f "$(command -v javac)")")/jar
+  "$jar_tool" --create --file target/java/ricemath-paraxial.jar -C target/java/classes . -C target/java/resources .
   jar_file=target/java/ricemath-paraxial.jar
 else
   jar_file=$1
