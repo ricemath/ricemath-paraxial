@@ -1,16 +1,13 @@
 package com.ricemath.paraxial;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-
 /** Calls the library from 4 threads at once; every thread must get the single-thread results and errors. */
 public final class ThreadTest {
     private ThreadTest() {
     }
-
     /**
      * Runs the test.
      *

@@ -1,12 +1,10 @@
 package com.ricemath.paraxial;
-
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 /**
  * Lists the functions of capi/include/ricemath_paraxial.h. Each one needs a Java method (f64 and f32 form)
  * or a line "Not callable from Java:" in java/README.md that names it. Each method needs a section in the README.
@@ -14,7 +12,6 @@ import java.util.regex.Pattern;
 public final class CoverageTest {
     private CoverageTest() {
     }
-
     private static String camel(String snake) {
         String[] p = snake.split("_");
         StringBuilder b = new StringBuilder(p[0]);
@@ -23,7 +20,6 @@ public final class CoverageTest {
         }
         return b.toString();
     }
-
     private static boolean singleWidth(Method m) {
         for (Class<?> c : m.getParameterTypes()) {
             String n = c.getSimpleName();
@@ -33,7 +29,6 @@ public final class CoverageTest {
         }
         return false;
     }
-
     /**
      * Runs the test.
      *

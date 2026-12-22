@@ -1,10 +1,8 @@
 package com.ricemath.paraxial;
-
 /** Runs every test program in a fresh process and stops with a status that is not zero when one fails. */
 public final class AllTests {
     private AllTests() {
     }
-
     /**
      * Runs the tests.
      *

@@ -1,13 +1,10 @@
 package com.ricemath.paraxial;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-
 /** Checks the exception: input that the C library rejects, a null record, and a library that cannot be loaded. */
 public final class ErrorTest {
     private ErrorTest() {
     }
-
     /**
      * Runs the test. With the argument {@code probe} it only tries to load the library and prints the message.
      *
@@ -71,7 +68,6 @@ public final class ErrorTest {
                 && output.contains(Native.fileName()), "load message: " + output);
         System.exit(t.finish());
     }
-
     private static String Path_java() {
         return java.nio.file.Path.of(System.getProperty("java.home"), "bin", "java").toString();
     }

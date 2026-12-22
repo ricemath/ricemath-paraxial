@@ -1,14 +1,11 @@
 package com.ricemath.paraxial;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-
 /** Calls each function of the library with a flat array of numbers (generated from the C header). */
 final class Calls {
     private Calls() {
     }
-
     /** The function names. */
     static final List<String> NAMES = List.of("propagation", "thin_lens", "curved_mirror", "curved_interface", "compose", "trace_ray", "determinant", "rayleigh_range", "beam_radius", "wavefront_curvature", "gouy_phase", "divergence_half_angle", "waist_from_beam", "transform_q", "waist_after_system", "g_parameter", "cavity_waist", "gouy_phase_one_pass", "thick_lens_matrix", "thick_lens_focal_length", "thin_lens_image", "cardinal_points", "surface_seidel", "grin_medium", "real_refract", "real_transfer", "abbe_number", "partial_dispersion", "axial_colour", "secondary_spectrum", "stop_shift_seidel", "thin_lens_seidel", "best_form_shape", "mode_overlap", "system_image", "matrix_from_cardinal", "round_trip_stability", "round_trip_q", "round_trip_gouy", "rayleigh_range_m2", "divergence_half_angle_m2", "gouy_phase_hermite_gauss", "gouy_phase_laguerre_gauss", "matrix_power", "mirror_spot_radii", "mode_matching_distances", "achromat_powers", "system_seidel", "system_matrix");
     /** The result field names of each function. */
@@ -111,7 +108,6 @@ final class Calls {
         Map.entry("achromat_powers", new double[] {0.5, 40.0, 60.0}),
         Map.entry("system_seidel", new double[] {0.02, -0.03, 1.0, 1.5, 1.0, 0.4, 1.0, 0.0, 0.1, 0.05}),
         Map.entry("system_matrix", new double[] {1.0, 0.5, -2.0, 0.0, 1.0, 0.5, -2.0, 0.0}));
-
     /**
      * Calls one function. The layout of {@code a}: the arguments in order; a record spread out; a slice as its elements.
      * For systemSeidel: curvatures, indices, gaps, marginal ray, chief ray.

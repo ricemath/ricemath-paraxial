@@ -1,16 +1,13 @@
 package com.ricemath.paraxial;
-
 /** Runs the two examples of java/README.md and checks that the page shows the output that they give. */
 public final class ReadmeExampleTest {
     private ReadmeExampleTest() {
     }
-
     static String example() {
         Paraxial.RayMatrix lens = new Paraxial.RayMatrix(1.0, 0.0, -10.0, 1.0);
         Paraxial.Complex q = Paraxial.transformQ(lens, new Paraxial.Complex(0.0, 1.0));
         return String.format("transformQ: %.10g %.10g%n", q.re(), q.im());
     }
-
     static String errorExample() {
         StringBuilder out = new StringBuilder();
         try {
@@ -23,7 +20,6 @@ public final class ReadmeExampleTest {
         }
         return out.toString();
     }
-
     /**
      * Runs the test.
      *

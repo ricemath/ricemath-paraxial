@@ -1,41 +1,34 @@
 package com.ricemath.paraxial;
-
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.util.Objects;
-
 /** Copies Java arrays and records to and from native memory. */
 final class Codec {
     private Codec() {
     }
-
     static MemorySegment pack(Arena arena, double[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 8L * v.length), 8);
         MemorySegment.copy(v, 0, s, ValueLayout.JAVA_DOUBLE, 0, v.length);
         return s;
     }
-
     static MemorySegment pack(Arena arena, float[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 4L * v.length), 8);
         MemorySegment.copy(v, 0, s, ValueLayout.JAVA_FLOAT, 0, v.length);
         return s;
     }
-
     static Paraxial.AchromatPowers unpackAchromatPowers(MemorySegment s) {
         return new Paraxial.AchromatPowers(
             s.get(ValueLayout.JAVA_DOUBLE, 0),
             s.get(ValueLayout.JAVA_DOUBLE, 8));
     }
-
     static Paraxial.AchromatPowersF32 unpackAchromatPowersF32(MemorySegment s) {
         return new Paraxial.AchromatPowersF32(
             s.get(ValueLayout.JAVA_FLOAT, 0),
             s.get(ValueLayout.JAVA_FLOAT, 4));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.CardinalPoints v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(56, 8);
@@ -48,7 +41,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_DOUBLE, 48, v.backNodalPoint());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.CardinalPoints[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 56L * v.length), 8);
@@ -64,7 +56,6 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.CardinalPoints unpackCardinalPoints(MemorySegment s) {
         return new Paraxial.CardinalPoints(
             s.get(ValueLayout.JAVA_DOUBLE, 0),
@@ -75,7 +66,6 @@ final class Codec {
             s.get(ValueLayout.JAVA_DOUBLE, 40),
             s.get(ValueLayout.JAVA_DOUBLE, 48));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.CardinalPointsF32 v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(28, 8);
@@ -88,7 +78,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_FLOAT, 24, v.backNodalPoint());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.CardinalPointsF32[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 28L * v.length), 8);
@@ -104,7 +93,6 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.CardinalPointsF32 unpackCardinalPointsF32(MemorySegment s) {
         return new Paraxial.CardinalPointsF32(
             s.get(ValueLayout.JAVA_FLOAT, 0),
@@ -115,7 +103,6 @@ final class Codec {
             s.get(ValueLayout.JAVA_FLOAT, 20),
             s.get(ValueLayout.JAVA_FLOAT, 24));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.Complex v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(16, 8);
@@ -123,7 +110,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_DOUBLE, 8, v.im());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.Complex[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 16L * v.length), 8);
@@ -134,13 +120,11 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.Complex unpackComplex(MemorySegment s) {
         return new Paraxial.Complex(
             s.get(ValueLayout.JAVA_DOUBLE, 0),
             s.get(ValueLayout.JAVA_DOUBLE, 8));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.ComplexF32 v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(8, 8);
@@ -148,7 +132,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_FLOAT, 4, v.im());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.ComplexF32[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 8L * v.length), 8);
@@ -159,13 +142,11 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.ComplexF32 unpackComplexF32(MemorySegment s) {
         return new Paraxial.ComplexF32(
             s.get(ValueLayout.JAVA_FLOAT, 0),
             s.get(ValueLayout.JAVA_FLOAT, 4));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.Image v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(16, 8);
@@ -173,7 +154,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_DOUBLE, 8, v.magnification());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.Image[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 16L * v.length), 8);
@@ -184,13 +164,11 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.Image unpackImage(MemorySegment s) {
         return new Paraxial.Image(
             s.get(ValueLayout.JAVA_DOUBLE, 0),
             s.get(ValueLayout.JAVA_DOUBLE, 8));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.ImageF32 v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(8, 8);
@@ -198,7 +176,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_FLOAT, 4, v.magnification());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.ImageF32[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 8L * v.length), 8);
@@ -209,37 +186,31 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.ImageF32 unpackImageF32(MemorySegment s) {
         return new Paraxial.ImageF32(
             s.get(ValueLayout.JAVA_FLOAT, 0),
             s.get(ValueLayout.JAVA_FLOAT, 4));
     }
-
     static Paraxial.MirrorSpotRadii unpackMirrorSpotRadii(MemorySegment s) {
         return new Paraxial.MirrorSpotRadii(
             s.get(ValueLayout.JAVA_DOUBLE, 0),
             s.get(ValueLayout.JAVA_DOUBLE, 8));
     }
-
     static Paraxial.MirrorSpotRadiiF32 unpackMirrorSpotRadiiF32(MemorySegment s) {
         return new Paraxial.MirrorSpotRadiiF32(
             s.get(ValueLayout.JAVA_FLOAT, 0),
             s.get(ValueLayout.JAVA_FLOAT, 4));
     }
-
     static Paraxial.ModeMatchingDistances unpackModeMatchingDistances(MemorySegment s) {
         return new Paraxial.ModeMatchingDistances(
             s.get(ValueLayout.JAVA_DOUBLE, 0),
             s.get(ValueLayout.JAVA_DOUBLE, 8));
     }
-
     static Paraxial.ModeMatchingDistancesF32 unpackModeMatchingDistancesF32(MemorySegment s) {
         return new Paraxial.ModeMatchingDistancesF32(
             s.get(ValueLayout.JAVA_FLOAT, 0),
             s.get(ValueLayout.JAVA_FLOAT, 4));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.Ray v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(16, 8);
@@ -247,7 +218,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_DOUBLE, 8, v.slope());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.Ray[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 16L * v.length), 8);
@@ -258,13 +228,11 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.Ray unpackRay(MemorySegment s) {
         return new Paraxial.Ray(
             s.get(ValueLayout.JAVA_DOUBLE, 0),
             s.get(ValueLayout.JAVA_DOUBLE, 8));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.RayF32 v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(8, 8);
@@ -272,7 +240,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_FLOAT, 4, v.slope());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.RayF32[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 8L * v.length), 8);
@@ -283,13 +250,11 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.RayF32 unpackRayF32(MemorySegment s) {
         return new Paraxial.RayF32(
             s.get(ValueLayout.JAVA_FLOAT, 0),
             s.get(ValueLayout.JAVA_FLOAT, 4));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.RayMatrix v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(32, 8);
@@ -299,7 +264,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_DOUBLE, 24, v.d());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.RayMatrix[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 32L * v.length), 8);
@@ -312,7 +276,6 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.RayMatrix unpackRayMatrix(MemorySegment s) {
         return new Paraxial.RayMatrix(
             s.get(ValueLayout.JAVA_DOUBLE, 0),
@@ -320,7 +283,6 @@ final class Codec {
             s.get(ValueLayout.JAVA_DOUBLE, 16),
             s.get(ValueLayout.JAVA_DOUBLE, 24));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.RayMatrixF32 v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(16, 8);
@@ -330,7 +292,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_FLOAT, 12, v.d());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.RayMatrixF32[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 16L * v.length), 8);
@@ -343,7 +304,6 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.RayMatrixF32 unpackRayMatrixF32(MemorySegment s) {
         return new Paraxial.RayMatrixF32(
             s.get(ValueLayout.JAVA_FLOAT, 0),
@@ -351,7 +311,6 @@ final class Codec {
             s.get(ValueLayout.JAVA_FLOAT, 8),
             s.get(ValueLayout.JAVA_FLOAT, 12));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.SeidelSums v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(40, 8);
@@ -362,7 +321,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_DOUBLE, 32, v.distortion());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.SeidelSums[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 40L * v.length), 8);
@@ -376,7 +334,6 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.SeidelSums unpackSeidelSums(MemorySegment s) {
         return new Paraxial.SeidelSums(
             s.get(ValueLayout.JAVA_DOUBLE, 0),
@@ -385,7 +342,6 @@ final class Codec {
             s.get(ValueLayout.JAVA_DOUBLE, 24),
             s.get(ValueLayout.JAVA_DOUBLE, 32));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.SeidelSumsF32 v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(20, 8);
@@ -396,7 +352,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_FLOAT, 16, v.distortion());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.SeidelSumsF32[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 20L * v.length), 8);
@@ -410,7 +365,6 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.SeidelSumsF32 unpackSeidelSumsF32(MemorySegment s) {
         return new Paraxial.SeidelSumsF32(
             s.get(ValueLayout.JAVA_FLOAT, 0),
@@ -419,7 +373,6 @@ final class Codec {
             s.get(ValueLayout.JAVA_FLOAT, 12),
             s.get(ValueLayout.JAVA_FLOAT, 16));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.Waist v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(16, 8);
@@ -427,7 +380,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_DOUBLE, 8, v.position());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.Waist[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 16L * v.length), 8);
@@ -438,13 +390,11 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.Waist unpackWaist(MemorySegment s) {
         return new Paraxial.Waist(
             s.get(ValueLayout.JAVA_DOUBLE, 0),
             s.get(ValueLayout.JAVA_DOUBLE, 8));
     }
-
     static MemorySegment pack(Arena arena, Paraxial.WaistF32 v) {
         Objects.requireNonNull(v, "record");
         MemorySegment s = arena.allocate(8, 8);
@@ -452,7 +402,6 @@ final class Codec {
         s.set(ValueLayout.JAVA_FLOAT, 4, v.position());
         return s;
     }
-
     static MemorySegment pack(Arena arena, Paraxial.WaistF32[] v) {
         Objects.requireNonNull(v, "array");
         MemorySegment s = arena.allocate(Math.max(8L, 8L * v.length), 8);
@@ -463,11 +412,9 @@ final class Codec {
         }
         return s;
     }
-
     static Paraxial.WaistF32 unpackWaistF32(MemorySegment s) {
         return new Paraxial.WaistF32(
             s.get(ValueLayout.JAVA_FLOAT, 0),
             s.get(ValueLayout.JAVA_FLOAT, 4));
     }
-
 }

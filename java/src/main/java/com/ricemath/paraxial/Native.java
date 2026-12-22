@@ -1,5 +1,4 @@
 package com.ricemath.paraxial;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.foreign.Arena;
@@ -18,7 +17,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
-
 /** Loads the C library and calls its functions. Nothing is kept after a call. */
 @SuppressWarnings("restricted")
 final class Native {
@@ -27,10 +25,8 @@ final class Native {
     private static final long DETAIL_SIZE = 208;
     private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private static SymbolLookup lookup;
-
     private Native() {
     }
-
     /** Gives the file name of the C library on this system. */
     static String fileName() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
@@ -39,14 +35,12 @@ final class Native {
         }
         return os.contains("mac") ? "libricemath_paraxial_capi.dylib" : "libricemath_paraxial_capi.so";
     }
-
     private static String platform() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
         String name = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
         return name + "-" + arch;
     }
-
     private static SymbolLookup tryPath(String path, String origin, List<String> failures) {
         try {
             return SymbolLookup.libraryLookup(Path.of(path), Arena.global());
@@ -55,7 +49,6 @@ final class Native {
             return null;
         }
     }
-
     private static SymbolLookup fromJar(List<String> failures) {
         String resource = "native/" + platform() + "/" + fileName();
         try (InputStream in = Native.class.getResourceAsStream(resource)) {
@@ -72,7 +65,6 @@ final class Native {
             return null;
         }
     }
-
     private static synchronized SymbolLookup lookup() {
         if (lookup != null) {
             return lookup;
@@ -105,7 +97,6 @@ final class Native {
         lookup = found;
         return found;
     }
-
     private static MemoryLayout layoutOf(Object arg) {
         if (arg instanceof Double) {
             return ValueLayout.JAVA_DOUBLE;
@@ -118,7 +109,6 @@ final class Native {
         }
         return ValueLayout.ADDRESS;
     }
-
     private static MethodHandle create(String name, Object[] args) {
         MemoryLayout[] layouts = new MemoryLayout[args.length];
         for (int i = 0; i < args.length; i++) {
@@ -128,7 +118,6 @@ final class Native {
                 () -> ParaxialException.load("the C library has no symbol " + name));
         return Linker.nativeLinker().downcallHandle(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
     }
-
     private static int invokeInt(String name, Object[] args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, n -> create(n, args));
         try {
@@ -139,7 +128,6 @@ final class Native {
             throw new IllegalStateException(t);
         }
     }
-
     /** Calls a function of the C library. The detail pointer goes last. Throws when the status is not zero. */
     static void call(Arena arena, String name, Object... args) {
         Object[] all = java.util.Arrays.copyOf(args, args.length + 1);
@@ -150,11 +138,9 @@ final class Native {
             throw error(status, detail);
         }
     }
-
     private static String text(MemorySegment detail, long offset, long size) {
         return detail.asSlice(offset, size).getString(0);
     }
-
     private static ParaxialException error(int status, MemorySegment d) {
         int number = invokeInt("rm_paraxial_error_kind", new Object[] {status});
         ParaxialException.Kind kind = switch (number) {
@@ -170,7 +156,6 @@ final class Native {
                 d.get(ValueLayout.JAVA_DOUBLE, 32), d.get(ValueLayout.JAVA_DOUBLE, 40),
                 text(d, 48, 32), text(d, 80, 128));
     }
-
     static String version() {
         try {
             MemorySegment symbol = lookup().find("rm_paraxial_version").orElseThrow(
@@ -185,5 +170,4 @@ final class Native {
             throw new IllegalStateException(t);
         }
     }
-
 }

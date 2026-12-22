@@ -1,10 +1,8 @@
 package com.ricemath.paraxial;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 /**
  * Replays the fixtures of tests/fixtures (f64 and f32) through the Java methods.
  * Each result must agree with the oracle value within k * eps * scale, as in the other bindings,
@@ -14,7 +12,6 @@ import java.util.Map;
 public final class ReplayTest {
     private ReplayTest() {
     }
-
     /**
      * Runs the test.
      *
@@ -35,7 +32,6 @@ public final class ReplayTest {
         samples(t);
         System.exit(t.finish());
     }
-
     private static void replay(Support t, boolean f32, Map<String, Integer> rows) {
         String file = f32 ? "tests/fixtures/values_f32.tsv" : "tests/fixtures/values.tsv";
         double eps = f32 ? Math.scalb(1.0, -23) : Math.scalb(1.0, -52);
@@ -88,7 +84,6 @@ public final class ReplayTest {
             }
         }
     }
-
     private static void checkError(Support t, String at, String want, ParaxialException e) {
         if (e == null) {
             t.check(false, at + " expected error " + want);
@@ -100,7 +95,6 @@ public final class ReplayTest {
                     at + " expected " + want + ", got " + e.getMessage());
         }
     }
-
     private static void samples(Support t) {
         List<String> worked = new ArrayList<>();
         List<String> failed = new ArrayList<>();
