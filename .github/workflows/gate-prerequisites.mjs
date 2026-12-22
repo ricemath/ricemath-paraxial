@@ -320,6 +320,7 @@ const providers = {
   ruff: 'ruff', tsc: 'typescript', gofumpt: 'mvdan.cc/gofumpt',
   goimports: 'golang.org/x/tools/cmd/goimports', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
   'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
+  java: 'openjdk-22-jdk', javac: 'openjdk-22-jdk', javadoc: 'openjdk-22-jdk',
 };
 // These commands come from Ubuntu 24.04, not from language package installers.
 const runnerTools = new Set([
