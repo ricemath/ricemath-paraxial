@@ -21,7 +21,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("C", BASE + "docs/c-api.md"),
         ("R", BASE + "r/README.md"),
         ("Perl", BASE + "docs/perl.md"),
-        ("Java (under construction)", UC + "java"),
+        ("Java", BASE + "java/README.md"),
         ("Ada", BASE + "docs/ada.md"),
         ("Kotlin (under construction)", UC + "kotlin"),
         ("Fortran (under construction)", UC + "fortran"),

@@ -26,15 +26,25 @@ public final class ParaxialException extends RuntimeException {
         LIBRARY_NOT_FOUND
     }
 
+    /** The value that the accessor of the same name gives. */
     private final Kind kind;
+    /** The value that the accessor of the same name gives. */
     private final int position;
+    /** The value that the accessor of the same name gives. */
     private final String field;
+    /** The value that the accessor of the same name gives. */
     private final String reason;
+    /** The value that the accessor of the same name gives. */
     private final long expected;
+    /** The value that the accessor of the same name gives. */
     private final long found;
+    /** The value that the accessor of the same name gives. */
     private final long index;
+    /** The value that the accessor of the same name gives. */
     private final double expectedValue;
+    /** The value that the accessor of the same name gives. */
     private final double foundValue;
+    /** The value that the accessor of the same name gives. */
     private final int set;
 
     ParaxialException(Kind kind, int position, int set, long expected, long found, long index,
