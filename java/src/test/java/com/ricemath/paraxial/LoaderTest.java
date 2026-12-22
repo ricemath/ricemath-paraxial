@@ -6,6 +6,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
 
 /** Checks bundled loading, extraction cleanup, and an absent platform in fresh processes. */
 public final class LoaderTest {
@@ -27,7 +29,31 @@ public final class LoaderTest {
             return;
         }
         Support t = new Support("LoaderTest");
-        for (boolean missing : new boolean[] {false, true}) {
+        String os = System.getProperty("os.name");
+        String arch = System.getProperty("os.arch");
+        try {
+            for (String system : List.of("Linux", "Mac OS X", "Darwin", "Windows 11", "FreeBSD")) {
+                System.setProperty("os.name", system);
+                String expected = switch (system) {
+                    case "Linux" -> "linux";
+                    case "Mac OS X", "Darwin" -> "macos";
+                    case "Windows 11" -> "windows";
+                    default -> "freebsd";
+                };
+                for (String architecture : List.of("amd64", "x86_64", "arm64", "aarch64")) {
+                    System.setProperty("os.arch", architecture);
+                    String suffix = architecture.equals("amd64") || architecture.equals("x86_64")
+                            ? "x86_64" : "aarch64";
+                    t.check(Native.platform().equals(expected + "-" + suffix), "platform alias");
+                }
+            }
+        } finally {
+            System.setProperty("os.name", os);
+            System.setProperty("os.arch", arch);
+        }
+        for (int scenario = 0; scenario < 3; scenario++) {
+            boolean missing = scenario == 1;
+            boolean corrupt = scenario == 2;
             Path directory = Files.createTempDirectory("paraxial-loader-test-");
             try {
                 List<String> command = new ArrayList<>(List.of(
@@ -37,7 +63,17 @@ public final class LoaderTest {
                 if (missing) {
                     command.add("-Dos.arch=absent-architecture");
                 }
-                command.addAll(List.of("-cp", System.getProperty("java.class.path"),
+                String classpath = System.getProperty("java.class.path");
+                Path invalid = directory.resolve("invalid.jar");
+                if (corrupt) {
+                    try (JarOutputStream jar = new JarOutputStream(Files.newOutputStream(invalid))) {
+                        jar.putNextEntry(new JarEntry("native/" + Native.platform() + "/" + Native.fileName()));
+                        jar.write(new byte[] {0});
+                        jar.closeEntry();
+                    }
+                    classpath = invalid + java.io.File.pathSeparator + classpath;
+                }
+                command.addAll(List.of("-cp", classpath,
                         LoaderTest.class.getName(), "probe"));
                 ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true);
                 for (String key : List.of(Native.ENVIRONMENT, "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH",
@@ -54,9 +90,13 @@ public final class LoaderTest {
                 if (missing) {
                     t.check(process.exitValue() == 2 && output.contains("absent-architecture")
                             && output.contains(Native.PROPERTY), "missing platform: " + output);
+                } else if (corrupt) {
+                    t.check(process.exitValue() == 2 && output.contains("cannot be loaded"),
+                            "invalid bundled library: " + output);
                 } else {
                     t.check(process.exitValue() == 0 && output.contains("loaded "), "jar load: " + output);
                 }
+                Files.deleteIfExists(invalid);
                 try (var files = Files.list(directory)) {
                     t.check(files.findAny().isEmpty(), "extraction removed after process exit");
                 }
