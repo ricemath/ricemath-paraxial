@@ -1,0 +1,129 @@
+# Platform wheels of pyrmathparaxial (python/), built with maturin: each wheel holds the pyo3 module
+# pyrmathparaxial._native_pyo3 (abi3, CPython 3.11 and later) and the ctypes layer with the C library
+# of capi/ in pyrmathparaxial/_lib/.
+# It builds the wheels and publishes them on a `py-v*` tag (PyPI trusted publishing, job `publish`).
+# Publishing needs no token and no secret; see docs/python-release.md.
+# Action pins: owner-verified 2026-12-07 with git ls-remote.
+name: wheels
+
+on:
+  push:
+    tags: ["py-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+            library: libricemath_paraxial_capi.so
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+            library: libricemath_paraxial_capi.so
+          - os: macos-15-intel
+            arch: x86_64
+            library: libricemath_paraxial_capi.dylib
+          - os: macos-15
+            arch: arm64
+            library: libricemath_paraxial_capi.dylib
+          - os: windows-2022
+            arch: AMD64
+            library: ricemath_paraxial_capi.dll
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # The ctypes layer: the release C library and the licence files go into python/ before
+      # maturin packs the wheel. The fixture results feed the replay test below.
+      - name: C library, licence files and fixture results
+        run: |
+          cargo build --release --locked -p ricemath-paraxial-capi
+          mkdir -p python/pyrmathparaxial/_lib target/python
+          cp "target/release/${{ matrix.library }}" python/pyrmathparaxial/_lib/
+          cp LICENSE-MIT LICENSE-APACHE python/
+          cargo run --locked --quiet -p ricemath-paraxial-wasm --example fixture_results \
+            > target/python/fixture_results.tsv
+      # Linux: manylinux_2_28 container; the C library above is built on the runner, so it is
+      # checked with the auditwheel step of maturin. macOS and Windows build on the runner.
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          command: build
+          args: --release --locked --out ../wheelhouse
+          manylinux: "2_28"
+          before-script-linux: |
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            source "$HOME/.cargo/env"
+            cargo build --release --locked -p ricemath-paraxial-capi --manifest-path ../Cargo.toml
+            cp ../target/release/libricemath_paraxial_capi.so pyrmathparaxial/_lib/
+      # The replay test, against the installed wheel and through the pyo3 module.
+      - name: Install the wheel and replay the fixtures through pyo3
+        run: |
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python.exe ]; then PY=wheel-venv/Scripts/python.exe; else PY=wheel-venv/bin/python; fi
+          "$PY" -m pip install --quiet pytest
+          "$PY" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathparaxial
+          mkdir -p wheel-run
+          cd wheel-run
+          PYRMATHPARAXIAL_REQUIRE_PYO3=1 RICEMATH_PARAXIAL_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" \
+            "../$PY" -m pytest -q -p no:cacheprovider --rootdir . "$GITHUB_WORKSPACE/python/tests/test_replay.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: publish to PyPI
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathparaxial
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: Check the version against the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          expected="${TAG#py-v}"
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' python/pyproject.toml | head -n 1)
+          if [ "$version" != "$expected" ]; then
+            echo "python/pyproject.toml version is '$version', the tag asks for '$expected'" >&2
+            exit 1
+          fi
+      - name: Check the file names in dist
+        run: |
+          count=0
+          for file in dist/*; do
+            count=$((count + 1))
+            case "$(basename "$file")" in
+              pyrmathparaxial-*) ;;
+              *) echo "not a pyrmathparaxial file: $file" >&2; exit 1 ;;
+            esac
+          done
+          [ "$count" -gt 0 ] || { echo "dist is empty" >&2; exit 1; }
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist
