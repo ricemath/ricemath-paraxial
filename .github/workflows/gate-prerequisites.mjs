@@ -10,7 +10,7 @@ const gatePath = resolve('tools/gate.sh');
 const gate = readFileSync(gatePath, 'utf8');
 const tools = [
   'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'java', 'javac', 'javadoc', 'mh_lint', 'mh_metric', 'mh_style',
+  'gofumpt', 'goimports', 'golangci-lint', 'java', 'javac', 'javadoc', 'jar', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
   'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
 ];
@@ -320,7 +320,7 @@ const providers = {
   ruff: 'ruff', tsc: 'typescript', gofumpt: 'mvdan.cc/gofumpt',
   goimports: 'golang.org/x/tools/cmd/goimports', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
   'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
-  java: 'openjdk-22-jdk', javac: 'openjdk-22-jdk', javadoc: 'openjdk-22-jdk',
+  java: 'openjdk-22-jdk', javac: 'openjdk-22-jdk', javadoc: 'openjdk-22-jdk', jar: 'openjdk-22-jdk',
 };
 // These commands come from Ubuntu 24.04, not from language package installers.
 const runnerTools = new Set([
