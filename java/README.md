@@ -15,24 +15,36 @@ It has no JNI code and no other package.
 
 ## Install
 
-You need Java 22 or later and the C library `ricemath_paraxial_capi`.
-Build the C library and the Java package from a checkout of the repository:
+You need Java 22 or later. The jar includes the C library; no separate native installation is needed.
 
-```sh
-git clone https://github.com/ricemath/ricemath-paraxial.git
-cd ricemath-paraxial
-cargo build --release -p ricemath-paraxial-capi
-mkdir -p out
-javac --release 22 -d out $(find java/src/main/java -name '*.java')
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-paraxial</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Run your program with native access on and tell Java where the C library is:
+Gradle:
+
+```groovy
+implementation("com.ricemath:ricemath-paraxial:0.1.2")
+```
+
+The release jar supports Linux x86_64 and aarch64, macOS x86_64 and aarch64, and Windows x86_64.
+Windows aarch64 is not included in the current C release matrix.
+Enable native access when running your program:
 
 ```sh
-java --enable-native-access=ALL-UNNAMED \
-  -Dricemath.paraxial.lib=target/release/libricemath_paraxial_capi.so \
-  -cp out MyProgram
+java --enable-native-access=ALL-UNNAMED -cp ricemath-paraxial-0.1.2.jar:. MyProgram
 ```
+
+The loader extracts `native/<os>-<arch>/<file>` into a private temporary directory for the process.
+It unloads and removes the extracted file and directory at normal process shutdown.
+A forced process termination can leave the temporary directory behind.
+To use your own C library, set `-Dricemath.paraxial.lib=/absolute/path/to/library`.
 
 The package looks for the C library in this order:
 
