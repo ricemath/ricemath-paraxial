@@ -188,7 +188,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(32, 8);
             Native.call(arena, "rm_paraxial_propagation", distance, out);
-            return Codec.unpackRayMatrix(out);
+            return Codec.unpack(out, RayMatrix.class);
         }
     }
     /**
@@ -200,7 +200,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_propagation_f32", distance, out);
-            return Codec.unpackRayMatrixF32(out);
+            return Codec.unpack(out, RayMatrixF32.class);
         }
     }
     /**
@@ -212,7 +212,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(32, 8);
             Native.call(arena, "rm_paraxial_thin_lens", focalLength, out);
-            return Codec.unpackRayMatrix(out);
+            return Codec.unpack(out, RayMatrix.class);
         }
     }
     /**
@@ -224,7 +224,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_thin_lens_f32", focalLength, out);
-            return Codec.unpackRayMatrixF32(out);
+            return Codec.unpack(out, RayMatrixF32.class);
         }
     }
     /**
@@ -236,7 +236,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(32, 8);
             Native.call(arena, "rm_paraxial_curved_mirror", curvature, out);
-            return Codec.unpackRayMatrix(out);
+            return Codec.unpack(out, RayMatrix.class);
         }
     }
     /**
@@ -248,7 +248,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_curved_mirror_f32", curvature, out);
-            return Codec.unpackRayMatrixF32(out);
+            return Codec.unpack(out, RayMatrixF32.class);
         }
     }
     /**
@@ -262,7 +262,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(32, 8);
             Native.call(arena, "rm_paraxial_curved_interface", curvature, indexBefore, indexAfter, out);
-            return Codec.unpackRayMatrix(out);
+            return Codec.unpack(out, RayMatrix.class);
         }
     }
     /**
@@ -276,7 +276,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_curved_interface_f32", curvature, indexBefore, indexAfter, out);
-            return Codec.unpackRayMatrixF32(out);
+            return Codec.unpack(out, RayMatrixF32.class);
         }
     }
     /**
@@ -289,7 +289,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(32, 8);
             Native.call(arena, "rm_paraxial_compose", Codec.pack(arena, second), Codec.pack(arena, first), out);
-            return Codec.unpackRayMatrix(out);
+            return Codec.unpack(out, RayMatrix.class);
         }
     }
     /**
@@ -302,7 +302,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_compose_f32", Codec.pack(arena, second), Codec.pack(arena, first), out);
-            return Codec.unpackRayMatrixF32(out);
+            return Codec.unpack(out, RayMatrixF32.class);
         }
     }
     /**
@@ -315,7 +315,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_trace_ray", Codec.pack(arena, m), Codec.pack(arena, ray), out);
-            return Codec.unpackRay(out);
+            return Codec.unpack(out, Ray.class);
         }
     }
     /**
@@ -328,7 +328,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_trace_ray_f32", Codec.pack(arena, m), Codec.pack(arena, ray), out);
-            return Codec.unpackRayF32(out);
+            return Codec.unpack(out, RayF32.class);
         }
     }
     /**
@@ -503,7 +503,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_waist_from_beam", beamRadius, curvature, wavelength, index, out);
-            return Codec.unpackWaist(out);
+            return Codec.unpack(out, Waist.class);
         }
     }
     /**
@@ -518,7 +518,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_waist_from_beam_f32", beamRadius, curvature, wavelength, index, out);
-            return Codec.unpackWaistF32(out);
+            return Codec.unpack(out, WaistF32.class);
         }
     }
     /**
@@ -531,7 +531,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_transform_q", Codec.pack(arena, m), Codec.pack(arena, q), out);
-            return Codec.unpackComplex(out);
+            return Codec.unpack(out, Complex.class);
         }
     }
     /**
@@ -544,7 +544,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_transform_q_f32", Codec.pack(arena, m), Codec.pack(arena, q), out);
-            return Codec.unpackComplexF32(out);
+            return Codec.unpack(out, ComplexF32.class);
         }
     }
     /**
@@ -560,7 +560,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_waist_after_system", Codec.pack(arena, m), Codec.pack(arena, waist), wavelength, indexIn, indexOut, out);
-            return Codec.unpackWaist(out);
+            return Codec.unpack(out, Waist.class);
         }
     }
     /**
@@ -576,7 +576,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_waist_after_system_f32", Codec.pack(arena, m), Codec.pack(arena, waist), wavelength, indexIn, indexOut, out);
-            return Codec.unpackWaistF32(out);
+            return Codec.unpack(out, WaistF32.class);
         }
     }
     /**
@@ -617,7 +617,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_cavity_waist", length, curvature1, curvature2, wavelength, out);
-            return Codec.unpackWaist(out);
+            return Codec.unpack(out, Waist.class);
         }
     }
     /**
@@ -632,7 +632,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_cavity_waist_f32", length, curvature1, curvature2, wavelength, out);
-            return Codec.unpackWaistF32(out);
+            return Codec.unpack(out, WaistF32.class);
         }
     }
     /**
@@ -676,7 +676,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(32, 8);
             Native.call(arena, "rm_paraxial_thick_lens_matrix", curvature1, curvature2, thickness, lensIndex, mediumIndex, out);
-            return Codec.unpackRayMatrix(out);
+            return Codec.unpack(out, RayMatrix.class);
         }
     }
     /**
@@ -692,7 +692,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_thick_lens_matrix_f32", curvature1, curvature2, thickness, lensIndex, mediumIndex, out);
-            return Codec.unpackRayMatrixF32(out);
+            return Codec.unpack(out, RayMatrixF32.class);
         }
     }
     /**
@@ -737,7 +737,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_thin_lens_image", focalLength, objectDistance, out);
-            return Codec.unpackImage(out);
+            return Codec.unpack(out, Image.class);
         }
     }
     /**
@@ -750,7 +750,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_thin_lens_image_f32", focalLength, objectDistance, out);
-            return Codec.unpackImageF32(out);
+            return Codec.unpack(out, ImageF32.class);
         }
     }
     /**
@@ -764,7 +764,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(56, 8);
             Native.call(arena, "rm_paraxial_cardinal_points", Codec.pack(arena, m), indexIn, indexOut, out);
-            return Codec.unpackCardinalPoints(out);
+            return Codec.unpack(out, CardinalPoints.class);
         }
     }
     /**
@@ -778,7 +778,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(28, 8);
             Native.call(arena, "rm_paraxial_cardinal_points_f32", Codec.pack(arena, m), indexIn, indexOut, out);
-            return Codec.unpackCardinalPointsF32(out);
+            return Codec.unpack(out, CardinalPointsF32.class);
         }
     }
     /**
@@ -794,7 +794,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(40, 8);
             Native.call(arena, "rm_paraxial_surface_seidel", curvature, indexBefore, indexAfter, Codec.pack(arena, marginal), Codec.pack(arena, chief), out);
-            return Codec.unpackSeidelSums(out);
+            return Codec.unpack(out, SeidelSums.class);
         }
     }
     /**
@@ -810,7 +810,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(20, 8);
             Native.call(arena, "rm_paraxial_surface_seidel_f32", curvature, indexBefore, indexAfter, Codec.pack(arena, marginal), Codec.pack(arena, chief), out);
-            return Codec.unpackSeidelSumsF32(out);
+            return Codec.unpack(out, SeidelSumsF32.class);
         }
     }
     /**
@@ -823,7 +823,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(32, 8);
             Native.call(arena, "rm_paraxial_grin_medium", length, gradient, out);
-            return Codec.unpackRayMatrix(out);
+            return Codec.unpack(out, RayMatrix.class);
         }
     }
     /**
@@ -836,7 +836,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_grin_medium_f32", length, gradient, out);
-            return Codec.unpackRayMatrixF32(out);
+            return Codec.unpack(out, RayMatrixF32.class);
         }
     }
     /**
@@ -851,7 +851,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_real_refract", curvature, indexBefore, indexAfter, Codec.pack(arena, ray), out);
-            return Codec.unpackRay(out);
+            return Codec.unpack(out, Ray.class);
         }
     }
     /**
@@ -866,7 +866,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_real_refract_f32", curvature, indexBefore, indexAfter, Codec.pack(arena, ray), out);
-            return Codec.unpackRayF32(out);
+            return Codec.unpack(out, RayF32.class);
         }
     }
     /**
@@ -879,7 +879,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_real_transfer", distance, Codec.pack(arena, ray), out);
-            return Codec.unpackRay(out);
+            return Codec.unpack(out, Ray.class);
         }
     }
     /**
@@ -892,7 +892,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_real_transfer_f32", distance, Codec.pack(arena, ray), out);
-            return Codec.unpackRayF32(out);
+            return Codec.unpack(out, RayF32.class);
         }
     }
     /**
@@ -1021,7 +1021,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(40, 8);
             Native.call(arena, "rm_paraxial_stop_shift_seidel", Codec.pack(arena, sums), e, out);
-            return Codec.unpackSeidelSums(out);
+            return Codec.unpack(out, SeidelSums.class);
         }
     }
     /**
@@ -1034,7 +1034,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(20, 8);
             Native.call(arena, "rm_paraxial_stop_shift_seidel_f32", Codec.pack(arena, sums), e, out);
-            return Codec.unpackSeidelSumsF32(out);
+            return Codec.unpack(out, SeidelSumsF32.class);
         }
     }
     /**
@@ -1051,7 +1051,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(40, 8);
             Native.call(arena, "rm_paraxial_thin_lens_seidel", power, lensIndex, shape, position, height, lagrange, out);
-            return Codec.unpackSeidelSums(out);
+            return Codec.unpack(out, SeidelSums.class);
         }
     }
     /**
@@ -1068,7 +1068,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(20, 8);
             Native.call(arena, "rm_paraxial_thin_lens_seidel_f32", power, lensIndex, shape, position, height, lagrange, out);
-            return Codec.unpackSeidelSumsF32(out);
+            return Codec.unpack(out, SeidelSumsF32.class);
         }
     }
     /**
@@ -1133,7 +1133,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_system_image", Codec.pack(arena, m), objectDistance, out);
-            return Codec.unpackImage(out);
+            return Codec.unpack(out, Image.class);
         }
     }
     /**
@@ -1146,7 +1146,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_system_image_f32", Codec.pack(arena, m), objectDistance, out);
-            return Codec.unpackImageF32(out);
+            return Codec.unpack(out, ImageF32.class);
         }
     }
     /**
@@ -1162,7 +1162,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(32, 8);
             Native.call(arena, "rm_paraxial_matrix_from_cardinal", power, frontPrincipalPoint, backPrincipalPoint, indexIn, indexOut, out);
-            return Codec.unpackRayMatrix(out);
+            return Codec.unpack(out, RayMatrix.class);
         }
     }
     /**
@@ -1178,7 +1178,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_matrix_from_cardinal_f32", power, frontPrincipalPoint, backPrincipalPoint, indexIn, indexOut, out);
-            return Codec.unpackRayMatrixF32(out);
+            return Codec.unpack(out, RayMatrixF32.class);
         }
     }
     /**
@@ -1214,7 +1214,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_round_trip_q", Codec.pack(arena, m), out);
-            return Codec.unpackComplex(out);
+            return Codec.unpack(out, Complex.class);
         }
     }
     /**
@@ -1226,7 +1226,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_round_trip_q_f32", Codec.pack(arena, m), out);
-            return Codec.unpackComplexF32(out);
+            return Codec.unpack(out, ComplexF32.class);
         }
     }
     /**
@@ -1383,7 +1383,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(32, 8);
             Native.call(arena, "rm_paraxial_matrix_power", Codec.pack(arena, m), n, out);
-            return Codec.unpackRayMatrix(out);
+            return Codec.unpack(out, RayMatrix.class);
         }
     }
     /**
@@ -1396,7 +1396,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_matrix_power_f32", Codec.pack(arena, m), n, out);
-            return Codec.unpackRayMatrixF32(out);
+            return Codec.unpack(out, RayMatrixF32.class);
         }
     }
     /**
@@ -1411,7 +1411,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_mirror_spot_radii", length, curvature1, curvature2, wavelength, out.asSlice(0, 8), out.asSlice(8, 8));
-            return Codec.unpackMirrorSpotRadii(out);
+            return Codec.unpack(out, MirrorSpotRadii.class);
         }
     }
     /**
@@ -1426,7 +1426,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_mirror_spot_radii_f32", length, curvature1, curvature2, wavelength, out.asSlice(0, 4), out.asSlice(4, 4));
-            return Codec.unpackMirrorSpotRadiiF32(out);
+            return Codec.unpack(out, MirrorSpotRadiiF32.class);
         }
     }
     /**
@@ -1442,7 +1442,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_mode_matching_distances", waistIn, waistOut, focalLength, wavelength, index, out.asSlice(0, 8), out.asSlice(8, 8));
-            return Codec.unpackModeMatchingDistances(out);
+            return Codec.unpack(out, ModeMatchingDistances.class);
         }
     }
     /**
@@ -1458,7 +1458,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_mode_matching_distances_f32", waistIn, waistOut, focalLength, wavelength, index, out.asSlice(0, 4), out.asSlice(4, 4));
-            return Codec.unpackModeMatchingDistancesF32(out);
+            return Codec.unpack(out, ModeMatchingDistancesF32.class);
         }
     }
     /**
@@ -1472,7 +1472,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_achromat_powers", power, abbe1, abbe2, out.asSlice(0, 8), out.asSlice(8, 8));
-            return Codec.unpackAchromatPowers(out);
+            return Codec.unpack(out, AchromatPowers.class);
         }
     }
     /**
@@ -1486,7 +1486,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             Native.call(arena, "rm_paraxial_achromat_powers_f32", power, abbe1, abbe2, out.asSlice(0, 4), out.asSlice(4, 4));
-            return Codec.unpackAchromatPowersF32(out);
+            return Codec.unpack(out, AchromatPowersF32.class);
         }
     }
     /**
@@ -1502,7 +1502,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(40, 8);
             Native.call(arena, "rm_paraxial_system_seidel", Codec.pack(arena, curvatures), (long) curvatures.length, Codec.pack(arena, indices), (long) indices.length, Codec.pack(arena, gaps), (long) gaps.length, Codec.pack(arena, marginal), Codec.pack(arena, chief), out);
-            return Codec.unpackSeidelSums(out);
+            return Codec.unpack(out, SeidelSums.class);
         }
     }
     /**
@@ -1518,7 +1518,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(20, 8);
             Native.call(arena, "rm_paraxial_system_seidel_f32", Codec.pack(arena, curvatures), (long) curvatures.length, Codec.pack(arena, indices), (long) indices.length, Codec.pack(arena, gaps), (long) gaps.length, Codec.pack(arena, marginal), Codec.pack(arena, chief), out);
-            return Codec.unpackSeidelSumsF32(out);
+            return Codec.unpack(out, SeidelSumsF32.class);
         }
     }
     /**
@@ -1530,7 +1530,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(32, 8);
             Native.call(arena, "rm_paraxial_system_matrix", Codec.pack(arena, elements), (long) elements.length, out);
-            return Codec.unpackRayMatrix(out);
+            return Codec.unpack(out, RayMatrix.class);
         }
     }
     /**
@@ -1542,7 +1542,7 @@ public final class Paraxial {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             Native.call(arena, "rm_paraxial_system_matrix_f32", Codec.pack(arena, elements), (long) elements.length, out);
-            return Codec.unpackRayMatrixF32(out);
+            return Codec.unpack(out, RayMatrixF32.class);
         }
     }
 }
