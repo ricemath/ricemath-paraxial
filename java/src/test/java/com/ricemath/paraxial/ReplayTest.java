@@ -103,6 +103,7 @@ public final class ReplayTest {
 
     private static void samples(Support t) {
         List<String> worked = new ArrayList<>();
+        List<String> failed = new ArrayList<>();
         for (String name : Calls.NAMES) {
             double[] a = Calls.SAMPLES.get(name);
             double[] x64 = null;
@@ -120,6 +121,9 @@ public final class ReplayTest {
                 e32 = e;
             }
             t.check((e64 == null) == (e32 == null), name + ": the widths differ in success: " + e64 + " / " + e32);
+            if (e64 != null) {
+                failed.add(name + " " + e64.getMessage());
+            }
             if (e64 == null && e32 == null) {
                 worked.add(name);
                 t.check(x64.length == x32.length, name + ": result size");
@@ -129,6 +133,6 @@ public final class ReplayTest {
                 }
             }
         }
-        t.check(worked.size() >= 40, "functions that run on the sample input: " + worked.size() + " of " + Calls.NAMES.size());
+        t.check(worked.size() >= 40, "functions that run on the sample input: " + worked.size() + " of " + Calls.NAMES.size() + "; failed: " + failed);
     }
 }

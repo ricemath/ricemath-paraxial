@@ -13,9 +13,9 @@ public final class AllTests {
      */
     public static void main(String[] args) throws Exception {
         int bad = 0;
-        String java = java.nio.file.Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        String exe = java.nio.file.Path.of(System.getProperty("java.home"), "bin", "java").toString();
         for (String test : new String[] {"CoverageTest", "ReplayTest", "ErrorTest", "ThreadTest", "ReadmeExampleTest"}) {
-            Process p = new ProcessBuilder(java, "--enable-native-access=ALL-UNNAMED",
+            Process p = new ProcessBuilder(exe, "--enable-native-access=ALL-UNNAMED",
                     "-Dricemath.paraxial.lib=" + System.getProperty("ricemath.paraxial.lib", ""),
                     "-Dricemath.root=" + System.getProperty("ricemath.root", "."), "-cp",
                     System.getProperty("java.class.path"), "com.ricemath.paraxial." + test).inheritIO().start();
