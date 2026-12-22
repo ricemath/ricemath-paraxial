@@ -1,0 +1,1965 @@
+package com.ricemath.paraxial;
+
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+
+/**
+ * Java binding of the C library of ricemath-paraxial, through the Foreign Function and Memory API.
+ * Each method calls one function of the C library. A method with {@code double} arguments is the f64 form.
+ * A method with {@code float} arguments, or with a record whose name ends in {@code F32}, is the f32 form.
+ * Give a {@code double} literal such as {@code 1.0}: an {@code int} literal selects the f32 form.
+ * A result is a {@code double}, a {@code float} or a record. A rejected input throws {@link ParaxialException}.
+ * Every method is safe to call from more than one thread.
+ */
+public final class Paraxial {
+    private Paraxial() {
+    }
+
+    /**
+     * Result of achromatPowers.
+     * @param power1 The value power 1.
+     * @param power2 The value power 2.
+     */
+    public record AchromatPowers(double power1, double power2) {
+    }
+
+    /**
+     * Result of achromatPowers.
+     * @param power1 The value power 1.
+     * @param power2 The value power 2.
+     */
+    public record AchromatPowersF32(float power1, float power2) {
+    }
+
+    /**
+     * C cardinal points, positive along light travel from the input or output plane.
+     * @param power Power (inverse length).
+     * @param frontFocalPoint Front focal point from the input plane (length).
+     * @param backFocalPoint Back focal point from the output plane (length).
+     * @param frontPrincipalPoint Front principal point from the input plane (length).
+     * @param backPrincipalPoint Back principal point from the output plane (length).
+     * @param frontNodalPoint Front nodal point from the input plane (length).
+     * @param backNodalPoint Back nodal point from the output plane (length).
+     */
+    public record CardinalPoints(double power, double frontFocalPoint, double backFocalPoint, double frontPrincipalPoint, double backPrincipalPoint, double frontNodalPoint, double backNodalPoint) {
+    }
+
+    /**
+     * C cardinal points, positive along light travel from the input or output plane.
+     * @param power Power (inverse length).
+     * @param frontFocalPoint Front focal point from the input plane (length).
+     * @param backFocalPoint Back focal point from the output plane (length).
+     * @param frontPrincipalPoint Front principal point from the input plane (length).
+     * @param backPrincipalPoint Back principal point from the output plane (length).
+     * @param frontNodalPoint Front nodal point from the input plane (length).
+     * @param backNodalPoint Back nodal point from the output plane (length).
+     */
+    public record CardinalPointsF32(float power, float frontFocalPoint, float backFocalPoint, float frontPrincipalPoint, float backPrincipalPoint, float frontNodalPoint, float backNodalPoint) {
+    }
+
+    /**
+     * C complex number.
+     * @param re Real component.
+     * @param im Imaginary component.
+     */
+    public record Complex(double re, double im) {
+    }
+
+    /**
+     * C complex number.
+     * @param re Real component.
+     * @param im Imaginary component.
+     */
+    public record ComplexF32(float re, float im) {
+    }
+
+    /**
+     * C lens image.
+     * @param distance Image distance (length), negative for a virtual image.
+     * @param magnification Transverse magnification (dimensionless).
+     */
+    public record Image(double distance, double magnification) {
+    }
+
+    /**
+     * C lens image.
+     * @param distance Image distance (length), negative for a virtual image.
+     * @param magnification Transverse magnification (dimensionless).
+     */
+    public record ImageF32(float distance, float magnification) {
+    }
+
+    /**
+     * Result of mirrorSpotRadii.
+     * @param mirror1 The value mirror 1.
+     * @param mirror2 The value mirror 2.
+     */
+    public record MirrorSpotRadii(double mirror1, double mirror2) {
+    }
+
+    /**
+     * Result of mirrorSpotRadii.
+     * @param mirror1 The value mirror 1.
+     * @param mirror2 The value mirror 2.
+     */
+    public record MirrorSpotRadiiF32(float mirror1, float mirror2) {
+    }
+
+    /**
+     * Result of modeMatchingDistances.
+     * @param distanceIn The value distance in.
+     * @param distanceOut The value distance out.
+     */
+    public record ModeMatchingDistances(double distanceIn, double distanceOut) {
+    }
+
+    /**
+     * Result of modeMatchingDistances.
+     * @param distanceIn The value distance in.
+     * @param distanceOut The value distance out.
+     */
+    public record ModeMatchingDistancesF32(float distanceIn, float distanceOut) {
+    }
+
+    /**
+     * C paraxial ray.
+     * @param height Height (length).
+     * @param slope Slope in the medium (dimensionless).
+     */
+    public record Ray(double height, double slope) {
+    }
+
+    /**
+     * C paraxial ray.
+     * @param height Height (length).
+     * @param slope Slope in the medium (dimensionless).
+     */
+    public record RayF32(float height, float slope) {
+    }
+
+    /**
+     * C ray transfer matrix.
+     * @param a Height per height.
+     * @param b Height per slope (length).
+     * @param c Slope per height (inverse length).
+     * @param d Slope per slope.
+     */
+    public record RayMatrix(double a, double b, double c, double d) {
+    }
+
+    /**
+     * C ray transfer matrix.
+     * @param a Height per height.
+     * @param b Height per slope (length).
+     * @param c Slope per height (inverse length).
+     * @param d Slope per slope.
+     */
+    public record RayMatrixF32(float a, float b, float c, float d) {
+    }
+
+    /**
+     * C surface Seidel sums, each in length units.
+     * @param spherical Spherical aberration.
+     * @param coma Coma.
+     * @param astigmatism Astigmatism.
+     * @param petzval Petzval curvature of field.
+     * @param distortion Distortion.
+     */
+    public record SeidelSums(double spherical, double coma, double astigmatism, double petzval, double distortion) {
+    }
+
+    /**
+     * C surface Seidel sums, each in length units.
+     * @param spherical Spherical aberration.
+     * @param coma Coma.
+     * @param astigmatism Astigmatism.
+     * @param petzval Petzval curvature of field.
+     * @param distortion Distortion.
+     */
+    public record SeidelSumsF32(float spherical, float coma, float astigmatism, float petzval, float distortion) {
+    }
+
+    /**
+     * C beam waist.
+     * @param radius Waist radius (length).
+     * @param position Signed position relative to the reference plane (length).
+     */
+    public record Waist(double radius, double position) {
+    }
+
+    /**
+     * C beam waist.
+     * @param radius Waist radius (length).
+     * @param position Signed position relative to the reference plane (length).
+     */
+    public record WaistF32(float radius, float position) {
+    }
+
+    /**
+     * Gives the version of the C library.
+     *
+     * @return the version text
+     */
+    public static String version() {
+        return Native.version();
+    }
+
+    /**
+     * Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
+     * This is the f64 form of {@code rm_paraxial_propagation}.
+     *
+     * @param distance length of the gap, in your length unit. Any finite number. A negative number moves the ray backward.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrix propagation(double distance) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            Native.call(arena, "rm_paraxial_propagation", distance, out);
+            return Codec.unpackRayMatrix(out);
+        }
+    }
+
+    /**
+     * Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
+     * This is the f32 form of {@code rm_paraxial_propagation}.
+     *
+     * @param distance length of the gap, in your length unit. Any finite number. A negative number moves the ray backward.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrixF32 propagation(float distance) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_propagation_f32", distance, out);
+            return Codec.unpackRayMatrixF32(out);
+        }
+    }
+
+    /**
+     * Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
+     * This is the f64 form of {@code rm_paraxial_thin_lens}.
+     *
+     * @param focalLength focal length, in your length unit. Any finite number except 0. A negative number is a diverging lens.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrix thinLens(double focalLength) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            Native.call(arena, "rm_paraxial_thin_lens", focalLength, out);
+            return Codec.unpackRayMatrix(out);
+        }
+    }
+
+    /**
+     * Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
+     * This is the f32 form of {@code rm_paraxial_thin_lens}.
+     *
+     * @param focalLength focal length, in your length unit. Any finite number except 0. A negative number is a diverging lens.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrixF32 thinLens(float focalLength) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_thin_lens_f32", focalLength, out);
+            return Codec.unpackRayMatrixF32(out);
+        }
+    }
+
+    /**
+     * Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
+     * This is the f64 form of {@code rm_paraxial_curved_mirror}.
+     *
+     * @param curvature one divided by the mirror radius, in 1 per your length unit. Any finite number. 0 is a flat mirror.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrix curvedMirror(double curvature) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            Native.call(arena, "rm_paraxial_curved_mirror", curvature, out);
+            return Codec.unpackRayMatrix(out);
+        }
+    }
+
+    /**
+     * Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
+     * This is the f32 form of {@code rm_paraxial_curved_mirror}.
+     *
+     * @param curvature one divided by the mirror radius, in 1 per your length unit. Any finite number. 0 is a flat mirror.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrixF32 curvedMirror(float curvature) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_curved_mirror_f32", curvature, out);
+            return Codec.unpackRayMatrixF32(out);
+        }
+    }
+
+    /**
+     * Gives the matrix for one curved surface between two materials. Use it for one face of a lens.
+     * This is the f64 form of {@code rm_paraxial_curved_interface}.
+     *
+     * @param curvature one divided by the radius, in 1 per your length unit. Any finite number. 0 is flat.
+     * @param indexBefore refractive index in front of the surface, above 0.
+     * @param indexAfter refractive index behind the surface, above 0.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrix curvedInterface(double curvature, double indexBefore, double indexAfter) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            Native.call(arena, "rm_paraxial_curved_interface", curvature, indexBefore, indexAfter, out);
+            return Codec.unpackRayMatrix(out);
+        }
+    }
+
+    /**
+     * Gives the matrix for one curved surface between two materials. Use it for one face of a lens.
+     * This is the f32 form of {@code rm_paraxial_curved_interface}.
+     *
+     * @param curvature one divided by the radius, in 1 per your length unit. Any finite number. 0 is flat.
+     * @param indexBefore refractive index in front of the surface, above 0.
+     * @param indexAfter refractive index behind the surface, above 0.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrixF32 curvedInterface(float curvature, float indexBefore, float indexAfter) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_curved_interface_f32", curvature, indexBefore, indexAfter, out);
+            return Codec.unpackRayMatrixF32(out);
+        }
+    }
+
+    /**
+     * Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
+     * This is the f64 form of {@code rm_paraxial_compose}.
+     *
+     * @param second the matrix of the part that light meets second.
+     * @param first the matrix of the part that light meets first. All elements are finite.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrix compose(RayMatrix second, RayMatrix first) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            Native.call(arena, "rm_paraxial_compose", Codec.pack(arena, second), Codec.pack(arena, first), out);
+            return Codec.unpackRayMatrix(out);
+        }
+    }
+
+    /**
+     * Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
+     * This is the f32 form of {@code rm_paraxial_compose}.
+     *
+     * @param second the matrix of the part that light meets second.
+     * @param first the matrix of the part that light meets first. All elements are finite.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrixF32 compose(RayMatrixF32 second, RayMatrixF32 first) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_compose_f32", Codec.pack(arena, second), Codec.pack(arena, first), out);
+            return Codec.unpackRayMatrixF32(out);
+        }
+    }
+
+    /**
+     * Follows one ray through a system. Use it to find the height and slope of a ray after the system.
+     * This is the f64 form of {@code rm_paraxial_trace_ray}.
+     *
+     * @param m the system matrix, with finite elements.
+     * @param ray the start height, in your length unit, and the start slope, in radians. Both are finite.
+     * @return A ray with the new height and slope.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static Ray traceRay(RayMatrix m, Ray ray) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_trace_ray", Codec.pack(arena, m), Codec.pack(arena, ray), out);
+            return Codec.unpackRay(out);
+        }
+    }
+
+    /**
+     * Follows one ray through a system. Use it to find the height and slope of a ray after the system.
+     * This is the f32 form of {@code rm_paraxial_trace_ray}.
+     *
+     * @param m the system matrix, with finite elements.
+     * @param ray the start height, in your length unit, and the start slope, in radians. Both are finite.
+     * @return A ray with the new height and slope.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayF32 traceRay(RayMatrixF32 m, RayF32 ray) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_trace_ray_f32", Codec.pack(arena, m), Codec.pack(arena, ray), out);
+            return Codec.unpackRayF32(out);
+        }
+    }
+
+    /**
+     * Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
+     * This is the f64 form of {@code rm_paraxial_determinant}.
+     *
+     * @param m a matrix with finite elements.
+     * @return One number.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double determinant(RayMatrix m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_determinant", Codec.pack(arena, m), out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
+     * This is the f32 form of {@code rm_paraxial_determinant}.
+     *
+     * @param m a matrix with finite elements.
+     * @return One number.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float determinant(RayMatrixF32 m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_determinant_f32", Codec.pack(arena, m), out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
+     * This is the f64 form of {@code rm_paraxial_rayleigh_range}.
+     *
+     * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
+     * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
+     * @param index refractive index of the medium. Finite and above 0.
+     * @return The Rayleigh range, in your length unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double rayleighRange(double waistRadius, double wavelength, double index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_rayleigh_range", waistRadius, wavelength, index, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
+     * This is the f32 form of {@code rm_paraxial_rayleigh_range}.
+     *
+     * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
+     * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
+     * @param index refractive index of the medium. Finite and above 0.
+     * @return The Rayleigh range, in your length unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float rayleighRange(float waistRadius, float wavelength, float index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_rayleigh_range_f32", waistRadius, wavelength, index, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
+     * This is the f64 form of {@code rm_paraxial_beam_radius}.
+     *
+     * @param waistRadius radius at the waist, in your length unit. Finite and above 0.
+     * @param rayleighRange the Rayleigh range, in the same unit. Finite and above 0.
+     * @param z distance from the waist, in the same unit. Finite. Positive is after the waist.
+     * @return The beam radius at `z`, in your length unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double beamRadius(double waistRadius, double rayleighRange, double z) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_beam_radius", waistRadius, rayleighRange, z, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
+     * This is the f32 form of {@code rm_paraxial_beam_radius}.
+     *
+     * @param waistRadius radius at the waist, in your length unit. Finite and above 0.
+     * @param rayleighRange the Rayleigh range, in the same unit. Finite and above 0.
+     * @param z distance from the waist, in the same unit. Finite. Positive is after the waist.
+     * @return The beam radius at `z`, in your length unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float beamRadius(float waistRadius, float rayleighRange, float z) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_beam_radius_f32", waistRadius, rayleighRange, z, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you how much the wave front of a beam bends at a given distance from the waist. Use it to match a beam to a mirror.
+     * This is the f64 form of {@code rm_paraxial_wavefront_curvature}.
+     *
+     * @param rayleighRange the Rayleigh range, in your length unit. Finite and above 0.
+     * @param z distance from the waist, in the same unit. Finite.
+     * @return The curvature, in 1 per your length unit. It is 0 at the waist.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double wavefrontCurvature(double rayleighRange, double z) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_wavefront_curvature", rayleighRange, z, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you how much the wave front of a beam bends at a given distance from the waist. Use it to match a beam to a mirror.
+     * This is the f32 form of {@code rm_paraxial_wavefront_curvature}.
+     *
+     * @param rayleighRange the Rayleigh range, in your length unit. Finite and above 0.
+     * @param z distance from the waist, in the same unit. Finite.
+     * @return The curvature, in 1 per your length unit. It is 0 at the waist.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float wavefrontCurvature(float rayleighRange, float z) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_wavefront_curvature_f32", rayleighRange, z, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
+     * This is the f64 form of {@code rm_paraxial_gouy_phase}.
+     *
+     * @param rayleighRange the Rayleigh range, in your length unit. Finite and above 0.
+     * @param z distance from the waist, in the same unit. Finite.
+     * @return The phase, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double gouyPhase(double rayleighRange, double z) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_gouy_phase", rayleighRange, z, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
+     * This is the f32 form of {@code rm_paraxial_gouy_phase}.
+     *
+     * @param rayleighRange the Rayleigh range, in your length unit. Finite and above 0.
+     * @param z distance from the waist, in the same unit. Finite.
+     * @return The phase, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float gouyPhase(float rayleighRange, float z) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_gouy_phase_f32", rayleighRange, z, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
+     * This is the f64 form of {@code rm_paraxial_divergence_half_angle}.
+     *
+     * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
+     * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
+     * @param index refractive index. Finite and above 0.
+     * @return The half angle, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double divergenceHalfAngle(double waistRadius, double wavelength, double index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_divergence_half_angle", waistRadius, wavelength, index, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
+     * This is the f32 form of {@code rm_paraxial_divergence_half_angle}.
+     *
+     * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
+     * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
+     * @param index refractive index. Finite and above 0.
+     * @return The half angle, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float divergenceHalfAngle(float waistRadius, float wavelength, float index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_divergence_half_angle_f32", waistRadius, wavelength, index, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
+     * This is the f64 form of {@code rm_paraxial_waist_from_beam}.
+     *
+     * @param beamRadius radius at the measured place, in your length unit. Finite and above 0.
+     * @param curvature wave front curvature there, in 1 per your length unit. Finite.
+     * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
+     * @param index refractive index. Finite and above 0.
+     * @return A waist: its radius and its distance from the measured place.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static Waist waistFromBeam(double beamRadius, double curvature, double wavelength, double index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_waist_from_beam", beamRadius, curvature, wavelength, index, out);
+            return Codec.unpackWaist(out);
+        }
+    }
+
+    /**
+     * Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
+     * This is the f32 form of {@code rm_paraxial_waist_from_beam}.
+     *
+     * @param beamRadius radius at the measured place, in your length unit. Finite and above 0.
+     * @param curvature wave front curvature there, in 1 per your length unit. Finite.
+     * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
+     * @param index refractive index. Finite and above 0.
+     * @return A waist: its radius and its distance from the measured place.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static WaistF32 waistFromBeam(float beamRadius, float curvature, float wavelength, float index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_waist_from_beam_f32", beamRadius, curvature, wavelength, index, out);
+            return Codec.unpackWaistF32(out);
+        }
+    }
+
+    /**
+     * Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
+     * This is the f64 form of {@code rm_paraxial_transform_q}.
+     *
+     * @param m the system matrix. All elements are finite.
+     * @param q the q parameter of the beam before the system, a complex number with finite parts. The imaginary part must describe a real beam.
+     * @return The q parameter after the system.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static Complex transformQ(RayMatrix m, Complex q) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_transform_q", Codec.pack(arena, m), Codec.pack(arena, q), out);
+            return Codec.unpackComplex(out);
+        }
+    }
+
+    /**
+     * Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
+     * This is the f32 form of {@code rm_paraxial_transform_q}.
+     *
+     * @param m the system matrix. All elements are finite.
+     * @param q the q parameter of the beam before the system, a complex number with finite parts. The imaginary part must describe a real beam.
+     * @return The q parameter after the system.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static ComplexF32 transformQ(RayMatrixF32 m, ComplexF32 q) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_transform_q_f32", Codec.pack(arena, m), Codec.pack(arena, q), out);
+            return Codec.unpackComplexF32(out);
+        }
+    }
+
+    /**
+     * Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
+     * This is the f64 form of {@code rm_paraxial_waist_after_system}.
+     *
+     * @param m the system matrix. All elements are finite.
+     * @param waist the waist before the system: its radius and its position.
+     * @param wavelength vacuum wavelength, in your length unit. Finite and above 0.
+     * @param indexIn index before the system, above 0.
+     * @param indexOut index after the system, above 0.
+     * @return The new waist: its radius and its position.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static Waist waistAfterSystem(RayMatrix m, Waist waist, double wavelength, double indexIn, double indexOut) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_waist_after_system", Codec.pack(arena, m), Codec.pack(arena, waist), wavelength, indexIn, indexOut, out);
+            return Codec.unpackWaist(out);
+        }
+    }
+
+    /**
+     * Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
+     * This is the f32 form of {@code rm_paraxial_waist_after_system}.
+     *
+     * @param m the system matrix. All elements are finite.
+     * @param waist the waist before the system: its radius and its position.
+     * @param wavelength vacuum wavelength, in your length unit. Finite and above 0.
+     * @param indexIn index before the system, above 0.
+     * @param indexOut index after the system, above 0.
+     * @return The new waist: its radius and its position.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static WaistF32 waistAfterSystem(RayMatrixF32 m, WaistF32 waist, float wavelength, float indexIn, float indexOut) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_waist_after_system_f32", Codec.pack(arena, m), Codec.pack(arena, waist), wavelength, indexIn, indexOut, out);
+            return Codec.unpackWaistF32(out);
+        }
+    }
+
+    /**
+     * Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
+     * This is the f64 form of {@code rm_paraxial_g_parameter}.
+     *
+     * @param length distance between the mirrors, in your length unit. Finite and above 0.
+     * @param curvature mirror curvature, in 1 per your length unit. Finite.
+     * @return The g number.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double gParameter(double length, double curvature) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_g_parameter", length, curvature, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
+     * This is the f32 form of {@code rm_paraxial_g_parameter}.
+     *
+     * @param length distance between the mirrors, in your length unit. Finite and above 0.
+     * @param curvature mirror curvature, in 1 per your length unit. Finite.
+     * @return The g number.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float gParameter(float length, float curvature) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_g_parameter_f32", length, curvature, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
+     * This is the f64 form of {@code rm_paraxial_cavity_waist}.
+     *
+     * @param length distance between the mirrors, in your length unit. Finite and above 0.
+     * @param curvature1 curvature of the first mirror, in 1 per your length unit. Finite.
+     * @param curvature2 curvature of the second mirror, in 1 per your length unit. Finite.
+     * @param wavelength wavelength in the cavity, in the same length unit. Finite and above 0.
+     * @return A waist: its radius and its distance from the first mirror.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static Waist cavityWaist(double length, double curvature1, double curvature2, double wavelength) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_cavity_waist", length, curvature1, curvature2, wavelength, out);
+            return Codec.unpackWaist(out);
+        }
+    }
+
+    /**
+     * Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
+     * This is the f32 form of {@code rm_paraxial_cavity_waist}.
+     *
+     * @param length distance between the mirrors, in your length unit. Finite and above 0.
+     * @param curvature1 curvature of the first mirror, in 1 per your length unit. Finite.
+     * @param curvature2 curvature of the second mirror, in 1 per your length unit. Finite.
+     * @param wavelength wavelength in the cavity, in the same length unit. Finite and above 0.
+     * @return A waist: its radius and its distance from the first mirror.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static WaistF32 cavityWaist(float length, float curvature1, float curvature2, float wavelength) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_cavity_waist_f32", length, curvature1, curvature2, wavelength, out);
+            return Codec.unpackWaistF32(out);
+        }
+    }
+
+    /**
+     * Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
+     * This is the f64 form of {@code rm_paraxial_gouy_phase_one_pass}.
+     *
+     * @param length distance between the mirrors, in your length unit. Finite and above 0.
+     * @param curvature1 curvature of the first mirror, in 1 per your length unit. Finite.
+     * @param curvature2 curvature of the second mirror, in 1 per your length unit. Finite.
+     * @return The phase, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double gouyPhaseOnePass(double length, double curvature1, double curvature2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_gouy_phase_one_pass", length, curvature1, curvature2, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
+     * This is the f32 form of {@code rm_paraxial_gouy_phase_one_pass}.
+     *
+     * @param length distance between the mirrors, in your length unit. Finite and above 0.
+     * @param curvature1 curvature of the first mirror, in 1 per your length unit. Finite.
+     * @param curvature2 curvature of the second mirror, in 1 per your length unit. Finite.
+     * @return The phase, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float gouyPhaseOnePass(float length, float curvature1, float curvature2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_gouy_phase_one_pass_f32", length, curvature1, curvature2, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
+     * This is the f64 form of {@code rm_paraxial_thick_lens_matrix}.
+     *
+     * @param curvature1 curvature of the first face, in 1 per your length unit. Finite.
+     * @param curvature2 curvature of the second face, in 1 per your length unit. Finite.
+     * @param thickness thickness on the axis, in your length unit. Finite.
+     * @param lensIndex index of the glass, above 0.
+     * @param mediumIndex index around the lens, above 0.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrix thickLensMatrix(double curvature1, double curvature2, double thickness, double lensIndex, double mediumIndex) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            Native.call(arena, "rm_paraxial_thick_lens_matrix", curvature1, curvature2, thickness, lensIndex, mediumIndex, out);
+            return Codec.unpackRayMatrix(out);
+        }
+    }
+
+    /**
+     * Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
+     * This is the f32 form of {@code rm_paraxial_thick_lens_matrix}.
+     *
+     * @param curvature1 curvature of the first face, in 1 per your length unit. Finite.
+     * @param curvature2 curvature of the second face, in 1 per your length unit. Finite.
+     * @param thickness thickness on the axis, in your length unit. Finite.
+     * @param lensIndex index of the glass, above 0.
+     * @param mediumIndex index around the lens, above 0.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrixF32 thickLensMatrix(float curvature1, float curvature2, float thickness, float lensIndex, float mediumIndex) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_thick_lens_matrix_f32", curvature1, curvature2, thickness, lensIndex, mediumIndex, out);
+            return Codec.unpackRayMatrixF32(out);
+        }
+    }
+
+    /**
+     * Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
+     * This is the f64 form of {@code rm_paraxial_thick_lens_focal_length}.
+     *
+     * @param curvature1 curvature of the first face, in 1 per your length unit. Finite.
+     * @param curvature2 curvature of the second face, in 1 per your length unit. Finite.
+     * @param thickness thickness on the axis, in your length unit. Finite.
+     * @param lensIndex index of the glass, above 0.
+     * @param mediumIndex index around the lens, above 0.
+     * @return The focal length, in your length unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double thickLensFocalLength(double curvature1, double curvature2, double thickness, double lensIndex, double mediumIndex) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_thick_lens_focal_length", curvature1, curvature2, thickness, lensIndex, mediumIndex, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
+     * This is the f32 form of {@code rm_paraxial_thick_lens_focal_length}.
+     *
+     * @param curvature1 curvature of the first face, in 1 per your length unit. Finite.
+     * @param curvature2 curvature of the second face, in 1 per your length unit. Finite.
+     * @param thickness thickness on the axis, in your length unit. Finite.
+     * @param lensIndex index of the glass, above 0.
+     * @param mediumIndex index around the lens, above 0.
+     * @return The focal length, in your length unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float thickLensFocalLength(float curvature1, float curvature2, float thickness, float lensIndex, float mediumIndex) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_thick_lens_focal_length_f32", curvature1, curvature2, thickness, lensIndex, mediumIndex, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
+     * This is the f64 form of {@code rm_paraxial_thin_lens_image}.
+     *
+     * @param focalLength focal length, in your length unit. Finite and not 0.
+     * @param objectDistance distance from the object to the lens, in the same unit. Finite.
+     * @return An image: its distance behind the lens and its magnification.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static Image thinLensImage(double focalLength, double objectDistance) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_thin_lens_image", focalLength, objectDistance, out);
+            return Codec.unpackImage(out);
+        }
+    }
+
+    /**
+     * Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
+     * This is the f32 form of {@code rm_paraxial_thin_lens_image}.
+     *
+     * @param focalLength focal length, in your length unit. Finite and not 0.
+     * @param objectDistance distance from the object to the lens, in the same unit. Finite.
+     * @return An image: its distance behind the lens and its magnification.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static ImageF32 thinLensImage(float focalLength, float objectDistance) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_thin_lens_image_f32", focalLength, objectDistance, out);
+            return Codec.unpackImageF32(out);
+        }
+    }
+
+    /**
+     * Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
+     * This is the f64 form of {@code rm_paraxial_cardinal_points}.
+     *
+     * @param m the system matrix. All elements are finite.
+     * @param indexIn index in front of the system. Finite and above 0.
+     * @param indexOut index behind the system. Finite and above 0.
+     * @return The power and the places of the focal, principal and nodal points.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static CardinalPoints cardinalPoints(RayMatrix m, double indexIn, double indexOut) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(56, 8);
+            Native.call(arena, "rm_paraxial_cardinal_points", Codec.pack(arena, m), indexIn, indexOut, out);
+            return Codec.unpackCardinalPoints(out);
+        }
+    }
+
+    /**
+     * Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
+     * This is the f32 form of {@code rm_paraxial_cardinal_points}.
+     *
+     * @param m the system matrix. All elements are finite.
+     * @param indexIn index in front of the system. Finite and above 0.
+     * @param indexOut index behind the system. Finite and above 0.
+     * @return The power and the places of the focal, principal and nodal points.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static CardinalPointsF32 cardinalPoints(RayMatrixF32 m, float indexIn, float indexOut) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(28, 8);
+            Native.call(arena, "rm_paraxial_cardinal_points_f32", Codec.pack(arena, m), indexIn, indexOut, out);
+            return Codec.unpackCardinalPointsF32(out);
+        }
+    }
+
+    /**
+     * Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
+     * This is the f64 form of {@code rm_paraxial_surface_seidel}.
+     *
+     * @param curvature curvature of the surface, in 1 per your length unit. Finite.
+     * @param indexBefore index before the surface, above 0.
+     * @param indexAfter index after the surface, above 0.
+     * @param marginal the marginal ray (a ray from the axis point at the edge of the opening), as height and slope. Finite.
+     * @param chief the chief ray (a ray through the centre of the opening), as height and slope. Finite.
+     * @return The five Seidel sums for the surface.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static SeidelSums surfaceSeidel(double curvature, double indexBefore, double indexAfter, Ray marginal, Ray chief) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(40, 8);
+            Native.call(arena, "rm_paraxial_surface_seidel", curvature, indexBefore, indexAfter, Codec.pack(arena, marginal), Codec.pack(arena, chief), out);
+            return Codec.unpackSeidelSums(out);
+        }
+    }
+
+    /**
+     * Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
+     * This is the f32 form of {@code rm_paraxial_surface_seidel}.
+     *
+     * @param curvature curvature of the surface, in 1 per your length unit. Finite.
+     * @param indexBefore index before the surface, above 0.
+     * @param indexAfter index after the surface, above 0.
+     * @param marginal the marginal ray (a ray from the axis point at the edge of the opening), as height and slope. Finite.
+     * @param chief the chief ray (a ray through the centre of the opening), as height and slope. Finite.
+     * @return The five Seidel sums for the surface.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static SeidelSumsF32 surfaceSeidel(float curvature, float indexBefore, float indexAfter, RayF32 marginal, RayF32 chief) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(20, 8);
+            Native.call(arena, "rm_paraxial_surface_seidel_f32", curvature, indexBefore, indexAfter, Codec.pack(arena, marginal), Codec.pack(arena, chief), out);
+            return Codec.unpackSeidelSumsF32(out);
+        }
+    }
+
+    /**
+     * Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. Use it to follow light through such a rod.
+     * This is the f64 form of {@code rm_paraxial_grin_medium}.
+     *
+     * @param length length of the rod, in your length unit. Finite.
+     * @param gradient strength of the index change, in 1 per your length unit. Finite.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrix grinMedium(double length, double gradient) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            Native.call(arena, "rm_paraxial_grin_medium", length, gradient, out);
+            return Codec.unpackRayMatrix(out);
+        }
+    }
+
+    /**
+     * Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. Use it to follow light through such a rod.
+     * This is the f32 form of {@code rm_paraxial_grin_medium}.
+     *
+     * @param length length of the rod, in your length unit. Finite.
+     * @param gradient strength of the index change, in 1 per your length unit. Finite.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrixF32 grinMedium(float length, float gradient) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_grin_medium_f32", length, gradient, out);
+            return Codec.unpackRayMatrixF32(out);
+        }
+    }
+
+    /**
+     * Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
+     * This is the f64 form of {@code rm_paraxial_real_refract}.
+     *
+     * @param curvature one divided by the radius, in 1 per your length unit. Finite.
+     * @param indexBefore index before the surface, above 0.
+     * @param indexAfter index after the surface, above 0.
+     * @param ray the height and the tangent of the slope angle. Both are finite.
+     * @return A ray after the surface.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static Ray realRefract(double curvature, double indexBefore, double indexAfter, Ray ray) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_real_refract", curvature, indexBefore, indexAfter, Codec.pack(arena, ray), out);
+            return Codec.unpackRay(out);
+        }
+    }
+
+    /**
+     * Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
+     * This is the f32 form of {@code rm_paraxial_real_refract}.
+     *
+     * @param curvature one divided by the radius, in 1 per your length unit. Finite.
+     * @param indexBefore index before the surface, above 0.
+     * @param indexAfter index after the surface, above 0.
+     * @param ray the height and the tangent of the slope angle. Both are finite.
+     * @return A ray after the surface.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayF32 realRefract(float curvature, float indexBefore, float indexAfter, RayF32 ray) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_real_refract_f32", curvature, indexBefore, indexAfter, Codec.pack(arena, ray), out);
+            return Codec.unpackRayF32(out);
+        }
+    }
+
+    /**
+     * Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
+     * This is the f64 form of {@code rm_paraxial_real_transfer}.
+     *
+     * @param distance length of the gap, in your length unit. Finite.
+     * @param ray the height and the tangent of the slope angle. Both are finite.
+     * @return A ray at the end of the gap.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static Ray realTransfer(double distance, Ray ray) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_real_transfer", distance, Codec.pack(arena, ray), out);
+            return Codec.unpackRay(out);
+        }
+    }
+
+    /**
+     * Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
+     * This is the f32 form of {@code rm_paraxial_real_transfer}.
+     *
+     * @param distance length of the gap, in your length unit. Finite.
+     * @param ray the height and the tangent of the slope angle. Both are finite.
+     * @return A ray at the end of the gap.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayF32 realTransfer(float distance, RayF32 ray) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_real_transfer_f32", distance, Codec.pack(arena, ray), out);
+            return Codec.unpackRayF32(out);
+        }
+    }
+
+    /**
+     * Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
+     * This is the f64 form of {@code rm_paraxial_abbe_number}.
+     *
+     * @param indexD index at the yellow d line. Finite and above 0.
+     * @param indexF index at the blue F line. Finite and above 0.
+     * @param indexC index at the red C line. Finite and above 0, and not equal to `index_f`.
+     * @return The Abbe number. A high number means little colour spread.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double abbeNumber(double indexD, double indexF, double indexC) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_abbe_number", indexD, indexF, indexC, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
+     * This is the f32 form of {@code rm_paraxial_abbe_number}.
+     *
+     * @param indexD index at the yellow d line. Finite and above 0.
+     * @param indexF index at the blue F line. Finite and above 0.
+     * @param indexC index at the red C line. Finite and above 0, and not equal to `index_f`.
+     * @return The Abbe number. A high number means little colour spread.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float abbeNumber(float indexD, float indexF, float indexC) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_abbe_number_f32", indexD, indexF, indexC, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you how a glass changes the index between two chosen colours, compared with the whole spread. Use it to choose glasses that remove colour errors.
+     * This is the f64 form of {@code rm_paraxial_partial_dispersion}.
+     *
+     * @param indexShort index at the shorter wavelength. Finite and above 0.
+     * @param indexLong index at the longer wavelength. Finite and above 0.
+     * @param indexF index at the F line. Finite and above 0.
+     * @param indexC index at the C line. Finite and above 0, and not equal to `index_f`.
+     * @return The partial dispersion, a number without a unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double partialDispersion(double indexShort, double indexLong, double indexF, double indexC) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_partial_dispersion", indexShort, indexLong, indexF, indexC, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you how a glass changes the index between two chosen colours, compared with the whole spread. Use it to choose glasses that remove colour errors.
+     * This is the f32 form of {@code rm_paraxial_partial_dispersion}.
+     *
+     * @param indexShort index at the shorter wavelength. Finite and above 0.
+     * @param indexLong index at the longer wavelength. Finite and above 0.
+     * @param indexF index at the F line. Finite and above 0.
+     * @param indexC index at the C line. Finite and above 0, and not equal to `index_f`.
+     * @return The partial dispersion, a number without a unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float partialDispersion(float indexShort, float indexLong, float indexF, float indexC) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_partial_dispersion_f32", indexShort, indexLong, indexF, indexC, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
+     * This is the f64 form of {@code rm_paraxial_axial_colour}.
+     *
+     * @param focalLength focal length, in your length unit. Finite and not 0.
+     * @param abbe Abbe number of the glass. Finite and not 0.
+     * @return The focus shift, in your length unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double axialColour(double focalLength, double abbe) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_axial_colour", focalLength, abbe, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
+     * This is the f32 form of {@code rm_paraxial_axial_colour}.
+     *
+     * @param focalLength focal length, in your length unit. Finite and not 0.
+     * @param abbe Abbe number of the glass. Finite and not 0.
+     * @return The focus shift, in your length unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float axialColour(float focalLength, float abbe) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_axial_colour_f32", focalLength, abbe, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
+     * This is the f64 form of {@code rm_paraxial_secondary_spectrum}.
+     *
+     * @param focalLength focal length of the pair, in your length unit. Finite and not 0.
+     * @param partial1 partial dispersion of the first glass. Finite.
+     * @param abbe1 Abbe number of the first glass. Finite and not 0.
+     * @param partial2 partial dispersion of the second glass. Finite.
+     * @param abbe2 Abbe number of the second glass. Finite, not 0 and not equal to `abbe_1`.
+     * @return The focus shift that stays, in your length unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double secondarySpectrum(double focalLength, double partial1, double abbe1, double partial2, double abbe2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_secondary_spectrum", focalLength, partial1, abbe1, partial2, abbe2, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
+     * This is the f32 form of {@code rm_paraxial_secondary_spectrum}.
+     *
+     * @param focalLength focal length of the pair, in your length unit. Finite and not 0.
+     * @param partial1 partial dispersion of the first glass. Finite.
+     * @param abbe1 Abbe number of the first glass. Finite and not 0.
+     * @param partial2 partial dispersion of the second glass. Finite.
+     * @param abbe2 Abbe number of the second glass. Finite, not 0 and not equal to `abbe_1`.
+     * @return The focus shift that stays, in your length unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float secondarySpectrum(float focalLength, float partial1, float abbe1, float partial2, float abbe2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_secondary_spectrum_f32", focalLength, partial1, abbe1, partial2, abbe2, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
+     * This is the f64 form of {@code rm_paraxial_stop_shift_seidel}.
+     *
+     * @param sums the five Seidel sums for the first stop place. Finite.
+     * @param e the stop shift, a number without a unit. Finite.
+     * @return The five Seidel sums for the new stop place.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static SeidelSums stopShiftSeidel(SeidelSums sums, double e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(40, 8);
+            Native.call(arena, "rm_paraxial_stop_shift_seidel", Codec.pack(arena, sums), e, out);
+            return Codec.unpackSeidelSums(out);
+        }
+    }
+
+    /**
+     * Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
+     * This is the f32 form of {@code rm_paraxial_stop_shift_seidel}.
+     *
+     * @param sums the five Seidel sums for the first stop place. Finite.
+     * @param e the stop shift, a number without a unit. Finite.
+     * @return The five Seidel sums for the new stop place.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static SeidelSumsF32 stopShiftSeidel(SeidelSumsF32 sums, float e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(20, 8);
+            Native.call(arena, "rm_paraxial_stop_shift_seidel_f32", Codec.pack(arena, sums), e, out);
+            return Codec.unpackSeidelSumsF32(out);
+        }
+    }
+
+    /**
+     * Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
+     * This is the f64 form of {@code rm_paraxial_thin_lens_seidel}.
+     *
+     * @param power power of the lens, in 1 per your length unit. Finite and not 0.
+     * @param lensIndex index of the glass. Finite and above 1.
+     * @param shape the shape factor of the lens. Finite.
+     * @param position the object position factor. Finite.
+     * @param height marginal ray height at the lens, in your length unit. Finite.
+     * @param lagrange the Lagrange invariant of the system. Finite.
+     * @return The five Seidel sums for the lens.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static SeidelSums thinLensSeidel(double power, double lensIndex, double shape, double position, double height, double lagrange) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(40, 8);
+            Native.call(arena, "rm_paraxial_thin_lens_seidel", power, lensIndex, shape, position, height, lagrange, out);
+            return Codec.unpackSeidelSums(out);
+        }
+    }
+
+    /**
+     * Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
+     * This is the f32 form of {@code rm_paraxial_thin_lens_seidel}.
+     *
+     * @param power power of the lens, in 1 per your length unit. Finite and not 0.
+     * @param lensIndex index of the glass. Finite and above 1.
+     * @param shape the shape factor of the lens. Finite.
+     * @param position the object position factor. Finite.
+     * @param height marginal ray height at the lens, in your length unit. Finite.
+     * @param lagrange the Lagrange invariant of the system. Finite.
+     * @return The five Seidel sums for the lens.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static SeidelSumsF32 thinLensSeidel(float power, float lensIndex, float shape, float position, float height, float lagrange) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(20, 8);
+            Native.call(arena, "rm_paraxial_thin_lens_seidel_f32", power, lensIndex, shape, position, height, lagrange, out);
+            return Codec.unpackSeidelSumsF32(out);
+        }
+    }
+
+    /**
+     * Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
+     * This is the f64 form of {@code rm_paraxial_best_form_shape}.
+     *
+     * @param lensIndex index of the glass. Finite and above 1.
+     * @param position the object position factor. Finite.
+     * @return The shape factor of the best lens.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double bestFormShape(double lensIndex, double position) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_best_form_shape", lensIndex, position, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
+     * This is the f32 form of {@code rm_paraxial_best_form_shape}.
+     *
+     * @param lensIndex index of the glass. Finite and above 1.
+     * @param position the object position factor. Finite.
+     * @return The shape factor of the best lens.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float bestFormShape(float lensIndex, float position) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_best_form_shape_f32", lensIndex, position, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
+     * This is the f64 form of {@code rm_paraxial_mode_overlap}.
+     *
+     * @param q1 the q parameter of the first beam.
+     * @param q2 the q parameter of the second beam. Both must have finite parts and describe real beams, in the same medium, wavelength and length unit.
+     * @return A number from 0 to 1. A value of 1 means a perfect fit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double modeOverlap(Complex q1, Complex q2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_mode_overlap", Codec.pack(arena, q1), Codec.pack(arena, q2), out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
+     * This is the f32 form of {@code rm_paraxial_mode_overlap}.
+     *
+     * @param q1 the q parameter of the first beam.
+     * @param q2 the q parameter of the second beam. Both must have finite parts and describe real beams, in the same medium, wavelength and length unit.
+     * @return A number from 0 to 1. A value of 1 means a perfect fit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float modeOverlap(ComplexF32 q1, ComplexF32 q2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_mode_overlap_f32", Codec.pack(arena, q1), Codec.pack(arena, q2), out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
+     * This is the f64 form of {@code rm_paraxial_system_image}.
+     *
+     * @param m the system matrix, from the object plane to the image plane. All elements are finite.
+     * @param objectDistance distance from the front of the system to the object, in your length unit. Finite.
+     * @return An image: its distance and its magnification.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static Image systemImage(RayMatrix m, double objectDistance) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_system_image", Codec.pack(arena, m), objectDistance, out);
+            return Codec.unpackImage(out);
+        }
+    }
+
+    /**
+     * Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
+     * This is the f32 form of {@code rm_paraxial_system_image}.
+     *
+     * @param m the system matrix, from the object plane to the image plane. All elements are finite.
+     * @param objectDistance distance from the front of the system to the object, in your length unit. Finite.
+     * @return An image: its distance and its magnification.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static ImageF32 systemImage(RayMatrixF32 m, float objectDistance) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_system_image_f32", Codec.pack(arena, m), objectDistance, out);
+            return Codec.unpackImageF32(out);
+        }
+    }
+
+    /**
+     * Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
+     * This is the f64 form of {@code rm_paraxial_matrix_from_cardinal}.
+     *
+     * @param power the power of the system, in 1 per your length unit. Finite and not 0.
+     * @param frontPrincipalPoint place of the front principal point, in your length unit. Finite.
+     * @param backPrincipalPoint place of the back principal point, in the same unit. Finite.
+     * @param indexIn index in front. Finite and above 0.
+     * @param indexOut index behind. Finite and above 0.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrix matrixFromCardinal(double power, double frontPrincipalPoint, double backPrincipalPoint, double indexIn, double indexOut) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            Native.call(arena, "rm_paraxial_matrix_from_cardinal", power, frontPrincipalPoint, backPrincipalPoint, indexIn, indexOut, out);
+            return Codec.unpackRayMatrix(out);
+        }
+    }
+
+    /**
+     * Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
+     * This is the f32 form of {@code rm_paraxial_matrix_from_cardinal}.
+     *
+     * @param power the power of the system, in 1 per your length unit. Finite and not 0.
+     * @param frontPrincipalPoint place of the front principal point, in your length unit. Finite.
+     * @param backPrincipalPoint place of the back principal point, in the same unit. Finite.
+     * @param indexIn index in front. Finite and above 0.
+     * @param indexOut index behind. Finite and above 0.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrixF32 matrixFromCardinal(float power, float frontPrincipalPoint, float backPrincipalPoint, float indexIn, float indexOut) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_matrix_from_cardinal_f32", power, frontPrincipalPoint, backPrincipalPoint, indexIn, indexOut, out);
+            return Codec.unpackRayMatrixF32(out);
+        }
+    }
+
+    /**
+     * Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
+     * This is the f64 form of {@code rm_paraxial_round_trip_stability}.
+     *
+     * @param m the matrix of one full round trip. All elements are finite.
+     * @return A number. The cavity is stable when its size is below 1.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double roundTripStability(RayMatrix m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_round_trip_stability", Codec.pack(arena, m), out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
+     * This is the f32 form of {@code rm_paraxial_round_trip_stability}.
+     *
+     * @param m the matrix of one full round trip. All elements are finite.
+     * @return A number. The cavity is stable when its size is below 1.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float roundTripStability(RayMatrixF32 m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_round_trip_stability_f32", Codec.pack(arena, m), out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
+     * This is the f64 form of {@code rm_paraxial_round_trip_q}.
+     *
+     * @param m the matrix of one full round trip. All elements are finite.
+     * @return The q parameter of the repeating beam, a complex number.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static Complex roundTripQ(RayMatrix m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_round_trip_q", Codec.pack(arena, m), out);
+            return Codec.unpackComplex(out);
+        }
+    }
+
+    /**
+     * Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
+     * This is the f32 form of {@code rm_paraxial_round_trip_q}.
+     *
+     * @param m the matrix of one full round trip. All elements are finite.
+     * @return The q parameter of the repeating beam, a complex number.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static ComplexF32 roundTripQ(RayMatrixF32 m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_round_trip_q_f32", Codec.pack(arena, m), out);
+            return Codec.unpackComplexF32(out);
+        }
+    }
+
+    /**
+     * Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
+     * This is the f64 form of {@code rm_paraxial_round_trip_gouy}.
+     *
+     * @param m the matrix of one full round trip. All elements are finite.
+     * @return The phase, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double roundTripGouy(RayMatrix m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_round_trip_gouy", Codec.pack(arena, m), out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
+     * This is the f32 form of {@code rm_paraxial_round_trip_gouy}.
+     *
+     * @param m the matrix of one full round trip. All elements are finite.
+     * @return The phase, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float roundTripGouy(RayMatrixF32 m) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_round_trip_gouy_f32", Codec.pack(arena, m), out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+     * This is the f64 form of {@code rm_paraxial_rayleigh_range_m2}.
+     *
+     * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
+     * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
+     * @param index refractive index. Finite and above 0.
+     * @param m2 the M squared value. Finite and at least 1.
+     * @return The Rayleigh range, in your length unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double rayleighRangeM2(double waistRadius, double wavelength, double index, double m2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_rayleigh_range_m2", waistRadius, wavelength, index, m2, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+     * This is the f32 form of {@code rm_paraxial_rayleigh_range_m2}.
+     *
+     * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
+     * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
+     * @param index refractive index. Finite and above 0.
+     * @param m2 the M squared value. Finite and at least 1.
+     * @return The Rayleigh range, in your length unit.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float rayleighRangeM2(float waistRadius, float wavelength, float index, float m2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_rayleigh_range_m2_f32", waistRadius, wavelength, index, m2, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+     * This is the f64 form of {@code rm_paraxial_divergence_half_angle_m2}.
+     *
+     * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
+     * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
+     * @param index refractive index. Finite and above 0.
+     * @param m2 the M squared value. Finite and at least 1.
+     * @return The half angle, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double divergenceHalfAngleM2(double waistRadius, double wavelength, double index, double m2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_divergence_half_angle_m2", waistRadius, wavelength, index, m2, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+     * This is the f32 form of {@code rm_paraxial_divergence_half_angle_m2}.
+     *
+     * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
+     * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
+     * @param index refractive index. Finite and above 0.
+     * @param m2 the M squared value. Finite and at least 1.
+     * @return The half angle, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float divergenceHalfAngleM2(float waistRadius, float wavelength, float index, float m2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_divergence_half_angle_m2_f32", waistRadius, wavelength, index, m2, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
+     * This is the f64 form of {@code rm_paraxial_gouy_phase_hermite_gauss}.
+     *
+     * @param rayleighRange the Rayleigh range, in your length unit. Finite and above 0.
+     * @param z distance from the waist, in the same unit. Finite.
+     * @param m mode number across, a whole number of 0 or more.
+     * @param n mode number up and down, a whole number of 0 or more.
+     * @return The phase, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double gouyPhaseHermiteGauss(double rayleighRange, double z, int m, int n) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_gouy_phase_hermite_gauss", rayleighRange, z, m, n, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
+     * This is the f32 form of {@code rm_paraxial_gouy_phase_hermite_gauss}.
+     *
+     * @param rayleighRange the Rayleigh range, in your length unit. Finite and above 0.
+     * @param z distance from the waist, in the same unit. Finite.
+     * @param m mode number across, a whole number of 0 or more.
+     * @param n mode number up and down, a whole number of 0 or more.
+     * @return The phase, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float gouyPhaseHermiteGauss(float rayleighRange, float z, int m, int n) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_gouy_phase_hermite_gauss_f32", rayleighRange, z, m, n, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
+     * This is the f64 form of {@code rm_paraxial_gouy_phase_laguerre_gauss}.
+     *
+     * @param rayleighRange the Rayleigh range, in your length unit. Finite and above 0.
+     * @param z distance from the waist, in the same unit. Finite.
+     * @param p ring number, a whole number of 0 or more.
+     * @param l twist number, any whole number.
+     * @return The phase, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static double gouyPhaseLaguerreGauss(double rayleighRange, double z, int p, int l) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_gouy_phase_laguerre_gauss", rayleighRange, z, p, l, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
+     * This is the f32 form of {@code rm_paraxial_gouy_phase_laguerre_gauss}.
+     *
+     * @param rayleighRange the Rayleigh range, in your length unit. Finite and above 0.
+     * @param z distance from the waist, in the same unit. Finite.
+     * @param p ring number, a whole number of 0 or more.
+     * @param l twist number, any whole number.
+     * @return The phase, in radians.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static float gouyPhaseLaguerreGauss(float rayleighRange, float z, int p, int l) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_gouy_phase_laguerre_gauss_f32", rayleighRange, z, p, l, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Repeats the same system many times. Use it when light goes through the same part again and again, for example in a ring.
+     * This is the f64 form of {@code rm_paraxial_matrix_power}.
+     *
+     * @param m the matrix of one pass, with finite elements.
+     * @param n the number of passes, a whole number of 0 or more.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrix matrixPower(RayMatrix m, int n) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            Native.call(arena, "rm_paraxial_matrix_power", Codec.pack(arena, m), n, out);
+            return Codec.unpackRayMatrix(out);
+        }
+    }
+
+    /**
+     * Repeats the same system many times. Use it when light goes through the same part again and again, for example in a ring.
+     * This is the f32 form of {@code rm_paraxial_matrix_power}.
+     *
+     * @param m the matrix of one pass, with finite elements.
+     * @param n the number of passes, a whole number of 0 or more.
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrixF32 matrixPower(RayMatrixF32 m, int n) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_matrix_power_f32", Codec.pack(arena, m), n, out);
+            return Codec.unpackRayMatrixF32(out);
+        }
+    }
+
+    /**
+     * Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
+     * This is the f64 form of {@code rm_paraxial_mirror_spot_radii}.
+     *
+     * @param length distance between the mirrors, in your length unit. Finite and above 0.
+     * @param curvature1 curvature of the first mirror, in 1 per your length unit. Finite.
+     * @param curvature2 curvature of the second mirror, in 1 per your length unit. Finite.
+     * @param wavelength wavelength in the cavity, in the same length unit. Finite and above 0.
+     * @return Two radii: on the first mirror and on the second mirror.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static MirrorSpotRadii mirrorSpotRadii(double length, double curvature1, double curvature2, double wavelength) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_mirror_spot_radii", length, curvature1, curvature2, wavelength, out.asSlice(0, 8), out.asSlice(8, 8));
+            return Codec.unpackMirrorSpotRadii(out);
+        }
+    }
+
+    /**
+     * Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
+     * This is the f32 form of {@code rm_paraxial_mirror_spot_radii}.
+     *
+     * @param length distance between the mirrors, in your length unit. Finite and above 0.
+     * @param curvature1 curvature of the first mirror, in 1 per your length unit. Finite.
+     * @param curvature2 curvature of the second mirror, in 1 per your length unit. Finite.
+     * @param wavelength wavelength in the cavity, in the same length unit. Finite and above 0.
+     * @return Two radii: on the first mirror and on the second mirror.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static MirrorSpotRadiiF32 mirrorSpotRadii(float length, float curvature1, float curvature2, float wavelength) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_mirror_spot_radii_f32", length, curvature1, curvature2, wavelength, out.asSlice(0, 4), out.asSlice(4, 4));
+            return Codec.unpackMirrorSpotRadiiF32(out);
+        }
+    }
+
+    /**
+     * Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
+     * This is the f64 form of {@code rm_paraxial_mode_matching_distances}.
+     *
+     * @param waistIn radius of the first waist, in your length unit. Above 0.
+     * @param waistOut radius of the wanted waist, in the same unit. Above 0.
+     * @param focalLength focal length of the lens, in the same unit. Above 0.
+     * @param wavelength vacuum wavelength, in the same unit. Above 0.
+     * @param index refractive index. Above 0.
+     * @return Two distances: from the first waist to the lens, and from the lens to the new waist.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static ModeMatchingDistances modeMatchingDistances(double waistIn, double waistOut, double focalLength, double wavelength, double index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_mode_matching_distances", waistIn, waistOut, focalLength, wavelength, index, out.asSlice(0, 8), out.asSlice(8, 8));
+            return Codec.unpackModeMatchingDistances(out);
+        }
+    }
+
+    /**
+     * Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
+     * This is the f32 form of {@code rm_paraxial_mode_matching_distances}.
+     *
+     * @param waistIn radius of the first waist, in your length unit. Above 0.
+     * @param waistOut radius of the wanted waist, in the same unit. Above 0.
+     * @param focalLength focal length of the lens, in the same unit. Above 0.
+     * @param wavelength vacuum wavelength, in the same unit. Above 0.
+     * @param index refractive index. Above 0.
+     * @return Two distances: from the first waist to the lens, and from the lens to the new waist.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static ModeMatchingDistancesF32 modeMatchingDistances(float waistIn, float waistOut, float focalLength, float wavelength, float index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_mode_matching_distances_f32", waistIn, waistOut, focalLength, wavelength, index, out.asSlice(0, 4), out.asSlice(4, 4));
+            return Codec.unpackModeMatchingDistancesF32(out);
+        }
+    }
+
+    /**
+     * Splits the power of a lens pair so that two colours focus at the same point. Use it to design a doublet.
+     * This is the f64 form of {@code rm_paraxial_achromat_powers}.
+     *
+     * @param power the wanted power of the pair, in 1 per your length unit. Finite and not 0.
+     * @param abbe1 Abbe number of the first glass. Finite and not 0.
+     * @param abbe2 Abbe number of the second glass. Finite, not 0 and not equal to `abbe_1`.
+     * @return Two powers: one for each lens.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static AchromatPowers achromatPowers(double power, double abbe1, double abbe2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_achromat_powers", power, abbe1, abbe2, out.asSlice(0, 8), out.asSlice(8, 8));
+            return Codec.unpackAchromatPowers(out);
+        }
+    }
+
+    /**
+     * Splits the power of a lens pair so that two colours focus at the same point. Use it to design a doublet.
+     * This is the f32 form of {@code rm_paraxial_achromat_powers}.
+     *
+     * @param power the wanted power of the pair, in 1 per your length unit. Finite and not 0.
+     * @param abbe1 Abbe number of the first glass. Finite and not 0.
+     * @param abbe2 Abbe number of the second glass. Finite, not 0 and not equal to `abbe_1`.
+     * @return Two powers: one for each lens.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static AchromatPowersF32 achromatPowers(float power, float abbe1, float abbe2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_achromat_powers_f32", power, abbe1, abbe2, out.asSlice(0, 4), out.asSlice(4, 4));
+            return Codec.unpackAchromatPowersF32(out);
+        }
+    }
+
+    /**
+     * Tells you the five main image errors of a whole system of surfaces. Use it to judge a lens design.
+     * This is the f64 form of {@code rm_paraxial_system_seidel}.
+     *
+     * @param curvatures a list with the curvature of each surface, in 1 per your length unit. Finite. (an array; its length goes to the C function)
+     * @param indices a list with the index after each surface. Above 0. (an array; its length goes to the C function)
+     * @param gaps a list with the distance from each surface to the next one, in your length unit. Finite. (an array; its length goes to the C function)
+     * @param marginal the marginal ray at the first surface.
+     * @param chief the chief ray at the first surface.
+     * @return The five Seidel sums for the whole system.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static SeidelSums systemSeidel(double[] curvatures, double[] indices, double[] gaps, Ray marginal, Ray chief) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(40, 8);
+            Native.call(arena, "rm_paraxial_system_seidel", Codec.pack(arena, curvatures), (long) curvatures.length, Codec.pack(arena, indices), (long) indices.length, Codec.pack(arena, gaps), (long) gaps.length, Codec.pack(arena, marginal), Codec.pack(arena, chief), out);
+            return Codec.unpackSeidelSums(out);
+        }
+    }
+
+    /**
+     * Tells you the five main image errors of a whole system of surfaces. Use it to judge a lens design.
+     * This is the f32 form of {@code rm_paraxial_system_seidel}.
+     *
+     * @param curvatures a list with the curvature of each surface, in 1 per your length unit. Finite. (an array; its length goes to the C function)
+     * @param indices a list with the index after each surface. Above 0. (an array; its length goes to the C function)
+     * @param gaps a list with the distance from each surface to the next one, in your length unit. Finite. (an array; its length goes to the C function)
+     * @param marginal the marginal ray at the first surface.
+     * @param chief the chief ray at the first surface.
+     * @return The five Seidel sums for the whole system.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static SeidelSumsF32 systemSeidel(float[] curvatures, float[] indices, float[] gaps, RayF32 marginal, RayF32 chief) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(20, 8);
+            Native.call(arena, "rm_paraxial_system_seidel_f32", Codec.pack(arena, curvatures), (long) curvatures.length, Codec.pack(arena, indices), (long) indices.length, Codec.pack(arena, gaps), (long) gaps.length, Codec.pack(arena, marginal), Codec.pack(arena, chief), out);
+            return Codec.unpackSeidelSumsF32(out);
+        }
+    }
+
+    /**
+     * Joins a list of parts into one matrix. Use it for a whole system, such as a lens and a gap.
+     * This is the f64 form of {@code rm_paraxial_system_matrix}.
+     *
+     * @param elements a list of matrices in the order that the light meets them. Each element is finite. (an array; its length goes to the C function)
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrix systemMatrix(RayMatrix[] elements) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            Native.call(arena, "rm_paraxial_system_matrix", Codec.pack(arena, elements), (long) elements.length, out);
+            return Codec.unpackRayMatrix(out);
+        }
+    }
+
+    /**
+     * Joins a list of parts into one matrix. Use it for a whole system, such as a lens and a gap.
+     * This is the f32 form of {@code rm_paraxial_system_matrix}.
+     *
+     * @param elements a list of matrices in the order that the light meets them. Each element is finite. (an array; its length goes to the C function)
+     * @return A ray matrix.
+     * @throws ParaxialException when the C library rejects the input
+     */
+    public static RayMatrixF32 systemMatrix(RayMatrixF32[] elements) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_system_matrix_f32", Codec.pack(arena, elements), (long) elements.length, out);
+            return Codec.unpackRayMatrixF32(out);
+        }
+    }
+
+}
