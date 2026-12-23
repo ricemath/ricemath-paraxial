@@ -67,12 +67,18 @@ ROWS = {
             "S: abs(dr)=abs(di); dr=di=0 excluded pole",
         ),
         "waist_after_system": (
-            "matrix F; waist.radius,wavelength,index_in,index_out >0; waist.position F; output q.im>0",
+            (
+                "matrix F; waist.radius,wavelength,index_in,index_out >0; "
+                "waist.position F; output q.im>0"
+            ),
             "S after forming q; zero output q.im is an excluded edge",
         ),
         "mode_overlap": (
             "both complex parts F; both imaginary parts >0",
-            "O: finite difference vs half-scaled subtraction; max(abs(delta),im1,im2); upper clamp at 1",
+            (
+                "O: finite difference vs half-scaled subtraction; "
+                "max(abs(delta),im1,im2); upper clamp at 1"
+            ),
         ),
         "mode_matching_distances": (
             "waists,focal_length,wavelength,index >0; f>=f0=pi*n*w1*w2/lambda",
@@ -190,7 +196,7 @@ def seams() -> str:
         ),
         seam_row(
             "G: gradient=0, length=1, B (smooth extension)",
-            lambda x: mp.sinc(x),
+            mp.sinc,
             lambda x: 1 - x * x / 6,
             0,
             "1e-6",
@@ -238,7 +244,7 @@ def seams() -> str:
             "1e-6",
         ),
         seam_row(
-            "C: same; waist position", lambda t: mp.mpf(".5"), lambda t: mp.mpf(".5"), 0, "1e-6"
+            "C: same; waist position", lambda _t: mp.mpf(".5"), lambda _t: mp.mpf(".5"), 0, "1e-6"
         ),
         seam_row(
             "C: same; both mirror spots",
@@ -259,7 +265,8 @@ def seams() -> str:
     ]:
         step = mp.nstr(value - center, 22)
         rows.append(
-            f"| C: g2=4*g1 approach, {label} vs confocal | {step} | path dependent | path dependent | {sigma} | jump |"
+            f"| C: g2=4*g1 approach, {label} vs confocal | {step} | "
+            f"path dependent | path dependent | {sigma} | jump |"
         )
     return "\n".join(rows)
 
@@ -377,7 +384,8 @@ def generate() -> None:
         for name, (limits, seam) in entries.items():
             decision = limits if limits.startswith("Out: ") else f"In scope; {limits}"
             out.append(
-                f"| `{module}::{name}` | {decision} | {seam} | [src/{module}.rs](../src/{module}.rs) |"
+                f"| `{module}::{name}` | {decision} | {seam} | "
+                f"[src/{module}.rs](../src/{module}.rs) |"
             )
     for owner, names in {
         "RayMatrix": ["new", "identity"],
@@ -397,10 +405,11 @@ def generate() -> None:
             "is_finite",
         ],
     }.items():
-        for name in names:
-            out.append(
-                f"| `{owner}::{name}` | Out: constructor or floating arithmetic helper | helper | types.rs / float.rs |"
-            )
+        out.extend(
+            f"| `{owner}::{name}` | Out: constructor or floating arithmetic helper | "
+            "helper | types.rs / float.rs |"
+            for name in names
+        )
     out.append("\n## Function descriptions\n")
     for block in re.split(r"(?m)^### ", reference)[1:]:
         name = block.splitlines()[0].strip()
@@ -409,7 +418,10 @@ def generate() -> None:
             out.append(f"### {name}\n\n**In plain words:** {paragraph[1]}\n")
     out.extend(
         [
-            "## Release notes\n\nPlain API signatures and outputs are pinned before uncertainty support.\n",
+            (
+                "## Release notes\n\nPlain API signatures and outputs are pinned "
+                "before uncertainty support.\n"
+            ),
             "## Technical notes" + NOTES.split("## Technical notes", 1)[1].format(seams=seams()),
             page_tools["FOOTER"],
             "<!-- user-page -->\n",

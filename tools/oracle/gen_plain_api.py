@@ -6,7 +6,6 @@ The collector reads Rust and C signatures and emits native f64/f32 result bits.
 """
 
 import pathlib
-import shutil
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -16,7 +15,7 @@ def generate() -> None:
     """Collect the current implementation's signatures and bits in one explicit operation."""
     result = subprocess.run(
         [
-            shutil.which("nice") or "/usr/bin/nice",
+            "/usr/bin/nice",
             "-n",
             "10",
             "cargo",
