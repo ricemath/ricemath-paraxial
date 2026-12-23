@@ -15,8 +15,18 @@ It targets `net10.0`. You can use it from C#, F# and Visual Basic.
 
 ## Install
 
-You need the .NET 10 SDK or later and the C library `ricemath_paraxial_capi`.
-Add a reference to the assembly `RiceMath.Paraxial.dll` (or to the project `csharp/src/RiceMath.Paraxial.csproj`):
+You need the .NET 10 SDK or later. Add the NuGet package. It holds the C library, so you install nothing else:
+
+```sh
+dotnet add package RiceMath.Paraxial
+```
+
+The package has the C library in `runtimes/<platform>/native` for these platforms:
+`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
+The platform `win-arm64` is not in the package: the project does not build the C library for it.
+On `win-arm64` build the C library yourself and set `RICEMATH_PARAXIAL_LIB`.
+
+You can also add a reference to the project `csharp/src/RiceMath.Paraxial.csproj` and supply the C library `ricemath_paraxial_capi` yourself:
 
 ```sh
 dotnet add reference path/to/RiceMath.Paraxial.csproj
