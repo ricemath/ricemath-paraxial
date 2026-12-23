@@ -19,7 +19,10 @@ fn elements<T: Float>(m: Result<RayMatrix<T>, Error>) -> Result<[T; 4], Error> {
 }
 
 fn matrix_of<T: Float>(x: &[T], at: usize) -> RayMatrix<T> {
-    RayMatrix::new(x[at], x[at + 1], x[at + 2], x[at + 3])
+    match x.get(at..at + 4) {
+        Some([a, b, c, d]) => RayMatrix::new(*a, *b, *c, *d),
+        _ => RayMatrix::identity(),
+    }
 }
 
 const MATRIX_NAMES: [&str; 4] = ["a", "b", "c", "d"];

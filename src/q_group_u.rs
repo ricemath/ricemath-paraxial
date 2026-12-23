@@ -112,7 +112,7 @@ fn mode_overlap_core<T: Float>(
 
 /// The stability `t = (a + d) / 2` is within 2 standard deviations of the edge `abs(t) = 1`.
 fn stability_edge(v: [f64; 4], u: [f64; 4], r: Option<&[[f64; 4]; 4]>) -> bool {
-    let t = 0.5 * (v[0] + v[3]);
+    let t = f64::midpoint(v[0], v[3]);
     let s = propagate_std(&[0.5, 0.0, 0.0, 0.5], &u, r);
     t.abs() + 2.0 * s >= 1.0 && s > 0.0
 }
@@ -192,7 +192,7 @@ fn round_trip_gouy_core<T: Float>(
     let p = run_many(
         &round_trip_spec(),
         |v, _| {
-            let t = 0.5 * (v[0] + v[3]);
+            let t = f64::midpoint(v[0], v[3]);
             let sq = ((1.0 - t) * (1.0 + t)).sqrt();
             let k = if v[1] > 0.0 { -1.0 } else { 1.0 } * 0.5 / sq;
             [[k, 0.0, 0.0, k]]

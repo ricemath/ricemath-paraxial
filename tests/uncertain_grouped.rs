@@ -250,7 +250,7 @@ fn monte_carlo_agrees_for_transform_q() {
         state = state
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        (((state >> 11) as f64) + 0.5) / 9_007_199_254_740_992.0
+        (f64::from(u32::try_from(state >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     };
     let x = [1.0, 0.5, -0.2, 1.1, 0.3, 0.8];
     let u = [0.005, 0.005, 0.005, 0.005, 0.005, 0.005];
@@ -263,7 +263,7 @@ fn monte_carlo_agrees_for_transform_q() {
         let mut v = x;
         for (vi, ui) in v.iter_mut().zip(u) {
             let (r1, r2) = (uniform(), uniform());
-            *vi += ui * (-2.0 * r1.ln()).sqrt() * (2.0 * std::f64::consts::PI * r2).cos();
+            *vi += ui * (-2.0 * r1.ln()).sqrt() * (2.0 * core::f64::consts::PI * r2).cos();
         }
         let q = transform_q(
             RayMatrix::new(v[0], v[1], v[2], v[3]),
