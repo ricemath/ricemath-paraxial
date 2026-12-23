@@ -6,3 +6,4 @@ Plan: add a later uncertainty section to docs/go.md (RayleighRange vs RayleighRa
 - 2026-12-23T22:29:15Z launcher: no commit for 60 s; 361 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-f5a480cef82f4d03b7d76c42f99de93c.md, go/docs_uncertain_test.go, go/example_uncertain_test.go.
 - 2026-12-23T22:30:15Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-f5a480cef82f4d03b7d76c42f99de93c.md, go/docs_uncertain_test.go, go/example_uncertain_test.go.
 - 2026-12-23T22:31:16Z launcher: no commit for 60 s; 482 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-f5a480cef82f4d03b7d76c42f99de93c.md, go/docs_uncertain_test.go, go/example_uncertain_test.go.
+- 2026-12-23T22:32:16Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-f5a480cef82f4d03b7d76c42f99de93c.md, go/docs_uncertain_test.go, go/example_uncertain_test.go.
