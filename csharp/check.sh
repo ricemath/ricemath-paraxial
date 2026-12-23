@@ -9,6 +9,8 @@ cd "$root"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 unset RICEMATH_PARAXIAL_LIB
 
+python3 -I csharp/check_workflow.py .github/workflows/nuget.yml
+
 version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
 test -n "$version"
 
