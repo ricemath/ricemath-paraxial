@@ -2442,3 +2442,291 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### compose_u
+
+**In plain words:** The uncertain form of [`compose`](#compose); it gives the product of two ray matrices and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. There is no jump, no corner and no range edge.
+
+**How it fits:** Use [`compose`](#compose) when you have plain numbers.
+
+**Inputs:** `second, first: each of the 4 elements of both matrices`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### compose_propagate
+
+**In plain words:** The uncertain form of [`compose`](#compose); it gives the product of two ray matrices and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. There is no jump, no corner and no range edge.
+
+**How it fits:** Use [`compose`](#compose) when you have plain numbers.
+
+**Inputs:** `second, first: each of the 4 elements of both matrices`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### determinant_u
+
+**In plain words:** The uncertain form of [`determinant`](#determinant); it gives the determinant of a ray matrix and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. There is no jump, no corner and no range edge.
+
+**How it fits:** Use [`determinant`](#determinant) when you have plain numbers.
+
+**Inputs:** `m: each of the 4 elements`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### determinant_propagate
+
+**In plain words:** The uncertain form of [`determinant`](#determinant); it gives the determinant of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. There is no jump, no corner and no range edge.
+
+**How it fits:** Use [`determinant`](#determinant) when you have plain numbers.
+
+**Inputs:** `m: each of the 4 elements`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### matrix_power_u
+
+**In plain words:** The uncertain form of [`matrix_power`](#matrix_power); it gives the n-th power of a ray matrix and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. The polynomial of each n has no seam.
+
+**How it fits:** Use [`matrix_power`](#matrix_power) when you have plain numbers.
+
+**Inputs:** `m: each of the 4 elements; n stays an exact integer`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### matrix_power_propagate
+
+**In plain words:** The uncertain form of [`matrix_power`](#matrix_power); it gives the n-th power of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. The polynomial of each n has no seam.
+
+**How it fits:** Use [`matrix_power`](#matrix_power) when you have plain numbers.
+
+**Inputs:** `m: each of the 4 elements; n stays an exact integer`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### trace_ray_u
+
+**In plain words:** The uncertain form of [`trace_ray`](#trace_ray); it gives the ray after a ray matrix and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. There is no jump, no corner and no range edge.
+
+**How it fits:** Use [`trace_ray`](#trace_ray) when you have plain numbers.
+
+**Inputs:** `m, ray: each of the 4 elements and the height and the slope`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### trace_ray_propagate
+
+**In plain words:** The uncertain form of [`trace_ray`](#trace_ray); it gives the ray after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. There is no jump, no corner and no range edge.
+
+**How it fits:** Use [`trace_ray`](#trace_ray) when you have plain numbers.
+
+**Inputs:** `m, ray: each of the 4 elements and the height and the slope`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### transform_q_u
+
+**In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new complex beam parameter after a ray matrix and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. An imaginary part less than 2 standard deviations above 0 gives the `near_limit` warning. Within 2 standard deviations of the pole C q + D = 0 an output is unavailable. The switch of the division at abs(dr) = abs(di) changes no slope.
+
+**How it fits:** Use [`transform_q`](#transform_q) when you have plain numbers.
+
+**Inputs:** `m, q: each of the 4 elements and the real and imaginary part of q`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### transform_q_propagate
+
+**In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new complex beam parameter after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. An imaginary part less than 2 standard deviations above 0 gives the `near_limit` warning. Within 2 standard deviations of the pole C q + D = 0 an output is unavailable. The switch of the division at abs(dr) = abs(di) changes no slope.
+
+**How it fits:** Use [`transform_q`](#transform_q) when you have plain numbers.
+
+**Inputs:** `m, q: each of the 4 elements and the real and imaginary part of q`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### mode_overlap_u
+
+**In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power overlap of two beams and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. An imaginary part less than 2 standard deviations above 0 gives the `near_limit` warning. The clamp at 1 changes no slope.
+
+**How it fits:** Use [`mode_overlap`](#mode_overlap) when you have plain numbers.
+
+**Inputs:** `q1, q2: the real and imaginary part of each`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### mode_overlap_propagate
+
+**In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power overlap of two beams and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. An imaginary part less than 2 standard deviations above 0 gives the `near_limit` warning. The clamp at 1 changes no slope.
+
+**How it fits:** Use [`mode_overlap`](#mode_overlap) when you have plain numbers.
+
+**Inputs:** `q1, q2: the real and imaginary part of each`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### round_trip_q_u
+
+**In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the complex beam parameter of the cavity mode and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. Within 2 standard deviations of b = 0 an output is unavailable (abs(b) has a corner). The `near_limit` warning shows when abs(t) is within 2 standard deviations of 1.
+
+**How it fits:** Use [`round_trip_q`](#round_trip_q) when you have plain numbers.
+
+**Inputs:** `m: each of the 4 elements`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### round_trip_q_propagate
+
+**In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the complex beam parameter of the cavity mode and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. Within 2 standard deviations of b = 0 an output is unavailable (abs(b) has a corner). The `near_limit` warning shows when abs(t) is within 2 standard deviations of 1.
+
+**How it fits:** Use [`round_trip_q`](#round_trip_q) when you have plain numbers.
+
+**Inputs:** `m: each of the 4 elements`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### round_trip_gouy_u
+
+**In plain words:** The uncertain form of [`round_trip_gouy`](#round_trip_gouy); it gives the round-trip Gouy phase and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. Within 2 standard deviations of b = 0 the output is unavailable (the phase jumps). The `near_limit` warning shows when abs(t) is within 2 standard deviations of 1.
+
+**How it fits:** Use [`round_trip_gouy`](#round_trip_gouy) when you have plain numbers.
+
+**Inputs:** `m: each of the 4 elements`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### round_trip_gouy_propagate
+
+**In plain words:** The uncertain form of [`round_trip_gouy`](#round_trip_gouy); it gives the round-trip Gouy phase and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. Within 2 standard deviations of b = 0 the output is unavailable (the phase jumps). The `near_limit` warning shows when abs(t) is within 2 standard deviations of 1.
+
+**How it fits:** Use [`round_trip_gouy`](#round_trip_gouy) when you have plain numbers.
+
+**Inputs:** `m: each of the 4 elements`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### round_trip_stability_u
+
+**In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the round-trip stability parameter and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. Within 2 standard deviations of b = 0 the output is unavailable (an excluded edge). The `near_limit` warning shows when abs(t) is within 2 standard deviations of 1.
+
+**How it fits:** Use [`round_trip_stability`](#round_trip_stability) when you have plain numbers.
+
+**Inputs:** `m: each of the 4 elements`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### round_trip_stability_propagate
+
+**In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the round-trip stability parameter and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. Each real number in a grouped input is one measured input, in the order of its fields. Within 2 standard deviations of b = 0 the output is unavailable (an excluded edge). The `near_limit` warning shows when abs(t) is within 2 standard deviations of 1.
+
+**How it fits:** Use [`round_trip_stability`](#round_trip_stability) when you have plain numbers.
+
+**Inputs:** `m: each of the 4 elements`, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
