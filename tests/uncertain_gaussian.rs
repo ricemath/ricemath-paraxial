@@ -1,5 +1,8 @@
 //! Given / When / Then tests of the `_u` and `_propagate` forms of the `gaussian` functions.
 
+#[cfg(test)]
+mod common;
+
 use ricemath_paraxial::gaussian::*;
 use ricemath_paraxial::uncertain::{Measured, UncertainError, WarningKind};
 
@@ -42,12 +45,21 @@ fn value_has_the_bits_of_the_plain_result() {
     );
 }
 
-/// Given all inputs exact, when the _u call runs, then std_dev is 0.
+/// Given all inputs exact, when the _u call runs, then `std_dev` is 0.
 #[test]
 fn exact_inputs_give_zero_std_dev() {
     let e = Measured::exact;
-    assert_eq!(beam_radius_u(e(1e-3), e(3.0), e(2.0)).unwrap().std_dev, 0.0);
-    assert_eq!(gouy_phase_u(e(3.0), e(0.0)).unwrap().std_dev, 0.0);
+    assert_eq!(
+        beam_radius_u(e(1e-3_f64), e(3.0), e(2.0))
+            .unwrap()
+            .std_dev
+            .to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        gouy_phase_u(e(3.0), e(0.0)).unwrap().std_dev.to_bits(),
+        0.0_f64.to_bits()
+    );
 }
 
 /// Given a gradient, when compared to a central difference of the plain call, then they agree.
@@ -55,15 +67,15 @@ fn exact_inputs_give_zero_std_dev() {
 fn gradient_matches_central_differences() {
     let x: [f64; 3] = [2e-3, 5.0, 1.7];
     let p = beam_radius_propagate(x, [0.0; 3], None).unwrap();
-    for i in 0..3 {
-        let h = 1e-6 * x[i];
+    for (i, (&xi, &gradient)) in x.iter().zip(&p.gradient).enumerate() {
+        let h = 1e-6 * xi;
         let (mut a, mut b) = (x, x);
-        a[i] += h;
-        b[i] -= h;
+        *a.get_mut(i).unwrap() += h;
+        *b.get_mut(i).unwrap() -= h;
         let d = (beam_radius(a[0], a[1], a[2]).unwrap() - beam_radius(b[0], b[1], b[2]).unwrap())
             / (2.0 * h);
         assert!(
-            (p.gradient[i] - d).abs() <= 1e-6 * d.abs().max(1e-12),
+            (gradient - d).abs() <= 1e-6 * d.abs().max(1e-12),
             "input {i}"
         );
     }
@@ -83,7 +95,7 @@ fn gradient_matches_central_differences() {
     assert!((p.gradient[0] - d0).abs() < 1e-8);
 }
 
-/// Given a std_dev of 1/2 the value, when the _u call runs, then near_limit names the input.
+/// Given a `std_dev` of 1/2 the value, when the _u call runs, then `near_limit` names the input.
 #[test]
 fn near_limit_names_the_input() {
     let r = rayleigh_range_u(m(1e-3, 1e-5), m(1e-6, 0.6e-6), m(1.0, 0.0)).unwrap();

@@ -220,7 +220,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -255,12 +255,11 @@ pub(crate) fn check_std<T: Float, const N: usize>(
     names: [&'static str; N],
 ) -> Result<[f64; N], UncertainError> {
     let mut u = [0.0; N];
-    for i in 0..N {
-        let s = std_devs[i];
+    for ((out, s), input) in u.iter_mut().zip(std_devs).zip(names) {
         if !(s.is_finite() && s >= T::ZERO) {
-            return Err(UncertainError::BadStdDev { input: names[i] });
+            return Err(UncertainError::BadStdDev { input });
         }
-        u[i] = s.to_f64();
+        *out = s.to_f64();
     }
     Ok(u)
 }
@@ -270,25 +269,25 @@ pub(crate) fn check_correlation<T: Float, const N: usize>(
     r: &[[T; N]; N],
 ) -> Result<[[f64; N]; N], UncertainError> {
     let mut a = [[0.0; N]; N];
-    for i in 0..N {
-        for j in 0..N {
-            let x = r[i][j].to_f64();
+    for (out, row) in a.iter_mut().zip(r) {
+        for (dest, value) in out.iter_mut().zip(row) {
+            let x = value.to_f64();
             if !x.is_finite() {
                 return Err(UncertainError::BadCorrelation {
                     reason: "has an element that is not finite",
                 });
             }
-            a[i][j] = x;
+            *dest = x;
         }
     }
-    for i in 0..N {
-        if a[i][i] != 1.0 {
+    for (i, row) in a.iter().enumerate() {
+        if row.get(i).copied() != Some(1.0) {
             return Err(UncertainError::BadCorrelation {
                 reason: "has a diagonal element other than 1",
             });
         }
-        for j in 0..i {
-            if a[i][j] != a[j][i] {
+        for (other, x) in a.iter().zip(row).take(i) {
+            if Some(x) != other.get(i) {
                 return Err(UncertainError::BadCorrelation {
                     reason: "is not symmetric",
                 });
@@ -297,38 +296,38 @@ pub(crate) fn check_correlation<T: Float, const N: usize>(
     }
     // Cholesky with a tolerance: a zero pivot needs a zero rest of its column.
     let tol = 1e-12;
+    let invalid = UncertainError::BadCorrelation {
+        reason: "is not positive semidefinite",
+    };
     let mut l = [[0.0_f64; N]; N];
-    for j in 0..N {
-        let mut d = a[j][j];
-        for k in 0..j {
-            d -= l[j][k] * l[j][k];
+    for (j, row) in a.iter().enumerate() {
+        let pivot = *l.get(j).ok_or(invalid)?;
+        let mut d = *row.get(j).ok_or(invalid)?;
+        for x in pivot.iter().take(j) {
+            d -= x * x;
         }
         if d < -tol {
-            return Err(UncertainError::BadCorrelation {
-                reason: "is not positive semidefinite",
-            });
+            return Err(invalid);
         }
         if d <= tol {
-            for i in j + 1..N {
-                let mut s = a[i][j];
-                for k in 0..j {
-                    s -= l[i][k] * l[j][k];
+            for (input, lower) in a.iter().zip(&l).skip(j + 1) {
+                let mut s = *input.get(j).ok_or(invalid)?;
+                for (x, y) in lower.iter().zip(pivot).take(j) {
+                    s -= x * y;
                 }
                 if s.abs() > 1e-6 {
-                    return Err(UncertainError::BadCorrelation {
-                        reason: "is not positive semidefinite",
-                    });
+                    return Err(invalid);
                 }
             }
         } else {
-            let p = d.sqrt();
-            l[j][j] = p;
-            for i in j + 1..N {
-                let mut s = a[i][j];
-                for k in 0..j {
-                    s -= l[i][k] * l[j][k];
+            let p = Float::sqrt(d);
+            *l.get_mut(j).and_then(|row| row.get_mut(j)).ok_or(invalid)? = p;
+            for (input, lower) in a.iter().zip(l.iter_mut()).skip(j + 1) {
+                let mut s = *input.get(j).ok_or(invalid)?;
+                for (x, y) in lower.iter().zip(pivot).take(j) {
+                    s -= x * y;
                 }
-                l[i][j] = s / p;
+                *lower.get_mut(j).ok_or(invalid)? = s / p;
             }
         }
     }
@@ -342,23 +341,23 @@ pub(crate) fn propagate_std<const N: usize>(
     r: Option<&[[f64; N]; N]>,
 ) -> f64 {
     let mut var = 0.0;
-    for i in 0..N {
-        if u[i] == 0.0 {
+    for (i, (&gi, &ui)) in g.iter().zip(u).enumerate() {
+        if ui == 0.0 {
             continue;
         }
-        for j in 0..N {
-            if u[j] == 0.0 {
+        for (j, (&gj, &uj)) in g.iter().zip(u).enumerate() {
+            if uj == 0.0 {
                 continue;
             }
             let rij = match r {
-                Some(m) => m[i][j],
+                Some(m) => m.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0),
                 None if i == j => 1.0,
                 None => 0.0,
             };
-            var += g[i] * g[j] * u[i] * u[j] * rij;
+            var += gi * gj * ui * uj * rij;
         }
     }
-    if var > 0.0 { var.sqrt() } else { 0.0 }
+    if var > 0.0 { Float::sqrt(var) } else { 0.0 }
 }
 
 /// The first input with a positive range whose nominal value is within 2 standard deviations of
@@ -369,11 +368,15 @@ pub(crate) fn near_limit<const N: usize>(
     positive: [bool; N],
     names: [&'static str; N],
 ) -> Option<Warning> {
-    (0..N)
-        .find(|&i| positive[i] && u[i] > 0.0 && v[i] - 2.0 * u[i] <= 0.0)
-        .map(|i| Warning {
-            kind: WarningKind::NearLimit,
-            input: names[i],
+    v.iter()
+        .zip(u)
+        .zip(positive)
+        .zip(names)
+        .find_map(|(((&value, &std_dev), positive), input)| {
+            (positive && std_dev > 0.0 && value - 2.0 * std_dev <= 0.0).then_some(Warning {
+                kind: WarningKind::NearLimit,
+                input,
+            })
         })
 }
 
@@ -396,7 +399,11 @@ pub(crate) fn finish<T: Float, const N: usize>(
     let no_slope = UncertainError::Unavailable(Unavailable {
         reason: "the derivative is not finite",
     });
-    if (0..N).any(|i| !c.grad[i].is_finite() && (full || c.u[i] > 0.0)) {
+    if c.grad
+        .iter()
+        .zip(c.u)
+        .any(|(g, u)| !g.is_finite() && (full || u > 0.0))
+    {
         return Err(no_slope);
     }
     let s = propagate_std(&c.grad, &c.u, r);
@@ -404,12 +411,8 @@ pub(crate) fn finish<T: Float, const N: usize>(
         return Err(no_slope);
     }
     let mut gradient = [T::ZERO; N];
-    for i in 0..N {
-        gradient[i] = T::from_f64(if c.grad[i].is_finite() {
-            c.grad[i]
-        } else {
-            0.0
-        });
+    for (out, g) in gradient.iter_mut().zip(c.grad) {
+        *out = T::from_f64(if g.is_finite() { g } else { 0.0 });
     }
     Ok(Propagated {
         output: Uncertain {

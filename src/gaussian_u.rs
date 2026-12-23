@@ -27,10 +27,7 @@ fn run<T: Float, const N: usize>(
         None => None,
     };
     let value = plain?;
-    let mut v = [0.0; N];
-    for i in 0..N {
-        v[i] = x[i].to_f64();
-    }
+    let v = x.map(Float::to_f64);
     let grad = gradient(v, value.to_f64());
     finish(
         &Call {
@@ -47,13 +44,7 @@ fn run<T: Float, const N: usize>(
 }
 
 fn split<T: Float, const N: usize>(m: [Measured<T>; N]) -> ([T; N], [T; N]) {
-    let mut v = [T::ZERO; N];
-    let mut s = [T::ZERO; N];
-    for i in 0..N {
-        v[i] = m[i].value();
-        s[i] = m[i].std_dev();
-    }
-    (v, s)
+    (m.map(|input| input.value()), m.map(|input| input.std_dev()))
 }
 
 fn rayleigh_range_core<T: Float>(
@@ -158,7 +149,7 @@ fn beam_radius_core<T: Float>(
         [true, true, false],
         |v, w| {
             let t = v[2] / v[1];
-            let q = (1.0 + t * t).sqrt();
+            let q = Float::sqrt(1.0 + t * t);
             [w / v[0], -v[0] * t * t / (v[1] * q), v[0] * t / (v[1] * q)]
         },
         r,
