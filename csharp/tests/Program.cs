@@ -273,7 +273,7 @@ internal static class Program
         SeidelSums s = Paraxial.SystemSeidel([0.02, -0.02], [1.0, 1.5, 1.0], [0.01, 0.0], new Ray(0.0, 0.1), new Ray(0.05, 0.0));
         SeidelSums one = Paraxial.SurfaceSeidel(0.02, 1.0, 1.5, new Ray(0.0, 0.1), new Ray(0.05, 0.0));
         Check(double.IsFinite(s.Spherical) && double.IsFinite(one.Spherical), "SystemSeidel and SurfaceSeidel give numbers");
-        ParaxialException? e = Throws(() => Paraxial.SystemMatrix([]));
+        ParaxialException? e = Throws(() => Paraxial.SystemMatrix(ReadOnlySpan<RayMatrix>.Empty));
         Check(e != null, "an empty slice is rejected");
     }
 

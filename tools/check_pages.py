@@ -26,7 +26,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Kotlin (under construction)", UC + "kotlin"),
         ("Fortran (under construction)", UC + "fortran"),
         ("MATLAB and Octave", BASE + "docs/matlab.md"),
-        ("C# and .NET (under construction)", UC + "csharp"),
+        ("C# and .NET", BASE + "csharp/README.md"),
         ("Excel", BASE + "docs/excel-xll.md"),
         ("PHP (under construction)", UC + "php"),
         ("Swift (under construction)", UC + "swift"),
