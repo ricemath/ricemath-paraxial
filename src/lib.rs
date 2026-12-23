@@ -60,6 +60,7 @@
 )]
 mod simd;
 
+mod dual;
 mod error;
 mod float;
 mod types;
@@ -77,7 +78,9 @@ mod gaussian_u2;
 pub mod lens;
 mod lens_u;
 pub mod matrix;
+mod matrix_u;
 pub mod seidel;
+mod seidel_u;
 pub mod uncertain;
 mod uncertain_many;
 

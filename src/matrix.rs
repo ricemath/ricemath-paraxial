@@ -36,6 +36,13 @@ use crate::error::{
 use crate::float::Float;
 use crate::types::{Ray, RayMatrix};
 
+pub use crate::matrix_u::{
+    curved_interface_propagate, curved_interface_u, curved_mirror_propagate, curved_mirror_u,
+    grin_medium_propagate, grin_medium_u, propagation_propagate, propagation_u,
+    real_refract_propagate, real_refract_u, real_transfer_propagate, real_transfer_u,
+    thin_lens_propagate, thin_lens_u,
+};
+
 /// `second * first` with no input check (the order of the module doc).
 pub(crate) fn product<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> RayMatrix<T> {
     let (s, f) = (second, first);
