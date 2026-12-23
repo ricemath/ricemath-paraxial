@@ -83,13 +83,12 @@ fn waist_core<T: Float>(
     };
     let edge = |p: PropagatedField<T, 9>| {
         p.map(|mut p: Propagated<T, 9>| {
-            let sd = im
-                .g
-                .iter()
-                .zip(u)
-                .map(|(g, s)| (g * s) * (g * s))
-                .sum::<f64>()
-                .sqrt();
+            let sd =
+                im.g.iter()
+                    .zip(u)
+                    .map(|(g, s)| (g * s) * (g * s))
+                    .sum::<f64>()
+                    .sqrt();
             if p.output.warning.is_none() && im.v - 2.0 * sd <= 0.0 {
                 p.output.warning = Some(Warning {
                     kind: WarningKind::NearLimit,
@@ -270,7 +269,7 @@ pub fn waist_after_system_propagate<T: Float>(
 /// use ricemath_paraxial::beam::mode_matching_distances_u;
 /// use ricemath_paraxial::uncertain::Measured;
 /// let e = Measured::exact;
-/// let f = Measured::new(0.5_f64, 1e-3).unwrap();
+/// let f = Measured::new(10.0_f64, 1e-3).unwrap();
 /// let r = mode_matching_distances_u(e(1e-3), e(2e-3), f, e(1e-6), e(1.0)).unwrap();
 /// assert!(r.distance_in.unwrap().std_dev > 0.0);
 /// ```
@@ -309,7 +308,7 @@ pub fn mode_matching_distances_u<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_paraxial::beam::mode_matching_distances_propagate;
-/// let x = [1e-3_f64, 2e-3, 0.5, 1e-6, 1.0];
+/// let x = [1e-3_f64, 2e-3, 10.0, 1e-6, 1.0];
 /// let r = mode_matching_distances_propagate(x, [0.0; 5], None).unwrap();
 /// assert!(r.distance_out.unwrap().output.value > 0.0);
 /// ```

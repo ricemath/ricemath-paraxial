@@ -43,10 +43,10 @@
 //! The textbook division `(nr dr + ni di) / (dr^2 + di^2)` overflows in `f32` for the fixture
 //! rows with `q = 1e20 + 1e20 i`.
 
+pub use crate::beam_u::*;
 use crate::error::{Error, check_matrix, check_positive, fields, invalid, no_value};
 use crate::float::Float;
 use crate::types::{Complex, RayMatrix, Waist};
-pub use crate::beam_u::*;
 
 // `(A q + B) / (C q + D)` by Smith's division, in the operation order of the module doc.
 fn q_law<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
