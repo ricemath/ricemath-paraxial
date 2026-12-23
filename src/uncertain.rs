@@ -13,6 +13,8 @@ use crate::error::Error;
 use crate::float::Float;
 use core::fmt;
 
+pub use crate::uncertain_many::PropagatedMany;
+
 /// One measured number: a value and its standard deviation.
 ///
 /// # Examples
