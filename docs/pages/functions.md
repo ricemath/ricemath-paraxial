@@ -6,13 +6,13 @@
 
 This library works out where light goes when it passes through lenses and mirrors.
 It also works out how a laser beam grows and shrinks.
-You give it plain numbers, such as distances and focal lengths. It gives back numbers.
-It handles light that stays close to a straight line, the <abbr title="Light rays that stay close to the main line of the system and make only small angles with it.">paraxial</abbr> case.
+You give it plain numbers, such as distances and <abbr title="Distance from a principal plane to the focus of parallel rays in the same surrounding medium.">[focal lengths](https://en.wikipedia.org/wiki/Focal_length)</abbr>. It gives back numbers.
+It handles light that stays close to a straight line, the <abbr title="Light rays that stay close to the main line of the system and make only small angles with it.">[paraxial](https://en.wikipedia.org/wiki/Paraxial_approximation)</abbr> case.
 
 ### What you can do with it
 
 - Find where a lens makes an image and how large it is: [`thin_lens_image`](#thin_lens_image).
-- Join lenses and gaps into one system and follow a ray through it: [`system_matrix`](#system_matrix) and [`trace_ray`](#trace_ray).
+- Join lenses and gaps into one system and follow a <abbr title="A line representing the direction of light, described here by height and slope.">[ray](https://en.wikipedia.org/wiki/Ray_(optics))</abbr> through it: [`system_matrix`](#system_matrix) and [`trace_ray`](#trace_ray).
 - Find how long a laser focus stays narrow: [`rayleigh_range`](#rayleigh_range).
 - Find the beam size at a given distance from the focus: [`beam_radius`](#beam_radius).
 - Check if two mirrors can hold a steady beam: [`round_trip_stability`](#round_trip_stability).
@@ -22,58 +22,52 @@ It handles light that stays close to a straight line, the <abbr title="Light ray
 ### Who uses it
 
 - Camera and telescope designers place lenses so that the image is sharp.
-- Laser engineers shape a beam and match it to a cavity or a fibre.
+- Laser engineers shape a beam and match it to a <abbr title="An optical path in which mirrors send light through repeated passes.">[cavity](https://en.wikipedia.org/wiki/Optical_cavity)</abbr> or a fibre.
 - Lab teams plan a bench set-up with lenses and mirrors.
 - Students check their hand work in optics courses.
 
 ### Main topics
 
-- [Ray matrices](#ray-matrices): small tables of numbers that describe each lens, mirror and gap.
-- [Gaussian beams](#gaussian-beams): the size, spread and phase of a laser beam.
+- <abbr title="Four numbers A, B, C and D that transform ray height and slope.">[Ray matrices](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis)</abbr>: small tables of numbers that describe each lens, mirror and gap.
+- <abbr title="A beam with a Gaussian transverse intensity profile.">[Gaussian beams](https://en.wikipedia.org/wiki/Gaussian_beam)</abbr>: the size, spread and <abbr title="Position within a repeating wave cycle, expressed as an angle.">[phase](https://en.wikipedia.org/wiki/Phase_(waves))</abbr> of a laser beam.
 - [Beams through systems](#beams-through-systems): how a laser beam changes after lenses, and how to match two beams.
 - [Cavities](#cavities): when two mirrors hold a steady beam, and how wide it is on the mirrors.
 - [Lenses](#lenses): thick lens matrices, image position, and colour errors.
-- [Focal, principal and nodal points](#focal-principal-and-nodal-points): the key places that act like a thin lens for a thick system.
-- [Seidel aberrations](#seidel-aberrations): five numbers that rate the main image errors.
+- [Focal, principal and nodal points](#focal-principal-and-nodal-points): the key places that act like a <abbr title="Lens model that neglects the axial separation of its two faces.">[thin lens](https://en.wikipedia.org/wiki/Thin_lens)</abbr> for a thick system.
+- <abbr title="Five third-order coefficients for the main monochromatic image errors.">[Seidel aberrations](https://en.wikipedia.org/wiki/Optical_aberration)</abbr>: five numbers that rate the main image errors.
 
 ### A short worked example
 
 A lens has a focal length of 0.1 metres. An object stands 0.2 metres in front of it.
-Call `thin_lens_image(0.1, 0.2)`. The image forms 0.2 metres behind the lens, with magnification -1.
+Call `thin_lens_image(0.1, 0.2)`. The image forms 0.2 metres behind the lens, with <abbr title="Signed ratio of image size to object size; a negative sign indicates inversion.">[magnification](https://en.wikipedia.org/wiki/Magnification)</abbr> -1.
 The image is as big as the object and upside down.
 Check: 1/0.1 - 1/0.2 = 5, so the image distance is 1/5 = 0.2 metres.
 
-## Words to know
+## Reading the descriptions
 
-Many terms link to the English Wikipedia article for further reading. The links are reading aids only. They are not sources of the facts in this guide.
+The <abbr title="Reference line through the centres of a centered optical system.">[optical axis](https://en.wikipedia.org/wiki/Optical_axis)</abbr> is the reference line for ray heights.
+A <abbr title="Direction coordinate: a small angle for paraxial rays, or its tangent for exact rays.">[slope](https://en.wikipedia.org/wiki/Slope)</abbr> describes a ray's direction relative to that line.
+A ray matrix stores four entries, named A, B, C and D, that transform height and slope.
+An <abbr title="Matrix that leaves every input vector unchanged.">[identity matrix](https://en.wikipedia.org/wiki/Identity_matrix)</abbr> leaves both coordinates unchanged.
+<abbr title="Focusing strength; in this matrix convention it is minus output index times C.">[Optical power](https://en.wikipedia.org/wiki/Optical_power)</abbr> measures focusing strength and has units of inverse length.
+A <abbr title="A representable number that is neither infinity nor NaN.">finite number</abbr> is neither <abbr title="Not a number: a floating-point marker for an undefined numerical value.">NaN</abbr> nor infinity; NaN means not a number.
+<abbr title="A numerical result exceeds the largest magnitude the number type can represent.">[Overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow)</abbr> means a calculation exceeds the largest representable magnitude.
 
-- **[Paraxial](https://en.wikipedia.org/wiki/Paraxial_approximation):** describes light rays that stay close to the main line of the system and make only small angles with it.
-- **[Optical axis](https://en.wikipedia.org/wiki/Optical_axis):** the straight line through the centre of the lenses and mirrors.
-- **[Ray](https://en.wikipedia.org/wiki/Ray_(optics)):** one line of light. Here it has a height above the axis and a slope.
-- **Slope:** the angle of a ray to the axis, in radians. For small angles it is nearly the same as the angle itself.
-- **[Radian](https://en.wikipedia.org/wiki/Radian):** a unit of angle. A half turn is about 3.14159 radians.
-- **[Ray matrix (ABCD matrix)](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis):** a table of four numbers that tells how an optical part changes the height and slope of a ray.
-- **[Focal length](https://en.wikipedia.org/wiki/Focal_length):** the distance from a lens to the point where parallel light meets.
-- **Curvature:** one divided by the radius of a curved surface. A flat surface has curvature 0.
-- **[Refractive index](https://en.wikipedia.org/wiki/Refractive_index):** a number that tells how much a material slows light. Vacuum has index 1.
-- **[Wavelength](https://en.wikipedia.org/wiki/Wavelength):** the distance between two crests of a light wave. This library uses the wavelength in vacuum.
-- **[Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam):** a laser beam whose brightness is highest in the middle and falls off smoothly to the sides.
-- **Waist:** the narrowest place of a beam.
-- **Beam radius:** the distance from the beam centre to where the brightness falls to 1/e^2 (about 13.5 percent) of its centre value.
-- **[Rayleigh range](https://en.wikipedia.org/wiki/Rayleigh_length):** the distance from the waist over which the beam area doubles.
-- **Divergence:** the angle at which a beam spreads out far from its waist.
-- **Wavefront curvature:** how much the surface of equal phase of the beam bends at one place.
-- **[Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase):** an extra phase shift that a beam gets when it passes through its waist.
-- **q parameter:** one complex number that holds both the position and the size of a beam.
-- **[M squared (M2)](https://en.wikipedia.org/wiki/M_squared):** a number, 1 or more, that tells how far a real beam is from an ideal Gaussian beam.
-- **[Cavity](https://en.wikipedia.org/wiki/Optical_cavity):** a space between two mirrors that traps light.
-- **Stable cavity:** a cavity that holds a steady beam. The g parameters tell if it is stable.
-- **[Principal points and nodal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics)):** special places on the axis that let you treat a thick system as a thin lens.
-- **[Abbe number](https://en.wikipedia.org/wiki/Abbe_number):** a number that tells how much the index of a glass changes with colour.
-- **[Seidel sums](https://en.wikipedia.org/wiki/Optical_aberration):** five numbers that tell how large the main image errors (aberrations) of an optical surface are.
-- **[Aberration](https://en.wikipedia.org/wiki/Optical_aberration):** an error that makes an image blurred or bent.
-- **[Thin lens](https://en.wikipedia.org/wiki/Thin_lens):** a lens whose thickness is so small that it does not matter.
-- **[Magnification](https://en.wikipedia.org/wiki/Magnification):** the image size divided by the object size. A negative value means the image is upside down.
+A Gaussian beam has a <abbr title="Narrowest plane of a beam; a waist value also includes its radius and position.">[waist](https://en.wikipedia.org/wiki/Gaussian_beam)</abbr> where its <abbr title="Radius at which intensity is 1/e^2 of its axial value.">[beam radius](https://en.wikipedia.org/wiki/Gaussian_beam)</abbr> is smallest.
+Its <abbr title="Distance between consecutive wave crests; vacuum wavelength unless stated otherwise.">[wavelength](https://en.wikipedia.org/wiki/Wavelength)</abbr> and <abbr title="Ratio of light speed in vacuum to its phase speed in a medium.">[refractive index](https://en.wikipedia.org/wiki/Refractive_index)</abbr> set the <abbr title="Distance from an ideal Gaussian waist at which the beam area doubles.">[Rayleigh range](https://en.wikipedia.org/wiki/Rayleigh_length)</abbr> and <abbr title="Angular spread of a beam far from its waist.">[divergence](https://en.wikipedia.org/wiki/Beam_divergence)</abbr>.
+<abbr title="Reciprocal radius of a surface of equal optical phase.">[Wavefront curvature](https://en.wikipedia.org/wiki/Wavefront)</abbr> describes how surfaces of equal phase bend.
+Phase describes the position within a wave's repeating cycle.
+The <abbr title="Extra longitudinal phase shift associated with passage through a beam waist.">[Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase)</abbr> is an extra phase near the waist.
+The <abbr title="Complex length whose real part gives distance from the waist and whose positive imaginary part gives Rayleigh range.">[q parameter](https://en.wikipedia.org/wiki/Complex_beam_parameter)</abbr> is a <abbr title="A number with a real component and an imaginary component multiplying the square root of minus one.">[complex number](https://en.wikipedia.org/wiki/Complex_number)</abbr> with <abbr title="The two real-valued coordinates of a complex number.">[real and imaginary parts](https://en.wikipedia.org/wiki/Complex_number)</abbr> that describes a beam.
+<abbr title="Beam quality factor of at least 1; 1 describes an ideal Gaussian beam.">[M squared (M2)](https://en.wikipedia.org/wiki/M_squared)</abbr> measures departure from an ideal Gaussian beam.
+
+A <abbr title="A cavity that supports a confined repeating paraxial beam mode.">[stable cavity](https://en.wikipedia.org/wiki/Optical_cavity)</abbr> supports a beam that repeats on each round trip.
+<abbr title="Principal points locate equivalent focusing planes; nodal points preserve a ray angle between the two media.">[Principal points and nodal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics))</abbr> summarize a system's focusing and angular behavior.
+An <abbr title="Ratio of index minus 1 at a reference line to the index difference across two other lines.">[Abbe number](https://en.wikipedia.org/wiki/Abbe_number)</abbr> describes a glass's colour spread, while Seidel sums describe five <abbr title="Departure of an optical image from ideal first-order imaging.">[aberrations](https://en.wikipedia.org/wiki/Optical_aberration)</abbr>.
+An <abbr title="Opening that limits the cone of rays accepted from an object point.">[aperture stop](https://en.wikipedia.org/wiki/Aperture)</abbr> limits the light accepted by a system.
+A <abbr title="Ray from an axial object point through the edge of the aperture stop.">[marginal ray](https://en.wikipedia.org/wiki/Marginal_ray)</abbr> reaches the edge of that stop from an axial object point.
+A <abbr title="Ray from an object point through the centre of the aperture stop.">[chief ray](https://en.wikipedia.org/wiki/Chief_ray)</abbr> passes through the stop centre.
+A <abbr title="Two lenses used as one optical group.">[doublet](https://en.wikipedia.org/wiki/Doublet_(lens))</abbr> is a pair of lenses used together.
 
 ## How the parts fit together
 
@@ -128,7 +122,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
 
-**More detail:** The [mirror matrix](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) keeps the ray height and changes its slope by minus twice curvature times height. The unfolded convention continues the axis through the mirror instead of reversing the drawing. Zero curvature gives an identity matrix. Doubling a very large curvature can exceed the number type.
+**More detail:** The [mirror matrix](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) keeps the ray height and changes its slope by minus twice <abbr title="Reciprocal radius, with its sign set by the optical convention.">[curvature](https://en.wikipedia.org/wiki/Curvature)</abbr> times height. The unfolded convention continues the axis through the mirror instead of reversing the drawing. Zero curvature gives an identity matrix. Doubling a very large curvature can exceed the number type.
 
 **How it fits:** Join mirrors and gaps with [`system_matrix`](#system_matrix). For a two-mirror beam size, use [`cavity_waist`](#cavity_waist).
 
@@ -228,7 +222,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **How it fits:** Build the matrix with [`system_matrix`](#system_matrix) first. Use [`real_transfer`](#real_transfer) and [`real_refract`](#real_refract) when tracing exact ray angles.
 
-**Inputs:** `m`: the system matrix, with finite elements. `ray`: the start height, in your length unit, and the start slope, in radians. Both are finite.
+**Inputs:** `m`: the system matrix, with finite elements. `ray`: the start height, in your length unit, and the start slope, in <abbr title="Angle unit for which a half turn is pi.">[radians](https://en.wikipedia.org/wiki/Radian)</abbr>. Both are finite.
 
 **Result:** A ray with the new height and slope.
 
@@ -240,7 +234,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **In plain words:** Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
 
-**More detail:** [Snell's law](https://en.wikipedia.org/wiki/Snell%27s_law) bends the ray after the code finds its intersection with the near side of the sphere. The input height and returned height refer to the surface vertex plane, which is the plane through its axial tip. The slope is the tangent of the angle, not the angle itself. The call rejects rays that miss the near surface, undergo total internal reflection or fail to travel forward.
+**More detail:** [Snell's law](https://en.wikipedia.org/wiki/Snell%27s_law) bends the ray after the code finds its intersection with the near side of the sphere. The input height and returned height refer to the surface vertex plane, which is the plane through its axial tip. The slope is the tangent of the angle, not the angle itself. The call rejects rays that miss the near surface, undergo <abbr title="No propagating transmitted ray exists because the incidence angle exceeds the critical angle.">[total internal reflection](https://en.wikipedia.org/wiki/Total_internal_reflection)</abbr> or fail to travel forward.
 
 **How it fits:** Alternate this call with [`real_transfer`](#real_transfer) between surfaces. Compare small-angle results with [`curved_interface`](#curved_interface) followed by [`trace_ray`](#trace_ray).
 
@@ -272,7 +266,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **In plain words:** Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
 
-**More detail:** The [determinant](https://en.wikipedia.org/wiki/Determinant) is A times D minus B times C. For a physical ray matrix in this slope convention, it equals the input index divided by the output index. It is 1 when both end media have the same index. Large products can exceed the number type even when the input entries are finite.
+**More detail:** The <abbr title="For a two by two matrix, A times D minus B times C.">[determinant](https://en.wikipedia.org/wiki/Determinant)</abbr> is A times D minus B times C. For a physical ray matrix in this slope convention, it equals the input index divided by the output index. It is 1 when both end media have the same index. Large products can exceed the number type even when the input entries are finite.
 
 **How it fits:** Check a matrix from [`system_matrix`](#system_matrix) with this call. [`cardinal_points`](#cardinal_points) uses the same index convention.
 
@@ -306,7 +300,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **In plain words:** Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
 
-**More detail:** The [Gaussian-beam width law](https://en.wikipedia.org/wiki/Gaussian_beam) multiplies the waist radius by the square root of 1 plus the squared distance-to-range ratio. The radius is the same at equal distances on either side of the waist. The code uses hypot, which computes a square root of a sum of squares without forming those squares directly. This avoids overflow from squaring a large but finite ratio.
+**More detail:** The [Gaussian-beam width law](https://en.wikipedia.org/wiki/Gaussian_beam) multiplies the waist radius by the square root of 1 plus the squared distance-to-range ratio. The radius is the same at equal distances on either side of the waist. The code uses <abbr title="A scaled calculation of the square root of a sum of two squares.">[hypot](https://en.wikipedia.org/wiki/Hypot)</abbr>, which computes a square root of a sum of squares without forming those squares directly. This avoids overflow from squaring a large but finite ratio.
 
 **How it fits:** Get the range from [`rayleigh_range`](#rayleigh_range) first. Use [`waist_from_beam`](#waist_from_beam) to recover a waist from a radius and curvature measurement.
 
@@ -338,7 +332,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **In plain words:** Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
 
-**More detail:** The [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) is the arctangent of distance divided by Rayleigh range. It is zero at the waist and changes sign across it. The implementation uses atan2, a two-argument arctangent, so it need not form a potentially large ratio. Finite distance and positive finite range give a phase between minus pi/2 and pi/2.
+**More detail:** The [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) is the arctangent of distance divided by Rayleigh range. It is zero at the waist and changes sign across it. The implementation uses <abbr title="Two-argument arctangent that preserves quadrant information without first dividing the arguments.">[atan2](https://en.wikipedia.org/wiki/Atan2)</abbr>, a two-argument arctangent, so it need not form a potentially large ratio. Finite distance and positive finite range give a phase between minus pi/2 and pi/2.
 
 **How it fits:** Use [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss) or [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss) for higher spatial modes. For mirror-to-mirror phase, use [`gouy_phase_one_pass`](#gouy_phase_one_pass).
 
@@ -452,7 +446,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
 
-**More detail:** The [ABCD law for a Gaussian beam](https://en.wikipedia.org/wiki/Complex_beam_parameter) applies the ratio (A q + B) divided by (C q + D). The input imaginary part must be positive. Smith's complex division selects a ratio from the larger denominator component to avoid directly squaring both components. A zero denominator or non-finite result gives an error.
+**More detail:** The [ABCD law for a Gaussian beam](https://en.wikipedia.org/wiki/Complex_beam_parameter) applies the ratio (A q + B) divided by (C q + D). The input imaginary part must be positive. <abbr title="Complex division that branches on the larger denominator component to avoid unnecessary squared terms.">[Smith's complex division](https://en.wikipedia.org/wiki/Complex_number)</abbr> selects a ratio from the larger denominator component to avoid directly squaring both components. A zero denominator or non-finite result gives an error.
 
 **How it fits:** Build the optical path with [`system_matrix`](#system_matrix) first. Use [`waist_after_system`](#waist_after_system) if you want a waist instead of a complex parameter.
 
@@ -534,7 +528,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
 
-**More detail:** The [two-mirror resonator](https://en.wikipedia.org/wiki/Optical_cavity) selects a Gaussian beam that repeats after reflection. The normal stability range is 0 < g1 g2 < 1. The code also accepts the symmetric confocal limit g1 = g2 = 0 and places its waist at L/2. It evaluates 1 minus g1 g2 from length-curvature products to reduce cancellation near flat mirrors. The wavelength here is the wavelength inside the cavity.
+**More detail:** The [two-mirror resonator](https://en.wikipedia.org/wiki/Optical_cavity) selects a Gaussian beam that repeats after reflection. The normal stability range is 0 < g1 g2 < 1. The code also accepts the symmetric <abbr title="Two-mirror geometry in which both mirror radii equal their separation.">[confocal](https://en.wikipedia.org/wiki/Optical_cavity)</abbr> limit g1 = g2 = 0 and places its waist at L/2. It evaluates 1 minus g1 g2 from length-curvature products to reduce cancellation near flat mirrors. The wavelength here is the wavelength inside the cavity.
 
 **How it fits:** Use [`g_parameter`](#g_parameter) to inspect each mirror. Follow with [`mirror_spot_radii`](#mirror_spot_radii) to check beam size on the mirrors.
 
@@ -614,7 +608,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
 
-**More detail:** The [cavity phase](https://en.wikipedia.org/wiki/Optical_cavity) comes from the half trace and the sign of B. The code computes an atan2 phase from the half trace and the square root of 1 minus its square. Negative B selects 2 pi minus that phase. Thus the branch lies between 0 and 2 pi, with stability edges excluded. The round-trip matrix must have determinant 1.
+**More detail:** The [cavity phase](https://en.wikipedia.org/wiki/Optical_cavity) comes from the <abbr title="One half of the sum of the diagonal matrix entries A and D.">half trace</abbr> and the sign of B. The code computes an atan2 phase from the half trace and the square root of 1 minus its square. Negative B selects 2 pi minus that phase. Thus the branch lies between 0 and 2 pi, with stability edges excluded. The round-trip matrix must have determinant 1.
 
 **How it fits:** Use [`round_trip_stability`](#round_trip_stability) to check the mode condition. Use [`gouy_phase_one_pass`](#gouy_phase_one_pass) for one pass in a two-mirror cavity.
 
@@ -656,7 +650,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **Result:** The focal length, in your length unit.
 
-**It fails when:** an input is not valid, or the lens has no power (it is afocal) so the focal length is infinite.
+**It fails when:** an input is not valid, or the lens has no power (it is <abbr title="A system with zero focusing power and no finite axial focal points.">[afocal](https://en.wikipedia.org/wiki/Afocal_system)</abbr>) so the focal length is infinite.
 
 **Method:** The focal length is minus one divided by the C element of the thick lens matrix, times the medium index.
 
@@ -762,13 +756,13 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **In plain words:** Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
 
-**More detail:** The [cardinal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics)) summarize first-order imaging without exposing each surface. Optical power is minus output index times matrix entry C. Front positions are measured from the input vertex and back positions from the output vertex. C must be nonzero because an afocal system has no finite focal points. Equal input and output indices make the corresponding nodal and principal points coincide.
+**More detail:** The [cardinal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics)) summarize first-order imaging without exposing each surface. Optical power is minus output index times matrix entry C. Front positions are measured from the input vertex and back positions from the output vertex. C must be nonzero because an afocal system has no finite focal points. Equal input and output indices make the corresponding nodal and <abbr title="Axis points where the principal planes of a system meet the optical axis.">[principal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics))</abbr> coincide.
 
 **How it fits:** Build the matrix with [`system_matrix`](#system_matrix) first. Use [`matrix_from_cardinal`](#matrix_from_cardinal) to reconstruct it or [`system_image`](#system_image) for a particular object.
 
 **Inputs:** `m`: the system matrix. All elements are finite. `index_in`: index in front of the system. Finite and above 0. `index_out`: index behind the system. Finite and above 0.
 
-**Result:** The power and the places of the focal, principal and nodal points.
+**Result:** The power and the places of the focal, principal and <abbr title="A ray directed toward the first leaves the second at the same angle.">[nodal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics))</abbr>.
 
 **It fails when:** an input is not valid, or the system has no power (an afocal system has no finite points).
 
@@ -812,7 +806,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **In plain words:** Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
 
-**More detail:** The [Seidel aberration model](https://en.wikipedia.org/wiki/Optical_aberration) uses two paraxial rays to estimate third-order image errors at one spherical surface. It returns spherical aberration, coma, astigmatism, Petzval curvature and distortion coefficients. Both rays must be supplied before refraction. The distortion expression avoids dividing by the marginal-ray refraction invariant, so it remains defined when that invariant is zero. These coefficients are a small-angle expansion rather than an exact image calculation.
+**More detail:** The [Seidel aberration model](https://en.wikipedia.org/wiki/Optical_aberration) uses two paraxial rays to estimate third-order image errors at one spherical surface. It returns <abbr title="Focus changes with ray height even for an on-axis object.">[spherical aberration](https://en.wikipedia.org/wiki/Spherical_aberration)</abbr>, <abbr title="Off-axis image error that gives a point a comet-like shape.">[coma](https://en.wikipedia.org/wiki/Coma_(optics))</abbr>, <abbr title="Off-axis image error with distinct tangential and sagittal foci.">[astigmatism](https://en.wikipedia.org/wiki/Astigmatism_(optical_systems))</abbr>, <abbr title="Curvature of the best-focus image surface associated with the Petzval sum.">[Petzval curvature](https://en.wikipedia.org/wiki/Petzval_field_curvature)</abbr> and <abbr title="Image-position error that changes magnification across the field.">[distortion](https://en.wikipedia.org/wiki/Distortion_(optics))</abbr> coefficients. Both rays must be supplied before refraction. The distortion expression avoids dividing by the marginal-ray refraction invariant, so it remains defined when that invariant is zero. These coefficients are a small-angle expansion rather than an exact image calculation.
 
 **How it fits:** Use [`system_seidel`](#system_seidel) to add contributions across a complete lens system. Use [`real_refract`](#real_refract) for exact single-ray bending instead.
 
@@ -860,7 +854,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
 
-**More detail:** The [thin-lens aberration model](https://en.wikipedia.org/wiki/Optical_aberration) describes a lens in air with its stop at the lens. The shape factor describes how curvature is shared between its faces, while the position factor describes the object and image arrangement. The Lagrange invariant combines the two ray heights and slopes with refractive index and stays constant through ideal paraxial transport. In this model the distortion coefficient is zero. The glass index must exceed 1.
+**More detail:** The [thin-lens aberration model](https://en.wikipedia.org/wiki/Optical_aberration) describes a lens in air with its stop at the lens. The <abbr title="Dimensionless ratio of the sum of the face curvatures to their difference.">shape factor</abbr> describes how curvature is shared between its faces, while the <abbr title="Dimensionless descriptor of object and image placement in the thin-lens aberration model.">position factor</abbr> describes the object and image arrangement. The <abbr title="Index times a signed combination of the two ray heights and slopes, preserved in first-order transport.">[Lagrange invariant](https://en.wikipedia.org/wiki/Optical_invariant)</abbr> combines the two ray heights and slopes with refractive index and stays constant through ideal paraxial transport. In this model the distortion coefficient is zero. The glass index must exceed 1.
 
 **How it fits:** Use [`best_form_shape`](#best_form_shape) to choose the shape with minimum spherical coefficient. Use [`system_seidel`](#system_seidel) for separated surfaces with finite thickness.
 
@@ -876,7 +870,7 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 **In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
 
-**More detail:** The [spherical-aberration](https://en.wikipedia.org/wiki/Spherical_aberration) coefficient of a thin lens is quadratic in its shape factor. Setting its derivative to zero gives the returned shape for a fixed index and object-position factor. This optimizes the spherical term alone. The model assumes a thin lens in air with its stop at the lens and an index above 1.
+**More detail:** The [spherical-aberration](https://en.wikipedia.org/wiki/Spherical_aberration) coefficient of a thin lens is <abbr title="Dependence containing terms up to the second power of a variable.">[quadratic](https://en.wikipedia.org/wiki/Quadratic_function)</abbr> in its shape factor. Setting its <abbr title="Rate at which a function changes with its argument.">[derivative](https://en.wikipedia.org/wiki/Derivative)</abbr> to zero gives the returned shape for a fixed index and object-position factor. This optimizes the spherical term alone. The model assumes a thin lens in air with its stop at the lens and an index above 1.
 
 **How it fits:** Pass the returned shape to [`thin_lens_seidel`](#thin_lens_seidel). Compare all five coefficients there before choosing a lens shape.
 
@@ -890,11 +884,11 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 ## rayleigh_range_batch
 **In plain words:** Find the Rayleigh range for each beam in a list.
+**Availability:** Rust only. Equal-length slices return scalar values or errors; a length error leaves output unchanged.
 
 **More detail:** The [Gaussian-beam relation](https://en.wikipedia.org/wiki/Gaussian_beam) is applied independently at each slice position. Each lane, meaning one position in the input and output lists, produces the scalar result bits or scalar error. All slices must have the same length, and empty slices succeed. A length mismatch leaves every output entry unchanged.
 
 **How it fits:** Use [`rayleigh_range`](#rayleigh_range) for one beam. Inspect [`batch_kernel`](#batch_kernel) to identify the active batch method.
-**Availability:** Rust only. Equal-length slices return scalar values or errors; a length error leaves output unchanged.
 
 **Inputs:** Equal-length slices of `waist_radius`, vacuum `wavelength` and `index`, plus a mutable `output` slice. Scalar input units and domain rules apply to each position.
 
@@ -906,11 +900,11 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 ## divergence_half_angle_batch
 **In plain words:** Find the far-field half-angle for each beam in a list.
+**Availability:** Rust only. Equal-length slices return scalar values or errors; a length error leaves output unchanged.
 
 **More detail:** The [Gaussian-beam divergence relation](https://en.wikipedia.org/wiki/Gaussian_beam) is applied independently to each set of waist radius, wavelength and index. Each output position receives the corresponding scalar value or error. Equal-length empty slices succeed. A length mismatch returns a batch error before writing output.
 
 **How it fits:** Use [`divergence_half_angle`](#divergence_half_angle) for one beam. Pair this call with [`rayleigh_range_batch`](#rayleigh_range_batch) to describe many beam waists.
-**Availability:** Rust only. Equal-length slices return scalar values or errors; a length error leaves output unchanged.
 
 **Inputs:** Equal-length slices of `waist_radius`, vacuum `wavelength` and `index`, plus a mutable `output` slice. Scalar input units and domain rules apply to each position.
 
@@ -922,11 +916,11 @@ Many terms link to the English Wikipedia article for further reading. The links 
 
 ## batch_kernel
 **In plain words:** Get the name of the method that runs the batch functions.
+**Availability:** Rust only. The current method is `scalar`.
 
 **More detail:** The [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) feature can select a method that processes several values in one machine instruction. This call reports `scalar`, `avx2` or `neon` according to the compiled feature and available processor support. The scalar method processes values individually. The name reports the active choice rather than changing it.
 
 **How it fits:** Use this to describe the method used by [`rayleigh_range_batch`](#rayleigh_range_batch) and [`divergence_half_angle_batch`](#divergence_half_angle_batch). Their per-value results follow the scalar functions.
-**Availability:** Rust only. The current method is `scalar`.
 
 **Inputs:** None.
 
@@ -935,6 +929,67 @@ Many terms link to the English Wikipedia article for further reading. The links 
 **It fails when:** Never.
 
 **Method:** Report the compiled and available batch implementation.
+
+## Words to know
+
+Many terms link to the English Wikipedia article for further reading. The links are reading aids only. They are not sources of the facts in this guide.
+
+- **[Paraxial](https://en.wikipedia.org/wiki/Paraxial_approximation):** describes light rays that stay close to the main line of the system and make only small angles with it.
+- **[Optical axis](https://en.wikipedia.org/wiki/Optical_axis):** the straight line through the centre of the lenses and mirrors.
+- **[Ray](https://en.wikipedia.org/wiki/Ray_(optics)):** one line of light. Here it has a height above the axis and a slope.
+- **[Slope](https://en.wikipedia.org/wiki/Slope):** the direction coordinate of a ray relative to the axis. For paraxial rays it is the small angle in radians; for exact rays it is the tangent of the angle, nearly equal to that angle when small.
+- **[Radian](https://en.wikipedia.org/wiki/Radian):** a unit of angle. A half turn is about 3.14159 radians.
+- **[Ray matrix (ABCD matrix)](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis):** a table of four numbers that tells how an optical part changes the height and slope of a ray.
+- **[Focal length](https://en.wikipedia.org/wiki/Focal_length):** the distance from a lens to the point where parallel light meets.
+- **[Curvature](https://en.wikipedia.org/wiki/Curvature):** one divided by the radius of a curved surface. A flat surface has curvature 0.
+- **[Refractive index](https://en.wikipedia.org/wiki/Refractive_index):** a number that tells how much a material slows light. Vacuum has index 1.
+- **[Wavelength](https://en.wikipedia.org/wiki/Wavelength):** the distance between two crests of a light wave. This library uses the wavelength in vacuum.
+- **[Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam):** a laser beam whose brightness is highest in the middle and falls off smoothly to the sides.
+- **[Waist](https://en.wikipedia.org/wiki/Gaussian_beam):** the narrowest place of a beam.
+- **[Beam radius](https://en.wikipedia.org/wiki/Gaussian_beam):** the distance from the beam centre to where the brightness falls to 1/e^2 (about 13.5 percent) of its centre value.
+- **[Rayleigh range](https://en.wikipedia.org/wiki/Rayleigh_length):** the distance from the waist over which the beam area doubles.
+- **[Divergence](https://en.wikipedia.org/wiki/Beam_divergence):** the angle at which a beam spreads out far from its waist.
+- **[Wavefront curvature](https://en.wikipedia.org/wiki/Wavefront):** how much the surface of equal phase of the beam bends at one place.
+- **[Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase):** an extra phase shift that a beam gets when it passes through its waist.
+- **[q parameter](https://en.wikipedia.org/wiki/Complex_beam_parameter):** one complex number that holds both the position and the size of a beam.
+- **[M squared (M2)](https://en.wikipedia.org/wiki/M_squared):** a number, 1 or more, that tells how far a real beam is from an ideal Gaussian beam.
+- **[Cavity](https://en.wikipedia.org/wiki/Optical_cavity):** a space between two mirrors that traps light.
+- **[Stable cavity](https://en.wikipedia.org/wiki/Optical_cavity):** a cavity that holds a steady beam. The g parameters tell if it is stable.
+- **[Principal points and nodal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics)):** special places on the axis that let you treat a thick system as a thin lens.
+- **[Abbe number](https://en.wikipedia.org/wiki/Abbe_number):** a number that tells how much the index of a glass changes with colour.
+- **[Seidel sums](https://en.wikipedia.org/wiki/Optical_aberration):** five numbers that tell how large the main image errors (aberrations) of an optical surface are.
+- **[Aberration](https://en.wikipedia.org/wiki/Optical_aberration):** an error that makes an image blurred or bent.
+- **[Thin lens](https://en.wikipedia.org/wiki/Thin_lens):** a lens whose thickness is so small that it does not matter.
+- **[Magnification](https://en.wikipedia.org/wiki/Magnification):** the image size divided by the object size. A negative value means the image is upside down.
+- **[identity matrix](https://en.wikipedia.org/wiki/Identity_matrix):** Matrix that leaves every input vector unchanged.
+- **[optical power](https://en.wikipedia.org/wiki/Optical_power):** Focusing strength; in this matrix convention it is minus output index times C.
+- **finite number:** A representable number that is neither infinity nor NaN.
+- **NaN:** Not a number: a floating-point marker for an undefined numerical value.
+- **[Overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow):** A numerical result exceeds the largest magnitude the number type can represent.
+- **[complex number](https://en.wikipedia.org/wiki/Complex_number):** A number with a real component and an imaginary component multiplying the square root of minus one.
+- **[real and imaginary parts](https://en.wikipedia.org/wiki/Complex_number):** The two real-valued coordinates of a complex number.
+- **[aperture stop](https://en.wikipedia.org/wiki/Aperture):** Opening that limits the cone of rays accepted from an object point.
+- **[marginal ray](https://en.wikipedia.org/wiki/Marginal_ray):** Ray from an axial object point through the edge of the aperture stop.
+- **[chief ray](https://en.wikipedia.org/wiki/Chief_ray):** Ray from an object point through the centre of the aperture stop.
+- **[doublet](https://en.wikipedia.org/wiki/Doublet_(lens)):** Two lenses used as one optical group.
+- **[hypot](https://en.wikipedia.org/wiki/Hypot):** A scaled calculation of the square root of a sum of two squares.
+- **[atan2](https://en.wikipedia.org/wiki/Atan2):** Two-argument arctangent that preserves quadrant information without first dividing the arguments.
+- **[Smith's complex division](https://en.wikipedia.org/wiki/Complex_number):** Complex division that branches on the larger denominator component to avoid unnecessary squared terms.
+- **[confocal](https://en.wikipedia.org/wiki/Optical_cavity):** Two-mirror geometry in which both mirror radii equal their separation.
+- **[determinant](https://en.wikipedia.org/wiki/Determinant):** For a two by two matrix, A times D minus B times C.
+- **[afocal](https://en.wikipedia.org/wiki/Afocal_system):** A system with zero focusing power and no finite axial focal points.
+- **[Lagrange invariant](https://en.wikipedia.org/wiki/Optical_invariant):** Index times a signed combination of the two ray heights and slopes, preserved in first-order transport.
+- **[Petzval curvature](https://en.wikipedia.org/wiki/Petzval_field_curvature):** Curvature of the best-focus image surface associated with the Petzval sum.
+- **[coma](https://en.wikipedia.org/wiki/Coma_(optics)):** Off-axis image error that gives a point a comet-like shape.
+- **[astigmatism](https://en.wikipedia.org/wiki/Astigmatism_(optical_systems)):** Off-axis image error with distinct tangential and sagittal foci.
+- **[distortion](https://en.wikipedia.org/wiki/Distortion_(optics)):** Image-position error that changes magnification across the field.
+- **[spherical aberration](https://en.wikipedia.org/wiki/Spherical_aberration):** Focus changes with ray height even for an on-axis object.
+- **shape factor:** Dimensionless ratio of the sum of the face curvatures to their difference.
+- **position factor:** Dimensionless descriptor of object and image placement in the thin-lens aberration model.
+- **[derivative](https://en.wikipedia.org/wiki/Derivative):** Rate at which a function changes with its argument.
+- **[quadratic](https://en.wikipedia.org/wiki/Quadratic_function):** Dependence containing terms up to the second power of a variable.
+- **half trace:** One half of the sum of the diagonal matrix entries A and D.
+- **[total internal reflection](https://en.wikipedia.org/wiki/Total_internal_reflection):** No propagating transmitted ray exists because the incidence angle exceeds the critical angle.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
