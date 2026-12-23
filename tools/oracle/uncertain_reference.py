@@ -10,36 +10,44 @@ input, in the order of the plain function).
 """
 
 import pathlib
+from typing import Any
 
 import mpmath as mp
 
 mp.mp.dps = 50
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PI = mp.pi
+Num = Any
 
 
-def rayleigh_range(w, lam, n):
+def rayleigh_range(w: Num, lam: Num, n: Num) -> Any:
+    """Formula `rayleigh_range` of the plain function (see the module note)."""
     return PI * n * w * w / lam
 
 
-def beam_radius(w, zr, z):
+def beam_radius(w: Num, zr: Num, z: Num) -> Any:
+    """Formula `beam_radius` of the plain function (see the module note)."""
     return w * mp.sqrt(1 + (z / zr) ** 2)
 
 
-def wavefront_curvature(zr, z):
+def wavefront_curvature(zr: Num, z: Num) -> Any:
+    """Formula `wavefront_curvature` of the plain function (see the module note)."""
     return z / (z * z + zr * zr)
 
 
-def gouy_phase(zr, z):
+def gouy_phase(zr: Num, z: Num) -> Any:
+    """Formula `gouy_phase` of the plain function (see the module note)."""
     return mp.atan2(z, zr)
 
 
-def system_image(a, b, c, d, s):
+def system_image(a: Num, b: Num, c: Num, d: Num, s: Num) -> Any:
+    """Formula `system_image` of the plain function (see the module note)."""
     den = c * s + d
     return [-(a * s + b) / den, (a * d - b * c) / den]
 
 
-def matrix_from_cardinal(power, fpp, bpp, n_in, n_out):
+def matrix_from_cardinal(power: Num, fpp: Num, bpp: Num, n_in: Num, n_out: Num) -> Any:
+    """Formula `matrix_from_cardinal` of the plain function (see the module note)."""
     r = n_in / n_out
     c = -power / n_out
     a = 1 - c * bpp
@@ -47,7 +55,8 @@ def matrix_from_cardinal(power, fpp, bpp, n_in, n_out):
     return [a, (a * d - r) / c, c, d]
 
 
-def cardinal_points(a, b, c, d, n_in, n_out):
+def cardinal_points(a: Num, b: Num, c: Num, d: Num, n_in: Num, n_out: Num) -> Any:
+    """Formula `cardinal_points` of the plain function (see the module note)."""
     r = n_in / n_out
     return [
         -(n_out * c),
@@ -60,11 +69,13 @@ def cardinal_points(a, b, c, d, n_in, n_out):
     ]
 
 
-def g_parameter(length, curvature):
+def g_parameter(length: Num, curvature: Num) -> Any:
+    """Formula `g_parameter` of the plain function (see the module note)."""
     return 1 - length * curvature
 
 
-def _cavity_terms(length, c1, c2):
+def _cavity_terms(length: Num, c1: Num, c2: Num) -> Any:
+    """Formula `_cavity_terms` of the plain function (see the module note)."""
     g1 = 1 - length * c1
     g2 = 1 - length * c2
     p = g1 * g2
@@ -73,33 +84,39 @@ def _cavity_terms(length, c1, c2):
     return g1, g2, p, q, den
 
 
-def cavity_waist(length, c1, c2, lam):
+def cavity_waist(length: Num, c1: Num, c2: Num, lam: Num) -> Any:
+    """Formula `cavity_waist` of the plain function (see the module note)."""
     g1, g2, p, q, den = _cavity_terms(length, c1, c2)
     radius = mp.sqrt(lam * length / PI * mp.sqrt(p * q) / abs(den))
     position = length * g2 * (1 - g1) / den
     return [radius, position]
 
 
-def mirror_spot_radii(length, c1, c2, lam):
-    g1, g2, p, q, den = _cavity_terms(length, c1, c2)
+def mirror_spot_radii(length: Num, c1: Num, c2: Num, lam: Num) -> Any:
+    """Formula `mirror_spot_radii` of the plain function (see the module note)."""
+    g1, g2, _p, q, _den = _cavity_terms(length, c1, c2)
     k = lam * length / PI
     return [mp.sqrt(k * mp.sqrt(g2 / (g1 * q))), mp.sqrt(k * mp.sqrt(g1 / (g2 * q)))]
 
 
-def gouy_phase_one_pass(length, c1, c2):
-    g1, g2, p, q, den = _cavity_terms(length, c1, c2)
+def gouy_phase_one_pass(length: Num, c1: Num, c2: Num) -> Any:
+    """Formula `gouy_phase_one_pass` of the plain function (see the module note)."""
+    g1, _g2, p, q, _den = _cavity_terms(length, c1, c2)
     root = mp.sqrt(p)
     return mp.atan2(mp.sqrt(q), -root if g1 < 0 else root)
 
 
-def waist_after_system(a, b, c, d, w0, pos, lam, n_in, n_out):
+def waist_after_system(*x: Num) -> Any:
+    """Formula `waist_after_system` of the plain function."""
+    a, b, c, d, w0, pos, lam, n_in, n_out = x
     zr1 = PI * n_in * w0 * w0 / lam
     q1 = mp.mpc(-pos, zr1)
     q2 = (a * q1 + b) / (c * q1 + d)
     return [mp.sqrt(lam * q2.imag / (PI * n_out)), -q2.real]
 
 
-def mode_matching_distances(w_in, w_out, f, lam, n):
+def mode_matching_distances(w_in: Num, w_out: Num, f: Num, lam: Num, n: Num) -> Any:
+    """Formula `mode_matching_distances` of the plain function (see the module note)."""
     f0 = PI * n * w_in * w_out / lam
     x = mp.sqrt(f - f0) * mp.sqrt(f) * mp.sqrt(1 + f0 / f)
     return [f + (w_in / w_out) * x, f + (w_out / w_in) * x]
@@ -138,13 +155,14 @@ CASES = [
 ]
 
 
-def main():
+def main(: Num) -> Any:
+    """Formula `main` of the plain function (see the module note)."""
     lines = []
     for name, outputs, formula, points in CASES:
         for point in points:
             x = tuple(mp.mpf(repr(v)) for v in point)
             for index, output in enumerate(outputs):
-                def f(*args, index=index):
+                def f(*args: Num, index: int = index, formula: Any = formula) -> Any:
                     return mp.re(formula(*args)[index])
 
                 grad = []
@@ -163,4 +181,5 @@ def main():
     out.write_text("\n".join(lines) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()
