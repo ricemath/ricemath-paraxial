@@ -288,7 +288,7 @@ pub fn determinant_u<T: Float>(m: RayMatrix<Measured<T>>) -> Result<Uncertain<T>
     determinant_core(x, s, None, false).map(|p| p.output)
 }
 
-/// The result of [`determinant`] with the full gradient (`[d, -c, -b, a]`).
+/// The result of [`determinant`] with the full gradient (`[d, -c, -b, a]`). Use it for the gradient or linked inputs.
 ///
 /// # Usage
 /// Use this form for the gradient or for linked inputs.

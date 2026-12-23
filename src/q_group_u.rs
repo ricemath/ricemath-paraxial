@@ -260,6 +260,10 @@ fn matrix_pair<T: Float>(m: RayMatrix<Measured<T>>) -> [Measured<T>; 4] {
 ///
 /// # See also
 /// [`transform_q`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn transform_q_u<T: Float>(
     m: RayMatrix<Measured<T>>,
     q: Complex<Measured<T>>,
@@ -287,6 +291,10 @@ pub fn transform_q_u<T: Float>(
 ///
 /// # See also
 /// [`transform_q`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn transform_q_propagate<T: Float>(
     values: [T; 6],
     std_devs: [T; 6],
@@ -321,6 +329,10 @@ pub fn transform_q_propagate<T: Float>(
 ///
 /// # See also
 /// [`mode_overlap`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn mode_overlap_u<T: Float>(
     q1: Complex<Measured<T>>,
     q2: Complex<Measured<T>>,
@@ -346,6 +358,10 @@ pub fn mode_overlap_u<T: Float>(
 ///
 /// # See also
 /// [`mode_overlap`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn mode_overlap_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
@@ -524,7 +540,7 @@ pub fn round_trip_stability_u<T: Float>(
     round_trip_stability_core(x, s, None, false).map(|p| p.output)
 }
 
-/// The result of [`round_trip_stability`] with the full gradient (`[1/2, 0, 0, 1/2]`).
+/// The result of [`round_trip_stability`] with the full gradient (`[1/2, 0, 0, 1/2]`). Use it for the gradient or linked inputs.
 ///
 /// # Usage
 /// Use this form for the gradient or for linked inputs.
