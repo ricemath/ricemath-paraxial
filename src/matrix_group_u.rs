@@ -211,6 +211,10 @@ fn join8<T: Float>(a: ([T; 4], [T; 4]), b: ([T; 4], [T; 4])) -> ([T; 8], [T; 8])
 ///
 /// # See also
 /// [`compose`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn compose_u<T: Float>(
     second: RayMatrix<Measured<T>>,
     first: RayMatrix<Measured<T>>,
@@ -238,6 +242,10 @@ pub fn compose_u<T: Float>(
 ///
 /// # See also
 /// [`compose`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn compose_propagate<T: Float>(
     values: [T; 8],
     std_devs: [T; 8],
@@ -271,6 +279,10 @@ pub fn compose_propagate<T: Float>(
 ///
 /// # See also
 /// [`determinant`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn determinant_u<T: Float>(m: RayMatrix<Measured<T>>) -> Result<Uncertain<T>, UncertainError> {
     let (x, s) = measured_matrix(m);
     determinant_core(x, s, None, false).map(|p| p.output)
@@ -293,6 +305,10 @@ pub fn determinant_u<T: Float>(m: RayMatrix<Measured<T>>) -> Result<Uncertain<T>
 ///
 /// # See also
 /// [`determinant`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn determinant_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
@@ -327,6 +343,10 @@ pub fn determinant_propagate<T: Float>(
 ///
 /// # See also
 /// [`trace_ray`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn trace_ray_u<T: Float>(
     m: RayMatrix<Measured<T>>,
     ray: Ray<Measured<T>>,
@@ -352,6 +372,10 @@ pub fn trace_ray_u<T: Float>(
 ///
 /// # See also
 /// [`trace_ray`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn trace_ray_propagate<T: Float>(
     values: [T; 6],
     std_devs: [T; 6],
@@ -385,6 +409,10 @@ pub fn trace_ray_propagate<T: Float>(
 ///
 /// # See also
 /// [`matrix_power`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn matrix_power_u<T: Float>(
     m: RayMatrix<Measured<T>>,
     n: u32,
@@ -410,6 +438,10 @@ pub fn matrix_power_u<T: Float>(
 ///
 /// # See also
 /// [`matrix_power`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn matrix_power_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],

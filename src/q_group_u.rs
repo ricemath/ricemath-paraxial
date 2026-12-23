@@ -381,6 +381,10 @@ pub fn mode_overlap_propagate<T: Float>(
 ///
 /// # See also
 /// [`round_trip_q`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Optical cavity](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
 pub fn round_trip_q_u<T: Float>(
     m: RayMatrix<Measured<T>>,
 ) -> Result<[Field<T>; 2], UncertainError> {
@@ -405,6 +409,10 @@ pub fn round_trip_q_u<T: Float>(
 ///
 /// # See also
 /// [`round_trip_q`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Optical cavity](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
 pub fn round_trip_q_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
@@ -439,6 +447,10 @@ pub fn round_trip_q_propagate<T: Float>(
 ///
 /// # See also
 /// [`round_trip_gouy`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Optical cavity](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
 pub fn round_trip_gouy_u<T: Float>(
     m: RayMatrix<Measured<T>>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -463,6 +475,10 @@ pub fn round_trip_gouy_u<T: Float>(
 ///
 /// # See also
 /// [`round_trip_gouy`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Optical cavity](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
 pub fn round_trip_gouy_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
@@ -497,6 +513,10 @@ pub fn round_trip_gouy_propagate<T: Float>(
 ///
 /// # See also
 /// [`round_trip_stability`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Optical cavity](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
 pub fn round_trip_stability_u<T: Float>(
     m: RayMatrix<Measured<T>>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -521,6 +541,10 @@ pub fn round_trip_stability_u<T: Float>(
 ///
 /// # See also
 /// [`round_trip_stability`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Optical cavity](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
 pub fn round_trip_stability_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
