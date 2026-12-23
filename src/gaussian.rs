@@ -50,6 +50,9 @@ use crate::error::{Error, check_finite, check_positive, fields, value};
 use crate::float::Float;
 use crate::types::Waist;
 
+/// Finds the distance over which a laser beam's radius grows by a factor of the square root of two from its narrowest point.
+/// Use it to set the distance scale of an ideal Gaussian beam.
+///
 /// Returns the Rayleigh range `pi * index * waist_radius^2 / wavelength`.
 ///
 /// # Usage
@@ -71,6 +74,10 @@ use crate::types::Waist;
 ///
 /// # See also
 /// [`beam_radius`] gives radius at z; [`divergence_half_angle`] gives far-field divergence.
+///
+/// # Further reading
+///
+/// [Rayleigh range](https://en.wikipedia.org/wiki/Rayleigh_length) on English Wikipedia.
 pub fn rayleigh_range<T: Float>(waist_radius: T, wavelength: T, index: T) -> Result<T, Error> {
     check_positive("waist_radius", waist_radius)?;
     check_positive("wavelength", wavelength)?;
@@ -79,6 +86,9 @@ pub fn rayleigh_range<T: Float>(waist_radius: T, wavelength: T, index: T) -> Res
     value((k * waist_radius) * (waist_radius / wavelength))
 }
 
+/// Finds the width of a Gaussian beam at a chosen distance from its narrowest point.
+/// Use it to size an opening or an optical element.
+///
 /// Returns the intensity radius `waist_radius * sqrt(1 + (z / rayleigh_range)^2)`.
 ///
 /// # Usage
@@ -102,6 +112,10 @@ pub fn rayleigh_range<T: Float>(waist_radius: T, wavelength: T, index: T) -> Res
 ///
 /// # See also
 /// [`rayleigh_range`] computes the propagation scale; [`wavefront_curvature`] gives curvature.
+///
+/// # Further reading
+///
+/// [Gaussian beams](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn beam_radius<T: Float>(waist_radius: T, rayleigh_range: T, z: T) -> Result<T, Error> {
     check_positive("waist_radius", waist_radius)?;
     check_positive("rayleigh_range", rayleigh_range)?;
@@ -109,6 +123,9 @@ pub fn beam_radius<T: Float>(waist_radius: T, rayleigh_range: T, z: T) -> Result
     value(waist_radius * T::ONE.hypot(z / rayleigh_range))
 }
 
+/// Finds how strongly a Gaussian beam's wavefront bends at a chosen plane.
+/// Use it when a calculation needs inverse radius rather than radius.
+///
 /// Returns wavefront curvature `z / (z^2 + rayleigh_range^2)`, zero at the waist.
 ///
 /// # Usage
@@ -131,6 +148,10 @@ pub fn beam_radius<T: Float>(waist_radius: T, rayleigh_range: T, z: T) -> Result
 ///
 /// # See also
 /// [`beam_radius`] gives spot size; [`waist_from_beam`] inverts radius and curvature.
+///
+/// # Further reading
+///
+/// [Gaussian beams](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error> {
     check_positive("rayleigh_range", rayleigh_range)?;
     check_finite("z", z)?;
@@ -138,6 +159,9 @@ pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error
     value((z / h) / h)
 }
 
+/// Finds the extra phase a focused Gaussian beam gains relative to a plane wave.
+/// Use it to track phase through the beam's narrowest region.
+///
 /// Returns the Gouy phase `atan(z / rayleigh_range)` in radians.
 ///
 /// # Usage
@@ -159,12 +183,19 @@ pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error
 ///
 /// # See also
 /// [`crate::gouy_phase_one_pass`] gives cavity phase; [`rayleigh_range`] computes the scale.
+///
+/// # Further reading
+///
+/// [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) on English Wikipedia.
 pub fn gouy_phase<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error> {
     check_positive("rayleigh_range", rayleigh_range)?;
     check_finite("z", z)?;
     value(z.atan2(rayleigh_range))
 }
 
+/// Finds the angle between the beam axis and the beam's edge far from its narrowest point.
+/// Use it to estimate the spread of an ideal Gaussian beam.
+///
 /// Returns the far-field half-angle `wavelength / (pi * index * waist_radius)`.
 ///
 /// # Usage
@@ -188,6 +219,10 @@ pub fn gouy_phase<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`beam_radius`] gives radius at z; [`rayleigh_range`] gives the propagation scale.
+///
+/// # Further reading
+///
+/// [Beam divergence](https://en.wikipedia.org/wiki/Beam_divergence) on English Wikipedia.
 pub fn divergence_half_angle<T: Float>(
     waist_radius: T,
     wavelength: T,
@@ -200,6 +235,9 @@ pub fn divergence_half_angle<T: Float>(
     value(wavelength / (k * waist_radius))
 }
 
+/// Finds a Gaussian beam's narrowest radius and its location from a known beam width and wavefront bend.
+/// Use it when the beam is known at a measurement plane.
+///
 /// Recovers the waist using `1/q = curvature - i * wavelength / (pi * index * beam_radius^2)`.
 ///
 /// # Usage
@@ -226,6 +264,10 @@ pub fn divergence_half_angle<T: Float>(
 /// # See also
 /// [`beam_radius`] and [`wavefront_curvature`] compute the forward relations;
 /// [`crate::waist_after_system`] propagates a waist.
+///
+/// # Further reading
+///
+/// [Complex beam parameter](https://en.wikipedia.org/wiki/Complex_beam_parameter) on English Wikipedia.
 pub fn waist_from_beam<T: Float>(
     beam_radius: T,
     curvature: T,
@@ -247,6 +289,9 @@ pub fn waist_from_beam<T: Float>(
     Ok(Waist::new(radius, position))
 }
 
+/// Finds the distance scale of an embedded Gaussian beam with a given beam quality factor.
+/// Use it to include measured beam quality in a width calculation.
+///
 /// Returns the embedded Gaussian Rayleigh range `pi * index * waist_radius^2 / (m2 * wavelength)`.
 ///
 /// # Usage
@@ -269,6 +314,10 @@ pub fn waist_from_beam<T: Float>(
 /// # See also
 /// [`divergence_half_angle_m2`] gives the corresponding far-field divergence;
 /// [`beam_radius`] computes the radius using this propagation scale.
+///
+/// # Further reading
+///
+/// [Beam quality](https://en.wikipedia.org/wiki/M_squared) on English Wikipedia.
 pub fn rayleigh_range_m2<T: Float>(
     waist_radius: T,
     wavelength: T,
@@ -280,6 +329,9 @@ pub fn rayleigh_range_m2<T: Float>(
     value(((k * waist_radius) * (waist_radius / wavelength)) / m2)
 }
 
+/// Finds the far-field spread angle of a beam with a given beam quality factor.
+/// Use it to include measured beam quality in a divergence estimate.
+///
 /// Returns the paraxial half-angle `m2 * wavelength / (pi * index * waist_radius)`.
 ///
 /// # Usage
@@ -302,6 +354,10 @@ pub fn rayleigh_range_m2<T: Float>(
 /// # See also
 /// [`rayleigh_range_m2`] gives the propagation scale;
 /// [`divergence_half_angle`] handles a fundamental Gaussian beam.
+///
+/// # Further reading
+///
+/// [Beam quality](https://en.wikipedia.org/wiki/M_squared) on English Wikipedia.
 pub fn divergence_half_angle_m2<T: Float>(
     waist_radius: T,
     wavelength: T,
@@ -324,6 +380,9 @@ fn check_m2_inputs<T: Float>(waist_radius: T, wavelength: T, index: T, m2: T) ->
     Ok(())
 }
 
+/// Finds the extra focusing phase for a Gaussian mode indexed along two transverse directions.
+/// Use it to track the phase of a Hermite-Gauss mode.
+///
 /// Returns the Hermite-Gauss Gouy phase `(m + n + 1) * atan2(z, rayleigh_range)`.
 ///
 /// # Usage
@@ -346,6 +405,10 @@ fn check_m2_inputs<T: Float>(waist_radius: T, wavelength: T, index: T, m2: T) ->
 /// # See also
 /// [`gouy_phase_laguerre_gauss`] gives the phase for radial and azimuthal orders;
 /// [`rayleigh_range`] computes the fundamental beam's propagation scale.
+///
+/// # Further reading
+///
+/// [Hermite-Gaussian modes](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn gouy_phase_hermite_gauss<T: Float>(
     rayleigh_range: T,
     z: T,
@@ -356,6 +419,9 @@ pub fn gouy_phase_hermite_gauss<T: Float>(
     value(T::from_f64(f64::from(m) + f64::from(n) + 1.0) * phase)
 }
 
+/// Finds the extra focusing phase for a Gaussian mode indexed by radial and angular order.
+/// Use it to track the phase of a Laguerre-Gauss mode.
+///
 /// Returns the Laguerre-Gauss Gouy phase `(2 * p + |l| + 1) * atan2(z, rayleigh_range)`.
 ///
 /// # Usage
@@ -379,6 +445,10 @@ pub fn gouy_phase_hermite_gauss<T: Float>(
 /// # See also
 /// [`gouy_phase_hermite_gauss`] gives the phase for Cartesian transverse orders;
 /// [`rayleigh_range`] computes the fundamental beam's propagation scale.
+///
+/// # Further reading
+///
+/// [Laguerre-Gaussian modes](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn gouy_phase_laguerre_gauss<T: Float>(
     rayleigh_range: T,
     z: T,

@@ -58,6 +58,9 @@ fn check_lens<T: Float>(c1: T, c2: T, thickness: T, n: T, n0: T) -> Result<(), E
     check_positive("medium_index", n0)
 }
 
+/// Builds the ray matrix between the two outer vertices of a thick lens.
+/// Use it when lens thickness affects ray travel.
+///
 /// The vertex matrix `[[1-t P1/n, t n0/n], [-P/n0, 1-t P2/n]]`, where
 /// `P1=(n-n0)c1`, `P2=(n0-n)c2`, and `P=P1+P2-t P1 P2/n`.
 ///
@@ -85,6 +88,10 @@ fn check_lens<T: Float>(c1: T, c2: T, thickness: T, n: T, n0: T) -> Result<(), E
 /// # See also
 /// [`thick_lens_focal_length`] gives focal length; [`crate::cardinal_points`] gives focal planes;
 /// [`crate::thin_lens`] builds a matrix without thickness.
+///
+/// # Further reading
+///
+/// [Lens geometry](https://en.wikipedia.org/wiki/Lens_(optics)) on English Wikipedia.
 pub fn thick_lens_matrix<T: Float>(
     curvature_1: T,
     curvature_2: T,
@@ -110,6 +117,9 @@ pub fn thick_lens_matrix<T: Float>(
     ))
 }
 
+/// Finds the effective focal length of a thick lens.
+/// Use it to summarize focusing strength while accounting for both surfaces and thickness.
+///
 /// The effective focal length `n0/P`, where `P=P1+P2-t P1 P2/n`,
 /// `P1=(n-n0)c1`, and `P2=(n0-n)c2`.
 ///
@@ -137,6 +147,10 @@ pub fn thick_lens_matrix<T: Float>(
 /// # See also
 /// [`thick_lens_matrix`] gives the vertex matrix; [`crate::cardinal_points`] locates focal points;
 /// [`thin_lens_image`] computes an image with a known focal length.
+///
+/// # Further reading
+///
+/// [Focal length](https://en.wikipedia.org/wiki/Focal_length) on English Wikipedia.
 pub fn thick_lens_focal_length<T: Float>(
     curvature_1: T,
     curvature_2: T,
@@ -157,6 +171,9 @@ pub fn thick_lens_focal_length<T: Float>(
     value(medium_index / p)
 }
 
+/// Finds where a thin lens forms an image and how large the image is relative to the object.
+/// Use it for imaging when lens thickness can be neglected.
+///
 /// The thin lens image `s'=s f/(s-f)` and magnification `m=f/(f-s)`.
 /// The distance uses a ratio form to avoid overflowing the product `s f`.
 ///
@@ -183,6 +200,10 @@ pub fn thick_lens_focal_length<T: Float>(
 ///
 /// # See also
 /// [`crate::thin_lens`] builds a lens matrix; [`thick_lens_focal_length`] computes focal length.
+///
+/// # Further reading
+///
+/// [Thin lenses](https://en.wikipedia.org/wiki/Thin_lens) on English Wikipedia.
 pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<Image<T>, Error> {
     check_non_zero("focal_length", focal_length)?;
     check_finite("object_distance", object_distance)?;
@@ -199,6 +220,9 @@ pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<
     Ok(image)
 }
 
+/// Finds a glass's relative colour spread from three refractive indices.
+/// Use it to describe dispersion with an Abbe number.
+///
 /// Abbe number `V = (n_d - 1)/(n_F - n_C)` from caller-supplied indices.
 /// # Usage
 /// Indices are positive and finite. Either dispersion sign is accepted; `index_d=1` gives zero.
@@ -216,6 +240,10 @@ pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<
 /// ```
 /// # See also
 /// [`partial_dispersion`], [`axial_colour`].
+///
+/// # Further reading
+///
+/// [Abbe number](https://en.wikipedia.org/wiki/Abbe_number) on English Wikipedia.
 pub fn abbe_number<T: Float>(index_d: T, index_f: T, index_c: T) -> Result<T, Error> {
     check_positive("index_d", index_d)?;
     check_positive("index_f", index_f)?;
@@ -224,6 +252,9 @@ pub fn abbe_number<T: Float>(index_d: T, index_f: T, index_c: T) -> Result<T, Er
     value((index_d - T::ONE) / (index_f - index_c))
 }
 
+/// Compares index changes over two wavelength intervals.
+/// Use it to describe relative colour spread beyond one Abbe number.
+///
 /// Relative partial dispersion `(n_short - n_long)/(n_F - n_C)`.
 /// # Usage
 /// Indices are positive and finite. Short/long may be equal; F/C must differ.
@@ -238,6 +269,10 @@ pub fn abbe_number<T: Float>(index_d: T, index_f: T, index_c: T) -> Result<T, Er
 /// ```
 /// # See also
 /// [`abbe_number`], [`secondary_spectrum`].
+///
+/// # Further reading
+///
+/// [Abbe number and dispersion](https://en.wikipedia.org/wiki/Abbe_number) on English Wikipedia.
 pub fn partial_dispersion<T: Float>(
     index_short: T,
     index_long: T,
@@ -252,6 +287,9 @@ pub fn partial_dispersion<T: Float>(
     value((index_short - index_long) / (index_f - index_c))
 }
 
+/// Estimates the separation of two colour foci for a thin lens.
+/// Use it to assess first-order colour error from focal length and Abbe number.
+///
 /// First-order axial colour `f_C - f_F = f / V` of a thin lens.
 /// # Usage
 /// Inputs are finite and nonzero. The signed result uses the focal length unit.
@@ -265,12 +303,19 @@ pub fn partial_dispersion<T: Float>(
 /// ```
 /// # See also
 /// [`abbe_number`], [`achromat_powers`].
+///
+/// # Further reading
+///
+/// [Chromatic aberration](https://en.wikipedia.org/wiki/Chromatic_aberration) on English Wikipedia.
 pub fn axial_colour<T: Float>(focal_length: T, abbe: T) -> Result<T, Error> {
     check_non_zero("focal_length", focal_length)?;
     check_non_zero("abbe", abbe)?;
     value(focal_length / abbe)
 }
 
+/// Splits a desired focusing strength between two touching lenses.
+/// Use it to cancel first-order colour error with two materials.
+///
 /// Contact-doublet powers `(P V1/(V1-V2), -P V2/(V1-V2))`.
 /// # Usage
 /// Inputs are finite and nonzero. Power has inverse-length units; either Abbe sign is accepted.
@@ -287,6 +332,10 @@ pub fn axial_colour<T: Float>(focal_length: T, abbe: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`axial_colour`], [`secondary_spectrum`].
+///
+/// # Further reading
+///
+/// [Achromatic lenses](https://en.wikipedia.org/wiki/Achromatic_lens) on English Wikipedia.
 pub fn achromat_powers<T: Float>(power: T, abbe_1: T, abbe_2: T) -> Result<(T, T), Error> {
     check_non_zero("power", power)?;
     check_non_zero("abbe_1", abbe_1)?;
@@ -300,6 +349,9 @@ pub fn achromat_powers<T: Float>(power: T, abbe_1: T, abbe_2: T) -> Result<(T, T
     Ok((p1, p2))
 }
 
+/// Estimates the remaining colour focus shift of a two-material contact achromat.
+/// Use it after the primary colour error has been balanced.
+///
 /// Secondary spectrum `f (partial_1 - partial_2)/(V1 - V2)` of a contact achromat.
 /// # Usage
 /// Partial dispersions are finite; focal length and Abbe numbers are finite and nonzero.
@@ -314,6 +366,10 @@ pub fn achromat_powers<T: Float>(power: T, abbe_1: T, abbe_2: T) -> Result<(T, T
 /// ```
 /// # See also
 /// [`partial_dispersion`], [`achromat_powers`].
+///
+/// # Further reading
+///
+/// [Achromatic lenses](https://en.wikipedia.org/wiki/Achromatic_lens) on English Wikipedia.
 pub fn secondary_spectrum<T: Float>(
     focal_length: T,
     partial_1: T,

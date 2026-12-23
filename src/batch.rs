@@ -35,6 +35,9 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
+/// Finds the propagation distance scale for many independent Gaussian beams.
+/// Use it to evaluate arrays of beam inputs in one call.
+///
 /// Rayleigh ranges for independent beam inputs, in scalar argument order.
 /// # Usage
 /// Pass equal-length slices; empty slices succeed. Each lane has the bits and errors of [`crate::rayleigh_range`].
@@ -46,6 +49,10 @@ impl core::error::Error for BatchError {}
 /// ```
 /// # See also
 /// [`crate::rayleigh_range`], [`divergence_half_angle_batch`], [`batch_kernel`].
+///
+/// # Further reading
+///
+/// [Rayleigh range](https://en.wikipedia.org/wiki/Rayleigh_length) on English Wikipedia.
 pub fn rayleigh_range_batch<T: Float>(
     waist_radius: &[T],
     wavelength: &[T],
@@ -56,6 +63,9 @@ pub fn rayleigh_range_batch<T: Float>(
     kernel::run(inputs, output, rayleigh_range, true)
 }
 
+/// Finds far-field spread angles for many independent Gaussian beams.
+/// Use it to evaluate arrays of beam inputs in one call.
+///
 /// Far-field half-angles for independent beam inputs, in radians.
 /// # Usage
 /// Pass equal-length slices; empty slices succeed. Each lane has the bits and errors of [`crate::divergence_half_angle`].
@@ -67,6 +77,10 @@ pub fn rayleigh_range_batch<T: Float>(
 /// ```
 /// # See also
 /// [`crate::divergence_half_angle`], [`rayleigh_range_batch`], [`batch_kernel`].
+///
+/// # Further reading
+///
+/// [Beam divergence](https://en.wikipedia.org/wiki/Beam_divergence) on English Wikipedia.
 pub fn divergence_half_angle_batch<T: Float>(
     waist_radius: &[T],
     wavelength: &[T],
@@ -77,6 +91,9 @@ pub fn divergence_half_angle_batch<T: Float>(
     kernel::run(inputs, output, divergence_half_angle, false)
 }
 
+/// Reports which calculation engine the batch functions use.
+/// Use it to identify the active scalar or vector implementation.
+///
 /// The active batch kernel name: `"scalar"`, `"avx2"` or `"neon"`.
 /// # Usage
 /// Use this to report the kernel used by the batch functions.
@@ -86,6 +103,10 @@ pub fn divergence_half_angle_batch<T: Float>(
 /// ```
 /// # See also
 /// [`rayleigh_range_batch`], [`divergence_half_angle_batch`].
+///
+/// # Further reading
+///
+/// [Vector processing](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) on English Wikipedia.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

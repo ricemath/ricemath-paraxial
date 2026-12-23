@@ -102,6 +102,9 @@ fn terms<T: Float>(length: T, curvature_1: T, curvature_2: T) -> Result<Terms<T>
     }
 }
 
+/// Computes one mirror's contribution to the stability of a two-mirror cavity.
+/// Use it before evaluating the cavity's confined beam.
+///
 /// The cavity g parameter `1 - length * curvature` of one mirror.
 ///
 /// # Usage
@@ -123,12 +126,19 @@ fn terms<T: Float>(length: T, curvature_1: T, curvature_2: T) -> Result<Terms<T>
 ///
 /// # See also
 /// [`cavity_waist`] finds the mode; [`gouy_phase_one_pass`] gives its phase.
+///
+/// # Further reading
+///
+/// [Optical cavities](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
 pub fn g_parameter<T: Float>(length: T, curvature: T) -> Result<T, Error> {
     check_positive("length", length)?;
     check_finite("curvature", curvature)?;
     value(T::ONE - length * curvature)
 }
 
+/// Finds the narrowest beam radius and its location in a stable two-mirror cavity.
+/// Use it to predict the cavity's beam focus.
+///
 /// The waist radius and its distance from mirror 1 of a stable two-mirror cavity.
 ///
 /// # Usage
@@ -156,6 +166,10 @@ pub fn g_parameter<T: Float>(length: T, curvature: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`mirror_spot_radii`] gives mirror radii; [`gouy_phase_one_pass`] gives mode phase.
+///
+/// # Further reading
+///
+/// [Optical cavities](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
 pub fn cavity_waist<T: Float>(
     length: T,
     curvature_1: T,
@@ -182,6 +196,9 @@ pub fn cavity_waist<T: Float>(
     Ok(Waist::new(radius, position))
 }
 
+/// Finds the beam width on each mirror of a stable two-mirror cavity.
+/// Use it to choose mirror sizes or estimate illuminated areas.
+///
 /// The spot radii `(w1, w2)` on the two mirrors of a stable two-mirror cavity.
 ///
 /// # Usage
@@ -209,6 +226,10 @@ pub fn cavity_waist<T: Float>(
 ///
 /// # See also
 /// [`cavity_waist`] gives waist radius and position; [`g_parameter`] characterizes one mirror.
+///
+/// # Further reading
+///
+/// [Optical cavities](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
 pub fn mirror_spot_radii<T: Float>(
     length: T,
     curvature_1: T,
@@ -234,6 +255,9 @@ pub fn mirror_spot_radii<T: Float>(
     Ok((spot_1, spot_2))
 }
 
+/// Finds the extra focusing phase accumulated between two cavity mirrors.
+/// Use it for the phase of one pass through a stable cavity.
+///
 /// The Gouy phase of one pass, in radians, in `[0, pi]`.
 ///
 /// # Usage
@@ -258,6 +282,10 @@ pub fn mirror_spot_radii<T: Float>(
 ///
 /// # See also
 /// [`crate::gouy_phase`] gives beam phase at z; [`cavity_waist`] finds the cavity waist.
+///
+/// # Further reading
+///
+/// [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) on English Wikipedia.
 pub fn gouy_phase_one_pass<T: Float>(
     length: T,
     curvature_1: T,
@@ -272,6 +300,9 @@ pub fn gouy_phase_one_pass<T: Float>(
     value(t.q.sqrt().atan2(signed))
 }
 
+/// Checks whether a full circuit of an optical cavity confines rays.
+/// Use it to test a round-trip matrix before finding its repeating beam.
+///
 /// The half trace `(A + D) / 2` of a stable round-trip matrix.
 ///
 /// # Usage
@@ -286,6 +317,10 @@ pub fn gouy_phase_one_pass<T: Float>(
 ///
 /// # See also
 /// [`round_trip_q`] computes the stable mode; [`round_trip_gouy`] gives its phase.
+///
+/// # Further reading
+///
+/// [Optical cavity stability](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
 pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     crate::error::check_matrix("m", m)?;
     let trace = m.a * T::HALF + m.d * T::HALF;
@@ -295,6 +330,9 @@ pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     Ok(trace)
 }
 
+/// Finds the Gaussian beam parameter that repeats after a full cavity circuit.
+/// Use it to recover the beam supported by a stable round-trip matrix.
+///
 /// The self-consistent beam parameter `q` with `Im(1/q) < 0`.
 ///
 /// # Usage
@@ -311,6 +349,10 @@ pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
 ///
 /// # See also
 /// [`round_trip_stability`] checks stability; [`crate::transform_q`] propagates the mode.
+///
+/// # Further reading
+///
+/// [Complex beam parameter](https://en.wikipedia.org/wiki/Complex_beam_parameter) on English Wikipedia.
 pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
     let t = round_trip_stability(m)?;
     let s = ((T::ONE - t) * (T::ONE + t)).sqrt();
@@ -327,6 +369,9 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
     Ok(Complex::new(re, im))
 }
 
+/// Finds the extra focusing phase accumulated around a full cavity circuit.
+/// Use it to track phase from a stable round-trip matrix.
+///
 /// The round-trip Gouy phase in radians, in `[0, 2 pi)`.
 ///
 /// # Usage
@@ -342,6 +387,10 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
 ///
 /// # See also
 /// [`round_trip_q`] gives the mode; [`gouy_phase_one_pass`] gives the two-mirror one-pass phase.
+///
+/// # Further reading
+///
+/// [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) on English Wikipedia.
 pub fn round_trip_gouy<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     let t = round_trip_stability(m)?;
     let phase = ((T::ONE - t) * (T::ONE + t)).sqrt().atan2(t);
