@@ -69,6 +69,9 @@ fn q_law<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T>, Error> 
     Ok(Complex::new(re, im))
 }
 
+/// Finds the complex number describing a Gaussian beam after an optical system.
+/// Use it to propagate beam width and wavefront curvature together.
+///
 /// The beam parameter after a ray transfer matrix: `q' = (A q + B) / (C q + D)`.
 ///
 /// # Usage
@@ -95,6 +98,10 @@ fn q_law<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T>, Error> 
 ///
 /// # See also
 /// [`crate::waist_after_system`] returns a waist; [`crate::system_matrix`] builds a system.
+///
+/// # Further reading
+///
+/// [Complex beam parameter](https://en.wikipedia.org/wiki/Complex_beam_parameter) on English Wikipedia.
 pub fn transform_q<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T>, Error> {
     check_matrix("m", m)?;
     if !(q.re.is_finite() && q.im.is_finite()) {
@@ -106,6 +113,9 @@ pub fn transform_q<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T
     q_law(m, q)
 }
 
+/// Finds a Gaussian beam's narrowest radius and location after an optical system.
+/// Use it to predict the focus made by lenses or mirrors.
+///
 /// The waist after a system, from the input waist and the q law.
 ///
 /// # Usage
@@ -133,6 +143,10 @@ pub fn transform_q<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T
 ///
 /// # See also
 /// [`transform_q`] propagates q; [`crate::waist_from_beam`] recovers a waist at one plane.
+///
+/// # Further reading
+///
+/// [Gaussian beams](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn waist_after_system<T: Float>(
     m: RayMatrix<T>,
     waist: Waist<T>,
@@ -164,6 +178,9 @@ pub fn waist_after_system<T: Float>(
     fields(&[radius, position])?;
     Ok(Waist::new(radius, position))
 }
+/// Finds the fraction of power coupled between two coaxial fundamental Gaussian beams.
+/// Use it to compare beam sizes and wavefront curvatures at one plane.
+///
 /// TEM00 power coupling of two coaxial Gaussian beams at one plane.
 /// # Usage
 /// Use `q = z + i zR` in the same medium, wavelength and length unit.
@@ -178,6 +195,10 @@ pub fn waist_after_system<T: Float>(
 /// ```
 /// # See also
 /// [`transform_q`], [`mode_matching_distances`].
+///
+/// # Further reading
+///
+/// [Gaussian beams](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error> {
     for (name, q) in [("q1", q1), ("q2", q2)] {
         if !q.re.is_finite() || !q.im.is_finite() || q.im <= T::ZERO {
@@ -201,6 +222,9 @@ pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error
     fields(&[result])?;
     Ok(result.min(T::ONE))
 }
+/// Finds thin-lens placements that connect two specified Gaussian beam waists.
+/// Use it to match an input beam to a target beam.
+///
 /// Thin-lens distances between two specified Gaussian waists.
 /// # Usage
 /// Finite positive inputs; common length unit, vacuum wavelength. For `f0 = pi n w1 w2 / wavelength`, `X = sqrt((f-f0)(f+f0))`,
@@ -216,6 +240,10 @@ pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error
 /// ```
 /// # See also
 /// [`waist_after_system`], [`mode_overlap`].
+///
+/// # Further reading
+///
+/// [Gaussian beams](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn mode_matching_distances<T: Float>(
     waist_in: T,
     waist_out: T,

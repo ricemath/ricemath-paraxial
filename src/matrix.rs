@@ -47,6 +47,9 @@ pub(crate) fn product<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Ra
     )
 }
 
+/// Builds the rule for a ray crossing a gap.
+/// Use it for travel between optical parts.
+///
 /// The matrix of free propagation over the distance `distance` (in any medium):
 /// `[[1, distance], [0, 1]]`. A negative distance propagates back.
 ///
@@ -77,11 +80,18 @@ pub(crate) fn product<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Ra
 /// - [`thin_lens`]: changes the slope, not the height.
 /// - [`system_matrix`]: puts the distances and the other elements in sequence.
 /// - [`trace_ray`]: applies the matrix to a ray.
+///
+/// # Further reading
+///
+/// [Ray transfer matrices](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn propagation<T: Float>(distance: T) -> Result<RayMatrix<T>, Error> {
     check_finite("distance", distance)?;
     Ok(RayMatrix::new(T::ONE, distance, T::ZERO, T::ONE))
 }
 
+/// Builds the rule for a ray crossing a lens with negligible thickness.
+/// Use it when both sides of the lens share one medium.
+///
 /// The matrix of a thin lens of focal length `focal_length` (negative for a diverging lens):
 /// `[[1, 0], [-1/f, 1]]`.
 ///
@@ -114,6 +124,10 @@ pub fn propagation<T: Float>(distance: T) -> Result<RayMatrix<T>, Error> {
 /// - [`curved_mirror`]: the same form of matrix, from the curvature of a mirror.
 /// - [`thick_lens_matrix`](crate::thick_lens_matrix): a lens with a thickness and two surfaces.
 /// - [`thin_lens_image`](crate::thin_lens_image): the image distance and magnification.
+///
+/// # Further reading
+///
+/// [Thin lenses](https://en.wikipedia.org/wiki/Thin_lens) on English Wikipedia.
 pub fn thin_lens<T: Float>(focal_length: T) -> Result<RayMatrix<T>, Error> {
     check_non_zero("focal_length", focal_length)?;
     matrix_value(RayMatrix::new(
@@ -124,6 +138,9 @@ pub fn thin_lens<T: Float>(focal_length: T) -> Result<RayMatrix<T>, Error> {
     ))
 }
 
+/// Builds the rule for reflection from a curved mirror.
+/// Use it to follow reflected light along an unfolded optical path.
+///
 /// The matrix of a curved mirror of curvature `curvature` (`1 / R`), unfolded so that the
 /// reflected ray continues in the direction of increasing `z`: `[[1, 0], [-2 c, 1]]`.
 /// The curvature is positive for a concave (focusing) mirror; 0 is a flat mirror.
@@ -156,6 +173,10 @@ pub fn thin_lens<T: Float>(focal_length: T) -> Result<RayMatrix<T>, Error> {
 /// - [`thin_lens`]: the same form of matrix, from a focal length.
 /// - [`curved_interface`]: refraction at a curved surface, not reflection.
 /// - [`g_parameter`](crate::g_parameter): the stability parameter of a mirror in a cavity.
+///
+/// # Further reading
+///
+/// [Curved mirrors](https://en.wikipedia.org/wiki/Curved_mirror) on English Wikipedia.
 pub fn curved_mirror<T: Float>(curvature: T) -> Result<RayMatrix<T>, Error> {
     check_finite("curvature", curvature)?;
     matrix_value(RayMatrix::new(
@@ -166,6 +187,9 @@ pub fn curved_mirror<T: Float>(curvature: T) -> Result<RayMatrix<T>, Error> {
     ))
 }
 
+/// Builds the rule for bending light at one curved or flat surface.
+/// Use it when a ray crosses between two media.
+///
 /// The matrix of a spherical refracting surface of curvature `curvature` (`1 / R`; 0 for a
 /// flat surface) from the index `index_before` to the index `index_after`:
 /// `[[1, 0], [(n1 - n2) c / n2, n1 / n2]]`. The curvature is positive when the centre of
@@ -203,6 +227,10 @@ pub fn curved_mirror<T: Float>(curvature: T) -> Result<RayMatrix<T>, Error> {
 /// - [`thick_lens_matrix`](crate::thick_lens_matrix): two surfaces and the glass between them.
 /// - [`curved_mirror`]: reflection at a curved surface.
 /// - [`surface_seidel`](crate::surface_seidel): the third-order aberrations of this surface.
+///
+/// # Further reading
+///
+/// [Ray transfer matrices](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn curved_interface<T: Float>(
     curvature: T,
     index_before: T,
@@ -219,6 +247,9 @@ pub fn curved_interface<T: Float>(
     ))
 }
 
+/// Combines two optical systems into one ray matrix.
+/// Use it when light meets the first system and then the second.
+///
 /// The matrix of two systems in sequence: `second * first`, where the ray meets `first`
 /// first.
 ///
@@ -250,11 +281,18 @@ pub fn curved_interface<T: Float>(
 /// - [`system_matrix`]: a slice of elements, in the order that the light meets them.
 /// - [`trace_ray`]: applies a matrix to a ray, not to a matrix.
 /// - [`determinant`]: a check of the product.
+///
+/// # Further reading
+///
+/// [Matrix multiplication](https://en.wikipedia.org/wiki/Matrix_multiplication) on English Wikipedia.
 pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<RayMatrix<T>, Error> {
     check_matrix("second", second)?;
     check_matrix("first", first)?;
     matrix_value(product(second, first))
 }
+/// Builds the ray matrix for a medium whose refractive index varies quadratically away from the axis.
+/// Use it for travel inside a graded-index optical element.
+///
 /// Quadratic graded-index medium, with slopes measured inside the medium.
 /// # Usage
 /// Signed `length`, nonnegative inverse-length `gradient`: `[[cos(gL), L sinc(gL)], [-g sin(gL), cos(gL)]]`.
@@ -274,6 +312,10 @@ pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<Ra
 /// ```
 /// # See also
 /// [`propagation`], [`matrix_power`].
+///
+/// # Further reading
+///
+/// [Gradient-index optics](https://en.wikipedia.org/wiki/Gradient-index_optics) on English Wikipedia.
 pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Error> {
     check_finite("length", length)?;
     check_finite("gradient", gradient)?;
@@ -293,6 +335,9 @@ pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Err
     };
     matrix_value(RayMatrix::new(c, length * sinc, -gradient * s, c))
 }
+/// Combines repeated passes through the same ray matrix.
+/// Use it for a repeating optical cell or path.
+///
 /// The n-th power of a ray matrix, using binary exponentiation.
 /// # Usage
 /// Repeated passes: finite entries required even for `n = 0` (identity); `n = 1` returns `m` exactly.
@@ -311,6 +356,10 @@ pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Err
 /// ```
 /// # See also
 /// [`compose`], [`system_matrix`].
+///
+/// # Further reading
+///
+/// [Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring) on English Wikipedia.
 pub fn matrix_power<T: Float>(m: RayMatrix<T>, n: u32) -> Result<RayMatrix<T>, Error> {
     check_matrix("m", m)?;
     if n == 1 {
@@ -329,6 +378,9 @@ pub fn matrix_power<T: Float>(m: RayMatrix<T>, n: u32) -> Result<RayMatrix<T>, E
     Ok(result)
 }
 
+/// Combines an ordered list of optical parts into one ray matrix.
+/// Use it to describe a whole optical path.
+///
 /// The matrix of a sequence of elements, `elements[0]` met first:
 /// `elements[k-1] * ... * elements[0]`; the identity for an empty slice.
 ///
@@ -363,6 +415,10 @@ pub fn matrix_power<T: Float>(m: RayMatrix<T>, n: u32) -> Result<RayMatrix<T>, E
 /// - [`trace_ray`]: the output ray of the system.
 /// - [`cardinal_points`](crate::cardinal_points): focal, principal and nodal points of the system.
 /// - [`waist_after_system`](crate::waist_after_system): a Gaussian beam through the system.
+///
+/// # Further reading
+///
+/// [Ray transfer matrices](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn system_matrix<T: Float>(elements: &[RayMatrix<T>]) -> Result<RayMatrix<T>, Error> {
     for e in elements {
         check_matrix("elements", *e)?;
@@ -374,6 +430,9 @@ pub fn system_matrix<T: Float>(elements: &[RayMatrix<T>]) -> Result<RayMatrix<T>
     matrix_value(m)
 }
 
+/// Finds a ray's height and slope after an optical system.
+/// Use it to follow a ray through a known system matrix.
+///
 /// The ray at the output plane of the system `m` for the ray `ray` at its input plane:
 /// `(a y + b u, c y + d u)`.
 ///
@@ -407,6 +466,10 @@ pub fn system_matrix<T: Float>(elements: &[RayMatrix<T>]) -> Result<RayMatrix<T>
 /// - [`system_matrix`]: builds the matrix of a whole system first.
 /// - [`transform_q`](crate::transform_q): the beam parameter `q` through the same matrix.
 /// - [`surface_seidel`](crate::surface_seidel): takes the marginal and chief rays at a surface.
+///
+/// # Further reading
+///
+/// [Ray transfer matrices](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error> {
     check_matrix("m", m)?;
     check_ray("ray", ray)?;
@@ -416,6 +479,9 @@ pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error
     Ok(out)
 }
 
+/// Finds a ray after it bends at a spherical or flat surface.
+/// Use it when the small-angle approximation is insufficient.
+///
 /// Exact (real) meridional refraction of a ray at a spherical surface of curvature
 /// `curvature`, from the medium of index `index_before` into that of `index_after`.
 /// The ray is `(y, tan U)` at the vertex tangent plane; the result is the refracted ray
@@ -459,6 +525,10 @@ pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error
 ///
 /// - [`curved_interface`]: the paraxial limit of this function.
 /// - [`real_transfer`]: the straight path between two surfaces.
+///
+/// # Further reading
+///
+/// [Snell's law](https://en.wikipedia.org/wiki/Snell%27s_law) on English Wikipedia.
 pub fn real_refract<T: Float>(
     curvature: T,
     index_before: T,
@@ -505,6 +575,9 @@ pub fn real_refract<T: Float>(
     Ok(out)
 }
 
+/// Finds a ray after straight travel along the optical axis.
+/// Use it between exact surface refraction calculations.
+///
 /// Exact transfer of a meridional ray over `distance` along the axis: `y + distance tan U`.
 ///
 /// # Usage
@@ -531,6 +604,10 @@ pub fn real_refract<T: Float>(
 ///
 /// - [`propagation`]: the paraxial matrix of the same transfer.
 /// - [`real_refract`]: the exact refraction.
+///
+/// # Further reading
+///
+/// [Ray optics](https://en.wikipedia.org/wiki/Geometrical_optics) on English Wikipedia.
 pub fn real_transfer<T: Float>(distance: T, ray: Ray<T>) -> Result<Ray<T>, Error> {
     check_finite("distance", distance)?;
     check_ray("ray", ray)?;
@@ -539,6 +616,9 @@ pub fn real_transfer<T: Float>(distance: T, ray: Ray<T>) -> Result<Ray<T>, Error
     Ok(out)
 }
 
+/// Computes a number that describes how a ray matrix scales areas in height-slope coordinates.
+/// Use it to check the matrix against the input and output refractive indices.
+///
 /// The determinant `a d - b c` of the matrix `m`. For the matrix of a system from a medium of
 /// index `n1` to a medium of index `n2` it is `n1 / n2` (1 in one medium).
 ///
@@ -571,6 +651,10 @@ pub fn real_transfer<T: Float>(distance: T, ray: Ray<T>) -> Result<Ray<T>, Error
 /// - [`curved_interface`]: an element with a determinant other than 1.
 /// - [`compose`]: the determinant of a product is the product of the determinants.
 /// - [`system_matrix`]: the matrix of a whole system to check.
+///
+/// # Further reading
+///
+/// [Determinants](https://en.wikipedia.org/wiki/Determinant) on English Wikipedia.
 pub fn determinant<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     check_matrix("m", m)?;
     value(m.a * m.d - m.b * m.c)

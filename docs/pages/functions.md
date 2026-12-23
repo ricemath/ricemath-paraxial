@@ -6,6 +6,7 @@
 
 This library works out where light goes when it passes through lenses and mirrors.
 It also works out how a laser beam grows and shrinks.
+
 You give it plain numbers, such as distances and <abbr title="Distance from a principal plane to the focus of parallel rays in the same surrounding medium.">[focal lengths](https://en.wikipedia.org/wiki/Focal_length)</abbr>. It gives back numbers.
 It handles light that stays close to a straight line, the <abbr title="Light rays that stay close to the main line of the system and make only small angles with it.">[paraxial](https://en.wikipedia.org/wiki/Paraxial_approximation)</abbr> case.
 
@@ -28,13 +29,13 @@ It handles light that stays close to a straight line, the <abbr title="Light ray
 
 ### Main topics
 
-- <abbr title="Four numbers A, B, C and D that transform ray height and slope.">[Ray matrices](#ray-matrices)</abbr>: small tables of numbers that describe each lens, mirror and gap.
-- <abbr title="A beam with a Gaussian transverse intensity profile.">[Gaussian beams](#gaussian-beams)</abbr>: the size, spread and <abbr title="Position within a repeating wave cycle, expressed as an angle.">[phase](https://en.wikipedia.org/wiki/Phase_(waves))</abbr> of a laser beam.
-- [Beams through systems](#beams-through-systems): how a laser beam changes after lenses, and how to match two beams.
-- [Cavities](#cavities): when two mirrors hold a steady beam, and how wide it is on the mirrors.
-- [Lenses](#lenses): thick lens matrices, image position, and colour errors.
-- [Focal, principal and nodal points](#focal-principal-and-nodal-points): the key places that act like a <abbr title="Lens model that neglects the axial separation of its two faces.">[thin lens](https://en.wikipedia.org/wiki/Thin_lens)</abbr> for a thick system.
-- <abbr title="Five third-order coefficients for the main monochromatic image errors.">[Seidel aberrations](#seidel-aberrations)</abbr>: five numbers that rate the main image errors.
+- <abbr title="Four numbers A, B, C and D that transform ray height and slope.">[Ray matrices](#ray-matrices)</abbr>: small tables of numbers that describe each lens, mirror and gap. [Read more](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis).
+- <abbr title="A beam with a Gaussian transverse intensity profile.">[Gaussian beams](#gaussian-beams)</abbr>: the size, spread and <abbr title="Position within a repeating wave cycle, expressed as an angle.">[phase](https://en.wikipedia.org/wiki/Phase_(waves))</abbr> of a laser beam. [Read more](https://en.wikipedia.org/wiki/Gaussian_beam).
+- [Beams through systems](#beams-through-systems): how a laser beam changes after lenses, and how to match two beams. [Read more](https://en.wikipedia.org/wiki/Complex_beam_parameter).
+- [Cavities](#cavities): when two mirrors hold a steady beam, and how wide it is on the mirrors. [Read more](https://en.wikipedia.org/wiki/Optical_cavity).
+- [Lenses](#lenses): thick lens matrices, image position, and colour errors. [Read more](https://en.wikipedia.org/wiki/Lens_(optics)).
+- [Focal, principal and nodal points](#focal-principal-and-nodal-points): the key places that act like a <abbr title="Lens model that neglects the axial separation of its two faces.">[thin lens](https://en.wikipedia.org/wiki/Thin_lens)</abbr> for a thick system. [Read more](https://en.wikipedia.org/wiki/Cardinal_point_(optics)).
+- <abbr title="Five third-order coefficients for the main monochromatic image errors.">[Seidel aberrations](#seidel-aberrations)</abbr>: five numbers that rate the main image errors. [Read more](https://en.wikipedia.org/wiki/Optical_aberration).
 
 ### A short worked example
 

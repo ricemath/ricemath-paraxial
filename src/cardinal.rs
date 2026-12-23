@@ -38,6 +38,9 @@ use crate::error::{
 use crate::float::Float;
 use crate::types::{CardinalPoints, Image, RayMatrix};
 
+/// Finds a system's focusing strength and its key reference points.
+/// Use it to replace a complex optical system with its equivalent first-order description.
+///
 /// The power and six cardinal points of a non-reduced system matrix.
 ///
 /// # Usage
@@ -65,6 +68,10 @@ use crate::types::{CardinalPoints, Image, RayMatrix};
 /// # See also
 /// [`crate::thick_lens_focal_length`] gives effective focal length;
 /// [`crate::system_matrix`] combines elements; [`crate::trace_ray`] traces a ray.
+///
+/// # Further reading
+///
+/// [Cardinal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics)) on English Wikipedia.
 pub fn cardinal_points<T: Float>(
     m: RayMatrix<T>,
     index_in: T,
@@ -98,6 +105,9 @@ pub fn cardinal_points<T: Float>(
     Ok(result)
 }
 
+/// Finds the image distance and signed size ratio for a whole optical system.
+/// Use it when the system is described by a ray matrix.
+///
 /// Image through a non-reduced system matrix, with signed magnification.
 /// # Usage
 /// Inputs must be finite and distances share a length unit. Positive object distance is
@@ -111,6 +121,10 @@ pub fn cardinal_points<T: Float>(
 /// ```
 /// # See also
 /// [`crate::thin_lens_image`], [`matrix_from_cardinal`].
+///
+/// # Further reading
+///
+/// [Ray transfer matrices](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
 pub fn system_image<T: Float>(m: RayMatrix<T>, object_distance: T) -> Result<Image<T>, Error> {
     check_matrix("m", m)?;
     check_finite("object_distance", object_distance)?;
@@ -126,6 +140,9 @@ pub fn system_image<T: Float>(m: RayMatrix<T>, object_distance: T) -> Result<Ima
     Ok(image)
 }
 
+/// Builds a ray matrix from focusing strength and principal-plane locations.
+/// Use it to put a system described by its key points into a matrix calculation.
+///
 /// Build a non-reduced matrix from power and the principal-point coordinates.
 /// # Usage
 /// Power and points must be finite; indices positive and finite. Points use one length unit,
@@ -139,6 +156,10 @@ pub fn system_image<T: Float>(m: RayMatrix<T>, object_distance: T) -> Result<Ima
 /// ```
 /// # See also
 /// [`cardinal_points`], [`system_image`].
+///
+/// # Further reading
+///
+/// [Cardinal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics)) on English Wikipedia.
 pub fn matrix_from_cardinal<T: Float>(
     power: T,
     front_principal_point: T,

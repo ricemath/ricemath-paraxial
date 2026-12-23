@@ -45,6 +45,9 @@ use crate::error::{check_finite, check_positive, check_ray, fields};
 use crate::float::Float;
 use crate::types::{Ray, SeidelSums};
 
+/// Computes five measures of image error from one spherical refracting surface.
+/// Use it to assess third-order aberrations from known marginal and chief rays.
+///
 /// Returns the five Seidel sums of a spherical refracting surface.
 ///
 /// With `A = n (h c + u)`, `Abar = n (hbar c + ubar)` and
@@ -94,6 +97,10 @@ use crate::types::{Ray, SeidelSums};
 /// - [`curved_interface`](crate::curved_interface): the first-order matrix of the same surface.
 /// - [`trace_ray`](crate::trace_ray): carries the two rays to the next surface.
 /// - [`SeidelSums`]: the result type with the five fields.
+///
+/// # Further reading
+///
+/// [Optical aberrations](https://en.wikipedia.org/wiki/Optical_aberration) on English Wikipedia.
 pub fn surface_seidel<T: Float>(
     curvature: T,
     index_before: T,
@@ -139,6 +146,9 @@ pub fn surface_seidel<T: Float>(
     Ok(sums)
 }
 
+/// Adds the five image-error measures across a sequence of refracting surfaces.
+/// Use it to assess third-order aberrations of a complete system.
+///
 /// Sums the five surface Seidel coefficients in traversal order.
 ///
 /// # Usage
@@ -163,6 +173,10 @@ pub fn surface_seidel<T: Float>(
 ///
 /// # See also
 /// [`surface_seidel`] computes one surface; [`stop_shift_seidel`] changes the chief ray.
+///
+/// # Further reading
+///
+/// [Optical aberrations](https://en.wikipedia.org/wiki/Optical_aberration) on English Wikipedia.
 pub fn system_seidel<T: Float>(
     curvatures: &[T],
     indices: &[T],
@@ -217,6 +231,9 @@ pub fn system_seidel<T: Float>(
     Ok(total)
 }
 
+/// Adjusts five image-error measures when the chosen chief ray changes.
+/// Use it to apply the specified stop shift without tracing every surface again.
+///
 /// Applies the stop shift `chief' = chief + e marginal` to Seidel sums.
 ///
 /// # Usage
@@ -242,6 +259,10 @@ pub fn system_seidel<T: Float>(
 ///
 /// # See also
 /// [`surface_seidel`] and [`system_seidel`] compute the original sums.
+///
+/// # Further reading
+///
+/// [Optical aberrations](https://en.wikipedia.org/wiki/Optical_aberration) on English Wikipedia.
 pub fn stop_shift_seidel<T: Float>(sums: SeidelSums<T>, e: T) -> Result<SeidelSums<T>, Error> {
     let s = sums;
     fields(&seidel_fields(s))?;
@@ -266,6 +287,9 @@ fn seidel_fields<T>(s: SeidelSums<T>) -> [T; 5] {
     [s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion]
 }
 
+/// Computes five third-order image-error measures for a thin lens in air.
+/// Use it when the aperture stop is at the lens.
+///
 /// Returns the Seidel sums of a thin lens in air, with its stop at the lens.
 ///
 /// # Usage
@@ -290,6 +314,10 @@ fn seidel_fields<T>(s: SeidelSums<T>) -> [T; 5] {
 ///
 /// # See also
 /// [`system_seidel`] traces surfaces; [`best_form_shape`] gives the stationary shape.
+///
+/// # Further reading
+///
+/// [Optical aberrations](https://en.wikipedia.org/wiki/Optical_aberration) on English Wikipedia.
 pub fn thin_lens_seidel<T: Float>(
     power: T,
     lens_index: T,
@@ -329,6 +357,9 @@ pub fn thin_lens_seidel<T: Float>(
     Ok(sums)
 }
 
+/// Finds the prescribed stationary lens shape for a given glass index and conjugate factor.
+/// Use it to choose a candidate thin-lens bending before checking aberrations.
+///
 /// Returns the prescribed stationary shape `-2 (n^2-1) Y / (n+2)`.
 ///
 /// # Usage
@@ -350,6 +381,10 @@ pub fn thin_lens_seidel<T: Float>(
 ///
 /// # See also
 /// [`thin_lens_seidel`] evaluates the five sums at this shape.
+///
+/// # Further reading
+///
+/// [Optical aberrations](https://en.wikipedia.org/wiki/Optical_aberration) on English Wikipedia.
 pub fn best_form_shape<T: Float>(lens_index: T, position: T) -> Result<T, Error> {
     check_lens_index(lens_index)?;
     check_finite("position", position)?;

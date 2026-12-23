@@ -27,6 +27,9 @@ pub struct RayMatrix<T> {
 }
 
 impl<T> RayMatrix<T> {
+    /// Builds a ray matrix from four entries.
+    /// Use it when the matrix entries are already known.
+    ///
     /// The matrix `[[a, b], [c, d]]`.
     ///
     /// # Usage
@@ -43,6 +46,10 @@ impl<T> RayMatrix<T> {
     /// # See also
     /// [`RayMatrix::identity`] constructs a system of zero length;
     /// [`crate::compose`] multiplies matrices.
+    ///
+    /// # Further reading
+    ///
+    /// [Ray transfer matrices](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
     #[must_use]
     pub const fn new(a: T, b: T, c: T, d: T) -> Self {
         Self { a, b, c, d }
@@ -50,6 +57,9 @@ impl<T> RayMatrix<T> {
 }
 
 impl<T: Float> RayMatrix<T> {
+    /// Builds a ray matrix that leaves every ray unchanged.
+    /// Use it for an empty optical system or the start of a matrix product.
+    ///
     /// The identity matrix (a system of zero length).
     ///
     /// # Usage
@@ -75,6 +85,10 @@ impl<T: Float> RayMatrix<T> {
     /// - [`RayMatrix::new`]: a matrix from its four elements.
     /// - [`system_matrix`](crate::system_matrix): gives the identity for an empty slice.
     /// - [`compose`](crate::compose): the product of two matrices.
+    ///
+    /// # Further reading
+    ///
+    /// [Identity matrices](https://en.wikipedia.org/wiki/Identity_matrix) on English Wikipedia.
     #[must_use]
     pub fn identity() -> Self {
         Self::new(T::ONE, T::ZERO, T::ZERO, T::ONE)
@@ -91,6 +105,9 @@ pub struct Ray<T> {
 }
 
 impl<T> Ray<T> {
+    /// Builds a ray from its height and slope.
+    /// Use it to supply an input ray for tracing.
+    ///
     /// The ray with this height and slope.
     ///
     /// # Usage
@@ -107,6 +124,10 @@ impl<T> Ray<T> {
     ///
     /// # See also
     /// [`crate::trace_ray`] propagates a ray through a matrix.
+    ///
+    /// # Further reading
+    ///
+    /// [Ray optics](https://en.wikipedia.org/wiki/Geometrical_optics) on English Wikipedia.
     #[must_use]
     pub const fn new(height: T, slope: T) -> Self {
         Self { height, slope }
@@ -123,6 +144,9 @@ pub struct Complex<T> {
 }
 
 impl<T> Complex<T> {
+    /// Builds a complex number from its real and imaginary parts.
+    /// Use it to supply a Gaussian beam parameter.
+    ///
     /// The complex number `re + i im`.
     ///
     /// # Usage
@@ -139,6 +163,10 @@ impl<T> Complex<T> {
     ///
     /// # See also
     /// [`crate::transform_q`] propagates a beam parameter through a matrix.
+    ///
+    /// # Further reading
+    ///
+    /// [Complex beam parameter](https://en.wikipedia.org/wiki/Complex_beam_parameter) on English Wikipedia.
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
@@ -156,6 +184,9 @@ pub struct Waist<T> {
 }
 
 impl<T> Waist<T> {
+    /// Builds a beam waist value from its radius and signed position.
+    /// Use it to describe the narrowest part of a Gaussian beam.
+    ///
     /// The waist with this radius and position.
     ///
     /// # Usage
@@ -172,6 +203,10 @@ impl<T> Waist<T> {
     ///
     /// # See also
     /// [`crate::waist_after_system`] propagates a waist through an optical system.
+    ///
+    /// # Further reading
+    ///
+    /// [Gaussian beams](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
     #[must_use]
     pub const fn new(radius: T, position: T) -> Self {
         Self { radius, position }
