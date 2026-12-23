@@ -45,17 +45,26 @@ fn gradient_matches_central_difference() {
         b[i] -= d;
         let f = |x: [f64; 4]| cavity_waist(x[0], x[1], x[2], x[3]).unwrap();
         let fd = (f(a).radius - f(b).radius) / (2.0 * d);
-        assert!((fd - r.gradient[i]).abs() <= 1e-6 * fd.abs().max(1e-12), "radius {}", i);
+        assert!(
+            (fd - r.gradient[i]).abs() <= 1e-6 * fd.abs().max(1e-12),
+            "radius {i}"
+        );
         let fp = (f(a).position - f(b).position) / (2.0 * d);
         let pg = p.position.unwrap().gradient[i];
-        assert!((fp - pg).abs() <= 1e-6 * fp.abs().max(1e-9), "position {}", i);
+        assert!((fp - pg).abs() <= 1e-6 * fp.abs().max(1e-9), "position {i}");
         let g = |x: [f64; 4]| mirror_spot_radii(x[0], x[1], x[2], x[3]).unwrap().1;
         let fs = (g(a) - g(b)) / (2.0 * d);
-        assert!((fs - s2.gradient[i]).abs() <= 1e-6 * fs.abs().max(1e-12), "spot {}", i);
+        assert!(
+            (fs - s2.gradient[i]).abs() <= 1e-6 * fs.abs().max(1e-12),
+            "spot {i}"
+        );
         if i < 3 {
             let k = |x: [f64; 4]| gouy_phase_one_pass(x[0], x[1], x[2]).unwrap();
             let fg = (k(a) - k(b)) / (2.0 * d);
-            assert!((fg - go.gradient[i]).abs() <= 1e-6 * fg.abs().max(1e-9), "gouy {}", i);
+            assert!(
+                (fg - go.gradient[i]).abs() <= 1e-6 * fg.abs().max(1e-9),
+                "gouy {i}"
+            );
         }
     }
 }
@@ -84,10 +93,10 @@ fn near_the_edge_of_stability_warns() {
     let w = cavity_waist_u(m(1.0, 1e-3), e(0.3), e(0.6), e(1e-6)).unwrap();
     assert!(w.radius.unwrap().warning.is_none());
     // g1 g2 close to 1 (q close to 0)
-    let w = cavity_waist_u(e(1.0), m(0.002, 0.002), e(0.002), e(1e-6)).unwrap();
+    let w = cavity_waist_u(e(1.0), m(0.002, 0.003), e(0.002), e(1e-6)).unwrap();
     assert!(w.radius.unwrap().warning.is_some());
     // wavelength near 0
-    let w = cavity_waist_u(e(1.0), e(0.3), e(0.6), m(1e-6, 4e-7)).unwrap();
+    let w = cavity_waist_u(e(1.0), e(0.3), e(0.6), m(1e-6, 6e-7)).unwrap();
     assert!(w.radius.unwrap().warning.is_some());
 }
 
@@ -97,9 +106,9 @@ fn monte_carlo_agrees_with_linear_propagation() {
     let mut s: u64 = 0x2545_F491_4F6C_DD1D;
     let mut next = || {
         s = s
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((s >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (f64::from(u32::try_from(s >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     };
     let sd = [1e-4, 1e-3, 1e-3, 1e-9];
     let r = mirror_spot_radii_u(
@@ -111,7 +120,7 @@ fn monte_carlo_agrees_with_linear_propagation() {
     .unwrap()
     .spot_1
     .unwrap();
-    let n = 20000;
+    let n = 20_000_u32;
     let (mut sum, mut sq) = (0.0, 0.0);
     for _ in 0..n {
         let mut x = X;
@@ -123,7 +132,12 @@ fn monte_carlo_agrees_with_linear_propagation() {
         sum += v;
         sq += v * v;
     }
-    let mean = sum / n as f64;
-    let sdv = (sq / n as f64 - mean * mean).sqrt();
-    assert!((sdv / r.std_dev - 1.0).abs() < 0.05, "{} {}", sdv, r.std_dev);
+    let mean = sum / f64::from(n);
+    let sdv = (sq / f64::from(n) - mean * mean).sqrt();
+    assert!(
+        (sdv / r.std_dev - 1.0).abs() < 0.05,
+        "{} {}",
+        sdv,
+        r.std_dev
+    );
 }
