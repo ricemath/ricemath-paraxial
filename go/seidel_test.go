@@ -205,6 +205,46 @@ func stationarySeidel[T Float](t *testing.T) {
 	}
 }
 
+// pendingGo lists each Rust function with uncertain numbers (the `_u` and `_propagate` forms) that Go does
+// not have yet. The Go row for uncertain numbers empties it. The test fails when a Rust function is missing
+// in Go and not in this list, and also when a name here has a Go function or is no longer in Rust.
+var pendingGo = map[string]bool{
+	"rayleigh_range_u": true,
+	"rayleigh_range_propagate": true,
+	"beam_radius_u": true,
+	"beam_radius_propagate": true,
+	"wavefront_curvature_u": true,
+	"wavefront_curvature_propagate": true,
+	"gouy_phase_u": true,
+	"gouy_phase_propagate": true,
+	"divergence_half_angle_u": true,
+	"divergence_half_angle_propagate": true,
+	"waist_from_beam_u": true,
+	"waist_from_beam_propagate": true,
+	"rayleigh_range_m2_u": true,
+	"rayleigh_range_m2_propagate": true,
+	"divergence_half_angle_m2_u": true,
+	"divergence_half_angle_m2_propagate": true,
+	"gouy_phase_hermite_gauss_u": true,
+	"gouy_phase_hermite_gauss_propagate": true,
+	"gouy_phase_laguerre_gauss_u": true,
+	"gouy_phase_laguerre_gauss_propagate": true,
+	"thick_lens_matrix_u": true,
+	"thick_lens_matrix_propagate": true,
+	"thick_lens_focal_length_u": true,
+	"thick_lens_focal_length_propagate": true,
+	"thin_lens_image_u": true,
+	"thin_lens_image_propagate": true,
+	"abbe_number_u": true,
+	"abbe_number_propagate": true,
+	"partial_dispersion_u": true,
+	"partial_dispersion_propagate": true,
+	"axial_colour_u": true,
+	"axial_colour_propagate": true,
+	"achromat_powers_u": true,
+	"achromat_powers_propagate": true,
+}
+
 // Given all public Rust modules, when scanned before cfg(test), every free function has an explicit Go function value.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
@@ -224,16 +264,23 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	for _, module := range []string{"beam", "cardinal", "cavity", "gaussian", "lens", "matrix", "seidel"} {
+	for _, module := range []string{"beam", "cardinal", "cavity", "gaussian", "gaussian_u", "gaussian_u2", "lens", "lens_u", "matrix", "seidel"} {
 		source := strings.SplitN(string(must(fs.ReadFile(repoDir(t, "src"), module+".rs"))), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			names[m[1]] = true
 		}
 	}
-	check(t, len(names) == 49 && len(ports) == len(names), "public function count", len(names), len(ports))
+	check(t, len(names)-len(pendingGo) == 49 && len(ports) == 49, "public function count", len(names), len(pendingGo), len(ports))
 	for name := range names {
 		f, ok := ports[name]
+		if pendingGo[name] {
+			check(t, !ok, "pendingGo name has a Go function", name)
+			continue
+		}
 		check(t, ok && reflect.TypeOf(f).Kind() == reflect.Func, "missing Go function", name)
+	}
+	for name := range pendingGo {
+		check(t, names[name], "pendingGo name is not in Rust", name)
 	}
 	for name := range ports {
 		check(t, names[name], "extra Go mapping", name)

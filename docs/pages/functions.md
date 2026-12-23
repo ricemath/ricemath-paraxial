@@ -1354,3 +1354,419 @@ Many terms link to the English Wikipedia article for further reading. The links 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### divergence_half_angle_u
+
+**In plain words:** The uncertain form of [`divergence_half_angle`](#divergence_half_angle); it gives the half angle of the beam spread and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`divergence_half_angle`](#divergence_half_angle) when you have plain numbers.
+
+**Inputs:** `waist_radius, wavelength, index`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### divergence_half_angle_propagate
+
+**In plain words:** The uncertain form of [`divergence_half_angle`](#divergence_half_angle); it gives the half angle of the beam spread and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`divergence_half_angle`](#divergence_half_angle) when you have plain numbers.
+
+**Inputs:** `waist_radius, wavelength, index`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### waist_from_beam_u
+
+**In plain words:** The uncertain form of [`waist_from_beam`](#waist_from_beam); it gives the waist radius and its position, as two outputs and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`waist_from_beam`](#waist_from_beam) when you have plain numbers.
+
+**Inputs:** `beam_radius, curvature, wavelength, index`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### waist_from_beam_propagate
+
+**In plain words:** The uncertain form of [`waist_from_beam`](#waist_from_beam); it gives the waist radius and its position, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`waist_from_beam`](#waist_from_beam) when you have plain numbers.
+
+**Inputs:** `beam_radius, curvature, wavelength, index`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### rayleigh_range_m2_u
+
+**In plain words:** The uncertain form of [`rayleigh_range_m2`](#rayleigh_range_m2); it gives the Rayleigh range of a real beam and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`rayleigh_range_m2`](#rayleigh_range_m2) when you have plain numbers.
+
+**Inputs:** `waist_radius, wavelength, index, m2`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### rayleigh_range_m2_propagate
+
+**In plain words:** The uncertain form of [`rayleigh_range_m2`](#rayleigh_range_m2); it gives the Rayleigh range of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`rayleigh_range_m2`](#rayleigh_range_m2) when you have plain numbers.
+
+**Inputs:** `waist_radius, wavelength, index, m2`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### divergence_half_angle_m2_u
+
+**In plain words:** The uncertain form of [`divergence_half_angle_m2`](#divergence_half_angle_m2); it gives the half angle of a real beam and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`divergence_half_angle_m2`](#divergence_half_angle_m2) when you have plain numbers.
+
+**Inputs:** `waist_radius, wavelength, index, m2`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### divergence_half_angle_m2_propagate
+
+**In plain words:** The uncertain form of [`divergence_half_angle_m2`](#divergence_half_angle_m2); it gives the half angle of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`divergence_half_angle_m2`](#divergence_half_angle_m2) when you have plain numbers.
+
+**Inputs:** `waist_radius, wavelength, index, m2`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### gouy_phase_hermite_gauss_u
+
+**In plain words:** The uncertain form of [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss); it gives the Gouy phase of a Hermite-Gauss mode and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss) when you have plain numbers.
+
+**Inputs:** `rayleigh_range, z (m and n stay plain integers, after the real inputs)`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### gouy_phase_hermite_gauss_propagate
+
+**In plain words:** The uncertain form of [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss); it gives the Gouy phase of a Hermite-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss) when you have plain numbers.
+
+**Inputs:** `rayleigh_range, z (m and n stay plain integers, after the real inputs)`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### gouy_phase_laguerre_gauss_u
+
+**In plain words:** The uncertain form of [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss); it gives the Gouy phase of a Laguerre-Gauss mode and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss) when you have plain numbers.
+
+**Inputs:** `rayleigh_range, z (p and l stay plain integers, after the real inputs)`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### gouy_phase_laguerre_gauss_propagate
+
+**In plain words:** The uncertain form of [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss); it gives the Gouy phase of a Laguerre-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss) when you have plain numbers.
+
+**Inputs:** `rayleigh_range, z (p and l stay plain integers, after the real inputs)`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### thick_lens_matrix_u
+
+**In plain words:** The uncertain form of [`thick_lens_matrix`](#thick_lens_matrix); it gives the four matrix elements, as four outputs and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`thick_lens_matrix`](#thick_lens_matrix) when you have plain numbers.
+
+**Inputs:** `curvature_1, curvature_2, thickness, lens_index, medium_index`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### thick_lens_matrix_propagate
+
+**In plain words:** The uncertain form of [`thick_lens_matrix`](#thick_lens_matrix); it gives the four matrix elements, as four outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. There is no jump and no corner.
+
+**How it fits:** Use [`thick_lens_matrix`](#thick_lens_matrix) when you have plain numbers.
+
+**Inputs:** `curvature_1, curvature_2, thickness, lens_index, medium_index`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### thick_lens_focal_length_u
+
+**In plain words:** The uncertain form of [`thick_lens_focal_length`](#thick_lens_focal_length); it gives the focal length of a thick lens and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. The result is unavailable when the lens power is within 2 standard deviations of 0.
+
+**How it fits:** Use [`thick_lens_focal_length`](#thick_lens_focal_length) when you have plain numbers.
+
+**Inputs:** `curvature_1, curvature_2, thickness, lens_index, medium_index`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### thick_lens_focal_length_propagate
+
+**In plain words:** The uncertain form of [`thick_lens_focal_length`](#thick_lens_focal_length); it gives the focal length of a thick lens and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. The result is unavailable when the lens power is within 2 standard deviations of 0.
+
+**How it fits:** Use [`thick_lens_focal_length`](#thick_lens_focal_length) when you have plain numbers.
+
+**Inputs:** `curvature_1, curvature_2, thickness, lens_index, medium_index`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### thin_lens_image_u
+
+**In plain words:** The uncertain form of [`thin_lens_image`](#thin_lens_image); it gives the image distance and the magnification, as two outputs and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. Both outputs are unavailable when the object is within 2 standard deviations of the focal point.
+
+**How it fits:** Use [`thin_lens_image`](#thin_lens_image) when you have plain numbers.
+
+**Inputs:** `focal_length, object_distance`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### thin_lens_image_propagate
+
+**In plain words:** The uncertain form of [`thin_lens_image`](#thin_lens_image); it gives the image distance and the magnification, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. Both outputs are unavailable when the object is within 2 standard deviations of the focal point.
+
+**How it fits:** Use [`thin_lens_image`](#thin_lens_image) when you have plain numbers.
+
+**Inputs:** `focal_length, object_distance`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### abbe_number_u
+
+**In plain words:** The uncertain form of [`abbe_number`](#abbe_number); it gives the Abbe number and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. The result is unavailable when `index_f - index_c` is within 2 standard deviations of 0.
+
+**How it fits:** Use [`abbe_number`](#abbe_number) when you have plain numbers.
+
+**Inputs:** `index_d, index_f, index_c`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### abbe_number_propagate
+
+**In plain words:** The uncertain form of [`abbe_number`](#abbe_number); it gives the Abbe number and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. The result is unavailable when `index_f - index_c` is within 2 standard deviations of 0.
+
+**How it fits:** Use [`abbe_number`](#abbe_number) when you have plain numbers.
+
+**Inputs:** `index_d, index_f, index_c`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### partial_dispersion_u
+
+**In plain words:** The uncertain form of [`partial_dispersion`](#partial_dispersion); it gives the partial dispersion and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. The result is unavailable when `index_f - index_c` is within 2 standard deviations of 0.
+
+**How it fits:** Use [`partial_dispersion`](#partial_dispersion) when you have plain numbers.
+
+**Inputs:** `index_short, index_long, index_f, index_c`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### partial_dispersion_propagate
+
+**In plain words:** The uncertain form of [`partial_dispersion`](#partial_dispersion); it gives the partial dispersion and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. The result is unavailable when `index_f - index_c` is within 2 standard deviations of 0.
+
+**How it fits:** Use [`partial_dispersion`](#partial_dispersion) when you have plain numbers.
+
+**Inputs:** `index_short, index_long, index_f, index_c`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### axial_colour_u
+
+**In plain words:** The uncertain form of [`axial_colour`](#axial_colour); it gives the axial colour and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. The result is unavailable when `abbe` is within 2 standard deviations of 0.
+
+**How it fits:** Use [`axial_colour`](#axial_colour) when you have plain numbers.
+
+**Inputs:** `focal_length, abbe`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### axial_colour_propagate
+
+**In plain words:** The uncertain form of [`axial_colour`](#axial_colour); it gives the axial colour and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. The result is unavailable when `abbe` is within 2 standard deviations of 0.
+
+**How it fits:** Use [`axial_colour`](#axial_colour) when you have plain numbers.
+
+**Inputs:** `focal_length, abbe`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### achromat_powers_u
+
+**In plain words:** The uncertain form of [`achromat_powers`](#achromat_powers); it gives the two powers of the pair, as two outputs and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. Both outputs are unavailable when `abbe_1 - abbe_2` is within 2 standard deviations of 0.
+
+**How it fits:** Use [`achromat_powers`](#achromat_powers) when you have plain numbers.
+
+**Inputs:** `power, abbe_1, abbe_2`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### achromat_powers_propagate
+
+**In plain words:** The uncertain form of [`achromat_powers`](#achromat_powers); it gives the two powers of the pair, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above its edge gives the `near_limit` warning. Both outputs are unavailable when `abbe_1 - abbe_2` is within 2 standard deviations of 0.
+
+**How it fits:** Use [`achromat_powers`](#achromat_powers) when you have plain numbers.
+
+**Inputs:** `power, abbe_1, abbe_2`: as in the plain call, each real input with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
