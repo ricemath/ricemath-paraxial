@@ -30,11 +30,18 @@ pub struct Measured<T> {
 }
 
 impl<T: Float> Measured<T> {
-    /// A value with a standard deviation. The value is not checked here: the function that
+    /// A value with a standard deviation. Use it for each measured input of a `_u` call. The value is not checked here: the function that
     /// receives it checks the range, as the plain call does.
     ///
     /// # Errors
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # See also
+    /// [`Measured`] holds the value and the standard deviation; [`Uncertain`] is a result.
+    ///
+    /// # Further reading
+    ///
+    /// [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation) on English Wikipedia.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -43,7 +50,14 @@ impl<T: Float> Measured<T> {
         }
     }
 
-    /// An exact value (standard deviation 0).
+    /// An exact value (standard deviation 0). Use it for an input that has no uncertainty.
+    ///
+    /// # See also
+    /// [`Measured`] holds the value and the standard deviation; [`Uncertain`] is a result.
+    ///
+    /// # Further reading
+    ///
+    /// [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation) on English Wikipedia.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -52,13 +66,27 @@ impl<T: Float> Measured<T> {
         }
     }
 
-    /// The value.
+    /// The value. Use it to read the number back.
+    ///
+    /// # See also
+    /// [`Measured`] holds the value and the standard deviation; [`Uncertain`] is a result.
+    ///
+    /// # Further reading
+    ///
+    /// [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation) on English Wikipedia.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
-    /// The standard deviation, in the unit of the value.
+    /// The standard deviation, in the unit of the value. Use it to read the number back.
+    ///
+    /// # See also
+    /// [`Measured`] holds the value and the standard deviation; [`Uncertain`] is a result.
+    ///
+    /// # Further reading
+    ///
+    /// [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation) on English Wikipedia.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev

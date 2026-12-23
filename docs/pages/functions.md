@@ -1171,6 +1171,10 @@ Use these calls when each input is a measured number with a standard deviation. 
 
 **Result:** The value with its standard deviation and an optional warning.
 
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
 ### rayleigh_range_propagate
 
 **In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1182,6 +1186,10 @@ Use these calls when each input is a measured number with a standard deviation. 
 **Inputs:** `waist_radius, wavelength, index`: as in the plain call, each with a standard deviation in the unit of the input.
 
 **Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
 ### beam_radius_u
 
@@ -1195,6 +1203,10 @@ Use these calls when each input is a measured number with a standard deviation. 
 
 **Result:** The value with its standard deviation and an optional warning.
 
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
 ### beam_radius_propagate
 
 **In plain words:** The uncertain form of [`beam_radius`](#beam_radius); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1206,6 +1218,10 @@ Use these calls when each input is a measured number with a standard deviation. 
 **Inputs:** `waist_radius, rayleigh_range, z`: as in the plain call, each with a standard deviation in the unit of the input.
 
 **Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
 ### wavefront_curvature_u
 
@@ -1219,6 +1235,10 @@ Use these calls when each input is a measured number with a standard deviation. 
 
 **Result:** The value with its standard deviation and an optional warning.
 
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
 ### wavefront_curvature_propagate
 
 **In plain words:** The uncertain form of [`wavefront_curvature`](#wavefront_curvature); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1230,6 +1250,10 @@ Use these calls when each input is a measured number with a standard deviation. 
 **Inputs:** `rayleigh_range, z`: as in the plain call, each with a standard deviation in the unit of the input.
 
 **Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
 ### gouy_phase_u
 
@@ -1243,6 +1267,10 @@ Use these calls when each input is a measured number with a standard deviation. 
 
 **Result:** The value with its standard deviation and an optional warning.
 
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
 ### gouy_phase_propagate
 
 **In plain words:** The uncertain form of [`gouy_phase`](#gouy_phase); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1254,6 +1282,10 @@ Use these calls when each input is a measured number with a standard deviation. 
 **Inputs:** `rayleigh_range, z`: as in the plain call, each with a standard deviation in the unit of the input.
 
 **Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
 ## Words to know
 
