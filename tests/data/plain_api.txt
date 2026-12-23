@@ -69,6 +69,44 @@ rust RayMatrix::identity pub fn identity() -> Self
 rust Ray::new pub const fn new(height: T, slope: T) -> Self
 rust Complex::new pub const fn new(re: T, im: T) -> Self
 rust Waist::new pub const fn new(radius: T, position: T) -> Self
+export error::Error
+export float::Float
+export types::CardinalPoints
+export types::Complex
+export types::Image
+export types::Ray
+export types::RayMatrix
+export types::SeidelSums
+export types::Waist
+export batch::BatchError
+export batch::batch_kernel
+export batch::divergence_half_angle_batch
+export batch::rayleigh_range_batch
+export beam::transform_q
+export beam::waist_after_system
+export cardinal::cardinal_points
+export cavity::cavity_waist
+export cavity::g_parameter
+export cavity::gouy_phase_one_pass
+export cavity::mirror_spot_radii
+export gaussian::beam_radius
+export gaussian::divergence_half_angle
+export gaussian::gouy_phase
+export gaussian::rayleigh_range
+export gaussian::waist_from_beam
+export gaussian::wavefront_curvature
+export lens::thick_lens_focal_length
+export lens::thick_lens_matrix
+export lens::thin_lens_image
+export matrix::compose
+export matrix::curved_interface
+export matrix::curved_mirror
+export matrix::determinant
+export matrix::propagation
+export matrix::system_matrix
+export matrix::thin_lens
+export matrix::trace_ray
+export seidel::surface_seidel
 c int32_t rm_paraxial_propagation(double distance, rm_paraxial_ray_matrix *out, rm_paraxial_error_detail *detail);
 c int32_t rm_paraxial_propagation_f32(float distance, rm_paraxial_ray_matrix_f32 *out, rm_paraxial_error_detail *detail);
 c int32_t rm_paraxial_thin_lens(double focal_length, rm_paraxial_ray_matrix *out, rm_paraxial_error_detail *detail);

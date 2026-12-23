@@ -35,7 +35,7 @@ def generate() -> None:
         text=True,
     )
     lines = result.stdout.splitlines()
-    rows = [line for line in lines if line.startswith(("rust ", "c ", "bits "))]
+    rows = [line for line in lines if line.startswith(("rust ", "export ", "c ", "bits "))]
     if not rows or not any(line.startswith("bits f32 ") for line in rows):
         msg = "snapshot collector emitted no result bits"
         raise ValueError(msg)
