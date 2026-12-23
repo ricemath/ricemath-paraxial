@@ -1,0 +1,1 @@
+Plan: add handwritten capi/include/ricemath_paraxial_uncertain.h (guarded measured types), capi/src/uncertain.rs with rm_paraxial_note_text (kept out of lib.rs so plain header stays identical), C probe test + Rust test tests/paraxial_c_abi.rs, ship header in c-release.yml, read both headers in tests/data/plain_support.rs.
