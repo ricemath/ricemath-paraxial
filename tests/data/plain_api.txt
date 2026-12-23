@@ -59,16 +59,16 @@ rust RayMatrix::identity pub fn identity() -> Self
 rust RayMatrix::new pub const fn new(height: T, slope: T) -> Self
 rust RayMatrix::new pub const fn new(re: T, im: T) -> Self
 rust RayMatrix::new pub const fn new(radius: T, position: T) -> Self
-rust float::from_f64 fn from_f64(v: f64) -> Self
-rust float::to_f64 fn to_f64(self) -> f64
-rust float::abs fn abs(self) -> Self
-rust float::min fn min(self, other: Self) -> Self
-rust float::max fn max(self, other: Self) -> Self
-rust float::sqrt fn sqrt(self) -> Self
-rust float::atan2 fn atan2(self, other: Self) -> Self
-rust float::hypot fn hypot(self, other: Self) -> Self
-rust float::is_nan fn is_nan(self) -> bool
-rust float::is_finite fn is_finite(self) -> bool
+rust Float::from_f64 fn from_f64(v: f64) -> Self
+rust Float::to_f64 fn to_f64(self) -> f64
+rust Float::abs fn abs(self) -> Self
+rust Float::min fn min(self, other: Self) -> Self
+rust Float::max fn max(self, other: Self) -> Self
+rust Float::sqrt fn sqrt(self) -> Self
+rust Float::atan2 fn atan2(self, other: Self) -> Self
+rust Float::hypot fn hypot(self, other: Self) -> Self
+rust Float::is_nan fn is_nan(self) -> bool
+rust Float::is_finite fn is_finite(self) -> bool
 c int32_t rm_paraxial_propagation(double distance, rm_paraxial_ray_matrix *out, rm_paraxial_error_detail *detail);
 c int32_t rm_paraxial_propagation_f32(float distance, rm_paraxial_ray_matrix_f32 *out, rm_paraxial_error_detail *detail);
 c int32_t rm_paraxial_thin_lens(double focal_length, rm_paraxial_ray_matrix *out, rm_paraxial_error_detail *detail);

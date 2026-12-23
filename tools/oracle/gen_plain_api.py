@@ -6,6 +6,7 @@ The collector reads Rust and C signatures and emits native f64/f32 result bits.
 """
 
 import pathlib
+import shutil
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -14,9 +15,25 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 def generate() -> None:
     """Collect the current implementation's signatures and bits in one explicit operation."""
     result = subprocess.run(
-        ["nice", "-n", "10", "cargo", "bench", "--offline", "--locked", "-j", "2",
-         "--bench", "plain_calls", "--", "--snapshot"],
-        cwd=ROOT, check=True, capture_output=True, text=True,
+        [
+            shutil.which("nice") or "/usr/bin/nice",
+            "-n",
+            "10",
+            "cargo",
+            "bench",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "--bench",
+            "plain_calls",
+            "--",
+            "--snapshot",
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
     )
     lines = result.stdout.splitlines()
     rows = [line for line in lines if line.startswith(("rust ", "c ", "bits "))]
@@ -29,8 +46,9 @@ def generate() -> None:
         "# Native IEEE bits in hex (f32 zero padded); points and field order: plain_support.rs.\n"
         "# This pins implementation output, not the independent mathematical oracle.\n"
     )
-    (ROOT / "tests/data/plain_api.txt").write_text(header + "\n".join(rows) + "\n",
-                                                 encoding="utf-8")
+    (ROOT / "tests/data/plain_api.txt").write_text(
+        header + "\n".join(rows) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

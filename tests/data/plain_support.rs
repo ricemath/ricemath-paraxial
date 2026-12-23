@@ -37,7 +37,7 @@ pub(crate) fn signatures() -> String {
                 break;
             }
             if module == "types" && trimmed.starts_with("impl<T:") {
-                owner = trimmed
+                trimmed
                     .split_whitespace()
                     .nth(2)
                     .unwrap_or_default()

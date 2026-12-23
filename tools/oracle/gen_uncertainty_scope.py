@@ -21,10 +21,16 @@ ROWS = {
         "curved_interface": ("curvature F; both indices >0", "none"),
         "compose": ("all entries of both matrices F", "none"),
         "grin_medium": ("length F; gradient >=0", "G: gradient=0; abs(gradient*length)=1e-4"),
-        "matrix_power": ("matrix entries F; n u32", "integer n is exact; polynomial for each n, no real-input seam"),
+        "matrix_power": (
+            "matrix entries F; n u32",
+            "integer n is exact; polynomial for each n, no real-input seam",
+        ),
         "system_matrix": ("Out: slice input", "array reduction"),
         "trace_ray": ("matrix entries and ray height/slope F", "none"),
-        "real_refract": ("curvature F; indices >0; ray F; b>0, disc>=0, cos_i>0, k>=0, dz>0", "R: grazing disc=0; TIR k=0; forward-incidence and dz=0 edges"),
+        "real_refract": (
+            "curvature F; indices >0; ray F; b>0, disc>=0, cos_i>0, k>=0, dz>0",
+            "R: grazing disc=0; TIR k=0; forward-incidence and dz=0 edges",
+        ),
         "real_transfer": ("distance and ray F", "none"),
         "determinant": ("matrix entries F", "none"),
     },
@@ -34,47 +40,113 @@ ROWS = {
         "wavefront_curvature": ("rayleigh_range >0; z F", "none; z=0 is smooth"),
         "gouy_phase": ("rayleigh_range >0; z F", "none; atan2 stays in its right half-plane"),
         "divergence_half_angle": ("waist_radius,wavelength,index >0", "none"),
-        "waist_from_beam": ("beam_radius,wavelength,index >0; curvature F", "none; curvature=0 is smooth"),
-        "rayleigh_range_m2": ("waist_radius,wavelength,index >0; m2>=1", "m2=1 is a domain edge; no formula switch"),
-        "divergence_half_angle_m2": ("waist_radius,wavelength,index >0; m2>=1", "m2=1 is a domain edge; no formula switch"),
-        "gouy_phase_hermite_gauss": ("rayleigh_range >0; z F; m,n u32 exact", "none for fixed integer orders"),
-        "gouy_phase_laguerre_gauss": ("rayleigh_range >0; z F; p u32,l i32 exact", "abs(l) is an integer operation, no real seam"),
+        "waist_from_beam": (
+            "beam_radius,wavelength,index >0; curvature F",
+            "none; curvature=0 is smooth",
+        ),
+        "rayleigh_range_m2": (
+            "waist_radius,wavelength,index >0; m2>=1",
+            "m2=1 is a domain edge; no formula switch",
+        ),
+        "divergence_half_angle_m2": (
+            "waist_radius,wavelength,index >0; m2>=1",
+            "m2=1 is a domain edge; no formula switch",
+        ),
+        "gouy_phase_hermite_gauss": (
+            "rayleigh_range >0; z F; m,n u32 exact",
+            "none for fixed integer orders",
+        ),
+        "gouy_phase_laguerre_gauss": (
+            "rayleigh_range >0; z F; p u32,l i32 exact",
+            "abs(l) is an integer operation, no real seam",
+        ),
     },
     "beam": {
-        "transform_q": ("matrix F; q.re F,q.im>0; Cq+D nonzero", "S: abs(dr)=abs(di); dr=di=0 excluded pole"),
-        "waist_after_system": ("matrix F; waist.radius,wavelength,index_in,index_out >0; waist.position F; output q.im>0", "S after forming q; zero output q.im is an excluded edge"),
-        "mode_overlap": ("both complex parts F; both imaginary parts >0", "O: finite difference vs half-scaled subtraction; max(abs(delta),im1,im2); upper clamp at 1"),
-        "mode_matching_distances": ("waists,focal_length,wavelength,index >0; f>=f0=pi*n*w1*w2/lambda", "M: f=f0 one-sided square-root edge"),
+        "transform_q": (
+            "matrix F; q.re F,q.im>0; Cq+D nonzero",
+            "S: abs(dr)=abs(di); dr=di=0 excluded pole",
+        ),
+        "waist_after_system": (
+            "matrix F; waist.radius,wavelength,index_in,index_out >0; waist.position F; output q.im>0",
+            "S after forming q; zero output q.im is an excluded edge",
+        ),
+        "mode_overlap": (
+            "both complex parts F; both imaginary parts >0",
+            "O: finite difference vs half-scaled subtraction; max(abs(delta),im1,im2); upper clamp at 1",
+        ),
+        "mode_matching_distances": (
+            "waists,focal_length,wavelength,index >0; f>=f0=pi*n*w1*w2/lambda",
+            "M: f=f0 one-sided square-root edge",
+        ),
     },
     "cavity": {
         "g_parameter": ("length>0; curvature F", "none"),
-        "cavity_waist": ("length,wavelength>0; curvatures F; p=g1*g2>0 and q=1-p>0, or g1=g2=0", "C: confocal; p=0 and q=0 otherwise excluded"),
-        "mirror_spot_radii": ("length,wavelength>0; curvatures F; p>0,q>0 or g1=g2=0", "C: confocal; p=0 and q=0 otherwise excluded"),
-        "gouy_phase_one_pass": ("length>0; curvatures F; p>0,q>0 or g1=g2=0", "C: sign(g1) and confocal; p=0,q=0 otherwise excluded"),
-        "round_trip_stability": ("matrix F; abs(t=(a+d)/2)<1; b nonzero", "t=+/-1,b=0 excluded domain edges"),
-        "round_trip_q": ("matrix F; abs(t)<1; b nonzero; representable positive output im", "Q: abs(b); b=0 excluded"),
+        "cavity_waist": (
+            "length,wavelength>0; curvatures F; p=g1*g2>0 and q=1-p>0, or g1=g2=0",
+            "C: confocal; p=0 and q=0 otherwise excluded",
+        ),
+        "mirror_spot_radii": (
+            "length,wavelength>0; curvatures F; p>0,q>0 or g1=g2=0",
+            "C: confocal; p=0 and q=0 otherwise excluded",
+        ),
+        "gouy_phase_one_pass": (
+            "length>0; curvatures F; p>0,q>0 or g1=g2=0",
+            "C: sign(g1) and confocal; p=0,q=0 otherwise excluded",
+        ),
+        "round_trip_stability": (
+            "matrix F; abs(t=(a+d)/2)<1; b nonzero",
+            "t=+/-1,b=0 excluded domain edges",
+        ),
+        "round_trip_q": (
+            "matrix F; abs(t)<1; b nonzero; representable positive output im",
+            "Q: abs(b); b=0 excluded",
+        ),
         "round_trip_gouy": ("matrix F; abs(t)<1; b nonzero", "Q: b sign; b=0 excluded"),
     },
     "lens": {
-        "thick_lens_matrix": ("curvatures F; thickness>=0; both indices>0", "none; zero thickness allowed"),
-        "thick_lens_focal_length": ("curvatures F; thickness>=0; indices>0; power P nonzero", "P=0 excluded pole"),
-        "thin_lens_image": ("f F nonzero; object distance s F; s!=f", "L: abs(s)=abs(f), s=f excluded pole"),
+        "thick_lens_matrix": (
+            "curvatures F; thickness>=0; both indices>0",
+            "none; zero thickness allowed",
+        ),
+        "thick_lens_focal_length": (
+            "curvatures F; thickness>=0; indices>0; power P nonzero",
+            "P=0 excluded pole",
+        ),
+        "thin_lens_image": (
+            "f F nonzero; object distance s F; s!=f",
+            "L: abs(s)=abs(f), s=f excluded pole",
+        ),
         "abbe_number": ("indices>0; index_f!=index_c", "equal F/C excluded pole"),
         "partial_dispersion": ("all indices>0; index_f!=index_c", "equal F/C excluded pole"),
         "axial_colour": ("focal_length,abbe F nonzero", "zero Abbe excluded pole"),
-        "achromat_powers": ("power,abbe_1,abbe_2 F nonzero; Abbe numbers differ", "equal Abbe excluded pole"),
-        "secondary_spectrum": ("focal_length,Abbe numbers F nonzero; partials F; Abbe numbers differ", "equal Abbe excluded pole"),
+        "achromat_powers": (
+            "power,abbe_1,abbe_2 F nonzero; Abbe numbers differ",
+            "equal Abbe excluded pole",
+        ),
+        "secondary_spectrum": (
+            "focal_length,Abbe numbers F nonzero; partials F; Abbe numbers differ",
+            "equal Abbe excluded pole",
+        ),
     },
     "cardinal": {
         "cardinal_points": ("matrix F; indices>0; matrix.c nonzero", "c=0 excluded afocal pole"),
         "system_image": ("matrix and object distance F; c*s+d nonzero", "c*s+d=0 excluded pole"),
-        "matrix_from_cardinal": ("power,principal points F; indices>0; power nonzero", "power=0 excluded; algebraically removable but API rejects it"),
+        "matrix_from_cardinal": (
+            "power,principal points F; indices>0; power nonzero",
+            "power=0 excluded; algebraically removable but API rejects it",
+        ),
     },
     "seidel": {
-        "surface_seidel": ("curvature F; indices>0; marginal and chief rays F", "none; zero incidence invariant A is not divided by"),
+        "surface_seidel": (
+            "curvature F; indices>0; marginal and chief rays F",
+            "none; zero incidence invariant A is not divided by",
+        ),
         "system_seidel": ("Out: slice inputs", "surface-array reduction"),
         "stop_shift_seidel": ("all five sums and e F", "none; polynomial"),
-        "thin_lens_seidel": ("power F nonzero; lens_index>1; shape,position,height,lagrange F", "n=1 excluded pole; no interior seam"),
+        "thin_lens_seidel": (
+            "power F nonzero; lens_index>1; shape,position,height,lagrange F",
+            "n=1 excluded pole; no interior seam",
+        ),
         "best_form_shape": ("lens_index>1; position F", "none; n=1 excluded domain edge"),
     },
     "batch": {
@@ -102,45 +174,93 @@ def seams() -> str:
     k = mp.sqrt(mp.mpf("1e-6") / (2 * mp.pi))
     spot = mp.sqrt(mp.mpf("1e-6") / mp.pi)
     rows = [
-        seam_row("G: B at x=+1e-4, length=1, vary gradient", lambda x: 1-x*x/6,
-                 lambda x: mp.sin(x)/x, h, "1e-6"),
-        seam_row("G: B at x=-1e-4, gradient=1, vary length", mp.sin,
-                 lambda x: x*(1-x*x/6), -h, "1e-6"),
-        seam_row("G: gradient=0, length=1, B (smooth extension)",
-                 lambda x: mp.sinc(x), lambda x: 1-x*x/6, 0, "1e-6"),
-        seam_row("S: q=(i), A=1,B=0,C=1, vary D at D=1; re",
-                 lambda d: 1/(1+d*d), lambda d: (1/d)/(d+1/d), 1, "1e-6"),
-        seam_row("S: same, im", lambda d: d/(1+d*d),
-                 lambda d: 1/(d+1/d), 1, "1e-6"),
-        seam_row("L: f=1, vary s at s=-1; distance", lambda s: 1/(1-1/s),
-                 lambda s: s/(s-1), -1, "1e-6"),
-        seam_row("L: same, magnification", lambda s: 1/(1-s),
-                 lambda s: 1/(1-s), -1, "1e-6"),
-        seam_row("O: delta=0,im1=im2=1; clamp at 1", lambda d: 4/(d*d+4),
-                 lambda d: 4/(d*d+4), 0, "1e-6"),
-        seam_row("O: delta=1,im2=1; vary im1 at 1 (max scale switch)",
-                 lambda a: 4*a/(1+(a+1)**2),
-                 lambda a: (2/((1/a)**2+(1+1/a)**2)**mp.mpf('.5'))
-                 * (2/a/((1/a)**2+(1+1/a)**2)**mp.mpf('.5')), 1, "1e-6"),
-        seam_row("C: L=1,lambda=1e-6,g1=g2=t; waist radius",
-                 lambda t: k*((1+t)/(1-t))**mp.mpf('.25'),
-                 lambda t: k*((1+t)/(1-t))**mp.mpf('.25'), 0, "1e-6"),
-        seam_row("C: same; waist position", lambda t: mp.mpf('.5'),
-                 lambda t: mp.mpf('.5'), 0, "1e-6"),
-        seam_row("C: same; both mirror spots", lambda t: spot/(1-t*t)**mp.mpf('.25'),
-                 lambda t: spot/(1-t*t)**mp.mpf('.25'), 0, "1e-6"),
+        seam_row(
+            "G: B at x=+1e-4, length=1, vary gradient",
+            lambda x: 1 - x * x / 6,
+            lambda x: mp.sin(x) / x,
+            h,
+            "1e-6",
+        ),
+        seam_row(
+            "G: B at x=-1e-4, gradient=1, vary length",
+            mp.sin,
+            lambda x: x * (1 - x * x / 6),
+            -h,
+            "1e-6",
+        ),
+        seam_row(
+            "G: gradient=0, length=1, B (smooth extension)",
+            lambda x: mp.sinc(x),
+            lambda x: 1 - x * x / 6,
+            0,
+            "1e-6",
+        ),
+        seam_row(
+            "S: q=(i), A=1,B=0,C=1, vary D at D=1; re",
+            lambda d: 1 / (1 + d * d),
+            lambda d: (1 / d) / (d + 1 / d),
+            1,
+            "1e-6",
+        ),
+        seam_row("S: same, im", lambda d: d / (1 + d * d), lambda d: 1 / (d + 1 / d), 1, "1e-6"),
+        seam_row(
+            "L: f=1, vary s at s=-1; distance",
+            lambda s: 1 / (1 - 1 / s),
+            lambda s: s / (s - 1),
+            -1,
+            "1e-6",
+        ),
+        seam_row(
+            "L: same, magnification", lambda s: 1 / (1 - s), lambda s: 1 / (1 - s), -1, "1e-6"
+        ),
+        seam_row(
+            "O: delta=0,im1=im2=1; clamp at 1",
+            lambda d: 4 / (d * d + 4),
+            lambda d: 4 / (d * d + 4),
+            0,
+            "1e-6",
+        ),
+        seam_row(
+            "O: delta=1,im2=1; vary im1 at 1 (max scale switch)",
+            lambda a: 4 * a / (1 + (a + 1) ** 2),
+            lambda a: (
+                (2 / ((1 / a) ** 2 + (1 + 1 / a) ** 2) ** mp.mpf(".5"))
+                * (2 / a / ((1 / a) ** 2 + (1 + 1 / a) ** 2) ** mp.mpf(".5"))
+            ),
+            1,
+            "1e-6",
+        ),
+        seam_row(
+            "C: L=1,lambda=1e-6,g1=g2=t; waist radius",
+            lambda t: k * ((1 + t) / (1 - t)) ** mp.mpf(".25"),
+            lambda t: k * ((1 + t) / (1 - t)) ** mp.mpf(".25"),
+            0,
+            "1e-6",
+        ),
+        seam_row(
+            "C: same; waist position", lambda t: mp.mpf(".5"), lambda t: mp.mpf(".5"), 0, "1e-6"
+        ),
+        seam_row(
+            "C: same; both mirror spots",
+            lambda t: spot / (1 - t * t) ** mp.mpf(".25"),
+            lambda t: spot / (1 - t * t) ** mp.mpf(".25"),
+            0,
+            "1e-6",
+        ),
         seam_row("C: same; Gouy phase", mp.acos, mp.acos, 0, "1e-6"),
     ]
     # A distinct stable approach to the isolated confocal point: g2=4*g1.
-    other = mp.sqrt(mp.mpf('1e-6')/mp.pi) * mp.power(4, mp.mpf('.25')) / mp.sqrt(5)
+    other = mp.sqrt(mp.mpf("1e-6") / mp.pi) * mp.power(4, mp.mpf(".25")) / mp.sqrt(5)
     for label, value, center, sigma in [
         ("waist radius", other, k, "1e-6"),
-        ("waist position", mp.mpf('.8'), mp.mpf('.5'), "1e-3"),
-        ("mirror 1 spot", spot*mp.power(4, mp.mpf('.25')), spot, "1e-6"),
-        ("mirror 2 spot", spot/mp.power(4, mp.mpf('.25')), spot, "1e-6"),
+        ("waist position", mp.mpf(".8"), mp.mpf(".5"), "1e-3"),
+        ("mirror 1 spot", spot * mp.power(4, mp.mpf(".25")), spot, "1e-6"),
+        ("mirror 2 spot", spot / mp.power(4, mp.mpf(".25")), spot, "1e-6"),
     ]:
-        step = mp.nstr(value-center, 22)
-        rows.append(f"| C: g2=4*g1 approach, {label} vs confocal | {step} | path dependent | path dependent | {sigma} | jump |")
+        step = mp.nstr(value - center, 22)
+        rows.append(
+            f"| C: g2=4*g1 approach, {label} vs confocal | {step} | path dependent | path dependent | {sigma} | jump |"
+        )
     return "\n".join(rows)
 
 
@@ -236,12 +356,18 @@ def generate() -> None:
     """Write the complete website page and calculated seam table."""
     page_tools = runpy.run_path(str(ROOT / "tools/check_pages.py"))
     reference = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
-    out = ["# Plain calls and uncertainty scope\n", page_tools["LANGUAGES"],
-           "\nPlain calls keep their existing signatures and result bits. This page describes "
-           "which functions can accept uncertain real inputs in a future release.\n",
-           "## Function scope\n", NOTES.split("## Technical notes")[0],
-           "| Function | Decision and input limits | Seams | Source |",
-           "| --- | --- | --- | --- |"]
+    out = [
+        "# Plain calls and uncertainty scope\n",
+        page_tools["LANGUAGES"],
+        (
+            "\nPlain calls keep their existing signatures and result bits. This page describes "
+            "which functions can accept uncertain real inputs in a future release.\n"
+        ),
+        "## Function scope\n",
+        NOTES.split("## Technical notes", maxsplit=1)[0],
+        "| Function | Decision and input limits | Seams | Source |",
+        "| --- | --- | --- | --- |",
+    ]
     for module, entries in ROWS.items():
         source = (ROOT / f"src/{module}.rs").read_text(encoding="utf-8")
         actual = set(re.findall(r"^pub fn (\w+)", source, re.MULTILINE))
@@ -250,23 +376,45 @@ def generate() -> None:
             raise ValueError(msg)
         for name, (limits, seam) in entries.items():
             decision = limits if limits.startswith("Out: ") else f"In scope; {limits}"
-            out.append(f"| `{module}::{name}` | {decision} | {seam} | [src/{module}.rs](../src/{module}.rs) |")
+            out.append(
+                f"| `{module}::{name}` | {decision} | {seam} | [src/{module}.rs](../src/{module}.rs) |"
+            )
     for owner, names in {
-        "RayMatrix": ["new", "identity"], "Ray": ["new"], "Complex": ["new"],
-        "Waist": ["new"], "Float": ["from_f64", "to_f64", "abs", "min", "max", "sqrt",
-                                     "atan2", "hypot", "is_nan", "is_finite"],
+        "RayMatrix": ["new", "identity"],
+        "Ray": ["new"],
+        "Complex": ["new"],
+        "Waist": ["new"],
+        "Float": [
+            "from_f64",
+            "to_f64",
+            "abs",
+            "min",
+            "max",
+            "sqrt",
+            "atan2",
+            "hypot",
+            "is_nan",
+            "is_finite",
+        ],
     }.items():
         for name in names:
-            out.append(f"| `{owner}::{name}` | Out: constructor or floating arithmetic helper | helper | types.rs / float.rs |")
+            out.append(
+                f"| `{owner}::{name}` | Out: constructor or floating arithmetic helper | helper | types.rs / float.rs |"
+            )
     out.append("\n## Function descriptions\n")
     for block in re.split(r"(?m)^### ", reference)[1:]:
         name = block.splitlines()[0].strip()
         paragraph = re.search(r"\*\*In plain words:\*\* (.*?)(?:\n\s*\n)", block, re.DOTALL)
         if paragraph:
             out.append(f"### {name}\n\n**In plain words:** {paragraph[1]}\n")
-    out.extend(["## Release notes\n\nPlain API signatures and outputs are pinned before uncertainty support.\n",
-                "## Technical notes" + NOTES.split("## Technical notes", 1)[1].format(seams=seams()),
-                page_tools["FOOTER"], "<!-- user-page -->\n"])
+    out.extend(
+        [
+            "## Release notes\n\nPlain API signatures and outputs are pinned before uncertainty support.\n",
+            "## Technical notes" + NOTES.split("## Technical notes", 1)[1].format(seams=seams()),
+            page_tools["FOOTER"],
+            "<!-- user-page -->\n",
+        ]
+    )
     (ROOT / "docs/uncertainty-scope.md").write_text("\n".join(out), encoding="utf-8")
 
 
