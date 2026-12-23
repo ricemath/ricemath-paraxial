@@ -81,6 +81,9 @@ fn rayleigh_range_core<T: Float>(
 /// plain result. The standard deviation is a length. A `near_limit` warning names an input whose
 /// value minus 2 standard deviations is not positive.
 ///
+/// # Usage
+/// Use the plain call when no input has an uncertainty; use this form to pass measured inputs.
+///
 /// # Errors
 /// [`UncertainError::Plain`] for an input that the plain call refuses;
 /// [`UncertainError::Unavailable`] when a derivative is not finite.

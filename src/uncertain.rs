@@ -33,8 +33,18 @@ impl<T: Float> Measured<T> {
     /// A value with a standard deviation. Use it for each measured input of a `_u` call. The value is not checked here: the function that
     /// receives it checks the range, as the plain call does.
     ///
+    /// # Usage
+    /// Use the plain call when no input has an uncertainty.
+    ///
     /// # Errors
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_paraxial::uncertain::Measured;
+    /// let m = Measured::new(1.0_f64, 0.1).unwrap();
+    /// assert_eq!(m.std_dev(), 0.1);
+    /// ```
     ///
     /// # See also
     /// [`Measured`] holds the value and the standard deviation; [`Uncertain`] is a result.
@@ -52,6 +62,16 @@ impl<T: Float> Measured<T> {
 
     /// An exact value (standard deviation 0). Use it for an input that has no uncertainty.
     ///
+    /// # Usage
+    /// Use the plain call when no input has an uncertainty.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_paraxial::uncertain::Measured;
+    /// let m = Measured::exact(1.0_f64);
+    /// assert_eq!(m.std_dev(), 0.0);
+    /// ```
+    ///
     /// # See also
     /// [`Measured`] holds the value and the standard deviation; [`Uncertain`] is a result.
     ///
@@ -68,6 +88,16 @@ impl<T: Float> Measured<T> {
 
     /// The value. Use it to read the number back.
     ///
+    /// # Usage
+    /// Use the plain call when no input has an uncertainty.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_paraxial::uncertain::Measured;
+    /// let m = Measured::exact(1.5_f64);
+    /// assert_eq!(m.value(), 1.5);
+    /// ```
+    ///
     /// # See also
     /// [`Measured`] holds the value and the standard deviation; [`Uncertain`] is a result.
     ///
@@ -80,6 +110,16 @@ impl<T: Float> Measured<T> {
     }
 
     /// The standard deviation, in the unit of the value. Use it to read the number back.
+    ///
+    /// # Usage
+    /// Use the plain call when no input has an uncertainty.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_paraxial::uncertain::Measured;
+    /// let m = Measured::new(1.0_f64, 0.2).unwrap();
+    /// assert_eq!(m.std_dev(), 0.2);
+    /// ```
     ///
     /// # See also
     /// [`Measured`] holds the value and the standard deviation; [`Uncertain`] is a result.
