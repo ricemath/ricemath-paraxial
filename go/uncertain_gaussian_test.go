@@ -10,7 +10,7 @@ import (
 )
 
 func tsvNumbers(t *testing.T, s string) []float64 {
-	var out []float64
+	out := make([]float64, 0, 4)
 	for _, f := range strings.Split(s, ";") {
 		v, err := strconv.ParseFloat(f, 64)
 		if err != nil {

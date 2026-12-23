@@ -67,37 +67,15 @@ func runMany[T Float](sp spec, x, sd []T, corr [][]T, full bool, plain func() ([
 	in := sp.inputs(shifted, u)
 	nan := fromF64[T](math.NaN())
 	out := make([]Result[T], len(vals))
-	reason := "the derivative is not finite"
-	any := false
+	found := false
 	for k, g := range grads {
-		bad := false
-		for i, gi := range g {
-			if math.IsNaN(gi) || math.IsInf(gi, 0) {
-				if full || u[i] > 0 {
-					bad = true
-				}
-			}
+		out[k] = finishOutput(vals[k], g, in, u, r, full, nan)
+		if out[k].Err == nil {
+			found = true
 		}
-		s := 0.0
-		if !bad {
-			s = propagateStd(g, in, r)
-			bad = math.IsNaN(s) || math.IsInf(s, 0)
-		}
-		if bad {
-			out[k] = Result[T]{Value: nan, StdDev: nan, Err: &UnavailableError{Reason: reason}}
-			continue
-		}
-		gr := make([]T, n)
-		for i, gi := range g {
-			if !math.IsNaN(gi) && !math.IsInf(gi, 0) {
-				gr[i] = fromF64[T](gi)
-			}
-		}
-		out[k] = Result[T]{Value: vals[k], StdDev: fromF64[T](s), Gradient: gr, Warning: rangeWarning(in)}
-		any = true
 	}
-	if !any {
-		return nil, &UnavailableError{Reason: reason}
+	if !found {
+		return nil, &UnavailableError{Reason: "the derivative is not finite"}
 	}
 	return out, nil
 }
@@ -114,4 +92,25 @@ func runOne[T Float](sp spec, x, sd []T, corr [][]T, full bool, plain func() (T,
 		return Result[T]{}, err
 	}
 	return res[0], nil
+}
+
+// finishOutput builds one output from its value and gradient row.
+func finishOutput[T Float](value T, g []float64, in []Input[float64], u []float64, r [][]float64, full bool, nan T) Result[T] {
+	unavailable := Result[T]{Value: nan, StdDev: nan, Err: &UnavailableError{Reason: "the derivative is not finite"}}
+	for i, gi := range g {
+		if (math.IsNaN(gi) || math.IsInf(gi, 0)) && (full || u[i] > 0) {
+			return unavailable
+		}
+	}
+	s := propagateStd(g, in, r)
+	if math.IsNaN(s) || math.IsInf(s, 0) {
+		return unavailable
+	}
+	gr := make([]T, len(g))
+	for i, gi := range g {
+		if !math.IsNaN(gi) && !math.IsInf(gi, 0) {
+			gr[i] = fromF64[T](gi)
+		}
+	}
+	return Result[T]{Value: value, StdDev: fromF64[T](s), Gradient: gr, Warning: rangeWarning(in)}
 }
