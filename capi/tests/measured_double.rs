@@ -33,3 +33,39 @@ fn c99_measured_double_program_passes() {
     let ran = Command::new(&bin).output().unwrap();
     assert!(ran.status.success(), "{}", String::from_utf8_lossy(&ran.stdout));
 }
+
+/// Given the optional header, when a C99 program takes the address of every declared `_u` and
+/// `_propagate` function, then all 76 (38 functions, two forms) link.
+#[test]
+fn every_declared_measured_function_links() {
+    let header =
+        std::fs::read_to_string(root().join("capi/include/ricemath_paraxial_uncertain.h")).unwrap();
+    let names: Vec<&str> = header
+        .lines()
+        .filter_map(|l| l.strip_prefix("int32_t "))
+        .filter_map(|l| l.split('(').next())
+        .filter(|n| n.ends_with("_u") || n.ends_with("_propagate"))
+        .collect();
+    assert_eq!(names.len(), 76);
+    let mut source = String::from(
+        "#include \"ricemath_paraxial_uncertain.h\"\nint main(void) {\n  void (*p[])(void) = {\n",
+    );
+    for n in &names {
+        source.push_str(&format!("    (void (*)(void)){n},\n"));
+    }
+    source.push_str("  };\n  return p[0] == 0;\n}\n");
+    let dir = std::env::temp_dir().join(format!("rm_measured_link_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let src = dir.join("link.c");
+    std::fs::write(&src, source).unwrap();
+    let out = Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-I"])
+        .arg(root().join("capi/include"))
+        .arg(&src)
+        .arg(root().join("target/debug/libricemath_paraxial_capi.a"))
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(dir.join("link"))
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+}
