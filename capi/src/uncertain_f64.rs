@@ -166,7 +166,7 @@ unsafe fn write_outs(rendered: &[RmMeasuredOut], targets: &[(*mut RmMeasuredOut,
         for k in 0..*count {
             if let Some(v) = next.next() {
                 // SAFETY: the pointer is checked and writable for `count` fields.
-                unsafe { p.add(k).write(*v) };
+                unsafe { p.wrapping_add(k).write(*v) };
             }
         }
     }
@@ -182,7 +182,7 @@ unsafe fn write_grad<const N: usize, const M: usize>(p: *mut f64, g: &[[f64; N];
     for (i, row) in g.iter().enumerate() {
         for (j, v) in row.iter().enumerate() {
             // SAFETY: the buffer holds `N * M` values by contract.
-            unsafe { p.add(i * N + j).write(*v) };
+            unsafe { p.wrapping_add(i * N + j).write(*v) };
         }
     }
 }
@@ -194,7 +194,7 @@ unsafe fn read_arr<const N: usize>(p: *const f64) -> [f64; N] {
     let mut out = [0.0; N];
     for (k, o) in out.iter_mut().enumerate() {
         // SAFETY: the array holds `N` values by contract.
-        *o = unsafe { p.add(k).read() };
+        *o = unsafe { p.wrapping_add(k).read() };
     }
     out
 }
@@ -207,7 +207,7 @@ unsafe fn read_corr<const N: usize>(p: *const f64) -> [[f64; N]; N] {
     for (i, row) in out.iter_mut().enumerate() {
         for (j, o) in row.iter_mut().enumerate() {
             // SAFETY: the matrix holds `N * N` values by contract.
-            *o = unsafe { p.add(i * N + j).read() };
+            *o = unsafe { p.wrapping_add(i * N + j).read() };
         }
     }
     out
