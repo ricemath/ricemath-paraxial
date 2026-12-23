@@ -103,7 +103,7 @@ pub fn divergence_half_angle_u<T: Float>(
 
 /// The half angle of a beam with the full gradient: `values`, `std_devs` and an optional
 /// correlation matrix, in the order of [`divergence_half_angle`]. The gradient holds every
-/// partial derivative, also of an exact input.
+/// partial derivative, also of an exact input. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for
@@ -221,7 +221,7 @@ pub fn waist_from_beam_u<T: Float>(
 
 /// The waist of a measured beam with the full gradient: `values`, `std_devs` and an optional
 /// correlation matrix, in the order of [`waist_from_beam`]. `gradient[0]` is of the radius,
-/// `gradient[1]` of the position.
+/// `gradient[1]` of the position. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for
@@ -318,7 +318,7 @@ pub fn rayleigh_range_m2_u<T: Float>(
 }
 
 /// The Rayleigh range of a real beam with the full gradient: `values`, `std_devs` and an
-/// optional correlation matrix, in the order of [`rayleigh_range_m2`].
+/// optional correlation matrix, in the order of [`rayleigh_range_m2`]. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for
@@ -414,7 +414,7 @@ pub fn divergence_half_angle_m2_u<T: Float>(
 }
 
 /// The half angle of a real beam with the full gradient: `values`, `std_devs` and an optional
-/// correlation matrix, in the order of [`divergence_half_angle_m2`].
+/// correlation matrix, in the order of [`divergence_half_angle_m2`]. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for
@@ -513,7 +513,7 @@ pub fn gouy_phase_hermite_gauss_u<T: Float>(
 }
 
 /// The Gouy phase of a Hermite-Gauss mode with the full gradient: `values`, `std_devs` and an
-/// optional correlation matrix, in the order of [`gouy_phase_hermite_gauss`], then `m` and `n`.
+/// optional correlation matrix, in the order of [`gouy_phase_hermite_gauss`], then `m` and `n`. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for
@@ -608,7 +608,7 @@ pub fn gouy_phase_laguerre_gauss_u<T: Float>(
 }
 
 /// The Gouy phase of a Laguerre-Gauss mode with the full gradient: `values`, `std_devs` and an
-/// optional correlation matrix, in the order of [`gouy_phase_laguerre_gauss`], then `p` and `l`.
+/// optional correlation matrix, in the order of [`gouy_phase_laguerre_gauss`], then `p` and `l`. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for

@@ -142,7 +142,7 @@ pub fn thick_lens_matrix_u<T: Float>(
 
 /// The matrix of a thick lens, with measured inputs with the full gradient: `values`, `std_devs` and an optional
 /// correlation matrix, in the order of [`thick_lens_matrix`]. The gradient holds every partial derivative,
-/// also of an exact input.
+/// also of an exact input. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for
@@ -269,7 +269,7 @@ pub fn thick_lens_focal_length_u<T: Float>(
 
 /// The focal length of a thick lens, with measured inputs with the full gradient: `values`, `std_devs` and an optional
 /// correlation matrix, in the order of [`thick_lens_focal_length`]. The gradient holds every partial derivative,
-/// also of an exact input.
+/// also of an exact input. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for
@@ -365,7 +365,7 @@ pub fn thin_lens_image_u<T: Float>(
 
 /// The image of a thin lens, with measured inputs with the full gradient: `values`, `std_devs` and an optional
 /// correlation matrix, in the order of [`thin_lens_image`]. The gradient holds every partial derivative,
-/// also of an exact input.
+/// also of an exact input. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for
@@ -462,7 +462,7 @@ pub fn abbe_number_u<T: Float>(
 
 /// The Abbe number of a glass, with measured indices with the full gradient: `values`, `std_devs` and an optional
 /// correlation matrix, in the order of [`abbe_number`]. The gradient holds every partial derivative,
-/// also of an exact input.
+/// also of an exact input. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for
@@ -566,7 +566,7 @@ pub fn partial_dispersion_u<T: Float>(
 
 /// The partial dispersion of a glass, with measured indices with the full gradient: `values`, `std_devs` and an optional
 /// correlation matrix, in the order of [`partial_dispersion`]. The gradient holds every partial derivative,
-/// also of an exact input.
+/// also of an exact input. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for
@@ -660,7 +660,7 @@ pub fn axial_colour_u<T: Float>(
 
 /// The axial colour of a lens, with measured inputs with the full gradient: `values`, `std_devs` and an optional
 /// correlation matrix, in the order of [`axial_colour`]. The gradient holds every partial derivative,
-/// also of an exact input.
+/// also of an exact input. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for
@@ -759,7 +759,7 @@ pub fn achromat_powers_u<T: Float>(
 
 /// The two powers of an achromatic pair, with measured inputs with the full gradient: `values`, `std_devs` and an optional
 /// correlation matrix, in the order of [`achromat_powers`]. The gradient holds every partial derivative,
-/// also of an exact input.
+/// also of an exact input. Use it when inputs are measured.
 ///
 /// # Usage
 /// Use the plain call when no input has an uncertainty; use this form for the gradient or for
