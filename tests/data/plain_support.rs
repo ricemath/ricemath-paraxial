@@ -89,8 +89,11 @@ pub(crate) fn signatures() -> String {
 
 fn c_signatures(root: &Path) -> String {
     let mut out = String::new();
-    let header =
-        std::fs::read_to_string(root.join("capi/include/ricemath_paraxial.h")).unwrap_or_default();
+    let header = ["ricemath_paraxial.h", "ricemath_paraxial_uncertain.h"]
+        .iter()
+        .map(|name| std::fs::read_to_string(root.join("capi/include").join(name)).unwrap_or_default())
+        .collect::<Vec<_>>()
+        .join("\n");
     let mut declaration = String::new();
     for line in header.lines() {
         if declaration.is_empty() && !line.contains("rm_paraxial_") {

@@ -1,6 +1,7 @@
 //! Stateless C interface. Value outputs are written only on success; details are caller-owned.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
+mod uncertain;
 use ricemath_paraxial::{
     CardinalPoints, Complex, Error, Float, Image, Ray, RayMatrix, SeidelSums, Waist,
 };
