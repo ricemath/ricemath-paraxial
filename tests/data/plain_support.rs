@@ -143,11 +143,29 @@ fn exports(root: &Path) -> String {
     out
 }
 
+macro_rules! fields {
+    (scalar, $v:ident) => { vec![$v] };
+    (mat, $v:ident) => { vec![$v.a, $v.b, $v.c, $v.d] };
+    (waist, $v:ident) => { vec![$v.radius, $v.position] };
+    (pair, $v:ident) => { vec![$v.0, $v.1] };
+    (complex, $v:ident) => { vec![$v.re, $v.im] };
+    (image, $v:ident) => { vec![$v.distance, $v.magnification] };
+    (ray, $v:ident) => { vec![$v.height, $v.slope] };
+    (seidel, $v:ident) => {
+        vec![$v.spherical, $v.coma, $v.astigmatism, $v.petzval, $v.distortion]
+    };
+    (cardinal, $v:ident) => {
+        vec![$v.power, $v.front_focal_point, $v.back_focal_point,
+             $v.front_principal_point, $v.back_principal_point,
+             $v.front_nodal_point, $v.back_nodal_point]
+    };
+}
+
 macro_rules! save {
-    ($out:ident, $kind:ident, $point:ident, $T:ty; $name:ident, $call:expr, $fields:expr) => {{
+    ($out:ident, $kind:ident, $point:ident, $T:ty; $shape:ident, $name:ident, $call:expr) => {{
         let value = $call
             .unwrap_or_else(|e| panic!("{} {} point={}: {e}", stringify!($name), $kind, $point));
-        let fields: Vec<$T> = ($fields)(value);
+        let fields: Vec<$T> = fields!($shape, value);
         let bits = fields
             .iter()
             .map(|v| format!("{:016x}", v.bits()))
@@ -162,55 +180,6 @@ macro_rules! save {
         );
     }};
 }
-macro_rules! scalar {
-            ($out:ident, $kind:ident, $point:ident, $T:ty; $name:ident, $call:expr) => {
-                save!($out, $kind, $point, $T; $name, $call, |v| vec![v]);
-            };
-        }
-macro_rules! mat {
-            ($out:ident, $kind:ident, $point:ident, $T:ty; $name:ident, $call:expr) => {
-                save!($out, $kind, $point, $T; $name, $call, |v: RayMatrix<$T>| vec![v.a, v.b, v.c, v.d]);
-            };
-        }
-macro_rules! waist {
-            ($out:ident, $kind:ident, $point:ident, $T:ty; $name:ident, $call:expr) => {
-                save!($out, $kind, $point, $T; $name, $call, |v: Waist<$T>| vec![v.radius, v.position]);
-            };
-        }
-macro_rules! pair {
-            ($out:ident, $kind:ident, $point:ident, $T:ty; $name:ident, $call:expr) => {
-                save!($out, $kind, $point, $T; $name, $call, |(a, b)| vec![a, b]);
-            };
-        }
-macro_rules! complex {
-            ($out:ident, $kind:ident, $point:ident, $T:ty; $name:ident, $call:expr) => {
-                save!($out, $kind, $point, $T; $name, $call, |v: Complex<$T>| vec![v.re, v.im]);
-            };
-        }
-macro_rules! image {
-            ($out:ident, $kind:ident, $point:ident, $T:ty; $name:ident, $call:expr) => {
-                save!($out, $kind, $point, $T; $name, $call, |v: ricemath_paraxial::Image<$T>| vec![
-                    v.distance,
-                    v.magnification
-                ]);
-            };
-        }
-macro_rules! ray {
-            ($out:ident, $kind:ident, $point:ident, $T:ty; $name:ident, $call:expr) => {
-                save!($out, $kind, $point, $T; $name, $call, |v: Ray<$T>| vec![v.height, v.slope]);
-            };
-        }
-macro_rules! seidel {
-            ($out:ident, $kind:ident, $point:ident, $T:ty; $name:ident, $call:expr) => {
-                save!($out, $kind, $point, $T; $name, $call, |v: SeidelSums<$T>| vec![
-                    v.spherical,
-                    v.coma,
-                    v.astigmatism,
-                    v.petzval,
-                    v.distortion
-                ]);
-            };
-        }
 
 fn matrix_results<T: NativeBits>(out: &mut String, kind: &str, point: u32) {
     let x = T::from_f64(1.0 + f64::from(point) / 4.0);
@@ -218,24 +187,24 @@ fn matrix_results<T: NativeBits>(out: &mut String, kind: &str, point: u32) {
     let small = T::from_f64(0.001) * x;
     let m = RayMatrix::new(T::HALF, x, -T::from_f64(0.75) / x, T::HALF);
     let r = Ray::new(small, T::from_f64(0.02));
-    mat!(out, kind, point, T; propagation, matrix::propagation(x));
-    mat!(out, kind, point, T; thin_lens, matrix::thin_lens(x));
-    mat!(out, kind, point, T; curved_mirror, matrix::curved_mirror(x));
-    mat!(out, kind, point, T;
+    save!(out, kind, point, T; mat, propagation, matrix::propagation(x));
+    save!(out, kind, point, T; mat, thin_lens, matrix::thin_lens(x));
+    save!(out, kind, point, T; mat, curved_mirror, matrix::curved_mirror(x));
+    save!(out, kind, point, T; mat,
         curved_interface,
         matrix::curved_interface(x, one, T::from_f64(1.5))
     );
-    mat!(out, kind, point, T; compose, matrix::compose(m, m));
-    mat!(out, kind, point, T; grin_medium, matrix::grin_medium(x, T::HALF));
-    mat!(out, kind, point, T; matrix_power, matrix::matrix_power(m, point));
-    mat!(out, kind, point, T; system_matrix, matrix::system_matrix(&[m, m, m]));
-    ray!(out, kind, point, T; trace_ray, matrix::trace_ray(m, r));
-    ray!(out, kind, point, T;
+    save!(out, kind, point, T; mat, compose, matrix::compose(m, m));
+    save!(out, kind, point, T; mat, grin_medium, matrix::grin_medium(x, T::HALF));
+    save!(out, kind, point, T; mat, matrix_power, matrix::matrix_power(m, point));
+    save!(out, kind, point, T; mat, system_matrix, matrix::system_matrix(&[m, m, m]));
+    save!(out, kind, point, T; ray, trace_ray, matrix::trace_ray(m, r));
+    save!(out, kind, point, T; ray,
         real_refract,
         matrix::real_refract(x, one, T::from_f64(1.5), r)
     );
-    ray!(out, kind, point, T; real_transfer, matrix::real_transfer(x, r));
-    scalar!(out, kind, point, T; determinant, matrix::determinant(m));
+    save!(out, kind, point, T; ray, real_transfer, matrix::real_transfer(x, r));
+    save!(out, kind, point, T; scalar, determinant, matrix::determinant(m));
 }
 
 fn gaussian_results<T: NativeBits>(out: &mut String, kind: &str, point: u32) {
@@ -243,34 +212,34 @@ fn gaussian_results<T: NativeBits>(out: &mut String, kind: &str, point: u32) {
     let one = T::ONE;
     let small = T::from_f64(0.001) * x;
     let wavelength = T::from_f64(1e-6);
-    scalar!(out, kind, point, T;
+    save!(out, kind, point, T; scalar,
         rayleigh_range,
         gaussian::rayleigh_range(small, wavelength, one)
     );
-    scalar!(out, kind, point, T; beam_radius, gaussian::beam_radius(small, one, x));
-    scalar!(out, kind, point, T; wavefront_curvature, gaussian::wavefront_curvature(one, x));
-    scalar!(out, kind, point, T; gouy_phase, gaussian::gouy_phase(one, x));
-    scalar!(out, kind, point, T;
+    save!(out, kind, point, T; scalar, beam_radius, gaussian::beam_radius(small, one, x));
+    save!(out, kind, point, T; scalar, wavefront_curvature, gaussian::wavefront_curvature(one, x));
+    save!(out, kind, point, T; scalar, gouy_phase, gaussian::gouy_phase(one, x));
+    save!(out, kind, point, T; scalar,
         divergence_half_angle,
         gaussian::divergence_half_angle(small, wavelength, one)
     );
-    waist!(out, kind, point, T;
+    save!(out, kind, point, T; waist,
         waist_from_beam,
         gaussian::waist_from_beam(small, x, wavelength, one)
     );
-    scalar!(out, kind, point, T;
+    save!(out, kind, point, T; scalar,
         rayleigh_range_m2,
         gaussian::rayleigh_range_m2(small, wavelength, one, x)
     );
-    scalar!(out, kind, point, T;
+    save!(out, kind, point, T; scalar,
         divergence_half_angle_m2,
         gaussian::divergence_half_angle_m2(small, wavelength, one, x)
     );
-    scalar!(out, kind, point, T;
+    save!(out, kind, point, T; scalar,
         gouy_phase_hermite_gauss,
         gaussian::gouy_phase_hermite_gauss(one, x, point, 2)
     );
-    scalar!(out, kind, point, T;
+    save!(out, kind, point, T; scalar,
         gouy_phase_laguerre_gauss,
         gaussian::gouy_phase_laguerre_gauss(one, x, point, -2)
     );
@@ -283,13 +252,13 @@ fn beam_results<T: NativeBits>(out: &mut String, kind: &str, point: u32) {
     let wavelength = T::from_f64(1e-6);
     let m = RayMatrix::new(T::HALF, x, -T::from_f64(0.75) / x, T::HALF);
     let q = Complex::new(x, one);
-    complex!(out, kind, point, T; transform_q, beam::transform_q(m, q));
-    waist!(out, kind, point, T;
+    save!(out, kind, point, T; complex, transform_q, beam::transform_q(m, q));
+    save!(out, kind, point, T; waist,
         waist_after_system,
         beam::waist_after_system(m, Waist::new(small, x), wavelength, one, one)
     );
-    scalar!(out, kind, point, T; mode_overlap, beam::mode_overlap(q, Complex::new(one, x)));
-    pair!(out, kind, point, T;
+    save!(out, kind, point, T; scalar, mode_overlap, beam::mode_overlap(q, Complex::new(one, x)));
+    save!(out, kind, point, T; pair,
         mode_matching_distances,
         beam::mode_matching_distances(small, small, T::from_f64(20.0), wavelength, one)
     );
@@ -299,50 +268,50 @@ fn cavity_results<T: NativeBits>(out: &mut String, kind: &str, point: u32) {
     let x = T::from_f64(1.0 + f64::from(point) / 4.0);
     let wavelength = T::from_f64(1e-6);
     let m = RayMatrix::new(T::HALF, x, -T::from_f64(0.75) / x, T::HALF);
-    scalar!(out, kind, point, T; g_parameter, cavity::g_parameter(x, T::from_f64(0.2)));
-    waist!(out, kind, point, T;
+    save!(out, kind, point, T; scalar, g_parameter, cavity::g_parameter(x, T::from_f64(0.2)));
+    save!(out, kind, point, T; waist,
         cavity_waist,
         cavity::cavity_waist(x, T::from_f64(0.2), T::from_f64(0.3), wavelength)
     );
-    pair!(out, kind, point, T;
+    save!(out, kind, point, T; pair,
         mirror_spot_radii,
         cavity::mirror_spot_radii(x, T::from_f64(0.2), T::from_f64(0.3), wavelength)
     );
-    scalar!(out, kind, point, T;
+    save!(out, kind, point, T; scalar,
         gouy_phase_one_pass,
         cavity::gouy_phase_one_pass(x, T::from_f64(0.2), T::from_f64(0.3))
     );
-    scalar!(out, kind, point, T; round_trip_stability, cavity::round_trip_stability(m));
-    complex!(out, kind, point, T; round_trip_q, cavity::round_trip_q(m));
-    scalar!(out, kind, point, T; round_trip_gouy, cavity::round_trip_gouy(m));
+    save!(out, kind, point, T; scalar, round_trip_stability, cavity::round_trip_stability(m));
+    save!(out, kind, point, T; complex, round_trip_q, cavity::round_trip_q(m));
+    save!(out, kind, point, T; scalar, round_trip_gouy, cavity::round_trip_gouy(m));
 }
 
 fn lens_results<T: NativeBits>(out: &mut String, kind: &str, point: u32) {
     let x = T::from_f64(1.0 + f64::from(point) / 4.0);
     let one = T::ONE;
-    mat!(out, kind, point, T;
+    save!(out, kind, point, T; mat,
         thick_lens_matrix,
         lens::thick_lens_matrix(x, -x, T::from_f64(0.01), T::from_f64(1.5), one)
     );
-    scalar!(out, kind, point, T;
+    save!(out, kind, point, T; scalar,
         thick_lens_focal_length,
         lens::thick_lens_focal_length(x, -x, T::from_f64(0.01), T::from_f64(1.5), one)
     );
-    image!(out, kind, point, T; thin_lens_image, lens::thin_lens_image(one, x));
-    scalar!(out, kind, point, T;
+    save!(out, kind, point, T; image, thin_lens_image, lens::thin_lens_image(one, x));
+    save!(out, kind, point, T; scalar,
         abbe_number,
         lens::abbe_number(T::from_f64(1.5), T::from_f64(1.6), x)
     );
-    scalar!(out, kind, point, T;
+    save!(out, kind, point, T; scalar,
         partial_dispersion,
         lens::partial_dispersion(T::from_f64(1.7), x, T::from_f64(1.6), one)
     );
-    scalar!(out, kind, point, T; axial_colour, lens::axial_colour(x, T::from_f64(50.0)));
-    pair!(out, kind, point, T;
+    save!(out, kind, point, T; scalar, axial_colour, lens::axial_colour(x, T::from_f64(50.0)));
+    save!(out, kind, point, T; pair,
         achromat_powers,
         lens::achromat_powers(x, T::from_f64(50.0), T::from_f64(30.0))
     );
-    scalar!(out, kind, point, T;
+    save!(out, kind, point, T; scalar,
         secondary_spectrum,
         lens::secondary_spectrum(
             x,
@@ -358,21 +327,9 @@ fn cardinal_results<T: NativeBits>(out: &mut String, kind: &str, point: u32) {
     let x = T::from_f64(1.0 + f64::from(point) / 4.0);
     let one = T::ONE;
     let m = RayMatrix::new(T::HALF, x, -T::from_f64(0.75) / x, T::HALF);
-    save!(out, kind, point, T;
-        cardinal_points,
-        cardinal::cardinal_points(m, one, x),
-        |v: ricemath_paraxial::CardinalPoints<T>| vec![
-            v.power,
-            v.front_focal_point,
-            v.back_focal_point,
-            v.front_principal_point,
-            v.back_principal_point,
-            v.front_nodal_point,
-            v.back_nodal_point
-        ]
-    );
-    image!(out, kind, point, T; system_image, cardinal::system_image(m, x));
-    mat!(out, kind, point, T;
+    save!(out, kind, point, T; cardinal, cardinal_points, cardinal::cardinal_points(m, one, x));
+    save!(out, kind, point, T; image, system_image, cardinal::system_image(m, x));
+    save!(out, kind, point, T; mat,
         matrix_from_cardinal,
         cardinal::matrix_from_cardinal(x, T::from_f64(0.1), T::from_f64(0.2), one, one)
     );
@@ -390,16 +347,16 @@ fn seidel_results<T: NativeBits>(out: &mut String, kind: &str, point: u32) {
         petzval: small,
         distortion: small,
     };
-    seidel!(out, kind, point, T;
+    save!(out, kind, point, T; seidel,
         surface_seidel,
         seidel::surface_seidel(x, one, T::from_f64(1.5), r, r)
     );
-    seidel!(out, kind, point, T; stop_shift_seidel, seidel::stop_shift_seidel(sums, x));
-    seidel!(out, kind, point, T;
+    save!(out, kind, point, T; seidel, stop_shift_seidel, seidel::stop_shift_seidel(sums, x));
+    save!(out, kind, point, T; seidel,
         thin_lens_seidel,
         seidel::thin_lens_seidel(x, T::from_f64(1.5), T::HALF, T::HALF, small, small)
     );
-    scalar!(out, kind, point, T; best_form_shape, seidel::best_form_shape(x, T::HALF));
+    save!(out, kind, point, T; scalar, best_form_shape, seidel::best_form_shape(x, T::HALF));
 }
 
 fn results<T: NativeBits>(kind: &str) -> String {

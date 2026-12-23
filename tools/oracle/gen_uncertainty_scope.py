@@ -7,6 +7,7 @@ Only repository source and mpmath are used; no external text or numerical librar
 import pathlib
 import re
 import runpy
+from collections.abc import Callable
 
 import mpmath as mp
 
@@ -163,19 +164,20 @@ ROWS = {
 }
 
 
-def seam_row(name: str, left: object, right: object, at: object, sigma: str) -> str:
+def seam_row(
+    name: str, left: Callable, right: Callable, at: object, sigma: str
+) -> str:
     """Evaluate branch values and analytic derivatives at a seam, at 50 digits."""
     x = mp.mpf(at)
     step = right(x) - left(x)
     dl, dr = mp.diff(left, x), mp.diff(right, x)
     result = "corner" if abs(step) <= mp.mpf(sigma) / 100 else "jump"
-    numbers = [mp.nstr(v, 22) for v in (step, dl, dr)]
+    numbers = [str(mp.nstr(v, 22)) for v in (step, dl, dr)]
     return f"| {name} | {' | '.join(numbers)} | {sigma} | {result} |"
 
 
 def seams() -> str:
     """Calculate all distinct interior branch and clamp seams, plus illustrative edges."""
-    mp.mp.dps = 50
     h = mp.mpf("1e-4")
     k = mp.sqrt(mp.mpf("1e-6") / (2 * mp.pi))
     spot = mp.sqrt(mp.mpf("1e-6") / mp.pi)
@@ -282,12 +284,12 @@ def seams() -> str:
     )
     # A distinct stable approach to the isolated confocal point: g2=4*g1.
     other = mp.sqrt(mp.mpf("1e-6") / mp.pi) * mp.power(4, mp.mpf(".25")) / mp.sqrt(5)
-    for label, value, center, sigma in [
+    for label, value, center, sigma in (
         ("waist radius", other, k, "1e-6"),
         ("waist position", mp.mpf(".8"), mp.mpf(".5"), "1e-3"),
         ("mirror 1 spot", spot * mp.power(4, mp.mpf(".25")), spot, "1e-6"),
         ("mirror 2 spot", spot / mp.power(4, mp.mpf(".25")), spot, "1e-6"),
-    ]:
+    ):
         step = mp.nstr(value - center, 22)
         rows.append(
             f"| C: g2=4*g1 approach, {label} vs confocal | {step} | "
@@ -456,4 +458,5 @@ def generate() -> None:
 
 
 if __name__ == "__main__":
-    generate()
+    with mp.workdps(50):
+        generate()
