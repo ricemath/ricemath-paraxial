@@ -50,6 +50,13 @@ use crate::error::{Error, check_finite, check_positive, fields, value};
 use crate::float::Float;
 use crate::types::Waist;
 
+pub use crate::gaussian_u2::{
+    divergence_half_angle_m2_propagate, divergence_half_angle_m2_u,
+    divergence_half_angle_propagate, divergence_half_angle_u, gouy_phase_hermite_gauss_propagate,
+    gouy_phase_hermite_gauss_u, gouy_phase_laguerre_gauss_propagate, gouy_phase_laguerre_gauss_u,
+    rayleigh_range_m2_propagate, rayleigh_range_m2_u, waist_from_beam_propagate,
+    waist_from_beam_u,
+};
 pub use crate::gaussian_u::{
     beam_radius_propagate, beam_radius_u, gouy_phase_propagate, gouy_phase_u,
     rayleigh_range_propagate, rayleigh_range_u, wavefront_curvature_propagate,
