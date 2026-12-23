@@ -243,6 +243,30 @@ var pendingGo = map[string]bool{
 	"axial_colour_propagate":              true,
 	"achromat_powers_u":                   true,
 	"achromat_powers_propagate":           true,
+	"propagation_u":                       true,
+	"propagation_propagate":               true,
+	"thin_lens_u":                         true,
+	"thin_lens_propagate":                 true,
+	"curved_mirror_u":                     true,
+	"curved_mirror_propagate":             true,
+	"curved_interface_u":                  true,
+	"curved_interface_propagate":          true,
+	"grin_medium_u":                       true,
+	"grin_medium_propagate":               true,
+	"real_refract_u":                      true,
+	"real_refract_propagate":              true,
+	"real_transfer_u":                     true,
+	"real_transfer_propagate":             true,
+	"secondary_spectrum_u":                true,
+	"secondary_spectrum_propagate":        true,
+	"surface_seidel_u":                    true,
+	"surface_seidel_propagate":            true,
+	"stop_shift_seidel_u":                 true,
+	"stop_shift_seidel_propagate":         true,
+	"thin_lens_seidel_u":                  true,
+	"thin_lens_seidel_propagate":          true,
+	"best_form_shape_u":                   true,
+	"best_form_shape_propagate":           true,
 }
 
 // Given all public Rust modules, when scanned before cfg(test), every free function has an explicit Go function value.
@@ -264,7 +288,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	for _, module := range []string{"beam", "cardinal", "cavity", "gaussian", "gaussian_u", "gaussian_u2", "lens", "lens_u", "matrix", "seidel"} {
+	for _, module := range []string{"beam", "cardinal", "cavity", "gaussian", "gaussian_u", "gaussian_u2", "lens", "lens_u", "matrix", "matrix_u", "seidel", "seidel_u"} {
 		source := strings.SplitN(string(must(fs.ReadFile(repoDir(t, "src"), module+".rs"))), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
 			names[m[1]] = true
