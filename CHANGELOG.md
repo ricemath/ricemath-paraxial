@@ -4,6 +4,8 @@ Release notes for users of `ricemath-paraxial`.
 
 ## 0.1.2 (2026-12-14)
 
+- Add double-precision C calls `rm_paraxial_<name>_u` (measured inputs) and `rm_paraxial_<name>_propagate` (linked inputs, optional gradient) in `ricemath_paraxial_uncertain.h` for the 38 functions that have a Rust `_u` form. Plain calls do not change.
+
 - Add optional AVX2 batch kernels with runtime detection under feature `simd`.
 - Add optional ARM64 NEON batch kernels under feature `simd`. The gate lints and tests them with the emulator.
   Results keep scalar bits. Builds without `std` use scalar kernels.

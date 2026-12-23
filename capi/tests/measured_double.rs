@@ -51,7 +51,7 @@ fn every_declared_measured_function_links() {
         "#include \"ricemath_paraxial_uncertain.h\"\nint main(void) {\n  void (*p[])(void) = {\n",
     );
     for n in &names {
-        source.push_str(&format!("    (void (*)(void)){n},\n"));
+        source += &["    (void (*)(void))", n, ",\n"].concat();
     }
     source.push_str("  };\n  return p[0] == 0;\n}\n");
     let dir = std::env::temp_dir().join(format!("rm_measured_link_{}", std::process::id()));
