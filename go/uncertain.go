@@ -317,8 +317,10 @@ func seamOutput[T Float](inputs []Input[T], r [][]float64, seams []Seam[T], o Se
 	nb := o.Branches[nominal]
 	w := rangeWarning(inputs)
 	if len(near) == 0 {
-		return Result[T]{Value: nb.Value, StdDev: fromF64[T](propagateStd(nb.Gradient, inputs, r)),
-			Gradient: cleanGradient(nb.Gradient), Warning: w}, nil
+		return Result[T]{
+			Value: nb.Value, StdDev: fromF64[T](propagateStd(nb.Gradient, inputs, r)),
+			Gradient: cleanGradient(nb.Gradient), Warning: w,
+		}, nil
 	}
 	var u, s float64
 	best := nominal
