@@ -71,8 +71,9 @@ def cardinal_points(*x: Num) -> Out:
     ]
 
 
-def compose(sa: Num, sb: Num, sc: Num, sd: Num, fa: Num, fb: Num, fc: Num, fd: Num) -> Out:
+def compose(*x: Num) -> Out:
     """Give the product `second * first` of two ray matrices."""
+    sa, sb, sc, sd, fa, fb, fc, fd = x
     return [sa * fa + sb * fc, sa * fb + sb * fd, sc * fa + sd * fc, sc * fb + sd * fd]
 
 
@@ -81,8 +82,9 @@ def determinant(a: Num, b: Num, c: Num, d: Num) -> Out:
     return a * d - b * c
 
 
-def trace_ray(a: Num, b: Num, c: Num, d: Num, y: Num, u: Num) -> Out:
+def trace_ray(*x: Num) -> Out:
     """Give the height and the slope of the ray after the matrix."""
+    a, b, c, d, y, u = x
     return [a * y + b * u, c * y + d * u]
 
 
@@ -93,8 +95,9 @@ def matrix_power_3(a: Num, b: Num, c: Num, d: Num) -> Out:
     return [p[0, 0], p[0, 1], p[1, 0], p[1, 1]]
 
 
-def transform_q(a: Num, b: Num, c: Num, d: Num, qr: Num, qi: Num) -> Out:
+def transform_q(*x: Num) -> Out:
     """Give the real and imaginary part of `(A q + B) / (C q + D)`."""
+    a, b, c, d, qr, qi = x
     q = mp.mpc(qr, qi)
     r = (a * q + b) / (c * q + d)
     return [r.real, r.imag]
@@ -105,8 +108,9 @@ def mode_overlap(r1: Num, i1: Num, r2: Num, i2: Num) -> Out:
     return 4 * i1 * i2 / ((r1 - r2) ** 2 + (i1 + i2) ** 2)
 
 
-def round_trip_q(a: Num, b: Num, c: Num, d: Num) -> Out:
+def round_trip_q(*x: Num) -> Out:
     """Give the real and imaginary part of the eigenmode `q` of a round-trip matrix."""
+    a, b, _, d = x
     t = (a + d) / 2
     s = mp.sqrt(1 - t * t)
     h = (d - a) / 2
@@ -114,16 +118,17 @@ def round_trip_q(a: Num, b: Num, c: Num, d: Num) -> Out:
     return [b * h / den, abs(b) * s / den]
 
 
-def round_trip_gouy(a: Num, b: Num, c: Num, d: Num) -> Out:
+def round_trip_gouy(*x: Num) -> Out:
     """Give the round-trip Gouy phase."""
+    a, b, _, d = x
     t = (a + d) / 2
     phase = mp.atan2(mp.sqrt(1 - t * t), t)
     return phase if b > 0 else 2 * PI - phase
 
 
-def round_trip_stability(a: Num, b: Num, c: Num, d: Num) -> Out:
+def round_trip_stability(*x: Num) -> Out:
     """Give the stability parameter `(a + d) / 2`."""
-    return (a + d) / 2
+    return (x[0] + x[3]) / 2
 
 
 def g_parameter(length: Num, curvature: Num) -> Out:
