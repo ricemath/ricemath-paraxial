@@ -3,6 +3,7 @@
 //! The plain functions do not change. The derivatives are exact; the value is the result of the
 //! plain function, bit for bit. These items are re-exported from `crate::matrix`.
 
+use crate::dual::Dual;
 use crate::error::Error;
 use crate::float::Float;
 use crate::matrix::{
@@ -185,68 +186,16 @@ fn real_transfer_core<T: Float>(
     )
 }
 
-/// A value with its derivatives with respect to the five inputs of `real_refract`.
-#[derive(Clone, Copy)]
-struct Dual {
-    v: f64,
-    d: [f64; 5],
-}
-
-impl Dual {
-    fn constant(v: f64) -> Self {
-        Self { v, d: [0.0; 5] }
-    }
-
-    fn input(v: f64, i: usize) -> Self {
-        let mut d = [0.0; 5];
-        if let Some(slot) = d.get_mut(i) {
-            *slot = 1.0;
-        }
-        Self { v, d }
-    }
-
-    /// `v` with the derivative `a * self.d + b * other.d`.
-    fn comb(self, other: Self, a: f64, b: f64, v: f64) -> Self {
-        let mut d = [0.0; 5];
-        for ((out, x), y) in d.iter_mut().zip(self.d).zip(other.d) {
-            *out = a * x + b * y;
-        }
-        Self { v, d }
-    }
-
-    fn add(self, o: Self) -> Self {
-        self.comb(o, 1.0, 1.0, self.v + o.v)
-    }
-
-    fn sub(self, o: Self) -> Self {
-        self.comb(o, 1.0, -1.0, self.v - o.v)
-    }
-
-    fn mul(self, o: Self) -> Self {
-        self.comb(o, o.v, self.v, self.v * o.v)
-    }
-
-    fn div(self, o: Self) -> Self {
-        let q = self.v / o.v;
-        self.comb(o, 1.0 / o.v, -q / o.v, q)
-    }
-
-    fn sqrt(self) -> Self {
-        let q = Float::sqrt(self.v);
-        self.comb(self, 0.5 / q, 0.0, q)
-    }
-}
-
 /// The derivatives of the refracted ray `[height, slope]`, from the steps of `real_refract`.
 /// Inputs: `[curvature, index_before, index_after, height, slope]`.
 fn refract_dual(v: [f64; 5]) -> [[f64; 5]; 2] {
-    let one = Dual::constant(1.0);
+    let one = Dual::<5>::constant(1.0);
     let [c, n1, n2, y, t] = [
-        Dual::input(v[0], 0),
-        Dual::input(v[1], 1),
-        Dual::input(v[2], 2),
-        Dual::input(v[3], 3),
-        Dual::input(v[4], 4),
+        Dual::<5>::input(v[0], 0),
+        Dual::<5>::input(v[1], 1),
+        Dual::<5>::input(v[2], 2),
+        Dual::<5>::input(v[3], 3),
+        Dual::<5>::input(v[4], 4),
     ];
     let m = one.div(one.add(t.mul(t)).sqrt());
     let l = t.mul(m);
@@ -255,7 +204,7 @@ fn refract_dual(v: [f64; 5]) -> [[f64; 5]; 2] {
     let disc = b.mul(b).sub(cy.mul(cy));
     let s = cy.mul(y).div(b.add(disc.sqrt()));
     let (py, pz) = (y.add(s.mul(l)), s.mul(m));
-    let (ny, nz) = (Dual::constant(0.0).sub(c.mul(py)), one.sub(c.mul(pz)));
+    let (ny, nz) = (Dual::<5>::constant(0.0).sub(c.mul(py)), one.sub(c.mul(pz)));
     let cos_i = l.mul(ny).add(m.mul(nz));
     let sin_i = l.mul(nz).sub(m.mul(ny));
     let mu = n1.div(n2);

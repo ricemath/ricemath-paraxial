@@ -45,6 +45,11 @@ use crate::error::{check_finite, check_positive, check_ray, fields};
 use crate::float::Float;
 use crate::types::{Ray, SeidelSums};
 
+pub use crate::seidel_u::{
+    best_form_shape_propagate, best_form_shape_u, stop_shift_seidel_propagate, stop_shift_seidel_u,
+    surface_seidel_propagate, surface_seidel_u, thin_lens_seidel_propagate, thin_lens_seidel_u,
+};
+
 /// Computes five measures of image error from one spherical refracting surface.
 /// Use it to assess third-order aberrations from known marginal and chief rays.
 ///

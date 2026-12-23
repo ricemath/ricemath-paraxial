@@ -1,12 +1,12 @@
 //! Given the `_u` forms of `matrix` and `lens::secondary_spectrum`, when they run, then the values
 //! have the bits of the plain results and the gradient agrees with a difference of the plain call.
 
+use ricemath_paraxial::Ray;
 use ricemath_paraxial::lens::{secondary_spectrum, secondary_spectrum_propagate};
 use ricemath_paraxial::matrix::{
     grin_medium, grin_medium_propagate, real_refract, real_refract_propagate, thin_lens,
     thin_lens_u,
 };
-use ricemath_paraxial::Ray;
 use ricemath_paraxial::uncertain::Measured;
 
 fn close(a: f64, b: f64, tol: f64) -> bool {
@@ -18,7 +18,10 @@ fn refract_gradient_and_bits() {
     let x = [10.0_f64, 1.0, 1.5, 0.01, 0.05];
     let p = real_refract_propagate(x, [0.0; 5], None).unwrap();
     let plain = real_refract(x[0], x[1], x[2], Ray::new(x[3], x[4])).unwrap();
-    assert_eq!(p.outputs[0].unwrap().value.to_bits(), plain.height.to_bits());
+    assert_eq!(
+        p.outputs[0].unwrap().value.to_bits(),
+        plain.height.to_bits()
+    );
     assert_eq!(p.outputs[1].unwrap().value.to_bits(), plain.slope.to_bits());
     for i in 0..5 {
         let h = 1e-6;
@@ -27,8 +30,16 @@ fn refract_gradient_and_bits() {
         b[i] -= h;
         let ra = real_refract(a[0], a[1], a[2], Ray::new(a[3], a[4])).unwrap();
         let rb = real_refract(b[0], b[1], b[2], Ray::new(b[3], b[4])).unwrap();
-        assert!(close(p.gradient[0][i], (ra.height - rb.height) / (2.0 * h), 1e-6));
-        assert!(close(p.gradient[1][i], (ra.slope - rb.slope) / (2.0 * h), 1e-6));
+        assert!(close(
+            p.gradient[0][i],
+            (ra.height - rb.height) / (2.0 * h),
+            1e-6
+        ));
+        assert!(close(
+            p.gradient[1][i],
+            (ra.slope - rb.slope) / (2.0 * h),
+            1e-6
+        ));
     }
 }
 
