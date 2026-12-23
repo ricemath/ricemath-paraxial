@@ -38,9 +38,10 @@ pub(crate) fn signatures() -> String {
             }
             if module == "types" && trimmed.starts_with("impl<T") {
                 trimmed
-                    .split_whitespace()
-                    .nth(2)
+                    .split('>')
+                    .nth(1)
                     .unwrap_or_default()
+                    .trim()
                     .split('<')
                     .next()
                     .unwrap_or_default()
@@ -106,9 +107,11 @@ macro_rules! save {
             .collect::<Vec<_>>()
             .join(" ");
         let _ = writeln!(
-            out,
-            "bits {$kind} {} point={$point} {bits}",
-            stringify!($name)
+            $out,
+            "bits {} {} point={} {bits}",
+            $kind,
+            stringify!($name),
+            $point
         );
     }};
 }

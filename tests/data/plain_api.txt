@@ -54,11 +54,11 @@ rust seidel::best_form_shape pub fn best_form_shape<T: Float>(lens_index: T, pos
 rust batch::rayleigh_range_batch pub fn rayleigh_range_batch<T: Float>( waist_radius: &[T], wavelength: &[T], index: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
 rust batch::divergence_half_angle_batch pub fn divergence_half_angle_batch<T: Float>( waist_radius: &[T], wavelength: &[T], index: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
 rust batch::batch_kernel pub fn batch_kernel() -> &'static str
-rust types::new pub const fn new(a: T, b: T, c: T, d: T) -> Self
+rust RayMatrix::new pub const fn new(a: T, b: T, c: T, d: T) -> Self
 rust RayMatrix::identity pub fn identity() -> Self
-rust RayMatrix::new pub const fn new(height: T, slope: T) -> Self
-rust RayMatrix::new pub const fn new(re: T, im: T) -> Self
-rust RayMatrix::new pub const fn new(radius: T, position: T) -> Self
+rust Ray::new pub const fn new(height: T, slope: T) -> Self
+rust Complex::new pub const fn new(re: T, im: T) -> Self
+rust Waist::new pub const fn new(radius: T, position: T) -> Self
 rust Float::from_f64 fn from_f64(v: f64) -> Self
 rust Float::to_f64 fn to_f64(self) -> f64
 rust Float::abs fn abs(self) -> Self
