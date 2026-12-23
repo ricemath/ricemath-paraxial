@@ -11,14 +11,15 @@ input, in the order of the plain function).
 
 import pathlib
 from collections.abc import Callable
+from typing import Any, TypeAlias
 
 import mpmath as mp
 
 mp.mp.dps = 50
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PI = mp.pi
-Num = mp.mpf
-Out = list[Num]
+Num: TypeAlias = Any
+Out: TypeAlias = Any
 
 
 def rayleigh_range(w: Num, lam: Num, n: Num) -> Out:
