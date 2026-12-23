@@ -270,7 +270,7 @@ pub fn transform_q_u<T: Float>(
     transform_q_core(x, s, None, false).map(|p| p.outputs)
 }
 
-/// The result of [`transform_q`] with the full gradient. Inputs: `a`, `b`, `c`, `d`, `q.re`, `q.im`.
+/// The result of [`transform_q`] with the full gradient. Inputs: `a`, `b`, `c`, `d`, `q.re`, `q.im`. Use it for the gradient or linked inputs.
 ///
 /// # Usage
 /// Use this form for the gradient or for linked inputs.
@@ -329,7 +329,7 @@ pub fn mode_overlap_u<T: Float>(
     mode_overlap_core(x, s, None, false).map(|p| p.output)
 }
 
-/// The result of [`mode_overlap`] with the full gradient. Inputs: `q1.re`, `q1.im`, `q2.re`, `q2.im`.
+/// The result of [`mode_overlap`] with the full gradient. Inputs: `q1.re`, `q1.im`, `q2.re`, `q2.im`. Use it for the gradient or linked inputs.
 ///
 /// # Usage
 /// Use this form for the gradient or for linked inputs.
@@ -392,7 +392,7 @@ pub fn round_trip_q_u<T: Float>(
     round_trip_q_core(x, s, None, false).map(|p| p.outputs)
 }
 
-/// The result of [`round_trip_q`] with the full gradient. Inputs: `a`, `b`, `c`, `d`.
+/// The result of [`round_trip_q`] with the full gradient. Inputs: `a`, `b`, `c`, `d`. Use it for the gradient or linked inputs.
 ///
 /// # Usage
 /// Use this form for the gradient or for linked inputs.
@@ -458,7 +458,7 @@ pub fn round_trip_gouy_u<T: Float>(
     round_trip_gouy_core(x, s, None, false).map(|p| p.output)
 }
 
-/// The result of [`round_trip_gouy`] with the full gradient. Inputs: `a`, `b`, `c`, `d`.
+/// The result of [`round_trip_gouy`] with the full gradient. Inputs: `a`, `b`, `c`, `d`. Use it for the gradient or linked inputs.
 ///
 /// # Usage
 /// Use this form for the gradient or for linked inputs.

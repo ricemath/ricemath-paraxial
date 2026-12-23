@@ -224,7 +224,7 @@ pub fn compose_u<T: Float>(
 }
 
 /// The result of [`compose`] with the full gradient. The inputs are the 8 elements (`second`, then
-/// `first`, each `a`, `b`, `c`, `d`); the outputs are `a`, `b`, `c`, `d` of the product.
+/// `first`, each `a`, `b`, `c`, `d`); the outputs are `a`, `b`, `c`, `d` of the product. Use it for the gradient or linked inputs.
 ///
 /// # Usage
 /// Use this form for the gradient or for linked inputs.
@@ -355,7 +355,7 @@ pub fn trace_ray_u<T: Float>(
     trace_ray_core(x, s, None, false).map(|p| p.outputs)
 }
 
-/// The result of [`trace_ray`] with the full gradient. Inputs: `a`, `b`, `c`, `d`, height, slope.
+/// The result of [`trace_ray`] with the full gradient. Inputs: `a`, `b`, `c`, `d`, height, slope. Use it for the gradient or linked inputs.
 ///
 /// # Usage
 /// Use this form for the gradient or for linked inputs.
@@ -421,7 +421,7 @@ pub fn matrix_power_u<T: Float>(
     matrix_power_core(x, s, None, n, false).map(|p| p.outputs)
 }
 
-/// The result of [`matrix_power`] with the full gradient.
+/// The result of [`matrix_power`] with the full gradient. Use it for the gradient or linked inputs.
 ///
 /// # Usage
 /// Use this form for the gradient or for linked inputs.
