@@ -326,6 +326,9 @@ Lengths below are metres, curvatures inverse metres, and phases radians.
 | C: same; waist position | 0.0 | 0.0 | 0.0 | 1e-6 | corner |
 | C: same; both mirror spots | 0.0 | 0.0 | 0.0 | 1e-6 | corner |
 | C: same; Gouy phase | 0.0 | -1.0 | -1.0 | 1e-6 | corner |
+| Q: formal b=0 limits, q.im; excluded plane | 0.0 | -1.154700538379251529018 | 1.154700538379251529018 | 1e-6 | corner |
+| Q: formal b=0 phase limits; excluded plane | -4.188790204786390984617 | 0.0 | 0.0 | 1e-6 | jump |
+| M: f=f0=3.141592653589793238463, equal waists | undefined (left error) | undefined | +inf | 1e-6 | domain edge |
 | C: g2=4*g1 approach, waist radius vs confocal | -0.00004211745717087845503215 | path dependent | path dependent | 1e-6 | jump |
 | C: g2=4*g1 approach, waist position vs confocal | 0.3 | path dependent | path dependent | 1e-3 | jump |
 | C: g2=4*g1 approach, mirror 1 spot vs confocal | 0.0002336949772551090689318 | path dependent | path dependent | 1e-6 | jump |

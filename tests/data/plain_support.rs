@@ -23,9 +23,12 @@ impl NativeBits for f32 {
 pub(crate) fn signatures() -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut out = String::new();
-    let entries = std::fs::read_dir(root.join("src")).unwrap_or_else(|e| panic!("src: {e}"));
+    let Ok(entries) = std::fs::read_dir(root.join("src")) else {
+        return out;
+    };
     let mut paths = entries
-        .map(|entry| entry.unwrap_or_else(|e| panic!("src entry: {e}")).path())
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
         .filter(|path| path.extension().is_some_and(|ext| ext == "rs"))
         .collect::<Vec<_>>();
     paths.sort();
@@ -34,8 +37,7 @@ pub(crate) fn signatures() -> String {
             .file_stem()
             .and_then(|stem| stem.to_str())
             .unwrap_or_default();
-        let source =
-            std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let source = std::fs::read_to_string(&path).unwrap_or_default();
         let mut owner = if module == "float" { "Float" } else { module }.to_owned();
         let mut lines = source.lines().peekable();
         while let Some(line) = lines.next() {

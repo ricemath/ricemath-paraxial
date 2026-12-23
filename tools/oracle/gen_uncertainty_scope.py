@@ -255,6 +255,31 @@ def seams() -> str:
         ),
         seam_row("C: same; Gouy phase", mp.acos, mp.acos, 0, "1e-6"),
     ]
+    root = mp.sqrt(mp.mpf(".75"))
+    phase = mp.acos(mp.mpf(".5"))
+    rows.extend(
+        [
+            seam_row(
+                "Q: formal b=0 limits, q.im; excluded plane",
+                lambda b: -b / root,
+                lambda b: b / root,
+                0,
+                "1e-6",
+            ),
+            seam_row(
+                "Q: formal b=0 phase limits; excluded plane",
+                lambda _b: 2 * mp.pi - phase,
+                lambda _b: phase,
+                0,
+                "1e-6",
+            ),
+        ]
+    )
+    threshold = mp.pi * mp.mpf("1e-3") ** 2 / mp.mpf("1e-6")
+    rows.append(
+        f"| M: f=f0={mp.nstr(threshold, 22)}, equal waists | undefined (left error) | "
+        "undefined | +inf | 1e-6 | domain edge |"
+    )
     # A distinct stable approach to the isolated confocal point: g2=4*g1.
     other = mp.sqrt(mp.mpf("1e-6") / mp.pi) * mp.power(4, mp.mpf(".25")) / mp.sqrt(5)
     for label, value, center, sigma in [
