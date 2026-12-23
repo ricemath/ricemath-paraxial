@@ -32,8 +32,7 @@ cp "target/release/$file" "$stage/runtimes/$rid/native/$file"
 dotnet pack csharp/src/RiceMath.Paraxial.csproj -c Release -o "$out" -p:NativeStage="$stage"
 python3 -I csharp/check_package.py "$out/RiceMath.Paraxial.$version.nupkg" "$version" "runtimes/$rid/native/$file"
 
-export NUGET_PACKAGES="$work/packages"
 project=csharp/package-tests/RiceMath.Paraxial.PackageTests.csproj
-dotnet restore "$project" --source "$out" -p:PackageUnderTestVersion="$version"
+dotnet restore "$project" --source "$out" --packages "$work/packages" -p:PackageUnderTestVersion="$version"
 dotnet build "$project" --no-restore -c Release -p:PackageUnderTestVersion="$version"
 dotnet target/csharp/bin/RiceMath.Paraxial.PackageTests/Release/net10.0/RiceMath.Paraxial.PackageTests.dll

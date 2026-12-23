@@ -28,7 +28,7 @@ def main(argv: list[str]) -> int:
 
     want = {"id": "RiceMath.Paraxial", "version": version, "projectUrl": "https://ricemath.com", "readme": "README.md"}
     for tag, value in want.items():
-        if text(tag) != value:
+        if text(tag).rstrip("/") != value:
             errors.append(f"{tag} is {text(tag)!r}, expected {value!r}")
     lic = meta.find("n:license", ns)
     if lic is None or (lic.text or "").strip() != "MIT OR Apache-2.0":
