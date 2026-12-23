@@ -10,8 +10,8 @@ use crate::matrix::{
     thin_lens,
 };
 use crate::types::{Ray, RayMatrix};
-use crate::uncertain::{Field, Measured, Propagated, PropagatedMany, Uncertain, UncertainError};
-use crate::uncertain_many::{Spec, run_many, single, split_measured};
+use crate::uncertain::{Field, Measured, PropagatedMany, UncertainError};
+use crate::uncertain_many::{Spec, run_many, split_measured};
 
 type Cores<T, const N: usize, const M: usize> = Result<PropagatedMany<T, N, M>, UncertainError>;
 
