@@ -36,6 +36,10 @@ use crate::error::{
 use crate::float::Float;
 use crate::types::{Ray, RayMatrix};
 
+pub use crate::matrix_group_u::{
+    compose_propagate, compose_u, determinant_propagate, determinant_u, matrix_power_propagate,
+    matrix_power_u, trace_ray_propagate, trace_ray_u,
+};
 pub use crate::matrix_u::{
     curved_interface_propagate, curved_interface_u, curved_mirror_propagate, curved_mirror_u,
     grin_medium_propagate, grin_medium_u, propagation_propagate, propagation_u,
