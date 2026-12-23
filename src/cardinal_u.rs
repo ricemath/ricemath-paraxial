@@ -34,6 +34,20 @@ impl<const N: usize> D<N> {
         }
         Self { v, g }
     }
+    fn product(self, o: Self) -> Self {
+        let (x, y) = (self.v, o.v);
+        Self {
+            v: x * y,
+            g: self.zip(o, |a, b| a * y + x * b),
+        }
+    }
+    fn quotient(self, o: Self) -> Self {
+        let (x, y) = (self.v, o.v);
+        Self {
+            v: x / y,
+            g: self.zip(o, |a, b| (a * y - x * b) / (y * y)),
+        }
+    }
     fn zip(self, o: Self, f: impl Fn(f64, f64) -> f64) -> [f64; N] {
         let mut g = [0.0; N];
         for ((out, a), b) in g.iter_mut().zip(self.g).zip(o.g) {
@@ -64,21 +78,13 @@ impl<const N: usize> Sub for D<N> {
 impl<const N: usize> Mul for D<N> {
     type Output = Self;
     fn mul(self, o: Self) -> Self {
-        let (x, y) = (self.v, o.v);
-        Self {
-            v: x * y,
-            g: self.zip(o, |a, b| a * y + x * b),
-        }
+        self.product(o)
     }
 }
 impl<const N: usize> Div for D<N> {
     type Output = Self;
     fn div(self, o: Self) -> Self {
-        let (x, y) = (self.v, o.v);
-        Self {
-            v: x / y,
-            g: self.zip(o, |a, b| (a * y - x * b) / (y * y)),
-        }
+        self.quotient(o)
     }
 }
 impl<const N: usize> Neg for D<N> {
@@ -138,11 +144,13 @@ fn field<T: Float, const N: usize>(p: PropagatedField<T, N>) -> Field<T> {
     p.map(|p| p.output)
 }
 
+type Checked<const N: usize> = ([f64; N], Option<[[f64; N]; N]>);
+
 fn checked<T: Float, const N: usize>(
     s: [T; N],
     names: [&'static str; N],
     correlation: Option<&[[T; N]; N]>,
-) -> Result<([f64; N], Option<[[f64; N]; N]>), UncertainError> {
+) -> Result<Checked<N>, UncertainError> {
     let u = check_std(s, names)?;
     let r = match correlation {
         Some(m) => Some(check_correlation(m)?),
