@@ -23,12 +23,19 @@ impl NativeBits for f32 {
 pub(crate) fn signatures() -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut out = String::new();
-    for module in [
-        "matrix", "gaussian", "beam", "cavity", "lens", "cardinal", "seidel", "batch", "types",
-        "float",
-    ] {
+    let entries = std::fs::read_dir(root.join("src")).unwrap_or_else(|e| panic!("src: {e}"));
+    let mut paths = entries
+        .map(|entry| entry.unwrap_or_else(|e| panic!("src entry: {e}")).path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "rs"))
+        .collect::<Vec<_>>();
+    paths.sort();
+    for path in paths {
+        let module = path
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .unwrap_or_default();
         let source =
-            std::fs::read_to_string(root.join(format!("src/{module}.rs"))).unwrap_or_default();
+            std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         let mut owner = if module == "float" { "Float" } else { module }.to_owned();
         let mut lines = source.lines().peekable();
         while let Some(line) = lines.next() {
@@ -73,6 +80,13 @@ pub(crate) fn signatures() -> String {
             let _ = writeln!(out, "rust {owner}::{name} {normalized}");
         }
     }
+    out.push_str(&exports(root));
+    out.push_str(&c_signatures(root));
+    out
+}
+
+fn c_signatures(root: &Path) -> String {
+    let mut out = String::new();
     let header =
         std::fs::read_to_string(root.join("capi/include/ricemath_paraxial.h")).unwrap_or_default();
     let mut declaration = String::new();
@@ -91,6 +105,37 @@ pub(crate) fn signatures() -> String {
                 let _ = writeln!(out, "c {normalized}");
             }
             declaration.clear();
+        }
+    }
+    out
+}
+
+fn exports(root: &Path) -> String {
+    let source = std::fs::read_to_string(root.join("src/lib.rs")).unwrap_or_default();
+    let mut out = String::new();
+    let mut lines = source.lines();
+    while let Some(line) = lines.next() {
+        let Some(start) = line.strip_prefix("pub use ") else {
+            continue;
+        };
+        let mut declaration = start.to_owned();
+        while !declaration.contains(';') {
+            let Some(next) = lines.next() else {
+                break;
+            };
+            declaration.push_str(next.trim());
+        }
+        if let Some((module, names)) = declaration.split_once("::{") {
+            for name in names
+                .trim_end_matches("};")
+                .split(',')
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                let _ = writeln!(out, "export {module}::{name}");
+            }
+        } else {
+            let _ = writeln!(out, "export {}", declaration.trim_end_matches(';'));
         }
     }
     out

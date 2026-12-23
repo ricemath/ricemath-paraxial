@@ -46,3 +46,24 @@ nice -n 10 cargo bench --offline --locked -j 2 --bench batch --features simd
 ```
 
 The first command gives the columns "scalar loop" and "scalar kernel". The second gives the column "SIMD kernel".
+
+## Plain scalar calls
+
+The plain-call baseline uses the unchanged library implementation at
+`49d6de927d8f7a2b725867029a894ec1e589812e`. The three functions cover the usual beam workflow: compute the
+Rayleigh range, the far-field divergence and the radius at a plane. There is
+no caller-usage telemetry; this selection represents that workflow.
+
+Measured with `cargo bench --offline --locked -j 2 --bench plain_calls`, release
+optimization, default features, f64. Each result is the best of five runs of
+1,000,000 calls, using `Instant`; inputs and the returned `Result` pass through
+`black_box`. Validation and the timed loop are included. No new dependency is
+used. The benchmark does not subtract a separately timed empty loop.
+
+- `rayleigh_range(0.001, 1e-6, 1.0)`: **9.797 ns/call**.
+- `divergence_half_angle(0.001, 1e-6, 1.0)`: **10.833 ns/call**.
+- `beam_radius(0.001, 1.0, 0.5)`: **15.931 ns/call**.
+
+These measurements describe this run, not a performance guarantee. Compare
+future changes with the same command and environment; process scheduling and
+system load can change the result. Library sources are unchanged by this baseline.

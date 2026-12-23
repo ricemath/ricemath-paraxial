@@ -80,3 +80,35 @@ fn uncertainty_scope_covers_public_functions() {
         );
     }
 }
+
+/// Given a generated baseline, when inspected, then every scalar has three points per precision.
+#[test]
+fn snapshot_has_three_points_per_scalar_and_precision() {
+    let pins = include_str!("data/plain_api.txt");
+    for line in plain_support::signatures()
+        .lines()
+        .filter(|s| s.starts_with("rust "))
+    {
+        let qualified = line.split_whitespace().nth(1).unwrap_or_default();
+        if qualified.starts_with("Float::")
+            || qualified.chars().next().is_some_and(char::is_uppercase)
+            || qualified.starts_with("batch::")
+        {
+            continue;
+        }
+        let name = qualified.split("::").nth(1).unwrap_or_default();
+        if name == "system_seidel" {
+            continue;
+        }
+        for kind in ["f32", "f64"] {
+            for point in 1..=3 {
+                let key = format!("bits {kind} {name} point={point} ");
+                assert_eq!(
+                    pins.lines().filter(|line| line.starts_with(&key)).count(),
+                    1,
+                    "missing or duplicate {key}"
+                );
+            }
+        }
+    }
+}

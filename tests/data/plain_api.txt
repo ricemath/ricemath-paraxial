@@ -2,6 +2,51 @@
 # Sources read by the Rust collector; whitespace normalized; additions allowed.
 # Native IEEE bits in hex (f32 zero padded); points and field order: plain_support.rs.
 # This pins implementation output, not the independent mathematical oracle.
+rust batch::rayleigh_range_batch pub fn rayleigh_range_batch<T: Float>( waist_radius: &[T], wavelength: &[T], index: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+rust batch::divergence_half_angle_batch pub fn divergence_half_angle_batch<T: Float>( waist_radius: &[T], wavelength: &[T], index: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+rust batch::batch_kernel pub fn batch_kernel() -> &'static str
+rust beam::transform_q pub fn transform_q<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T>, Error>
+rust beam::waist_after_system pub fn waist_after_system<T: Float>( m: RayMatrix<T>, waist: Waist<T>, wavelength: T, index_in: T, index_out: T, ) -> Result<Waist<T>, Error>
+rust beam::mode_overlap pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error>
+rust beam::mode_matching_distances pub fn mode_matching_distances<T: Float>( waist_in: T, waist_out: T, focal_length: T, wavelength: T, index: T, ) -> Result<(T, T), Error>
+rust cardinal::cardinal_points pub fn cardinal_points<T: Float>( m: RayMatrix<T>, index_in: T, index_out: T, ) -> Result<CardinalPoints<T>, Error>
+rust cardinal::system_image pub fn system_image<T: Float>(m: RayMatrix<T>, object_distance: T) -> Result<Image<T>, Error>
+rust cardinal::matrix_from_cardinal pub fn matrix_from_cardinal<T: Float>( power: T, front_principal_point: T, back_principal_point: T, index_in: T, index_out: T, ) -> Result<RayMatrix<T>, Error>
+rust cavity::g_parameter pub fn g_parameter<T: Float>(length: T, curvature: T) -> Result<T, Error>
+rust cavity::cavity_waist pub fn cavity_waist<T: Float>( length: T, curvature_1: T, curvature_2: T, wavelength: T, ) -> Result<Waist<T>, Error>
+rust cavity::mirror_spot_radii pub fn mirror_spot_radii<T: Float>( length: T, curvature_1: T, curvature_2: T, wavelength: T, ) -> Result<(T, T), Error>
+rust cavity::gouy_phase_one_pass pub fn gouy_phase_one_pass<T: Float>( length: T, curvature_1: T, curvature_2: T, ) -> Result<T, Error>
+rust cavity::round_trip_stability pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error>
+rust cavity::round_trip_q pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error>
+rust cavity::round_trip_gouy pub fn round_trip_gouy<T: Float>(m: RayMatrix<T>) -> Result<T, Error>
+rust Float::from_f64 fn from_f64(v: f64) -> Self
+rust Float::to_f64 fn to_f64(self) -> f64
+rust Float::abs fn abs(self) -> Self
+rust Float::min fn min(self, other: Self) -> Self
+rust Float::max fn max(self, other: Self) -> Self
+rust Float::sqrt fn sqrt(self) -> Self
+rust Float::atan2 fn atan2(self, other: Self) -> Self
+rust Float::hypot fn hypot(self, other: Self) -> Self
+rust Float::is_nan fn is_nan(self) -> bool
+rust Float::is_finite fn is_finite(self) -> bool
+rust gaussian::rayleigh_range pub fn rayleigh_range<T: Float>(waist_radius: T, wavelength: T, index: T) -> Result<T, Error>
+rust gaussian::beam_radius pub fn beam_radius<T: Float>(waist_radius: T, rayleigh_range: T, z: T) -> Result<T, Error>
+rust gaussian::wavefront_curvature pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error>
+rust gaussian::gouy_phase pub fn gouy_phase<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error>
+rust gaussian::divergence_half_angle pub fn divergence_half_angle<T: Float>( waist_radius: T, wavelength: T, index: T, ) -> Result<T, Error>
+rust gaussian::waist_from_beam pub fn waist_from_beam<T: Float>( beam_radius: T, curvature: T, wavelength: T, index: T, ) -> Result<Waist<T>, Error>
+rust gaussian::rayleigh_range_m2 pub fn rayleigh_range_m2<T: Float>( waist_radius: T, wavelength: T, index: T, m2: T, ) -> Result<T, Error>
+rust gaussian::divergence_half_angle_m2 pub fn divergence_half_angle_m2<T: Float>( waist_radius: T, wavelength: T, index: T, m2: T, ) -> Result<T, Error>
+rust gaussian::gouy_phase_hermite_gauss pub fn gouy_phase_hermite_gauss<T: Float>( rayleigh_range: T, z: T, m: u32, n: u32, ) -> Result<T, Error>
+rust gaussian::gouy_phase_laguerre_gauss pub fn gouy_phase_laguerre_gauss<T: Float>( rayleigh_range: T, z: T, p: u32, l: i32, ) -> Result<T, Error>
+rust lens::thick_lens_matrix pub fn thick_lens_matrix<T: Float>( curvature_1: T, curvature_2: T, thickness: T, lens_index: T, medium_index: T, ) -> Result<RayMatrix<T>, Error>
+rust lens::thick_lens_focal_length pub fn thick_lens_focal_length<T: Float>( curvature_1: T, curvature_2: T, thickness: T, lens_index: T, medium_index: T, ) -> Result<T, Error>
+rust lens::thin_lens_image pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<Image<T>, Error>
+rust lens::abbe_number pub fn abbe_number<T: Float>(index_d: T, index_f: T, index_c: T) -> Result<T, Error>
+rust lens::partial_dispersion pub fn partial_dispersion<T: Float>( index_short: T, index_long: T, index_f: T, index_c: T, ) -> Result<T, Error>
+rust lens::axial_colour pub fn axial_colour<T: Float>(focal_length: T, abbe: T) -> Result<T, Error>
+rust lens::achromat_powers pub fn achromat_powers<T: Float>(power: T, abbe_1: T, abbe_2: T) -> Result<(T, T), Error>
+rust lens::secondary_spectrum pub fn secondary_spectrum<T: Float>( focal_length: T, partial_1: T, abbe_1: T, partial_2: T, abbe_2: T, ) -> Result<T, Error>
 rust matrix::propagation pub fn propagation<T: Float>(distance: T) -> Result<RayMatrix<T>, Error>
 rust matrix::thin_lens pub fn thin_lens<T: Float>(focal_length: T) -> Result<RayMatrix<T>, Error>
 rust matrix::curved_mirror pub fn curved_mirror<T: Float>(curvature: T) -> Result<RayMatrix<T>, Error>
@@ -14,61 +59,16 @@ rust matrix::trace_ray pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) 
 rust matrix::real_refract pub fn real_refract<T: Float>( curvature: T, index_before: T, index_after: T, ray: Ray<T>, ) -> Result<Ray<T>, Error>
 rust matrix::real_transfer pub fn real_transfer<T: Float>(distance: T, ray: Ray<T>) -> Result<Ray<T>, Error>
 rust matrix::determinant pub fn determinant<T: Float>(m: RayMatrix<T>) -> Result<T, Error>
-rust gaussian::rayleigh_range pub fn rayleigh_range<T: Float>(waist_radius: T, wavelength: T, index: T) -> Result<T, Error>
-rust gaussian::beam_radius pub fn beam_radius<T: Float>(waist_radius: T, rayleigh_range: T, z: T) -> Result<T, Error>
-rust gaussian::wavefront_curvature pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error>
-rust gaussian::gouy_phase pub fn gouy_phase<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error>
-rust gaussian::divergence_half_angle pub fn divergence_half_angle<T: Float>( waist_radius: T, wavelength: T, index: T, ) -> Result<T, Error>
-rust gaussian::waist_from_beam pub fn waist_from_beam<T: Float>( beam_radius: T, curvature: T, wavelength: T, index: T, ) -> Result<Waist<T>, Error>
-rust gaussian::rayleigh_range_m2 pub fn rayleigh_range_m2<T: Float>( waist_radius: T, wavelength: T, index: T, m2: T, ) -> Result<T, Error>
-rust gaussian::divergence_half_angle_m2 pub fn divergence_half_angle_m2<T: Float>( waist_radius: T, wavelength: T, index: T, m2: T, ) -> Result<T, Error>
-rust gaussian::gouy_phase_hermite_gauss pub fn gouy_phase_hermite_gauss<T: Float>( rayleigh_range: T, z: T, m: u32, n: u32, ) -> Result<T, Error>
-rust gaussian::gouy_phase_laguerre_gauss pub fn gouy_phase_laguerre_gauss<T: Float>( rayleigh_range: T, z: T, p: u32, l: i32, ) -> Result<T, Error>
-rust beam::transform_q pub fn transform_q<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T>, Error>
-rust beam::waist_after_system pub fn waist_after_system<T: Float>( m: RayMatrix<T>, waist: Waist<T>, wavelength: T, index_in: T, index_out: T, ) -> Result<Waist<T>, Error>
-rust beam::mode_overlap pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error>
-rust beam::mode_matching_distances pub fn mode_matching_distances<T: Float>( waist_in: T, waist_out: T, focal_length: T, wavelength: T, index: T, ) -> Result<(T, T), Error>
-rust cavity::g_parameter pub fn g_parameter<T: Float>(length: T, curvature: T) -> Result<T, Error>
-rust cavity::cavity_waist pub fn cavity_waist<T: Float>( length: T, curvature_1: T, curvature_2: T, wavelength: T, ) -> Result<Waist<T>, Error>
-rust cavity::mirror_spot_radii pub fn mirror_spot_radii<T: Float>( length: T, curvature_1: T, curvature_2: T, wavelength: T, ) -> Result<(T, T), Error>
-rust cavity::gouy_phase_one_pass pub fn gouy_phase_one_pass<T: Float>( length: T, curvature_1: T, curvature_2: T, ) -> Result<T, Error>
-rust cavity::round_trip_stability pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error>
-rust cavity::round_trip_q pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error>
-rust cavity::round_trip_gouy pub fn round_trip_gouy<T: Float>(m: RayMatrix<T>) -> Result<T, Error>
-rust lens::thick_lens_matrix pub fn thick_lens_matrix<T: Float>( curvature_1: T, curvature_2: T, thickness: T, lens_index: T, medium_index: T, ) -> Result<RayMatrix<T>, Error>
-rust lens::thick_lens_focal_length pub fn thick_lens_focal_length<T: Float>( curvature_1: T, curvature_2: T, thickness: T, lens_index: T, medium_index: T, ) -> Result<T, Error>
-rust lens::thin_lens_image pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<Image<T>, Error>
-rust lens::abbe_number pub fn abbe_number<T: Float>(index_d: T, index_f: T, index_c: T) -> Result<T, Error>
-rust lens::partial_dispersion pub fn partial_dispersion<T: Float>( index_short: T, index_long: T, index_f: T, index_c: T, ) -> Result<T, Error>
-rust lens::axial_colour pub fn axial_colour<T: Float>(focal_length: T, abbe: T) -> Result<T, Error>
-rust lens::achromat_powers pub fn achromat_powers<T: Float>(power: T, abbe_1: T, abbe_2: T) -> Result<(T, T), Error>
-rust lens::secondary_spectrum pub fn secondary_spectrum<T: Float>( focal_length: T, partial_1: T, abbe_1: T, partial_2: T, abbe_2: T, ) -> Result<T, Error>
-rust cardinal::cardinal_points pub fn cardinal_points<T: Float>( m: RayMatrix<T>, index_in: T, index_out: T, ) -> Result<CardinalPoints<T>, Error>
-rust cardinal::system_image pub fn system_image<T: Float>(m: RayMatrix<T>, object_distance: T) -> Result<Image<T>, Error>
-rust cardinal::matrix_from_cardinal pub fn matrix_from_cardinal<T: Float>( power: T, front_principal_point: T, back_principal_point: T, index_in: T, index_out: T, ) -> Result<RayMatrix<T>, Error>
 rust seidel::surface_seidel pub fn surface_seidel<T: Float>( curvature: T, index_before: T, index_after: T, marginal: Ray<T>, chief: Ray<T>, ) -> Result<SeidelSums<T>, Error>
 rust seidel::system_seidel pub fn system_seidel<T: Float>( curvatures: &[T], indices: &[T], gaps: &[T], marginal: Ray<T>, chief: Ray<T>, ) -> Result<SeidelSums<T>, Error>
 rust seidel::stop_shift_seidel pub fn stop_shift_seidel<T: Float>(sums: SeidelSums<T>, e: T) -> Result<SeidelSums<T>, Error>
 rust seidel::thin_lens_seidel pub fn thin_lens_seidel<T: Float>( power: T, lens_index: T, shape: T, position: T, height: T, lagrange: T, ) -> Result<SeidelSums<T>, Error>
 rust seidel::best_form_shape pub fn best_form_shape<T: Float>(lens_index: T, position: T) -> Result<T, Error>
-rust batch::rayleigh_range_batch pub fn rayleigh_range_batch<T: Float>( waist_radius: &[T], wavelength: &[T], index: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
-rust batch::divergence_half_angle_batch pub fn divergence_half_angle_batch<T: Float>( waist_radius: &[T], wavelength: &[T], index: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
-rust batch::batch_kernel pub fn batch_kernel() -> &'static str
 rust RayMatrix::new pub const fn new(a: T, b: T, c: T, d: T) -> Self
 rust RayMatrix::identity pub fn identity() -> Self
 rust Ray::new pub const fn new(height: T, slope: T) -> Self
 rust Complex::new pub const fn new(re: T, im: T) -> Self
 rust Waist::new pub const fn new(radius: T, position: T) -> Self
-rust Float::from_f64 fn from_f64(v: f64) -> Self
-rust Float::to_f64 fn to_f64(self) -> f64
-rust Float::abs fn abs(self) -> Self
-rust Float::min fn min(self, other: Self) -> Self
-rust Float::max fn max(self, other: Self) -> Self
-rust Float::sqrt fn sqrt(self) -> Self
-rust Float::atan2 fn atan2(self, other: Self) -> Self
-rust Float::hypot fn hypot(self, other: Self) -> Self
-rust Float::is_nan fn is_nan(self) -> bool
-rust Float::is_finite fn is_finite(self) -> bool
 c int32_t rm_paraxial_propagation(double distance, rm_paraxial_ray_matrix *out, rm_paraxial_error_detail *detail);
 c int32_t rm_paraxial_propagation_f32(float distance, rm_paraxial_ray_matrix_f32 *out, rm_paraxial_error_detail *detail);
 c int32_t rm_paraxial_thin_lens(double focal_length, rm_paraxial_ray_matrix *out, rm_paraxial_error_detail *detail);
