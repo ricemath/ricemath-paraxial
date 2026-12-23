@@ -1093,6 +1093,7 @@ Compare all five coefficients there before choosing a lens shape.
 
 ## rayleigh_range_batch
 **In plain words:** Find the Rayleigh range for each beam in a list.
+**Availability:** Rust only. Equal-length slices return scalar values or errors; a length error leaves output unchanged.
 
 **More detail:** The [Gaussian-beam relation](https://en.wikipedia.org/wiki/Gaussian_beam) is applied independently at each slice position.
 Each lane, meaning one position in the input and output lists, produces the scalar result bits or scalar error.
@@ -1102,7 +1103,6 @@ A length mismatch leaves every output entry unchanged.
 **How it fits:** Use [`rayleigh_range`](#rayleigh_range) for one beam.
 Inspect [`batch_kernel`](#batch_kernel) to identify the active batch method.
 
-**Availability:** Rust only. Equal-length slices return scalar values or errors; a length error leaves output unchanged.
 
 **Inputs:** Equal-length slices of `waist_radius`, vacuum `wavelength` and `index`, plus a mutable `output` slice. Scalar input units and domain rules apply to each position.
 
@@ -1114,6 +1114,7 @@ Inspect [`batch_kernel`](#batch_kernel) to identify the active batch method.
 
 ## divergence_half_angle_batch
 **In plain words:** Find the far-field half-angle for each beam in a list.
+**Availability:** Rust only. Equal-length slices return scalar values or errors; a length error leaves output unchanged.
 
 **More detail:** The [Gaussian-beam divergence relation](https://en.wikipedia.org/wiki/Gaussian_beam) is applied independently to each set of waist radius, wavelength and index.
 Each output position receives the corresponding scalar value or error.
@@ -1123,7 +1124,6 @@ A length mismatch returns a batch error before writing output.
 **How it fits:** Use [`divergence_half_angle`](#divergence_half_angle) for one beam.
 Pair this call with [`rayleigh_range_batch`](#rayleigh_range_batch) to describe many beam waists.
 
-**Availability:** Rust only. Equal-length slices return scalar values or errors; a length error leaves output unchanged.
 
 **Inputs:** Equal-length slices of `waist_radius`, vacuum `wavelength` and `index`, plus a mutable `output` slice. Scalar input units and domain rules apply to each position.
 
@@ -1135,6 +1135,7 @@ Pair this call with [`rayleigh_range_batch`](#rayleigh_range_batch) to describe 
 
 ## batch_kernel
 **In plain words:** Get the name of the method that runs the batch functions.
+**Availability:** Rust only. The current method is `scalar`.
 
 **More detail:** The <abbr title="Single instruction, multiple data: one processor instruction operates on several values.">[SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data)</abbr> feature can select a method that processes several values in one machine instruction.
 This call reports `scalar`, `avx2` or `neon` according to the compiled feature and available processor support.
@@ -1144,7 +1145,6 @@ The name reports the active choice rather than changing it.
 **How it fits:** Use this to describe the method used by [`rayleigh_range_batch`](#rayleigh_range_batch) and [`divergence_half_angle_batch`](#divergence_half_angle_batch).
 Their per-value results follow the scalar functions.
 
-**Availability:** Rust only. The current method is `scalar`.
 
 **Inputs:** None.
 
