@@ -73,13 +73,17 @@ fn stop_shift_and_thin_lens_gradient_and_bits() {
 fn best_form_shape_gradient_and_bits() {
     let x = [1.5_f64, 0.5];
     let p = best_form_shape_propagate(x, [0.0; 2], None).unwrap();
-    assert_eq!(p.output.value.to_bits(), best_form_shape(x[0], x[1]).unwrap().to_bits());
+    assert_eq!(
+        p.output.value.to_bits(),
+        best_form_shape(x[0], x[1]).unwrap().to_bits()
+    );
     for i in 0..2 {
         let h = 1e-6;
         let (mut a, mut b) = (x, x);
         a[i] += h;
         b[i] -= h;
-        let d = (best_form_shape(a[0], a[1]).unwrap() - best_form_shape(b[0], b[1]).unwrap()) / (2.0 * h);
+        let d = (best_form_shape(a[0], a[1]).unwrap() - best_form_shape(b[0], b[1]).unwrap())
+            / (2.0 * h);
         assert!(close(p.gradient[i], d));
     }
 }
