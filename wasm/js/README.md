@@ -15,7 +15,7 @@ This package gives you these functions in JavaScript and TypeScript. It has type
 Every number comes from the packaged `paraxial.wasm` file (the library, built as WebAssembly). The JavaScript wrapper computes nothing.
 
 The batch functions are in the Rust library only.
-Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate
 
 ## Install
 

@@ -12,7 +12,7 @@ Each function takes plain numbers and gives back a result or a clear error.
 
 The library has 42 functions in six packages. It works with `Float` and with `Long_Float`.
 The batch functions and the cavity functions are in the Rust library only.
-Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, g_parameter, cavity_waist, mirror_spot_radii, gouy_phase_one_pass, round_trip_stability, round_trip_q, round_trip_gouy
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, g_parameter, cavity_waist, mirror_spot_radii, gouy_phase_one_pass, round_trip_stability, round_trip_q, round_trip_gouy, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate
 
 ## Install
 

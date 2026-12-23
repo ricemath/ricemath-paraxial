@@ -113,6 +113,9 @@ pub fn rayleigh_range_u<T: Float>(
 /// matrix, in the order of [`rayleigh_range`]. The gradient holds every partial derivative.
 /// Use it when you also need the gradient or linked inputs.
 ///
+/// # Usage
+/// Use the plain call when no input has an uncertainty; use this form to pass measured inputs.
+///
 /// # Errors
 /// As [`rayleigh_range_u`]; [`UncertainError::BadCorrelation`] for a matrix that is not
 /// symmetric, has a diagonal other than 1, or is not positive semidefinite.
@@ -165,6 +168,9 @@ fn beam_radius_core<T: Float>(
 /// is within 2 standard deviations of 0. `z` has no limit.
 /// Use it when the inputs are measured with an uncertainty.
 ///
+/// # Usage
+/// Use the plain call when no input has an uncertainty; use this form to pass measured inputs.
+///
 /// # Errors
 /// [`UncertainError::Plain`] for an input that the plain call refuses.
 ///
@@ -194,6 +200,9 @@ pub fn beam_radius_u<T: Float>(
 
 /// The beam radius with the full gradient, in the order of [`beam_radius`].
 /// Use it when you also need the gradient or linked inputs.
+///
+/// # Usage
+/// Use the plain call when no input has an uncertainty; use this form to pass measured inputs.
 ///
 /// # Errors
 /// As [`rayleigh_range_propagate`].
@@ -245,6 +254,9 @@ fn wavefront_curvature_core<T: Float>(
 /// [`wavefront_curvature`]. The standard deviation is in 1/length.
 /// Use it when the inputs are measured with an uncertainty.
 ///
+/// # Usage
+/// Use the plain call when no input has an uncertainty; use this form to pass measured inputs.
+///
 /// # Errors
 /// [`UncertainError::Plain`] for an input that the plain call refuses.
 ///
@@ -273,6 +285,9 @@ pub fn wavefront_curvature_u<T: Float>(
 
 /// The wavefront curvature with the full gradient, in the order of [`wavefront_curvature`].
 /// Use it when you also need the gradient or linked inputs.
+///
+/// # Usage
+/// Use the plain call when no input has an uncertainty; use this form to pass measured inputs.
 ///
 /// # Errors
 /// As [`rayleigh_range_propagate`].
@@ -323,6 +338,9 @@ fn gouy_phase_core<T: Float>(
 /// deviation is in radians.
 /// Use it when the inputs are measured with an uncertainty.
 ///
+/// # Usage
+/// Use the plain call when no input has an uncertainty; use this form to pass measured inputs.
+///
 /// # Errors
 /// [`UncertainError::Plain`] for an input that the plain call refuses.
 ///
@@ -351,6 +369,9 @@ pub fn gouy_phase_u<T: Float>(
 
 /// The Gouy phase with the full gradient, in the order of [`gouy_phase`].
 /// Use it when you also need the gradient or linked inputs.
+///
+/// # Usage
+/// Use the plain call when no input has an uncertainty; use this form to pass measured inputs.
 ///
 /// # Errors
 /// As [`rayleigh_range_propagate`].

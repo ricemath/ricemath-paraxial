@@ -136,7 +136,7 @@ The method `Paraxial.version()` gives the version of the C library.
 Not callable from Java: `rm_paraxial_error_kind` (the package reads the error kind itself and gives it as `ParaxialException.kind()`, so a status code never reaches you), `rm_paraxial_error_kind_name` (the name of the kind is the text of the enum constant).
 
 The batch functions are in the Rust library only.
-Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate
 
 Each name in the table links to its section.
 

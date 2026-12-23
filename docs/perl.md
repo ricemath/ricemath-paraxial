@@ -14,7 +14,7 @@ Each function takes plain numbers and gives back a number or a clear error.
 `Math::RiceMath::Paraxial` is the Perl module of the library. It calls the Rust code through a shared C library.
 
 The batch functions are in the Rust library only.
-Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate
 
 ## Install
 
