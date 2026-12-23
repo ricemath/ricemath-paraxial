@@ -19,7 +19,11 @@ fn main() {
     }
     let cases: [(&str, Scalar, [f64; 3]); 3] = [
         ("rayleigh_range", rayleigh_range, [0.001, 1e-6, 1.0]),
-        ("divergence_half_angle", divergence_half_angle, [0.001, 1e-6, 1.0]),
+        (
+            "divergence_half_angle",
+            divergence_half_angle,
+            [0.001, 1e-6, 1.0],
+        ),
         ("beam_radius", beam_radius, [0.001, 1.0, 0.5]),
     ];
     for (name, call, args) in cases {
@@ -27,7 +31,12 @@ fn main() {
         for _ in 0..5 {
             let start = Instant::now();
             for _ in 0..1_000_000 {
-                black_box(call(black_box(args[0]), black_box(args[1]), black_box(args[2]))).ok();
+                black_box(call(
+                    black_box(args[0]),
+                    black_box(args[1]),
+                    black_box(args[2]),
+                ))
+                .ok();
             }
             best = best.min(start.elapsed().as_secs_f64() * 1e3);
         }
