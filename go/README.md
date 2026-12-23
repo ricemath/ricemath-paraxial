@@ -144,6 +144,10 @@ Each name in the table links to its section.
 | [`GouyPhaseLaguerreGauss`](#gouyphaselaguerregauss) | Tells you the Gouy phase of a beam that has a pattern of bright rings. |
 | [`TransformQ`](#transformq) | Tells you how a lens system changes a laser beam. |
 | [`WaistAfterSystem`](#waistaftersystem) | Tells you where a beam focuses and how wide the new waist is after a lens system. |
+| [`NewMeasured`](#newmeasured) | Makes a measured number: a value with its standard deviation. |
+| [`Exact`](#exact) | Makes a measured number that has no uncertainty. |
+| [`Propagate`](#propagate) | Gives the standard deviation of a result from its gradient and the uncertainty of each input. |
+| [`PropagateSeams`](#propagateseams) | Does the same for results that change form at a seam, and takes all sides of a seam that is near. |
 | [`ModeOverlap`](#modeoverlap) | Tells you how well two beams fit each other. |
 | [`ModeMatchingDistances`](#modematchingdistances) | Tells you where to put a lens so that one beam waist is turned into another. |
 | [`GParameter`](#gparameter) | Gives the g number of one mirror of a cavity. |
@@ -2071,6 +2075,147 @@ fmt.Printf("%.6g\n", w)
 ```
 
 **Method:** The constructor sets the struct fields directly.
+
+### `NewMeasured`
+
+**In plain words:** Makes a measured number: a value with its standard deviation.
+
+**Call:** `func NewMeasured[T Float](value, stdDev T) (Measured[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `value` | `T` (`float32` or `float64`) | any | the measured value | Any number. |
+| `stdDev` | `T` (`float32` or `float64`) | same as value | the standard deviation | Finite and at least 0. |
+
+**Result:** Type: `Measured[T]`, then an `error`. The value and its standard deviation.
+
+**Errors:** `*paraxial.BadStdDevError` when `stdDev` is negative, infinite or NaN. Read it with `errors.As`.
+
+**Example:**
+
+```go
+m, err := paraxial.NewMeasured(1.0, 0.1)
+if err != nil {
+	panic(err)
+}
+fmt.Println(m.Value, m.StdDev)
+```
+
+```text
+1 0.1
+```
+
+**Method:** The function checks the standard deviation and stores both numbers.
+
+### `Exact`
+
+**In plain words:** Makes a measured number that has no uncertainty.
+
+**Call:** `func Exact[T Float](value T) Measured[T]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `value` | `T` (`float32` or `float64`) | any | the exact value | Any number. |
+
+**Result:** Type: `Measured[T]`. The value with a standard deviation of 0.
+
+**Errors:** None. No error value is returned.
+
+**Example:**
+
+```go
+m := paraxial.Exact(2.0)
+fmt.Println(m.Value, m.StdDev)
+```
+
+```text
+2 0
+```
+
+**Method:** The function sets the standard deviation to 0.
+
+### `Propagate`
+
+**In plain words:** Gives the standard deviation of a result from its gradient and the uncertainty of each input.
+
+**Call:** `func Propagate[T Float](value T, gradient []T, inputs []Input[T], corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `value` | `T` (`float32` or `float64`) | of the result | the result for the nominal inputs | Any number. |
+| `gradient` | `[]T` | per input | the partial derivative of the result for each input, in order | One finite number for each input. |
+| `inputs` | `[]Input[T]` | see each field | name, measured value and range of each input | Standard deviations finite and at least 0; a positive input must be above 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no correlation | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** Type: `Result[T]`, then an `error`. The value, the standard deviation, the full gradient and a `Warning` that is `near_limit` when two standard deviations of an input leave its range.
+
+**Errors:** `*paraxial.BadStdDevError` for a bad standard deviation, `*paraxial.BadCorrelationError` for a bad matrix, `ErrInvalidInput` (`*paraxial.InvalidInputError`) for a bad nominal value or a wrong gradient length, and `*paraxial.UnavailableError` when a needed derivative is not finite. Read them with `errors.As`.
+
+**Example:**
+
+```go
+in := []paraxial.Input[float64]{
+	{Name: "a", Measured: paraxial.Measured[float64]{Value: 5, StdDev: 0.5}},
+	{Name: "b", Measured: paraxial.Exact(6.0)},
+}
+r, err := paraxial.Propagate(1.0, []float64{2, -3}, in, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Println(r)
+```
+
+```text
+1 +/- 1
+```
+
+**Method:** The variance is the double sum of gradient, standard deviation and correlation products; an exact input adds nothing.
+
+### `PropagateSeams`
+
+**In plain words:** Does the same for results that change form at a seam, and takes all sides of a seam that is near.
+
+**Call:** `func PropagateSeams[T Float](inputs []Input[T], corr [][]T, seams []Seam[T], outputs []SeamOutput[T]) ([]Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `inputs` | `[]Input[T]` | see each field | name, measured value and range of each input | As for `Propagate`. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` | As for `Propagate`. |
+| `seams` | `[]Seam[T]` | see each field | each seam: the deciding quantity, its standard deviation and the runtime step | Finite numbers. |
+| `outputs` | `[]SeamOutput[T]` | see each field | the value and gradient of each output on each side combination | `1<<n` branches for `n` seams. |
+
+**Result:** Type: `[]Result[T]`, then an `error`. An output near a seam has the standard deviation u + s and a `near_limit` warning. An output whose step s is above 0.01 u has a NaN value and an `Err`.
+
+**Errors:** The errors of `Propagate`, and `*paraxial.UnavailableError` when no output is available. Read them with `errors.As`.
+
+**Example:**
+
+```go
+seams := []paraxial.Seam[float64]{{Name: "s", Decider: 1, StdDev: 1, Step: 0.005}}
+in := []paraxial.Input[float64]{{Name: "a", Measured: paraxial.Measured[float64]{Value: 1, StdDev: 1}}}
+o := paraxial.SeamOutput[float64]{Seams: []int{0}, Branches: []paraxial.Branch[float64]{
+	{Value: 1, Gradient: []float64{1}}, {Value: 2, Gradient: []float64{2}},
+}}
+r, err := paraxial.PropagateSeams(in, nil, seams, []paraxial.SeamOutput[float64]{o})
+if err != nil {
+	panic(err)
+}
+fmt.Println(r[0])
+```
+
+```text
+2 +/- 2.005 (warning: near_limit: s)
+```
+
+**Method:** The function takes the largest standard deviation of the side combinations and adds the step.
 
 ## Errors
 
