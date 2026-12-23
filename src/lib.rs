@@ -69,11 +69,11 @@ pub mod beam;
 pub mod cardinal;
 pub mod cavity;
 pub mod gaussian;
+mod gaussian_u;
 pub mod lens;
 pub mod matrix;
 pub mod seidel;
 pub mod uncertain;
-mod gaussian_u;
 
 pub use error::Error;
 pub use float::Float;

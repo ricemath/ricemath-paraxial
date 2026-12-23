@@ -11,15 +11,35 @@ fn m(v: f64, s: f64) -> Measured<f64> {
 #[test]
 fn value_has_the_bits_of_the_plain_result() {
     let r = rayleigh_range_u(m(1e-3, 1e-5), m(1e-6, 1e-8), m(1.5, 0.01)).unwrap();
-    assert_eq!(r.value.to_bits(), rayleigh_range(1e-3_f64, 1e-6, 1.5).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        rayleigh_range(1e-3_f64, 1e-6, 1.5).unwrap().to_bits()
+    );
     let b = beam_radius_u(m(1e-3, 1e-5), m(3.0, 0.1), m(2.0, 0.1)).unwrap();
-    assert_eq!(b.value.to_bits(), beam_radius(1e-3_f64, 3.0, 2.0).unwrap().to_bits());
+    assert_eq!(
+        b.value.to_bits(),
+        beam_radius(1e-3_f64, 3.0, 2.0).unwrap().to_bits()
+    );
     let c = wavefront_curvature_u(m(3.0, 0.1), m(2.0, 0.1)).unwrap();
-    assert_eq!(c.value.to_bits(), wavefront_curvature(3.0_f64, 2.0).unwrap().to_bits());
+    assert_eq!(
+        c.value.to_bits(),
+        wavefront_curvature(3.0_f64, 2.0).unwrap().to_bits()
+    );
     let g = gouy_phase_u(m(3.0, 0.1), m(2.0, 0.1)).unwrap();
-    assert_eq!(g.value.to_bits(), gouy_phase(3.0_f64, 2.0).unwrap().to_bits());
-    let f = rayleigh_range_u(Measured::exact(1e-3_f32), Measured::exact(1e-6), Measured::exact(1.5)).unwrap();
-    assert_eq!(f.value.to_bits(), rayleigh_range(1e-3_f32, 1e-6, 1.5).unwrap().to_bits());
+    assert_eq!(
+        g.value.to_bits(),
+        gouy_phase(3.0_f64, 2.0).unwrap().to_bits()
+    );
+    let f = rayleigh_range_u(
+        Measured::exact(1e-3_f32),
+        Measured::exact(1e-6),
+        Measured::exact(1.5),
+    )
+    .unwrap();
+    assert_eq!(
+        f.value.to_bits(),
+        rayleigh_range(1e-3_f32, 1e-6, 1.5).unwrap().to_bits()
+    );
 }
 
 /// Given all inputs exact, when the _u call runs, then std_dev is 0.
@@ -40,17 +60,26 @@ fn gradient_matches_central_differences() {
         let (mut a, mut b) = (x, x);
         a[i] += h;
         b[i] -= h;
-        let d = (beam_radius(a[0], a[1], a[2]).unwrap() - beam_radius(b[0], b[1], b[2]).unwrap()) / (2.0 * h);
-        assert!((p.gradient[i] - d).abs() <= 1e-6 * d.abs().max(1e-12), "input {i}");
+        let d = (beam_radius(a[0], a[1], a[2]).unwrap() - beam_radius(b[0], b[1], b[2]).unwrap())
+            / (2.0 * h);
+        assert!(
+            (p.gradient[i] - d).abs() <= 1e-6 * d.abs().max(1e-12),
+            "input {i}"
+        );
     }
     let x: [f64; 2] = [3.0, 2.0];
     let p = wavefront_curvature_propagate(x, [0.0; 2], None).unwrap();
     let h: f64 = 1e-6;
-    let d0 = (wavefront_curvature(x[0] + h, x[1]).unwrap() - wavefront_curvature(x[0] - h, x[1]).unwrap()) / (2.0 * h);
-    let d1 = (wavefront_curvature(x[0], x[1] + h).unwrap() - wavefront_curvature(x[0], x[1] - h).unwrap()) / (2.0 * h);
+    let d0 = (wavefront_curvature(x[0] + h, x[1]).unwrap()
+        - wavefront_curvature(x[0] - h, x[1]).unwrap())
+        / (2.0 * h);
+    let d1 = (wavefront_curvature(x[0], x[1] + h).unwrap()
+        - wavefront_curvature(x[0], x[1] - h).unwrap())
+        / (2.0 * h);
     assert!((p.gradient[0] - d0).abs() < 1e-8 && (p.gradient[1] - d1).abs() < 1e-8);
     let p = gouy_phase_propagate(x, [0.0; 2], None).unwrap();
-    let d0 = (gouy_phase(x[0] + h, x[1]).unwrap() - gouy_phase(x[0] - h, x[1]).unwrap()) / (2.0 * h);
+    let d0 =
+        (gouy_phase(x[0] + h, x[1]).unwrap() - gouy_phase(x[0] - h, x[1]).unwrap()) / (2.0 * h);
     assert!((p.gradient[0] - d0).abs() < 1e-8);
 }
 
@@ -76,14 +105,28 @@ fn errors() {
         "std_dev is negative, infinite or NaN"
     );
     let e = rayleigh_range_propagate([1.0, 1.0, 1.0], [0.0, f64::NAN, 0.0], None).unwrap_err();
-    assert_eq!(e, UncertainError::BadStdDev { input: "wavelength" });
+    assert_eq!(
+        e,
+        UncertainError::BadStdDev {
+            input: "wavelength"
+        }
+    );
     assert!(e.to_string().contains("`wavelength`"));
     let e = gouy_phase_u(m(-1.0, 0.1), m(1.0, 0.1)).unwrap_err();
     assert!(matches!(e, UncertainError::Plain(_)));
     let r = |a: f64, d: f64| Some([[d, a], [a, 1.0]]);
-    assert!(matches!(gouy_phase_propagate([1.0, 1.0], [0.1; 2], r(0.5, 2.0)), Err(UncertainError::BadCorrelation { .. })));
-    assert!(matches!(gouy_phase_propagate([1.0, 1.0], [0.1; 2], Some([[1.0, 0.5], [0.4, 1.0]])), Err(UncertainError::BadCorrelation { .. })));
-    assert!(matches!(gouy_phase_propagate([1.0, 1.0], [0.1; 2], Some([[1.0, 1.1], [1.1, 1.0]])), Err(UncertainError::BadCorrelation { .. })));
+    assert!(matches!(
+        gouy_phase_propagate([1.0, 1.0], [0.1; 2], r(0.5, 2.0)),
+        Err(UncertainError::BadCorrelation { .. })
+    ));
+    assert!(matches!(
+        gouy_phase_propagate([1.0, 1.0], [0.1; 2], Some([[1.0, 0.5], [0.4, 1.0]])),
+        Err(UncertainError::BadCorrelation { .. })
+    ));
+    assert!(matches!(
+        gouy_phase_propagate([1.0, 1.0], [0.1; 2], Some([[1.0, 1.1], [1.1, 1.0]])),
+        Err(UncertainError::BadCorrelation { .. })
+    ));
     assert!(gouy_phase_propagate([1.0, 1.0], [0.1; 2], r(1.0, 1.0)).is_ok());
 }
 
@@ -93,8 +136,14 @@ fn correlation_is_used() {
     let x: [f64; 2] = [1.0, 1.0];
     let s: [f64; 2] = [0.1, 0.1];
     let ind = gouy_phase_propagate(x, s, None).unwrap().output.std_dev;
-    let pos = gouy_phase_propagate(x, s, Some([[1.0, 1.0], [1.0, 1.0]])).unwrap().output.std_dev;
-    let neg = gouy_phase_propagate(x, s, Some([[1.0, -1.0], [-1.0, 1.0]])).unwrap().output.std_dev;
+    let pos = gouy_phase_propagate(x, s, Some([[1.0, 1.0], [1.0, 1.0]]))
+        .unwrap()
+        .output
+        .std_dev;
+    let neg = gouy_phase_propagate(x, s, Some([[1.0, -1.0], [-1.0, 1.0]]))
+        .unwrap()
+        .output
+        .std_dev;
     // gradient is [-0.5, 0.5]: positive correlation cancels, negative adds.
     assert!(pos < 1e-12);
     assert!((neg - 0.1).abs() < 1e-12);

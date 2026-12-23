@@ -337,7 +337,11 @@ pub(crate) fn finish<T: Float, const N: usize>(
     }
     let mut gradient = [T::ZERO; N];
     for i in 0..N {
-        gradient[i] = T::from_f64(if c.grad[i].is_finite() { c.grad[i] } else { 0.0 });
+        gradient[i] = T::from_f64(if c.grad[i].is_finite() {
+            c.grad[i]
+        } else {
+            0.0
+        });
     }
     Ok(Propagated {
         output: Uncertain {

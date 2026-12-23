@@ -75,6 +75,7 @@ fn rayleigh_range_core<T: Float>(
 }
 
 /// The Rayleigh range of a beam with measured inputs.
+/// Use it when the inputs are measured with an uncertainty.
 ///
 /// Same inputs, in the same order, as [`rayleigh_range`]; each is a [`Measured`]. The value is the
 /// plain result. The standard deviation is a length. A `near_limit` warning names an input whose
@@ -92,6 +93,13 @@ fn rayleigh_range_core<T: Float>(
 /// let r = rayleigh_range_u(w, Measured::exact(1e-6), Measured::exact(1.0)).unwrap();
 /// assert!((r.std_dev / r.value - 0.02).abs() < 1e-12);
 /// ```
+///
+/// # See also
+/// [`rayleigh_range`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Rayleigh length](https://en.wikipedia.org/wiki/Rayleigh_length) on English Wikipedia.
 pub fn rayleigh_range_u<T: Float>(
     waist_radius: Measured<T>,
     wavelength: Measured<T>,
@@ -103,6 +111,7 @@ pub fn rayleigh_range_u<T: Float>(
 
 /// The Rayleigh range with the full gradient: `values`, `std_devs` and an optional correlation
 /// matrix, in the order of [`rayleigh_range`]. The gradient holds every partial derivative.
+/// Use it when you also need the gradient or linked inputs.
 ///
 /// # Errors
 /// As [`rayleigh_range_u`]; [`UncertainError::BadCorrelation`] for a matrix that is not
@@ -114,6 +123,13 @@ pub fn rayleigh_range_u<T: Float>(
 /// let p = rayleigh_range_propagate([0.001_f64, 1e-6, 1.0], [1e-5, 0.0, 0.0], None).unwrap();
 /// assert!((p.gradient[0] - 2.0 * p.output.value / 0.001).abs() < 1e-6);
 /// ```
+///
+/// # See also
+/// [`rayleigh_range`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Rayleigh length](https://en.wikipedia.org/wiki/Rayleigh_length) on English Wikipedia.
 pub fn rayleigh_range_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -147,6 +163,7 @@ fn beam_radius_core<T: Float>(
 /// The beam radius at `z` with measured inputs, in the order of [`beam_radius`]. The standard
 /// deviation is a length. A `near_limit` warning names `waist_radius` or `rayleigh_range` when it
 /// is within 2 standard deviations of 0. `z` has no limit.
+/// Use it when the inputs are measured with an uncertainty.
 ///
 /// # Errors
 /// [`UncertainError::Plain`] for an input that the plain call refuses.
@@ -159,6 +176,13 @@ fn beam_radius_core<T: Float>(
 /// let r = beam_radius_u(Measured::exact(1e-3), Measured::exact(3.0), z).unwrap();
 /// assert!(r.std_dev > 0.0 && r.warning.is_none());
 /// ```
+///
+/// # See also
+/// [`beam_radius`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn beam_radius_u<T: Float>(
     waist_radius: Measured<T>,
     rayleigh_range: Measured<T>,
@@ -169,6 +193,7 @@ pub fn beam_radius_u<T: Float>(
 }
 
 /// The beam radius with the full gradient, in the order of [`beam_radius`].
+/// Use it when you also need the gradient or linked inputs.
 ///
 /// # Errors
 /// As [`rayleigh_range_propagate`].
@@ -179,6 +204,13 @@ pub fn beam_radius_u<T: Float>(
 /// let p = beam_radius_propagate([1e-3_f64, 3.0, 0.0], [0.0; 3], None).unwrap();
 /// assert_eq!(p.gradient[2], 0.0);
 /// ```
+///
+/// # See also
+/// [`beam_radius`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn beam_radius_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -211,6 +243,7 @@ fn wavefront_curvature_core<T: Float>(
 
 /// The curvature of the wavefront at `z` with measured inputs, in the order of
 /// [`wavefront_curvature`]. The standard deviation is in 1/length.
+/// Use it when the inputs are measured with an uncertainty.
 ///
 /// # Errors
 /// [`UncertainError::Plain`] for an input that the plain call refuses.
@@ -223,6 +256,13 @@ fn wavefront_curvature_core<T: Float>(
 /// let c = wavefront_curvature_u(Measured::exact(2.0), z).unwrap();
 /// assert!(c.std_dev > 0.0);
 /// ```
+///
+/// # See also
+/// [`wavefront_curvature`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn wavefront_curvature_u<T: Float>(
     rayleigh_range: Measured<T>,
     z: Measured<T>,
@@ -232,6 +272,7 @@ pub fn wavefront_curvature_u<T: Float>(
 }
 
 /// The wavefront curvature with the full gradient, in the order of [`wavefront_curvature`].
+/// Use it when you also need the gradient or linked inputs.
 ///
 /// # Errors
 /// As [`rayleigh_range_propagate`].
@@ -242,6 +283,13 @@ pub fn wavefront_curvature_u<T: Float>(
 /// let p = wavefront_curvature_propagate([2.0_f64, 0.0], [0.0; 2], None).unwrap();
 /// assert_eq!(p.gradient[1], 0.25);
 /// ```
+///
+/// # See also
+/// [`wavefront_curvature`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
 pub fn wavefront_curvature_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
@@ -273,6 +321,7 @@ fn gouy_phase_core<T: Float>(
 
 /// The Gouy phase at `z` with measured inputs, in the order of [`gouy_phase`]. The standard
 /// deviation is in radians.
+/// Use it when the inputs are measured with an uncertainty.
 ///
 /// # Errors
 /// [`UncertainError::Plain`] for an input that the plain call refuses.
@@ -285,6 +334,13 @@ fn gouy_phase_core<T: Float>(
 /// let g = gouy_phase_u(Measured::exact(1.0), z).unwrap();
 /// assert!((g.std_dev - 0.05).abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`gouy_phase`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) on English Wikipedia.
 pub fn gouy_phase_u<T: Float>(
     rayleigh_range: Measured<T>,
     z: Measured<T>,
@@ -294,6 +350,7 @@ pub fn gouy_phase_u<T: Float>(
 }
 
 /// The Gouy phase with the full gradient, in the order of [`gouy_phase`].
+/// Use it when you also need the gradient or linked inputs.
 ///
 /// # Errors
 /// As [`rayleigh_range_propagate`].
@@ -304,6 +361,13 @@ pub fn gouy_phase_u<T: Float>(
 /// let p = gouy_phase_propagate([1.0_f64, 1.0], [0.0; 2], None).unwrap();
 /// assert_eq!(p.gradient, [-0.5, 0.5]);
 /// ```
+///
+/// # See also
+/// [`gouy_phase`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) on English Wikipedia.
 pub fn gouy_phase_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
