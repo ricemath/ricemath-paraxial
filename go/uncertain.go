@@ -1,6 +1,7 @@
 package paraxial
 
 import (
+	"errors"
 	"fmt"
 	"math"
 )
@@ -144,6 +145,15 @@ func checkCorrelation[T Float](r [][]T, n int) ([][]float64, error) {
 			}
 		}
 	}
+	if !positiveSemidefinite(a) {
+		return nil, bad("is not positive semidefinite")
+	}
+	return a, nil
+}
+
+// positiveSemidefinite runs a Cholesky factorisation with a tolerance.
+func positiveSemidefinite(a [][]float64) bool {
+	n := len(a)
 	const tol = 1e-12
 	l := make([][]float64, n)
 	for i := range l {
@@ -155,7 +165,7 @@ func checkCorrelation[T Float](r [][]T, n int) ([][]float64, error) {
 			d -= l[j][k] * l[j][k]
 		}
 		if d < -tol {
-			return nil, bad("is not positive semidefinite")
+			return false
 		}
 		for i := j + 1; i < n; i++ {
 			s := a[i][j]
@@ -164,7 +174,7 @@ func checkCorrelation[T Float](r [][]T, n int) ([][]float64, error) {
 			}
 			if d <= tol {
 				if math.Abs(s) > 1e-6 {
-					return nil, bad("is not positive semidefinite")
+					return false
 				}
 			} else {
 				l[i][j] = s / math.Sqrt(d)
@@ -174,7 +184,7 @@ func checkCorrelation[T Float](r [][]T, n int) ([][]float64, error) {
 			l[j][j] = math.Sqrt(d)
 		}
 	}
-	return a, nil
+	return true
 }
 
 // propagateStd returns sqrt(sum_ij g_i g_j u_i u_j r_ij); exact inputs add
@@ -371,12 +381,13 @@ func PropagateSeams[T Float](inputs []Input[T], corr [][]T, seams []Seam[T], out
 	var lastErr error
 	for k, o := range outputs {
 		out, err := seamOutput(inputs, r, seams, o)
-		switch e := err.(type) {
-		case nil:
+		var ue *UnavailableError
+		switch {
+		case err == nil:
 			available++
-		case *UnavailableError:
-			lastErr = e
-			out = Result[T]{Value: nan, StdDev: nan, Err: e}
+		case errors.As(err, &ue):
+			lastErr = ue
+			out = Result[T]{Value: nan, StdDev: nan, Err: ue}
 		default:
 			return nil, err
 		}
