@@ -317,8 +317,7 @@ fn cardinal_points_core<T: Float>(
     full: bool,
 ) -> Result<CardinalPointsFields<PropagatedField<T, 6>>, UncertainError> {
     let (u, rr) = checked(s, CARDINAL_NAMES, r)?;
-    let c: CardinalPoints<T> =
-        cardinal_points(RayMatrix::new(x[0], x[1], x[2], x[3]), x[4], x[5])?;
+    let c: CardinalPoints<T> = cardinal_points(RayMatrix::new(x[0], x[1], x[2], x[3]), x[4], x[5])?;
     let xf = x.map(Float::to_f64);
     let [a, _b, cc, d, n1, n2] = inputs(xf);
     let one = D::constant(1.0);

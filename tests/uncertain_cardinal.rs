@@ -67,7 +67,9 @@ fn gradient_matches_difference() {
         let f = |d: f64| {
             let mut y = [2.0_f64, 0.1, 0.2, 1.0, 1.5];
             y[i] += d;
-            matrix_from_cardinal(y[0], y[1], y[2], y[3], y[4]).unwrap().b
+            matrix_from_cardinal(y[0], y[1], y[2], y[3], y[4])
+                .unwrap()
+                .b
         };
         let h = 1e-6;
         let fd = (f(h) - f(-h)) / (2.0 * h);
@@ -79,7 +81,7 @@ fn gradient_matches_difference() {
     }
 }
 
-/// Given linked inputs, when the call runs, then the std_dev uses the correlation.
+/// Given linked inputs, when the call runs, then the `std_dev` uses the correlation.
 #[test]
 fn correlation_is_used() {
     let r = [[1.0, 1.0], [1.0, 1.0]];
@@ -88,7 +90,7 @@ fn correlation_is_used() {
     assert!((p.output.std_dev - 0.015).abs() < 1e-15);
 }
 
-/// Given a value within 2 std_dev of 0 for a positive input, when the call runs, then near_limit names it.
+/// Given a value within 2 `std_dev` of 0 for a positive input, when the call runs, then `near_limit` names it.
 #[test]
 fn near_limit_names_input() {
     let g = g_parameter_u(m(0.01, 0.01), e(1.0)).unwrap();
@@ -99,7 +101,7 @@ fn near_limit_names_input() {
     assert_eq!(c.power.unwrap().warning.unwrap().input, "index_out");
 }
 
-/// Given a bad std_dev or a plain error, when the call runs, then it is an error.
+/// Given a bad `std_dev` or a plain error, when the call runs, then it is an error.
 #[test]
 fn errors() {
     assert!(matches!(
