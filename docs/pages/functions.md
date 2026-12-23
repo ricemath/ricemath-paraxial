@@ -1287,6 +1287,294 @@ Use these calls when each input is a measured number with a standard deviation. 
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+### waist_after_system_u
+
+**In plain words:** The uncertain form of [`waist_after_system`](#waist_after_system); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`waist_after_system`](#waist_after_system) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### waist_after_system_propagate
+
+**In plain words:** The uncertain form of [`waist_after_system`](#waist_after_system); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`waist_after_system`](#waist_after_system) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### mode_matching_distances_u
+
+**In plain words:** The uncertain form of [`mode_matching_distances`](#mode_matching_distances); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`mode_matching_distances`](#mode_matching_distances) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### mode_matching_distances_propagate
+
+**In plain words:** The uncertain form of [`mode_matching_distances`](#mode_matching_distances); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`mode_matching_distances`](#mode_matching_distances) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### system_image_u
+
+**In plain words:** The uncertain form of [`system_image`](#system_image); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`system_image`](#system_image) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### system_image_propagate
+
+**In plain words:** The uncertain form of [`system_image`](#system_image); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`system_image`](#system_image) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### cardinal_points_u
+
+**In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`cardinal_points`](#cardinal_points) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### cardinal_points_propagate
+
+**In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`cardinal_points`](#cardinal_points) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### matrix_from_cardinal_u
+
+**In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`matrix_from_cardinal`](#matrix_from_cardinal) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### matrix_from_cardinal_propagate
+
+**In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`matrix_from_cardinal`](#matrix_from_cardinal) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### g_parameter_u
+
+**In plain words:** The uncertain form of [`g_parameter`](#g_parameter); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`g_parameter`](#g_parameter) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### g_parameter_propagate
+
+**In plain words:** The uncertain form of [`g_parameter`](#g_parameter); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`g_parameter`](#g_parameter) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### gouy_phase_one_pass_u
+
+**In plain words:** The uncertain form of [`gouy_phase_one_pass`](#gouy_phase_one_pass); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`gouy_phase_one_pass`](#gouy_phase_one_pass) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### gouy_phase_one_pass_propagate
+
+**In plain words:** The uncertain form of [`gouy_phase_one_pass`](#gouy_phase_one_pass); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`gouy_phase_one_pass`](#gouy_phase_one_pass) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### cavity_waist_u
+
+**In plain words:** The uncertain form of [`cavity_waist`](#cavity_waist); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`cavity_waist`](#cavity_waist) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### cavity_waist_propagate
+
+**In plain words:** The uncertain form of [`cavity_waist`](#cavity_waist); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`cavity_waist`](#cavity_waist) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### mirror_spot_radii_u
+
+**In plain words:** The uncertain form of [`mirror_spot_radii`](#mirror_spot_radii); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`mirror_spot_radii`](#mirror_spot_radii) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### mirror_spot_radii_propagate
+
+**In plain words:** The uncertain form of [`mirror_spot_radii`](#mirror_spot_radii); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. An input less than 2 standard deviations from the edge of its range gives the `near_limit` warning. An output with no single finite slope is unavailable, with a reason.
+
+**How it fits:** Use [`mirror_spot_radii`](#mirror_spot_radii) when you have plain numbers.
+
+**Inputs:** As in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The values with their standard deviations and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
 ## Words to know
 
 Many terms link to the English Wikipedia article for further reading. The links are reading aids only. They are not sources of the facts in this guide.
