@@ -15,12 +15,23 @@ fn c99_measured_double_program_passes() {
         .current_dir(root())
         .output()
         .unwrap();
-    assert!(built.status.success(), "{}", String::from_utf8_lossy(&built.stderr));
+    assert!(
+        built.status.success(),
+        "{}",
+        String::from_utf8_lossy(&built.stderr)
+    );
     let dir = std::env::temp_dir().join(format!("rm_measured_double_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let bin = dir.join("measured_double");
     let compiled = Command::new("cc")
-        .args(["-std=c99", "-D_POSIX_C_SOURCE=200809L", "-Wall", "-Wextra", "-Werror", "-pedantic"])
+        .args([
+            "-std=c99",
+            "-D_POSIX_C_SOURCE=200809L",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+        ])
         .arg("-I")
         .arg(root().join("capi/include"))
         .arg(root().join("capi/tests/measured_double.c"))
@@ -29,9 +40,17 @@ fn c99_measured_double_program_passes() {
         .arg(&bin)
         .output()
         .unwrap();
-    assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
     let ran = Command::new(&bin).output().unwrap();
-    assert!(ran.status.success(), "{}", String::from_utf8_lossy(&ran.stdout));
+    assert!(
+        ran.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ran.stdout)
+    );
 }
 
 /// Given the optional header, when a C99 program takes the address of every declared `_u` and
@@ -67,5 +86,9 @@ fn every_declared_measured_function_links() {
         .arg(dir.join("link"))
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
