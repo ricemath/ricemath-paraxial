@@ -80,6 +80,7 @@ mod lens_u;
 pub mod matrix;
 mod matrix_group_u;
 mod matrix_u;
+mod q_group_u;
 pub mod seidel;
 mod seidel_u;
 pub mod uncertain;

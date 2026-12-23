@@ -46,6 +46,9 @@
 pub use crate::beam_u::*;
 use crate::error::{Error, check_matrix, check_positive, fields, invalid, no_value};
 use crate::float::Float;
+pub use crate::q_group_u::{
+    mode_overlap_propagate, mode_overlap_u, transform_q_propagate, transform_q_u,
+};
 use crate::types::{Complex, RayMatrix, Waist};
 
 // `(A q + B) / (C q + D)` by Smith's division, in the operation order of the module doc.

@@ -54,6 +54,10 @@ pub use crate::cardinal_u::{g_parameter_propagate, g_parameter_u};
 pub use crate::cavity_u::*;
 use crate::error::{Error, check_finite, check_positive, fields, no_value, value};
 use crate::float::Float;
+pub use crate::q_group_u::{
+    round_trip_gouy_propagate, round_trip_gouy_u, round_trip_q_propagate, round_trip_q_u,
+    round_trip_stability_propagate, round_trip_stability_u,
+};
 use crate::types::{Complex, RayMatrix, Waist};
 
 /// Shared terms of a two-mirror cavity, in the operation order of the module doc.
