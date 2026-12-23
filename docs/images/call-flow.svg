@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-labelledby="t d">
+<title id="t">Usual call order in ricemath-paraxial</title>
+<desc id="d">Part matrices are joined into a system matrix. The system matrix goes to ray tracing, to cardinal points and to beam transforms. Illustration, not to scale.</desc>
+<rect width="640" height="300" fill="#ffffff" stroke="#888888"/>
+<g font-family="sans-serif" font-size="14" stroke="#555555" stroke-width="2">
+<rect x="20" y="110" width="170" height="60" rx="6" fill="#e8f0fe"/>
+<rect x="240" y="110" width="170" height="60" rx="6" fill="#fff4d6"/>
+<rect x="450" y="20" width="170" height="60" rx="6" fill="#e6f6e6"/>
+<rect x="450" y="120" width="170" height="60" rx="6" fill="#e6f6e6"/>
+<rect x="450" y="220" width="170" height="60" rx="6" fill="#e6f6e6"/>
+<path d="M190 140H240M410 140L450 50M410 140H450M410 140L450 250" fill="none"/>
+<g stroke="none" fill="#000000" text-anchor="middle">
+<text x="105" y="136">Part matrices</text><text x="105" y="156">thin_lens, propagation</text>
+<text x="325" y="136">system_matrix</text><text x="325" y="156">one ray matrix</text>
+<text x="535" y="46">trace_ray</text><text x="535" y="66">ray height, slope</text>
+<text x="535" y="146">cardinal_points</text><text x="535" y="166">system_image</text>
+<text x="535" y="246">transform_q</text><text x="535" y="266">laser beam</text>
+</g></g>
+<text x="20" y="290" font-family="sans-serif" font-size="12" fill="#000000">Illustration, not to scale.</text>
+</svg>
