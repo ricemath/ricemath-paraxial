@@ -46,6 +46,13 @@ use crate::error::{
 use crate::float::Float;
 use crate::types::{Image, RayMatrix};
 
+pub use crate::lens_u::{
+    abbe_number_propagate, abbe_number_u, achromat_powers_propagate, achromat_powers_u,
+    axial_colour_propagate, axial_colour_u, partial_dispersion_propagate, partial_dispersion_u,
+    thick_lens_focal_length_propagate, thick_lens_focal_length_u, thick_lens_matrix_propagate,
+    thick_lens_matrix_u, thin_lens_image_propagate, thin_lens_image_u,
+};
+
 /// Checks thick lens inputs in argument order before any computation.
 fn check_lens<T: Float>(c1: T, c2: T, thickness: T, n: T, n0: T) -> Result<(), Error> {
     check_finite("curvature_1", c1)?;

@@ -73,10 +73,13 @@ pub mod cavity;
 mod cavity_u;
 pub mod gaussian;
 mod gaussian_u;
+mod gaussian_u2;
 pub mod lens;
+mod lens_u;
 pub mod matrix;
 pub mod seidel;
 pub mod uncertain;
+mod uncertain_many;
 
 pub use error::Error;
 pub use float::Float;
