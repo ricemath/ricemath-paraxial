@@ -45,7 +45,7 @@ import runpy
 import xml.etree.ElementTree as ET
 page = Path('docs/pages/functions.md').read_text()
 plain = page.split('## In plain words\n', 1)[1]
-opening = plain.split('\n\n', 2)[1]
+opening = plain.strip().split('\n\n', 1)[0]
 assert len(re.findall(r'[.!?](?:\s|$)', opening)) <= 2
 for label in ('What you can do with it', 'Who uses it', 'Main topics'):
     section = plain.split('### ' + label + '\n', 1)[1].split('\n### ', 1)[0].split('\n## ', 1)[0]
