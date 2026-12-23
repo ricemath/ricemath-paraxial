@@ -49,7 +49,12 @@ static double quadratic_form(const double *grad, const double *s, const double *
     int j;
     for (i = 0; i < n; i++) {
         for (j = 0; j < n; j++) {
-            double r = (corr != NULL) ? corr[n * i + j] : (i == j ? 1.0 : 0.0);
+            double r = 0.0;
+            if (corr != NULL) {
+                r = corr[n * i + j];
+            } else if (i == j) {
+                r = 1.0;
+            }
             var += grad[i] * grad[j] * s[i] * s[j] * r;
         }
     }
