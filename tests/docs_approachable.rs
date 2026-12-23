@@ -7,7 +7,7 @@ use std::process::Command;
 
 #[test]
 fn public_functions_connect_plain_introductions_and_reading() {
-    let program = r####"
+    let program = r"
 from pathlib import Path
 import re
 import runpy
@@ -32,13 +32,13 @@ for path in sorted(Path('src').rglob('*.rs')):
         count += 1
 assert count > 0
 print(f'{count} public function introductions and reading sections checked')
-"####;
+";
     check(program);
 }
 
 #[test]
 fn overview_sections_and_accessible_drawings() {
-    let program = r####"
+    let program = r"
 from pathlib import Path
 import re
 import runpy
@@ -56,7 +56,7 @@ for label in ('What you can do with it', 'Who uses it', 'Main topics'):
 assert '## How the parts fit together\n' in page
 funcs = runpy.run_path('tools/check_pages.py')['public_functions']()
 for name in funcs:
-    section = page.split('### ' + name + '\n', 1)[1].split('\n### ', 1)[0].split('\n## ', 1)[0]
+    section = re.split(r'^#{2,3} ' + re.escape(name) + r'(?: [^\n]*)?\n', page, maxsplit=1, flags=re.M)[1].split('\n### ', 1)[0].split('\n## ', 1)[0]
     for label in ('In plain words', 'Inputs', 'Result', 'It fails when', 'Method', 'More detail', 'How it fits'):
         assert '**' + label + ':**' in section, (name, label)
     detail = section.split('**More detail:**', 1)[1].split('\n\n', 1)[0]
@@ -79,7 +79,7 @@ for alt, name in images:
             assert not attr.startswith('on'), (name, attr)
             assert attr != 'href' or value.startswith('#'), (name, value)
 print(f'{len(funcs)} function descriptions and {len(images)} accessible drawings checked')
-"####;
+";
     check(program);
 }
 
