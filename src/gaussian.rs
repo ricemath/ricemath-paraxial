@@ -50,6 +50,12 @@ use crate::error::{Error, check_finite, check_positive, fields, value};
 use crate::float::Float;
 use crate::types::Waist;
 
+pub use crate::gaussian_u::{
+    beam_radius_propagate, beam_radius_u, gouy_phase_propagate, gouy_phase_u,
+    rayleigh_range_propagate, rayleigh_range_u, wavefront_curvature_propagate,
+    wavefront_curvature_u,
+};
+
 /// Finds the distance over which a laser beam's radius grows by a factor of the square root of two from its narrowest point.
 /// Use it to set the distance scale of an ideal Gaussian beam.
 ///

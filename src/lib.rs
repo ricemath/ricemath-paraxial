@@ -72,6 +72,8 @@ pub mod gaussian;
 pub mod lens;
 pub mod matrix;
 pub mod seidel;
+pub mod uncertain;
+mod gaussian_u;
 
 pub use error::Error;
 pub use float::Float;
