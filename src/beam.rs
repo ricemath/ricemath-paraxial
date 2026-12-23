@@ -46,6 +46,7 @@
 use crate::error::{Error, check_matrix, check_positive, fields, invalid, no_value};
 use crate::float::Float;
 use crate::types::{Complex, RayMatrix, Waist};
+pub use crate::beam_u::*;
 
 // `(A q + B) / (C q + D)` by Smith's division, in the operation order of the module doc.
 fn q_law<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T>, Error> {

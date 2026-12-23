@@ -69,6 +69,7 @@ pub mod beam;
 pub mod cardinal;
 mod cardinal_u;
 pub mod cavity;
+mod beam_u;
 mod cavity_u;
 pub mod gaussian;
 mod gaussian_u;
