@@ -155,15 +155,18 @@ fn waist_core<T: Float>(
             let h2 = c.hypot(b).powi(2);
             let h4 = h2 * h2;
             let zr = b / h2;
-            let db = [-2.0 * b / w, 0.0, b / l, -b / n];
-            let dk = [0.0, 0.0, k / l, -k / n];
+            let (db0, db2, db3) = (-2.0 * b / w, b / l, -b / n);
             let a = (c * c - b * b) / h4;
-            let x = -2.0 * b * c / h4;
-            let dzr = db.map(|d| a * d).zip([0.0, x, 0.0, 0.0]).map(|(p, q)| p + q);
-            let dzq = db.map(|d| x * d).zip([0.0, -a, 0.0, 0.0]).map(|(p, q)| p + q);
-            let radius = dk
-                .zip(dzr)
-                .map(|(dki, dz)| (dki * zr + k * dz) / (2.0 * o[0]));
+            let g = -2.0 * b * c / h4;
+            let two_r = 2.0 * o[0];
+            let (dk2, dk3) = (k / l, -k / n);
+            let radius = [
+                k * (a * db0) / two_r,
+                k * g / two_r,
+                (dk2 * zr + k * (a * db2)) / two_r,
+                (dk3 * zr + k * (a * db3)) / two_r,
+            ];
+            let dzq = [g * db0, -a, g * db2, g * db3];
             [radius, dzq.map(|d| -d)]
         },
         waist_from_beam(x[0], x[1], x[2], x[3]).map(|w| [w.radius, w.position]),
