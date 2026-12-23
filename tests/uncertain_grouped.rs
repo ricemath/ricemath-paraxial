@@ -15,8 +15,8 @@ use ricemath_paraxial::matrix::{
     matrix_power, matrix_power_propagate, matrix_power_u, trace_ray, trace_ray_propagate,
     trace_ray_u,
 };
-use ricemath_paraxial::types::{Complex, Ray, RayMatrix};
 use ricemath_paraxial::uncertain::{Measured, UncertainError, WarningKind};
+use ricemath_paraxial::{Complex, Ray, RayMatrix};
 
 fn m(v: f64, s: f64) -> Measured<f64> {
     Measured::new(v, s).unwrap()
@@ -70,7 +70,7 @@ fn values_have_the_bits_of_the_plain_call() {
         Complex::new(m(0.4, 0.01), m(1.1, 0.01)),
     );
     let o = mode_overlap_u(q1, q2).unwrap();
-    let w = mode_overlap(Complex::new(0.1, 0.8), Complex::new(0.4, 1.1)).unwrap();
+    let w = mode_overlap(Complex::new(0.1_f64, 0.8), Complex::new(0.4, 1.1)).unwrap();
     assert_eq!(o.value.to_bits(), w.to_bits());
     let rq = round_trip_q_u(mat(A, 0.01)).unwrap();
     let w = round_trip_q(plain(A)).unwrap();
@@ -100,7 +100,7 @@ fn plain_errors_pass_through() {
         Err(UncertainError::Plain(_))
     ));
     assert!(matches!(
-        determinant_u(mat(A, -1.0)),
+        determinant_propagate(A, [-1.0, 0.0, 0.0, 0.0], None),
         Err(UncertainError::BadStdDev { .. })
     ));
 }
@@ -155,13 +155,15 @@ fn round_trip_b_zero_seam_from_both_sides() {
     }
     // far from it, on both signs of b, the value is available and the slope has the sign flip
     let pos =
-        round_trip_gouy_propagate([0.6, 1.2, -0.5, 0.4], [0.0, 0.01, 0.0, 0.0], None).unwrap();
+        round_trip_gouy_propagate([0.6_f64, 1.2, -0.5, 0.4], [0.0, 0.01, 0.0, 0.0], None).unwrap();
     let neg =
-        round_trip_gouy_propagate([0.6, -1.2, -0.5, 0.4], [0.0, 0.01, 0.0, 0.0], None).unwrap();
+        round_trip_gouy_propagate([0.6_f64, -1.2, -0.5, 0.4], [0.0, 0.01, 0.0, 0.0], None).unwrap();
     assert_eq!(pos.gradient[0].to_bits(), (-neg.gradient[0]).to_bits());
     // abs(b): the imaginary part of q has the slope of the sign of b
-    let qp = round_trip_q_propagate([0.6, 1.2, -0.5, 0.4], [0.0, 0.01, 0.0, 0.0], None).unwrap();
-    let qn = round_trip_q_propagate([0.6, -1.2, -0.5, 0.4], [0.0, 0.01, 0.0, 0.0], None).unwrap();
+    let qp = round_trip_q_propagate::<f64>([0.6_f64, 1.2, -0.5, 0.4], [0.0, 0.01, 0.0, 0.0], None)
+        .unwrap();
+    let qn = round_trip_q_propagate::<f64>([0.6_f64, -1.2, -0.5, 0.4], [0.0, 0.01, 0.0, 0.0], None)
+        .unwrap();
     assert_eq!(qp.gradient[1][1].to_bits(), (-qn.gradient[1][1]).to_bits());
     // linked inputs: b linked with a, the standard deviation of b alone decides the seam
     let mut c = [[0.0; 4]; 4];
@@ -206,7 +208,7 @@ fn imaginary_part_warns_near_zero() {
     let o = mode_overlap_u(ok, ok).unwrap();
     assert!(o.warning.is_none());
     // equal beams: the maximum, the clamp, slope 0
-    let p = mode_overlap_propagate([0.0, 1.0, 0.0, 1.0], [0.0; 4], None).unwrap();
+    let p = mode_overlap_propagate([0.0_f64, 1.0, 0.0, 1.0], [0.0; 4], None).unwrap();
     assert_eq!(p.output.value.to_bits(), 1.0_f64.to_bits());
     for g in p.gradient {
         assert!(g.abs() < 1e-15);
@@ -233,8 +235,8 @@ fn transform_q_pole_and_smith_switch() {
         let p = transform_q_propagate([1.0, 0.0, 1.0, dr - 0.5, 0.5, 1.0], [0.0; 6], None).unwrap();
         assert!(p.gradient[0].iter().all(|g| g.is_finite()));
     }
-    let lo = transform_q_propagate([1.0, 0.0, 1.0, 0.4999, 0.5, 1.0], [0.0; 6], None).unwrap();
-    let hi = transform_q_propagate([1.0, 0.0, 1.0, 0.5001, 0.5, 1.0], [0.0; 6], None).unwrap();
+    let lo = transform_q_propagate([1.0_f64, 0.0, 1.0, 0.4999, 0.5, 1.0], [0.0; 6], None).unwrap();
+    let hi = transform_q_propagate([1.0_f64, 0.0, 1.0, 0.5001, 0.5, 1.0], [0.0; 6], None).unwrap();
     for (a, b) in lo.gradient[1].iter().zip(hi.gradient[1]) {
         assert!((a - b).abs() < 1e-3);
     }

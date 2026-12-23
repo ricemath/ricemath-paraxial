@@ -250,7 +250,7 @@ fn matrix_pair<T: Float>(m: RayMatrix<Measured<T>>) -> [Measured<T>; 4] {
 /// # Examples
 /// ```
 /// use ricemath_paraxial::beam::transform_q_u;
-/// use ricemath_paraxial::types::{Complex, RayMatrix};
+/// use ricemath_paraxial::{Complex, RayMatrix};
 /// use ricemath_paraxial::uncertain::Measured;
 /// let e = |v: f64| Measured::new(v, 0.0).unwrap();
 /// let m = RayMatrix::new(e(1.0), e(1.0), e(0.0), e(1.0));
@@ -312,7 +312,7 @@ pub fn transform_q_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_paraxial::beam::mode_overlap_u;
-/// use ricemath_paraxial::types::Complex;
+/// use ricemath_paraxial::Complex;
 /// use ricemath_paraxial::uncertain::Measured;
 /// let e = |v: f64| Measured::new(v, 0.01).unwrap();
 /// let r = mode_overlap_u(Complex::new(e(0.0), e(1.0)), Complex::new(e(0.5), e(1.0))).unwrap();
@@ -372,7 +372,7 @@ pub fn mode_overlap_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_paraxial::cavity::round_trip_q_u;
-/// use ricemath_paraxial::types::RayMatrix;
+/// use ricemath_paraxial::RayMatrix;
 /// use ricemath_paraxial::uncertain::Measured;
 /// let e = |v: f64| Measured::new(v, 0.0).unwrap();
 /// let r = round_trip_q_u(RayMatrix::new(e(0.5), e(1.0), e(-0.5), e(0.5))).unwrap();
@@ -430,7 +430,7 @@ pub fn round_trip_q_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_paraxial::cavity::round_trip_gouy_u;
-/// use ricemath_paraxial::types::RayMatrix;
+/// use ricemath_paraxial::RayMatrix;
 /// use ricemath_paraxial::uncertain::Measured;
 /// let e = |v: f64| Measured::new(v, 0.0).unwrap();
 /// let r = round_trip_gouy_u(RayMatrix::new(e(0.5), e(1.0), e(-0.5), e(0.5))).unwrap();
@@ -488,7 +488,7 @@ pub fn round_trip_gouy_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_paraxial::cavity::round_trip_stability_u;
-/// use ricemath_paraxial::types::RayMatrix;
+/// use ricemath_paraxial::RayMatrix;
 /// use ricemath_paraxial::uncertain::Measured;
 /// let e = |v: f64| Measured::new(v, 0.0).unwrap();
 /// let r = round_trip_stability_u(RayMatrix::new(e(0.5), e(1.0), e(-0.5), e(0.5))).unwrap();

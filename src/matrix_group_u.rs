@@ -196,7 +196,7 @@ fn join8<T: Float>(a: ([T; 4], [T; 4]), b: ([T; 4], [T; 4])) -> ([T; 8], [T; 8])
 /// # Examples
 /// ```
 /// use ricemath_paraxial::matrix::compose_u;
-/// use ricemath_paraxial::types::RayMatrix;
+/// use ricemath_paraxial::RayMatrix;
 /// use ricemath_paraxial::uncertain::Measured;
 /// let m = |a: f64, b: f64, c: f64, d: f64| {
 ///     let e = |v: f64| Measured::new(v, 0.0).unwrap();
@@ -259,7 +259,7 @@ pub fn compose_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_paraxial::matrix::determinant_u;
-/// use ricemath_paraxial::types::RayMatrix;
+/// use ricemath_paraxial::RayMatrix;
 /// use ricemath_paraxial::uncertain::Measured;
 /// let e = |v: f64| Measured::new(v, 0.1).unwrap();
 /// let r = determinant_u(RayMatrix::new(e(1.0), e(2.0), e(3.0), e(4.0))).unwrap();
@@ -314,7 +314,7 @@ pub fn determinant_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_paraxial::matrix::trace_ray_u;
-/// use ricemath_paraxial::types::{Ray, RayMatrix};
+/// use ricemath_paraxial::{Ray, RayMatrix};
 /// use ricemath_paraxial::uncertain::Measured;
 /// let e = |v: f64| Measured::new(v, 0.1).unwrap();
 /// let m = RayMatrix::new(e(1.0), e(2.0), e(3.0), e(4.0));
@@ -373,7 +373,7 @@ pub fn trace_ray_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_paraxial::matrix::matrix_power_u;
-/// use ricemath_paraxial::types::RayMatrix;
+/// use ricemath_paraxial::RayMatrix;
 /// use ricemath_paraxial::uncertain::Measured;
 /// let e = |v: f64| Measured::new(v, 0.1).unwrap();
 /// let r = matrix_power_u(RayMatrix::new(e(1.0), e(1.0), e(0.0), e(1.0)), 3).unwrap();
