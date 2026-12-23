@@ -56,7 +56,7 @@ typedef struct rm_measured_out_f32 { float value; float std_dev; int32_t note; }
 #[test]
 fn plain_header_has_no_uncertainty_names() {
     let plain = read("capi/include/ricemath_paraxial.h");
-    assert!(!plain.is_empty());
+    assert_ne!(plain, "");
     for name in [
         "rm_measured",
         "RICEMATH_MEASURED",
@@ -102,7 +102,7 @@ return (o.value == 1.5 && g.std_dev == 0.25f && o.note == 0) ? 0 : 1; }}\n"
         std::fs::write(&other_path, &other).unwrap();
         // The probe includes other.h by an include folder of its own.
         for (compiler, standard) in [("cc", "-std=c99"), ("c++", "-std=c++11")] {
-            let source = format!("{body}");
+            let source = body.to_string();
             let dir_flag = dir.display();
             let source = source.replace("\"other.h\"", &format!("\"{dir_flag}/other.h\""));
             let result = build(
