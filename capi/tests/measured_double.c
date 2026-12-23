@@ -88,7 +88,7 @@ static void atomic_errors(void) {
 
 /* Given a nominal value within two std_dev of its limit, then status is 0 and the note names the input. */
 static void warnings(void) {
-    rm_measured w = {1e-3, 1e-5}, l = {1e-6, 0.0}, n = {1.0, 0.4};
+    rm_measured w = {1e-3, 1e-5}, l = {1e-6, 0.0}, n = {1.0, 0.6};
     rm_measured_out out;
     rm_paraxial_error_detail d;
     CHECK(rm_paraxial_rayleigh_range_u(w, l, n, &out, &d) == 0);
