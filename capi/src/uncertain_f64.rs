@@ -254,7 +254,7 @@ macro_rules! measured_export {
         $doc:literal, $uname:ident, $pname:ident, $ufn:path, $pfn:path,
         args($($arg:ident: $aty:ty),*), ints($($iarg:ident: $ity:ty),*), call[$($kind:tt)*],
         names[$($name:literal),+], n $n:literal, m $m:literal,
-        outs($($out:ident: $count:literal),+), adapt $adapt:tt
+        outs($($out:ident: $count:literal),+), adapt $($adapt:tt)+
     ) => {
         #[doc = $doc]
         ///
@@ -286,7 +286,7 @@ macro_rules! measured_export {
                 check_std(&s, &NAMES)?;
                 let ms = measured(&x, &s);
                 let r = guard(|| call_args!($ufn, ms, 0, (), ($($iarg),*); $($kind)*), &NAMES)?;
-                let fields: [Field<f64>; $m] = adapt_u!($adapt, r);
+                let fields: [Field<f64>; $m] = adapt_u!($($adapt)+, r);
                 let mut rendered = [RmMeasuredOut { value: 0.0, std_dev: 0.0, note: 0 }; $m];
                 for (o, f) in rendered.iter_mut().zip(&fields) {
                     *o = render(f, &NAMES, &s);
@@ -330,7 +330,7 @@ macro_rules! measured_export {
                     Some(unsafe { read_corr::<$n>(corr) })
                 };
                 let r = guard(|| $pfn(x, s, c $(, $iarg)*), &NAMES)?;
-                let (fields, grad): ([Field<f64>; $m], [[f64; $n]; $m]) = adapt_p!($adapt, r);
+                let (fields, grad): ([Field<f64>; $m], [[f64; $n]; $m]) = adapt_p!($($adapt)+, r);
                 let mut rendered = [RmMeasuredOut { value: 0.0, std_dev: 0.0, note: 0 }; $m];
                 for (o, f) in rendered.iter_mut().zip(&fields) {
                     *o = render(f, &NAMES, &s);
