@@ -24,5 +24,7 @@ func ExampleRayleighRangeU() {
 	// docs-u:end
 
 	// Output:
-	// PLACEHOLDER
+	// plain: 7.444532354
+	// same bits: true
+	// relative std dev: 0.020000
 }

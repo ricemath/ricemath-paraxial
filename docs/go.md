@@ -75,6 +75,43 @@ field: distance; reason: must be finite
 error: invalid input distance: must be finite
 ```
 
+## Optional uncertainty
+
+Every in-scope function has an optional twin with the suffix `U`.
+The twin takes `Measured` inputs, a value with a standard deviation, and returns a `Result`.
+Use `Exact` for an input with no standard deviation.
+The plain calls do not change: their signatures and results stay the same.
+
+| Plain call | Call with uncertainty |
+| --- | --- |
+| `RayleighRange(w, l, n)` returns `(T, error)` | `RayleighRangeU(w, l, n)` returns `(Result[T], error)` |
+
+The nominal `Value` of the `U` call has the same bits as the plain result.
+`StdDev` holds the standard deviation, and `Gradient` holds the partial derivatives.
+The `Propagate` functions take slices and an optional correlation matrix.
+
+```go
+plain, err := paraxial.RayleighRange(1e-3, 633e-9, 1.5)
+if err != nil {
+	panic(err)
+}
+waist := paraxial.Measured[float64]{Value: 1e-3, StdDev: 1e-5}
+u, err := paraxial.RayleighRangeU(waist, paraxial.Exact(633e-9), paraxial.Exact(1.5))
+if err != nil {
+	panic(err)
+}
+fmt.Printf("plain: %.10g\n", plain)
+fmt.Printf("same bits: %t\n", math.Float64bits(plain) == math.Float64bits(u.Value))
+fmt.Printf("relative std dev: %.6f\n", u.StdDev/u.Value)
+```
+
+<!-- expected output of go/example_uncertain_test.go -->
+```text
+plain: 7.444532354
+same bits: true
+relative std dev: 0.020000
+```
+
 ## Optional C library
 
 The package `ricemath.com/paraxial/cgo` calls the Rust library through C.
