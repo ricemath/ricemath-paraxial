@@ -18,6 +18,9 @@ pub struct PropagatedMany<T, const N: usize, const M: usize> {
     pub gradient: [[T; N]; M],
 }
 
+/// A pole quantity: its value and gradient.
+pub(crate) type PoleFn<const N: usize> = fn([f64; N]) -> (f64, [f64; N]);
+
 /// How a function with `N` real inputs and `M` outputs is calculated.
 pub(crate) struct Spec<const N: usize, const M: usize> {
     pub names: [&'static str; N],
@@ -26,7 +29,7 @@ pub(crate) struct Spec<const N: usize, const M: usize> {
     /// The edge of the range of each input with `positive`.
     pub edge: [f64; N],
     /// A quantity whose zero is a pole of the outputs: its value and gradient from the inputs.
-    pub pole: Option<fn([f64; N]) -> (f64, [f64; N])>,
+    pub pole: Option<PoleFn<N>>,
 }
 
 /// Run a function with several outputs for the `_u` and `_propagate` forms.
