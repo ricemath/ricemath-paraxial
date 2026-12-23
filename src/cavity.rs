@@ -50,6 +50,8 @@
 //! The textbook forms fail the fixture bounds: with `c1 = c2 = 1e-9` and `L = 1` the term
 //! `1 - g1 g2` loses half of the `f64` digits, and `acos(sqrt(g1 g2))` near 1 loses more.
 
+pub use crate::cardinal_u::{g_parameter_propagate, g_parameter_u};
+pub use crate::cavity_u::*;
 use crate::error::{Error, check_finite, check_positive, fields, no_value, value};
 use crate::float::Float;
 use crate::types::{Complex, RayMatrix, Waist};
