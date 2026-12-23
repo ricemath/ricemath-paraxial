@@ -16,6 +16,40 @@ fn missing(pins: &str, current: &str) -> Vec<String> {
         .collect()
 }
 
+// The scope and bit baseline describe plain functions. New uncertainty forms are
+// tested separately; the pinned signature comparison above still sees all entries.
+fn is_plain_signature(line: &str) -> bool {
+    let Some(qualified) = line
+        .strip_prefix("rust ")
+        .and_then(|s| s.split_whitespace().next())
+    else {
+        return false;
+    };
+    !qualified.starts_with("uncertain::")
+        && !qualified.ends_with("_u")
+        && !qualified.ends_with("_propagate")
+}
+
+/// Given plain and uncertainty signatures, when classified, then only plain calls need plain pins.
+#[test]
+fn plain_baseline_excludes_only_uncertainty_forms() {
+    assert!(is_plain_signature(
+        "rust gaussian::rayleigh_range pub fn rayleigh_range"
+    ));
+    assert!(is_plain_signature(
+        "rust gaussian::new_plain_function pub fn new_plain_function"
+    ));
+    assert!(is_plain_signature("rust RayMatrix::new pub const fn new"));
+    assert!(!is_plain_signature(
+        "rust gaussian_u::rayleigh_range_u pub fn rayleigh_range_u"
+    ));
+    assert!(!is_plain_signature(
+        "rust gaussian_u::rayleigh_range_propagate pub fn rayleigh_range_propagate"
+    ));
+    assert!(!is_plain_signature("rust uncertain::new pub fn new"));
+    assert!(!is_plain_signature("export gaussian::rayleigh_range"));
+}
+
 /// Given existing pins, when a signature or bit changes, then the function is named.
 #[test]
 fn plain_api_unchanged() {
@@ -69,7 +103,7 @@ fn uncertainty_scope_covers_public_functions() {
     .unwrap_or_default();
     for line in plain_support::signatures()
         .lines()
-        .filter(|s| s.starts_with("rust "))
+        .filter(|s| is_plain_signature(s))
     {
         let name = line.split_whitespace().nth(1).unwrap_or_default();
         let marker = format!("| `{name}` | ");
@@ -87,7 +121,7 @@ fn snapshot_has_three_points_per_scalar_and_precision() {
     let pins = include_str!("data/plain_api.txt");
     for line in plain_support::signatures()
         .lines()
-        .filter(|s| s.starts_with("rust "))
+        .filter(|s| is_plain_signature(s))
     {
         let qualified = line.split_whitespace().nth(1).unwrap_or_default();
         if qualified.starts_with("Float::")
