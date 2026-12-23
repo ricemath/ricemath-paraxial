@@ -1,6 +1,8 @@
 //! A private value with its exact derivatives with respect to `N` inputs (forward mode). It is used
 //! by the `_u` forms whose formula has many steps. A comparison is made on `v` by the caller.
 
+use crate::float::Float;
+
 /// A value `v` and its derivatives `d` with respect to the `N` inputs.
 #[derive(Clone, Copy)]
 pub(crate) struct Dual<const N: usize> {
