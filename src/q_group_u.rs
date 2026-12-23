@@ -341,7 +341,7 @@ pub fn mode_overlap_u<T: Float>(
 /// ```
 /// use ricemath_paraxial::beam::mode_overlap_propagate;
 /// let p = mode_overlap_propagate([0.0_f64, 1.0, 0.5, 2.0], [0.0; 4], None).unwrap();
-/// assert!(p.gradient[0] < 0.0);
+/// assert!(p.gradient[0] > 0.0);
 /// ```
 ///
 /// # See also

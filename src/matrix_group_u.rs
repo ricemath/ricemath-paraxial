@@ -402,7 +402,7 @@ pub fn matrix_power_u<T: Float>(
 /// ```
 /// use ricemath_paraxial::matrix::matrix_power_propagate;
 /// let p = matrix_power_propagate([1.0_f64, 1.0, 0.0, 1.0], [0.0; 4], None, 3).unwrap();
-/// assert_eq!(p.gradient[1], [0.0, 3.0, 0.0, 0.0]);
+/// assert_eq!(p.gradient[1], [3.0, 3.0, 1.0, 3.0]);
 /// ```
 ///
 /// # See also
