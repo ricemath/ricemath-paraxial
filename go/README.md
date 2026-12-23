@@ -987,7 +987,7 @@ fmt.Printf("%.6g\n", g)
 
 ### `RayleighRangeU`
 
-**In plain words:** Gives the Rayleigh range of `RayleighRange` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func RayleighRangeU[T Float](waistRadius, wavelength, index Measured[T]) (Result[T], error)`
 
@@ -1021,7 +1021,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `RayleighRangePropagate`
 
-**In plain words:** Gives the Rayleigh range of `RayleighRange` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func RayleighRangePropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -1055,7 +1055,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `BeamRadiusU`
 
-**In plain words:** Gives the beam radius of `BeamRadius` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`beam_radius`](#beam_radius); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func BeamRadiusU[T Float](waistRadius, rayleighRange, z Measured[T]) (Result[T], error)`
 
@@ -1089,7 +1089,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `BeamRadiusPropagate`
 
-**In plain words:** Gives the beam radius of `BeamRadius` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`beam_radius`](#beam_radius); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func BeamRadiusPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -1123,7 +1123,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `WavefrontCurvatureU`
 
-**In plain words:** Gives the wave front curvature of `WavefrontCurvature` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`wavefront_curvature`](#wavefront_curvature); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func WavefrontCurvatureU[T Float](rayleighRange, z Measured[T]) (Result[T], error)`
 
@@ -1156,7 +1156,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `WavefrontCurvaturePropagate`
 
-**In plain words:** Gives the wave front curvature of `WavefrontCurvature` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`wavefront_curvature`](#wavefront_curvature); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func WavefrontCurvaturePropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -1190,7 +1190,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `GouyPhaseU`
 
-**In plain words:** Gives the Gouy phase in radians of `GouyPhase` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`gouy_phase`](#gouy_phase); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func GouyPhaseU[T Float](rayleighRange, z Measured[T]) (Result[T], error)`
 
@@ -1223,7 +1223,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `GouyPhasePropagate`
 
-**In plain words:** Gives the Gouy phase in radians of `GouyPhase` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`gouy_phase`](#gouy_phase); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func GouyPhasePropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -1257,7 +1257,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `DivergenceHalfAngleU`
 
-**In plain words:** Gives the half angle in radians of `DivergenceHalfAngle` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`divergence_half_angle`](#divergence_half_angle); it gives the half angle of the beam spread and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func DivergenceHalfAngleU[T Float](waistRadius, wavelength, index Measured[T]) (Result[T], error)`
 
@@ -1291,7 +1291,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `DivergenceHalfAnglePropagate`
 
-**In plain words:** Gives the half angle in radians of `DivergenceHalfAngle` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`divergence_half_angle`](#divergence_half_angle); it gives the half angle of the beam spread and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func DivergenceHalfAnglePropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -1325,7 +1325,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `RayleighRangeM2U`
 
-**In plain words:** Gives the Rayleigh range of `RayleighRangeM2` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`rayleigh_range_m2`](#rayleigh_range_m2); it gives the Rayleigh range of a real beam and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func RayleighRangeM2U[T Float](waistRadius, wavelength, index, m2 Measured[T]) (Result[T], error)`
 
@@ -1360,7 +1360,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `RayleighRangeM2Propagate`
 
-**In plain words:** Gives the Rayleigh range of `RayleighRangeM2` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`rayleigh_range_m2`](#rayleigh_range_m2); it gives the Rayleigh range of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func RayleighRangeM2Propagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -1394,7 +1394,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `DivergenceHalfAngleM2U`
 
-**In plain words:** Gives the half angle in radians of `DivergenceHalfAngleM2` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`divergence_half_angle_m2`](#divergence_half_angle_m2); it gives the half angle of a real beam and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func DivergenceHalfAngleM2U[T Float](waistRadius, wavelength, index, m2 Measured[T]) (Result[T], error)`
 
@@ -1429,7 +1429,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `DivergenceHalfAngleM2Propagate`
 
-**In plain words:** Gives the half angle in radians of `DivergenceHalfAngleM2` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`divergence_half_angle_m2`](#divergence_half_angle_m2); it gives the half angle of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func DivergenceHalfAngleM2Propagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -1463,7 +1463,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `GouyPhaseHermiteGaussU`
 
-**In plain words:** Gives the Gouy phase in radians of `GouyPhaseHermiteGauss` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss); it gives the Gouy phase of a Hermite-Gauss mode and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func GouyPhaseHermiteGaussU[T Float](rayleighRange, z Measured[T], m, n uint32) (Result[T], error)`
 
@@ -1498,7 +1498,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `GouyPhaseHermiteGaussPropagate`
 
-**In plain words:** Gives the Gouy phase in radians of `GouyPhaseHermiteGauss` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss); it gives the Gouy phase of a Hermite-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func GouyPhaseHermiteGaussPropagate[T Float](values, stdDevs []T, corr [][]T, m, n uint32) (Result[T], error)`
 
@@ -1534,7 +1534,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `GouyPhaseLaguerreGaussU`
 
-**In plain words:** Gives the Gouy phase in radians of `GouyPhaseLaguerreGauss` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss); it gives the Gouy phase of a Laguerre-Gauss mode and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func GouyPhaseLaguerreGaussU[T Float](rayleighRange, z Measured[T], p uint32, l int32) (Result[T], error)`
 
@@ -1569,7 +1569,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `GouyPhaseLaguerreGaussPropagate`
 
-**In plain words:** Gives the Gouy phase in radians of `GouyPhaseLaguerreGauss` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss); it gives the Gouy phase of a Laguerre-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func GouyPhaseLaguerreGaussPropagate[T Float](values, stdDevs []T, corr [][]T, p uint32, l int32) (Result[T], error)`
 
@@ -1605,7 +1605,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `WaistFromBeamU`
 
-**In plain words:** Gives the radius and the position of the waist of `WaistFromBeam` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`waist_from_beam`](#waist_from_beam); it gives the waist radius and its position, as two outputs and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func WaistFromBeamU[T Float](beamRadius, curvature, wavelength, index Measured[T]) (WaistResult[T], error)`
 
@@ -1640,7 +1640,7 @@ fmt.Printf("%.6g %.6g %.6g %.6g\n", r.Radius.Value, r.Radius.StdDev, r.Position.
 
 ### `WaistFromBeamPropagate`
 
-**In plain words:** Gives the radius and the position of the waist of `WaistFromBeam` together with its uncertainty. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`waist_from_beam`](#waist_from_beam); it gives the waist radius and its position, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func WaistFromBeamPropagate[T Float](values, stdDevs []T, corr [][]T) (WaistResult[T], error)`
 
