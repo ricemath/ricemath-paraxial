@@ -18,16 +18,16 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 
 /// A value with its partial derivatives with respect to the `N` inputs.
 #[derive(Clone, Copy)]
-struct D<const N: usize> {
-    v: f64,
-    g: [f64; N],
+pub(crate) struct D<const N: usize> {
+    pub(crate) v: f64,
+    pub(crate) g: [f64; N],
 }
 
 impl<const N: usize> D<N> {
-    fn constant(v: f64) -> Self {
+    pub(crate) fn constant(v: f64) -> Self {
         Self { v, g: [0.0; N] }
     }
-    fn input(v: f64, i: usize) -> Self {
+    pub(crate) fn input(v: f64, i: usize) -> Self {
         let mut g = [0.0; N];
         if let Some(x) = g.get_mut(i) {
             *x = 1.0;
@@ -46,6 +46,23 @@ impl<const N: usize> D<N> {
         Self {
             v: x / y,
             g: self.zip(o, |a, b| (a * y - x * b) / (y * y)),
+        }
+    }
+    pub(crate) fn sqrt(self) -> Self {
+        let r = self.v.sqrt();
+        Self {
+            v: r,
+            g: self.g.map(|a| a / (2.0 * r)),
+        }
+    }
+    pub(crate) fn abs(self) -> Self {
+        if self.v < 0.0 { -self } else { self }
+    }
+    pub(crate) fn atan2(self, x: Self) -> Self {
+        let d = x.v * x.v + self.v * self.v;
+        Self {
+            v: self.v.atan2(x.v),
+            g: self.zip(x, |dy, dx| (x.v * dy - self.v * dx) / d),
         }
     }
     fn zip(self, o: Self, f: impl Fn(f64, f64) -> f64) -> [f64; N] {
@@ -98,7 +115,7 @@ impl<const N: usize> Neg for D<N> {
 }
 
 /// The inputs as derivative numbers, in order.
-fn inputs<const N: usize>(v: [f64; N]) -> [D<N>; N] {
+pub(crate) fn inputs<const N: usize>(v: [f64; N]) -> [D<N>; N] {
     let mut out = [D::constant(0.0); N];
     for (i, (o, x)) in out.iter_mut().zip(v).enumerate() {
         *o = D::input(x, i);
@@ -107,18 +124,18 @@ fn inputs<const N: usize>(v: [f64; N]) -> [D<N>; N] {
 }
 
 /// The shared data of the outputs of one call.
-struct Ctx<'a, const N: usize> {
-    x: [f64; N],
-    u: [f64; N],
-    positive: [bool; N],
-    names: [&'static str; N],
-    r: Option<&'a [[f64; N]; N]>,
-    full: bool,
+pub(crate) struct Ctx<'a, const N: usize> {
+    pub(crate) x: [f64; N],
+    pub(crate) u: [f64; N],
+    pub(crate) positive: [bool; N],
+    pub(crate) names: [&'static str; N],
+    pub(crate) r: Option<&'a [[f64; N]; N]>,
+    pub(crate) full: bool,
 }
 
 impl<const N: usize> Ctx<'_, N> {
     /// One output: from its plain value and its derivative number to a result.
-    fn one<T: Float>(&self, value: T, d: D<N>) -> PropagatedField<T, N> {
+    pub(crate) fn one<T: Float>(&self, value: T, d: D<N>) -> PropagatedField<T, N> {
         finish(
             &Call {
                 value,
@@ -140,13 +157,13 @@ impl<const N: usize> Ctx<'_, N> {
     }
 }
 
-fn field<T: Float, const N: usize>(p: PropagatedField<T, N>) -> Field<T> {
+pub(crate) fn field<T: Float, const N: usize>(p: PropagatedField<T, N>) -> Field<T> {
     p.map(|p| p.output)
 }
 
-type Checked<const N: usize> = ([f64; N], Option<[[f64; N]; N]>);
+pub(crate) type Checked<const N: usize> = ([f64; N], Option<[[f64; N]; N]>);
 
-fn checked<T: Float, const N: usize>(
+pub(crate) fn checked<T: Float, const N: usize>(
     s: [T; N],
     names: [&'static str; N],
     correlation: Option<&[[T; N]; N]>,
@@ -159,7 +176,7 @@ fn checked<T: Float, const N: usize>(
     Ok((u, r))
 }
 
-fn split<T: Float, const N: usize>(m: [Measured<T>; N]) -> ([T; N], [T; N]) {
+pub(crate) fn split<T: Float, const N: usize>(m: [Measured<T>; N]) -> ([T; N], [T; N]) {
     (m.map(|input| input.value()), m.map(|input| input.std_dev()))
 }
 
