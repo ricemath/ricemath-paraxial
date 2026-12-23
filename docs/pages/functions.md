@@ -4,42 +4,91 @@
 
 ## In plain words
 
-This library does the maths of light that travels close to a straight line through lenses and mirrors.
-It tells you where a lens makes an image.
-It tells you how wide a laser beam is at a given distance.
-It tells you if a laser cavity (two mirrors that face each other) can hold a steady beam.
-People who design cameras, telescopes, lasers and lab set-ups use this kind of maths.
-For example, you have a lens with a focal length of 0.1 metres and an object 0.2 metres in front of it.
-The function `thin_lens_image` tells you where the image forms and how big it is.
-Each function takes plain numbers and gives back a number or a clear error.
+This library works out where light goes when it passes through lenses and mirrors.
+It also works out how a laser beam grows and shrinks.
+You give it plain numbers, such as distances and focal lengths. It gives back numbers.
+It handles light that stays close to a straight line, the <abbr title="Light rays that stay close to the main line of the system and make only small angles with it.">paraxial</abbr> case.
+
+### What you can do with it
+
+- Find where a lens makes an image and how large it is: [`thin_lens_image`](#thin_lens_image).
+- Join lenses and gaps into one system and follow a ray through it: [`system_matrix`](#system_matrix) and [`trace_ray`](#trace_ray).
+- Find how long a laser focus stays narrow: [`rayleigh_range`](#rayleigh_range).
+- Find the beam size at a given distance from the focus: [`beam_radius`](#beam_radius).
+- Check if two mirrors can hold a steady beam: [`round_trip_stability`](#round_trip_stability).
+- Find the focal points of a thick lens or a lens system: [`cardinal_points`](#cardinal_points).
+- Rate the main image errors of a lens: [`system_seidel`](#system_seidel).
+
+### Who uses it
+
+- Camera and telescope designers place lenses so that the image is sharp.
+- Laser engineers shape a beam and match it to a cavity or a fibre.
+- Lab teams plan a bench set-up with lenses and mirrors.
+- Students check their hand work in optics courses.
+
+### Main topics
+
+- [Ray matrices](#ray-matrices): small tables of numbers that describe each lens, mirror and gap.
+- [Gaussian beams](#gaussian-beams): the size, spread and phase of a laser beam.
+- [Beams through systems](#beams-through-systems): how a laser beam changes after lenses, and how to match two beams.
+- [Cavities](#cavities): when two mirrors hold a steady beam, and how wide it is on the mirrors.
+- [Lenses](#lenses): thick lens matrices, image position, and colour errors.
+- [Focal, principal and nodal points](#focal-principal-and-nodal-points): the key places that act like a thin lens for a thick system.
+- [Seidel aberrations](#seidel-aberrations): five numbers that rate the main image errors.
+
+### A short worked example
+
+A lens has a focal length of 0.1 metres. An object stands 0.2 metres in front of it.
+Call `thin_lens_image(0.1, 0.2)`. The image forms 0.2 metres behind the lens, with magnification -1.
+The image is as big as the object and upside down.
+Check: 1/0.1 - 1/0.2 = 5, so the image distance is 1/5 = 0.2 metres.
 
 ## Words to know
 
-- **Paraxial:** describes light rays that stay close to the main line of the system and make only small angles with it.
-- **Optical axis:** the straight line through the centre of the lenses and mirrors.
-- **Ray:** one line of light. Here it has a height above the axis and a slope.
+Many terms link to the English Wikipedia article for further reading. The links are reading aids only. They are not sources of the facts in this guide.
+
+- **[Paraxial](https://en.wikipedia.org/wiki/Paraxial_approximation):** describes light rays that stay close to the main line of the system and make only small angles with it.
+- **[Optical axis](https://en.wikipedia.org/wiki/Optical_axis):** the straight line through the centre of the lenses and mirrors.
+- **[Ray](https://en.wikipedia.org/wiki/Ray_(optics)):** one line of light. Here it has a height above the axis and a slope.
 - **Slope:** the angle of a ray to the axis, in radians. For small angles it is nearly the same as the angle itself.
-- **Radian:** a unit of angle. A half turn is about 3.14159 radians.
-- **Ray matrix (ABCD matrix):** a table of four numbers that tells how an optical part changes the height and slope of a ray.
-- **Focal length:** the distance from a lens to the point where parallel light meets.
+- **[Radian](https://en.wikipedia.org/wiki/Radian):** a unit of angle. A half turn is about 3.14159 radians.
+- **[Ray matrix (ABCD matrix)](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis):** a table of four numbers that tells how an optical part changes the height and slope of a ray.
+- **[Focal length](https://en.wikipedia.org/wiki/Focal_length):** the distance from a lens to the point where parallel light meets.
 - **Curvature:** one divided by the radius of a curved surface. A flat surface has curvature 0.
-- **Refractive index:** a number that tells how much a material slows light. Vacuum has index 1.
-- **Wavelength:** the distance between two crests of a light wave. This library uses the wavelength in vacuum.
-- **Gaussian beam:** a laser beam whose brightness is highest in the middle and falls off smoothly to the sides.
+- **[Refractive index](https://en.wikipedia.org/wiki/Refractive_index):** a number that tells how much a material slows light. Vacuum has index 1.
+- **[Wavelength](https://en.wikipedia.org/wiki/Wavelength):** the distance between two crests of a light wave. This library uses the wavelength in vacuum.
+- **[Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam):** a laser beam whose brightness is highest in the middle and falls off smoothly to the sides.
 - **Waist:** the narrowest place of a beam.
 - **Beam radius:** the distance from the beam centre to where the brightness falls to 1/e^2 (about 13.5 percent) of its centre value.
-- **Rayleigh range:** the distance from the waist over which the beam area doubles.
+- **[Rayleigh range](https://en.wikipedia.org/wiki/Rayleigh_length):** the distance from the waist over which the beam area doubles.
 - **Divergence:** the angle at which a beam spreads out far from its waist.
 - **Wavefront curvature:** how much the surface of equal phase of the beam bends at one place.
-- **Gouy phase:** an extra phase shift that a beam gets when it passes through its waist.
+- **[Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase):** an extra phase shift that a beam gets when it passes through its waist.
 - **q parameter:** one complex number that holds both the position and the size of a beam.
-- **M squared (M2):** a number, 1 or more, that tells how far a real beam is from an ideal Gaussian beam.
-- **Cavity:** a space between two mirrors that traps light.
+- **[M squared (M2)](https://en.wikipedia.org/wiki/M_squared):** a number, 1 or more, that tells how far a real beam is from an ideal Gaussian beam.
+- **[Cavity](https://en.wikipedia.org/wiki/Optical_cavity):** a space between two mirrors that traps light.
 - **Stable cavity:** a cavity that holds a steady beam. The g parameters tell if it is stable.
-- **Principal points and nodal points:** special places on the axis that let you treat a thick system as a thin lens.
-- **Abbe number:** a number that tells how much the index of a glass changes with colour.
-- **Seidel sums:** five numbers that tell how large the main image errors (aberrations) of an optical surface are.
-- **Aberration:** an error that makes an image blurred or bent.
+- **[Principal points and nodal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics)):** special places on the axis that let you treat a thick system as a thin lens.
+- **[Abbe number](https://en.wikipedia.org/wiki/Abbe_number):** a number that tells how much the index of a glass changes with colour.
+- **[Seidel sums](https://en.wikipedia.org/wiki/Optical_aberration):** five numbers that tell how large the main image errors (aberrations) of an optical surface are.
+- **[Aberration](https://en.wikipedia.org/wiki/Optical_aberration):** an error that makes an image blurred or bent.
+- **[Thin lens](https://en.wikipedia.org/wiki/Thin_lens):** a lens whose thickness is so small that it does not matter.
+- **[Magnification](https://en.wikipedia.org/wiki/Magnification):** the image size divided by the object size. A negative value means the image is upside down.
+
+## How the parts fit together
+
+![Flow from part matrices to a system matrix, then to rays, key points and beams](../images/call-flow.svg)
+
+- Start with a matrix for each part: `propagation`, `thin_lens`, `curved_mirror`, `curved_interface`, `grin_medium` and `thick_lens_matrix`.
+- Join the parts with `system_matrix`. Use `compose` for two parts and `matrix_power` for a part that repeats.
+- Feed the system matrix to `trace_ray` to follow one ray. Feed it to `cardinal_points` to find the key places, then to `system_image` for an image.
+- For one thin lens, skip the matrices and call `thin_lens_image`.
+- For a real ray at a large angle, use `real_refract` and `real_transfer` instead of the matrix.
+- For a laser beam, start with `rayleigh_range`, `beam_radius`, `wavefront_curvature` and `divergence_half_angle`. Use the `_m2` versions for a real beam.
+- Pass the system matrix to `transform_q` or `waist_after_system` to follow the beam. Use `mode_overlap` and `mode_matching_distances` to match two beams.
+- For two mirrors, call `g_parameter` and `round_trip_stability` first. If the cavity is stable, call `cavity_waist` and `mirror_spot_radii`.
+- For colour, use `abbe_number` and `partial_dispersion`, then `achromat_powers`. For image errors, use `thin_lens_seidel` or `system_seidel`.
+- The `rayleigh_range_batch`, `divergence_half_angle_batch` and `batch_kernel` functions run the same calculation on many values at once.
 
 ## Ray matrices
 
