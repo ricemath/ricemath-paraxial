@@ -61,7 +61,7 @@ The <abbr title="Extra longitudinal phase shift associated with passage through 
 The <abbr title="Complex length whose real part gives distance from the waist and whose positive imaginary part gives Rayleigh range.">[q parameter](https://en.wikipedia.org/wiki/Complex_beam_parameter)</abbr> is a <abbr title="A number with a real component and an imaginary component multiplying the square root of minus one.">[complex number](https://en.wikipedia.org/wiki/Complex_number)</abbr> with <abbr title="The two real-valued coordinates of a complex number.">[real and imaginary parts](https://en.wikipedia.org/wiki/Complex_number)</abbr> that describes a beam.
 <abbr title="Beam quality factor of at least 1; 1 describes an ideal Gaussian beam.">[M squared (M2)](https://en.wikipedia.org/wiki/M_squared)</abbr> measures departure from an ideal Gaussian beam.
 
-A <abbr title="A cavity that supports a confined repeating paraxial beam mode.">[stable cavity](https://en.wikipedia.org/wiki/Optical_cavity)</abbr> supports a beam that repeats on each round trip.
+A <abbr title="A cavity that supports a confined repeating paraxial beam mode.">[stable cavity](https://en.wikipedia.org/wiki/Optical_cavity)</abbr> supports a beam that repeats on each <abbr title="A complete optical path back to the starting plane and propagation direction.">round trip</abbr>.
 <abbr title="Principal points locate equivalent focusing planes; nodal points preserve a ray angle between the two media.">[Principal points and nodal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics))</abbr> summarize a system's focusing and angular behavior.
 An <abbr title="Ratio of index minus 1 at a reference line to the index difference across two other lines.">[Abbe number](https://en.wikipedia.org/wiki/Abbe_number)</abbr> describes a glass's colour spread, while <abbr title="Five third-order coefficients for spherical aberration, coma, astigmatism, Petzval curvature and distortion.">[Seidel sums](https://en.wikipedia.org/wiki/Optical_aberration)</abbr> describe five <abbr title="Departure of an optical image from ideal first-order imaging.">[aberrations](https://en.wikipedia.org/wiki/Optical_aberration)</abbr>.
 An <abbr title="Opening that limits the cone of rays accepted from an object point.">[aperture stop](https://en.wikipedia.org/wiki/Aperture)</abbr> limits the light accepted by a system.
@@ -90,7 +90,7 @@ A <abbr title="Two lenses used as one optical group.">[doublet](https://en.wikip
 
 **In plain words:** Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
 
-**More detail:** The [ray transfer matrix](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) has diagonal entries 1 and a gap distance in entry B.
+**More detail:** The [ray transfer matrix](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) has <abbr title="The entries A and D, which run from the top-left to the bottom-right of a two by two matrix.">diagonal entries</abbr> 1 and a gap distance in entry B.
 It adds distance times slope to the height without changing the slope.
 A zero distance gives the identity matrix, which leaves a ray unchanged.
 
@@ -112,7 +112,7 @@ Pass the combined matrix to [`trace_ray`](#trace_ray).
 **More detail:** The [thin-lens approximation](https://en.wikipedia.org/wiki/Thin_lens) places all bending at one plane.
 Entry C is minus one divided by the focal length.
 A positive focal length bends parallel rays toward the axis.
-A reciprocal that exceeds the number type gives an error.
+A <abbr title="One divided by a number.">[reciprocal](https://en.wikipedia.org/wiki/Multiplicative_inverse)</abbr> that exceeds the number type gives an error.
 
 **How it fits:** Use [`thin_lens_image`](#thin_lens_image) for image distance alone.
 Use [`thick_lens_matrix`](#thick_lens_matrix) when the separation of the two faces matters.
@@ -210,7 +210,7 @@ Compare its zero-gradient limit with [`propagation`](#propagation).
 
 **In plain words:** Repeats the same system many times. Use it when light goes through the same part again and again, for example in a ring.
 
-**More detail:** <abbr title="Compute a power using repeated squaring and selected products according to the exponent’s binary digits.">[Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring)</abbr> builds the repeated matrix with a number of products that grows with the number of binary digits in n.
+**More detail:** <abbr title="Compute a power using repeated squaring and selected products according to the exponent’s binary digits.">[Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring)</abbr> builds the repeated matrix with a number of products that grows with the number of <abbr title="Digits in a base-two number, each of which is 0 or 1.">[binary digits](https://en.wikipedia.org/wiki/Binary_number)</abbr> in n.
 A power of 0 gives the identity matrix.
 A power of 1 returns the input matrix.
 Each computed product must have finite entries.
@@ -492,7 +492,7 @@ Use [`divergence_half_angle`](#divergence_half_angle) when no beam quality corre
 
 **In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
 
-**More detail:** A [Hermite–Gaussian mode](https://en.wikipedia.org/wiki/Gaussian_beam) describes a beam pattern with two transverse mode numbers.
+**More detail:** A <abbr title="A Gaussian spatial beam mode indexed by two nonnegative integers along perpendicular transverse axes.">[Hermite–Gaussian mode](https://en.wikipedia.org/wiki/Gaussian_beam)</abbr> describes a beam pattern with two transverse mode numbers.
 Its Gouy phase is the basic phase multiplied by m plus n plus 1.
 Both mode numbers are nonnegative integers.
 The code forms their sum in a wider floating type to avoid integer overflow before conversion to the result type.
@@ -512,7 +512,7 @@ Choose [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss) for modes descr
 
 **In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
 
-**More detail:** A [Laguerre–Gaussian mode](https://en.wikipedia.org/wiki/Gaussian_beam) describes a beam pattern by a radial number and an angular number.
+**More detail:** A <abbr title="A Gaussian spatial beam mode indexed by radial and angular integers in cylindrical coordinates.">[Laguerre–Gaussian mode](https://en.wikipedia.org/wiki/Gaussian_beam)</abbr> describes a beam pattern by a radial number and an angular number.
 Its phase multiplier is twice p plus the absolute value of l plus 1.
 Changing the sign of l leaves this phase unchanged.
 The code takes the unsigned absolute value before conversion, including for the most negative integer.
@@ -573,7 +573,7 @@ Use [`mode_overlap`](#mode_overlap) to compare the outgoing beam with a target b
 
 **In plain words:** Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
 
-**More detail:** The <abbr title="An integral of one field times the complex conjugate of another, used to compare spatial modes.">[overlap integral](https://en.wikipedia.org/wiki/Overlap_integral)</abbr> measures how much optical power two aligned ideal Gaussian modes share.
+**More detail:** The <abbr title="An integral of one field times the complex conjugate of another, used to compare spatial modes.">[overlap integral](https://en.wikipedia.org/wiki/Inner_product_space)</abbr> measures how much optical power two aligned ideal Gaussian modes share.
 It compares both waist displacement and Rayleigh range through their q parameters.
 The calculation scales the components before using hypot to reduce overflow.
 It caps the result at 1 to remove a possible upward rounding error.
@@ -679,7 +679,7 @@ Use [`beam_radius`](#beam_radius) to find radii at intermediate planes.
 **In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
 
 **More detail:** The [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) for one pass comes from the signed square root of g1 g2.
-The sign follows g1, which selects the appropriate phase branch.
+The sign follows g1, which selects the appropriate <abbr title="One of the possible values of an inverse or multivalued mathematical relation.">[phase branch](https://en.wikipedia.org/wiki/Branch_(mathematics))</abbr>.
 The implementation uses atan2 and a separately evaluated 1 minus g1 g2 to reduce cancellation.
 It accepts the symmetric confocal limit, where the phase is pi/2.
 
@@ -807,7 +807,7 @@ Use [`cardinal_points`](#cardinal_points) to distinguish effective focal length 
 **More detail:** The [thin-lens equation](https://en.wikipedia.org/wiki/Thin_lens) relates object distance, image distance and focal length.
 The returned magnification gives image size and orientation.
 The code chooses between two ratio forms to avoid multiplying a large object distance by focal length.
-An object in the focal plane gives no finite image.
+An object in the <abbr title="Plane through a focal point, perpendicular to the optical axis.">[focal plane](https://en.wikipedia.org/wiki/Focal_plane)</abbr> gives no finite image.
 An object distance of 0 is accepted and gives zero image distance.
 
 **How it fits:** Use [`thin_lens`](#thin_lens) when combining the lens with other parts.
