@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc \
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint dotnet java javac javadoc \
   aarch64-linux-gnu-gcc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -422,6 +422,17 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.paraxial.lib="$PWD/target/rel
   -Dricemath.root="$PWD" -cp target/java/classes:target/java/test com.ricemath.paraxial.AllTests
 step "Java: bundled jar replay, loader cleanup, Maven metadata and workflow"
 bash java/check.sh
+
+step "C#: build, format, console tests (csharp/)"
+cargo build --offline --locked $J --release -p ricemath-paraxial-capi
+csharp_empty=$(mktemp -d)
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+dotnet restore csharp/tests/RiceMath.Paraxial.Tests.csproj --source "$csharp_empty"
+dotnet build csharp/tests/RiceMath.Paraxial.Tests.csproj --no-restore -c Release
+dotnet format csharp/tests/RiceMath.Paraxial.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" \
+  dotnet target/csharp/bin/RiceMath.Paraxial.Tests/Release/net10.0/RiceMath.Paraxial.Tests.dll
+rmdir "$csharp_empty"
 
 step "Ada: optional toolchain and AUnit checks"
 bash ada/check.sh

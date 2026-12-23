@@ -4,7 +4,7 @@
 set -euo pipefail
 sudo apt-get update
 sudo apt-get install -y build-essential gcc-aarch64-linux-gnu qemu-user clang-tidy cppcheck gcc-mingw-w64-x86-64 \
-  libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy python3-venv r-base-dev r-cran-testthat wine wine64 openjdk-22-jdk
+  libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy python3-venv r-base-dev r-cran-testthat wine wine64 openjdk-22-jdk dotnet-sdk-10.0
 rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 maturin==1.16.0
