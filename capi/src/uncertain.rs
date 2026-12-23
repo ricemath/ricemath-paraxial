@@ -29,7 +29,10 @@ pub extern "C" fn rm_paraxial_note_text(note: i32) -> *const c_char {
     if position < 1 {
         return c"unknown note".as_ptr();
     }
-    match usize::try_from(position - 1).ok().and_then(|i| table.get(i)) {
+    match usize::try_from(position - 1)
+        .ok()
+        .and_then(|i| table.get(i))
+    {
         Some(text) => text.as_ptr().cast(),
         None if note & 255 == 1 => c"near_limit: input position above 15".as_ptr(),
         None => c"unavailable: input position above 15".as_ptr(),

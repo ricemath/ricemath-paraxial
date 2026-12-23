@@ -91,7 +91,9 @@ fn c_signatures(root: &Path) -> String {
     let mut out = String::new();
     let header = ["ricemath_paraxial.h", "ricemath_paraxial_uncertain.h"]
         .iter()
-        .map(|name| std::fs::read_to_string(root.join("capi/include").join(name)).unwrap_or_default())
+        .map(|name| {
+            std::fs::read_to_string(root.join("capi/include").join(name)).unwrap_or_default()
+        })
         .collect::<Vec<_>>()
         .join("\n");
     let mut declaration = String::new();

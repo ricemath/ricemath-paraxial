@@ -57,7 +57,12 @@ typedef struct rm_measured_out_f32 { float value; float std_dev; int32_t note; }
 fn plain_header_has_no_uncertainty_names() {
     let plain = read("capi/include/ricemath_paraxial.h");
     assert!(!plain.is_empty());
-    for name in ["rm_measured", "RICEMATH_MEASURED", "note_text", "_uncertain"] {
+    for name in [
+        "rm_measured",
+        "RICEMATH_MEASURED",
+        "note_text",
+        "_uncertain",
+    ] {
         assert!(!plain.contains(name), "plain header names {name}");
     }
     assert!(plain.contains("#define RM_PARAXIAL_UNKNOWN_ERROR 5\n"));
@@ -69,7 +74,8 @@ fn plain_header_has_no_uncertainty_names() {
 fn plain_only_consumer_sees_no_measured_type() {
     let ok = "#include \"ricemath_paraxial.h\"\nint main(void) { return 0; }\n";
     assert_eq!(build("plain_ok", "cc", "-std=c99", ok, true), Ok(()));
-    let bad = "#include \"ricemath_paraxial.h\"\nint main(void) { rm_measured m; (void)m; return 0; }\n";
+    let bad =
+        "#include \"ricemath_paraxial.h\"\nint main(void) { rm_measured m; (void)m; return 0; }\n";
     assert!(build("plain_bad", "cc", "-std=c99", bad, false).is_err());
 }
 
@@ -99,7 +105,13 @@ return (o.value == 1.5 && g.std_dev == 0.25f && o.note == 0) ? 0 : 1; }}\n"
             let source = format!("{body}");
             let dir_flag = dir.display();
             let source = source.replace("\"other.h\"", &format!("\"{dir_flag}/other.h\""));
-            let result = build(&format!("shared_{tag}_{compiler}"), compiler, standard, &source, true);
+            let result = build(
+                &format!("shared_{tag}_{compiler}"),
+                compiler,
+                standard,
+                &source,
+                true,
+            );
             assert_eq!(result, Ok(()), "order {tag} with {compiler}");
         }
     }
@@ -122,7 +134,10 @@ typedef char b3[offsetof(rm_measured_out_f32, std_dev) == 4 ? 1 : -1];\n\
 typedef char b4[offsetof(rm_measured_out_f32, note) == 8 ? 1 : -1];\n\
 typedef char b5[sizeof(rm_measured_out_f32) == 12 ? 1 : -1];\n\
 int main(void) { rm_measured_out o; int32_t *n = &o.note; (void)n; return 0; }\n";
-    let probe = probe.replace("#define CHECK(c) typedef char check_##__LINE__[(c) ? 1 : -1]\n", "");
+    let probe = probe.replace(
+        "#define CHECK(c) typedef char check_##__LINE__[(c) ? 1 : -1]\n",
+        "",
+    );
     assert_eq!(build("layout", "cc", "-std=c99", &probe, true), Ok(()));
 }
 
