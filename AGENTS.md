@@ -109,6 +109,12 @@
     Keep the R steps of `tools/gate.sh` green. Tests use testthat and finish in
     under one minute. Write no GPL code.
 
+14. The C# assembly `csharp/` (`RiceMath.Paraxial`) is also a NuGet package that holds the C library in
+    `runtimes/<rid>/native`. C# rows edit only `csharp/` (the package row also `.github/workflows/nuget.yml`
+    and `tools/gate.sh`). `csharp/check.sh` packs for this platform into `target/csharp/`, checks the
+    metadata and the version of `Cargo.toml`, and runs the replay against that package only, with no
+    library variable. Never publish or tag; `nuget.yml` publishes only on a `v*` tag.
+
 ## 7. Where things are
 
 | Path | Content |

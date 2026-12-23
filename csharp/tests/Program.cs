@@ -43,11 +43,13 @@ internal static class Program
             return LoaderChild();
         }
 
+#if !PACKAGE_TEST
         if (Environment.GetEnvironmentVariable("RICEMATH_PARAXIAL_LIB") is null)
         {
             Environment.SetEnvironmentVariable("RICEMATH_PARAXIAL_LIB",
                 Path.Combine(Root(), "target/release/libricemath_paraxial_capi.so"));
         }
+#endif
 
         Coverage();
         Replay("tests/fixtures/values.tsv", false);

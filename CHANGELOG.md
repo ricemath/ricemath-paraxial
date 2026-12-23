@@ -2,6 +2,10 @@
 
 Release notes for users of `ricemath-paraxial`.
 
+## Unreleased
+
+- Add the NuGet package `RiceMath.Paraxial` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64, and the workflow `nuget.yml` that publishes it on a `v*` tag.
+
 ## 0.1.2 (2026-12-14)
 
 - Add optional AVX2 batch kernels with runtime detection under feature `simd`.
