@@ -66,8 +66,11 @@ mod types;
 
 pub mod batch;
 pub mod beam;
+mod beam_u;
 pub mod cardinal;
+mod cardinal_u;
 pub mod cavity;
+mod cavity_u;
 pub mod gaussian;
 mod gaussian_u;
 mod gaussian_u2;

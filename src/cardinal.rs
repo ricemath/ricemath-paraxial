@@ -32,6 +32,11 @@
 //! front_nodal_point = (d - 1) / c; back_nodal_point = (r - a) / c
 //! ```
 
+pub use crate::cardinal_u::{
+    CardinalPointsFields, ImageFields, MatrixFields, PropagatedField, cardinal_points_propagate,
+    cardinal_points_u, matrix_from_cardinal_propagate, matrix_from_cardinal_u,
+    system_image_propagate, system_image_u,
+};
 use crate::error::{
     Error, check_finite, check_matrix, check_positive, fields, matrix_value, no_value,
 };
