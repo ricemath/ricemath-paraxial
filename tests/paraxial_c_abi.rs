@@ -102,7 +102,7 @@ return (o.value == 1.5 && g.std_dev == 0.25f && o.note == 0) ? 0 : 1; }}\n"
         std::fs::write(&other_path, &other).unwrap();
         // The probe includes other.h by an include folder of its own.
         for (compiler, standard) in [("cc", "-std=c99"), ("c++", "-std=c++11")] {
-            let source = body.to_string();
+            let source = body.clone();
             let dir_flag = dir.display();
             let source = source.replace("\"other.h\"", &format!("\"{dir_flag}/other.h\""));
             let result = build(
