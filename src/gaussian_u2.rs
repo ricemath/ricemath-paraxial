@@ -152,7 +152,8 @@ fn waist_core<T: Float>(
             let [w, c, l, n] = v;
             let k = l / (core::f64::consts::PI * n);
             let b = k / (w * w);
-            let h2 = c.hypot(b).powi(2);
+            let h = c.hypot(b);
+            let h2 = h * h;
             let h4 = h2 * h2;
             let zr = b / h2;
             let (db0, db2, db3) = (-2.0 * b / w, b / l, -b / n);
