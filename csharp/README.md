@@ -189,8 +189,6 @@ Each name in the table links to its section.
 
 **In plain words:** Gives the matrix for light that travels through free space. Use it for the gap between two parts of your system.
 
-**C#:**
-
 ```csharp
 RayMatrix Propagation(double distance)
 RayMatrixF32 Propagation(float distance)
@@ -205,8 +203,6 @@ RayMatrixF32 Propagation(float distance)
 ### `ThinLens`
 
 **In plain words:** Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
-
-**C#:**
 
 ```csharp
 RayMatrix ThinLens(double focalLength)
@@ -223,8 +219,6 @@ RayMatrixF32 ThinLens(float focalLength)
 
 **In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
 
-**C#:**
-
 ```csharp
 RayMatrix CurvedMirror(double curvature)
 RayMatrixF32 CurvedMirror(float curvature)
@@ -239,8 +233,6 @@ RayMatrixF32 CurvedMirror(float curvature)
 ### `CurvedInterface`
 
 **In plain words:** Gives the matrix for one curved surface between two materials. Use it for one face of a lens.
-
-**C#:**
 
 ```csharp
 RayMatrix CurvedInterface(double curvature, double indexBefore, double indexAfter)
@@ -257,8 +249,6 @@ RayMatrixF32 CurvedInterface(float curvature, float indexBefore, float indexAfte
 
 **In plain words:** Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
 
-**C#:**
-
 ```csharp
 RayMatrix Compose(RayMatrix second, RayMatrix first)
 RayMatrixF32 Compose(RayMatrixF32 second, RayMatrixF32 first)
@@ -273,8 +263,6 @@ RayMatrixF32 Compose(RayMatrixF32 second, RayMatrixF32 first)
 ### `TraceRay`
 
 **In plain words:** Follows one ray through a system. Use it to find the height and slope of a ray after the system.
-
-**C#:**
 
 ```csharp
 Ray TraceRay(RayMatrix m, Ray ray)
@@ -291,8 +279,6 @@ RayF32 TraceRay(RayMatrixF32 m, RayF32 ray)
 
 **In plain words:** Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
 
-**C#:**
-
 ```csharp
 double Determinant(RayMatrix m)
 float Determinant(RayMatrixF32 m)
@@ -307,8 +293,6 @@ float Determinant(RayMatrixF32 m)
 ### `RayleighRange`
 
 **In plain words:** Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
-
-**C#:**
 
 ```csharp
 double RayleighRange(double waistRadius, double wavelength, double index)
@@ -325,8 +309,6 @@ float RayleighRange(float waistRadius, float wavelength, float index)
 
 **In plain words:** Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
 
-**C#:**
-
 ```csharp
 double BeamRadius(double waistRadius, double rayleighRange, double z)
 float BeamRadius(float waistRadius, float rayleighRange, float z)
@@ -341,8 +323,6 @@ float BeamRadius(float waistRadius, float rayleighRange, float z)
 ### `WavefrontCurvature`
 
 **In plain words:** Tells you how much the wave front of a beam bends at a given distance from the waist. Use it to match a beam to a mirror.
-
-**C#:**
 
 ```csharp
 double WavefrontCurvature(double rayleighRange, double z)
@@ -359,8 +339,6 @@ float WavefrontCurvature(float rayleighRange, float z)
 
 **In plain words:** Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
 
-**C#:**
-
 ```csharp
 double GouyPhase(double rayleighRange, double z)
 float GouyPhase(float rayleighRange, float z)
@@ -375,8 +353,6 @@ float GouyPhase(float rayleighRange, float z)
 ### `DivergenceHalfAngle`
 
 **In plain words:** Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
-
-**C#:**
 
 ```csharp
 double DivergenceHalfAngle(double waistRadius, double wavelength, double index)
@@ -393,8 +369,6 @@ float DivergenceHalfAngle(float waistRadius, float wavelength, float index)
 
 **In plain words:** Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
 
-**C#:**
-
 ```csharp
 Waist WaistFromBeam(double beamRadius, double curvature, double wavelength, double index)
 WaistF32 WaistFromBeam(float beamRadius, float curvature, float wavelength, float index)
@@ -409,8 +383,6 @@ WaistF32 WaistFromBeam(float beamRadius, float curvature, float wavelength, floa
 ### `TransformQ`
 
 **In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.
-
-**C#:**
 
 ```csharp
 Complex TransformQ(RayMatrix m, Complex q)
@@ -427,8 +399,6 @@ ComplexF32 TransformQ(RayMatrixF32 m, ComplexF32 q)
 
 **In plain words:** Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
 
-**C#:**
-
 ```csharp
 Waist WaistAfterSystem(RayMatrix m, Waist waist, double wavelength, double indexIn, double indexOut)
 WaistF32 WaistAfterSystem(RayMatrixF32 m, WaistF32 waist, float wavelength, float indexIn, float indexOut)
@@ -443,8 +413,6 @@ WaistF32 WaistAfterSystem(RayMatrixF32 m, WaistF32 waist, float wavelength, floa
 ### `GParameter`
 
 **In plain words:** Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
-
-**C#:**
 
 ```csharp
 double GParameter(double length, double curvature)
@@ -461,8 +429,6 @@ float GParameter(float length, float curvature)
 
 **In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
 
-**C#:**
-
 ```csharp
 Waist CavityWaist(double length, double curvature1, double curvature2, double wavelength)
 WaistF32 CavityWaist(float length, float curvature1, float curvature2, float wavelength)
@@ -477,8 +443,6 @@ WaistF32 CavityWaist(float length, float curvature1, float curvature2, float wav
 ### `GouyPhaseOnePass`
 
 **In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
-
-**C#:**
 
 ```csharp
 double GouyPhaseOnePass(double length, double curvature1, double curvature2)
@@ -495,8 +459,6 @@ float GouyPhaseOnePass(float length, float curvature1, float curvature2)
 
 **In plain words:** Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
 
-**C#:**
-
 ```csharp
 RayMatrix ThickLensMatrix(double curvature1, double curvature2, double thickness, double lensIndex, double mediumIndex)
 RayMatrixF32 ThickLensMatrix(float curvature1, float curvature2, float thickness, float lensIndex, float mediumIndex)
@@ -511,8 +473,6 @@ RayMatrixF32 ThickLensMatrix(float curvature1, float curvature2, float thickness
 ### `ThickLensFocalLength`
 
 **In plain words:** Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
-
-**C#:**
 
 ```csharp
 double ThickLensFocalLength(double curvature1, double curvature2, double thickness, double lensIndex, double mediumIndex)
@@ -529,8 +489,6 @@ float ThickLensFocalLength(float curvature1, float curvature2, float thickness, 
 
 **In plain words:** Tells you where a thin lens makes the image of an object and how much it enlarges it. Use it to place a camera sensor or a screen.
 
-**C#:**
-
 ```csharp
 Image ThinLensImage(double focalLength, double objectDistance)
 ImageF32 ThinLensImage(float focalLength, float objectDistance)
@@ -545,8 +503,6 @@ ImageF32 ThinLensImage(float focalLength, float objectDistance)
 ### `CardinalPoints`
 
 **In plain words:** Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
-
-**C#:**
 
 ```csharp
 CardinalPointsResult CardinalPoints(RayMatrix m, double indexIn, double indexOut)
@@ -563,8 +519,6 @@ CardinalPointsResultF32 CardinalPoints(RayMatrixF32 m, float indexIn, float inde
 
 **In plain words:** Tells you how much one curved surface adds to each of the five main image errors. Use it to find which surface of a lens causes an error.
 
-**C#:**
-
 ```csharp
 SeidelSums SurfaceSeidel(double curvature, double indexBefore, double indexAfter, Ray marginal, Ray chief)
 SeidelSumsF32 SurfaceSeidel(float curvature, float indexBefore, float indexAfter, RayF32 marginal, RayF32 chief)
@@ -579,8 +533,6 @@ SeidelSumsF32 SurfaceSeidel(float curvature, float indexBefore, float indexAfter
 ### `GrinMedium`
 
 **In plain words:** Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. Use it to follow light through such a rod.
-
-**C#:**
 
 ```csharp
 RayMatrix GrinMedium(double length, double gradient)
@@ -597,8 +549,6 @@ RayMatrixF32 GrinMedium(float length, float gradient)
 
 **In plain words:** Bends one ray at a curved surface with the exact law of refraction. Use it when the ray is far from the axis and the small-angle result is not good enough.
 
-**C#:**
-
 ```csharp
 Ray RealRefract(double curvature, double indexBefore, double indexAfter, Ray ray)
 RayF32 RealRefract(float curvature, float indexBefore, float indexAfter, RayF32 ray)
@@ -613,8 +563,6 @@ RayF32 RealRefract(float curvature, float indexBefore, float indexAfter, RayF32 
 ### `RealTransfer`
 
 **In plain words:** Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
-
-**C#:**
 
 ```csharp
 Ray RealTransfer(double distance, Ray ray)
@@ -631,8 +579,6 @@ RayF32 RealTransfer(float distance, RayF32 ray)
 
 **In plain words:** Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
 
-**C#:**
-
 ```csharp
 double AbbeNumber(double indexD, double indexF, double indexC)
 float AbbeNumber(float indexD, float indexF, float indexC)
@@ -647,8 +593,6 @@ float AbbeNumber(float indexD, float indexF, float indexC)
 ### `PartialDispersion`
 
 **In plain words:** Tells you how a glass changes the index between two chosen colours, compared with the whole spread. Use it to choose glasses that remove colour errors.
-
-**C#:**
 
 ```csharp
 double PartialDispersion(double indexShort, double indexLong, double indexF, double indexC)
@@ -665,8 +609,6 @@ float PartialDispersion(float indexShort, float indexLong, float indexF, float i
 
 **In plain words:** Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
 
-**C#:**
-
 ```csharp
 double AxialColour(double focalLength, double abbe)
 float AxialColour(float focalLength, float abbe)
@@ -681,8 +623,6 @@ float AxialColour(float focalLength, float abbe)
 ### `SecondarySpectrum`
 
 **In plain words:** Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
-
-**C#:**
 
 ```csharp
 double SecondarySpectrum(double focalLength, double partial1, double abbe1, double partial2, double abbe2)
@@ -699,8 +639,6 @@ float SecondarySpectrum(float focalLength, float partial1, float abbe1, float pa
 
 **In plain words:** Tells you how the five image errors change when you move the aperture stop. Use it to find a better place for the stop.
 
-**C#:**
-
 ```csharp
 SeidelSums StopShiftSeidel(SeidelSums sums, double e)
 SeidelSumsF32 StopShiftSeidel(SeidelSumsF32 sums, float e)
@@ -715,8 +653,6 @@ SeidelSumsF32 StopShiftSeidel(SeidelSumsF32 sums, float e)
 ### `ThinLensSeidel`
 
 **In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
-
-**C#:**
 
 ```csharp
 SeidelSums ThinLensSeidel(double power, double lensIndex, double shape, double position, double height, double lagrange)
@@ -733,8 +669,6 @@ SeidelSumsF32 ThinLensSeidel(float power, float lensIndex, float shape, float po
 
 **In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
 
-**C#:**
-
 ```csharp
 double BestFormShape(double lensIndex, double position)
 float BestFormShape(float lensIndex, float position)
@@ -749,8 +683,6 @@ float BestFormShape(float lensIndex, float position)
 ### `ModeOverlap`
 
 **In plain words:** Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
-
-**C#:**
 
 ```csharp
 double ModeOverlap(Complex q1, Complex q2)
@@ -767,8 +699,6 @@ float ModeOverlap(ComplexF32 q1, ComplexF32 q2)
 
 **In plain words:** Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
 
-**C#:**
-
 ```csharp
 Image SystemImage(RayMatrix m, double objectDistance)
 ImageF32 SystemImage(RayMatrixF32 m, float objectDistance)
@@ -783,8 +713,6 @@ ImageF32 SystemImage(RayMatrixF32 m, float objectDistance)
 ### `MatrixFromCardinal`
 
 **In plain words:** Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
-
-**C#:**
 
 ```csharp
 RayMatrix MatrixFromCardinal(double power, double frontPrincipalPoint, double backPrincipalPoint, double indexIn, double indexOut)
@@ -801,8 +729,6 @@ RayMatrixF32 MatrixFromCardinal(float power, float frontPrincipalPoint, float ba
 
 **In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
 
-**C#:**
-
 ```csharp
 double RoundTripStability(RayMatrix m)
 float RoundTripStability(RayMatrixF32 m)
@@ -817,8 +743,6 @@ float RoundTripStability(RayMatrixF32 m)
 ### `RoundTripQ`
 
 **In plain words:** Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
-
-**C#:**
 
 ```csharp
 Complex RoundTripQ(RayMatrix m)
@@ -835,8 +759,6 @@ ComplexF32 RoundTripQ(RayMatrixF32 m)
 
 **In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
 
-**C#:**
-
 ```csharp
 double RoundTripGouy(RayMatrix m)
 float RoundTripGouy(RayMatrixF32 m)
@@ -851,8 +773,6 @@ float RoundTripGouy(RayMatrixF32 m)
 ### `RayleighRangeM2`
 
 **In plain words:** Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
-
-**C#:**
 
 ```csharp
 double RayleighRangeM2(double waistRadius, double wavelength, double index, double m2)
@@ -869,8 +789,6 @@ float RayleighRangeM2(float waistRadius, float wavelength, float index, float m2
 
 **In plain words:** Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
 
-**C#:**
-
 ```csharp
 double DivergenceHalfAngleM2(double waistRadius, double wavelength, double index, double m2)
 float DivergenceHalfAngleM2(float waistRadius, float wavelength, float index, float m2)
@@ -885,8 +803,6 @@ float DivergenceHalfAngleM2(float waistRadius, float wavelength, float index, fl
 ### `GouyPhaseHermiteGauss`
 
 **In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
-
-**C#:**
 
 ```csharp
 double GouyPhaseHermiteGauss(double rayleighRange, double z, uint m, uint n)
@@ -903,8 +819,6 @@ float GouyPhaseHermiteGauss(float rayleighRange, float z, uint m, uint n)
 
 **In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
 
-**C#:**
-
 ```csharp
 double GouyPhaseLaguerreGauss(double rayleighRange, double z, uint p, int l)
 float GouyPhaseLaguerreGauss(float rayleighRange, float z, uint p, int l)
@@ -919,8 +833,6 @@ float GouyPhaseLaguerreGauss(float rayleighRange, float z, uint p, int l)
 ### `MatrixPower`
 
 **In plain words:** Repeats the same system many times. Use it when light goes through the same part again and again, for example in a ring.
-
-**C#:**
 
 ```csharp
 RayMatrix MatrixPower(RayMatrix m, uint n)
@@ -937,8 +849,6 @@ RayMatrixF32 MatrixPower(RayMatrixF32 m, uint n)
 
 **In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
 
-**C#:**
-
 ```csharp
 MirrorSpotRadii MirrorSpotRadii(double length, double curvature1, double curvature2, double wavelength)
 MirrorSpotRadiiF32 MirrorSpotRadii(float length, float curvature1, float curvature2, float wavelength)
@@ -953,8 +863,6 @@ MirrorSpotRadiiF32 MirrorSpotRadii(float length, float curvature1, float curvatu
 ### `ModeMatchingDistances`
 
 **In plain words:** Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
-
-**C#:**
 
 ```csharp
 ModeMatchingDistances ModeMatchingDistances(double waistIn, double waistOut, double focalLength, double wavelength, double index)
@@ -971,8 +879,6 @@ ModeMatchingDistancesF32 ModeMatchingDistances(float waistIn, float waistOut, fl
 
 **In plain words:** Splits the power of a lens pair so that two colours focus at the same point. Use it to design a doublet.
 
-**C#:**
-
 ```csharp
 AchromatPowers AchromatPowers(double power, double abbe1, double abbe2)
 AchromatPowersF32 AchromatPowers(float power, float abbe1, float abbe2)
@@ -988,8 +894,6 @@ AchromatPowersF32 AchromatPowers(float power, float abbe1, float abbe2)
 
 **In plain words:** Tells you the five main image errors of a whole system of surfaces. Use it to judge a lens design.
 
-**C#:**
-
 ```csharp
 SeidelSums SystemSeidel(ReadOnlySpan<double> curvatures, ReadOnlySpan<double> indices, ReadOnlySpan<double> gaps, Ray marginal, Ray chief)
 SeidelSumsF32 SystemSeidel(ReadOnlySpan<float> curvatures, ReadOnlySpan<float> indices, ReadOnlySpan<float> gaps, RayF32 marginal, RayF32 chief)
@@ -1004,8 +908,6 @@ SeidelSumsF32 SystemSeidel(ReadOnlySpan<float> curvatures, ReadOnlySpan<float> i
 ### `SystemMatrix`
 
 **In plain words:** Joins a list of parts into one matrix. Use it for a whole system, such as a lens and a gap.
-
-**C#:**
 
 ```csharp
 RayMatrix SystemMatrix(ReadOnlySpan<RayMatrix> elements)
