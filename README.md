@@ -11,6 +11,8 @@ For example, you have a lens with a focal length of 0.1 metres and an object 0.2
 The function `thin_lens_image` tells you where the image forms and how big it is.
 Each function takes plain numbers and gives back a number or a clear error.
 
+Not in this language: rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate
+
 ## Install
 
 Run this command in your project:

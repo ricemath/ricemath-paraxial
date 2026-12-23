@@ -1155,6 +1155,138 @@ Their per-value results follow the scalar functions.
 
 **Method:** Report the compiled and available batch implementation.
 
+## Numbers with an uncertainty
+
+Use these calls when each input is a measured number with a standard deviation. The plain calls above do not change. Each `_u` call takes one `Measured` (value, standard deviation) for each real input, in the order of the plain call, and gives the same value as the plain call with its standard deviation. A result near the limit of an input (within 2 standard deviations) carries a `near_limit` warning that names the input. Each `_propagate` call takes arrays of values and standard deviations and an optional correlation matrix, and also gives the full gradient. The gaussian functions have no jump and no corner; an input at or below 0 is an error, as in the plain call.
+
+### rayleigh_range_u
+
+**In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above 0 gives the `near_limit` warning.
+
+**How it fits:** Use [`rayleigh_range`](#rayleigh_range) when you have plain numbers.
+
+**Inputs:** `waist_radius, wavelength, index`: as in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### rayleigh_range_propagate
+
+**In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above 0 gives the `near_limit` warning.
+
+**How it fits:** Use [`rayleigh_range`](#rayleigh_range) when you have plain numbers.
+
+**Inputs:** `waist_radius, wavelength, index`: as in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### beam_radius_u
+
+**In plain words:** The uncertain form of [`beam_radius`](#beam_radius); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above 0 gives the `near_limit` warning.
+
+**How it fits:** Use [`beam_radius`](#beam_radius) when you have plain numbers.
+
+**Inputs:** `waist_radius, rayleigh_range, z`: as in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### beam_radius_propagate
+
+**In plain words:** The uncertain form of [`beam_radius`](#beam_radius); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above 0 gives the `near_limit` warning.
+
+**How it fits:** Use [`beam_radius`](#beam_radius) when you have plain numbers.
+
+**Inputs:** `waist_radius, rayleigh_range, z`: as in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### wavefront_curvature_u
+
+**In plain words:** The uncertain form of [`wavefront_curvature`](#wavefront_curvature); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above 0 gives the `near_limit` warning.
+
+**How it fits:** Use [`wavefront_curvature`](#wavefront_curvature) when you have plain numbers.
+
+**Inputs:** `rayleigh_range, z`: as in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### wavefront_curvature_propagate
+
+**In plain words:** The uncertain form of [`wavefront_curvature`](#wavefront_curvature); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above 0 gives the `near_limit` warning.
+
+**How it fits:** Use [`wavefront_curvature`](#wavefront_curvature) when you have plain numbers.
+
+**Inputs:** `rayleigh_range, z`: as in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### gouy_phase_u
+
+**In plain words:** The uncertain form of [`gouy_phase`](#gouy_phase); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above 0 gives the `near_limit` warning.
+
+**How it fits:** Use [`gouy_phase`](#gouy_phase) when you have plain numbers.
+
+**Inputs:** `rayleigh_range, z`: as in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+### gouy_phase_propagate
+
+**In plain words:** The uncertain form of [`gouy_phase`](#gouy_phase); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**More detail:** The value has the bits of the plain result. The standard deviation comes from the exact partial derivatives. A positive input less than 2 standard deviations above 0 gives the `near_limit` warning.
+
+**How it fits:** Use [`gouy_phase`](#gouy_phase) when you have plain numbers.
+
+**Inputs:** `rayleigh_range, z`: as in the plain call, each with a standard deviation in the unit of the input.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
+
+**Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
 ## Words to know
 
 Many terms link to the English Wikipedia article for further reading. The links are reading aids only. They are not sources of the facts in this guide.
