@@ -63,9 +63,9 @@ static double quadratic_form(const double *grad, const double *s, const double *
 
 /* Given values, std_dev and corr, when _propagate runs, then the variance is the full gradient sum. */
 static void propagate_linked(void) {
-    double v[3] = {1e-3, 1e-6, 1.0};
-    double s[3] = {1e-5, 2e-8, 0.01};
-    double corr[9] = {1, 0.5, 0, 0.5, 1, 0, 0, 0, 1};
+    const double v[3] = {1e-3, 1e-6, 1.0};
+    const double s[3] = {1e-5, 2e-8, 0.01};
+    const double corr[9] = {1, 0.5, 0, 0.5, 1, 0, 0, 0, 1};
     double grad[3] = {0.0, 0.0, 0.0};
     rm_measured_out out;
     rm_paraxial_error_detail d;
@@ -77,8 +77,8 @@ static void propagate_linked(void) {
 
 /* Given independent inputs, when _u and _propagate (NULL corr) run, then the deviations agree. */
 static void u_matches_propagate(void) {
-    double v[3] = {1e-3, 1e-6, 1.0};
-    double s[3] = {1e-5, 2e-8, 0.01};
+    const double v[3] = {1e-3, 1e-6, 1.0};
+    const double s[3] = {1e-5, 2e-8, 0.01};
     rm_measured a = {v[0], s[0]};
     rm_measured b = {v[1], s[1]};
     rm_measured c = {v[2], s[2]};
@@ -93,8 +93,8 @@ static void u_matches_propagate(void) {
 
 /* Given exact inputs, when _propagate runs, then the deviation is zero and the gradient is reported. */
 static void exact_inputs(void) {
-    double v[3] = {1e-3, 1e-6, 1.0};
-    double s[3] = {0.0, 0.0, 0.0};
+    const double v[3] = {1e-3, 1e-6, 1.0};
+    const double s[3] = {0.0, 0.0, 0.0};
     double grad[3] = {0.0, 0.0, 0.0};
     rm_measured_out out;
     rm_paraxial_error_detail d;
@@ -110,8 +110,8 @@ static void bad_std_dev(void) {
     rm_measured nan_in = {1.0, NAN};
     rm_measured_out out = {7.0, 8.0, 9};
     rm_paraxial_error_detail d;
-    double v[3] = {1e-3, 1e-6, 1.0};
-    double s[3] = {1e-5, INFINITY, 0.0};
+    const double v[3] = {1e-3, 1e-6, 1.0};
+    const double s[3] = {1e-5, INFINITY, 0.0};
     double grad[3] = {5.0, 5.0, 5.0};
     CHECK(rm_paraxial_rayleigh_range_u(good, bad, nan_in, &out, &d) == 1 + 256 * 2);
     CHECK(strcmp(d.field, "std_dev") == 0);
@@ -127,8 +127,8 @@ static void null_pointers(void) {
     rm_measured good = {1e-3, 1e-5};
     rm_measured_out out = {7.0, 8.0, 9};
     rm_paraxial_error_detail d;
-    double v[3] = {1e-3, 1e-6, 1.0};
-    double s[3] = {1e-5, 0.0, 0.0};
+    const double v[3] = {1e-3, 1e-6, 1.0};
+    const double s[3] = {1e-5, 0.0, 0.0};
     double grad[3] = {5.0, 5.0, 5.0};
     CHECK(rm_paraxial_rayleigh_range_propagate(NULL, s, NULL, &out, grad, &d) % 256 == 3);
     CHECK(rm_paraxial_rayleigh_range_propagate(v, NULL, NULL, &out, grad, &d) % 256 == 3);
