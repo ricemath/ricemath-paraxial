@@ -164,6 +164,6 @@ fn every_gradient_agrees_with_the_mpmath_reference() {
         functions.insert(f[0].to_string());
         count += 1;
     }
-    assert_eq!(functions.len(), 12);
+    assert_eq!(functions.len(), 13);
     assert!(count >= 24);
 }
