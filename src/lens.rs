@@ -49,8 +49,9 @@ use crate::types::{Image, RayMatrix};
 pub use crate::lens_u::{
     abbe_number_propagate, abbe_number_u, achromat_powers_propagate, achromat_powers_u,
     axial_colour_propagate, axial_colour_u, partial_dispersion_propagate, partial_dispersion_u,
-    thick_lens_focal_length_propagate, thick_lens_focal_length_u, thick_lens_matrix_propagate,
-    thick_lens_matrix_u, thin_lens_image_propagate, thin_lens_image_u,
+    secondary_spectrum_propagate, secondary_spectrum_u, thick_lens_focal_length_propagate,
+    thick_lens_focal_length_u, thick_lens_matrix_propagate, thick_lens_matrix_u,
+    thin_lens_image_propagate, thin_lens_image_u,
 };
 
 /// Checks thick lens inputs in argument order before any computation.

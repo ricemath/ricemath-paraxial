@@ -77,6 +77,7 @@ mod gaussian_u2;
 pub mod lens;
 mod lens_u;
 pub mod matrix;
+mod matrix_u;
 pub mod seidel;
 pub mod uncertain;
 mod uncertain_many;

@@ -6,8 +6,8 @@
 use crate::error::Error;
 use crate::float::Float;
 use crate::lens::{
-    abbe_number, achromat_powers, axial_colour, partial_dispersion, thick_lens_focal_length,
-    thick_lens_matrix, thin_lens_image,
+    abbe_number, achromat_powers, axial_colour, partial_dispersion, secondary_spectrum,
+    thick_lens_focal_length, thick_lens_matrix, thin_lens_image,
 };
 use crate::uncertain::{Field, Measured, Propagated, PropagatedMany, Uncertain, UncertainError};
 use crate::uncertain_many::{Spec, run_many, single, split_measured};
@@ -788,4 +788,103 @@ pub fn achromat_powers_propagate<T: Float>(
     correlation: Option<[[T; 3]; 3]>,
 ) -> Result<PropagatedMany<T, 3, 2>, UncertainError> {
     achromat_powers_core(values, std_devs, correlation.as_ref(), true)
+}
+
+fn secondary_spectrum_core<T: Float>(
+    x: [T; 5],
+    s: [T; 5],
+    r: Option<&[[T; 5]; 5]>,
+    full: bool,
+) -> Result<PropagatedMany<T, 5, 1>, UncertainError> {
+    let spec = Spec {
+        names: ["focal_length", "partial_1", "abbe_1", "partial_2", "abbe_2"],
+        positive: [false; 5],
+        edge: [0.0; 5],
+        pole: Some(|v| (v[2] - v[4], [0.0, 0.0, 1.0, 0.0, -1.0])),
+    };
+    run_many(
+        &spec,
+        |v, o| {
+            let [f, p1, a1, p2, a2] = v;
+            let q = a1 - a2;
+            [[(p1 - p2) / q, f / q, -o[0] / q, -f / q, o[0] / q]]
+        },
+        one(secondary_spectrum(x[0], x[1], x[2], x[3], x[4])),
+        x,
+        s,
+        r,
+        full,
+    )
+}
+
+/// The result of [`secondary_spectrum`], with measured inputs.
+/// Use it when the inputs are measured with an uncertainty.
+///
+/// Same inputs, in the same order, as [`secondary_spectrum`]; each real input is one [`Measured`]. This is the secondary spectrum of a doublet. The value is the plain result, bit for bit. A `near_limit` warning names an input within 2 standard deviations of the edge of its range.
+///
+/// # Usage
+/// Use the plain call when no input has an uncertainty; use this form to pass measured inputs.
+///
+/// # Errors
+/// [`UncertainError::Plain`] for an input that the plain call refuses;
+/// [`UncertainError::BadStdDev`] for a standard deviation that is negative, infinite or NaN.
+///
+/// # Examples
+/// ```
+/// use ricemath_paraxial::lens::secondary_spectrum_u;
+/// use ricemath_paraxial::uncertain::Measured;
+/// let r = secondary_spectrum_u(Measured::new(0.1_f64, 1e-3).unwrap(), Measured::exact(0.54), Measured::exact(64.0), Measured::exact(0.56), Measured::exact(36.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`secondary_spectrum`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Dispersion (optics)](https://en.wikipedia.org/wiki/Dispersion_(optics)) on English Wikipedia.
+pub fn secondary_spectrum_u<T: Float>(
+    focal_length: Measured<T>,
+    partial_1: Measured<T>,
+    abbe_1: Measured<T>,
+    partial_2: Measured<T>,
+    abbe_2: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let (x, s) = split_measured([focal_length, partial_1, abbe_1, partial_2, abbe_2]);
+    secondary_spectrum_core(x, s, None, false)
+        .and_then(single)
+        .map(|p| p.output)
+}
+
+/// The result of [`secondary_spectrum`] with the full gradient: `values`, `std_devs` and an optional
+/// correlation matrix, in the order of [`secondary_spectrum`]. The gradient holds every partial derivative,
+/// also of an exact input. Use it when inputs are linked.
+///
+/// # Usage
+/// Use the plain call when no input has an uncertainty; use this form for the gradient or for
+/// linked inputs.
+///
+/// # Errors
+/// As [`secondary_spectrum_u`]; [`UncertainError::BadCorrelation`] for a matrix that is not symmetric, has a
+/// diagonal other than 1, or is not positive semidefinite.
+///
+/// # Examples
+/// ```
+/// use ricemath_paraxial::lens::secondary_spectrum_propagate;
+/// let p = secondary_spectrum_propagate([0.1_f64, 0.54, 64.0, 0.56, 36.0], [0.0; 5], None).unwrap();
+/// assert!((p.gradient[1] - 0.1 / 28.0).abs() < 1e-15);
+/// ```
+///
+/// # See also
+/// [`secondary_spectrum`] is the plain call, with no uncertainty.
+///
+/// # Further reading
+///
+/// [Dispersion (optics)](https://en.wikipedia.org/wiki/Dispersion_(optics)) on English Wikipedia.
+pub fn secondary_spectrum_propagate<T: Float>(
+    values: [T; 5],
+    std_devs: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    secondary_spectrum_core(values, std_devs, correlation.as_ref(), true).and_then(single)
 }
