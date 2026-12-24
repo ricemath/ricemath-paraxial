@@ -14,6 +14,7 @@ build="$root/target/cobol"
 mkdir -p "$build"
 export LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export RICEMATH_FIXTURES="$root/tests/fixtures"
+export RICEMATH_SMOKE="$root/cobol/tests/smoke.tsv"
 cd "$root/cobol"
 if [ "$#" -gt 0 ]; then programs=("$@"); else programs=(tests/*.cob); fi
 for src in "${programs[@]}"; do
@@ -26,3 +27,11 @@ for src in "${programs[@]}"; do
     -L "$lib" -l ricemath_paraxial_capi -Q "-Wl,-rpath,$lib"
   "$build/$name"
 done
+# The example: build it, run it and compare its output with the stored output.
+if [ "$#" -eq 0 ]; then
+  printf 'cobol: example\n'
+  cobc -x -static -Wall -I copybooks -o "$build/example" examples/example.cob \
+    -L "$lib" -l ricemath_paraxial_capi -Q "-Wl,-rpath,$lib"
+  "$build/example" | diff -u examples/example.out - || { printf 'cobol: ERROR: example output differs from cobol/examples/example.out\n' >&2; exit 1; }
+fi
+printf 'cobol: OK\n'
