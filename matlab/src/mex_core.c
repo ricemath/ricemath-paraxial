@@ -189,12 +189,12 @@ static const binding *find_binding(const char *name) {
 }
 static mxArray *list_functions(void) {
     const size_t count = sizeof(bindings) / sizeof(bindings[0]);
-    mxArray *list = mxCreateCellMatrix(count + 2, 1);
+    mxArray *list = mxCreateCellMatrix((mwSize)count + 2, 1);
     for (size_t i = 0; i < count; ++i) {
         mxSetCell(list, (mwIndex)i, mxCreateString(bindings[i].name));
     }
-    mxSetCell(list, count, mxCreateString("version"));
-    mxSetCell(list, count + 1, mxCreateString("system_matrix"));
+    mxSetCell(list, (mwIndex)count, mxCreateString("version"));
+    mxSetCell(list, (mwIndex)count + 1, mxCreateString("system_matrix"));
     return list;
 }
 static bool simple_command(const char *name, const mxArray *prhs[], int nrhs, mxArray **out) {
@@ -220,7 +220,10 @@ static mxArray *run_propagate(const mxArray *prhs[], mxArray **error) {
     char target[96];
     require(mxGetString(prhs[1], target, sizeof(target)) == 0, "Function name too long");
     const binding *entry = find_binding(target);
-    require(entry != NULL, "Unknown function");
+    if (entry == NULL) {
+        mexErrMsgIdAndTxt("ricemath:paraxial:invalid_input", "%s", "Unknown function");
+        return NULL;
+    }
     return propagate(entry, prhs[2], prhs[3], error);
 }
 static mxArray *run_plain(const char *name, const mxArray *prhs[], int nrhs, mxArray **error) {
@@ -230,7 +233,10 @@ static mxArray *run_plain(const char *name, const mxArray *prhs[], int nrhs, mxA
         return system_matrix(prhs[1], narrow, error);
     }
     const binding *entry = find_binding(name);
-    require(entry != NULL, "Unknown function");
+    if (entry == NULL) {
+        mexErrMsgIdAndTxt("ricemath:paraxial:invalid_input", "%s", "Unknown function");
+        return NULL;
+    }
     return evaluate(entry, prhs[1], narrow, error);
 }
 static void report_error(int nlhs, mxArray *plhs[], mxArray *error) {
