@@ -10,7 +10,8 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-static unsigned failures, registered[35], frees;
+#include <stdlib.h>
+static unsigned failures, registered[35], registered_u[34], frees;
 #define EXPECT_QQ "QQQ$"
 #define EXPECT_QQBBB "QQQBBB$"
 #define EXPECT_QBB "QQBB$"
@@ -51,6 +52,11 @@ static int registration(int count, XLOPER12 **args, XLOPER12 *out) {
 #include "udf_list.h"
 #undef UDF
         }; for (uint64_t i=0; i<sizeof(rows)/sizeof(rows[0]); ++i) { if (text_equal(args[1],rows[i].function)) { ++registered[i]; check(text_equal(args[2],rows[i].type) && text_equal(args[3],rows[i].name) && text_equal(args[9],rows[i].help)); } }
+        static const struct { const char *function; const char *type; const char *name; const char *help; } urows[]={
+#define UDFU(c, id, type, help) {"xll_u_" #c, type, "PARAXIAL." #id, help},
+#include "udf_u_list.h"
+#undef UDFU
+        }; for (uint64_t i=0; i<sizeof(urows)/sizeof(urows[0]); ++i) { if (text_equal(args[1],urows[i].function)) { ++registered_u[i]; check(text_equal(args[2],urows[i].type) && text_equal(args[3],urows[i].name) && text_equal(args[9],urows[i].help)); } }
         out->xltype = register_failure ? xltypeErr : xltypeNum; out->val.num = 1.0; return xlretSuccess;
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
@@ -72,6 +78,7 @@ static void parity(const XLOPER12 *out, const double *expected, uint64_t n) {
 }
 static void error_is(const XLOPER12 *out, int error) { check(out->xltype == xltypeErr && out->val.err == error); }
 #include "docs.inc"
+#include "uncertain.inc"
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -86,6 +93,7 @@ int main(int argc, char **argv) {
     if (open == NULL || close == NULL || info == NULL) { return 1; }
     check(open() == 1);
     for (uint64_t i = 0; i < 35; ++i) { check(registered[i] == 1); }
+    for (uint64_t i = 0; i < 34; ++i) { check(registered_u[i] == 1); }
     XLOPER12 cells[4] = {{.val.num=1,.xltype=xltypeNum},{.val.num=0.2,.xltype=xltypeNum},{.val.num=-2,.xltype=xltypeNum},{.val.num=0.6,.xltype=xltypeNum}};
     XLOPER12 m = {.val.array={cells,2,2},.xltype=xltypeMulti};
     XLOPER12 pair[2] = {{.val.num=0.1,.xltype=xltypeNum},{.val.num=0.3,.xltype=xltypeNum}};
@@ -123,6 +131,7 @@ int main(int argc, char **argv) {
     register_failure=1; check(open() == 0); check(close() == 1); check(frees > 0);
     failures += replay(dll,argv[2]);
     docs_check(dll);
+    uncertain_check(dll);
     check(FreeLibrary(dll) != 0);
     (void)printf("XLL: 35 registrations, C bit parity, invalid inputs and coercion: %u failures\n",failures);
     return failures == 0 ? 0 : 1;
