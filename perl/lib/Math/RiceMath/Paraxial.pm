@@ -8,6 +8,7 @@ use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Paraxial::FFI;
+use Math::RiceMath::Paraxial::Uncertain;
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 
@@ -94,9 +95,13 @@ sub find_library {
 
 for my $row (@Math::RiceMath::Paraxial::FFI::TABLE) {
     for my $suffix ( '', '_f32' ) {
-        my $name = $row->[0] . $suffix;
-        *{ qualify_to_ref( $name, __PACKAGE__ ) }
-            = Math::RiceMath::Paraxial::FFI::binding( $row, $suffix );
+        my $name  = $row->[0] . $suffix;
+        my $plain = Math::RiceMath::Paraxial::FFI::binding( $row, $suffix );
+
+        # Double precision accepts measured records; a list of matrices and binary32 stay plain.
+        $plain = Math::RiceMath::Paraxial::Uncertain::wrap( $row->[0], $row, $plain )
+            if !$suffix && $row->[0] ne 'system_matrix';
+        *{ qualify_to_ref( $name, __PACKAGE__ ) } = $plain;
         push @EXPORT_OK, $name;
     }
 }
