@@ -57,7 +57,14 @@ def _read(path: str) -> tuple[list[str], ET.Element] | None:
         parser.feed(package.read(nuspecs[0]))
         parser.close()
         # The last "end" event is the root element.
-        return names, list(parser.read_events())[-1][1]
+        root = None
+        for _, element in parser.read_events():
+            if isinstance(element, ET.Element):
+                root = element
+        if root is None:
+            print("nuspec has no root element")
+            return None
+        return names, root
 
 
 def main(argv: list[str]) -> int:
