@@ -141,7 +141,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_u_mirror_spot_radii(double x0, double
 XLOPER12 *WINAPI xll_u_mirror_spot_radii(double x0, double x1, double x2, double x3, double s0, double s1, double s2, double s3) {
     UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
     if (!(u_scalar(&in, x0, s0) && u_scalar(&in, x1, s1) && u_scalar(&in, x2, s2) && u_scalar(&in, x3, s3))) { return error(xlerrValue); }
-    return u_result(rm_paraxial_mirror_spot_radii_propagate(in.v, in.s, NULL, (void *)out, NULL, NULL), out, 2);
+    return u_result(rm_paraxial_mirror_spot_radii_propagate(in.v, in.s, NULL, out, out + 1, NULL, NULL), out, 2);
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_u_abbe_number(double x0, double x1, double x2, double s0, double s1, double s2);
 XLOPER12 *WINAPI xll_u_abbe_number(double x0, double x1, double x2, double s0, double s1, double s2) {

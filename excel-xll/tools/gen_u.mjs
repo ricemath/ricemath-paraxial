@@ -57,7 +57,9 @@ for (const [name, [letters, outputs]] of Object.entries(FUNCTIONS)) {
   body += `__declspec(dllexport) ${signature};\n${signature} {\n`;
   body += `    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};\n`;
   body += `    if (!(${takes.join(" && ")})) { return error(xlerrValue); }\n`;
-  body += `    return u_result(rm_paraxial_${name}_propagate(in.v, in.s, NULL, (void *)out, NULL, NULL), out, ${outputs});\n}\n`;
+  // A function with two separate output arguments takes them one by one.
+  const sink = name === "mirror_spot_radii" ? "out, out + 1" : "(void *)out";
+  body += `    return u_result(rm_paraxial_${name}_propagate(in.v, in.s, NULL, ${sink}, NULL, NULL), out, ${outputs});\n}\n`;
 }
 writeFileSync(join(src, "udf_u_list.h"), list);
 writeFileSync(join(src, "xll_u.h"), body);
