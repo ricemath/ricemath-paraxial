@@ -745,3 +745,4 @@ All checks passed!
 == cargo test
    Compiling ricemath-paraxial v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work)
    Compiling ricemath-paraxial-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work/capi)
+   Compiling ricemath-paraxial-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work/wasm)
