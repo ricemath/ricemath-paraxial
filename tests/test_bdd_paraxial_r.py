@@ -5,6 +5,7 @@ Each scenario runs the test_that block of the same title in r/tests/testthat/tes
 with offline S3 test doubles. The package is installed into a temporary folder first.
 """
 
+import importlib
 import os
 import pathlib
 import shutil
@@ -16,10 +17,18 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 pytest.importorskip("pytest_bdd")
-if not (ROOT / "target/release/libricemath_paraxial_capi.so").exists() or not shutil.which("Rscript"):
+RSCRIPT, R = shutil.which("Rscript"), shutil.which("R")
+if not (ROOT / "target/release/libricemath_paraxial_capi.so").exists() or not (RSCRIPT and R):
     pytest.skip("the C library or R is not available", allow_module_level=True)
 
-from pytest_bdd import given, parsers, scenarios, then, when  # noqa: E402
+_bdd = importlib.import_module("pytest_bdd")
+given, parsers, scenarios, then, when = (
+    _bdd.given,
+    _bdd.parsers,
+    _bdd.scenarios,
+    _bdd.then,
+    _bdd.when,
+)
 
 scenarios("features/paraxial_r.feature")
 Ctx = dict[str, Any]
@@ -41,9 +50,11 @@ def library_folder() -> pathlib.Path:
         "RICEMATH_CAPI_INCLUDE": str(ROOT / "capi/include"),
         "RICEMATH_CAPI_LIBDIR": str(ROOT / "target/release"),
     }
-    subprocess.run(
-        ["R", "CMD", "INSTALL", "--no-test-load", "-l", str(folder), str(ROOT / "r")],
-        check=True, env=env, capture_output=True,
+    subprocess.run(  # Install only this repository's R package into a temporary folder.
+        [str(R), "CMD", "INSTALL", "--no-test-load", "-l", str(folder), str(ROOT / "r")],
+        check=True,
+        env=env,
+        capture_output=True,
     )
     return folder
 
@@ -64,9 +75,13 @@ def _package(library_folder: pathlib.Path, ctx: Ctx) -> None:
 @when(parsers.parse('the R scenario "{title}" runs'))
 def _run(ctx: Ctx, title: str) -> None:
     env = {**os.environ, "R_LIBS": str(ctx["lib"]), "SCENARIO": title}
-    done = subprocess.run(
-        ["Rscript", "-e", RUNNER], cwd=ROOT / "r/tests/testthat", env=env,
-        capture_output=True, text=True, check=True,
+    done = subprocess.run(  # Run only the fixed runner text on this repository's R tests.
+        [str(RSCRIPT), "-e", RUNNER],
+        cwd=ROOT / "r/tests/testthat",
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     ctx["counts"] = done.stdout.split()[-3:]
 
