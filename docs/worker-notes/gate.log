@@ -715,3 +715,33 @@ public function rustdoc sections: ok
     Checking ricemath-paraxial v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work)
     Checking ricemath-paraxial-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work/capi)
     Checking ricemath-paraxial-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.79s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-paraxial v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work)
+   Compiling ricemath-paraxial-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work/capi)
+    Finished `release` profile [optimized] target(s) in 14.35s
+[1/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work/capi/examples/example.c.
+1512 warnings generated.
+[2/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work/capi/tests/measured_double.c.
+6567 warnings generated.
+[3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work/capi/tests/smoke.c.
+10666 warnings generated.
+[4/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work/capi/tests/xll_status.c.
+10666 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-paraxial v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work)
+   Compiling ricemath-paraxial-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work/capi)
