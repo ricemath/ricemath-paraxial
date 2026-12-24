@@ -9,7 +9,7 @@ use Math::RiceMath::Paraxial::Error;
 # Output names of the functions that give a list; every other result is a number or a record.
 my %LIST_NAMES = (
     mode_matching_distances => [qw(distance_in distance_out)],
-    mirror_spot_radii       => [qw(mirror_1 mirror_2)],
+    mirror_spot_radii       => [qw(spot_1 spot_2)],
 );
 my $NOTE_NEAR_LIMIT  = 1;
 my $NOTE_UNAVAILABLE = 2;
