@@ -9,6 +9,7 @@ from dataclasses import astuple
 from ._errors import check
 from ._native import FIELDS, LIB, PUBLIC_TYPES, STRUCTS, Detail
 from ._native import FUNCTIONS as NATIVE_FUNCTIONS
+from ._uncertain import flatten, is_measured, propagate, reject_batch
 
 # Core functions without C exports; deliberately not synthesized in Python.
 SKIPPED = [
@@ -66,6 +67,19 @@ def factory(name: str) -> Callable[..., object]:
 
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
+        try:
+            return plain(bound)
+        except (ct.ArgumentError, TypeError):
+            # Only a rejected argument leads here; look for measured inputs now.
+            if "elements" in bound.arguments:
+                reject_batch(bound.arguments["elements"])
+                raise
+            flat, names = flatten(inputs, bound.arguments)
+            if not any(is_measured(v) for v in flat):
+                raise
+            return propagate(name, suffix, outputs, flat, names)
+
+    def plain(bound: inspect.BoundArguments) -> object:
         converted = []
         for parameter, kind in inputs:
             if kind == "size":
