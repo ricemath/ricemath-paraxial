@@ -145,7 +145,7 @@ jobs:
             cp "target/$TARGET/release/${LIB_CAPI_FILE}.dll.lib" "$package/lib/"
           fi
       - name: Compile and link the staged Unix libraries
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && steps.cpu.outputs.run != 'no'
         run: |
           flags=()
           libs=(-lm)
@@ -158,7 +158,7 @@ jobs:
             LD_LIBRARY_PATH="$PWD/$PACKAGE/lib" DYLD_LIBRARY_PATH="$PWD/$PACKAGE/lib" target/capi-smoke-shared
           fi
       - name: Compile, link and run the staged Windows DLL
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && steps.cpu.outputs.run != 'no'
         shell: pwsh
         run: |
           $arch = if ($env:TARGET -like 'aarch64*') { 'arm64' } else { 'x64' }
@@ -216,7 +216,8 @@ jobs:
       - name: Test the archive and check its size
         run: |
           limit=$((2 * 1024 * 1024 * 1024))
-          for f in dist/*; do
+          for f in dist/*.tar.gz dist/*.zip; do
+            [ -e "$f" ] || continue
             size=$(wc -c < "$f")
             [ "$size" -lt "$limit" ] || { echo "ERROR: $f is 2 GiB or more" >&2; exit 1; }
             case "$f" in
