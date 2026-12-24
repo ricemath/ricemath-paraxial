@@ -53,9 +53,11 @@ def _read(path: str) -> tuple[list[str], ET.Element] | None:
         if len(nuspecs) != 1:
             print(f"expected one nuspec, found {nuspecs}")
             return None
-        parser = ET.XMLParser()
+        parser = ET.XMLPullParser()
         parser.feed(package.read(nuspecs[0]))
-        return names, parser.close()
+        parser.close()
+        # The last "end" event is the root element.
+        return names, list(parser.read_events())[-1][1]
 
 
 def main(argv: list[str]) -> int:
