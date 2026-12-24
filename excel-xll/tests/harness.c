@@ -10,7 +10,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <stdlib.h>
 static unsigned failures, registered[35], registered_u[34], frees;
 #define EXPECT_QQ "QQQ$"
 #define EXPECT_QQBBB "QQQBBB$"

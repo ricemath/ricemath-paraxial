@@ -54,42 +54,46 @@ static int ur_fill(const char *letters, const double *x, const double *u, UrSlot
 }
 static double ur_cell(const XLOPER12 *out, int row, int column) { return out->val.array.lparray[row * 3 + column].val.num; }
 static int ur_note_empty(const XLOPER12 *out, int row) { const XLOPER12 *c = &out->val.array.lparray[row * 3 + 2]; return c->xltype == xltypeStr && c->val.str[0] == 0; }
-static void uncertain_check(HMODULE dll) {
-    FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
-    if (file == NULL) { (void)fprintf(stderr, "uncertain: reference table not found\n"); check(0); return; }
-    static char line[4096]; unsigned rows_checked = 0;
-    while (fgets(line, sizeof(line), file) != NULL) {
-        char *field[4]; char *at = line; int n = 0;
-        while (n < 4) { field[n++] = at; at = strchr(at, n < 4 ? '\t' : '\n'); if (at == NULL) { break; } *at++ = 0; }
-        if (n < 4) { continue; }
-        double x[16]; double g[16]; double u[16]; int nx = 0; int ng = 0; char *end = NULL;
-        for (const char *p = field[2]; *p != 0 && nx < 16; ++nx) { x[nx] = strtod(p, &end); p = *end == ';' ? end + 1 : end; }
-        for (const char *p = field[3]; *p != 0 && ng < 16; ++ng) { g[ng] = strtod(p, &end); p = *end == ';' ? end + 1 : end; }
-        int shape = -1;
-        for (int i = 0; i < (int)(sizeof(ur_shapes) / sizeof(ur_shapes[0])); ++i) { if (strcmp(ur_shapes[i].name, field[0]) == 0) { shape = i; } }
-        if (shape < 0) { continue; }
-        char symbol[96]; (void)snprintf(symbol, sizeof(symbol), "xll_u_%s", field[0]);
-        void (*fn)(void) = (void (*)(void))GetProcAddress(dll, symbol);
-        const int row = ur_index(ur_shapes[shape].outputs, field[1]);
-        check(fn != NULL && row >= 0 && nx == ng);
-        if (fn == NULL || row < 0 || nx != ng) { continue; }
-        double want = 0;
-        for (int i = 0; i < nx; ++i) { u[i] = 1e-8 * (fabs(x[i]) + 1e-3); want += g[i] * g[i] * u[i] * u[i]; }
-        want = sqrt(want);
-        UrSlot slots[UR_SLOTS] = {{0, NULL}}; ur_fill(ur_shapes[shape].letters, x, u, slots);
-        const XLOPER12 *out = ur_call(fn, ur_shapes[shape].letters, slots);
-        const int ok = out != NULL && out->xltype == xltypeMulti && out->val.array.columns == 3 && row < out->val.array.rows;
-        check(ok);
-        if (!ok) { continue; }
-        check(fabs(ur_cell(out, row, 1) - want) <= 1e-9 * want + 1e-300);
-        check(ur_note_empty(out, row)); ++rows_checked;
-    }
-    (void)fclose(file);
-    check(rows_checked >= 28);
-    /* Plain call unchanged and exact input: g(1, 0.2) with std_dev 0 gives std_dev 0 and the plain value bits. */
-    typedef XLOPER12 *(WINAPI *G)(double, double); typedef XLOPER12 *(WINAPI *GU)(double, double, double, double);
-    G plain = (G)(void (*)(void))GetProcAddress(dll, "xll_g_parameter"); GU measured = (GU)(void (*)(void))GetProcAddress(dll, "xll_u_g_parameter");
-    if (plain == NULL || measured == NULL) { check(0); return; }
+static int ur_parse(char *line, char **field) {
+    char *at = line; int n = 0;
+    while (n < 4) { field[n++] = at; at = strchr(at, n < 4 ? '\t' : '\n'); if (at == NULL) { break; } *at++ = 0; }
+    return n == 4;
+}
+static int ur_numbers(const char *text, double *values) {
+    int n = 0; char *end = NULL;
+    for (const char *p = text; *p != 0 && n < 16; ++n) { values[n] = strtod(p, &end); p = *end == ';' ? end + 1 : end; }
+    return n;
+}
+/* One line of the table: call the _U function and compare std_dev with the gradient. Give 1 when the line is used. */
+static int ur_row(HMODULE dll, char **field) {
+    double x[16]; double g[16]; double u[16];
+    const int nx = ur_numbers(field[2], x); const int ng = ur_numbers(field[3], g);
+    int shape = -1;
+    for (int i = 0; i < (int)(sizeof(ur_shapes) / sizeof(ur_shapes[0])); ++i) { if (strcmp(ur_shapes[i].name, field[0]) == 0) { shape = i; } }
+    if (shape < 0) { return 0; }
+    char symbol[96]; (void)snprintf(symbol, sizeof(symbol), "xll_u_%s", field[0]);
+    void (*fn)(void) = (void (*)(void))GetProcAddress(dll, symbol);
+    const int row = ur_index(ur_shapes[shape].outputs, field[1]);
+    check(fn != NULL && row >= 0 && nx == ng);
+    if (fn == NULL || row < 0 || nx != ng) { return 0; }
+    double want = 0;
+    for (int i = 0; i < nx; ++i) { u[i] = 1e-8 * (fabs(x[i]) + 1e-3); want += g[i] * g[i] * u[i] * u[i]; }
+    want = sqrt(want);
+    UrSlot slots[UR_SLOTS] = {{0, NULL}}; ur_fill(ur_shapes[shape].letters, x, u, slots);
+    const XLOPER12 *out = ur_call(fn, ur_shapes[shape].letters, slots);
+    const int ok = out != NULL && out->xltype == xltypeMulti && out->val.array.columns == 3 && row < out->val.array.rows;
+    check(ok);
+    if (!ok) { return 0; }
+    check(fabs(ur_cell(out, row, 1) - want) <= 1e-9 * want + 1e-300);
+    check(ur_note_empty(out, row)); return 1;
+}
+/* Exact input, refused std_dev and empty std_dev cells. */
+static void ur_special(HMODULE dll) {
+    typedef XLOPER12 *(WINAPI *GU)(double, double, double, double); typedef XLOPER12 *(WINAPI *DU)(XLOPER12 *, XLOPER12 *);
+    GU measured = (GU)(void (*)(void))GetProcAddress(dll, "xll_u_g_parameter");
+    DU determinant = (DU)(void (*)(void))GetProcAddress(dll, "xll_u_determinant");
+    if (measured == NULL || determinant == NULL) { check(0); return; }
+    /* g(1, 0.2) with std_dev 0 gives std_dev 0 and the plain value bits. */
     double value = 0; check(rm_paraxial_g_parameter(1, 0.2, &value, NULL) == 0);
     const XLOPER12 *exact = measured(1, 0.2, 0, 0);
     check(exact->xltype == xltypeMulti && same_bits(ur_cell(exact, 0, 0), value) && ur_cell(exact, 0, 1) == 0.0);
@@ -99,7 +103,14 @@ static void uncertain_check(HMODULE dll) {
     XLOPER12 mc[4] = {{.val.num=1,.xltype=xltypeNum},{.val.num=0.2,.xltype=xltypeNum},{.val.num=-2,.xltype=xltypeNum},{.val.num=0.6,.xltype=xltypeNum}};
     XLOPER12 sc[4] = {{.xltype=xltypeNil},{.xltype=xltypeNil},{.xltype=xltypeNil},{.xltype=xltypeNil}};
     XLOPER12 mr = {.val.array={mc,2,2},.xltype=xltypeMulti}; XLOPER12 sr = {.val.array={sc,2,2},.xltype=xltypeMulti};
-    typedef XLOPER12 *(WINAPI *DU)(XLOPER12 *, XLOPER12 *); DU determinant = (DU)(void (*)(void))GetProcAddress(dll, "xll_u_determinant");
-    if (determinant == NULL) { check(0); return; }
     const XLOPER12 *empty = determinant(&mr, &sr); check(empty->xltype == xltypeMulti && ur_cell(empty, 0, 1) == 0.0);
+}
+static void uncertain_check(HMODULE dll) {
+    FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
+    if (file == NULL) { (void)fprintf(stderr, "uncertain: reference table not found\n"); check(0); return; }
+    static char line[4096]; unsigned rows_checked = 0; char *field[4];
+    while (fgets(line, sizeof(line), file) != NULL) { if (ur_parse(line, field)) { rows_checked += (unsigned)ur_row(dll, field); } }
+    (void)fclose(file);
+    check(rows_checked >= 28);
+    ur_special(dll);
 }

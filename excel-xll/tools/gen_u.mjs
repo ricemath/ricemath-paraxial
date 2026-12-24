@@ -53,10 +53,14 @@ for (const [name, [letters, outputs]] of Object.entries(FUNCTIONS)) {
   list += `UDFU(${name}, ${name.toUpperCase()}_U, "${type}", "${HELP}")\n`;
   const params = (p) => [...letters].map((l, i) => (l === "B" ? `double ${p}${i}` : `XLOPER12 *${p}${i}`));
   const signature = `XLOPER12 *WINAPI xll_u_${name}(${[...params("x"), ...params("s")].join(", ")})`;
-  const takes = [...letters].map((l, i) => (l === "B" ? `u_scalar(&in, x${i}, s${i})` : `u_cells(x${i}, s${i}, ${SIZE[l]}, &in)`));
+  const takes = [...letters].map((l, i) =>
+    l === "B"
+      ? `    u_scalar(&in, x${i}, s${i});\n`
+      : `    if (!u_cells(x${i}, s${i}, ${SIZE[l]}, &in)) { return error(xlerrValue); }\n`,
+  );
   body += `__declspec(dllexport) ${signature};\n${signature} {\n`;
   body += `    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};\n`;
-  body += `    if (!(${takes.join(" && ")})) { return error(xlerrValue); }\n`;
+  body += takes.join("");
   // A function with two separate output arguments takes them one by one.
   const sink = name === "mirror_spot_radii" ? "out, out + 1" : "(void *)out";
   body += `    return u_result(rm_paraxial_${name}_propagate(in.v, in.s, NULL, ${sink}, NULL, NULL), out, ${outputs});\n}\n`;
