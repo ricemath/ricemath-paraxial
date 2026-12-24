@@ -125,7 +125,6 @@ export interface Functions {
   mirrorSpotRadii(...args: Arg[]): Pair;
   mirrorSpotRadii(...args: MeasuredArg[]): MeasuredResult<Pair>;
   systemMatrix(...args: Arg[]): Matrix;
-  systemMatrix(...args: MeasuredArg[]): MeasuredResult<Matrix>;
   modeOverlap(...args: Arg[]): number;
   modeOverlap(...args: MeasuredArg[]): MeasuredResult<number>;
   modeMatchingDistances(...args: Arg[]): Pair;
@@ -167,7 +166,6 @@ export interface Functions {
   realTransfer(...args: Arg[]): Ray;
   realTransfer(...args: MeasuredArg[]): MeasuredResult<Ray>;
   systemSeidel(...args: Arg[]): SeidelSums;
-  systemSeidel(...args: MeasuredArg[]): MeasuredResult<SeidelSums>;
   stopShiftSeidel(...args: Arg[]): SeidelSums;
   stopShiftSeidel(...args: MeasuredArg[]): MeasuredResult<SeidelSums>;
   thinLensSeidel(...args: Arg[]): SeidelSums;
