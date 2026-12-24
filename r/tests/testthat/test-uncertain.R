@@ -82,6 +82,7 @@ test_that("R limits and corners", {
 })
 
 test_that("R jump availability", {
+  assemble <- ricemath.paraxial:::assemble
   parts <- list(meas(1, 0.1), 2)
   known <- c(TRUE, FALSE)
   res <- list(value = c(1, 2), note = c(0L, 2L * 1L + 256L), grad = c(1, 0, 0, 1))
