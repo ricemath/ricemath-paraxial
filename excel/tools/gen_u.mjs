@@ -1,5 +1,5 @@
 // Generator (Node standard library only): writes src/functions_u.ts, one _U function for each
-// plain function in scope. Run: node excel/tools/gen_u.mjs [--check]
+// plain function in scope. Run: node excel/tools/gen_u.mjs, then prettier --write (the file is formatted).
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

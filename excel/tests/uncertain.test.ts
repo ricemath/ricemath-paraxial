@@ -89,12 +89,12 @@ await test("Given the reference table, when _U runs, then std_dev agrees with th
     assert.ok(Array.isArray(rows), name);
     const names = OUTPUTS[name] ?? [output];
     const row = (rows as (number | string)[][])[Math.max(0, names.indexOf(output))];
-    assert.ok(row && row.length === 3, `${name}.${output} has value, std_dev, note`);
+    assert.equal(row?.length, 3, `${name}.${output} has value, std_dev, note`);
     assert.equal(row[2], "", `${name}.${output}: ${String(row[2])}`);
     const want = Math.sqrt(g.reduce((sum, gi, i) => sum + (gi * (u[i] ?? 0)) ** 2, 0));
     assert.ok(
       Math.abs(Number(row[1]) - want) <= 1e-9 * want + 1e-300,
-      `${name}.${output}: std_dev ${String(row[1])} is not ${want}`,
+      `${name}.${output}: std_dev ${String(row[1])} is not ${String(want)}`,
     );
     checked += 1;
   }
