@@ -230,6 +230,18 @@ state. A later call cannot overwrite an earlier exception's copied detail.
 
 ## Measured inputs
 
+The plain call comes first and does not change; the measured call has the same name and input order.
+
+```python
+import pyrmathparaxial as rp
+
+plain = rp.thin_lens(0.1)
+measured = rp.thin_lens(Measured(0.1, 0.001))
+```
+
+Plain calls do not change. The nominal of the measured result has the same bits as the plain result.
+`Measured` is the class of any uncertainty package; the tests use an offline double.
+
 Each function of the ctypes layer also accepts an object with `nominal` and `std_dev` that supports
 `+`, `-` and `float *` in place of a float. The plain call is tried first, so plain inputs keep their
 exact behaviour. The result has the plain shape with measured fields; a field the library cannot

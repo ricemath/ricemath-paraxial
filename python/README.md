@@ -80,6 +80,35 @@ The program prints this output:
 error: invalid_input focal_length
 ```
 
+## Uncertainty: the same calls with measured numbers
+
+A measured number is an object with `nominal` and `std_dev` that supports `+`, `-` and `float *`.
+You can take it from any uncertainty package; this library imports none.
+Pass it to the function of the same name, in the same input order, in place of a float.
+The next example shows the plain call and the measured call side by side.
+The name `Measured` stands for the class of your uncertainty package.
+
+```python
+import pyrmathparaxial as rp
+
+plain = rp.thin_lens(0.1)
+measured = rp.thin_lens(Measured(0.1, 0.001))
+print(plain.c == measured.c.nominal)
+print(f"{measured.c.std_dev:.1f}")
+```
+
+The program prints this output:
+
+```text
+True
+0.1
+```
+
+Plain calls do not change: a call with plain numbers gives the same type and the same result bits as before.
+The measured result has the same shape as the plain result, with `nominal` and `std_dev` in each field.
+Use one measured object in two calls and the results stay linked, so their difference has the deviation of the combined derivative.
+A failure raises the error class of this package with the input name. An input within two deviations of a limit gives the result and a `NearLimitWarning`.
+
 ## Functions
 
 Use one length unit in all inputs. Give curvature in inverse length and angles in radians.
