@@ -9,7 +9,7 @@ import test from 'node:test';
 const gatePath = resolve('tools/gate.sh');
 const gate = readFileSync(gatePath, 'utf8');
 const tools = [
-  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'dotnet', 'g++', 'gcc', 'go',
+  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'dotnet', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'java', 'javac', 'javadoc', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
   'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
