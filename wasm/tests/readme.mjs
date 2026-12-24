@@ -14,9 +14,11 @@ import { pathToFileURL } from 'node:url';
 const root = resolve(import.meta.dirname, '..', '..');
 const js = join(root, 'wasm', 'js');
 const lines = readFileSync(join(js, 'README.md'), 'utf8').split('\n');
+const measuredStart = lines.indexOf('## Measured inputs');
+const measuredEnd = lines.indexOf('## Errors');
 
 const sections = [
-  '## Install', '## Quick start', '## Functions', '## Errors', '## Number types', '## Accuracy',
+  '## Install', '## Quick start', '## Functions', '## Measured inputs', '## Errors', '## Number types', '## Accuracy',
   '## Release notes', '## Help', '## Technical notes',
 ];
 
@@ -87,7 +89,9 @@ test('every function has an example, and every example prints the output that th
   assert.equal(programs.length, 2, 'Quick start has one program with a result and one with an error');
   const functionSections = lines.filter((l) => l.startsWith('#### `')).length;
   assert.ok(functionSections >= 49, `function sections: ${functionSections}`);
-  assert.equal(snippets.length, functionSections, 'one example for each function section');
+  const inMeasured = (b) => b.line > measuredStart && b.line < measuredEnd;
+  assert.equal(snippets.filter((b) => !inMeasured(b)).length, functionSections, 'one example for each function section');
+  assert.ok(snippets.some(inMeasured), 'the measured inputs section has examples');
   const wrapper = pathToFileURL(join(js, 'paraxial.js')).href;
   const work = mkdtempSync(join(tmpdir(), 'paraxial-readme-'));
   /** @param {string} name @param {string} source */
