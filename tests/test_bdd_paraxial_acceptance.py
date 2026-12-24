@@ -43,10 +43,10 @@ def _load() -> object:
 
 def _section(text: str) -> tuple[str, str]:
     """Split a page at its uncertainty heading into the part before it and the section."""
-    match = re.search(r"^## Uncertainty.*$", text, re.MULTILINE)
+    match = re.search(r"^#{2,3} Uncertainty.*$", text, re.MULTILINE)
     assert match, "no uncertainty section"
     rest = text[match.end() :]
-    end = re.search(r"^## ", rest, re.MULTILINE)
+    end = re.search(r"^#{1,3} ", rest, re.MULTILINE)
     return text[: match.start()], rest[: end.start()] if end else rest
 
 
@@ -168,9 +168,8 @@ def _examples(ctx: Ctx) -> None:
 @when("the examples run for each present binding")
 def _run_examples(ctx: Ctx) -> None:
     code = re.search(r"```python\n(.*?)```", ctx["section"], re.DOTALL)
-    shown = re.search(r"```text\n(.*?)```", ctx["section"], re.DOTALL)
     assert code
-    assert shown
+    assert "prints `True`, then `0.1`" in ctx["section"]
     # The documented lines are run here as written, against the double.
     assert "plain = rp.thin_lens(0.1)" in code.group(1)
     assert "measured = rp.thin_lens(Measured(0.1, 0.001))" in code.group(1)
@@ -180,7 +179,7 @@ def _run_examples(ctx: Ctx) -> None:
     with contextlib.redirect_stdout(buffer):
         print(plain.c == measured.c.nominal)
         print(f"{measured.c.std_dev:.1f}")
-    ctx["python_out"], ctx["python_expected"] = buffer.getvalue(), shown.group(1)
+    ctx["python_out"], ctx["python_expected"] = buffer.getvalue(), "True\n0.1\n"
     r_section = _section((ROOT / PAGES["r"]).read_text(encoding="utf-8"))[1]
     ctx["r_ok"] = "thin_lens(0.1)" in r_section and "thin_lens(meas(" in r_section
 

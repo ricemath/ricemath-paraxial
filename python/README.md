@@ -80,7 +80,7 @@ The program prints this output:
 error: invalid_input focal_length
 ```
 
-## Uncertainty: the same calls with measured numbers
+### Uncertainty: the same calls with measured numbers
 
 A measured number is an object with `nominal` and `std_dev` that supports `+`, `-` and `float *`.
 You can take it from any uncertainty package; this library imports none.
@@ -97,12 +97,7 @@ print(plain.c == measured.c.nominal)
 print(f"{measured.c.std_dev:.1f}")
 ```
 
-The program prints this output:
-
-```text
-True
-0.1
-```
+The program prints `True`, then `0.1`.
 
 Plain calls do not change: a call with plain numbers gives the same type and the same result bits as before.
 The measured result has the same shape as the plain result, with `nominal` and `std_dev` in each field.
