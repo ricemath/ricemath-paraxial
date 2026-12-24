@@ -213,20 +213,21 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
             }
         }
     } else {
-    require(nrhs == 3 && mxIsLogicalScalar(prhs[2]), "Expected data and precision flag");
-    if (strcmp(name, "system_matrix") == 0) {
-        plhs[0] = system_matrix(prhs[1], mxIsLogicalScalarTrue(prhs[2]), &error);
-        found = true;
-    } else {
-        for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-            if (strcmp(name, bindings[i].name) == 0) {
-                plhs[0] = evaluate(&bindings[i], prhs[1], mxIsLogicalScalarTrue(prhs[2]), &error);
-                found = true;
-                break;
+        require(nrhs == 3 && mxIsLogicalScalar(prhs[2]), "Expected data and precision flag");
+        if (strcmp(name, "system_matrix") == 0) {
+            plhs[0] = system_matrix(prhs[1], mxIsLogicalScalarTrue(prhs[2]), &error);
+            found = true;
+        } else {
+            for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
+                if (strcmp(name, bindings[i].name) == 0) {
+                    plhs[0] = evaluate(&bindings[i], prhs[1], mxIsLogicalScalarTrue(prhs[2]), &error);
+                    found = true;
+                    break;
+                }
             }
         }
     }
-    }
+
     require(found, "Unknown function");
     if (nlhs == 2) {
         plhs[1] = error != NULL ? error : mxCreateDoubleMatrix(0, 0, mxREAL);
