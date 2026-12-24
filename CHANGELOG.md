@@ -4,6 +4,8 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Ada: add uncertain-number overloads with the same names for `Propagation`, `Thin_Lens`, `Curved_Mirror`, `Curved_Interface`, `Compose` and `Determinant` of `Ricemath_Paraxial.Matrix` (type `Measured`, optional correlation matrix, `Note` with `Image`). Plain calls do not change. The other Ada functions follow in a later change.
+
 - Add the `_u` and `_propagate` forms of `compose`, `determinant`, `matrix_power`, `trace_ray`, `transform_q`, `mode_overlap`, `round_trip_q`, `round_trip_gouy` and `round_trip_stability`. Each real number in a matrix or a complex beam parameter is one measured input.
 - Add the NuGet package `RiceMath.Paraxial` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64, and the workflow `nuget.yml` that publishes it on a `v*` tag.
 
