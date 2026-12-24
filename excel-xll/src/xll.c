@@ -3,6 +3,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_paraxial.h"
+#include "ricemath_paraxial_uncertain.h"
 #include <stdint.h>
 #include <string.h>
 static ExcelCallback callback;
@@ -31,18 +32,42 @@ static int dimensions(const XLOPER12 *converted, int32_t *count, int slice) {
     if (slice ? cols != 4 : rows*cols != *count) { return 0; }
     *count=rows*cols; return 1;
 }
-static int read_numbers(XLOPER12 *input, double *values, int32_t *count, int slice) {
+static int read_cells(XLOPER12 *input, double *values, int32_t *count, int slice, int nil_is_zero) {
     XLOPER12 converted = {0}; XLOPER12 type = {.val.w=xltypeMulti,.xltype=xltypeInt};
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || Excel12v(xlCoerce,&converted,2,args) != xlretSuccess) { return 0; }
     int ok=dimensions(&converted,count,slice);
     if (ok == 1) { for (int32_t i=0; i<*count; ++i) {
         const XLOPER12 *cell=&converted.val.array.lparray[i];
+        if (nil_is_zero && cell->xltype == xltypeNil) { values[i]=0; continue; }
         if (cell->xltype != xltypeNum) { ok=0; break; } values[i]=cell->val.num;
     } }
     XLOPER12 *release[] = {&converted}; (void)Excel12v(xlFree,NULL,1,release); return ok;
 }
+static int read_numbers(XLOPER12 *input, double *values, int32_t *count, int slice) { return read_cells(input,values,count,slice,0); }
 static int numbers(XLOPER12 *input, double *values, int32_t count) { return read_numbers(input,values,&count,0); }
+/* The _U functions: values and standard deviations from cells; an empty standard deviation cell is 0. */
+typedef struct { double v[16]; double s[16]; int32_t n; } UIn;
+static int u_scalar(UIn *in, double value, double deviation) { in->v[in->n]=value; in->s[in->n]=deviation; ++in->n; return 1; }
+static int u_cells(XLOPER12 *x, XLOPER12 *sd, int32_t count, UIn *in) {
+    int32_t a=count; int32_t b=count;
+    if (!read_cells(x,in->v+in->n,&a,0,0) || !read_cells(sd,in->s+in->n,&b,0,1)) { return 0; }
+    in->n+=count; return 1;
+}
+static XLOPER12 *u_result(int32_t status, const rm_measured_out *out, int32_t count) {
+    static _Thread_local XCHAR notes[7][256]; static _Thread_local XLOPER12 grid[21];
+    if (status != 0) { return output(status,NULL,0); }
+    for (int32_t i=0; i<count && i<7; ++i) {
+        XLOPER12 *row=grid+3*i; const int32_t note=out[i].note;
+        if ((note & 255) == RM_PARAXIAL_NOTE_UNAVAILABLE) {
+            row[0].xltype=xltypeErr; row[0].val.err=xlerrNA; row[1].xltype=xltypeErr; row[1].val.err=xlerrNA;
+        } else {
+            row[0].xltype=xltypeNum; row[0].val.num=out[i].value; row[1].xltype=xltypeNum; row[1].val.num=out[i].std_dev;
+        }
+        text(&row[2],notes[i],note == 0 ? "" : rm_paraxial_note_text(note));
+    }
+    result.xltype=xltypeMulti; result.val.array.lparray=grid; result.val.array.rows=count; result.val.array.columns=3; return &result;
+}
 #define ARGS_QQ XLOPER12 *m, XLOPER12 *q
 #define ARGS_QQBBB XLOPER12 *m, XLOPER12 *q, double wavelength, double index_in, double index_out
 #define ARGS_QBB XLOPER12 *m, double index_in, double index_out
@@ -185,6 +210,7 @@ static XLOPER12 *shape_BBBBBB_SEIDEL_SUMS(int32_t (*fn)(double, double, double, 
 __declspec(dllexport) XLOPER12 *WINAPI xll_##c(ARGS_##shape) { return CALL_##shape(c); }
 #include "udf_list.h"
 #undef UDF
+#include "xll_u.h"
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
@@ -208,6 +234,9 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
 #define UDF(c, id, shape, help) {"xll_" #c,TYPE_##shape,"PARAXIAL." #id,help},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(c, id, type, help) {"xll_u_" #c,type,"PARAXIAL." #id,help},
+#include "udf_u_list.h"
+#undef UDFU
     }; for (uint64_t i=0; i<sizeof(rows)/sizeof(rows[0]); ++i) { ok &= register_udf(&module,rows[i].function,rows[i].type,rows[i].name,rows[i].help); }
     XLOPER12 *release[]={&module}; (void)Excel12v(xlFree,NULL,1,release); return ok;
 }
