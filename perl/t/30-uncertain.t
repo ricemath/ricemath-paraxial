@@ -2,7 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-no warnings qw(once);
+use Carp qw(croak);
 use FindBin qw($Bin);
 use lib "$Bin/../lib";
 use Test2::V0;
@@ -41,32 +41,37 @@ my $exact = thin_lens( { value => 0.1, std_dev => 0 } );
 is( $exact->{std_dev}{c}, 0, 'all-exact result has zero deviation' );
 
 # Given the reference table, when each function runs, then the gradient agrees at 1e-9.
-open my $fh, '<', "$Bin/../../tests/data/uncertain_reference.tsv" or die "reference table: $!";
+my @rows = do {
+    open my $fh, '<', "$Bin/../../tests/data/uncertain_reference.tsv" or croak "reference table: $!";
+    my @all = <$fh>;
+    close $fh or croak "reference table: $!";
+    @all;
+};
 my %table = map { $_->[0] => $_ } @Math::RiceMath::Paraxial::FFI::TABLE;
-while ( my $line = <$fh> ) {
+for my $line (@rows) {
     chomp $line;
-    my ( $function, $output, $x, $grad ) = split /\t/, $line;
+    my ( $function, $output, $x, $grad ) = split /\t/x, $line;
     my $row = $table{$function} or next;
     my $layout = $U->can('layout')->( $function, $row );
-    my @x      = split /;/, $x;
+    my @x      = split /;/x, $x;
     my @args;
     for my $param ( @{ $layout->{params} } ) {
         my ( $name, $kind ) = @{$param};
         if ( $kind eq 'f' ) { push @args, { value => shift(@x), std_dev => 0.001 }; next }
         push @args, { map { $_ => { value => shift(@x), std_dev => 0.001 } } @{ $Math::RiceMath::Paraxial::FFI::FIELDS{$kind} } };
     }
-    my $got = do { no strict 'refs'; &{"Math::RiceMath::Paraxial::$function"}(@args) };
+    my $got = Math::RiceMath::Paraxial->can($function)->(@args);
     my ($index) = grep { $layout->{names}[$_] eq $output } 0 .. $#{ $layout->{names} };
-    my @want = split /;/, $grad;
+    my @want = split /;/x, $grad;
     for my $j ( 0 .. $#want ) {
         my $g = $got->{gradient}[$index][$j];
         ok( abs( $g - $want[$j] ) <= 1e-9 * ( abs( $want[$j] ) + 1e-12 ) + 1e-12, "$function $output $j" );
     }
 }
-close $fh;
 
 # Given two correlated inputs, when the gradient is used, then the correlated deviation follows from it.
 my $img = thin_lens_image( { value => 0.1, std_dev => 0.001 }, { value => 0.2, std_dev => 0.001 } );
 my @g = @{ $img->{gradient}[0] };
 ok( abs( abs( $g[0] * 0.001 + $g[1] * 0.001 ) - 0.003 ) < 1e-9, 'correlated deviation' );
 done_testing;
+1;
