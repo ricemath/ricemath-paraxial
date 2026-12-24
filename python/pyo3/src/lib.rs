@@ -61,6 +61,10 @@ class ParaxialError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
+class NearLimitWarning(UserWarning):
+    """A measured input lies within two deviations of a limit or corner of its range."""
+
+
 class InvalidInputError(ParaxialError, ValueError):
     """An input is outside its domain."""
 
@@ -235,7 +239,7 @@ fn raise_error(py: Python<'_>, kind: &str, inputs: &str) -> PyResult<()> {
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let classes = classes(py)?;
-    for name in ["ErrorKind", "ParaxialError"].iter().chain(CLASSES.iter()) {
+    for name in ["ErrorKind", "ParaxialError", "NearLimitWarning"].iter().chain(CLASSES.iter()) {
         module.add(*name, classes.getattr(*name)?)?;
     }
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
