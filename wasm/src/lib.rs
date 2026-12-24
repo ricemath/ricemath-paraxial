@@ -218,7 +218,10 @@ fn dispatch<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     }
 }
 
-struct State { args: Vec<f64>, result: Vec<f64>, detail: RmParaxialErrorDetail }
+/// Measured-input calls (the file `measured.rs` is included as this module).
+mod measured { include!("measured.rs"); }
+
+struct State { args: Vec<f64>, stds: Vec<f64>, notes: Vec<u8>, result: Vec<f64>, detail: RmParaxialErrorDetail }
 
 const fn zero_detail() -> RmParaxialErrorDetail {
     // SAFETY: the struct holds only integers, floats and arrays of them; all-zero bytes are valid.
@@ -226,7 +229,21 @@ const fn zero_detail() -> RmParaxialErrorDetail {
 }
 
 std::thread_local! {
-    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: zero_detail() }) };
+    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), stds: Vec::new(), notes: Vec::new(), result: Vec::new(), detail: zero_detail() }) };
+}
+
+fn run_u<T: Float>(function: u32) -> i32 {
+    STATE.with(|cell| {
+        let mut state = cell.borrow_mut();
+        let State { args, stds, notes, result, detail } = &mut *state;
+        *detail = zero_detail();
+        match measured::call_u::<T>(function, args, stds, result, notes) {
+            Ok(()) => {}
+            Err(Fault::BadCall(_)) => detail.code = RM_PARAXIAL_WASM_BAD_CALL,
+            Err(Fault::Core(fault)) => *detail = fault.detail(),
+        }
+        detail.code
+    })
 }
 
 fn address<P>(pointer: *const P) -> u32 { u32::try_from(pointer.addr() & 0xFFFF_FFFF).unwrap_or(0) }
@@ -234,7 +251,7 @@ fn address<P>(pointer: *const P) -> u32 { u32::try_from(pointer.addr() & 0xFFFF_
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|cell| {
         let mut state = cell.borrow_mut();
-        let State { args, result, detail } = &mut *state;
+        let State { args, result, detail, .. } = &mut *state;
         *detail = zero_detail();
         match call::<T>(function, args, result) {
             Ok(()) => {}
@@ -274,6 +291,19 @@ exports! {
     rm_paraxial_wasm_call(function: u32) -> i32 { run::<f64>(function) }
     "Call function `function` with each float argument rounded to f32."
     rm_paraxial_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
+    "Set the standard deviation list to `count` zero values and give its address; 0 when `count` is too large."
+    rm_paraxial_wasm_stds(count: u32) -> u32 {
+        let Some(count) = usize::try_from(count).ok().filter(|c| *c <= MAX_VALUES) else { return 0 };
+        STATE.with(|cell| { let mut state = cell.borrow_mut(); state.stds.clear(); state.stds.resize(count, 0.0); address(state.stds.as_ptr()) })
+    }
+    "Call function `function` with measured inputs in f64: values from the argument list, deviations from the standard deviation list."
+    rm_paraxial_wasm_call_u(function: u32) -> i32 { run_u::<f64>(function) }
+    "Call function `function` with measured inputs, each float argument rounded to f32."
+    rm_paraxial_wasm_call_u_f32(function: u32) -> i32 { run_u::<f32>(function) }
+    "Address of the note text of the last measured call: one line for each output."
+    rm_paraxial_wasm_notes_ptr() -> u32 { STATE.with(|cell| address(cell.borrow().notes.as_ptr())) }
+    "Number of bytes in the note text of the last measured call."
+    rm_paraxial_wasm_notes_len() -> u32 { STATE.with(|cell| u32::try_from(cell.borrow().notes.len()).unwrap_or(0)) }
     "Address of the result list of the last call."
     rm_paraxial_wasm_result_ptr() -> u32 { STATE.with(|cell| address(cell.borrow().result.as_ptr())) }
     "Number of values in the result list of the last call."
@@ -391,6 +421,23 @@ mod tests {
     fn set_args(values: &[f64]) {
         assert!(rm_paraxial_wasm_args(u32::try_from(values.len()).unwrap_or(0)) != 0 || values.is_empty());
         STATE.with(|cell| cell.borrow_mut().args.copy_from_slice(values));
+    }
+
+    #[test]
+    fn measured_call_gives_the_core_propagate_bits_and_rejects_bad_calls() {
+        let (mut out, mut notes) = (Vec::new(), Vec::new());
+        let (x, s) = ([1e-3, 5e-7, 1.0], [1e-5, 1e-8, 0.0]);
+        assert!(measured::call_u::<f64>(7, &x, &s, &mut out, &mut notes).is_ok());
+        let direct = gaussian::rayleigh_range_propagate(x, s, None).unwrap();
+        let want = [direct.output.value, direct.output.std_dev, direct.gradient[0], direct.gradient[1], direct.gradient[2]];
+        assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), want.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
+        assert_eq!(notes, b"\n");
+        for (function, args, stds) in [(7_u32, vec![1.0], vec![0.0]), (24, vec![1.0; 4], vec![0.0; 4]), (45, vec![1.0; 3], vec![0.0; 3]), (7, vec![1.0; 3], vec![0.0; 2]), (42, vec![1.0, 0.0, 0.0, 1.0, -1.0], vec![0.0; 5])] {
+            assert!(matches!(measured::call_u::<f64>(function, &args, &stds, &mut out, &mut notes), Err(Fault::BadCall(_))), "function {function}");
+            assert_eq!(out.len(), 0);
+        }
+        let Err(Fault::Core(fault)) = measured::call_u::<f64>(7, &x, &[0.0, -1.0, 0.0], &mut out, &mut notes) else { panic!("expected core fault") };
+        assert_eq!(fault.detail().code & 255, 1);
     }
 
     #[test]

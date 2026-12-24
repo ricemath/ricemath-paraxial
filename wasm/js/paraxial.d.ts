@@ -43,57 +43,135 @@ export declare class ParaxialError extends Error {
   readonly reason: string;
 }
 
+/** A measured number: the nominal value and its standard deviation (independent of the other inputs). */
+export interface Measured { readonly value: number; readonly stdDev: number }
+/** A number, a measured record, a list of them, or an object of them; a plain number is exact. */
+export type MeasuredArg = number | Measured | readonly (number | Measured)[] | Readonly<Record<string, number | Measured>>;
+
+/** A note of a measured result: the input within two deviations of its limit, or near a seam. */
+export interface Warning { readonly kind: 'near_limit'; readonly input: string; readonly output: string }
+
+/** Value, stdDev or gradient of a measured result; an output that is unavailable is null. */
+export type Nullable<T> = T extends number ? number | null : { readonly [K in keyof T]: number | null };
+/** The gradient of each output, one number per real input in argument order; null when unavailable. */
+export type Gradient<T> = T extends number ? readonly number[] : { readonly [K in keyof T]: readonly number[] | null };
+
+/** The result of a call with at least one measured record. */
+export interface MeasuredResult<T> {
+  readonly value: Nullable<T>;
+  readonly stdDev: Nullable<T>;
+  readonly gradient: Gradient<T>;
+  readonly warnings: readonly Warning[];
+  /** Output name (or index of a pair) to the reason that the output is unavailable. */
+  readonly unavailable: Readonly<Record<string, string>>;
+}
+
+/** The raw result of the shared calculation. */
+export interface MeasuredCalculation {
+  readonly outputs: readonly { readonly value: number; readonly stdDev: number; readonly note: string }[];
+  readonly gradient: readonly (readonly number[])[];
+}
+
 export interface Functions {
   call(name: string, args: readonly Arg[]): number[];
+  /** The shared calculation for independent inputs: nominal values and standard deviations in argument order. */
+  callMeasured(name: string, values: readonly number[], stdDevs: readonly number[]): MeasuredCalculation;
   propagation(...args: Arg[]): Matrix;
+  propagation(...args: MeasuredArg[]): MeasuredResult<Matrix>;
   thinLens(...args: Arg[]): Matrix;
+  thinLens(...args: MeasuredArg[]): MeasuredResult<Matrix>;
   curvedMirror(...args: Arg[]): Matrix;
+  curvedMirror(...args: MeasuredArg[]): MeasuredResult<Matrix>;
   curvedInterface(...args: Arg[]): Matrix;
+  curvedInterface(...args: MeasuredArg[]): MeasuredResult<Matrix>;
   compose(...args: Arg[]): Matrix;
+  compose(...args: MeasuredArg[]): MeasuredResult<Matrix>;
   traceRay(...args: Arg[]): Ray;
+  traceRay(...args: MeasuredArg[]): MeasuredResult<Ray>;
   determinant(...args: Arg[]): number;
+  determinant(...args: MeasuredArg[]): MeasuredResult<number>;
   rayleighRange(...args: Arg[]): number;
+  rayleighRange(...args: MeasuredArg[]): MeasuredResult<number>;
   beamRadius(...args: Arg[]): number;
+  beamRadius(...args: MeasuredArg[]): MeasuredResult<number>;
   wavefrontCurvature(...args: Arg[]): number;
+  wavefrontCurvature(...args: MeasuredArg[]): MeasuredResult<number>;
   gouyPhase(...args: Arg[]): number;
+  gouyPhase(...args: MeasuredArg[]): MeasuredResult<number>;
   divergenceHalfAngle(...args: Arg[]): number;
+  divergenceHalfAngle(...args: MeasuredArg[]): MeasuredResult<number>;
   waistFromBeam(...args: Arg[]): Waist;
+  waistFromBeam(...args: MeasuredArg[]): MeasuredResult<Waist>;
   transformQ(...args: Arg[]): Complex;
+  transformQ(...args: MeasuredArg[]): MeasuredResult<Complex>;
   waistAfterSystem(...args: Arg[]): Waist;
+  waistAfterSystem(...args: MeasuredArg[]): MeasuredResult<Waist>;
   gParameter(...args: Arg[]): number;
+  gParameter(...args: MeasuredArg[]): MeasuredResult<number>;
   cavityWaist(...args: Arg[]): Waist;
+  cavityWaist(...args: MeasuredArg[]): MeasuredResult<Waist>;
   gouyPhaseOnePass(...args: Arg[]): number;
+  gouyPhaseOnePass(...args: MeasuredArg[]): MeasuredResult<number>;
   thickLensMatrix(...args: Arg[]): Matrix;
+  thickLensMatrix(...args: MeasuredArg[]): MeasuredResult<Matrix>;
   thickLensFocalLength(...args: Arg[]): number;
+  thickLensFocalLength(...args: MeasuredArg[]): MeasuredResult<number>;
   thinLensImage(...args: Arg[]): Image;
+  thinLensImage(...args: MeasuredArg[]): MeasuredResult<Image>;
   cardinalPoints(...args: Arg[]): CardinalPoints;
+  cardinalPoints(...args: MeasuredArg[]): MeasuredResult<CardinalPoints>;
   surfaceSeidel(...args: Arg[]): SeidelSums;
+  surfaceSeidel(...args: MeasuredArg[]): MeasuredResult<SeidelSums>;
   mirrorSpotRadii(...args: Arg[]): Pair;
+  mirrorSpotRadii(...args: MeasuredArg[]): MeasuredResult<Pair>;
   systemMatrix(...args: Arg[]): Matrix;
   modeOverlap(...args: Arg[]): number;
+  modeOverlap(...args: MeasuredArg[]): MeasuredResult<number>;
   modeMatchingDistances(...args: Arg[]): Pair;
+  modeMatchingDistances(...args: MeasuredArg[]): MeasuredResult<Pair>;
   systemImage(...args: Arg[]): Image;
+  systemImage(...args: MeasuredArg[]): MeasuredResult<Image>;
   matrixFromCardinal(...args: Arg[]): Matrix;
+  matrixFromCardinal(...args: MeasuredArg[]): MeasuredResult<Matrix>;
   roundTripStability(...args: Arg[]): number;
+  roundTripStability(...args: MeasuredArg[]): MeasuredResult<number>;
   roundTripQ(...args: Arg[]): Complex;
+  roundTripQ(...args: MeasuredArg[]): MeasuredResult<Complex>;
   roundTripGouy(...args: Arg[]): number;
+  roundTripGouy(...args: MeasuredArg[]): MeasuredResult<number>;
   rayleighRangeM2(...args: Arg[]): number;
+  rayleighRangeM2(...args: MeasuredArg[]): MeasuredResult<number>;
   divergenceHalfAngleM2(...args: Arg[]): number;
+  divergenceHalfAngleM2(...args: MeasuredArg[]): MeasuredResult<number>;
   gouyPhaseHermiteGauss(...args: Arg[]): number;
+  gouyPhaseHermiteGauss(...args: MeasuredArg[]): MeasuredResult<number>;
   gouyPhaseLaguerreGauss(...args: Arg[]): number;
+  gouyPhaseLaguerreGauss(...args: MeasuredArg[]): MeasuredResult<number>;
   abbeNumber(...args: Arg[]): number;
+  abbeNumber(...args: MeasuredArg[]): MeasuredResult<number>;
   partialDispersion(...args: Arg[]): number;
+  partialDispersion(...args: MeasuredArg[]): MeasuredResult<number>;
   axialColour(...args: Arg[]): number;
+  axialColour(...args: MeasuredArg[]): MeasuredResult<number>;
   achromatPowers(...args: Arg[]): Pair;
+  achromatPowers(...args: MeasuredArg[]): MeasuredResult<Pair>;
   secondarySpectrum(...args: Arg[]): number;
+  secondarySpectrum(...args: MeasuredArg[]): MeasuredResult<number>;
   grinMedium(...args: Arg[]): Matrix;
+  grinMedium(...args: MeasuredArg[]): MeasuredResult<Matrix>;
   matrixPower(...args: Arg[]): Matrix;
+  matrixPower(...args: MeasuredArg[]): MeasuredResult<Matrix>;
   realRefract(...args: Arg[]): Ray;
+  realRefract(...args: MeasuredArg[]): MeasuredResult<Ray>;
   realTransfer(...args: Arg[]): Ray;
+  realTransfer(...args: MeasuredArg[]): MeasuredResult<Ray>;
   systemSeidel(...args: Arg[]): SeidelSums;
   stopShiftSeidel(...args: Arg[]): SeidelSums;
+  stopShiftSeidel(...args: MeasuredArg[]): MeasuredResult<SeidelSums>;
   thinLensSeidel(...args: Arg[]): SeidelSums;
+  thinLensSeidel(...args: MeasuredArg[]): MeasuredResult<SeidelSums>;
   bestFormShape(...args: Arg[]): number;
+  bestFormShape(...args: MeasuredArg[]): MeasuredResult<number>;
 }
 
 /** One precision: the members of `Functions` and `call` by function name. */
