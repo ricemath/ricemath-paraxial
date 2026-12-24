@@ -233,6 +233,7 @@ static void grouped_matrix_calls(void) {
     rm_paraxial_error_detail d;
     const double v[8] = {1, 2, 3, 4, 5, 6, 7, 8};
     const double s[8] = {0.01, 0, 0, 0.02, 0, 0, 0, 0};
+    const double s_bad[8] = {-1.0, 0, 0, 0.02, 0, 0, 0, 0};
     double grad[32];
     rm_measured_out det;
     CHECK(rm_paraxial_compose(&p2, &p1, &plain, &d) == 0);
@@ -243,9 +244,8 @@ static void grouped_matrix_calls(void) {
     CHECK(grad[0] == 5.0 && grad[4] == 1.0);
     CHECK(rm_paraxial_determinant_u(&m1, &det, &d) == 0);
     CHECK(det.value == -2.0 && det.std_dev > 0.0);
-    s[0] = -1.0;
     det.value = 7.0;
-    CHECK(rm_paraxial_determinant_propagate(v, s, NULL, &det, NULL, &d) == 1 + 256);
+    CHECK(rm_paraxial_determinant_propagate(v, s_bad, NULL, &det, NULL, &d) == 1 + 256);
     CHECK(det.value == 7.0 && strcmp(d.field, "std_dev") == 0);
 }
 
