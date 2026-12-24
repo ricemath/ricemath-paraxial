@@ -78,7 +78,7 @@ MAIN-PARA.
     PERFORM RUN-FILE-FIXTURE
     PERFORM RUN-SMOKE
     DISPLAY "replay: rows passed " WS-PASS ", failed " WS-FAIL ", f32 rows not callable " WS-NOCALL
-        ", smoke calls " WS-SMOKE ", functions with fixture rows " WS-NDF
+        ", smoke calls " WS-SMOKE ", functions called " WS-NDF
     IF WS-FAIL > 0 OR WS-PASS = 0
         DISPLAY "replay: FAILED"
         MOVE 1 TO RETURN-CODE
