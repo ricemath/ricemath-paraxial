@@ -1,8 +1,9 @@
 // Shared code of the _U functions: values and standard deviations from cells, one row per output.
 import { engine, errorOf } from "./engine.ts";
 
-/** One result row: value, std_dev, note. An unavailable output has #N/A in the first two cells. */
-export type MeasuredRow = (number | string)[];
+// A row is value, std_dev, note. An unavailable output has #N/A in the first two cells. The
+// metadata tool knows only number grids, and Excel takes text cells in such a grid.
+type MeasuredRow = (number | string)[];
 
 function cells(value: number | number[][]): number[] {
   return typeof value === "number" ? [value] : value.flat();
@@ -23,7 +24,7 @@ export function measuredRows(
   inputs: (number | number[][])[],
   deviations: (number | number[][])[],
   integers = 0,
-): MeasuredRow[] {
+): number[][] {
   const values = inputs.flatMap(cells);
   const sds = deviations.flatMap(cells).map(deviation);
   if (values.length !== sds.length) {
@@ -45,5 +46,5 @@ export function measuredRows(
     return [o.value, o.stdDev, tag === "near_limit" ? `near_limit: ${detail}` : ""];
   });
   if (rows.every((r) => r[0] === "#N/A")) throw errorOf("#NUM!", String(rows[0]?.[2]));
-  return rows;
+  return rows as unknown as number[][];
 }
