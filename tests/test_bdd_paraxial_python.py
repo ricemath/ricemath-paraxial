@@ -8,7 +8,6 @@ import inspect
 import math
 import pathlib
 import sys
-import warnings
 
 import pytest
 
@@ -18,10 +17,9 @@ pytest.importorskip("pytest_bdd")
 if not (ROOT / "target/release/libricemath_paraxial_capi.so").exists():
     pytest.skip("the C library is not built", allow_module_level=True)
 
-from pytest_bdd import given, scenarios, then, when  # noqa: E402
-
-import pyrmathparaxial as pp  # noqa: E402
-from pyrmathparaxial import _uncertain  # noqa: E402
+import pyrmathparaxial as pp
+from pyrmathparaxial import _uncertain
+from pytest_bdd import given, scenarios, then, when
 
 scenarios("features/paraxial_python.feature")
 
@@ -45,7 +43,9 @@ class Measured:
         return self.derived(self.nominal - other, dict(self.terms))
 
     def __rsub__(self, other):
-        return self.derived(other - self.nominal, {k: -v for k, v in self.terms.items()})
+        return self.derived(
+            other - self.nominal, {k: -v for k, v in self.terms.items()}
+        )
 
     def __rmul__(self, g):
         return self.derived(g * self.nominal, {k: g * v for k, v in self.terms.items()})
@@ -211,10 +211,14 @@ def _eval_seam(ctx):
     with pytest.raises(pp.NoValueError) as info:
         pp.cavity_waist(ctx["length"], 1.0, 1.0, 1e-6)
     ctx["error"] = str(info.value)
-    ctx["partial"] = _uncertain.shape([pp.Image], [2], [None, Measured(1.0, 0.1)], {0: "unavailable: input"})
+    ctx["partial"] = _uncertain.shape(
+        [pp.Image], [2], [None, Measured(1.0, 0.1)], {0: "unavailable: input"}
+    )
 
 
-@then("losing every output raises a binding error and a lost field is None with a reason")
+@then(
+    "losing every output raises a binding error and a lost field is None with a reason"
+)
 def _seam_ok(ctx):
     assert "unavailable" in ctx["error"]
     assert ctx["partial"].distance is None

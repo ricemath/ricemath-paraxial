@@ -23,7 +23,9 @@ SKIPPED = [
 ]
 
 
-def elements(value: object, native: type[ct.Structure], item: str) -> ct.Array[ct.Structure]:
+def elements(
+    value: object, native: type[ct.Structure], item: str
+) -> ct.Array[ct.Structure]:
     """Read matrices from a C-contiguous buffer of ``item`` or bytes, or from a sequence."""
     try:
         view = memoryview(value)  # pyright: ignore[reportArgumentType]
@@ -60,7 +62,9 @@ def factory(name: str) -> Callable[..., object]:
             for n, k in inputs
             if k != "size"
         ],
-        return_annotation=PUBLIC_TYPES.get(outputs[0].__name__.removesuffix("_f32"), float)
+        return_annotation=PUBLIC_TYPES.get(
+            outputs[0].__name__.removesuffix("_f32"), float
+        )
         if len(outputs) == 1
         else tuple[float, float],
     )
@@ -93,7 +97,9 @@ def factory(name: str) -> Callable[..., object]:
                 else:
                     names = FIELDS[kind].split()
                     plain = isinstance(value, PUBLIC_TYPES[kind])
-                    value = native(*([getattr(value, n) for n in names] if plain else value))
+                    value = native(
+                        *([getattr(value, n) for n in names] if plain else value)
+                    )
             converted.append(value)
         result, detail = [t() for t in outputs], Detail()
         check(
@@ -108,7 +114,9 @@ def factory(name: str) -> Callable[..., object]:
         for value in result:
             cls = PUBLIC_TYPES.get(type(value).__name__.removesuffix("_f32"))
             values.append(
-                cls(*(getattr(value, f) for f in cls.__dataclass_fields__)) if cls else value.value,
+                cls(*(getattr(value, f) for f in cls.__dataclass_fields__))
+                if cls
+                else value.value,
             )
         return values[0] if len(values) == 1 else tuple(values)
 

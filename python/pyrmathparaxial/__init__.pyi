@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol, overload
+from typing import Protocol, TypeAlias, overload
 
 from ._errors import ErrorKind as ErrorKind
 from ._errors import InvalidInputError as InvalidInputError
@@ -70,11 +70,11 @@ class Measured(Protocol):
     nominal: float
     std_dev: float
 
-    def __add__(self, other: "float | Measured") -> "Measured": ...
-    def __sub__(self, other: "float | Measured") -> "Measured": ...
-    def __rmul__(self, other: float) -> "Measured": ...
+    def __add__(self, other: float | Measured) -> Measured: ...
+    def __sub__(self, other: float | Measured) -> Measured: ...
+    def __rmul__(self, other: float) -> Measured: ...
 
-Scalar = float | Measured
+Scalar: TypeAlias = float | Measured
 
 @dataclass(frozen=True)
 class MeasuredRayMatrix:

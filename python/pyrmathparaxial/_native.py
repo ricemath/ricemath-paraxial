@@ -137,13 +137,19 @@ for line in TABLE.splitlines():
             "size": ct.c_size_t,
             **{n: ct.POINTER(STRUCTS[n, suffix]) for n in FIELDS},
         }
-        outputs = [scalar if n == "f" else STRUCTS[n, suffix] for n in returns.split(",")]
+        outputs = [
+            scalar if n == "f" else STRUCTS[n, suffix] for n in returns.split(",")
+        ]
         FUNCTIONS[base + suffix] = (inputs, outputs, suffix)
         PROTOTYPES[base + suffix] = (
             ct.c_int32,
-            [kinds[k] for _, k in inputs] + [ct.POINTER(t) for t in outputs] + [ct.POINTER(Detail)],
+            [kinds[k] for _, k in inputs]
+            + [ct.POINTER(t) for t in outputs]
+            + [ct.POINTER(Detail)],
         )
-        if "size" not in parameters:  # system_matrix takes a batch and has no measured form
+        if (
+            "size" not in parameters
+        ):  # system_matrix takes a batch and has no measured form
             PROTOTYPES[base + suffix + "_propagate"] = (
                 ct.c_int32,
                 [ct.POINTER(scalar)] * 3
@@ -184,7 +190,9 @@ def load() -> ct.CDLL:
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_paraxial_" + name)
         for attribute, value in (("restype", result), ("argtypes", arguments)):
-            setattr(function, attribute, value)  # ctypes reads these attributes at call time.
+            setattr(
+                function, attribute, value
+            )  # ctypes reads these attributes at call time.
     return library
 
 

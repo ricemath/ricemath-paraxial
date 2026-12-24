@@ -37,7 +37,9 @@ def is_measured(value: object) -> bool:
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-def flatten(inputs: list[list[str]], arguments: dict[str, object]) -> tuple[list[object], list[str]]:
+def flatten(
+    inputs: list[list[str]], arguments: dict[str, object]
+) -> tuple[list[object], list[str]]:
     """List the scalar inputs in the plain order of the C call, with their input names."""
     flat, names = [], []
     for parameter, kind in inputs:
@@ -79,7 +81,11 @@ def correlation(values: list[object], std: list[float]) -> list[float] | None:
     for i in range(n):
         for j in range(i + 1, n):
             a, b = values[i], values[j]
-            if std[i] <= 0.0 or std[j] <= 0.0 or not (is_measured(a) and is_measured(b)):
+            if (
+                std[i] <= 0.0
+                or std[j] <= 0.0
+                or not (is_measured(a) and is_measured(b))
+            ):
                 continue
             if a is b:
                 r = 1.0
@@ -141,7 +147,11 @@ def propagate(
             near.append(label)
         row = gradient[j * n : (j + 1) * n]
         # Caller arithmetic: value + sum(g[i] * (x[i] - x[i].nominal)) keeps shared inputs linked.
-        terms = [g * (v - v.nominal) for g, v, m in zip(row, flat, measured, strict=True) if m]  # pyright: ignore[reportAttributeAccessIssue]
+        terms = [
+            g * (v - v.nominal)
+            for g, v, m in zip(row, flat, measured, strict=True)
+            if m
+        ]  # pyright: ignore[reportAttributeAccessIssue]
         cells.append(cell.value + sum(terms[1:], terms[0]))
     if len(reasons) == total:
         text = "; ".join(reasons.values())[:127]
