@@ -1944,7 +1944,7 @@ A RiceMath Uncertain object is an error, because it loses the correlation betwee
 
 ## Release notes
 
-- **0.1.1 (2026-12-12):** the Perl module is in this repository. It is not on CPAN. Build it from a checkout, as the Install section shows.
+- **0.1.1 (2026-12-12):** the Perl module is in this repository. It is on CPAN now: install it with `cpanm Math::RiceMath::Paraxial`, or build it from a checkout, as the Install section shows.
 - **0.1.0 (2026-12-08):** first release of the library on crates.io. It has 25 functions, in `f32` and `f64`.
 
 The full list of changes is in the [CHANGELOG](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).

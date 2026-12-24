@@ -6,5 +6,10 @@ description = "Fortran binding (iso_c_binding) of the ricemath-paraxial C librar
 
 [build]
 auto-executables = false
-auto-tests = true
+auto-tests = false
 link = ["ricemath_paraxial_capi", "dl", "pthread", "m"]
+
+[[test]]
+name = "check_uncertain"
+source-dir = "test"
+main = "check_uncertain.f90"
