@@ -4,8 +4,7 @@
 //! writes the outputs only when the whole call succeeds.
 use super::{
     Fault, RM_PARAXIAL_INVALID_INPUT, RM_PARAXIAL_NO_VALUE, RM_PARAXIAL_NULL_POINTER,
-    RM_PARAXIAL_PANIC, RM_PARAXIAL_UNKNOWN_ERROR, RmParaxialErrorDetail, fault_of, finish,
-    positioned,
+    RM_PARAXIAL_UNKNOWN_ERROR, RmParaxialErrorDetail, fault_of, finish, positioned,
 };
 use ricemath_paraxial::uncertain::{Field, Measured, Propagated, Unavailable, UncertainError};
 
@@ -108,7 +107,7 @@ fn guard<R>(f: impl FnOnce() -> Result<R, UncertainError>, names: &[&str]) -> Re
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
         return Err(Fault::new(
-            RM_PARAXIAL_PANIC,
+            super::RM_PARAXIAL_PANIC,
             "",
             "the library had an internal error",
         ));

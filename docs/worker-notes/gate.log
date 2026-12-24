@@ -3070,3 +3070,19 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 
 == C library: C99 smoke test
+363 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-paraxial v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work)
+   Compiling ricemath-paraxial-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work/capi)
+error: unused import: `RM_PARAXIAL_PANIC`
+ --> capi/src/uncertain_f64.rs:7:5
+  |
+7 |     RM_PARAXIAL_PANIC, RM_PARAXIAL_UNKNOWN_ERROR, RmParaxialErrorDetail, fault_of, finish,
+  |     ^^^^^^^^^^^^^^^^^
+  |
+  = note: `-D unused-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: could not compile `ricemath-paraxial-capi` (lib) due to 1 previous error
