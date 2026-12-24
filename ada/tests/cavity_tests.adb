@@ -203,6 +203,6 @@ begin
       Replay ("tests/data/round_trip_f32.tsv", 45, True);
    else
       Replay ("tests/fixtures/values.tsv", 181, False);
-      Replay ("tests/data/round_trip.tsv", 45, True);
+      Replay ("tests/data/round_trip.tsv", 48, True);
    end if;
 end Cavity_Tests;
