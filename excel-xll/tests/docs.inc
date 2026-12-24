@@ -91,6 +91,7 @@ static XLOPER12 *ex_dispatch(void (*fn)(void), const char *pat, const ExSlot *s)
     EX_CASE("BBBQ", (double, double, double, XLOPER12 *), s[0].d, s[1].d, s[2].d, s[3].p)
     EX_CASE("BBBBB", (double, double, double, double, double), s[0].d, s[1].d, s[2].d, s[3].d, s[4].d)
     EX_CASE("BBBBBB", (double, double, double, double, double, double), s[0].d, s[1].d, s[2].d, s[3].d, s[4].d, s[5].d)
+    EX_CASE("QQQQQ", (XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *), s[0].p, s[1].p, s[2].p, s[3].p, s[4].p)
     EX_CASE("QQBBB", (XLOPER12 *, XLOPER12 *, double, double, double), s[0].p, s[1].p, s[2].d, s[3].d, s[4].d)
     EX_CASE("BBBQQ", (double, double, double, XLOPER12 *, XLOPER12 *), s[0].d, s[1].d, s[2].d, s[3].p, s[4].p)
 #undef EX_CASE
