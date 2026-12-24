@@ -85,6 +85,7 @@ MAIN-PARA.
         MOVE 1 TO RETURN-CODE
     ELSE
         DISPLAY "errors: OK"
+        MOVE 0 TO RETURN-CODE
     END-IF
     STOP RUN.
 

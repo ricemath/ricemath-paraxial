@@ -84,6 +84,7 @@ MAIN-PARA.
         MOVE 1 TO RETURN-CODE
     ELSE
         DISPLAY "replay: OK"
+        MOVE 0 TO RETURN-CODE
     END-IF
     STOP RUN.
 
