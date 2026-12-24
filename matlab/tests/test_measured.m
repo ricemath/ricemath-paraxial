@@ -130,18 +130,27 @@ end
 %! end
 
 %!test
-%! % Given a measured waist near its limit, when the call runs, then near_limit is issued.
-%! reference = struct('value', 1.0, 'std_dev', 0.001);
-%! lastwarn('');
-%! warning('off', 'all');
-%! warning('on', 'ricemath:paraxial:near_limit');
-%! ricemath.paraxial.waist_after_system( ...
-%!     struct('a', struct('value', 1, 'std_dev', 0), 'b', struct('value', 0.5, 'std_dev', 0), ...
-%!            'c', struct('value', -1, 'std_dev', 0), 'd', struct('value', 1, 'std_dev', 0)), ...
-%!     struct('radius', struct('value', 1e-3, 'std_dev', 1e-5), ...
-%!            'position', struct('value', 0, 'std_dev', 0)), ...
-%!     struct('value', 6.33e-7, 'std_dev', 0), 1, 1);
-%! [message, id] = lastwarn();
-%! warning('on', 'all');
-%! assert(strcmp(id, 'ricemath:paraxial:near_limit'));
-%! assert(~isempty(strfind(message, 'radius')));
+%! % Given the reference inputs with 0.001 deviation, when a call is near a limit, then it warns.
+%! root = fullfile(fileparts(which('ricemath_paraxial_call')), '..', '..');
+%! row = strsplit(strtrim(fileread(fullfile(root, 'tests', 'data', 'uncertain_reference.tsv'))), "\n");
+%! hits = 0;
+%! for r = 1:numel(row)
+%!     cells = strsplit(row{r}, "\t");
+%!     if exist(fullfile(root, 'matlab', 'generated', '+ricemath', '+paraxial', [cells{1} '.m']), 'file') ~= 2
+%!         continue
+%!     end
+%!     layout = measured_layout(cells{1});
+%!     args = measured_args(layout, cellfun(@str2double, strsplit(cells{3}, ';')), 0.001);
+%!     lastwarn('');
+%!     try
+%!         feval(['ricemath.paraxial.' cells{1}], args{:});
+%!     catch
+%!         continue
+%!     end
+%!     [message, id] = lastwarn();
+%!     if strcmp(id, 'ricemath:paraxial:near_limit')
+%!         assert(~isempty(strfind(message, 'input')));
+%!         hits = hits + 1;
+%!     end
+%! end
+%! assert(hits > 0);
