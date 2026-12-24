@@ -13,7 +13,7 @@ my %LIST_NAMES = (
 );
 my $NOTE_NEAR_LIMIT  = 1;
 my $NOTE_UNAVAILABLE = 2;
-my $OUT_BYTES        = 24;                                                            # value, std_dev, note, padding
+my $OUT_BYTES        = 24;    # value, std_dev, note, padding
 my $UNCERTAIN_TEXT
     = 'a RiceMath Uncertain object loses the correlation between inputs; pass { value => ..., std_dev => ... } records, or use the gradient of the result to propagate correlated inputs';
 
@@ -36,7 +36,8 @@ sub is_uncertain_object {
 # True for a measured record: a hash with a value and a std_dev, nothing else.
 sub is_record {
     my ($arg) = @_;
-    return ref $arg eq 'HASH' && !blessed($arg) && ( exists $arg->{std_dev} || exists $arg->{value} );
+    return
+        ref $arg eq 'HASH' && !blessed($arg) && ( exists $arg->{std_dev} || exists $arg->{value} );
 }
 
 # One input: give the value and the deviation, in argument order. A plain number is exact.
@@ -49,7 +50,9 @@ sub measured_pair {
                 if $key ne 'value' && $key ne 'std_dev';
         }
         fail( 'std_dev', "$label needs a std_dev" )
-            if !defined $arg->{std_dev} || ref $arg->{std_dev} || !looks_like_number( $arg->{std_dev} );
+            if !defined $arg->{std_dev}
+            || ref $arg->{std_dev}
+            || !looks_like_number( $arg->{std_dev} );
         fail( $label, 'must be a number' )
             if !defined $arg->{value} || ref $arg->{value} || !looks_like_number( $arg->{value} );
         return ( $arg->{value} + 0, $arg->{std_dev} + 0 );
@@ -63,11 +66,11 @@ sub needs_uncertainty {
     my ( $kinds, @args ) = @_;
     for my $i ( 0 .. $#args ) {
         my $arg = $args[$i];
-        next if !ref $arg && defined $kinds->[$i] && $kinds->[$i] eq 'f';
-        next if !defined $kinds->[$i];
+        next     if !ref $arg && defined $kinds->[$i] && $kinds->[$i] eq 'f';
+        next     if !defined $kinds->[$i];
         return 1 if blessed($arg) || ( $kinds->[$i] eq 'f' && ref $arg );
-        next if ref $arg ne 'HASH';
-        return 1 if is_record($arg) || is_uncertain_object($arg) || grep { ref } values %{$arg};
+        next     if ref $arg ne 'HASH';
+        return 1 if is_record($arg) || is_uncertain_object($arg) || grep {ref} values %{$arg};
     }
     return 0;
 }
@@ -79,11 +82,12 @@ sub layout {
     my @inputs;
     for my $param (@params) {
         my ( $pname, $kind ) = @{$param};
-        push @inputs, $kind eq 'f' ? $pname : map {"$pname.$_"} @{ $Math::RiceMath::Paraxial::FFI::FIELDS{$kind} };
+        push @inputs, $kind eq 'f' ? $pname : map {"$pname.$_"}
+            @{ $Math::RiceMath::Paraxial::FFI::FIELDS{$kind} };
     }
     my @outputs = split /,/xms, $row->[2];
     my @names
-        = @outputs > 1 ? @{ $LIST_NAMES{$name} }
+        = @outputs > 1       ? @{ $LIST_NAMES{$name} }
         : $outputs[0] eq 'f' ? ('value')
         :                      @{ $Math::RiceMath::Paraxial::FFI::FIELDS{ $outputs[0] } };
     return { kinds => [ map { $_->[1] } @params ], params => \@params, inputs => \@inputs, names => \@names, list => scalar( @outputs > 1 ) };
