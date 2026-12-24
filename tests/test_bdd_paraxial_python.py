@@ -4,10 +4,12 @@
 The doubles below stand in for any uncertainty package; the tests are offline and fast.
 """
 
+import importlib
 import inspect
 import math
 import pathlib
 import sys
+from typing import Any
 
 import pytest
 
@@ -17,12 +19,13 @@ pytest.importorskip("pytest_bdd")
 if not (ROOT / "target/release/libricemath_paraxial_capi.so").exists():
     pytest.skip("the C library is not built", allow_module_level=True)
 
-import pyrmathparaxial as pp  # noqa: E402
-from pyrmathparaxial import _uncertain  # noqa: E402
-from pytest_bdd import given, scenarios, then, when  # noqa: E402
+pp = importlib.import_module("pyrmathparaxial")
+_uncertain = importlib.import_module("pyrmathparaxial._uncertain")
+_bdd = importlib.import_module("pytest_bdd")
+given, scenarios, then, when = _bdd.given, _bdd.scenarios, _bdd.then, _bdd.when
 
 scenarios("features/paraxial_python.feature")
-Ctx = dict[str, object]
+Ctx = dict[str, Any]
 
 
 class Measured:
