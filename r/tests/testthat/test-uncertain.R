@@ -39,6 +39,8 @@ test_that("R measured inputs", {
     })
     out <- suppressWarnings(do.call(row$name, args))
     cell <- if (inherits(out, "rm_test")) out else out[[row$field]]
+    # the table names a pair by its position (spot_1) where the plain result names it (mirror_1)
+    if (is.null(cell)) cell <- out[[as.integer(sub(".*_", "", row$field))]]
     expect_true(is_m <- !is.null(cell) && inherits(cell, "rm_test"), info = paste(row$name, row$field))
     if (!is_m) next
     expect_equal(std_dev(cell), sqrt(sum((row$grad * s)^2)), tolerance = 1e-6, info = row$name)
