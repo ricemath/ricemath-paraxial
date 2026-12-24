@@ -18,7 +18,7 @@ function run(missing, failure = false) {
       if (tool === missing) continue;
       writeFileSync(join(dir, tool), `#!/bin/bash\necho '${tool}' "$@"\nexit ${failure ? 9 : 0}\n`, { mode: 0o755 });
     }
-    const script = "step() { :; };\n" + helper.replace('"$ADA_BUILD_ROOT/bin/check_api"', 'echo AUnit-ran');
+    const script = "step() { :; };\n" + helper.replace('"$ADA_BUILD_ROOT/bin/check_api"', 'echo AUnit-ran').replace('"$ADA_BUILD_ROOT/bin/uncertain_check"', 'echo uncertain-ran');
     return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', script], {
       env: { PATH: dir, ADA_BUILD_ROOT: dir }, encoding: 'utf8', timeout: 5000,
     });
@@ -74,11 +74,12 @@ if ada_available gprls \
     'project Tests is' \
     "   for Source_Dirs use (\"$PWD/ada/tests\", \"$PWD/ada/examples\");" \
     '   for Object_Dir use "tests";' '   for Exec_Dir use "bin";' \
-    '   for Main use ("check_api.adb", "paraxial_demo.adb");' \
+    '   for Main use ("check_api.adb", "paraxial_demo.adb", "uncertain_check.adb");' \
     '   package Compiler renames Ricemath_Paraxial.Compiler;' \
     'end Tests;' > "$ADA_BUILD_ROOT/tests.gpr"
   nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
   "$ADA_BUILD_ROOT/bin/check_api"
+  "$ADA_BUILD_ROOT/bin/uncertain_check"
 else
   skip AUnit
 fi

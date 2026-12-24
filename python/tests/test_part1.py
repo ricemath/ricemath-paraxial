@@ -27,7 +27,9 @@ def require(value: object) -> None:
 
 MIN_VALID_CASES = 2
 ROOT = Path(__file__).resolve().parents[2]
-CORE_NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0])
+CORE_NAMES = re.findall(
+    r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0]
+)
 
 
 def test_exports() -> None:
@@ -36,10 +38,18 @@ def test_exports() -> None:
     names = re.findall("rm_paraxial_(\\w+)\\(", header)
     # These seven have C exports; their Python wrappers stay on a later row.
     deferred = {name + suffix for name in _functions.SKIPPED for suffix in ("", "_f32")}
+    # The measured-input prototypes (propagate) sit in the second header.
+    extra = (ROOT / "capi/include/ricemath_paraxial_uncertain.h").read_text()
+    names.append("note_text")
+    for base in re.findall("rm_paraxial_(\\w+)_propagate\\(", extra):
+        if base not in deferred:
+            names.append(base + "_propagate")
     require(deferred <= set(names))
-    require([name for name in names if name not in deferred] == list(_native.PROTOTYPES))
+    require({name for name in names if name not in deferred} == set(_native.PROTOTYPES))
     stub = ast.parse((ROOT / "python/pyrmathparaxial/__init__.pyi").read_text())
-    signatures = {node.name: node for node in stub.body if isinstance(node, ast.FunctionDef)}
+    signatures = {
+        node.name: node for node in stub.body if isinstance(node, ast.FunctionDef)
+    }
     for node in stub.body:
         if isinstance(node, ast.Assign) and isinstance(node.value, ast.Name):
             for target in node.targets:
@@ -85,8 +95,11 @@ def cases() -> list[list[str]]:
     """Read hex bit patterns produced by one run of the Rust core, never typed values."""
     return [
         line.split("\t")
-        for line in Path(os.environ["RICEMATH_PARAXIAL_RESULTS"]).read_text().splitlines()
-        if line.startswith("R\t") and CORE_NAMES[int(line.split("\t")[2])] not in _functions.SKIPPED
+        for line in Path(os.environ["RICEMATH_PARAXIAL_RESULTS"])
+        .read_text()
+        .splitlines()
+        if line.startswith("R\t")
+        and CORE_NAMES[int(line.split("\t")[2])] not in _functions.SKIPPED
     ]
 
 
@@ -107,7 +120,9 @@ def test_core_bits(row: list[str]) -> None:
         if kind == "size":
             continue
         if parameter == "elements":
-            args.append([rp.RayMatrix(*values[i : i + 4]) for i in range(0, len(values), 4)])
+            args.append(
+                [rp.RayMatrix(*values[i : i + 4]) for i in range(0, len(values), 4)]
+            )
         elif kind == "f":
             args.append(next(remaining))
         else:
@@ -121,7 +136,9 @@ def test_core_bits(row: list[str]) -> None:
         require(error.kind == int(status) & 255)
         require(error.name == ("" if field == "-" else field))
         require(error.reason)
-        require(error.position == ((error.status >> 8) - 1 if error.status >> 8 else None))
+        require(
+            error.position == ((error.status >> 8) - 1 if error.status >> 8 else None)
+        )
         return
     result = getattr(rp, name)(*args)
     result = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else result
@@ -129,7 +146,8 @@ def test_core_bits(row: list[str]) -> None:
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in outputs.split(";")]
     fmt = "<f" if precision == "f32" else "<d"
     require(
-        [struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in expected],
+        [struct.pack(fmt, v) for v in result]
+        == [struct.pack(fmt, v) for v in expected],
     )
 
 
@@ -153,7 +171,9 @@ def test_missing_exports() -> None:
     )
 
 
-def compare_native_error(name: str, args: list[object], error: rp.ParaxialError) -> None:
+def compare_native_error(
+    name: str, args: list[object], error: rp.ParaxialError
+) -> None:
     """Compare an exception with fresh native caller-owned detail and numeric flags."""
     inputs, outputs_native, suffix = _native.FUNCTIONS[name]
     detail, native_args = _native.Detail(), []
@@ -198,7 +218,9 @@ def test_public_annotations() -> None:
         with pytest.raises(dataclasses.FrozenInstanceError):
             setattr(value, dataclasses.fields(cls)[0].name, 2.0)
     for function in _functions.FUNCTIONS.values():
-        require(inspect.signature(function).return_annotation is not inspect.Signature.empty)
+        require(
+            inspect.signature(function).return_annotation is not inspect.Signature.empty
+        )
 
 
 def test_core_coverage() -> None:
