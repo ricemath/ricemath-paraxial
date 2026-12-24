@@ -9,6 +9,7 @@ from dataclasses import astuple
 from ._errors import check
 from ._native import FIELDS, LIB, PUBLIC_TYPES, STRUCTS, Detail
 from ._native import FUNCTIONS as NATIVE_FUNCTIONS
+from ._uncertain import flatten, is_measured, propagate, reject_batch
 
 # Core functions without C exports; deliberately not synthesized in Python.
 SKIPPED = [
@@ -22,7 +23,9 @@ SKIPPED = [
 ]
 
 
-def elements(value: object, native: type[ct.Structure], item: str) -> ct.Array[ct.Structure]:
+def elements(
+    value: object, native: type[ct.Structure], item: str
+) -> ct.Array[ct.Structure]:
     """Read matrices from a C-contiguous buffer of ``item`` or bytes, or from a sequence."""
     try:
         view = memoryview(value)  # pyright: ignore[reportArgumentType]
@@ -42,61 +45,88 @@ def elements(value: object, native: type[ct.Structure], item: str) -> ct.Array[c
     return (native * (len(data) // ct.sizeof(native))).from_buffer_copy(data)
 
 
+def annotation_of(name: str, kind: str) -> object:
+    """Return the public annotation of one argument."""
+    if kind == "f":
+        return float
+    return Sequence[PUBLIC_TYPES[kind]] if name == "elements" else PUBLIC_TYPES[kind]
+
+
+def signature_of(name: str) -> inspect.Signature:
+    """Build the exact public signature of one function."""
+    inputs, outputs, _ = NATIVE_FUNCTIONS[name]
+    params = [
+        inspect.Parameter(
+            n, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=annotation_of(n, k)
+        )
+        for n, k in inputs
+        if k != "size"
+    ]
+    if len(outputs) == 1:
+        returns = PUBLIC_TYPES.get(outputs[0].__name__.removesuffix("_f32"), float)
+    else:
+        returns = tuple[float, float]
+    return inspect.Signature(params, return_annotation=returns)
+
+
+def plain(
+    inputs: list, outputs: list, suffix: str, name: str, bound: inspect.BoundArguments
+) -> object:
+    converted = []
+    for parameter, kind in inputs:
+        if kind == "size":
+            converted.append(len(converted[-1]))
+            continue
+        value = bound.arguments[parameter]
+        if kind not in {"f", "size"}:
+            native = STRUCTS[kind, suffix]
+            if parameter == "elements":
+                value = elements(value, native, "f" if suffix else "d")
+            else:
+                names = FIELDS[kind].split()
+                is_plain = isinstance(value, PUBLIC_TYPES[kind])
+                value = native(
+                    *([getattr(value, n) for n in names] if is_plain else value)
+                )
+        converted.append(value)
+    result, detail = [t() for t in outputs], Detail()
+    check(
+        getattr(LIB, "rm_paraxial_" + name)(
+            *converted,
+            *(ct.byref(v) for v in result),
+            ct.byref(detail),
+        ),
+        detail,
+    )
+    values = []
+    for value in result:
+        cls = PUBLIC_TYPES.get(type(value).__name__.removesuffix("_f32"))
+        values.append(
+            cls(*(getattr(value, f) for f in cls.__dataclass_fields__))
+            if cls
+            else value.value,
+        )
+    return values[0] if len(values) == 1 else tuple(values)
+
+
 def factory(name: str) -> Callable[..., object]:
     """Build one checked callable with the exact public argument names."""
     inputs, outputs, suffix = NATIVE_FUNCTIONS[name]
-    signature = inspect.Signature(
-        [
-            inspect.Parameter(
-                n,
-                inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=float
-                if k == "f"
-                else Sequence[PUBLIC_TYPES[k]]
-                if n == "elements"
-                else PUBLIC_TYPES[k],
-            )
-            for n, k in inputs
-            if k != "size"
-        ],
-        return_annotation=PUBLIC_TYPES.get(outputs[0].__name__.removesuffix("_f32"), float)
-        if len(outputs) == 1
-        else tuple[float, float],
-    )
+    signature = signature_of(name)
 
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
-        converted = []
-        for parameter, kind in inputs:
-            if kind == "size":
-                converted.append(len(converted[-1]))
-                continue
-            value = bound.arguments[parameter]
-            if kind not in {"f", "size"}:
-                native = STRUCTS[kind, suffix]
-                if parameter == "elements":
-                    value = elements(value, native, "f" if suffix else "d")
-                else:
-                    names = FIELDS[kind].split()
-                    plain = isinstance(value, PUBLIC_TYPES[kind])
-                    value = native(*([getattr(value, n) for n in names] if plain else value))
-            converted.append(value)
-        result, detail = [t() for t in outputs], Detail()
-        check(
-            getattr(LIB, "rm_paraxial_" + name)(
-                *converted,
-                *(ct.byref(v) for v in result),
-                ct.byref(detail),
-            ),
-            detail,
-        )
-        values = []
-        for value in result:
-            cls = PUBLIC_TYPES.get(type(value).__name__.removesuffix("_f32"))
-            values.append(
-                cls(*(getattr(value, f) for f in cls.__dataclass_fields__)) if cls else value.value,
-            )
-        return values[0] if len(values) == 1 else tuple(values)
+        try:
+            return plain(inputs, outputs, suffix, name, bound)
+        except (ct.ArgumentError, TypeError):
+            # Only a rejected argument leads here; look for measured inputs now.
+            if "elements" in bound.arguments:
+                reject_batch(bound.arguments["elements"])
+                raise
+            flat, names = flatten(inputs, bound.arguments)
+            if not any(is_measured(v) for v in flat):
+                raise
+            return propagate(name, suffix, outputs, flat, names)
 
     metadata = {
         "__name__": name,

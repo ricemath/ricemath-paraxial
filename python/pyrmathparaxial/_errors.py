@@ -22,6 +22,10 @@ class ParaxialError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
+class NearLimitWarning(UserWarning):
+    """A measured input lies within two deviations of a limit or corner of its range."""
+
+
 class InvalidInputError(ParaxialError, ValueError):
     """An input is outside its domain."""
 
@@ -47,6 +51,7 @@ EXCEPTIONS = {
     for cls in (
         ParaxialError,
         ErrorKind,
+        NearLimitWarning,
         InvalidInputError,
         NoValueError,
         NullPointerError,

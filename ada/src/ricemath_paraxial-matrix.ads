@@ -1,5 +1,6 @@
 with Interfaces;
 with Ricemath_Paraxial.Real_Math;
+with Ricemath_Paraxial.Uncertain;
 
 generic
    --  IEEE floating arithmetic is outside SPARK.
@@ -8,6 +9,7 @@ generic
 package Ricemath_Paraxial.Matrix with SPARK_Mode => Off is
    package Math is new Real_Math (Real, Types);
    package Scalar_Results renames Math.Scalar_Results;
+   package U is new Ricemath_Paraxial.Uncertain (Real, Types);
    package Matrix_Results is new Result_Types (Types.Ray_Matrix);
    package Ray_Results is new Result_Types (Types.Ray);
    type Matrix_Array is array (Positive range <>) of Types.Ray_Matrix;
@@ -56,4 +58,29 @@ package Ricemath_Paraxial.Matrix with SPARK_Mode => Off is
      (Distance : Real; R : Types.Ray) return Ray_Results.Result;
    --  A*D-B*C; unitless. Invalid_Input: m. No_Value: nonfinite result.
    function Determinant (M : Types.Ray_Matrix) return Scalar_Results.Result;
+
+   --  Uncertain calls: same names. One U.Measured per input, in the order of
+   --  the plain function. Corr is the correlation matrix (none: independent).
+   --  A failure of the plain call or a bad std_dev raises U.Uncertain_Error.
+   function Propagation
+     (Distance : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output;
+   function Thin_Lens
+     (Focal_Length : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output;
+   function Curved_Mirror
+     (Curvature : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output;
+   function Curved_Interface
+     (Curvature, Index_Before, Index_After : U.Measured;
+      Corr                                 : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output;
+   --  Inputs in field order: second (a, b, c, d), then first.
+   function Compose
+     (Second, First : U.Measured_Matrix;
+      Corr          : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output;
+   function Determinant
+     (M : U.Measured_Matrix; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
 end Ricemath_Paraxial.Matrix;
