@@ -34,10 +34,13 @@ def test_exports() -> None:
     """Given the C header, when binding, then match prototypes aside from seven deferred exports."""
     header = (ROOT / "capi/include/ricemath_paraxial.h").read_text()
     names = re.findall("rm_paraxial_(\\w+)\\(", header)
+    # The measured-input prototypes (propagate) sit in the second header.
+    extra = (ROOT / "capi/include/ricemath_paraxial_uncertain.h").read_text()
+    names += re.findall("rm_paraxial_(\\w+_propagate)\\(", extra)
     # These seven have C exports; their Python wrappers stay on a later row.
     deferred = {name + suffix for name in _functions.SKIPPED for suffix in ("", "_f32")}
     require(deferred <= set(names))
-    require([name for name in names if name not in deferred] == list(_native.PROTOTYPES))
+    require({name for name in names if name not in deferred} == set(_native.PROTOTYPES))
     stub = ast.parse((ROOT / "python/pyrmathparaxial/__init__.pyi").read_text())
     signatures = {node.name: node for node in stub.body if isinstance(node, ast.FunctionDef)}
     for node in stub.body:
