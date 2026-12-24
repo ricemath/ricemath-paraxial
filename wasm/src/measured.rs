@@ -5,7 +5,7 @@
 // deviation for each, and runs the `_propagate` call of the core with independent inputs. The
 // result list holds `value, std_dev` for each output in output order, then the gradient rows
 // (output by input). The note list holds one line for each output: empty, `near_limit:<input>`
-//! or `unavailable:<reason>`.
+// or `unavailable:<reason>`.
 use super::{Fault, MAX_VALUES, Reader};
 use core::marker::PhantomData;
 use ricemath_paraxial::uncertain::{Field, Propagated, Unavailable, UncertainError};
@@ -65,7 +65,7 @@ fn emit<T: Float, const N: usize, const M: usize>(fields: [Field<T>; M], grad: [
 macro_rules! adapt {
     (one, $r:expr) => {{ let r = $r; ([Ok(r.output)], [r.gradient]) }};
     (arr, $r:expr) => {{ let r = $r; (r.outputs, r.gradient) }};
-    (fields($($f:ident),+), $r:expr) => {{ let r = $r; merge([$(pf(r.$f)),+]) }};
+    ((fields $($f:ident)+), $r:expr) => {{ let r = $r; merge([$(pf(r.$f)),+]) }};
 }
 
 macro_rules! arms {
@@ -95,7 +95,7 @@ macro_rules! arms {
 /// # Errors
 /// `Fault::BadCall` for a wrong count or an unknown number, `Fault::Core` for a bad deviation
 /// or an error of the core function, or for the loss of every output.
-pub fn call_u<T: Float>(function: u32, args: &[f64], stds: &[f64], out: &mut Vec<f64>, notes: &mut Vec<u8>) -> Result<(), Fault> {
+pub(super) fn call_u<T: Float>(function: u32, args: &[f64], stds: &[f64], out: &mut Vec<f64>, notes: &mut Vec<u8>) -> Result<(), Fault> {
     out.clear();
     notes.clear();
     let result = run::<T>(function, args, stds, out, notes);
@@ -121,20 +121,20 @@ fn run<T: Float>(function: u32, args: &[f64], stds: &[f64], out: &mut Vec<f64>, 
         11 => 3, one, |x, s, _r| gaussian::divergence_half_angle_propagate(x, s, None);
         12 => 4, arr, |x, s, _r| gaussian::waist_from_beam_propagate(x, s, None);
         13 => 6, arr, |x, s, _r| beam::transform_q_propagate(x, s, None);
-        14 => 9, fields(radius, position), |x, s, _r| beam::waist_after_system_propagate(x, s, None);
+        14 => 9, (fields radius position), |x, s, _r| beam::waist_after_system_propagate(x, s, None);
         15 => 2, one, |x, s, _r| cavity::g_parameter_propagate(x, s, None);
-        16 => 4, fields(radius, position), |x, s, _r| cavity::cavity_waist_propagate(x, s, None);
+        16 => 4, (fields radius position), |x, s, _r| cavity::cavity_waist_propagate(x, s, None);
         17 => 3, one, |x, s, _r| cavity::gouy_phase_one_pass_propagate(x, s, None);
         18 => 5, arr, |x, s, _r| lens::thick_lens_matrix_propagate(x, s, None);
         19 => 5, one, |x, s, _r| lens::thick_lens_focal_length_propagate(x, s, None);
         20 => 2, arr, |x, s, _r| lens::thin_lens_image_propagate(x, s, None);
-        21 => 6, fields(power, front_focal_point, back_focal_point, front_principal_point, back_principal_point, front_nodal_point, back_nodal_point), |x, s, _r| cardinal::cardinal_points_propagate(x, s, None);
+        21 => 6, (fields power front_focal_point back_focal_point front_principal_point back_principal_point front_nodal_point back_nodal_point), |x, s, _r| cardinal::cardinal_points_propagate(x, s, None);
         22 => 7, arr, |x, s, _r| seidel::surface_seidel_propagate(x, s, None);
-        23 => 4, fields(spot_1, spot_2), |x, s, _r| cavity::mirror_spot_radii_propagate(x, s, None);
+        23 => 4, (fields spot_1 spot_2), |x, s, _r| cavity::mirror_spot_radii_propagate(x, s, None);
         25 => 4, one, |x, s, _r| beam::mode_overlap_propagate(x, s, None);
-        26 => 5, fields(distance_in, distance_out), |x, s, _r| beam::mode_matching_distances_propagate(x, s, None);
-        27 => 5, fields(distance, magnification), |x, s, _r| cardinal::system_image_propagate(x, s, None);
-        28 => 5, fields(a, b, c, d), |x, s, _r| cardinal::matrix_from_cardinal_propagate(x, s, None);
+        26 => 5, (fields distance_in distance_out), |x, s, _r| beam::mode_matching_distances_propagate(x, s, None);
+        27 => 5, (fields distance magnification), |x, s, _r| cardinal::system_image_propagate(x, s, None);
+        28 => 5, (fields a b c d), |x, s, _r| cardinal::matrix_from_cardinal_propagate(x, s, None);
         29 => 4, one, |x, s, _r| cavity::round_trip_stability_propagate(x, s, None);
         30 => 4, arr, |x, s, _r| cavity::round_trip_q_propagate(x, s, None);
         31 => 4, one, |x, s, _r| cavity::round_trip_gouy_propagate(x, s, None);
