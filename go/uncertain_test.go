@@ -23,7 +23,10 @@ func TestPropagateCorrelatedAndExact(t *testing.T) {
 		t.Fatalf("omitted: %v %v", r, err)
 	}
 	id := [][]float64{{1, 0}, {0, 1}}
-	r2, _ := Propagate(1.0, g, in2(0.5, 0.25), id)
+	r2, err := Propagate(1.0, g, in2(0.5, 0.25), id)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if r2.StdDev != r.StdDev {
 		t.Fatal("identity differs from omitted")
 	}
@@ -84,7 +87,7 @@ func TestRangeBoundaries(t *testing.T) {
 	}
 }
 
-func seamCase(step float64, dec float64, g1 []float64) ([]Result[float64], error) {
+func seamCase(step, dec float64, g1 []float64) ([]Result[float64], error) {
 	seams := []Seam[float64]{{Name: "s", Decider: dec, StdDev: 1, Step: step}}
 	outs := []SeamOutput[float64]{
 		{Seams: []int{0}, Branches: []Branch[float64]{{Value: 1, Gradient: []float64{1, 0}}, {Value: 2, Gradient: g1}}},
@@ -94,7 +97,7 @@ func seamCase(step float64, dec float64, g1 []float64) ([]Result[float64], error
 }
 
 func TestSeamCornersAndCoincident(t *testing.T) {
-	res, err := seamCase(0.005, 1, []float64{3, 4}) // u = 5, s <= 0.05
+	res, err := seamCase(0.005, 1, []float64{3, 4}) // the gradient norm is 5 and s is at most 0.05
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +112,10 @@ func TestSeamCornersAndCoincident(t *testing.T) {
 		t.Fatalf("unaffected %v", res[1])
 	}
 	// far from the seam: no warning, branch of the decider
-	res, _ = seamCase(0.005, -5, []float64{3, 4})
+	res, err = seamCase(0.005, -5, []float64{3, 4})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if res[0].Warning != nil || res[0].Value != 1 || res[0].StdDev != 1 {
 		t.Fatalf("far %v", res[0])
 	}
@@ -124,7 +130,7 @@ func TestSeamCornersAndCoincident(t *testing.T) {
 }
 
 func TestSeamJumpAvailability(t *testing.T) {
-	res, err := seamCase(0.5, 1, []float64{3, 4}) // s = 0.5 > 0.05
+	res, err := seamCase(0.5, 1, []float64{3, 4}) // s is 0.5, above 0.05
 	if err != nil {
 		t.Fatal(err)
 	}

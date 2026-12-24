@@ -1,4 +1,4 @@
-"""Check .github/workflows/nuget.yml: only a v* tag publishes, actions are pinned, no foreign workflow.
+"""Check .github/workflows/nuget.yml: only a v* tag publishes, actions are pinned.
 
 Usage: check_workflow.py <nuget.yml>
 """
@@ -41,6 +41,7 @@ def _check_publish(text: str) -> list[str]:
 
 
 def main(path: str) -> int:
+    """Check the workflow file at path and return the exit status."""
     text = Path(path).read_text(encoding="utf-8")
     errors = _check_uses(text)
     if not re.search(TRIGGERS, text):

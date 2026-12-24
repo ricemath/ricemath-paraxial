@@ -82,7 +82,10 @@ func TestReferenceCopyEqualsSource(t *testing.T) {
 }
 
 func TestGaussianNominalBitsAndExact(t *testing.T) {
-	want, _ := RayleighRange(1e-3, 633e-9, 1.5)
+	want, err := RayleighRange(1e-3, 633e-9, 1.5)
+	if err != nil {
+		t.Fatal(err)
+	}
 	m := Measured[float64]{Value: 1e-3, StdDev: 1e-5}
 	r, err := RayleighRangeU(m, Exact(633e-9), Exact(1.5))
 	if err != nil || math.Float64bits(r.Value) != math.Float64bits(want) {
@@ -91,17 +94,17 @@ func TestGaussianNominalBitsAndExact(t *testing.T) {
 	if math.Abs(r.StdDev/r.Value-0.02) > 1e-12 {
 		t.Fatal(r.StdDev)
 	}
-	p, _ := RayleighRangePropagate([]float64{1e-3, 633e-9, 1.5}, []float64{1e-5, 0, 0}, [][]float64{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}})
-	if p.StdDev != r.StdDev {
+	p, err := RayleighRangePropagate([]float64{1e-3, 633e-9, 1.5}, []float64{1e-5, 0, 0}, [][]float64{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}})
+	if err != nil || p.StdDev != r.StdDev {
 		t.Fatal("identity differs")
 	}
-	e, _ := RayleighRangeU(Exact(1e-3), Exact(633e-9), Exact(1.5))
-	if e.StdDev != 0 {
+	e, err := RayleighRangeU(Exact(1e-3), Exact(633e-9), Exact(1.5))
+	if err != nil || e.StdDev != 0 {
 		t.Fatal("exact input has a deviation")
 	}
 	f32, err := RayleighRangeU(Exact(float32(1e-3)), Exact(float32(633e-9)), Exact(float32(1.5)))
-	w32, _ := RayleighRange(float32(1e-3), float32(633e-9), float32(1.5))
-	if err != nil || f32.Value != w32 {
+	w32, err2 := RayleighRange(float32(1e-3), float32(633e-9), float32(1.5))
+	if err != nil || err2 != nil || f32.Value != w32 {
 		t.Fatal("float32 bits")
 	}
 }
@@ -120,7 +123,7 @@ func TestGaussianDiagnostics(t *testing.T) {
 		t.Fatalf("%v %v", r, err)
 	}
 	var bc *BadCorrelationError
-	if _, err := GouyPhasePropagate([]float64{1, 0}, []float64{1, 1}, [][]float64{{1, 2}, {2, 1}}); !errors.As(err, &bc) {
+	if _, err = GouyPhasePropagate([]float64{1, 0}, []float64{1, 1}, [][]float64{{1, 2}, {2, 1}}); !errors.As(err, &bc) {
 		t.Fatal(err)
 	}
 	r, err = DivergenceHalfAngleM2U(Measured[float64]{1, 0}, Exact(1.0), Exact(1.0), Measured[float64]{1.5, 0.3})
@@ -128,11 +131,11 @@ func TestGaussianDiagnostics(t *testing.T) {
 		t.Fatalf("m2 edge: %v %v", r, err)
 	}
 	w, err := WaistFromBeamU(Exact(1e-3), Exact(0.5), Exact(1e-6), Exact(1.0))
-	pw, _ := WaistFromBeam(1e-3, 0.5, 1e-6, 1.0)
-	if err != nil || w.Radius.Value != pw.Radius || w.Position.Value != pw.Position {
+	pw, err2 := WaistFromBeam(1e-3, 0.5, 1e-6, 1.0)
+	if err != nil || err2 != nil || w.Radius.Value != pw.Radius || w.Position.Value != pw.Position {
 		t.Fatal("waist bits")
 	}
-	if _, err := GouyPhaseLaguerreGaussPropagate([]float64{1, 2}, []float64{0, 0}, nil, 1, math.MinInt32); err != nil {
+	if _, err = GouyPhaseLaguerreGaussPropagate([]float64{1, 2}, []float64{0, 0}, nil, 1, math.MinInt32); err != nil {
 		t.Fatal(err)
 	}
 }
