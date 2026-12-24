@@ -205,6 +205,7 @@ errors can also raise standard Python exceptions such as `TypeError`.
 | `ErrorKind` | Integer enum: `INVALID_INPUT=1`, `NO_VALUE=2`, `NULL_POINTER=3`, `PANIC=4`, `UNKNOWN_ERROR=5` |
 | `InvalidInputError` | Invalid input; also a `ValueError` |
 | `NoValueError` | Inputs have no finite result; also an `ArithmeticError` |
+| `NearLimitWarning` | A measured input lies within two deviations of a limit; a `UserWarning` |
 | `NullPointerError` | A required native pointer is null |
 | `PanicError` | The C library caught a panic |
 | `UnknownError` | Unknown core failure |
@@ -226,6 +227,15 @@ Every `ParaxialError` copies these fields from its call's detail:
 The C argument position and core field name need not identify the same name:
 Python hides output pointers and slice lengths. Errors have no stored global
 state. A later call cannot overwrite an earlier exception's copied detail.
+
+## Measured inputs
+
+Each function of the ctypes layer also accepts an object with `nominal` and `std_dev` that supports
+`+`, `-` and `float *` in place of a float. The plain call is tried first, so plain inputs keep their
+exact behaviour. The result has the plain shape with measured fields; a field the library cannot
+give is `None` with its reason in `unavailable`. If every field is lost, `NoValueError` is raised.
+A `NearLimitWarning` names an input near a limit. A batch (`system_matrix`) rejects measured numbers
+with `TypeError`. An object with `correlation(other)` or `covariance(other)` states its links.
 
 ## Threads
 
