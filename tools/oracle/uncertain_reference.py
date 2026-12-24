@@ -11,14 +11,15 @@ input, in the order of the plain function).
 
 import pathlib
 from collections.abc import Callable
+from typing import Any, TypeAlias
 
 import mpmath as mp
 
 mp.mp.dps = 50
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PI = mp.pi
-Num = mp.mpf
-Out = list[Num]
+Num: TypeAlias = Any
+Out: TypeAlias = Any
 
 
 def rayleigh_range(w: Num, lam: Num, n: Num) -> Out:
@@ -69,6 +70,66 @@ def cardinal_points(*x: Num) -> Out:
         (d - 1) / c,
         (r - a) / c,
     ]
+
+
+def compose(*x: Num) -> Out:
+    """Give the product `second * first` of two ray matrices."""
+    sa, sb, sc, sd, fa, fb, fc, fd = x
+    return [sa * fa + sb * fc, sa * fb + sb * fd, sc * fa + sd * fc, sc * fb + sd * fd]
+
+
+def determinant(a: Num, b: Num, c: Num, d: Num) -> Out:
+    """Give the determinant `a d - b c` of a ray matrix."""
+    return a * d - b * c
+
+
+def trace_ray(*x: Num) -> Out:
+    """Give the height and the slope of the ray after the matrix."""
+    a, b, c, d, y, u = x
+    return [a * y + b * u, c * y + d * u]
+
+
+def matrix_power_3(a: Num, b: Num, c: Num, d: Num) -> Out:
+    """Give the third power of a ray matrix (the integer n is exact and fixed at 3)."""
+    m = mp.matrix([[a, b], [c, d]])
+    p = m * m * m
+    return [p[0, 0], p[0, 1], p[1, 0], p[1, 1]]
+
+
+def transform_q(*x: Num) -> Out:
+    """Give the real and imaginary part of `(A q + B) / (C q + D)`."""
+    a, b, c, d, qr, qi = x
+    q = mp.mpc(qr, qi)
+    r = (a * q + b) / (c * q + d)
+    return [r.real, r.imag]
+
+
+def mode_overlap(r1: Num, i1: Num, r2: Num, i2: Num) -> Out:
+    """Give the power overlap of two beams from their complex beam parameters."""
+    return 4 * i1 * i2 / ((r1 - r2) ** 2 + (i1 + i2) ** 2)
+
+
+def round_trip_q(*x: Num) -> Out:
+    """Give the real and imaginary part of the eigenmode `q` of a round-trip matrix."""
+    a, b, _, d = x
+    t = (a + d) / 2
+    s = mp.sqrt(1 - t * t)
+    h = (d - a) / 2
+    den = h * h + s * s
+    return [b * h / den, abs(b) * s / den]
+
+
+def round_trip_gouy(*x: Num) -> Out:
+    """Give the round-trip Gouy phase."""
+    a, b, _, d = x
+    t = (a + d) / 2
+    phase = mp.atan2(mp.sqrt(1 - t * t), t)
+    return phase if b > 0 else 2 * PI - phase
+
+
+def round_trip_stability(*x: Num) -> Out:
+    """Give the stability parameter `(a + d) / 2`."""
+    return (x[0] + x[3]) / 2
 
 
 def g_parameter(length: Num, curvature: Num) -> Out:
@@ -167,6 +228,55 @@ CASES = [
         [(0.9, 0.4, -0.7, 1.3, 1.0, 1.5), (1.0, 0.2, -2.0, 1.1, 1.2, 1.0)],
     ),
     ("g_parameter", ["value"], lambda *x: [g_parameter(*x)], [(0.5, 1.0), (1.0, 0.3)]),
+    (
+        "compose",
+        ["a", "b", "c", "d"],
+        compose,
+        [(1.0, 0.5, -0.2, 1.1, 0.9, 0.3, -0.4, 1.2), (1.5, -0.5, 0.3, 0.8, 1.0, 0.2, 0.1, 0.7)],
+    ),
+    (
+        "determinant",
+        ["value"],
+        lambda *x: [determinant(*x)],
+        [(1.0, 0.5, -0.2, 1.1), (1.5, -0.5, 0.3, 0.8)],
+    ),
+    (
+        "trace_ray",
+        ["height", "slope"],
+        trace_ray,
+        [(1.0, 0.5, -0.2, 1.1, 0.003, -0.01), (1.5, -0.5, 0.3, 0.8, -0.002, 0.02)],
+    ),
+    (
+        "matrix_power",
+        ["a", "b", "c", "d"],
+        matrix_power_3,
+        [(1.0, 0.5, -0.2, 1.1), (0.7, -0.5, 0.3, 0.8)],
+    ),
+    (
+        "transform_q",
+        ["re", "im"],
+        transform_q,
+        [(1.0, 0.5, -0.2, 1.1, 0.3, 0.8), (0.9, 0.4, -0.7, 1.3, -0.2, 1.5)],
+    ),
+    (
+        "mode_overlap",
+        ["value"],
+        lambda *x: [mode_overlap(*x)],
+        [(0.1, 0.8, 0.4, 1.1), (-0.2, 1.5, 0.3, 0.9)],
+    ),
+    ("round_trip_q", ["re", "im"], round_trip_q, [(0.6, 1.2, -0.5, 0.4), (0.3, -0.8, 0.7, 0.5)]),
+    (
+        "round_trip_gouy",
+        ["value"],
+        lambda *x: [round_trip_gouy(*x)],
+        [(0.6, 1.2, -0.5, 0.4), (0.3, -0.8, 0.7, 0.5)],
+    ),
+    (
+        "round_trip_stability",
+        ["value"],
+        lambda *x: [round_trip_stability(*x)],
+        [(0.6, 1.2, -0.5, 0.4), (0.3, -0.8, 0.7, 0.5)],
+    ),
     (
         "cavity_waist",
         ["radius", "position"],
