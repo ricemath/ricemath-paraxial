@@ -218,8 +218,8 @@ fn dispatch<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     }
 }
 
-#[path = "measured.rs"]
-mod measured;
+/// Measured-input calls (the file `measured.rs` is included as this module).
+mod measured { include!("measured.rs"); }
 
 struct State { args: Vec<f64>, stds: Vec<f64>, notes: Vec<u8>, result: Vec<f64>, detail: RmParaxialErrorDetail }
 
@@ -251,7 +251,7 @@ fn address<P>(pointer: *const P) -> u32 { u32::try_from(pointer.addr() & 0xFFFF_
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|cell| {
         let mut state = cell.borrow_mut();
-        let State { args, result, detail } = &mut *state;
+        let State { args, result, detail, .. } = &mut *state;
         *detail = zero_detail();
         match call::<T>(function, args, result) {
             Ok(()) => {}

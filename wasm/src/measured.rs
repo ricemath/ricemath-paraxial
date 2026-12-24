@@ -1,10 +1,10 @@
-//! Measured-input calls of the WebAssembly module: the shared calculation behind the
-//! `{ value, stdDev }` records of the JavaScript wrapper.
-//!
-//! The call takes the real inputs in plain order (integer arguments last, exact), one standard
-//! deviation for each, and runs the `_propagate` call of the core with independent inputs. The
-//! result list holds `value, std_dev` for each output in output order, then the gradient rows
-//! (output by input). The note list holds one line for each output: empty, `near_limit:<input>`
+// Measured-input calls of the WebAssembly module: the shared calculation behind the
+// `{ value, stdDev }` records of the JavaScript wrapper.
+//
+// The call takes the real inputs in plain order (integer arguments last, exact), one standard
+// deviation for each, and runs the `_propagate` call of the core with independent inputs. The
+// result list holds `value, std_dev` for each output in output order, then the gradient rows
+// (output by input). The note list holds one line for each output: empty, `near_limit:<input>`
 //! or `unavailable:<reason>`.
 use super::{Fault, MAX_VALUES, Reader};
 use core::marker::PhantomData;
