@@ -136,7 +136,7 @@ The method `Paraxial.version()` gives the version of the C library.
 Not callable from Java: `rm_paraxial_error_kind` (the package reads the error kind itself and gives it as `ParaxialException.kind()`, so a status code never reaches you), `rm_paraxial_error_kind_name` (the name of the kind is the text of the enum constant).
 
 The batch functions are in the Rust library only.
-Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate, divergence_half_angle_u, divergence_half_angle_propagate, waist_from_beam_u, waist_from_beam_propagate, rayleigh_range_m2_u, rayleigh_range_m2_propagate, divergence_half_angle_m2_u, divergence_half_angle_m2_propagate, gouy_phase_hermite_gauss_u, gouy_phase_hermite_gauss_propagate, gouy_phase_laguerre_gauss_u, gouy_phase_laguerre_gauss_propagate, thick_lens_matrix_u, thick_lens_matrix_propagate, thick_lens_focal_length_u, thick_lens_focal_length_propagate, thin_lens_image_u, thin_lens_image_propagate, abbe_number_u, abbe_number_propagate, partial_dispersion_u, partial_dispersion_propagate, axial_colour_u, axial_colour_propagate, achromat_powers_u, achromat_powers_propagate, waist_after_system_u, waist_after_system_propagate, mode_matching_distances_u, mode_matching_distances_propagate, system_image_u, system_image_propagate, cardinal_points_u, cardinal_points_propagate, matrix_from_cardinal_u, matrix_from_cardinal_propagate, g_parameter_u, g_parameter_propagate, gouy_phase_one_pass_u, gouy_phase_one_pass_propagate, cavity_waist_u, cavity_waist_propagate, mirror_spot_radii_u, mirror_spot_radii_propagate, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_refract_u, real_refract_propagate, compose_u, compose_propagate, determinant_u, determinant_propagate, matrix_power_u, matrix_power_propagate, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, mode_overlap_propagate, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, beam_radius_u, wavefront_curvature_u, gouy_phase_u, divergence_half_angle_u, waist_from_beam_u, rayleigh_range_m2_u, divergence_half_angle_m2_u, gouy_phase_hermite_gauss_u, gouy_phase_laguerre_gauss_u, thick_lens_matrix_u, thick_lens_focal_length_u, thin_lens_image_u, abbe_number_u, partial_dispersion_u, axial_colour_u, achromat_powers_u, waist_after_system_u, mode_matching_distances_u, system_image_u, cardinal_points_u, matrix_from_cardinal_u, g_parameter_u, gouy_phase_one_pass_u, cavity_waist_u, mirror_spot_radii_u, secondary_spectrum_u, propagation_u, thin_lens_u, curved_mirror_u, curved_interface_u, grin_medium_u, real_refract_u, compose_u, determinant_u, matrix_power_u, trace_ray_u, transform_q_u, mode_overlap_u, round_trip_q_u, round_trip_gouy_u, round_trip_stability_u, real_transfer_u, surface_seidel_u, stop_shift_seidel_u, thin_lens_seidel_u, best_form_shape_u
 
 Each name in the table links to its section.
 
@@ -1024,6 +1024,484 @@ public static RayMatrixF32 systemMatrix(RayMatrixF32[] elements)
 **Result:** A ray matrix.
 
 **It fails when:** an element is not finite, or a product is too large for the number type.
+
+<!-- propagate sections begin (tools/java/gen_uncertain.py) -->
+
+## Functions with uncertain inputs
+
+Each method takes the values, the standard deviations and a correlation matrix (`null` for the identity). It gives a `Propagated` with the values, the standard deviations, the gradient and the warnings.
+
+### `propagationPropagate`
+
+**In plain words:** The uncertain form of [`propagation`](#propagation); it gives the ray matrix of free space and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated propagationPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `thinLensPropagate`
+
+**In plain words:** The uncertain form of [`thin_lens`](#thin_lens); it gives the ray matrix of a thin lens and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated thinLensPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `curvedMirrorPropagate`
+
+**In plain words:** The uncertain form of [`curved_mirror`](#curved_mirror); it gives the ray matrix of a curved mirror and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated curvedMirrorPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `curvedInterfacePropagate`
+
+**In plain words:** The uncertain form of [`curved_interface`](#curved_interface); it gives the ray matrix of a curved interface and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated curvedInterfacePropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `grinMediumPropagate`
+
+**In plain words:** The uncertain form of [`grin_medium`](#grin_medium); it gives the ray matrix of a gradient-index medium and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated grinMediumPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `realTransferPropagate`
+
+**In plain words:** The uncertain form of [`real_transfer`](#real_transfer); it gives the ray after a straight step through free space and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated realTransferPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `realRefractPropagate`
+
+**In plain words:** The uncertain form of [`real_refract`](#real_refract); it gives the refracted ray at a curved surface and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated realRefractPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `rayleighRangePropagate`
+
+**In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated rayleighRangePropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `beamRadiusPropagate`
+
+**In plain words:** The uncertain form of [`beam_radius`](#beam_radius); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated beamRadiusPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `wavefrontCurvaturePropagate`
+
+**In plain words:** The uncertain form of [`wavefront_curvature`](#wavefront_curvature); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated wavefrontCurvaturePropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `gouyPhasePropagate`
+
+**In plain words:** The uncertain form of [`gouy_phase`](#gouy_phase); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated gouyPhasePropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `divergenceHalfAnglePropagate`
+
+**In plain words:** The uncertain form of [`divergence_half_angle`](#divergence_half_angle); it gives the half angle of the beam spread and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated divergenceHalfAnglePropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `waistFromBeamPropagate`
+
+**In plain words:** The uncertain form of [`waist_from_beam`](#waist_from_beam); it gives the waist radius and its position, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated waistFromBeamPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `rayleighRangeM2Propagate`
+
+**In plain words:** The uncertain form of [`rayleigh_range_m2`](#rayleigh_range_m2); it gives the Rayleigh range of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated rayleighRangeM2Propagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `divergenceHalfAngleM2Propagate`
+
+**In plain words:** The uncertain form of [`divergence_half_angle_m2`](#divergence_half_angle_m2); it gives the half angle of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated divergenceHalfAngleM2Propagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `gouyPhaseHermiteGaussPropagate`
+
+**In plain words:** The uncertain form of [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss); it gives the Gouy phase of a Hermite-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated gouyPhaseHermiteGaussPropagate(double[] values, double[] stdDevs, double[][] correlation, int m, int n)
+```
+
+### `gouyPhaseLaguerreGaussPropagate`
+
+**In plain words:** The uncertain form of [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss); it gives the Gouy phase of a Laguerre-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated gouyPhaseLaguerreGaussPropagate(double[] values, double[] stdDevs, double[][] correlation, int p, int l)
+```
+
+### `waistAfterSystemPropagate`
+
+**In plain words:** The uncertain form of [`waist_after_system`](#waist_after_system); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated waistAfterSystemPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `modeMatchingDistancesPropagate`
+
+**In plain words:** The uncertain form of [`mode_matching_distances`](#mode_matching_distances); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated modeMatchingDistancesPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `systemImagePropagate`
+
+**In plain words:** The uncertain form of [`system_image`](#system_image); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated systemImagePropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `cardinalPointsPropagate`
+
+**In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated cardinalPointsPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `matrixFromCardinalPropagate`
+
+**In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated matrixFromCardinalPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `gParameterPropagate`
+
+**In plain words:** The uncertain form of [`g_parameter`](#g_parameter); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated gParameterPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `gouyPhaseOnePassPropagate`
+
+**In plain words:** The uncertain form of [`gouy_phase_one_pass`](#gouy_phase_one_pass); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated gouyPhaseOnePassPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `cavityWaistPropagate`
+
+**In plain words:** The uncertain form of [`cavity_waist`](#cavity_waist); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated cavityWaistPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `mirrorSpotRadiiPropagate`
+
+**In plain words:** The uncertain form of [`mirror_spot_radii`](#mirror_spot_radii); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated mirrorSpotRadiiPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `thickLensMatrixPropagate`
+
+**In plain words:** The uncertain form of [`thick_lens_matrix`](#thick_lens_matrix); it gives the four matrix elements, as four outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated thickLensMatrixPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `thickLensFocalLengthPropagate`
+
+**In plain words:** The uncertain form of [`thick_lens_focal_length`](#thick_lens_focal_length); it gives the focal length of a thick lens and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated thickLensFocalLengthPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `thinLensImagePropagate`
+
+**In plain words:** The uncertain form of [`thin_lens_image`](#thin_lens_image); it gives the image distance and the magnification, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated thinLensImagePropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `abbeNumberPropagate`
+
+**In plain words:** The uncertain form of [`abbe_number`](#abbe_number); it gives the Abbe number and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated abbeNumberPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `partialDispersionPropagate`
+
+**In plain words:** The uncertain form of [`partial_dispersion`](#partial_dispersion); it gives the partial dispersion and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated partialDispersionPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `axialColourPropagate`
+
+**In plain words:** The uncertain form of [`axial_colour`](#axial_colour); it gives the axial colour and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated axialColourPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `achromatPowersPropagate`
+
+**In plain words:** The uncertain form of [`achromat_powers`](#achromat_powers); it gives the two powers of the pair, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated achromatPowersPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `secondarySpectrumPropagate`
+
+**In plain words:** The uncertain form of [`secondary_spectrum`](#secondary_spectrum); it gives the secondary spectrum of a lens pair and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated secondarySpectrumPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `surfaceSeidelPropagate`
+
+**In plain words:** The uncertain form of [`surface_seidel`](#surface_seidel); it gives the Seidel sums of one surface and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated surfaceSeidelPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `stopShiftSeidelPropagate`
+
+**In plain words:** The uncertain form of [`stop_shift_seidel`](#stop_shift_seidel); it gives the Seidel sums after a shift of the stop and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated stopShiftSeidelPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `thinLensSeidelPropagate`
+
+**In plain words:** The uncertain form of [`thin_lens_seidel`](#thin_lens_seidel); it gives the Seidel sums of a thin lens and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated thinLensSeidelPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `bestFormShapePropagate`
+
+**In plain words:** The uncertain form of [`best_form_shape`](#best_form_shape); it gives the lens shape of least spherical aberration and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated bestFormShapePropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `composePropagate`
+
+**In plain words:** The uncertain form of [`compose`](#compose); it gives the product of two ray matrices and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated composePropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `traceRayPropagate`
+
+**In plain words:** The uncertain form of [`trace_ray`](#trace_ray); it gives the ray after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated traceRayPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `determinantPropagate`
+
+**In plain words:** The uncertain form of [`determinant`](#determinant); it gives the determinant of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated determinantPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `matrixPowerPropagate`
+
+**In plain words:** The uncertain form of [`matrix_power`](#matrix_power); it gives the n-th power of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated matrixPowerPropagate(double[] values, double[] stdDevs, double[][] correlation, int n)
+```
+
+### `transformQPropagate`
+
+**In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new complex beam parameter after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated transformQPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `modeOverlapPropagate`
+
+**In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power overlap of two beams and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated modeOverlapPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `roundTripQPropagate`
+
+**In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the complex beam parameter of the cavity mode and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated roundTripQPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `roundTripGouyPropagate`
+
+**In plain words:** The uncertain form of [`round_trip_gouy`](#round_trip_gouy); it gives the round-trip Gouy phase and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated roundTripGouyPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+### `roundTripStabilityPropagate`
+
+**In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the round-trip stability parameter and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Java:**
+
+```java
+public static Propagated roundTripStabilityPropagate(double[] values, double[] stdDevs, double[][] correlation)
+```
+
+<!-- propagate sections end -->
 
 ## Release notes
 
