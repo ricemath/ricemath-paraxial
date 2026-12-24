@@ -1061,7 +1061,12 @@ public class Uncertain {
 ```
 
 ```text
-OUTPUT
+plain distance: 0.200000
+uncertain distance: 0.200000 +- 0.00447
+same bits: true
+exact focal length: 0.00200
+correlated: 0.00346
+warnings: [], available: true
 ```
 
 <!-- propagate sections begin (tools/java/gen_uncertain.py) -->
