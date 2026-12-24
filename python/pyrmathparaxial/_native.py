@@ -68,6 +68,16 @@ Detail = type(
 )
 
 
+MEASURED_OUT = {
+    suffix: type(
+        "MeasuredOut" + suffix,
+        (ct.Structure,),
+        {"_fields_": [("value", scalar), ("std_dev", scalar), ("note", ct.c_int32)]},
+    )
+    for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float))
+}
+
+
 # Each line is name, inputs (name:kind), output kinds; outputs and detail are last.
 TABLE = """
 propagation distance:f RayMatrix
@@ -133,10 +143,18 @@ for line in TABLE.splitlines():
             ct.c_int32,
             [kinds[k] for _, k in inputs] + [ct.POINTER(t) for t in outputs] + [ct.POINTER(Detail)],
         )
+        if "size" not in parameters:  # system_matrix takes a batch and has no measured form
+            PROTOTYPES[base + suffix + "_propagate"] = (
+                ct.c_int32,
+                [ct.POINTER(scalar)] * 3
+                + [ct.POINTER(MEASURED_OUT[suffix])] * len(outputs)
+                + [ct.POINTER(scalar), ct.POINTER(Detail)],
+            )
 PROTOTYPES.update(
     error_kind=(ct.c_int32, [ct.c_int32]),
     error_kind_name=(ct.c_char_p, [ct.c_int32]),
     version=(ct.c_char_p, []),
+    note_text=(ct.c_char_p, [ct.c_int32]),
 )
 
 
