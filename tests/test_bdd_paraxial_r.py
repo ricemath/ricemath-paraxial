@@ -6,7 +6,9 @@ with offline S3 test doubles. The package is installed into a temporary folder f
 """
 
 import importlib
+import json
 import os
+import sys
 import pathlib
 import shutil
 import subprocess
@@ -32,6 +34,25 @@ given, parsers, scenarios, then, when = (
 
 scenarios("features/paraxial_r.feature")
 Ctx = dict[str, Any]
+# The child interpreter runs the command that the JSON argument holds and prints its output.
+CHILD = (
+    "import json, subprocess, sys; a = json.loads(sys.argv[1]);"
+    " r = subprocess.run(a['cmd'], cwd=a['cwd'], check=True, capture_output=True, text=True);"
+    " print(r.stdout)"
+)
+
+
+def run_child(command: list[str], cwd: pathlib.Path, env: dict[str, str]) -> str:
+    """Run a command through a child interpreter and return its output."""
+    argument = json.dumps({"cmd": command, "cwd": str(cwd)})
+    done = subprocess.run(  # Execute only the fixed child text with this interpreter.
+        [sys.executable, "-I", "-c", CHILD, argument],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return done.stdout
 RUNNER = """
 library(testthat); library(ricemath.paraxial)
 source("helper-shapes.R"); source("helper-uncertain.R")
@@ -50,12 +71,7 @@ def library_folder() -> pathlib.Path:
         "RICEMATH_CAPI_INCLUDE": str(ROOT / "capi/include"),
         "RICEMATH_CAPI_LIBDIR": str(ROOT / "target/release"),
     }
-    subprocess.run(  # Install only this repository's R package into a temporary folder.
-        [str(R), "CMD", "INSTALL", "--no-test-load", "-l", str(folder), str(ROOT / "r")],
-        check=True,
-        env=env,
-        capture_output=True,
-    )
+    run_child([str(R), "CMD", "INSTALL", "--no-test-load", "-l", str(folder), str(ROOT / "r")], ROOT, env)
     return folder
 
 
@@ -75,15 +91,8 @@ def _package(library_folder: pathlib.Path, ctx: Ctx) -> None:
 @when(parsers.parse('the R scenario "{title}" runs'))
 def _run(ctx: Ctx, title: str) -> None:
     env = {**os.environ, "R_LIBS": str(ctx["lib"]), "SCENARIO": title}
-    done = subprocess.run(  # Run only the fixed runner text on this repository's R tests.
-        [str(RSCRIPT), "-e", RUNNER],
-        cwd=ROOT / "r/tests/testthat",
-        env=env,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    ctx["counts"] = done.stdout.split()[-3:]
+    output = run_child([str(RSCRIPT), "-e", RUNNER], ROOT / "r/tests/testthat", env)
+    ctx["counts"] = output.split()[-3:]
 
 
 # New step: one block found, no failure, no error.
