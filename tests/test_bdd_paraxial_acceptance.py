@@ -12,7 +12,6 @@ import dataclasses
 import importlib
 import importlib.util
 import io
-import math
 import os
 import pathlib
 import re
@@ -23,6 +22,7 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
+sys.path.insert(0, str(ROOT / "tests"))
 pytest.importorskip("pytest_bdd")
 _bdd = importlib.import_module("pytest_bdd")
 given, scenarios, then, when = _bdd.given, _bdd.scenarios, _bdd.then, _bdd.when
@@ -50,40 +50,16 @@ def _section(text: str) -> tuple[str, str]:
     return text[: match.start()], rest[: end.start()] if end else rest
 
 
-class Measured:
-    """An offline double: a value with a deviation, as terms of independent sources."""
-
-    def __init__(
-        self, nominal: float, std_dev: float, terms: dict[int, float] | None = None
-    ) -> None:
-        """Start a source with its own key, or a derived value with the given terms."""
-        self.nominal, self.std_dev = nominal, std_dev
-        self.terms = terms if terms is not None else {id(self): std_dev}
-
-    def _make(self, nominal: float, terms: dict[int, float]) -> "Measured":
-        """Make a value whose deviation is the root of the sum of squared terms."""
-        return Measured(nominal, math.sqrt(sum(t * t for t in terms.values())), terms)
-
-    def __add__(self, other: "float | Measured") -> "Measured":
-        """Add a number or a value, keeping the shared sources."""
-        if isinstance(other, Measured):
-            keys = set(self.terms) | set(other.terms)
-            terms = {k: self.terms.get(k, 0.0) + other.terms.get(k, 0.0) for k in keys}
-            return self._make(self.nominal + other.nominal, terms)
-        return self._make(self.nominal + other, dict(self.terms))
-
-    __radd__ = __add__
-
-    def __rmul__(self, g: float) -> "Measured":
-        """Scale by a float."""
-        return self._make(g * self.nominal, {k: g * v for k, v in self.terms.items()})
-
-    def __sub__(self, other: "float | Measured") -> "Measured":
-        """Subtract a number or a value, keeping the shared sources."""
-        return self + (-1.0 * other) if isinstance(other, Measured) else self + (-other)
+Measured = importlib.import_module("test_bdd_paraxial_python").Measured
 
 
-def _fields(result: object) -> list[float]:
+def _num(item: Any) -> float | None:
+    """Return the float of a number or the nominal of a measured field, else None."""
+    value = getattr(item, "nominal", item)
+    return float(value) if isinstance(value, (int, float)) else None
+
+
+def _fields(result: Any) -> list[float]:
     """Flatten a result into its float fields; take the nominal of a measured field."""
     if dataclasses.is_dataclass(result):
         items = [
@@ -97,15 +73,11 @@ def _fields(result: object) -> list[float]:
         items = [result]
     out: list[float] = []
     for item in items:
-        out += (
-            _fields(item)
-            if not isinstance(item, (int, float))
-            and item is not None
-            and not hasattr(item, "nominal")
-            else []
-        )
-        if isinstance(item, (int, float)) or hasattr(item, "nominal"):
-            out.append(float(item.nominal if hasattr(item, "nominal") else item))
+        number = _num(item)
+        if number is not None:
+            out.append(number)
+        elif item is not None:
+            out += _fields(item)
     return out
 
 
@@ -308,3 +280,9 @@ def _report(ctx: Ctx) -> None:
 def _gate(ctx: Ctx) -> None:
     assert ctx["status"] == "0"
     assert ctx["last"] == "GATE GREEN"
+
+
+__all__ = [  # the step functions are used by pytest-bdd through their decorators.
+    "_pages", "_split", "_order", "_examples", "_run_examples", "_agree", "_scope",
+    "_coverage", "_covered", "_change", "_checks", "_limits", "_head", "_report", "_gate",
+]
