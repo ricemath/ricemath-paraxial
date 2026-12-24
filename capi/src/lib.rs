@@ -2,6 +2,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 mod uncertain;
+pub mod uncertain_f64;
 use ricemath_paraxial::{
     CardinalPoints, Complex, Error, Float, Image, Ray, RayMatrix, SeidelSums, Waist,
 };
