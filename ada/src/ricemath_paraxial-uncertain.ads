@@ -40,7 +40,7 @@ package Ricemath_Paraxial.Uncertain with SPARK_Mode => Off is
       Gradient         : Real_Array (1 .. Count);
       Note             : Note_Value;
    end record;
-   --  The nominal value; raises Uncertain_Error when the output is unavailable.
+   --  The nominal value; raises Uncertain_Error if unavailable.
    function Value (O : Output) return Real;
 
    type Matrix_Output (Count : Natural) is record

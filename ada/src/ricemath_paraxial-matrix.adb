@@ -278,4 +278,156 @@ is
          else
            Scalar_Results.Fail (Invalid ("m", "each element must be finite")));
    end Determinant;
+
+   --  Uncertain overloads. The value is the plain result, so the bits agree.
+   function Plain (R : Matrix_Results.Result) return Ray_Matrix;
+   function Plain (R : Matrix_Results.Result) return Ray_Matrix is
+   begin
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      return R.Value;
+   end Plain;
+
+   function Flat (S, F : U.Measured_Matrix) return U.Measured_Array
+   is ([S.A, S.B, S.C, S.D, F.A, F.B, F.C, F.D]);
+
+   function Plain_Matrix (M : U.Measured_Matrix) return Ray_Matrix
+   is ((M.A.Value, M.B.Value, M.C.Value, M.D.Value));
+
+   Zeros : constant U.Real_Array (1 .. 1) := [Zero];
+
+   function Propagation
+     (Distance : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output
+   is
+      In_1 : constant U.Measured_Array := [Distance];
+   begin
+      U.Check_Inputs (In_1, "distance", Corr);
+      return
+        U.Make_Matrix
+          (Plain (Propagation (Distance.Value)),
+           Zeros,
+           [One],
+           Zeros,
+           Zeros,
+           In_1,
+           Corr,
+           (others => <>));
+   end Propagation;
+
+   function Thin_Lens
+     (Focal_Length : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output
+   is
+      In_1 : constant U.Measured_Array := [Focal_Length];
+      M    : Ray_Matrix;
+   begin
+      U.Check_Inputs (In_1, "focal_length", Corr);
+      M := Plain (Thin_Lens (Focal_Length.Value));
+      U.Check_Pole (Focal_Length, "focal_length");
+      return
+        U.Make_Matrix
+          (M,
+           Zeros,
+           Zeros,
+           [One / (Focal_Length.Value * Focal_Length.Value)],
+           Zeros,
+           In_1,
+           Corr,
+           (others => <>));
+   end Thin_Lens;
+
+   function Curved_Mirror
+     (Curvature : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output
+   is
+      In_1 : constant U.Measured_Array := [Curvature];
+   begin
+      U.Check_Inputs (In_1, "curvature", Corr);
+      return
+        U.Make_Matrix
+          (Plain (Curved_Mirror (Curvature.Value)),
+           Zeros,
+           Zeros,
+           [-Two],
+           Zeros,
+           In_1,
+           Corr,
+           (others => <>));
+   end Curved_Mirror;
+
+   function Curved_Interface
+     (Curvature, Index_Before, Index_After : U.Measured;
+      Corr                                 : U.Correlation :=
+        U.No_Correlation) return U.Matrix_Output
+   is
+      In_3  : constant U.Measured_Array :=
+        [Curvature, Index_Before, Index_After];
+      Names : constant String := "curvature,index_before,index_after";
+      C     : constant Real := Curvature.Value;
+      N1    : constant Real := Index_Before.Value;
+      N2    : constant Real := Index_After.Value;
+      M     : Ray_Matrix;
+   begin
+      U.Check_Inputs (In_3, Names, Corr);
+      M := Plain (Curved_Interface (C, N1, N2));
+      return
+        U.Make_Matrix
+          (M,
+           [Zero, Zero, Zero],
+           [Zero, Zero, Zero],
+           [(N1 - N2) / N2, C / N2, -(C * N1) / (N2 * N2)],
+           [Zero, One / N2, -N1 / (N2 * N2)],
+           In_3,
+           Corr,
+           U.Limit_Note (In_3, Names, "npp"));
+   end Curved_Interface;
+
+   function Compose
+     (Second, First : U.Measured_Matrix;
+      Corr          : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output
+   is
+      Inputs : constant U.Measured_Array := Flat (Second, First);
+      S      : constant Ray_Matrix := Plain_Matrix (Second);
+      F      : constant Ray_Matrix := Plain_Matrix (First);
+   begin
+      U.Check_Inputs
+        (Inputs,
+         "second.a,second.b,second.c,second.d,first.a,first.b,"
+         & "first.c,first.d",
+         Corr);
+      return
+        U.Make_Matrix
+          (Plain (Compose (S, F)),
+           [F.A, F.C, Zero, Zero, S.A, Zero, S.B, Zero],
+           [F.B, F.D, Zero, Zero, Zero, S.A, Zero, S.B],
+           [Zero, Zero, F.A, F.C, S.C, Zero, S.D, Zero],
+           [Zero, Zero, F.B, F.D, Zero, S.C, Zero, S.D],
+           Inputs,
+           Corr,
+           (others => <>));
+   end Compose;
+
+   function Determinant
+     (M : U.Measured_Matrix; Corr : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      Inputs  : constant U.Measured_Array := [M.A, M.B, M.C, M.D];
+      Plain_M : constant Ray_Matrix := Plain_Matrix (M);
+      R       : constant Scalar_Results.Result := Determinant (Plain_M);
+   begin
+      U.Check_Inputs (Inputs, "a,b,c,d", Corr);
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      return
+        U.Make
+          (R.Value,
+           [Plain_M.D, -Plain_M.C, -Plain_M.B, Plain_M.A],
+           Inputs,
+           Corr,
+           (others => <>));
+   end Determinant;
 end Ricemath_Paraxial.Matrix;

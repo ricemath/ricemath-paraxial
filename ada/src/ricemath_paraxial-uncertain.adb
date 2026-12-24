@@ -1,11 +1,14 @@
 package body Ricemath_Paraxial.Uncertain with SPARK_Mode => Off is
-   use Types;
+   use Types, Math;
 
    function Image (N : Note_Value) return String
    is (case N.Kind is
          when Clear       => "",
          when Near_Limit  => "near_limit: " & N.Text (1 .. N.Length),
          when Unavailable => "unavailable: " & N.Text (1 .. N.Length));
+
+   function Make_Note (Kind : Note_Kind; Text : String) return Note_Value;
+   function Name_At (Names : String; Index : Positive) return String;
 
    function Make_Note (Kind : Note_Kind; Text : String) return Note_Value is
       L : constant Natural := Natural'Min (Text'Length, Note_Capacity);
@@ -106,7 +109,8 @@ package body Ricemath_Paraxial.Uncertain with SPARK_Mode => Off is
          if Mask (Mask'First + I - Inputs'First) = 'p'
            and then Inputs (I).Value - Two * Inputs (I).Std_Dev <= Zero
          then
-            return Make_Note (Near_Limit, Name_At (Names, I - Inputs'First + 1));
+            return
+              Make_Note (Near_Limit, Name_At (Names, I - Inputs'First + 1));
          end if;
       end loop;
       return (others => <>);
@@ -163,7 +167,7 @@ package body Ricemath_Paraxial.Uncertain with SPARK_Mode => Off is
         (N,
          Nominal,
          Math.Sqrt (Maximum (Variance, Zero)),
-         Real_Array (Grad),
+         Grad,
          Note);
    end Make;
 
