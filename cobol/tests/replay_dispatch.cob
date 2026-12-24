@@ -197,6 +197,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -221,6 +222,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -245,6 +247,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -273,6 +276,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -305,6 +309,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -337,6 +342,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -367,6 +373,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -393,6 +400,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -416,6 +424,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -435,6 +444,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -455,6 +465,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -475,6 +486,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -493,6 +505,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -511,6 +524,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -531,6 +545,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -553,6 +568,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -579,6 +595,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -605,6 +622,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -637,6 +655,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -659,6 +678,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -681,6 +701,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -705,6 +726,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -729,6 +751,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -761,6 +784,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -779,6 +803,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -806,6 +831,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -846,6 +872,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -874,6 +901,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -905,6 +933,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -928,6 +957,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -952,6 +982,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -974,6 +1005,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -992,6 +1024,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1016,6 +1049,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1038,6 +1072,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1074,6 +1109,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1102,6 +1138,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1122,6 +1159,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1142,6 +1180,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1163,6 +1202,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1191,6 +1231,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1218,6 +1259,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1237,6 +1279,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1256,6 +1299,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1279,6 +1323,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1302,6 +1347,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1321,6 +1367,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1343,6 +1390,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1365,6 +1413,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1387,6 +1436,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1409,6 +1459,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1430,6 +1481,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1459,6 +1511,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1490,6 +1543,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1519,6 +1573,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1544,6 +1599,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1590,6 +1646,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1642,6 +1699,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1675,6 +1733,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"
@@ -1706,6 +1765,7 @@
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
                  MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
               ELSE
                  EVALUATE LK-VARIANT
                     WHEN "-"

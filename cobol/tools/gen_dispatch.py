@@ -253,6 +253,7 @@ for name, f32, L, cargs, outs in calls:
     w("                 BY REFERENCE DET RETURNING LK-STATUS")
     w("              IF LK-STATUS NOT = 0")
     w("                 MOVE DET-FIELD TO LK-DETAIL-FIELD")
+    w("                 INSPECT LK-DETAIL-FIELD REPLACING ALL X\"00\" BY SPACE")
     w("              ELSE")
     w("                 EVALUATE LK-VARIANT")
     w('                    WHEN "-"')
@@ -297,9 +298,9 @@ SMOKE = {
     "gouy_phase_hermite_gauss": "0.5;0.25;1;2",
     "gouy_phase_laguerre_gauss": "0.5;0.25;1;2",
     "matrix_power": LENS + ";3",
-    "mode_matching_distances": "0.001;0.002;0.1;1e-6;1.0",
+    "mode_matching_distances": "0.001;0.002;10.0;1e-6;1.0",
     "achromat_powers": "0.01;64.0;36.0",
-    "system_seidel": "2;3;2;1.0;0.0;0.0;1.0;0.02;-0.02;1.0;1.5;1.0;5.0;5.0",
+    "system_seidel": "2;3;1;1.0;0.0;0.0;1.0;0.02;-0.02;1.0;1.5;1.0;5.0",
 }
 rows = []
 fixtures = set()
