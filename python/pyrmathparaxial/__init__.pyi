@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# pyright: reportOverlappingOverload=false
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol, TypeAlias, overload

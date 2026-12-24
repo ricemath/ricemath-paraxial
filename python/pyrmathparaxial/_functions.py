@@ -69,6 +69,46 @@ def signature_of(name: str) -> inspect.Signature:
     return inspect.Signature(params, return_annotation=returns)
 
 
+def plain(
+    inputs: list, outputs: list, suffix: str, name: str, bound: inspect.BoundArguments
+) -> object:
+    converted = []
+    for parameter, kind in inputs:
+        if kind == "size":
+            converted.append(len(converted[-1]))
+            continue
+        value = bound.arguments[parameter]
+        if kind not in {"f", "size"}:
+            native = STRUCTS[kind, suffix]
+            if parameter == "elements":
+                value = elements(value, native, "f" if suffix else "d")
+            else:
+                names = FIELDS[kind].split()
+                is_plain = isinstance(value, PUBLIC_TYPES[kind])
+                value = native(
+                    *([getattr(value, n) for n in names] if is_plain else value)
+                )
+        converted.append(value)
+    result, detail = [t() for t in outputs], Detail()
+    check(
+        getattr(LIB, "rm_paraxial_" + name)(
+            *converted,
+            *(ct.byref(v) for v in result),
+            ct.byref(detail),
+        ),
+        detail,
+    )
+    values = []
+    for value in result:
+        cls = PUBLIC_TYPES.get(type(value).__name__.removesuffix("_f32"))
+        values.append(
+            cls(*(getattr(value, f) for f in cls.__dataclass_fields__))
+            if cls
+            else value.value,
+        )
+    return values[0] if len(values) == 1 else tuple(values)
+
+
 def factory(name: str) -> Callable[..., object]:
     """Build one checked callable with the exact public argument names."""
     inputs, outputs, suffix = NATIVE_FUNCTIONS[name]
@@ -77,7 +117,7 @@ def factory(name: str) -> Callable[..., object]:
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         try:
-            return plain(bound)
+            return plain(inputs, outputs, suffix, name, bound)
         except (ct.ArgumentError, TypeError):
             # Only a rejected argument leads here; look for measured inputs now.
             if "elements" in bound.arguments:
@@ -87,43 +127,6 @@ def factory(name: str) -> Callable[..., object]:
             if not any(is_measured(v) for v in flat):
                 raise
             return propagate(name, suffix, outputs, flat, names)
-
-    def plain(bound: inspect.BoundArguments) -> object:
-        converted = []
-        for parameter, kind in inputs:
-            if kind == "size":
-                converted.append(len(converted[-1]))
-                continue
-            value = bound.arguments[parameter]
-            if kind not in {"f", "size"}:
-                native = STRUCTS[kind, suffix]
-                if parameter == "elements":
-                    value = elements(value, native, "f" if suffix else "d")
-                else:
-                    names = FIELDS[kind].split()
-                    plain = isinstance(value, PUBLIC_TYPES[kind])
-                    value = native(
-                        *([getattr(value, n) for n in names] if plain else value)
-                    )
-            converted.append(value)
-        result, detail = [t() for t in outputs], Detail()
-        check(
-            getattr(LIB, "rm_paraxial_" + name)(
-                *converted,
-                *(ct.byref(v) for v in result),
-                ct.byref(detail),
-            ),
-            detail,
-        )
-        values = []
-        for value in result:
-            cls = PUBLIC_TYPES.get(type(value).__name__.removesuffix("_f32"))
-            values.append(
-                cls(*(getattr(value, f) for f in cls.__dataclass_fields__))
-                if cls
-                else value.value,
-            )
-        return values[0] if len(values) == 1 else tuple(values)
 
     metadata = {
         "__name__": name,
