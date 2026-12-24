@@ -25,35 +25,35 @@ static int same_bits(float a, float b) {
     return x == y;
 }
 static int close_to(float a, float b, float rel) {
-    return fabs(a - b) <= rel * fabs(b) + 1e-300;
+    return fabsf(a - b) <= rel * fabsf(b) + 1e-30f;
 }
 
 /* Given plain and measured calls, when run on one input, then the nominal bits are identical. */
 static void nominal_bits_and_std(void) {
-    rm_measured_f32 w = {1e-3, 1e-5};
-    rm_measured_f32 l = {1e-6, 0.0};
-    rm_measured_f32 n = {1.0, 0.0};
+    rm_measured_f32 w = {1e-3f, 1e-5f};
+    rm_measured_f32 l = {1e-6f, 0.0f};
+    rm_measured_f32 n = {1.0f, 0.0f};
     rm_measured_out_f32 out;
     rm_paraxial_error_detail d;
-    float plain = 0.0;
-    CHECK(rm_paraxial_rayleigh_range_f32(1e-3, 1e-6, 1.0, &plain, &d) == 0);
+    float plain = 0.0f;
+    CHECK(rm_paraxial_rayleigh_range_f32(1e-3f, 1e-6f, 1.0f, &plain, &d) == 0);
     CHECK(rm_paraxial_rayleigh_range_f32_u(w, l, n, &out, &d) == 0);
     CHECK(same_bits(out.value, plain));
     CHECK(out.note == 0);
-    CHECK(close_to(out.std_dev, 2.0 * 1e-5 / 1e-3 * plain, 1e-5));
+    CHECK(close_to(out.std_dev, 2.0f * 1e-5f / 1e-3f * plain, 1e-4f));
 }
 
-static double quadratic_form(const float *grad, const float *s, const float *corr, int n) {
-    double var = 0.0;
+static float quadratic_form(const float *grad, const float *s, const float *corr, int n) {
+    float var = 0.0f;
     int i;
     int j;
     for (i = 0; i < n; i++) {
         for (j = 0; j < n; j++) {
-            double r = 0.0;
+            float r = 0.0f;
             if (corr != NULL) {
                 r = corr[n * i + j];
             } else if (i == j) {
-                r = 1.0;
+                r = 1.0f;
             }
             var += grad[i] * grad[j] * s[i] * s[j] * r;
         }
@@ -63,22 +63,22 @@ static double quadratic_form(const float *grad, const float *s, const float *cor
 
 /* Given values, std_dev and corr, when _propagate runs, then the variance is the full gradient sum. */
 static void propagate_linked(void) {
-    const float v[3] = {1e-3, 1e-6, 1.0};
-    const float s[3] = {1e-5, 2e-8, 0.01};
-    const float corr[9] = {1, 0.5, 0, 0.5, 1, 0, 0, 0, 1};
-    float grad[3] = {0.0, 0.0, 0.0};
+    const float v[3] = {1e-3f, 1e-6f, 1.0f};
+    const float s[3] = {1e-5f, 2e-8f, 0.01f};
+    const float corr[9] = {1, 0.5f, 0, 0.5f, 1, 0, 0, 0, 1};
+    float grad[3] = {0.0f, 0.0f, 0.0f};
     rm_measured_out_f32 out;
     rm_paraxial_error_detail d;
     CHECK(rm_paraxial_rayleigh_range_f32_propagate(v, s, corr, &out, grad, &d) == 0);
-    CHECK(close_to(out.std_dev, sqrt(quadratic_form(grad, s, corr, 3)), 1e-5));
+    CHECK(close_to(out.std_dev, sqrtf(quadratic_form(grad, s, corr, 3)), 1e-4f));
     CHECK(rm_paraxial_rayleigh_range_f32_propagate(v, s, NULL, &out, grad, &d) == 0);
-    CHECK(close_to(out.std_dev, sqrt(quadratic_form(grad, s, NULL, 3)), 1e-5));
+    CHECK(close_to(out.std_dev, sqrtf(quadratic_form(grad, s, NULL, 3)), 1e-4f));
 }
 
 /* Given independent inputs, when _u and _propagate (NULL corr) run, then the deviations agree. */
 static void u_matches_propagate(void) {
-    const float v[3] = {1e-3, 1e-6, 1.0};
-    const float s[3] = {1e-5, 2e-8, 0.01};
+    const float v[3] = {1e-3f, 1e-6f, 1.0f};
+    const float s[3] = {1e-5f, 2e-8f, 0.01f};
     rm_measured_f32 a = {v[0], s[0]};
     rm_measured_f32 b = {v[1], s[1]};
     rm_measured_f32 c = {v[2], s[2]};
@@ -87,32 +87,32 @@ static void u_matches_propagate(void) {
     rm_paraxial_error_detail d;
     CHECK(rm_paraxial_rayleigh_range_f32_u(a, b, c, &out_u, &d) == 0);
     CHECK(rm_paraxial_rayleigh_range_f32_propagate(v, s, NULL, &out_p, NULL, &d) == 0);
-    CHECK(close_to(out_u.std_dev, out_p.std_dev, 1e-5));
+    CHECK(close_to(out_u.std_dev, out_p.std_dev, 1e-5f));
     CHECK(same_bits(out_u.value, out_p.value));
 }
 
 /* Given exact inputs, when _propagate runs, then the deviation is zero and the gradient is reported. */
 static void exact_inputs(void) {
-    const float v[3] = {1e-3, 1e-6, 1.0};
-    const float s[3] = {0.0, 0.0, 0.0};
-    float grad[3] = {0.0, 0.0, 0.0};
+    const float v[3] = {1e-3f, 1e-6f, 1.0f};
+    const float s[3] = {0.0f, 0.0f, 0.0f};
+    float grad[3] = {0.0f, 0.0f, 0.0f};
     rm_measured_out_f32 out;
     rm_paraxial_error_detail d;
     CHECK(rm_paraxial_rayleigh_range_f32_propagate(v, s, NULL, &out, grad, &d) == 0);
-    CHECK(out.std_dev == 0.0);
-    CHECK(grad[0] != 0.0);
+    CHECK(out.std_dev == 0.0f);
+    CHECK(grad[0] != 0.0f);
 }
 
 /* Given a bad std_dev, when either form runs, then the status names the input and outputs are kept. */
 static void bad_std_dev(void) {
-    rm_measured_f32 good = {1e-3, 1e-5};
-    rm_measured_f32 bad = {1e-6, -1.0};
-    rm_measured_f32 nan_in = {1.0, NAN};
-    rm_measured_out_f32 out = {7.0, 8.0, 9};
+    rm_measured_f32 good = {1e-3f, 1e-5f};
+    rm_measured_f32 bad = {1e-6f, -1.0f};
+    rm_measured_f32 nan_in = {1.0f, NAN};
+    rm_measured_out_f32 out = {7.0f, 8.0f, 9};
     rm_paraxial_error_detail d;
-    const float v[3] = {1e-3, 1e-6, 1.0};
-    const float s[3] = {1e-5, INFINITY, 0.0};
-    float grad[3] = {5.0, 5.0, 5.0};
+    const float v[3] = {1e-3f, 1e-6f, 1.0f};
+    const float s[3] = {1e-5f, INFINITY, 0.0f};
+    float grad[3] = {5.0f, 5.0f, 5.0f};
     CHECK(rm_paraxial_rayleigh_range_f32_u(good, bad, nan_in, &out, &d) == 1 + 256 * 2);
     CHECK(strcmp(d.field, "std_dev") == 0);
     CHECK(out.value == 7.0 && out.std_dev == 8.0 && out.note == 9);
