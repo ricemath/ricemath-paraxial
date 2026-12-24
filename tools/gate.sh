@@ -554,7 +554,7 @@ require_tool cobc
 python3 -I cobol/tools/gen_dispatch.py >/dev/null
 git diff --exit-code --quiet -- cobol/copybooks cobol/tests/replay_dispatch.cob cobol/tests/smoke.tsv \
   || fail "cobol/tools/gen_dispatch.py output differs from the committed files"
-cobol/check.sh
+bash cobol/check.sh
 
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS
