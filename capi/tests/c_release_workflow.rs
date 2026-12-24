@@ -93,3 +93,56 @@ fn docs_have_prebuilt_section() {
         assert!(doc.contains(needle), "missing {needle}");
     }
 }
+
+fn matrix_entries(text: &str) -> Vec<&str> {
+    let start = text.find("        include:\n").unwrap_or(0);
+    let end = text.find("    runs-on:").unwrap_or(text.len());
+    text[start..end].split("          - target:").skip(1).collect()
+}
+
+#[test]
+fn matrix_has_ten_entries_with_levels() {
+    let text = workflow();
+    let entries = matrix_entries(&text);
+    assert_eq!(entries.len(), 10);
+    assert_eq!(entries.iter().filter(|e| e.contains("level: baseline")).count(), 6);
+    assert!(text.contains("aarch64-pc-windows-msvc"));
+    assert!(text.contains("windows-11-arm"));
+    for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            let want = format!("level: {level}");
+            let n = entries
+                .iter()
+                .filter(|e| e.trim_start().starts_with(target) && e.contains(&want))
+                .count();
+            assert_eq!(n, 1, "{target} {level}");
+        }
+    }
+}
+
+#[test]
+fn level_builds_turn_fma_off() {
+    let text = workflow();
+    assert!(text.contains("-C target-cpu=${LEVEL} -C target-feature=-fma"));
+    assert!(!text.contains("target-cpu=native"));
+    assert!(text.contains("RICEMATH_PARAXIAL_LIB"));
+    assert!(text.contains("built and not run"));
+    assert!(text.contains("-arch=$arch -host_arch=$arch"));
+}
+
+#[test]
+fn release_counts_ten_archives() {
+    let text = workflow();
+    let job = release_job(&text).unwrap_or_default();
+    assert!(job.contains("-eq 10"));
+    assert!(!job.contains("-eq 5"));
+}
+
+#[test]
+fn docs_have_archive_table() {
+    let doc = read("docs/c-api.md");
+    let normal = doc.find("| Normal (recommended)");
+    let v3 = doc.find("| x86-64-v3,");
+    assert!(normal.is_some() && v3.is_some() && normal < v3);
+    assert!(doc.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+}
