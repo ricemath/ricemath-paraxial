@@ -5,9 +5,13 @@ function [result, err] = thin_lens_image(varargin)
 % Lengths share units; curvature is inverse length; angles are radians.
 % Indices, magnification and matrix a,d are dimensionless.
 % Outputs: numeric array or struct retaining C field names and input shape.
+% A scalar struct with value and std_dev is a measured input; the result then holds
+% value, std_dev and gradient (see docs/matlab.md).
 % Errors: ricemath:paraxial:<kind>, with the C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
     [result, err] = ricemath_paraxial_call('thin_lens_image', ...
         {{}, {}}, ...
-        {'distance', 'magnification'}, nargout, varargin{:});
+        {'distance', 'magnification'}, ...
+        {'focal_length', 'object_distance'}, ...
+        nargout, varargin{:});
 end

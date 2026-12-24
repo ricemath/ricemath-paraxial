@@ -1302,6 +1302,44 @@ wavefront_curvature: 0.153846153846
 - **Method:** `z` divided by the sum of `z` squared and the Rayleigh range squared.
 - **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
 
+## Measured inputs
+
+You can give a number that you know only to a limit, such as a focal length of 0.100 metres with a limit of 0.001 metres.
+Give it as a scalar struct with the fields `value` and `std_dev` (the standard deviation, a measure of the spread). Mix these structs with plain numbers, in the same argument order as before.
+A plain number counts as exact.
+Plain calls do not change: a call with only plain numbers gives the same result as it did before.
+
+Plain call and measured call, side by side:
+
+```matlab
+plain = ricemath.paraxial.thin_lens(0.1);
+measured = ricemath.paraxial.thin_lens(struct('value', 0.1, 'std_dev', 0.001));
+disp(plain.c)           % -10
+disp(measured.c.value)  % -10
+disp(measured.c.std_dev)    % 0.1
+disp(measured.c.gradient)   % 100
+```
+
+- **Result:** each output holds `value`, `std_dev` and `gradient`. A function with one output gives these fields directly. A function with many outputs gives one such struct for each output name.
+- **Gradient:** a row vector. It holds the change of the output for each input, in argument order. A record input (a struct of fields) gives one entry for each field, in the field order.
+- **Independent inputs:** the library treats all inputs as independent. Use this when your measurements do not share a source.
+- **Rejected inputs:** a struct array gives an error that asks for a scalar struct. A negative, infinite or NaN `std_dev` gives an error that names `std_dev`. An invalid `value` gives the same error as the plain call.
+- **Near a limit:** if two times `std_dev` reaches the edge of the valid range, you get the full result and a warning with the identifier `ricemath:paraxial:near_limit` that names the input.
+- **Lost outputs:** if a nearby jump makes an output unavailable, its `value`, `std_dev` and `gradient` are `NaN`, and its `unavailable` field holds the reason. The other outputs are normal. If no output is left, the call throws a `no_value` error.
+
+Correlated inputs: when two inputs share a source, use the gradient to find the combined spread.
+For two inputs with the same error of 0.001, a fully correlated error is the sum of the gradient terms:
+
+```matlab
+r = ricemath.paraxial.thin_lens_image(struct('value', 0.1, 'std_dev', 0.001), ...
+                                      struct('value', 0.2, 'std_dev', 0.001));
+g = r.distance.gradient;
+correlated = abs(g(1) * 0.001 + g(2) * 0.001);
+independent = r.distance.std_dev;
+```
+
+MATLAB cannot tell a RiceMath `Uncertain` handle that is stored in a `double` from an ordinary `double`. The library does not try. Pass measured values only as scalar structs.
+
 ## Errors
 
 Every function except `version` can give an error in one of two ways.
