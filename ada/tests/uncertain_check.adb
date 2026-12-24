@@ -13,6 +13,7 @@ with Ricemath_Paraxial.Matrix;
 procedure Uncertain_Check with SPARK_Mode => Off is
    Failures : Natural := 0;
 
+   procedure Expect (Condition : Boolean; Label : String);
    procedure Expect (Condition : Boolean; Label : String) is
    begin
       if not Condition then
@@ -36,8 +37,10 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       function Close (A, B : Real) return Boolean
       is (abs (A - B) <= Tolerance * Real'Max (1.0, abs B));
 
-      function Raises_With (Probe : access procedure; Text : String)
-        return Boolean is
+      function Raises_With
+        (Probe : access procedure; Text : String) return Boolean;
+      function Raises_With
+        (Probe : access procedure; Text : String) return Boolean is
       begin
          Probe.all;
          return False;
@@ -49,6 +52,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       end Raises_With;
 
       --  Scenario 'Plain literals compile without a qualified expression'.
+      procedure Plain_Literals;
       procedure Plain_Literals is
          P  : constant M.Matrix_Results.Result := M.Propagation (0.5);
          Q  : constant U.Matrix_Output := M.Propagation ((0.5, 0.0));
@@ -89,6 +93,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       end Plain_Literals;
 
       --  Scenario 'Ada agrees with the reference table'.
+      procedure Reference;
       procedure Reference is
          Text  : Unbounded_String :=
            To_Unbounded_String ("function" & ASCII.HT & "output" & ASCII.HT
@@ -154,6 +159,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       end Reference;
 
       --  Scenario 'Exact and correlated inputs'.
+      procedure Exact_And_Correlated;
       procedure Exact_And_Correlated is
          A : constant Real := 1.0;
          Exact : constant U.Output :=
@@ -184,6 +190,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       end Exact_And_Correlated;
 
       --  Scenario 'Near limit gives a result and a note'.
+      procedure Near_Limit;
       procedure Near_Limit is
          R : constant U.Matrix_Output :=
            M.Curved_Interface ((0.1, 0.01), (1.0, 0.1), (1.5, 0.8));
@@ -246,6 +253,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          Dummy := U.Value (O);
          pragma Unreferenced (Dummy);
       end Read_Unavailable;
+      procedure Errors;
       procedure Errors is
       begin
          Expect (Raises_With (Bad_Std_Dev'Access, "std_dev"), "negative");
