@@ -1888,6 +1888,60 @@ Each call has its own detail record. A later call does not change an exception t
 
 The test suite compares every function with values from an independent calculation made with high-precision arithmetic. It also compares the Perl results, bit by bit, with the results of the Rust code for the same inputs. The Perl module adds no rounding of its own. The largest errors for each function are in the validation report: https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json
 
+## Measured inputs
+
+A measured input is a hash reference `{ value => ..., std_dev => ... }`: a number and the standard deviation of its error. Put it in place of a plain number, in the same argument order, in the function with the same name. Plain numbers in the same call are exact. This holds for every double-precision function that takes numbers or records, except `system_matrix` and the `_f32` functions, which take plain numbers only.
+
+Side by side. The first call is plain and does not change. The second call has a measured focal length:
+
+```perl
+use Math::RiceMath::Paraxial qw(thin_lens);
+
+my $plain    = thin_lens(0.1);
+my $measured = thin_lens( { value => 0.1, std_dev => 0.001 } );
+
+printf "plain c: %g\n", $plain->{c};
+printf "measured c: %g +/- %g\n", $measured->{value}{c}, $measured->{std_dev}{c};
+```
+
+Printed result:
+
+```text
+plain c: -10
+measured c: -10 +/- 0.1
+```
+
+Plain calls do not change: a call with only plain numbers returns the same result as before. A call with a measured input returns a hash reference with these keys:
+
+- `value`: the result, in the same shape as the plain result.
+- `std_dev`: the standard deviation of each part of the result, in the same shape.
+- `gradient`: an array of rows, one row for each output, with the partial derivatives in argument order.
+- `unavailable`: a hash from output name to the reason, for an output that a jump near a limit made unavailable. That output is `undef` in `value` and `std_dev`. If no output is left, the call throws an exception.
+- `near_limit`: a list of texts for inputs that are within two standard deviations of a limit. The call also writes each text with `carp`.
+
+The function treats the measured inputs as independent. If two inputs are correlated, use the gradient and your own correlation. The variance is the sum over all pairs of input `i` and input `j` of `gradient[i] * gradient[j] * correlation[i][j] * std_dev[i] * std_dev[j]`:
+
+```perl
+use Math::RiceMath::Paraxial qw(thin_lens_image);
+
+my $r = thin_lens_image( { value => 0.1, std_dev => 0.001 }, { value => 0.2, std_dev => 0.001 } );
+my @g = @{ $r->{gradient}[0] };    # the image distance, by focal length and object distance
+my @s = ( 0.001, 0.001 );
+my $independent = sqrt( ( $g[0] * $s[0] )**2 + ( $g[1] * $s[1] )**2 );
+my $correlated  = abs( $g[0] * $s[0] + $g[1] * $s[1] );    # correlation 1
+printf "independent: %.3g\n", $independent;
+printf "correlation 1: %.3g\n", $correlated;
+```
+
+Printed result:
+
+```text
+independent: 0.00412
+correlation 1: 0.003
+```
+
+A RiceMath Uncertain object is an error, because it loses the correlation between inputs. A negative, infinite or NaN `std_dev` is an error that names `std_dev`.
+
 ## Release notes
 
 - **0.1.1 (2026-12-12):** the Perl module is in this repository. It is not on CPAN. Build it from a checkout, as the Install section shows.
