@@ -123,7 +123,7 @@ func TestGaussianDiagnostics(t *testing.T) {
 		t.Fatalf("%v %v", r, err)
 	}
 	var bc *BadCorrelationError
-	if _, err := GouyPhasePropagate([]float64{1, 0}, []float64{1, 1}, [][]float64{{1, 2}, {2, 1}}); !errors.As(err, &bc) {
+	if _, err = GouyPhasePropagate([]float64{1, 0}, []float64{1, 1}, [][]float64{{1, 2}, {2, 1}}); !errors.As(err, &bc) {
 		t.Fatal(err)
 	}
 	r, err = DivergenceHalfAngleM2U(Measured[float64]{1, 0}, Exact(1.0), Exact(1.0), Measured[float64]{1.5, 0.3})
