@@ -66,7 +66,7 @@ static int ur_numbers(const char *text, double *values) {
 }
 /* One line of the table: call the _U function and compare std_dev with the gradient. Give 1 when the line is used. */
 static int ur_row(HMODULE dll, char **field) {
-    double x[16]; double g[16]; double u[16];
+    double x[16]; double g[16]; double u[16] = {0};
     const int nx = ur_numbers(field[2], x); const int ng = ur_numbers(field[3], g);
     int shape = -1;
     for (int i = 0; i < (int)(sizeof(ur_shapes) / sizeof(ur_shapes[0])); ++i) { if (strcmp(ur_shapes[i].name, field[0]) == 0) { shape = i; } }

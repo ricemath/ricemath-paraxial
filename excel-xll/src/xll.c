@@ -57,7 +57,7 @@ static int u_cells(XLOPER12 *x, XLOPER12 *sd, int32_t count, UIn *in) {
 static XLOPER12 *u_result(int32_t status, const rm_measured_out *out, int32_t count) {
     static _Thread_local XCHAR notes[7][256]; static _Thread_local XLOPER12 grid[21];
     if (status != 0) { return output(status,NULL,0); }
-    for (int32_t i=0; i<count && i<7; ++i) {
+    for (uint64_t i=0; i<(uint64_t)count && i<7; ++i) {
         XLOPER12 *row=&grid[3*i]; const int32_t note=out[i].note;
         if ((note & 255) == RM_PARAXIAL_NOTE_UNAVAILABLE) {
             row[0].xltype=xltypeErr; row[0].val.err=xlerrNA; row[1].xltype=xltypeErr; row[1].val.err=xlerrNA;
