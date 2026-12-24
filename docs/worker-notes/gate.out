@@ -3215,3 +3215,12 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:26.91
+4585 checks, 0 failures
+
+== C#: pack for this platform into target/, replay against the package only (csharp/check.sh)
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/csharp/src/RiceMath.Paraxial.csproj (in 324 ms).
+  RiceMath.Paraxial -> /home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/target/csharp/bin/RiceMath.Paraxial/Release/net10.0/RiceMath.Paraxial.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/target/csharp/pack-nx8Xp3/nupkg/RiceMath.Paraxial.0.1.2.nupkg'.
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/csharp/package-tests/RiceMath.Paraxial.PackageTests.csproj (in 677 ms).
