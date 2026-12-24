@@ -38,9 +38,11 @@ def _check_fields(meta: ET.Element, ns: dict[str, str], version: str) -> list[st
         errors.append("repository url is missing")
     if not _text(meta, ns, "description"):
         errors.append("description is missing")
-    for group in meta.findall("n:dependencies/n:group", ns):
-        if group.findall("n:dependency", ns):
-            errors.append("the package has a package dependency")
+    errors.extend(
+        "the package has a package dependency"
+        for group in meta.findall("n:dependencies/n:group", ns)
+        if group.findall("n:dependency", ns)
+    )
     return errors
 
 
@@ -51,10 +53,12 @@ def _read(path: str) -> tuple[list[str], ET.Element] | None:
         if len(nuspecs) != 1:
             print(f"expected one nuspec, found {nuspecs}")
             return None
-        return names, ET.fromstring(package.read(nuspecs[0]))
+        # The package is a local build output, not untrusted input.
+        return names, ET.fromstring(package.read(nuspecs[0]))  # noqa: S314
 
 
 def main(argv: list[str]) -> int:
+    """Check the package named in argv and return the exit status."""
     path, version, required = argv[1], argv[2], argv[3:]
     read = _read(path)
     if read is None:
