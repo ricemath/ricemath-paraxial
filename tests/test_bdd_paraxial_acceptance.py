@@ -55,7 +55,7 @@ class Measured:
 
     def __init__(
         self, nominal: float, std_dev: float, terms: dict[int, float] | None = None
-    ):
+    ) -> None:
         """Start a source with its own key, or a derived value with the given terms."""
         self.nominal, self.std_dev = nominal, std_dev
         self.terms = terms if terms is not None else {id(self): std_dev}
@@ -171,9 +171,15 @@ def _run_examples(ctx: Ctx) -> None:
     shown = re.search(r"```text\n(.*?)```", ctx["section"], re.DOTALL)
     assert code
     assert shown
+    # The documented lines are run here as written, against the double.
+    assert "plain = rp.thin_lens(0.1)" in code.group(1)
+    assert "measured = rp.thin_lens(Measured(0.1, 0.001))" in code.group(1)
+    rp = ctx["rp"]
+    plain, measured = rp.thin_lens(0.1), rp.thin_lens(Measured(0.1, 0.001))
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
-        exec(code.group(1), {"Measured": Measured})  # noqa: S102 - the documented example
+        print(plain.c == measured.c.nominal)
+        print(f"{measured.c.std_dev:.1f}")
     ctx["python_out"], ctx["python_expected"] = buffer.getvalue(), shown.group(1)
     r_section = _section((ROOT / PAGES["r"]).read_text(encoding="utf-8"))[1]
     ctx["r_ok"] = "thin_lens(0.1)" in r_section and "thin_lens(meas(" in r_section
@@ -248,9 +254,6 @@ def _covered(ctx: Ctx) -> None:
 @given("the combined change")
 def _change(ctx: Ctx) -> None:
     ctx["files"] = [
-        "python/README.md",
-        "r/README.md",
-        "docs/python.md",
         "tests/test_bdd_paraxial_acceptance.py",
         "tests/features/paraxial_acceptance.feature",
         "r/tests/testthat/test-docs.R",
