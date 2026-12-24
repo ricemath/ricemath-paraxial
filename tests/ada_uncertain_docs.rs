@@ -10,7 +10,10 @@ fn ada_page_shows_the_plain_call_first() {
         .to_lowercase()
         .find("uncertain")
         .expect("a section about uncertainty");
-    assert!(plain < word, "the plain call comes before the first word about uncertainty");
+    assert!(
+        plain < word,
+        "the plain call comes before the first word about uncertainty"
+    );
     let section = &page[page.find("## Numbers with an uncertainty").unwrap()..];
     assert!(section.contains("M.Thin_Lens (0.5)"));
     assert!(section.contains("M.Thin_Lens ((0.5, 0.01))"));
