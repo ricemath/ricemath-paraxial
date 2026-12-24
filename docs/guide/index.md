@@ -14,6 +14,7 @@ These pages follow the task groups in the [README](../../README.md#what-you-can-
 - [Compute two-mirror laser cavity modes](two-mirror-laser-cavity-modes.md): Compute stability parameters, mode waist, mirror spots and one-pass Gouy phase.
 - [Compute lens images and cardinal points](lens-images-and-cardinal-points.md): Use the thick lensmaker relation, thin lens equation and system focal, principal and nodal points.
 - [Compute Seidel surface aberration sums](seidel-surface-aberration-sums.md): Compute spherical aberration, coma, astigmatism, Petzval curvature and distortion for one surface.
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): Give each input a standard deviation and get the result with its standard deviation. Plain calls do not change.
 
 ## Which function do I need?
 
