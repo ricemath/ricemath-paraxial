@@ -251,7 +251,9 @@ await test("Given the Uncertainty section, when read, then it names every _U fun
   const part = document.split("\n## Uncertainty\n")[1]?.split("\n## ")[0];
   assert.ok(part, "Uncertainty section exists");
   assert.ok(document.indexOf("\n## Functions\n") < document.indexOf("\n## Uncertainty\n"));
-  assert.ok(!document.split("\n## Uncertainty\n")[0]?.match(/uncertain|std_dev|standard deviation/i));
+  assert.ok(
+    !document.split("\n## Uncertainty\n")[0]?.match(/uncertain|std_dev|standard deviation/i),
+  );
   assert.ok(part.includes("Existing formulas do not change."));
   assert.ok(part.includes("cell holds one number"));
   for (const fn of allMetadata().functions.filter((f) => f.id.endsWith("_U")))

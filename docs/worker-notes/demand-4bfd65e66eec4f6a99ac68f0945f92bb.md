@@ -3,3 +3,4 @@ Approach: excel/src/measured.ts helper over f64.callMeasured; excel/tools/gen_u.
 18:31:50 wrote measured.ts, gen_u.mjs, functions_u.ts, register edits, functions.json. next: tsc, tsx TSV test, docs, xll
 18:33:09 uncertain.test.ts passes vs TSV. next: eslint/prettier, docs excel.md, then XLL
 18:34:55 extended to 47 _U functions; next docs/excel.md Uncertainty section, docs.test filter, count test; then xll
+18:35:26 excel add-in + docs/excel.md done and tests pass. XLL next
