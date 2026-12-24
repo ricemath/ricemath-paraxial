@@ -3660,3 +3660,71 @@ Found 20 errors.
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options bindings from pyproject.toml
+📦 Including files matching "pyrmathparaxial/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/pyo3-wheels/pyrmathparaxial-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+import pyrmathparaxial uses pyrmathparaxial._native_pyo3 from /home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathparaxial/_native_pyo3.abi3.so
+.......                                                                  [100%]
+7 passed in 0.37s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Paraxial/Error.pm syntax OK
+perl/lib/Math/RiceMath/Paraxial/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Paraxial/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Paraxial/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Paraxial.pm syntax OK
+perl/lib/Math/RiceMath/Paraxial.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Paraxial/Error.pm source OK
+perl/lib/Math/RiceMath/Paraxial/FFI.pm source OK
+perl/lib/Math/RiceMath/Paraxial.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests and standalone CPAN tarball under prove (t/21-dist.t)
+    Finished `release` profile [optimized] target(s) in 0.01s
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/00-dist.t .... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/01-smoke.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/02-part2.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/03-part3.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/10-replay.t .. ok
