@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Java: add an overload with the same name for each of the 47 functions with uncertain inputs. Each input is a `Measured`, in the order of the plain method (a record argument gives one `Measured` for each field), and the result is a `Propagated`. Plain calls do not change.
 - R: every function accepts uncertain S3 objects (with `nominal` and `std_dev` methods) through the `_propagate` entry points; add the generics `nominal`, `std_dev`, `correlation` and `covariance`, the `near_limit` warning and the `unavailable` attribute. Plain calls do not change.
 - Ada: add uncertain-number overloads with the same names for `Propagation`, `Thin_Lens`, `Curved_Mirror`, `Curved_Interface`, `Compose` and `Determinant` of `Ricemath_Paraxial.Matrix` (type `Measured`, optional correlation matrix, `Note` with `Image`). Plain calls do not change. The other Ada functions follow in a later change.
 - Python (ctypes layer): every function accepts measured inputs through the `_propagate` entry points; add `NearLimitWarning` and the plain-first overloads of the type stub.
