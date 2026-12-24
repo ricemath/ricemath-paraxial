@@ -1,7 +1,7 @@
 //! The guide page `docs/guide/numbers-with-an-uncertainty.md`: order, rules and example output.
 use ricemath_paraxial::thin_lens;
 use ricemath_paraxial::uncertain::Measured;
-use ricemath_paraxial::thin_lens_u;
+use ricemath_paraxial::matrix::thin_lens_u;
 
 const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 
@@ -30,7 +30,7 @@ fn block_after(lang: &str, n: usize) -> String {
 /// Given the Rust example on the page, when the gate runs it, then its output equals the output on the page.
 #[test]
 fn rust_example_output_equals_the_page() {
-    assert_eq!(rust_example(), block_after("rust", 1));
+    assert_eq!(rust_example(), block_after("rust", 0));
 }
 
 /// Given the Rust example on the page, when it is read, then it holds the same print lines as the test.
@@ -68,7 +68,7 @@ fn page_covers_its_topics() {
         "unavailable",
         "correlat",
         "first order",
-        "The inputs count as independent",
+        "the inputs count as independent",
     ] {
         assert!(PAGE.contains(needle), "missing: {needle}");
     }

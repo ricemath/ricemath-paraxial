@@ -32,7 +32,7 @@ The example uses `thin_lens`, with a focal length of 0.1 m and a `std_dev` of 0.
 
 ```rust
 use ricemath_paraxial::thin_lens;
-use ricemath_paraxial::thin_lens_u;
+use ricemath_paraxial::matrix::thin_lens_u;
 use ricemath_paraxial::uncertain::Measured;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -47,7 +47,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 ```text
-PLACEHOLDER
+plain c: -10
+uncertain c: -10 +/- 0.09999999999999998
+same bits: true
 ```
 
 ### Other languages
@@ -62,7 +64,7 @@ PLACEHOLDER
 | Go | `paraxial.RayleighRange(w, l, n)` | `paraxial.RayleighRangeU(paraxial.Measured[float64]{Value: w, StdDev: u}, paraxial.Exact(l), paraxial.Exact(n))` |
 | Excel | `=PARAXIAL.RAYLEIGH_RANGE(0.001, 0.0000006328, 1)` | `=PARAXIAL.RAYLEIGH_RANGE_U(0.001, 0.0000006328, 1, 0.00001, 0.000000001, 0)` |
 
-For JavaScript, Perl and MATLAB the inputs count as independent. Use the gradient and your own
+For JavaScript, Perl and MATLAB, the inputs count as independent. Use the gradient and your own
 correlation when two inputs share a source. The page of each language has the complete,
 tested example with its output.
 
@@ -95,7 +97,7 @@ A nominal value outside the range is an error, as in the plain call.
 | Java | `Propagated.warnings()` |
 | Ada | `near_limit: <input name>` |
 
-Near a corner of the formula (a place where the formula changes), the larger `+/-` is given.
+Near a corner of the formula (a place where the formula changes), the larger +/- is given.
 
 ## An output that is unavailable
 
