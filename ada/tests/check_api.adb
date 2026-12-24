@@ -4,6 +4,7 @@ with Matrix_Tests;
 with Seidel_Tests;
 with Doc_Tests;
 with Gaussian_Tests;
+with Cavity_Tests;
 with Beam_Cardinal_Tests;
 with Ricemath_Paraxial.Beam;
 with Ricemath_Paraxial.Cardinal;
@@ -44,6 +45,15 @@ procedure Check_API with SPARK_Mode => Off is
       Single;
       Double;
    end Check_Beam_Cardinal;
+   procedure Check_Cavity (Test : in out Fixture);
+   procedure Check_Cavity (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      procedure Single is new Cavity_Tests (Float);
+      procedure Double is new Cavity_Tests (Long_Float);
+   begin
+      Single;
+      Double;
+   end Check_Cavity;
    procedure Check_Gaussian (Test : in out Fixture);
    procedure Check_Gaussian (Test : in out Fixture) is
       pragma Unreferenced (Test);
@@ -374,6 +384,7 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Optics", Check_Beam_Cardinal'Access));
       Tests.Add_Test (Caller.Create ("Widths", Check_Widths'Access));
       Tests.Add_Test (Caller.Create ("Gaussian", Check_Gaussian'Access));
+      Tests.Add_Test (Caller.Create ("Cavity", Check_Cavity'Access));
       Tests.Add_Test (Caller.Create ("Lens", Check_Lens'Access));
       Tests.Add_Test (Caller.Create ("Matrix", Check_Matrix'Access));
       Tests.Add_Test (Caller.Create ("Seidel", Check_Seidel'Access));

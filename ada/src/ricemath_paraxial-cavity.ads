@@ -1,0 +1,42 @@
+with Ricemath_Paraxial.Real_Math;
+
+generic
+   type Real is digits <>;
+   with package Types is new Real_Types (Real);
+   --  IEEE floating arithmetic is outside SPARK.
+package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
+   --  Two-mirror cavity and round-trip functions. Each function checks its
+   --  inputs first: Invalid_Input names the bad input. No_Value means an
+   --  unstable cavity or round trip, or a nonfinite result.
+   package Math is new Real_Math (Real, Types);
+   package Scalar_Results renames Math.Scalar_Results;
+   package Waist_Results renames Math.Waist_Results;
+   package Complex_Results is new Result_Types (Types.Complex);
+   type Spot_Radii is record
+      Mirror_1, Mirror_2 : Real;
+   end record;
+   package Spot_Results is new Result_Types (Spot_Radii);
+   --  1-length*curvature: dimensionless. Positive length; finite curvature.
+   function G_Parameter
+     (Length, Curvature : Real) return Scalar_Results.Result;
+   --  Waist radius and position from mirror 1: length. Curvature: inverse
+   --  length. Positive length and wavelength; stable cavity.
+   function Cavity_Waist
+     (Length, Curvature_1, Curvature_2, Wavelength : Real)
+      return Waist_Results.Result;
+   --  Spot radii at mirror 1 and mirror 2: length. Same inputs as above.
+   function Mirror_Spot_Radii
+     (Length, Curvature_1, Curvature_2, Wavelength : Real)
+      return Spot_Results.Result;
+   --  atan2(sqrt(q),+-sqrt(g1*g2)): radians, one pass. Positive length.
+   function Gouy_Phase_One_Pass
+     (Length, Curvature_1, Curvature_2 : Real) return Scalar_Results.Result;
+   --  (A+D)/2: dimensionless. No_Value unless abs(trace)<1 and B/=0.
+   function Round_Trip_Stability
+     (M : Types.Ray_Matrix) return Scalar_Results.Result;
+   --  Self-consistent q of the round trip; length units. Im(q)>0.
+   function Round_Trip_Q (M : Types.Ray_Matrix) return Complex_Results.Result;
+   --  Round-trip Gouy phase: radians, in (0,2*pi).
+   function Round_Trip_Gouy
+     (M : Types.Ray_Matrix) return Scalar_Results.Result;
+end Ricemath_Paraxial.Cavity;
