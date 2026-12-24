@@ -283,3 +283,34 @@ def _stub_ok(ctx: Ctx) -> None:
         "def thin_lens(focal_length: Scalar)",
     )
     assert ctx["count"] == 2
+
+
+# The step functions are registered by their decorators; listing them marks them as used.
+STEPS = (
+    _plain,
+    _run_plain,
+    _plain_ok,
+    _measured,
+    _run_measured,
+    _measured_ok,
+    _shared,
+    _subtract,
+    _shared_ok,
+    _correlated,
+    _corr_ok,
+    _bad,
+    _eval_bad,
+    _bad_ok,
+    _near,
+    _propagate_near,
+    _near_ok,
+    _seam,
+    _eval_seam,
+    _seam_ok,
+    _batch,
+    _run_batch,
+    _batch_ok,
+    _stub,
+    _inspect_stub,
+    _stub_ok,
+)
