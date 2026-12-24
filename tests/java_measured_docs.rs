@@ -38,7 +38,10 @@ fn the_plain_call_comes_first() {
     assert!(before.contains("Paraxial.thinLensImage"));
     assert!(before.contains("```java"));
     for word in ["uncertain", "Measured", "std_dev"] {
-        assert!(!before.contains(word), "the text before the section has {word}");
+        assert!(
+            !before.contains(word),
+            "the text before the section has {word}"
+        );
     }
 }
 
@@ -48,7 +51,13 @@ fn plain_and_uncertain_calls_are_side_by_side() {
     assert!(s.contains("Paraxial.thinLensImage(a, b)"));
     assert!(s.contains("Paraxial.thinLensImage(new Measured(a, ua), new Measured(b, ub))"));
     assert!(s.contains("Plain calls do not change"));
-    for item in ["Measured.exact(x)", "warnings()", "isAvailable()", "Propagate", "correlation"] {
+    for item in [
+        "Measured.exact(x)",
+        "warnings()",
+        "isAvailable()",
+        "Propagate",
+        "correlation",
+    ] {
         assert!(s.contains(item), "the section lacks {item}");
     }
 }
@@ -69,7 +78,10 @@ fn the_functions_page_covers_the_scope() {
     assert!(FUNCTIONS.contains("In Java, each function in this section"));
     let mut seen = 0;
     for line in FUNCTIONS.lines() {
-        let Some(name) = line.strip_prefix("### ").and_then(|n| n.strip_suffix("_propagate")) else {
+        let Some(name) = line
+            .strip_prefix("### ")
+            .and_then(|n| n.strip_suffix("_propagate"))
+        else {
             continue;
         };
         let java = camel(name);
@@ -99,7 +111,11 @@ fn pages_keep_the_standard() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("python3 runs");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stdout)
+    );
 }
 
 #[test]
