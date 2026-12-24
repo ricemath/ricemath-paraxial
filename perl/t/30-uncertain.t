@@ -4,10 +4,8 @@ use strict;
 use warnings;
 use FindBin qw($Bin);
 use lib "$Bin/../lib";
-require Test2::V0;
-Test2::V0->import;
-require Math::RiceMath::Paraxial;
-Math::RiceMath::Paraxial->import(qw(thin_lens thin_lens_image rayleigh_range));
+use Test2::V0;
+use Math::RiceMath::Paraxial qw(thin_lens thin_lens_image rayleigh_range);
 my $U     = 'Math::RiceMath::Paraxial::Uncertain';
 my $input = 'Math::RiceMath::Paraxial::Error::InvalidInput';
 
