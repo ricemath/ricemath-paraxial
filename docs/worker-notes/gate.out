@@ -3648,4 +3648,32 @@ Found 20 errors.
 ........................................................................ [ 96%]
 ........................................................................ [ 97%]
 ........................................................................ [ 98%]
-.............................................
+..........................................................               [100%]
+5746 passed in 14.08s
+
+== Python: pyo3 package build (own Cargo.lock, outside the root workspace) and its tests
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-paraxial v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathparaxial-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.19s
+    Checking libc v0.2.191
+    Checking libm v0.2.16
+    Checking once_cell v1.21.4
+    Checking ricemath-paraxial v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work)
+    Checking pyo3-ffi v0.30.1
+    Checking pyo3 v0.30.1
+    Checking pyrmathparaxial-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.36s
