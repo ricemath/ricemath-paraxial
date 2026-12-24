@@ -242,6 +242,6 @@ def _inspect_stub(ctx):
 def _stub_ok(ctx):
     text = ctx["stub"]
     first = text.index("def thin_lens(focal_length: float)")
-    second = text.index("def thin_lens(focal_length: Measured")
+    second = text.index("def thin_lens(focal_length: Scalar")
     assert first < second
     assert ctx["count"] == 2
