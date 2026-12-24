@@ -334,6 +334,11 @@ measured_call <- function(fn, name, args, sizes, whole, labels, outs) {
     if (known[i]) number(as.double(std_dev(parts[[i]])), 1L) else 0
   }, 0)
   res <- check(do.call(.Call, c(list(fn, x, s, correlation_of(parts, s, known)), ints)), name)
+  assemble(res, parts, known, name, labels, outs)
+}
+
+# Rebuilds the caller's objects from the C result: nominal and full gradient on centered inputs.
+assemble <- function(res, parts, known, name, labels, outs) {
   n <- length(parts)
   total <- length(res$value)
   cells <- vector("list", total)
