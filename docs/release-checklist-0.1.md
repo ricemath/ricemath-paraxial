@@ -62,8 +62,8 @@ file list of `cargo package --list --allow-dirty --offline` and the size of its 
      repository `ricemath/ricemath-paraxial-rust`, workflow `release.yml`, environment `crates-io`.
   2. GitHub: repository Settings, Environments, add the environment `crates-io` with required reviewers.
   3. Later versions: set the version in `Cargo.toml`, `Cargo.lock` and `CITATION.cff`, then push the tag
-     `v<version>`. `.github/workflows/release.yml` runs the gate, checks that the tag matches the version,
-     and publishes only when that version is not on crates.io.
+     `v<version>`. A tag `v*` starts a light check in `.github/workflows/release.yml`, which checks that
+     the tag matches the version. Trusted publishing sends the crate, and only when that version is not on crates.io.
 - Proof run in this row (not a gate step):
   - `cargo package --allow-dirty --offline`: exit 0, last line
     ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.20s``.
