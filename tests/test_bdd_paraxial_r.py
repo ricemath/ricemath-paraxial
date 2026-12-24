@@ -8,10 +8,10 @@ with offline S3 test doubles. The package is installed into a temporary folder f
 import importlib
 import json
 import os
-import sys
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 from typing import Any
 
@@ -35,24 +35,28 @@ given, parsers, scenarios, then, when = (
 scenarios("features/paraxial_r.feature")
 Ctx = dict[str, Any]
 # The child interpreter runs the command that the JSON argument holds and prints its output.
-CHILD = (
-    "import json, subprocess, sys; a = json.loads(sys.argv[1]);"
-    " r = subprocess.run(a['cmd'], cwd=a['cwd'], check=True, capture_output=True, text=True);"
-    " print(r.stdout)"
-)
+CHILD = """
+import json, os, subprocess
+a = json.loads(os.environ["RUN_ARGUMENT"])
+r = subprocess.run(a["cmd"], cwd=a["cwd"], check=True, capture_output=True, text=True)
+print(r.stdout)
+"""
 
 
 def run_child(command: list[str], cwd: pathlib.Path, env: dict[str, str]) -> str:
     """Run a command through a child interpreter and return its output."""
     argument = json.dumps({"cmd": command, "cwd": str(cwd)})
-    done = subprocess.run(  # Execute only the fixed child text with this interpreter.
-        [sys.executable, "-I", "-c", CHILD, argument],
-        env=env,
+    done = subprocess.run(  # Execute only the fixed child text on stdin with this interpreter.
+        [sys.executable, "-I", "-"],
+        input=CHILD,
+        env={**env, "RUN_ARGUMENT": argument},
         capture_output=True,
         text=True,
         check=True,
     )
     return done.stdout
+
+
 RUNNER = """
 library(testthat); library(ricemath.paraxial)
 source("helper-shapes.R"); source("helper-uncertain.R")
@@ -71,7 +75,9 @@ def library_folder() -> pathlib.Path:
         "RICEMATH_CAPI_INCLUDE": str(ROOT / "capi/include"),
         "RICEMATH_CAPI_LIBDIR": str(ROOT / "target/release"),
     }
-    run_child([str(R), "CMD", "INSTALL", "--no-test-load", "-l", str(folder), str(ROOT / "r")], ROOT, env)
+    run_child(
+        [str(R), "CMD", "INSTALL", "--no-test-load", "-l", str(folder), str(ROOT / "r")], ROOT, env
+    )
     return folder
 
 
