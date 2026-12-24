@@ -1776,6 +1776,50 @@ console.log(JSON.stringify(m.f64.bestFormShape(1.5, 0)));
 
 **Method:** The shape that sets the spherical sum to its smallest value.
 
+## Measured inputs
+
+Plain calls, shown in the sections above, do not change. This section is only for inputs that you measured and know with an uncertainty.
+
+Give a measured input as a record `{ value, stdDev }` in place of a number. A record and a plain number can be mixed in any call, under the same function name. A plain number is exact (its deviation is 0). The result is then an object with `value`, `stdDev` and `gradient`, in the shape of the plain result, and the order of `gradient` is the order of the arguments. The `value` has the same bits as the plain call.
+
+Here are the two calls side by side. The first is the plain call. The second is the same call with a measured object distance.
+
+```js
+const plain = m.f64.thinLensImage(0.1, 0.3);
+const measured = m.f64.thinLensImage({ value: 0.1, stdDev: 0.001 }, 0.3);
+console.log(JSON.stringify(plain));
+console.log(JSON.stringify(measured.value), JSON.stringify(measured.stdDev));
+```
+
+```text
+{"distance":0.15000000000000002,"magnification":-0.5000000000000001}
+{"distance":0.15000000000000002,"magnification":-0.5000000000000001} {"distance":0.0022500000000000003,"magnification":0.0075000000000000015}
+```
+
+**The inputs are independent.** The standard deviation of the result is the square root of the sum of `(gradient[i] * stdDev[i])` squared, which is right only when the errors of the inputs do not depend on each other. If two inputs are correlated, use the `gradient` to get the variance yourself: the variance is the sum over all pairs of `gradient[i] * stdDev[i] * correlation[i][j] * gradient[j] * stdDev[j]`.
+
+```js
+const r = m.f64.rayleighRange({ value: 1e-3, stdDev: 1e-5 }, { value: 5e-7, stdDev: 1e-8 }, 1);
+console.log(r.value, r.stdDev);
+const u = [1e-5, 1e-8, 0];
+const rho = [[1, 0.5, 0], [0.5, 1, 0], [0, 0, 1]]; // waist and wavelength have a correlation of 0.5
+let variance = 0;
+for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) variance += r.gradient[i] * u[i] * rho[i][j] * r.gradient[j] * u[j];
+console.log(Math.sqrt(variance));
+```
+
+```text
+6.283185307179587 0.17771531752633468
+0.12566370614359174
+```
+
+- A near limit: when the input is within two standard deviations of the edge of its range, or of a formula seam, the result has a `near_limit` entry in `warnings` and the wrapper calls `console.warn` with the name of the input.
+- A jump: when a seam is too close for a safe estimate, an affected output is `null` and its reason is in `unavailable`. The other outputs stay usable. If every output is lost, the call throws `ParaxialError` with status 2.
+- A bad deviation (negative, infinite or NaN) throws status 1 and `input` is the name of the field, for example `wavelength.stdDev`.
+- An object of the RiceMath `Uncertain` kind is refused, because it can lose the correlation between inputs. Pass records and use the `gradient`.
+- Integer arguments (such as the order `n` of `matrixPower`) are exact. `systemMatrix` and `systemSeidel` take lists and do not take measured inputs.
+- `f.callMeasured(name, values, stdDevs)` is the shared calculation. It gives `{ outputs, gradient }` for values and deviations in the plain argument order.
+
 ## Errors
 
 A core input error throws `ParaxialError`. It extends `Error` and has these properties:

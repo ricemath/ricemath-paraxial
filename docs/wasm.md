@@ -204,6 +204,37 @@ console.log(m.f64.thinLens(0.5)); // { a: 1, b: 0, c: -2, d: 1 }
 try { m.f64.thinLens(0); } catch (e) { console.log(e instanceof ParaxialError, e.code, e.input); }
 ```
 
+## Measured inputs
+
+Plain calls, described above, do not change: the same names, the same arguments, the same result
+bits. This section is for inputs with an uncertainty.
+
+A member of `f64` or `f32` also takes `{ value, stdDev }` records, mixed with plain numbers in any
+combination and under the same name. A plain number is exact. The wrapper checks for numbers first
+and looks at records only when an argument is not a number. A record call gives
+`{ value, stdDev, gradient, warnings, unavailable }`: `value` and `stdDev` have the shape of the plain
+result, and `gradient` holds one array of derivatives for each output, in argument order.
+
+| Plain call | Call with a measured input |
+| --- | --- |
+| `m.f64.thinLensImage(0.1, 0.3)` | `m.f64.thinLensImage({ value: 0.1, stdDev: 0.001 }, 0.3)` |
+| `m.f64.rayleighRange(1e-3, 5e-7, 1)` | `m.f64.rayleighRange({ value: 1e-3, stdDev: 1e-5 }, 5e-7, 1)` |
+
+The inputs are independent: the variance is the sum of `(gradient[i] * stdDev[i])` squared. For
+correlated inputs use the gradient: the variance is the sum over all pairs of
+`gradient[i] * stdDev[i] * correlation[i][j] * gradient[j] * stdDev[j]`. See the section
+"Measured inputs" of `wasm/js/README.md` for a complete example.
+
+The module has the exports `rm_paraxial_wasm_stds(count)` (the deviation list, like
+`rm_paraxial_wasm_args`), `rm_paraxial_wasm_call_u(function)` and `rm_paraxial_wasm_call_u_f32(function)`
+(the shared calculation), and `rm_paraxial_wasm_notes_ptr()` and `rm_paraxial_wasm_notes_len()` (one text
+line for each output: empty, `near_limit:<input>` or `unavailable:<reason>`). The result list holds
+`value, std_dev` for each output, then the gradient rows (output by input). The calculation is the
+`_propagate` function of the core with no correlation. A near limit gives `near_limit` in `warnings` and a
+`console.warn`; a jump makes the output `null` with its reason in `unavailable`; the loss of every
+output throws status 2. A RiceMath `Uncertain` object is refused. `systemMatrix` and `systemSeidel`
+take lists and have no measured form. `wasm/tests/measured.mjs` tests this section.
+
 ## Example
 
 The complete program is [wasm/js/example.mjs](../wasm/js/example.mjs). It calls five members

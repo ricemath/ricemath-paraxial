@@ -14,6 +14,11 @@
  *   rm_paraxial_wasm_args: (length: number) => number,
  *   rm_paraxial_wasm_call: (number: number) => number,
  *   rm_paraxial_wasm_call_f32: (number: number) => number,
+ *   rm_paraxial_wasm_call_u: (number: number) => number,
+ *   rm_paraxial_wasm_call_u_f32: (number: number) => number,
+ *   rm_paraxial_wasm_stds: (length: number) => number,
+ *   rm_paraxial_wasm_notes_ptr: () => number,
+ *   rm_paraxial_wasm_notes_len: () => number,
  *   rm_paraxial_wasm_error_ptr: () => number,
  *   rm_paraxial_wasm_result_len: () => number,
  *   rm_paraxial_wasm_result_ptr: () => number,
@@ -137,6 +142,71 @@ function flatten(values) {
   return out;
 }
 
+// Integer arguments (exact, last in the list) of the functions that have them.
+/** @type {Record<string, number>} */
+const INTEGERS = { matrix_power: 1, gouy_phase_hermite_gauss: 2, gouy_phase_laguerre_gauss: 2 };
+// Functions that take a list: no measured inputs.
+const NO_MEASURED = new Set(['system_matrix', 'system_seidel']);
+const UNCERTAIN_TEXT = 'a RiceMath Uncertain object loses the correlation between inputs; pass { value, stdDev } records, or use the gradient of the result to propagate correlated inputs';
+
+/**
+ * A measured input record: an object with `value` and `stdDev`.
+ * @param {unknown} v
+ */
+function isRecord(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v) && 'value' in v && 'stdDev' in v;
+}
+
+/**
+ * An object of the RiceMath Uncertain kind (it holds its own deviation under another name).
+ * @param {unknown} v
+ */
+function isUncertainObject(v) {
+  if (v === null || typeof v !== 'object' || Array.isArray(v) || isRecord(v)) return false;
+  const o = /** @type {Record<string, unknown>} */ (v);
+  return o.constructor?.name === 'Uncertain' || typeof o.nominal === 'number' || typeof o.sigma === 'number' || typeof o.uncertainty === 'number';
+}
+
+/**
+ * Whether the arguments hold a measured record. Throws for a RiceMath Uncertain object.
+ * @param {readonly unknown[]} values
+ * @returns {boolean}
+ */
+function hasRecord(values) {
+  let found = false;
+  for (const v of values) {
+    if (typeof v === 'number') continue;
+    if (isRecord(v)) found = true;
+    else if (isUncertainObject(v)) throw new ParaxialError(STATUS.INVALID_INPUT, 'invalid_input', '', UNCERTAIN_TEXT);
+    else if (Array.isArray(v)) found = hasRecord(v) || found;
+    else if (v !== null && typeof v === 'object') found = hasRecord(Object.values(v)) || found;
+  }
+  return found;
+}
+
+/**
+ * Values and deviations in argument order; plain numbers are exact.
+ * @param {readonly unknown[]} values
+ * @param {string[]} order argument names, for errors
+ * @param {number[]} nominal
+ * @param {number[]} deviations
+ */
+function flattenMeasured(values, order, nominal, deviations) {
+  for (const v of values) {
+    if (typeof v === 'number') { nominal.push(v); deviations.push(0); }
+    else if (isRecord(v)) {
+      const { value, stdDev } = /** @type {{value: unknown, stdDev: unknown}} */ (v);
+      if (typeof stdDev !== 'number' || !Number.isFinite(stdDev) || stdDev < 0) {
+        const name = order[nominal.length] ?? String(nominal.length);
+        throw new ParaxialError(STATUS.INVALID_INPUT, 'invalid_input', `${name}.stdDev`, 'stdDev must be finite and not negative');
+      }
+      nominal.push(Number(value)); deviations.push(stdDev);
+    } else if (Array.isArray(v)) flattenMeasured(v, order, nominal, deviations);
+    else if (v !== null && typeof v === 'object') flattenMeasured(Object.values(v), order, nominal, deviations);
+    else { nominal.push(Number(v)); deviations.push(0); }
+  }
+}
+
 /**
  * @param {WebAssembly.Memory} memory
  * @param {number} address
@@ -163,8 +233,9 @@ function shape(kind, values) {
  * @param {WasmExports} exports
  * @param {Map<string, number>} numbers
  * @param {'rm_paraxial_wasm_call' | 'rm_paraxial_wasm_call_f32'} callName
+   * @param {'rm_paraxial_wasm_call_u' | 'rm_paraxial_wasm_call_u_f32'} measuredName
  */
-function makeApi(exports, numbers, callName) {
+function makeApi(exports, numbers, callName, measuredName) {
   const memory = exports.memory;
   /** @param {number} status */
   const statusName = (status) => readText(memory, exports.rm_paraxial_wasm_status_name(status));
@@ -174,6 +245,18 @@ function makeApi(exports, numbers, callName) {
    * @param {string} reason
    */
   const fail = (status, input, reason) => new ParaxialError(status, statusName(status), input, reason);
+
+  /** The error of a failed call, from the detail struct of the module.
+   * @param {number} status
+   */
+  function errorOf(status) {
+    const view = new DataView(memory.buffer);
+    const base = exports.rm_paraxial_wasm_error_ptr();
+    // Layout of RmParaxialErrorDetail: code i32 at 0, field at 48 (32 bytes), reason at 80 (128 bytes).
+    const input = readText(memory, base + 48);
+    const reason = readText(memory, base + 80);
+    return fail(view.getInt32(base, true), input, reason || (status === STATUS.BAD_CALL ? 'bad call' : ''));
+  }
 
   /**
    * @param {string} name
@@ -188,29 +271,114 @@ function makeApi(exports, numbers, callName) {
     if (address === 0 && list.length > 0) throw fail(STATUS.BAD_CALL, '', 'too many values');
     if (list.length > 0) new Float64Array(memory.buffer, address, list.length).set(list);
     const status = exports[callName](number);
-    if (status !== 0) {
-      const view = new DataView(memory.buffer);
-      const base = exports.rm_paraxial_wasm_error_ptr();
-      // Layout of RmParaxialErrorDetail: code i32 at 0, field at 48 (32 bytes), reason at 80 (128 bytes).
-      const input = readText(memory, base + 48);
-      const reason = readText(memory, base + 80);
-      throw fail(view.getInt32(base, true), input, reason || (status === STATUS.BAD_CALL ? 'bad call' : ''));
-    }
+    if (status !== 0) throw errorOf(status);
     const length = exports.rm_paraxial_wasm_result_len();
     const pointer = exports.rm_paraxial_wasm_result_ptr();
     return length === 0 ? [] : Array.from(new Float64Array(memory.buffer, pointer, length));
   }
 
-  /** @type {{call: typeof call, [member: string]: unknown}} */
+  /**
+   * The shared calculation for measured inputs: nominal values and standard deviations in plain
+   * argument order (independent inputs). Gives `{ outputs, gradient }`; each output is
+   * `{ value, stdDev, note }` with `note` empty, `near_limit:<input>` or `unavailable:<reason>`,
+   * and `gradient[i][j]` is the derivative of output i by input j.
+   * @param {string} name
+   * @param {readonly number[]} values
+   * @param {readonly number[]} stdDevs
+   */
+  function callMeasured(name, values, stdDevs) {
+    const number = numbers.get(name);
+    if (number === undefined) throw fail(STATUS.BAD_CALL, '', `unknown function ${String(name)}`);
+    if (values.length !== stdDevs.length) throw fail(STATUS.BAD_CALL, '', 'values and stdDevs differ in length');
+    const count = values.length;
+    // Views are made after the last export call: the memory can grow.
+    const at = exports.rm_paraxial_wasm_args(count);
+    const dt = exports.rm_paraxial_wasm_stds(count);
+    if ((at === 0 || dt === 0) && count > 0) throw fail(STATUS.BAD_CALL, '', 'too many values');
+    if (count > 0) {
+      new Float64Array(memory.buffer, at, count).set(values);
+      new Float64Array(memory.buffer, dt, count).set(stdDevs);
+    }
+    const status = exports[measuredName](number);
+    if (status !== 0) throw errorOf(status);
+    const length = exports.rm_paraxial_wasm_result_len();
+    const data = Array.from(new Float64Array(memory.buffer, exports.rm_paraxial_wasm_result_ptr(), length));
+    const notesLength = exports.rm_paraxial_wasm_notes_len();
+    const text = notesLength === 0 ? '' : new TextDecoder().decode(new Uint8Array(memory.buffer, exports.rm_paraxial_wasm_notes_ptr(), notesLength));
+    const notes = text.split('\n');
+    const inputs = values.length - (INTEGERS[name] ?? 0);
+    const outputsCount = length / (2 + inputs);
+    const outputs = [];
+    const gradient = [];
+    for (let i = 0; i < outputsCount; i += 1) {
+      outputs.push({ value: data[2 * i], stdDev: data[2 * i + 1], note: notes[i] ?? '' });
+      gradient.push(data.slice(2 * outputsCount + i * inputs, 2 * outputsCount + (i + 1) * inputs));
+    }
+    return { outputs, gradient };
+  }
+
+  /**
+   * A call with at least one measured record: a plain number is exact.
+   * @param {string} member
+   * @param {string} name
+   * @param {string[]} order
+   * @param {ShapeKind} kind
+   * @param {readonly unknown[]} list
+   */
+  function measured(member, name, order, kind, list) {
+    if (NO_MEASURED.has(name)) throw fail(STATUS.BAD_CALL, '', `${name} takes lists: measured inputs are not supported`);
+    /** @type {number[]} */ const values = [];
+    /** @type {number[]} */ const stdDevs = [];
+    flattenMeasured(list, order, values, stdDevs);
+    const integers = INTEGERS[name] ?? 0;
+    for (let k = values.length - integers; k < values.length; k += 1) {
+      if (stdDevs[k] !== 0) throw new ParaxialError(STATUS.INVALID_INPUT, 'invalid_input', `${order[k] ?? k}.stdDev`, 'an integer argument is exact');
+    }
+    const { outputs, gradient } = callMeasured(name, values, stdDevs);
+    const fields = kind === 'S' || kind === 'P' ? outputs.map((_, i) => (kind === 'S' ? member : String(i))) : SHAPES[kind];
+    /** @type {Array<{kind: string, input: string, output: string}>} */
+    const warnings = [];
+    /** @type {Record<string, string>} */
+    const unavailable = {};
+    const ok = outputs.map((o, i) => {
+      const [tag, ...rest] = o.note.split(':');
+      const detail = rest.join(':');
+      if (tag === 'near_limit') warnings.push({ kind: 'near_limit', input: detail, output: fields[i] });
+      if (tag === 'unavailable') unavailable[fields[i]] = detail;
+      return tag !== 'unavailable';
+    });
+    for (const input of new Set(warnings.map((w) => w.input))) {
+      console.warn(`${member}: near_limit: input ${input} is within two standard deviations of its limit`);
+    }
+    return Object.freeze({
+      value: shape(kind, outputs.map((o, i) => (ok[i] ? o.value : null))),
+      stdDev: shape(kind, outputs.map((o, i) => (ok[i] ? o.stdDev : null))),
+      gradient: shape(kind, gradient.map((g, i) => (ok[i] ? Object.freeze(g) : null))),
+      warnings: Object.freeze(warnings),
+      unavailable: Object.freeze(unavailable),
+    });
+  }
+
+  /** @type {{call: typeof call, callMeasured: typeof callMeasured, [member: string]: unknown}} */
   const api = { call };
+  // Not enumerable: the members that tools list with Object.keys stay the plain ones.
+  Object.defineProperty(api, 'callMeasured', { value: callMeasured, enumerable: false });
   for (const [member, name, names, kind] of TABLE) {
     const order = names.split(',');
+    const fast = name !== 'system_seidel';
     /** @param {...unknown} args */
     api[member] = (...args) => {
+      // Plain fast path: numbers only, no record inspection.
+      let plain = true;
+      for (let k = 0; k < args.length; k += 1) {
+        if (typeof args[k] !== 'number') { plain = false; break; }
+      }
+      if (fast && plain) return shape(kind, call(name, args));
       let list = args;
       if (args.length === 1 && args[0] !== null && typeof args[0] === 'object' && !Array.isArray(args[0]) && order.every((key) => key in /** @type {object} */ (args[0]))) {
         list = order.map((key) => /** @type {Record<string, unknown>} */ (args[0])[key]);
       }
+      if (hasRecord(list)) return measured(member, name, order, kind, list);
       if (name === 'system_seidel') list = [/** @type {readonly unknown[]} */ (list[0]).length, ...list];
       return shape(kind, call(name, list));
     };
@@ -260,7 +428,7 @@ export async function load(source) {
     version: text(exports.rm_paraxial_wasm_version()),
     exports,
     functionNames: Object.freeze(names),
-    f64: makeApi(exports, numbers, 'rm_paraxial_wasm_call'),
-    f32: makeApi(exports, numbers, 'rm_paraxial_wasm_call_f32'),
+    f64: makeApi(exports, numbers, 'rm_paraxial_wasm_call', 'rm_paraxial_wasm_call_u'),
+    f32: makeApi(exports, numbers, 'rm_paraxial_wasm_call_f32', 'rm_paraxial_wasm_call_u_f32'),
   };
 }
