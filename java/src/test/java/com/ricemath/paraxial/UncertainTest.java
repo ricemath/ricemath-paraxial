@@ -76,9 +76,9 @@ public final class UncertainTest {
         Propagated withR = ParaxialUncertain.rayleighRangePropagate(v, u, r);
         Propagated none = ParaxialUncertain.rayleighRangePropagate(v, u, null);
         Propagated withI = ParaxialUncertain.rayleighRangePropagate(v, u, identity);
-        t.check(Math.abs(withR.stdDev() * withR.stdDev() - variance(withR.gradient[0], u, r)) <= 1e-12 * withR.stdDev() * withR.stdDev(),
+        t.check(Math.abs(withR.stdDev() * withR.stdDev() - variance(withR.gradient()[0], u, r)) <= 1e-12 * withR.stdDev() * withR.stdDev(),
                 "correlated variance");
-        t.check(Math.abs(none.stdDev() * none.stdDev() - variance(none.gradient[0], u, identity)) <= 1e-12 * none.stdDev() * none.stdDev(),
+        t.check(Math.abs(none.stdDev() * none.stdDev() - variance(none.gradient()[0], u, identity)) <= 1e-12 * none.stdDev() * none.stdDev(),
                 "identity variance");
         t.check(Double.doubleToRawLongBits(none.stdDev()) == Double.doubleToRawLongBits(withI.stdDev()), "null is the identity");
         t.check(withR.stdDev() != none.stdDev(), "correlation changes the result");
@@ -140,11 +140,11 @@ public final class UncertainTest {
     private static final class RayMatrixHolder {
         static void check(Support t) {
             Propagated m = ParaxialUncertain.thinLensPropagate(new double[] {0.5}, new double[] {0}, null);
-            RayMatrix plain = Paraxial.thinLens(0.5);
+            Paraxial.RayMatrix plain = Paraxial.thinLens(0.5);
             t.check(m.outputs().size() == 4 && m.value(0) == plain.a() && m.value(2) == plain.c() && m.value(3) == plain.d(),
                     "thin lens matrix");
             Propagated p = ParaxialUncertain.propagationPropagate(new double[] {2.0}, new double[] {0.1}, new double[][] {{1}});
-            t.check(p.gradient.length == 4 && p.gradient[0].length == 1 && p.stdDev(1) > 0.0, "gradient shape");
+            t.check(p.gradient().length == 4 && p.gradient()[0].length == 1 && p.stdDev(1) > 0.0, "gradient shape");
         }
     }
 }
