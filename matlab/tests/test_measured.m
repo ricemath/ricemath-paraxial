@@ -119,3 +119,29 @@ end
 %! first = result.(names{1});
 %! assert(numel(first.gradient), 2);
 %! assert(first.std_dev, sqrt(sum((first.gradient * 0.001) .^ 2)), 1e-9 * abs(first.std_dev));
+
+%!test
+%! % Given a pole inside two deviations, when every output is lost, then the call raises an error.
+%! try
+%!     ricemath.paraxial.thin_lens(struct('value', 0.1, 'std_dev', 0.06));
+%!     assert(false);
+%! catch err
+%!     assert(~isempty(strfind(err.message, 'no value')));
+%! end
+
+%!test
+%! % Given a measured waist near its limit, when the call runs, then near_limit is issued.
+%! reference = struct('value', 1.0, 'std_dev', 0.001);
+%! lastwarn('');
+%! warning('off', 'all');
+%! warning('on', 'ricemath:paraxial:near_limit');
+%! ricemath.paraxial.waist_after_system( ...
+%!     struct('a', struct('value', 1, 'std_dev', 0), 'b', struct('value', 0.5, 'std_dev', 0), ...
+%!            'c', struct('value', -1, 'std_dev', 0), 'd', struct('value', 1, 'std_dev', 0)), ...
+%!     struct('radius', struct('value', 1e-3, 'std_dev', 1e-5), ...
+%!            'position', struct('value', 0, 'std_dev', 0)), ...
+%!     struct('value', 6.33e-7, 'std_dev', 0), 1, 1);
+%! [message, id] = lastwarn();
+%! warning('on', 'all');
+%! assert(strcmp(id, 'ricemath:paraxial:near_limit'));
+%! assert(~isempty(strfind(message, 'radius')));
