@@ -143,6 +143,24 @@ def check_page(label: str, text: str, funcs: list[str], reference: str) -> list[
     return faults + check_functions(label, text, funcs, reference)
 
 
+def check_guide(rel: str) -> list[str]:
+    """Check the guide page of uncertainty: banned text, section order, links to it."""
+    faults: list[str] = []
+    path = ROOT / rel
+    if not path.is_file():
+        return [f"{rel}: the page is missing"]
+    text = path.read_text(encoding="utf-8")
+    faults += [f"{rel}: banned text '{w}'" for w in BANNED if w in text]
+    heads = [ln for ln in text.split("\n") if ln.startswith("## ")]
+    if len(heads) < 2 or heads[1] != "## Without uncertainty nothing changes":
+        faults.append(f"{rel}: the second section must be 'Without uncertainty nothing changes'")
+    name = rel.rsplit("/", 1)[-1]
+    for other in ("docs/guide/index.md", "docs/pages/functions.md"):
+        if name not in (ROOT / other).read_text(encoding="utf-8"):
+            faults.append(f"{other}: no link to {name}")
+    return faults
+
+
 def run() -> int:
     """Check functions.md and every user page. Give 1 if a fault is found."""
     funcs = public_functions()
@@ -156,6 +174,7 @@ def run() -> int:
         if (ROOT / rel).is_file():
             text = (ROOT / rel).read_text(encoding="utf-8")
             faults += check_page(rel, text, funcs, reference)
+    faults += check_guide("docs/guide/numbers-with-an-uncertainty.md")
     for fault in faults:
         print(f"check_pages: {fault}", file=sys.stderr)
     return 1 if faults else 0
