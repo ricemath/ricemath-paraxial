@@ -9,7 +9,7 @@ is
    end record;
    Nonfinite_Text : constant String :=
      "a field of the result is not a finite value of the type";
-   Unstable : constant Error := None ("the cavity is not stable");
+   Unstable       : constant Error := None ("the cavity is not stable");
    function Cavity_Terms
      (Length, C1, C2 : Real; Stable : out Boolean) return Terms;
    function Cavity_Terms
@@ -29,8 +29,7 @@ is
       return (U1, G1, G2, P, Q, S - (M + M), C);
    end Cavity_Terms;
    function Check_Cavity
-     (Length, C1, C2, Wavelength : Real; Use_Wavelength : Boolean)
-      return Error
+     (Length, C1, C2, Wavelength : Real; Use_Wavelength : Boolean) return Error
    is (Check ("length", Length)
        or Check ("curvature_1", C1, False)
        or Check ("curvature_2", C2, False)
@@ -67,9 +66,7 @@ is
             return Waist_Results.Fail (Unstable);
          end if;
          if T.Confocal then
-            return
-              Value
-                (Waist'(Sqrt (K * Half), Length * Half));
+            return Value (Waist'(Sqrt (K * Half), Length * Half));
          end if;
          return
            Value
@@ -90,9 +87,9 @@ is
          return Spot_Results.Fail (E);
       end if;
       declare
-         T    : constant Terms :=
+         T      : constant Terms :=
            Cavity_Terms (Length, Curvature_1, Curvature_2, Stable);
-         K    : constant Real := (Wavelength * Length) / Pi;
+         K      : constant Real := (Wavelength * Length) / Pi;
          S1, S2 : Real;
       begin
          if not Stable then
@@ -106,9 +103,7 @@ is
             S2 := Sqrt (K * Sqrt (T.G1 / (T.G2 * T.Q)));
          end if;
          if not (Is_Finite (S1) and Is_Finite (S2)) then
-            return
-              Spot_Results.Fail
-                (None (Nonfinite_Text));
+            return Spot_Results.Fail (None (Nonfinite_Text));
          end if;
          return (True, No_Value, 0, 0, (S1, S2));
       end;
@@ -132,8 +127,7 @@ is
             return Scalar_Results.Fail (Unstable);
          end if;
          return
-           Value
-             (Atan2 (Sqrt (T.Q), (if T.G1 < Zero then -Root else Root)));
+           Value (Atan2 (Sqrt (T.Q), (if T.G1 < Zero then -Root else Root)));
       end;
    end Gouy_Phase_One_Pass;
    function Round_Trip_Stability
@@ -168,9 +162,7 @@ is
          Im   : constant Real := (abs M.B / Norm) * (S / Norm);
       begin
          if not (Is_Finite (Re) and Is_Finite (Im)) then
-            return
-              Complex_Results.Fail
-                (None (Nonfinite_Text));
+            return Complex_Results.Fail (None (Nonfinite_Text));
          end if;
          if Im <= Zero then
             return

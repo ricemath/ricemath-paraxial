@@ -14,6 +14,7 @@ procedure Cavity_Tests with SPARK_Mode => Off is
    type Vector is array (Positive range <>) of Real;
    Rows_Seen : Natural := 0;
 
+   function Convert (A : Number_Array) return Vector;
    function Convert (A : Number_Array) return Vector
    is ([for V of A => From_F64 (V)]);
 
@@ -25,6 +26,7 @@ procedure Cavity_Tests with SPARK_Mode => Off is
       V    : Real := Zero;
    end record;
 
+   function Fail_Of (E : Error) return Outcome;
    function Fail_Of (E : Error) return Outcome is
       Result : Outcome (False);
    begin
@@ -36,13 +38,17 @@ procedure Cavity_Tests with SPARK_Mode => Off is
       return Result;
    end Fail_Of;
 
+   function Pick (S : Scalar_Results.Result) return Outcome;
    function Pick (S : Scalar_Results.Result) return Outcome
-   is (if S.Success then (True, No_Value, [others => ' '], 0, S.Value)
+   is (if S.Success
+       then (True, No_Value, [others => ' '], 0, S.Value)
        else Fail_Of (S.Failure));
 
+   function Evaluate (Name, Variant : String; A : Vector) return Outcome;
    function Evaluate (Name, Variant : String; A : Vector) return Outcome is
       Is_Second : constant Boolean :=
-        Variant = "mirror_2" or Variant = "position"
+        Variant = "mirror_2"
+        or Variant = "position"
         or (Variant'Length >= 3
             and then Variant (Variant'Last - 2 .. Variant'Last) = ".im");
    begin
@@ -57,8 +63,12 @@ procedure Cavity_Tests with SPARK_Mode => Off is
          begin
             return
               (if R.Success
-               then (True, No_Value, [others => ' '], 0,
-                     (if Is_Second then R.Value.Position else R.Value.Radius))
+               then
+                 (True,
+                  No_Value,
+                  [others => ' '],
+                  0,
+                  (if Is_Second then R.Value.Position else R.Value.Radius))
                else Fail_Of (R.Failure));
          end;
       elsif Name = "mirror_spot_radii" then
@@ -68,8 +78,12 @@ procedure Cavity_Tests with SPARK_Mode => Off is
          begin
             return
               (if R.Success
-               then (True, No_Value, [others => ' '], 0,
-                     (if Is_Second then R.Value.Mirror_2 else R.Value.Mirror_1))
+               then
+                 (True,
+                  No_Value,
+                  [others => ' '],
+                  0,
+                  (if Is_Second then R.Value.Mirror_2 else R.Value.Mirror_1))
                else Fail_Of (R.Failure));
          end;
       end if;
@@ -86,8 +100,12 @@ procedure Cavity_Tests with SPARK_Mode => Off is
             begin
                return
                  (if R.Success
-                  then (True, No_Value, [others => ' '], 0,
-                        (if Is_Second then R.Value.Im else R.Value.Re))
+                  then
+                    (True,
+                     No_Value,
+                     [others => ' '],
+                     0,
+                     (if Is_Second then R.Value.Im else R.Value.Re))
                   else Fail_Of (R.Failure));
             end;
          end if;
@@ -110,9 +128,14 @@ procedure Cavity_Tests with SPARK_Mode => Off is
          declare
             Name : constant String := Cell (Data, Row, "function");
          begin
-            if Name in "g_parameter" | "cavity_waist" | "mirror_spot_radii"
-                     | "gouy_phase_one_pass" | "round_trip_stability"
-                     | "round_trip_q" | "round_trip_gouy"
+            if Name
+               in "g_parameter"
+                | "cavity_waist"
+                | "mirror_spot_radii"
+                | "gouy_phase_one_pass"
+                | "round_trip_stability"
+                | "round_trip_q"
+                | "round_trip_gouy"
             then
                Count := Count + 1;
                declare
@@ -127,11 +150,11 @@ procedure Cavity_Tests with SPARK_Mode => Off is
                   if not R.Success then
                      Assert
                        ((Err = "NoValue" and R.Kind = No_Value)
-                        or else
-                          (R.Kind = Invalid_Input
-                           and then (Err = R.Name (1 .. R.Last)
-                                     or else "InvalidInput:"
-                                             & R.Name (1 .. R.Last) = Err)),
+                        or else (R.Kind = Invalid_Input
+                                 and then (Err = R.Name (1 .. R.Last)
+                                           or else "InvalidInput:"
+                                                   & R.Name (1 .. R.Last)
+                                                   = Err)),
                         Name & Row'Image & ": " & Err);
                   else
                      Check
@@ -158,15 +181,18 @@ procedure Cavity_Tests with SPARK_Mode => Off is
         Round_Trip_Q ((Infinity, One, One, One));
    begin
       Assert
-        (not G.Success and then G.Kind = Invalid_Input
+        (not G.Success
+         and then G.Kind = Invalid_Input
          and then G.Failure.Name = "length",
          "g_parameter length");
       Assert
-        (not W.Success and then W.Kind = Invalid_Input
+        (not W.Success
+         and then W.Kind = Invalid_Input
          and then W.Failure.Name = "wavelength",
          "cavity_waist wavelength");
       Assert
-        (not Q.Success and then Q.Kind = Invalid_Input
+        (not Q.Success
+         and then Q.Kind = Invalid_Input
          and then Q.Failure.Name = "m",
          "round_trip_q matrix");
    end Invalid_Inputs;
