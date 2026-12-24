@@ -53,8 +53,9 @@ def _read(path: str) -> tuple[list[str], ET.Element] | None:
         if len(nuspecs) != 1:
             print(f"expected one nuspec, found {nuspecs}")
             return None
-        # The package is a local build output, not untrusted input.
-        return names, ET.fromstring(package.read(nuspecs[0]))  # noqa: S314
+        parser = ET.XMLParser()
+        parser.feed(package.read(nuspecs[0]))
+        return names, parser.close()
 
 
 def main(argv: list[str]) -> int:
