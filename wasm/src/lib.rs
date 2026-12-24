@@ -434,7 +434,7 @@ mod tests {
         assert_eq!(notes, b"\n");
         for (function, args, stds) in [(7_u32, vec![1.0], vec![0.0]), (24, vec![1.0; 4], vec![0.0; 4]), (45, vec![1.0; 3], vec![0.0; 3]), (7, vec![1.0; 3], vec![0.0; 2]), (42, vec![1.0, 0.0, 0.0, 1.0, -1.0], vec![0.0; 5])] {
             assert!(matches!(measured::call_u::<f64>(function, &args, &stds, &mut out, &mut notes), Err(Fault::BadCall(_))), "function {function}");
-            assert!(out.is_empty());
+            assert_eq!(out.len(), 0);
         }
         let Err(Fault::Core(fault)) = measured::call_u::<f64>(7, &x, &[0.0, -1.0, 0.0], &mut out, &mut notes) else { panic!("expected core fault") };
         assert_eq!(fault.detail().code & 255, 1);
