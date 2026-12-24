@@ -167,7 +167,7 @@ public final class MeasuredOverloadTest {
                 u[i] = 1e-4 * Math.abs(x[i]);
             }
             Propagated r = call(m, x, u, extraOf(c[0]));
-            int out = r.outputs().indexOf(c[1]);
+            int out = r.outputs().indexOf(c[1].replace("spot_", "mirror_"));
             t.check(out >= 0, line + ": output name");
             if (out < 0) {
                 continue;

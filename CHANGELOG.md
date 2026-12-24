@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Java: add an overload with the same name for each of the 47 functions with uncertain inputs. Each input is a `Measured`, in the order of the plain method (a record argument gives one `Measured` for each field), and the result is a `Propagated`. Plain calls do not change.
 - Java: add the records `Measured` and `Propagated`, the class `ParaxialUncertain` with a `Propagate` method for each of the 47 functions with uncertain inputs, and the error kinds `INVALID_STD_DEV`, `NO_OUTPUT` and `UNAVAILABLE_OUTPUT`. Plain methods do not change.
 
 - Add the `_u` and `_propagate` forms of `compose`, `determinant`, `matrix_power`, `trace_ray`, `transform_q`, `mode_overlap`, `round_trip_q`, `round_trip_gouy` and `round_trip_stability`. Each real number in a matrix or a complex beam parameter is one measured input.
