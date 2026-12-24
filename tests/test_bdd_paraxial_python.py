@@ -186,26 +186,39 @@ def _bad_ok(ctx):
 
 @given("a measured input within two deviations of its limit")
 def _near(ctx):
-    ctx["f"] = Measured(1.5, 0.6)
+    ctx["wavelength"] = Measured(1e-6, 0.6e-6)
 
 
 @when("Python propagates the uncertainty")
 def _propagate_near(ctx):
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        try:
-            ctx["r"] = pp.curved_interface(0.5, 1.0, Measured(1.5, 0.3))
-        except pp.ParaxialError as error:
-            ctx["r"] = error
-    ctx["caught"] = caught
+    with pytest.warns(pp.NearLimitWarning, match="wavelength"):
+        ctx["r"] = pp.rayleigh_range(1e-3, ctx["wavelength"], 1.0)
 
 
-@then("a NearLimitWarning names the input or the call succeeds without one")
+@then("a NearLimitWarning names the input")
 def _near_ok(ctx):
     assert issubclass(pp.NearLimitWarning, UserWarning)
-    for w in ctx["caught"]:
-        if issubclass(w.category, pp.NearLimitWarning):
-            assert "index_after" in str(w.message)
+    assert ctx["r"].nominal == pp.rayleigh_range(1e-3, 1e-6, 1.0)
+
+
+@given("a measured geometry at the confocal seam")
+def _seam(ctx):
+    ctx["length"] = Measured(1.0, 1e-3)
+
+
+@when("Python evaluates the result")
+def _eval_seam(ctx):
+    with pytest.raises(pp.NoValueError) as info:
+        pp.cavity_waist(ctx["length"], 1.0, 1.0, 1e-6)
+    ctx["error"] = str(info.value)
+    ctx["partial"] = _uncertain.shape([pp.Image], [2], [None, Measured(1.0, 0.1)], {0: "unavailable: input"})
+
+
+@then("losing every output raises a binding error and a lost field is None with a reason")
+def _seam_ok(ctx):
+    assert "unavailable" in ctx["error"]
+    assert ctx["partial"].distance is None
+    assert "unavailable" in ctx["partial"].unavailable["distance"]
 
 
 @given("a batch array containing an uncertain number")
