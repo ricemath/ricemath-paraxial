@@ -2743,6 +2743,16 @@ The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/
 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-paraxial/blob/main/PROVENANCE.md) gives the details and the citation table with its "Read" column. The [NOTICE](https://github.com/ricemath/ricemath-paraxial/blob/main/NOTICE) file lists the third-party notices.
 
+## Numbers with an uncertainty (optional)
+
+If your inputs are measured, the same call can take a value and a standard deviation for each input. The value of the result has the same bits as the plain result.
+
+| Plain | With uncertainty |
+| --- | --- |
+| `thin_lens(0.1_f64)?` | `thin_lens_u(Measured::new(0.1_f64, 0.001)?)?` |
+
+The result holds the value, its standard deviation and an optional `near_limit` warning. Plain calls do not change. See [the guide](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md) has the full list for all languages.
