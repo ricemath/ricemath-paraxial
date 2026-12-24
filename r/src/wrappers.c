@@ -5,6 +5,7 @@
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 #include <ricemath_paraxial.h>
+#include <ricemath_paraxial_uncertain.h>
 
 static void need(SEXP x, R_xlen_t n, const char *name) {
   if (TYPEOF(x) != REALSXP || XLENGTH(x) != n) Rf_error("%s must hold %d numbers", name, (int)n);
@@ -36,6 +37,8 @@ static SEXP failure(int32_t status, const rm_paraxial_error_detail *detail) {
 
 static SEXP w_version(void) { return Rf_mkString(rm_paraxial_version()); }
 
+static SEXP w_note_text(SEXP note) { return Rf_mkString(rm_paraxial_note_text(Rf_asInteger(note))); }
+
 static SEXP w_propagation(SEXP distance_) {
   need(distance_, 1, "distance");
   double distance = (double)REAL(distance_)[0];
@@ -57,6 +60,43 @@ static SEXP w_propagation(SEXP distance_) {
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_propagation(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 1, "values");
+  need(std_, 1, "std_dev");
+  double v[1], s[1], c[1];
+  for (int i = 0; i < 1; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 1, "corr");
+    for (int i = 0; i < 1; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_propagation_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -84,6 +124,43 @@ static SEXP w_propagation_f32(SEXP distance_) {
   return result;
 }
 
+static SEXP pw_propagation_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 1, "values");
+  need(std_, 1, "std_dev");
+  float v[1], s[1], c[1];
+  for (int i = 0; i < 1; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 1, "corr");
+    for (int i = 0; i < 1; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_propagation_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_thin_lens(SEXP focal_length_) {
   need(focal_length_, 1, "focal_length");
   double focal_length = (double)REAL(focal_length_)[0];
@@ -105,6 +182,43 @@ static SEXP w_thin_lens(SEXP focal_length_) {
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_thin_lens(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 1, "values");
+  need(std_, 1, "std_dev");
+  double v[1], s[1], c[1];
+  for (int i = 0; i < 1; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 1, "corr");
+    for (int i = 0; i < 1; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_thin_lens_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -132,6 +246,43 @@ static SEXP w_thin_lens_f32(SEXP focal_length_) {
   return result;
 }
 
+static SEXP pw_thin_lens_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 1, "values");
+  need(std_, 1, "std_dev");
+  float v[1], s[1], c[1];
+  for (int i = 0; i < 1; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 1, "corr");
+    for (int i = 0; i < 1; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_thin_lens_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_curved_mirror(SEXP curvature_) {
   need(curvature_, 1, "curvature");
   double curvature = (double)REAL(curvature_)[0];
@@ -156,6 +307,43 @@ static SEXP w_curved_mirror(SEXP curvature_) {
   return result;
 }
 
+static SEXP pw_curved_mirror(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 1, "values");
+  need(std_, 1, "std_dev");
+  double v[1], s[1], c[1];
+  for (int i = 0; i < 1; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 1, "corr");
+    for (int i = 0; i < 1; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_curved_mirror_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_curved_mirror_f32(SEXP curvature_) {
   need(curvature_, 1, "curvature");
   float curvature = (float)REAL(curvature_)[0];
@@ -177,6 +365,43 @@ static SEXP w_curved_mirror_f32(SEXP curvature_) {
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_curved_mirror_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 1, "values");
+  need(std_, 1, "std_dev");
+  float v[1], s[1], c[1];
+  for (int i = 0; i < 1; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 1, "corr");
+    for (int i = 0; i < 1; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_curved_mirror_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -208,6 +433,43 @@ static SEXP w_curved_interface(SEXP curvature_, SEXP index_before_, SEXP index_a
   return result;
 }
 
+static SEXP pw_curved_interface(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  double v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[12];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_curved_interface_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 12));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 12; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_curved_interface_f32(SEXP curvature_, SEXP index_before_, SEXP index_after_) {
   need(curvature_, 1, "curvature");
   float curvature = (float)REAL(curvature_)[0];
@@ -233,6 +495,43 @@ static SEXP w_curved_interface_f32(SEXP curvature_, SEXP index_before_, SEXP ind
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_curved_interface_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  float v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[12];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_curved_interface_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 12));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 12; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -270,6 +569,43 @@ static SEXP w_compose(SEXP second_, SEXP first_) {
   return result;
 }
 
+static SEXP pw_compose(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 8, "values");
+  need(std_, 8, "std_dev");
+  double v[8], s[8], c[64];
+  for (int i = 0; i < 8; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 64, "corr");
+    for (int i = 0; i < 64; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[32];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_compose_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 32));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 32; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_compose_f32(SEXP second_, SEXP first_) {
   need(second_, 4, "second");
   rm_paraxial_ray_matrix_f32 second;
@@ -304,6 +640,43 @@ static SEXP w_compose_f32(SEXP second_, SEXP first_) {
   return result;
 }
 
+static SEXP pw_compose_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 8, "values");
+  need(std_, 8, "std_dev");
+  float v[8], s[8], c[64];
+  for (int i = 0; i < 8; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 64, "corr");
+    for (int i = 0; i < 64; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[32];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_compose_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 32));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 32; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_trace_ray(SEXP m_, SEXP ray_) {
   need(m_, 4, "m");
   rm_paraxial_ray_matrix m;
@@ -329,6 +702,43 @@ static SEXP w_trace_ray(SEXP m_, SEXP ray_) {
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_trace_ray(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 6, "values");
+  need(std_, 6, "std_dev");
+  double v[6], s[6], c[36];
+  for (int i = 0; i < 6; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 36, "corr");
+    for (int i = 0; i < 36; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[12];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_trace_ray_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 12));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 12; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -360,6 +770,43 @@ static SEXP w_trace_ray_f32(SEXP m_, SEXP ray_) {
   return result;
 }
 
+static SEXP pw_trace_ray_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 6, "values");
+  need(std_, 6, "std_dev");
+  float v[6], s[6], c[36];
+  for (int i = 0; i < 6; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 36, "corr");
+    for (int i = 0; i < 36; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[12];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_trace_ray_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 12));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 12; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_determinant(SEXP m_) {
   need(m_, 4, "m");
   rm_paraxial_ray_matrix m;
@@ -375,6 +822,43 @@ static SEXP w_determinant(SEXP m_) {
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_determinant(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  double v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_determinant_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -396,6 +880,43 @@ static SEXP w_determinant_f32(SEXP m_) {
   return result;
 }
 
+static SEXP pw_determinant_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  float v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_determinant_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_rayleigh_range(SEXP waist_radius_, SEXP wavelength_, SEXP index_) {
   need(waist_radius_, 1, "waist_radius");
   double waist_radius = (double)REAL(waist_radius_)[0];
@@ -411,6 +932,43 @@ static SEXP w_rayleigh_range(SEXP waist_radius_, SEXP wavelength_, SEXP index_) 
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_rayleigh_range(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  double v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[3];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_rayleigh_range_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 3));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 3; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -432,6 +990,43 @@ static SEXP w_rayleigh_range_f32(SEXP waist_radius_, SEXP wavelength_, SEXP inde
   return result;
 }
 
+static SEXP pw_rayleigh_range_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  float v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[3];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_rayleigh_range_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 3));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 3; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_beam_radius(SEXP waist_radius_, SEXP rayleigh_range_, SEXP z_) {
   need(waist_radius_, 1, "waist_radius");
   double waist_radius = (double)REAL(waist_radius_)[0];
@@ -447,6 +1042,43 @@ static SEXP w_beam_radius(SEXP waist_radius_, SEXP rayleigh_range_, SEXP z_) {
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_beam_radius(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  double v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[3];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_beam_radius_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 3));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 3; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -468,6 +1100,43 @@ static SEXP w_beam_radius_f32(SEXP waist_radius_, SEXP rayleigh_range_, SEXP z_)
   return result;
 }
 
+static SEXP pw_beam_radius_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  float v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[3];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_beam_radius_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 3));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 3; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_wavefront_curvature(SEXP rayleigh_range_, SEXP z_) {
   need(rayleigh_range_, 1, "rayleigh_range");
   double rayleigh_range = (double)REAL(rayleigh_range_)[0];
@@ -481,6 +1150,43 @@ static SEXP w_wavefront_curvature(SEXP rayleigh_range_, SEXP z_) {
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_wavefront_curvature(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  double v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_wavefront_curvature_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -500,6 +1206,43 @@ static SEXP w_wavefront_curvature_f32(SEXP rayleigh_range_, SEXP z_) {
   return result;
 }
 
+static SEXP pw_wavefront_curvature_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  float v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_wavefront_curvature_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_gouy_phase(SEXP rayleigh_range_, SEXP z_) {
   need(rayleigh_range_, 1, "rayleigh_range");
   double rayleigh_range = (double)REAL(rayleigh_range_)[0];
@@ -516,6 +1259,43 @@ static SEXP w_gouy_phase(SEXP rayleigh_range_, SEXP z_) {
   return result;
 }
 
+static SEXP pw_gouy_phase(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  double v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_gouy_phase_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_gouy_phase_f32(SEXP rayleigh_range_, SEXP z_) {
   need(rayleigh_range_, 1, "rayleigh_range");
   float rayleigh_range = (float)REAL(rayleigh_range_)[0];
@@ -529,6 +1309,43 @@ static SEXP w_gouy_phase_f32(SEXP rayleigh_range_, SEXP z_) {
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_gouy_phase_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  float v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_gouy_phase_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -550,6 +1367,43 @@ static SEXP w_divergence_half_angle(SEXP waist_radius_, SEXP wavelength_, SEXP i
   return result;
 }
 
+static SEXP pw_divergence_half_angle(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  double v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[3];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_divergence_half_angle_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 3));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 3; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_divergence_half_angle_f32(SEXP waist_radius_, SEXP wavelength_, SEXP index_) {
   need(waist_radius_, 1, "waist_radius");
   float waist_radius = (float)REAL(waist_radius_)[0];
@@ -565,6 +1419,43 @@ static SEXP w_divergence_half_angle_f32(SEXP waist_radius_, SEXP wavelength_, SE
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_divergence_half_angle_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  float v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[3];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_divergence_half_angle_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 3));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 3; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -594,6 +1485,43 @@ static SEXP w_waist_from_beam(SEXP beam_radius_, SEXP curvature_, SEXP wavelengt
   return result;
 }
 
+static SEXP pw_waist_from_beam(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  double v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_waist o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[8];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_waist_from_beam_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 8));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 8; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_waist_from_beam_f32(SEXP beam_radius_, SEXP curvature_, SEXP wavelength_, SEXP index_) {
   need(beam_radius_, 1, "beam_radius");
   float beam_radius = (float)REAL(beam_radius_)[0];
@@ -617,6 +1545,43 @@ static SEXP w_waist_from_beam_f32(SEXP beam_radius_, SEXP curvature_, SEXP wavel
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_waist_from_beam_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  float v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_waist_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[8];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_waist_from_beam_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 8));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 8; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -648,6 +1613,43 @@ static SEXP w_transform_q(SEXP m_, SEXP q_) {
   return result;
 }
 
+static SEXP pw_transform_q(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 6, "values");
+  need(std_, 6, "std_dev");
+  double v[6], s[6], c[36];
+  for (int i = 0; i < 6; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 36, "corr");
+    for (int i = 0; i < 36; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_complex o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[12];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_transform_q_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 12));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 12; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_transform_q_f32(SEXP m_, SEXP q_) {
   need(m_, 4, "m");
   rm_paraxial_ray_matrix_f32 m;
@@ -673,6 +1675,43 @@ static SEXP w_transform_q_f32(SEXP m_, SEXP q_) {
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_transform_q_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 6, "values");
+  need(std_, 6, "std_dev");
+  float v[6], s[6], c[36];
+  for (int i = 0; i < 6; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 36, "corr");
+    for (int i = 0; i < 36; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_complex_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[12];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_transform_q_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 12));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 12; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -710,6 +1749,43 @@ static SEXP w_waist_after_system(SEXP m_, SEXP waist_, SEXP wavelength_, SEXP in
   return result;
 }
 
+static SEXP pw_waist_after_system(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 9, "values");
+  need(std_, 9, "std_dev");
+  double v[9], s[9], c[81];
+  for (int i = 0; i < 9; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 81, "corr");
+    for (int i = 0; i < 81; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_waist o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[18];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_waist_after_system_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 18));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 18; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_waist_after_system_f32(SEXP m_, SEXP waist_, SEXP wavelength_, SEXP index_in_, SEXP index_out_) {
   need(m_, 4, "m");
   rm_paraxial_ray_matrix_f32 m;
@@ -744,6 +1820,43 @@ static SEXP w_waist_after_system_f32(SEXP m_, SEXP waist_, SEXP wavelength_, SEX
   return result;
 }
 
+static SEXP pw_waist_after_system_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 9, "values");
+  need(std_, 9, "std_dev");
+  float v[9], s[9], c[81];
+  for (int i = 0; i < 9; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 81, "corr");
+    for (int i = 0; i < 81; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_waist_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[18];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_waist_after_system_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 18));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 18; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_g_parameter(SEXP length_, SEXP curvature_) {
   need(length_, 1, "length");
   double length = (double)REAL(length_)[0];
@@ -760,6 +1873,43 @@ static SEXP w_g_parameter(SEXP length_, SEXP curvature_) {
   return result;
 }
 
+static SEXP pw_g_parameter(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  double v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_g_parameter_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_g_parameter_f32(SEXP length_, SEXP curvature_) {
   need(length_, 1, "length");
   float length = (float)REAL(length_)[0];
@@ -773,6 +1923,43 @@ static SEXP w_g_parameter_f32(SEXP length_, SEXP curvature_) {
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_g_parameter_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  float v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_g_parameter_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -802,6 +1989,43 @@ static SEXP w_cavity_waist(SEXP length_, SEXP curvature_1_, SEXP curvature_2_, S
   return result;
 }
 
+static SEXP pw_cavity_waist(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  double v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_waist o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[8];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_cavity_waist_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 8));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 8; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_cavity_waist_f32(SEXP length_, SEXP curvature_1_, SEXP curvature_2_, SEXP wavelength_) {
   need(length_, 1, "length");
   float length = (float)REAL(length_)[0];
@@ -828,6 +2052,43 @@ static SEXP w_cavity_waist_f32(SEXP length_, SEXP curvature_1_, SEXP curvature_2
   return result;
 }
 
+static SEXP pw_cavity_waist_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  float v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_waist_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[8];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_cavity_waist_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 8));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 8; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_gouy_phase_one_pass(SEXP length_, SEXP curvature_1_, SEXP curvature_2_) {
   need(length_, 1, "length");
   double length = (double)REAL(length_)[0];
@@ -846,6 +2107,43 @@ static SEXP w_gouy_phase_one_pass(SEXP length_, SEXP curvature_1_, SEXP curvatur
   return result;
 }
 
+static SEXP pw_gouy_phase_one_pass(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  double v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[3];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_gouy_phase_one_pass_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 3));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 3; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_gouy_phase_one_pass_f32(SEXP length_, SEXP curvature_1_, SEXP curvature_2_) {
   need(length_, 1, "length");
   float length = (float)REAL(length_)[0];
@@ -861,6 +2159,43 @@ static SEXP w_gouy_phase_one_pass_f32(SEXP length_, SEXP curvature_1_, SEXP curv
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_gouy_phase_one_pass_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  float v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[3];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_gouy_phase_one_pass_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 3));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 3; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -896,6 +2231,43 @@ static SEXP w_thick_lens_matrix(SEXP curvature_1_, SEXP curvature_2_, SEXP thick
   return result;
 }
 
+static SEXP pw_thick_lens_matrix(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  double v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[20];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_thick_lens_matrix_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 20));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 20; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_thick_lens_matrix_f32(SEXP curvature_1_, SEXP curvature_2_, SEXP thickness_, SEXP lens_index_, SEXP medium_index_) {
   need(curvature_1_, 1, "curvature_1");
   float curvature_1 = (float)REAL(curvature_1_)[0];
@@ -928,6 +2300,43 @@ static SEXP w_thick_lens_matrix_f32(SEXP curvature_1_, SEXP curvature_2_, SEXP t
   return result;
 }
 
+static SEXP pw_thick_lens_matrix_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  float v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[20];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_thick_lens_matrix_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 20));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 20; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_thick_lens_focal_length(SEXP curvature_1_, SEXP curvature_2_, SEXP thickness_, SEXP lens_index_, SEXP medium_index_) {
   need(curvature_1_, 1, "curvature_1");
   double curvature_1 = (double)REAL(curvature_1_)[0];
@@ -947,6 +2356,43 @@ static SEXP w_thick_lens_focal_length(SEXP curvature_1_, SEXP curvature_2_, SEXP
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_thick_lens_focal_length(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  double v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[5];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_thick_lens_focal_length_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 5));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 5; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -972,6 +2418,43 @@ static SEXP w_thick_lens_focal_length_f32(SEXP curvature_1_, SEXP curvature_2_, 
   return result;
 }
 
+static SEXP pw_thick_lens_focal_length_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  float v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[5];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_thick_lens_focal_length_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 5));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 5; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_thin_lens_image(SEXP focal_length_, SEXP object_distance_) {
   need(focal_length_, 1, "focal_length");
   double focal_length = (double)REAL(focal_length_)[0];
@@ -994,6 +2477,43 @@ static SEXP w_thin_lens_image(SEXP focal_length_, SEXP object_distance_) {
   return result;
 }
 
+static SEXP pw_thin_lens_image(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  double v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_image o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_thin_lens_image_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_thin_lens_image_f32(SEXP focal_length_, SEXP object_distance_) {
   need(focal_length_, 1, "focal_length");
   float focal_length = (float)REAL(focal_length_)[0];
@@ -1013,6 +2533,43 @@ static SEXP w_thin_lens_image_f32(SEXP focal_length_, SEXP object_distance_) {
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_thin_lens_image_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  float v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_image_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_thin_lens_image_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1054,6 +2611,43 @@ static SEXP w_cardinal_points(SEXP m_, SEXP index_in_, SEXP index_out_) {
   return result;
 }
 
+static SEXP pw_cardinal_points(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 6, "values");
+  need(std_, 6, "std_dev");
+  double v[6], s[6], c[36];
+  for (int i = 0; i < 6; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 36, "corr");
+    for (int i = 0; i < 36; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_cardinal_points o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[42];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_cardinal_points_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 7));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 7));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 42));
+  size_t at = 0;
+  for (size_t j = 0; j < 7; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 42; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_cardinal_points_f32(SEXP m_, SEXP index_in_, SEXP index_out_) {
   need(m_, 4, "m");
   rm_paraxial_ray_matrix_f32 m;
@@ -1089,6 +2683,43 @@ static SEXP w_cardinal_points_f32(SEXP m_, SEXP index_in_, SEXP index_out_) {
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_cardinal_points_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 6, "values");
+  need(std_, 6, "std_dev");
+  float v[6], s[6], c[36];
+  for (int i = 0; i < 6; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 36, "corr");
+    for (int i = 0; i < 36; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_cardinal_points_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[42];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_cardinal_points_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 7));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 7));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 42));
+  size_t at = 0;
+  for (size_t j = 0; j < 7; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 42; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1130,6 +2761,43 @@ static SEXP w_surface_seidel(SEXP curvature_, SEXP index_before_, SEXP index_aft
   return result;
 }
 
+static SEXP pw_surface_seidel(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 7, "values");
+  need(std_, 7, "std_dev");
+  double v[7], s[7], c[49];
+  for (int i = 0; i < 7; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 49, "corr");
+    for (int i = 0; i < 49; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_seidel_sums o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[35];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_surface_seidel_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 5));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 5));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 35));
+  size_t at = 0;
+  for (size_t j = 0; j < 5; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 35; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_surface_seidel_f32(SEXP curvature_, SEXP index_before_, SEXP index_after_, SEXP marginal_, SEXP chief_) {
   need(curvature_, 1, "curvature");
   float curvature = (float)REAL(curvature_)[0];
@@ -1168,6 +2836,43 @@ static SEXP w_surface_seidel_f32(SEXP curvature_, SEXP index_before_, SEXP index
   return result;
 }
 
+static SEXP pw_surface_seidel_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 7, "values");
+  need(std_, 7, "std_dev");
+  float v[7], s[7], c[49];
+  for (int i = 0; i < 7; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 49, "corr");
+    for (int i = 0; i < 49; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_seidel_sums_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[35];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_surface_seidel_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 5));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 5));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 35));
+  size_t at = 0;
+  for (size_t j = 0; j < 5; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 35; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_grin_medium(SEXP length_, SEXP gradient_) {
   need(length_, 1, "length");
   double length = (double)REAL(length_)[0];
@@ -1194,6 +2899,43 @@ static SEXP w_grin_medium(SEXP length_, SEXP gradient_) {
   return result;
 }
 
+static SEXP pw_grin_medium(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  double v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[8];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_grin_medium_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 8));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 8; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_grin_medium_f32(SEXP length_, SEXP gradient_) {
   need(length_, 1, "length");
   float length = (float)REAL(length_)[0];
@@ -1217,6 +2959,43 @@ static SEXP w_grin_medium_f32(SEXP length_, SEXP gradient_) {
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_grin_medium_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  float v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[8];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_grin_medium_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 8));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 8; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1248,6 +3027,43 @@ static SEXP w_real_refract(SEXP curvature_, SEXP index_before_, SEXP index_after
   return result;
 }
 
+static SEXP pw_real_refract(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  double v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[10];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_real_refract_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 10));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 10; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_real_refract_f32(SEXP curvature_, SEXP index_before_, SEXP index_after_, SEXP ray_) {
   need(curvature_, 1, "curvature");
   float curvature = (float)REAL(curvature_)[0];
@@ -1276,6 +3092,43 @@ static SEXP w_real_refract_f32(SEXP curvature_, SEXP index_before_, SEXP index_a
   return result;
 }
 
+static SEXP pw_real_refract_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  float v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[10];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_real_refract_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 10));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 10; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_real_transfer(SEXP distance_, SEXP ray_) {
   need(distance_, 1, "distance");
   double distance = (double)REAL(distance_)[0];
@@ -1297,6 +3150,43 @@ static SEXP w_real_transfer(SEXP distance_, SEXP ray_) {
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_real_transfer(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  double v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[6];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_real_transfer_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 6));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 6; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1324,6 +3214,43 @@ static SEXP w_real_transfer_f32(SEXP distance_, SEXP ray_) {
   return result;
 }
 
+static SEXP pw_real_transfer_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  float v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[6];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_real_transfer_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 6));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 6; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_abbe_number(SEXP index_d_, SEXP index_f_, SEXP index_c_) {
   need(index_d_, 1, "index_d");
   double index_d = (double)REAL(index_d_)[0];
@@ -1342,6 +3269,43 @@ static SEXP w_abbe_number(SEXP index_d_, SEXP index_f_, SEXP index_c_) {
   return result;
 }
 
+static SEXP pw_abbe_number(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  double v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[3];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_abbe_number_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 3));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 3; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_abbe_number_f32(SEXP index_d_, SEXP index_f_, SEXP index_c_) {
   need(index_d_, 1, "index_d");
   float index_d = (float)REAL(index_d_)[0];
@@ -1357,6 +3321,43 @@ static SEXP w_abbe_number_f32(SEXP index_d_, SEXP index_f_, SEXP index_c_) {
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_abbe_number_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  float v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[3];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_abbe_number_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 3));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 3; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1380,6 +3381,43 @@ static SEXP w_partial_dispersion(SEXP index_short_, SEXP index_long_, SEXP index
   return result;
 }
 
+static SEXP pw_partial_dispersion(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  double v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_partial_dispersion_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_partial_dispersion_f32(SEXP index_short_, SEXP index_long_, SEXP index_f_, SEXP index_c_) {
   need(index_short_, 1, "index_short");
   float index_short = (float)REAL(index_short_)[0];
@@ -1400,6 +3438,43 @@ static SEXP w_partial_dispersion_f32(SEXP index_short_, SEXP index_long_, SEXP i
   return result;
 }
 
+static SEXP pw_partial_dispersion_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  float v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_partial_dispersion_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_axial_colour(SEXP focal_length_, SEXP abbe_) {
   need(focal_length_, 1, "focal_length");
   double focal_length = (double)REAL(focal_length_)[0];
@@ -1416,6 +3491,43 @@ static SEXP w_axial_colour(SEXP focal_length_, SEXP abbe_) {
   return result;
 }
 
+static SEXP pw_axial_colour(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  double v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_axial_colour_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_axial_colour_f32(SEXP focal_length_, SEXP abbe_) {
   need(focal_length_, 1, "focal_length");
   float focal_length = (float)REAL(focal_length_)[0];
@@ -1429,6 +3541,43 @@ static SEXP w_axial_colour_f32(SEXP focal_length_, SEXP abbe_) {
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_axial_colour_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  float v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_axial_colour_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1454,6 +3603,43 @@ static SEXP w_secondary_spectrum(SEXP focal_length_, SEXP partial_1_, SEXP abbe_
   return result;
 }
 
+static SEXP pw_secondary_spectrum(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  double v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[5];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_secondary_spectrum_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 5));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 5; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_secondary_spectrum_f32(SEXP focal_length_, SEXP partial_1_, SEXP abbe_1_, SEXP partial_2_, SEXP abbe_2_) {
   need(focal_length_, 1, "focal_length");
   float focal_length = (float)REAL(focal_length_)[0];
@@ -1473,6 +3659,43 @@ static SEXP w_secondary_spectrum_f32(SEXP focal_length_, SEXP partial_1_, SEXP a
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_secondary_spectrum_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  float v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[5];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_secondary_spectrum_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 5));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 5; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1509,6 +3732,43 @@ static SEXP w_stop_shift_seidel(SEXP sums_, SEXP e_) {
   return result;
 }
 
+static SEXP pw_stop_shift_seidel(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 6, "values");
+  need(std_, 6, "std_dev");
+  double v[6], s[6], c[36];
+  for (int i = 0; i < 6; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 36, "corr");
+    for (int i = 0; i < 36; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_seidel_sums o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[30];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_stop_shift_seidel_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 5));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 5));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 30));
+  size_t at = 0;
+  for (size_t j = 0; j < 5; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 30; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_stop_shift_seidel_f32(SEXP sums_, SEXP e_) {
   need(sums_, 5, "sums");
   rm_paraxial_seidel_sums_f32 sums;
@@ -1539,6 +3799,43 @@ static SEXP w_stop_shift_seidel_f32(SEXP sums_, SEXP e_) {
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_stop_shift_seidel_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 6, "values");
+  need(std_, 6, "std_dev");
+  float v[6], s[6], c[36];
+  for (int i = 0; i < 6; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 36, "corr");
+    for (int i = 0; i < 36; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_seidel_sums_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[30];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_stop_shift_seidel_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 5));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 5));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 30));
+  size_t at = 0;
+  for (size_t j = 0; j < 5; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 30; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1578,6 +3875,43 @@ static SEXP w_thin_lens_seidel(SEXP power_, SEXP lens_index_, SEXP shape_, SEXP 
   return result;
 }
 
+static SEXP pw_thin_lens_seidel(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 6, "values");
+  need(std_, 6, "std_dev");
+  double v[6], s[6], c[36];
+  for (int i = 0; i < 6; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 36, "corr");
+    for (int i = 0; i < 36; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_seidel_sums o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[30];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_thin_lens_seidel_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 5));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 5));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 30));
+  size_t at = 0;
+  for (size_t j = 0; j < 5; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 30; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_thin_lens_seidel_f32(SEXP power_, SEXP lens_index_, SEXP shape_, SEXP position_, SEXP height_, SEXP lagrange_) {
   need(power_, 1, "power");
   float power = (float)REAL(power_)[0];
@@ -1614,6 +3948,43 @@ static SEXP w_thin_lens_seidel_f32(SEXP power_, SEXP lens_index_, SEXP shape_, S
   return result;
 }
 
+static SEXP pw_thin_lens_seidel_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 6, "values");
+  need(std_, 6, "std_dev");
+  float v[6], s[6], c[36];
+  for (int i = 0; i < 6; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 36, "corr");
+    for (int i = 0; i < 36; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_seidel_sums_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[30];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_thin_lens_seidel_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 5));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 5));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 30));
+  size_t at = 0;
+  for (size_t j = 0; j < 5; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 30; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_best_form_shape(SEXP lens_index_, SEXP position_) {
   need(lens_index_, 1, "lens_index");
   double lens_index = (double)REAL(lens_index_)[0];
@@ -1630,6 +4001,43 @@ static SEXP w_best_form_shape(SEXP lens_index_, SEXP position_) {
   return result;
 }
 
+static SEXP pw_best_form_shape(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  double v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_best_form_shape_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_best_form_shape_f32(SEXP lens_index_, SEXP position_) {
   need(lens_index_, 1, "lens_index");
   float lens_index = (float)REAL(lens_index_)[0];
@@ -1643,6 +4051,43 @@ static SEXP w_best_form_shape_f32(SEXP lens_index_, SEXP position_) {
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_best_form_shape_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  float v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_best_form_shape_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1666,6 +4111,43 @@ static SEXP w_mode_overlap(SEXP q1_, SEXP q2_) {
   return result;
 }
 
+static SEXP pw_mode_overlap(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  double v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_mode_overlap_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_mode_overlap_f32(SEXP q1_, SEXP q2_) {
   need(q1_, 2, "q1");
   rm_paraxial_complex_f32 q1;
@@ -1683,6 +4165,43 @@ static SEXP w_mode_overlap_f32(SEXP q1_, SEXP q2_) {
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_mode_overlap_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  float v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_mode_overlap_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1712,6 +4231,43 @@ static SEXP w_system_image(SEXP m_, SEXP object_distance_) {
   return result;
 }
 
+static SEXP pw_system_image(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  double v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_image o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[10];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_system_image_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 10));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 10; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_system_image_f32(SEXP m_, SEXP object_distance_) {
   need(m_, 4, "m");
   rm_paraxial_ray_matrix_f32 m;
@@ -1735,6 +4291,43 @@ static SEXP w_system_image_f32(SEXP m_, SEXP object_distance_) {
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_system_image_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  float v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_image_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[10];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_system_image_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 10));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 10; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1770,6 +4363,43 @@ static SEXP w_matrix_from_cardinal(SEXP power_, SEXP front_principal_point_, SEX
   return result;
 }
 
+static SEXP pw_matrix_from_cardinal(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  double v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[20];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_matrix_from_cardinal_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 20));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 20; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_matrix_from_cardinal_f32(SEXP power_, SEXP front_principal_point_, SEXP back_principal_point_, SEXP index_in_, SEXP index_out_) {
   need(power_, 1, "power");
   float power = (float)REAL(power_)[0];
@@ -1802,6 +4432,43 @@ static SEXP w_matrix_from_cardinal_f32(SEXP power_, SEXP front_principal_point_,
   return result;
 }
 
+static SEXP pw_matrix_from_cardinal_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  float v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_ray_matrix_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[20];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_matrix_from_cardinal_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 20));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 20; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_round_trip_stability(SEXP m_) {
   need(m_, 4, "m");
   rm_paraxial_ray_matrix m;
@@ -1820,6 +4487,43 @@ static SEXP w_round_trip_stability(SEXP m_) {
   return result;
 }
 
+static SEXP pw_round_trip_stability(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  double v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_round_trip_stability_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_round_trip_stability_f32(SEXP m_) {
   need(m_, 4, "m");
   rm_paraxial_ray_matrix_f32 m;
@@ -1835,6 +4539,43 @@ static SEXP w_round_trip_stability_f32(SEXP m_) {
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_round_trip_stability_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  float v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_round_trip_stability_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1862,6 +4603,43 @@ static SEXP w_round_trip_q(SEXP m_) {
   return result;
 }
 
+static SEXP pw_round_trip_q(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  double v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_complex o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[8];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_round_trip_q_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 8));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 8; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_round_trip_q_f32(SEXP m_) {
   need(m_, 4, "m");
   rm_paraxial_ray_matrix_f32 m;
@@ -1886,6 +4664,43 @@ static SEXP w_round_trip_q_f32(SEXP m_) {
   return result;
 }
 
+static SEXP pw_round_trip_q_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  float v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_paraxial_measured_out_complex_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[8];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_round_trip_q_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 8));
+  size_t at = 0;
+  for (size_t j = 0; j < 2; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 8; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_round_trip_gouy(SEXP m_) {
   need(m_, 4, "m");
   rm_paraxial_ray_matrix m;
@@ -1904,6 +4719,43 @@ static SEXP w_round_trip_gouy(SEXP m_) {
   return result;
 }
 
+static SEXP pw_round_trip_gouy(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  double v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_round_trip_gouy_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_round_trip_gouy_f32(SEXP m_) {
   need(m_, 4, "m");
   rm_paraxial_ray_matrix_f32 m;
@@ -1919,6 +4771,43 @@ static SEXP w_round_trip_gouy_f32(SEXP m_) {
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_round_trip_gouy_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  float v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_round_trip_gouy_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1942,6 +4831,43 @@ static SEXP w_rayleigh_range_m2(SEXP waist_radius_, SEXP wavelength_, SEXP index
   return result;
 }
 
+static SEXP pw_rayleigh_range_m2(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  double v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_rayleigh_range_m2_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_rayleigh_range_m2_f32(SEXP waist_radius_, SEXP wavelength_, SEXP index_, SEXP m2_) {
   need(waist_radius_, 1, "waist_radius");
   float waist_radius = (float)REAL(waist_radius_)[0];
@@ -1959,6 +4885,43 @@ static SEXP w_rayleigh_range_m2_f32(SEXP waist_radius_, SEXP wavelength_, SEXP i
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_rayleigh_range_m2_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  float v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_rayleigh_range_m2_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -1982,6 +4945,43 @@ static SEXP w_divergence_half_angle_m2(SEXP waist_radius_, SEXP wavelength_, SEX
   return result;
 }
 
+static SEXP pw_divergence_half_angle_m2(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  double v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_divergence_half_angle_m2_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_divergence_half_angle_m2_f32(SEXP waist_radius_, SEXP wavelength_, SEXP index_, SEXP m2_) {
   need(waist_radius_, 1, "waist_radius");
   float waist_radius = (float)REAL(waist_radius_)[0];
@@ -1999,6 +4999,43 @@ static SEXP w_divergence_half_angle_m2_f32(SEXP waist_radius_, SEXP wavelength_,
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_divergence_half_angle_m2_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  float v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[4];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_divergence_half_angle_m2_f32_propagate(v, s, corr, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 4));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 4; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -2022,6 +5059,47 @@ static SEXP w_gouy_phase_hermite_gauss(SEXP rayleigh_range_, SEXP z_, SEXP m_, S
   return result;
 }
 
+static SEXP pw_gouy_phase_hermite_gauss(SEXP values_, SEXP std_, SEXP corr_, SEXP m_, SEXP n_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  double v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  need(m_, 1, "m");
+  uint32_t m = (uint32_t)whole(m_, 0.0, 4294967295.0, "m");
+  need(n_, 1, "n");
+  uint32_t n = (uint32_t)whole(n_, 0.0, 4294967295.0, "n");
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_gouy_phase_hermite_gauss_propagate(v, s, corr, m, n, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_gouy_phase_hermite_gauss_f32(SEXP rayleigh_range_, SEXP z_, SEXP m_, SEXP n_) {
   need(rayleigh_range_, 1, "rayleigh_range");
   float rayleigh_range = (float)REAL(rayleigh_range_)[0];
@@ -2039,6 +5117,47 @@ static SEXP w_gouy_phase_hermite_gauss_f32(SEXP rayleigh_range_, SEXP z_, SEXP m
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_gouy_phase_hermite_gauss_f32(SEXP values_, SEXP std_, SEXP corr_, SEXP m_, SEXP n_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  float v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  need(m_, 1, "m");
+  uint32_t m = (uint32_t)whole(m_, 0.0, 4294967295.0, "m");
+  need(n_, 1, "n");
+  uint32_t n = (uint32_t)whole(n_, 0.0, 4294967295.0, "n");
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_gouy_phase_hermite_gauss_f32_propagate(v, s, corr, m, n, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -2062,6 +5181,47 @@ static SEXP w_gouy_phase_laguerre_gauss(SEXP rayleigh_range_, SEXP z_, SEXP p_, 
   return result;
 }
 
+static SEXP pw_gouy_phase_laguerre_gauss(SEXP values_, SEXP std_, SEXP corr_, SEXP p_, SEXP l_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  double v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  need(p_, 1, "p");
+  uint32_t p = (uint32_t)whole(p_, 0.0, 4294967295.0, "p");
+  need(l_, 1, "l");
+  int32_t l = (int32_t)whole(l_, -2147483648.0, 2147483647.0, "l");
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_gouy_phase_laguerre_gauss_propagate(v, s, corr, p, l, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_gouy_phase_laguerre_gauss_f32(SEXP rayleigh_range_, SEXP z_, SEXP p_, SEXP l_) {
   need(rayleigh_range_, 1, "rayleigh_range");
   float rayleigh_range = (float)REAL(rayleigh_range_)[0];
@@ -2079,6 +5239,47 @@ static SEXP w_gouy_phase_laguerre_gauss_f32(SEXP rayleigh_range_, SEXP z_, SEXP 
   SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
   REAL(result)[0] = (double)out;
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_gouy_phase_laguerre_gauss_f32(SEXP values_, SEXP std_, SEXP corr_, SEXP p_, SEXP l_) {
+  need(values_, 2, "values");
+  need(std_, 2, "std_dev");
+  float v[2], s[2], c[4];
+  for (int i = 0; i < 2; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 4, "corr");
+    for (int i = 0; i < 4; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  need(p_, 1, "p");
+  uint32_t p = (uint32_t)whole(p_, 0.0, 4294967295.0, "p");
+  need(l_, 1, "l");
+  int32_t l = (int32_t)whole(l_, -2147483648.0, 2147483647.0, "l");
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[2];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_gouy_phase_laguerre_gauss_f32_propagate(v, s, corr, p, l, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 1));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 1));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 2));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 2; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -2112,6 +5313,45 @@ static SEXP w_matrix_power(SEXP m_, SEXP n_) {
   return result;
 }
 
+static SEXP pw_matrix_power(SEXP values_, SEXP std_, SEXP corr_, SEXP n_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  double v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  need(n_, 1, "n");
+  uint32_t n = (uint32_t)whole(n_, 0.0, 4294967295.0, "n");
+  rm_paraxial_measured_out_ray_matrix o0;
+  memset(&o0, 0, sizeof o0);
+  double grad[16];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_matrix_power_propagate(v, s, corr, n, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 16));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 16; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_matrix_power_f32(SEXP m_, SEXP n_) {
   need(m_, 4, "m");
   rm_paraxial_ray_matrix_f32 m;
@@ -2142,6 +5382,45 @@ static SEXP w_matrix_power_f32(SEXP m_, SEXP n_) {
   return result;
 }
 
+static SEXP pw_matrix_power_f32(SEXP values_, SEXP std_, SEXP corr_, SEXP n_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  float v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  need(n_, 1, "n");
+  uint32_t n = (uint32_t)whole(n_, 0.0, 4294967295.0, "n");
+  rm_paraxial_measured_out_ray_matrix_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  float grad[16];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_matrix_power_f32_propagate(v, s, corr, n, &o0, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 4));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 4));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 16));
+  size_t at = 0;
+  for (size_t j = 0; j < 4; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 16; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_mirror_spot_radii(SEXP length_, SEXP curvature_1_, SEXP curvature_2_, SEXP wavelength_) {
   need(length_, 1, "length");
   double length = (double)REAL(length_)[0];
@@ -2169,6 +5448,50 @@ static SEXP w_mirror_spot_radii(SEXP length_, SEXP curvature_1_, SEXP curvature_
   return result;
 }
 
+static SEXP pw_mirror_spot_radii(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  double v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  rm_measured_out o1;
+  memset(&o1, 0, sizeof o1);
+  double grad[8];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_mirror_spot_radii_propagate(v, s, corr, &o0, &o1, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 8));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o1;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 8; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_mirror_spot_radii_f32(SEXP length_, SEXP curvature_1_, SEXP curvature_2_, SEXP wavelength_) {
   need(length_, 1, "length");
   float length = (float)REAL(length_)[0];
@@ -2193,6 +5516,50 @@ static SEXP w_mirror_spot_radii_f32(SEXP length_, SEXP curvature_1_, SEXP curvat
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_mirror_spot_radii_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 4, "values");
+  need(std_, 4, "std_dev");
+  float v[4], s[4], c[16];
+  for (int i = 0; i < 4; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 16, "corr");
+    for (int i = 0; i < 16; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  rm_measured_out_f32 o1;
+  memset(&o1, 0, sizeof o1);
+  float grad[8];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_mirror_spot_radii_f32_propagate(v, s, corr, &o0, &o1, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 8));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o1;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 8; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -2225,6 +5592,50 @@ static SEXP w_mode_matching_distances(SEXP waist_in_, SEXP waist_out_, SEXP foca
   return result;
 }
 
+static SEXP pw_mode_matching_distances(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  double v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  rm_measured_out o1;
+  memset(&o1, 0, sizeof o1);
+  double grad[10];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_mode_matching_distances_propagate(v, s, corr, &o0, &o1, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 10));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o1;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 10; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_mode_matching_distances_f32(SEXP waist_in_, SEXP waist_out_, SEXP focal_length_, SEXP wavelength_, SEXP index_) {
   need(waist_in_, 1, "waist_in");
   float waist_in = (float)REAL(waist_in_)[0];
@@ -2254,6 +5665,50 @@ static SEXP w_mode_matching_distances_f32(SEXP waist_in_, SEXP waist_out_, SEXP 
   return result;
 }
 
+static SEXP pw_mode_matching_distances_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 5, "values");
+  need(std_, 5, "std_dev");
+  float v[5], s[5], c[25];
+  for (int i = 0; i < 5; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 25, "corr");
+    for (int i = 0; i < 25; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  rm_measured_out_f32 o1;
+  memset(&o1, 0, sizeof o1);
+  float grad[10];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_mode_matching_distances_f32_propagate(v, s, corr, &o0, &o1, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 10));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o1;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 10; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_achromat_powers(SEXP power_, SEXP abbe_1_, SEXP abbe_2_) {
   need(power_, 1, "power");
   double power = (double)REAL(power_)[0];
@@ -2279,6 +5734,50 @@ static SEXP w_achromat_powers(SEXP power_, SEXP abbe_1_, SEXP abbe_2_) {
   return result;
 }
 
+static SEXP pw_achromat_powers(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  double v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (double)REAL(values_)[i]; s[i] = (double)REAL(std_)[i]; }
+  const double *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (double)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out o0;
+  memset(&o0, 0, sizeof o0);
+  rm_measured_out o1;
+  memset(&o1, 0, sizeof o1);
+  double grad[6];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_achromat_powers_propagate(v, s, corr, &o0, &o1, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 6));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out *cell = (const rm_measured_out *)&o1;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 6; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
+  return result;
+}
+
 static SEXP w_achromat_powers_f32(SEXP power_, SEXP abbe_1_, SEXP abbe_2_) {
   need(power_, 1, "power");
   float power = (float)REAL(power_)[0];
@@ -2301,6 +5800,50 @@ static SEXP w_achromat_powers_f32(SEXP power_, SEXP abbe_1_, SEXP abbe_2_) {
   Rf_setAttrib(result, R_NamesSymbol, names);
   UNPROTECT(1);
   UNPROTECT(1);
+  return result;
+}
+
+static SEXP pw_achromat_powers_f32(SEXP values_, SEXP std_, SEXP corr_) {
+  need(values_, 3, "values");
+  need(std_, 3, "std_dev");
+  float v[3], s[3], c[9];
+  for (int i = 0; i < 3; i++) { v[i] = (float)REAL(values_)[i]; s[i] = (float)REAL(std_)[i]; }
+  const float *corr = NULL;
+  if (corr_ != R_NilValue) {
+    need(corr_, 9, "corr");
+    for (int i = 0; i < 9; i++) c[i] = (float)REAL(corr_)[i];
+    corr = c;
+  }
+  rm_measured_out_f32 o0;
+  memset(&o0, 0, sizeof o0);
+  rm_measured_out_f32 o1;
+  memset(&o1, 0, sizeof o1);
+  float grad[6];
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_achromat_powers_f32_propagate(v, s, corr, &o0, &o1, grad, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP value = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP note = PROTECT(Rf_allocVector(INTSXP, 2));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, 6));
+  size_t at = 0;
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o0;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (size_t j = 0; j < 1; j++, at++) {
+    const rm_measured_out_f32 *cell = (const rm_measured_out_f32 *)&o1;
+    REAL(value)[at] = (double)cell[j].value;
+    INTEGER(note)[at] = cell[j].note;
+  }
+  for (int i = 0; i < 6; i++) REAL(gradient)[i] = (double)grad[i];
+  const char *names[] = {"value", "note", "grad", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, value);
+  SET_VECTOR_ELT(result, 1, note);
+  SET_VECTOR_ELT(result, 2, gradient);
+  UNPROTECT(4);
   return result;
 }
 
@@ -2448,100 +5991,195 @@ static SEXP w_system_matrix_f32(SEXP elements_) {
 
 static const R_CallMethodDef entries[] = {
   {"version", (DL_FUNC)&w_version, 0},
+  {"note_text", (DL_FUNC)&w_note_text, 1},
   {"propagation", (DL_FUNC)&w_propagation, 1},
+  {"pw_propagation", (DL_FUNC)&pw_propagation, 3},
   {"propagation_f32", (DL_FUNC)&w_propagation_f32, 1},
+  {"pw_propagation_f32", (DL_FUNC)&pw_propagation_f32, 3},
   {"thin_lens", (DL_FUNC)&w_thin_lens, 1},
+  {"pw_thin_lens", (DL_FUNC)&pw_thin_lens, 3},
   {"thin_lens_f32", (DL_FUNC)&w_thin_lens_f32, 1},
+  {"pw_thin_lens_f32", (DL_FUNC)&pw_thin_lens_f32, 3},
   {"curved_mirror", (DL_FUNC)&w_curved_mirror, 1},
+  {"pw_curved_mirror", (DL_FUNC)&pw_curved_mirror, 3},
   {"curved_mirror_f32", (DL_FUNC)&w_curved_mirror_f32, 1},
+  {"pw_curved_mirror_f32", (DL_FUNC)&pw_curved_mirror_f32, 3},
   {"curved_interface", (DL_FUNC)&w_curved_interface, 3},
+  {"pw_curved_interface", (DL_FUNC)&pw_curved_interface, 3},
   {"curved_interface_f32", (DL_FUNC)&w_curved_interface_f32, 3},
+  {"pw_curved_interface_f32", (DL_FUNC)&pw_curved_interface_f32, 3},
   {"compose", (DL_FUNC)&w_compose, 2},
+  {"pw_compose", (DL_FUNC)&pw_compose, 3},
   {"compose_f32", (DL_FUNC)&w_compose_f32, 2},
+  {"pw_compose_f32", (DL_FUNC)&pw_compose_f32, 3},
   {"trace_ray", (DL_FUNC)&w_trace_ray, 2},
+  {"pw_trace_ray", (DL_FUNC)&pw_trace_ray, 3},
   {"trace_ray_f32", (DL_FUNC)&w_trace_ray_f32, 2},
+  {"pw_trace_ray_f32", (DL_FUNC)&pw_trace_ray_f32, 3},
   {"determinant", (DL_FUNC)&w_determinant, 1},
+  {"pw_determinant", (DL_FUNC)&pw_determinant, 3},
   {"determinant_f32", (DL_FUNC)&w_determinant_f32, 1},
+  {"pw_determinant_f32", (DL_FUNC)&pw_determinant_f32, 3},
   {"rayleigh_range", (DL_FUNC)&w_rayleigh_range, 3},
+  {"pw_rayleigh_range", (DL_FUNC)&pw_rayleigh_range, 3},
   {"rayleigh_range_f32", (DL_FUNC)&w_rayleigh_range_f32, 3},
+  {"pw_rayleigh_range_f32", (DL_FUNC)&pw_rayleigh_range_f32, 3},
   {"beam_radius", (DL_FUNC)&w_beam_radius, 3},
+  {"pw_beam_radius", (DL_FUNC)&pw_beam_radius, 3},
   {"beam_radius_f32", (DL_FUNC)&w_beam_radius_f32, 3},
+  {"pw_beam_radius_f32", (DL_FUNC)&pw_beam_radius_f32, 3},
   {"wavefront_curvature", (DL_FUNC)&w_wavefront_curvature, 2},
+  {"pw_wavefront_curvature", (DL_FUNC)&pw_wavefront_curvature, 3},
   {"wavefront_curvature_f32", (DL_FUNC)&w_wavefront_curvature_f32, 2},
+  {"pw_wavefront_curvature_f32", (DL_FUNC)&pw_wavefront_curvature_f32, 3},
   {"gouy_phase", (DL_FUNC)&w_gouy_phase, 2},
+  {"pw_gouy_phase", (DL_FUNC)&pw_gouy_phase, 3},
   {"gouy_phase_f32", (DL_FUNC)&w_gouy_phase_f32, 2},
+  {"pw_gouy_phase_f32", (DL_FUNC)&pw_gouy_phase_f32, 3},
   {"divergence_half_angle", (DL_FUNC)&w_divergence_half_angle, 3},
+  {"pw_divergence_half_angle", (DL_FUNC)&pw_divergence_half_angle, 3},
   {"divergence_half_angle_f32", (DL_FUNC)&w_divergence_half_angle_f32, 3},
+  {"pw_divergence_half_angle_f32", (DL_FUNC)&pw_divergence_half_angle_f32, 3},
   {"waist_from_beam", (DL_FUNC)&w_waist_from_beam, 4},
+  {"pw_waist_from_beam", (DL_FUNC)&pw_waist_from_beam, 3},
   {"waist_from_beam_f32", (DL_FUNC)&w_waist_from_beam_f32, 4},
+  {"pw_waist_from_beam_f32", (DL_FUNC)&pw_waist_from_beam_f32, 3},
   {"transform_q", (DL_FUNC)&w_transform_q, 2},
+  {"pw_transform_q", (DL_FUNC)&pw_transform_q, 3},
   {"transform_q_f32", (DL_FUNC)&w_transform_q_f32, 2},
+  {"pw_transform_q_f32", (DL_FUNC)&pw_transform_q_f32, 3},
   {"waist_after_system", (DL_FUNC)&w_waist_after_system, 5},
+  {"pw_waist_after_system", (DL_FUNC)&pw_waist_after_system, 3},
   {"waist_after_system_f32", (DL_FUNC)&w_waist_after_system_f32, 5},
+  {"pw_waist_after_system_f32", (DL_FUNC)&pw_waist_after_system_f32, 3},
   {"g_parameter", (DL_FUNC)&w_g_parameter, 2},
+  {"pw_g_parameter", (DL_FUNC)&pw_g_parameter, 3},
   {"g_parameter_f32", (DL_FUNC)&w_g_parameter_f32, 2},
+  {"pw_g_parameter_f32", (DL_FUNC)&pw_g_parameter_f32, 3},
   {"cavity_waist", (DL_FUNC)&w_cavity_waist, 4},
+  {"pw_cavity_waist", (DL_FUNC)&pw_cavity_waist, 3},
   {"cavity_waist_f32", (DL_FUNC)&w_cavity_waist_f32, 4},
+  {"pw_cavity_waist_f32", (DL_FUNC)&pw_cavity_waist_f32, 3},
   {"gouy_phase_one_pass", (DL_FUNC)&w_gouy_phase_one_pass, 3},
+  {"pw_gouy_phase_one_pass", (DL_FUNC)&pw_gouy_phase_one_pass, 3},
   {"gouy_phase_one_pass_f32", (DL_FUNC)&w_gouy_phase_one_pass_f32, 3},
+  {"pw_gouy_phase_one_pass_f32", (DL_FUNC)&pw_gouy_phase_one_pass_f32, 3},
   {"thick_lens_matrix", (DL_FUNC)&w_thick_lens_matrix, 5},
+  {"pw_thick_lens_matrix", (DL_FUNC)&pw_thick_lens_matrix, 3},
   {"thick_lens_matrix_f32", (DL_FUNC)&w_thick_lens_matrix_f32, 5},
+  {"pw_thick_lens_matrix_f32", (DL_FUNC)&pw_thick_lens_matrix_f32, 3},
   {"thick_lens_focal_length", (DL_FUNC)&w_thick_lens_focal_length, 5},
+  {"pw_thick_lens_focal_length", (DL_FUNC)&pw_thick_lens_focal_length, 3},
   {"thick_lens_focal_length_f32", (DL_FUNC)&w_thick_lens_focal_length_f32, 5},
+  {"pw_thick_lens_focal_length_f32", (DL_FUNC)&pw_thick_lens_focal_length_f32, 3},
   {"thin_lens_image", (DL_FUNC)&w_thin_lens_image, 2},
+  {"pw_thin_lens_image", (DL_FUNC)&pw_thin_lens_image, 3},
   {"thin_lens_image_f32", (DL_FUNC)&w_thin_lens_image_f32, 2},
+  {"pw_thin_lens_image_f32", (DL_FUNC)&pw_thin_lens_image_f32, 3},
   {"cardinal_points", (DL_FUNC)&w_cardinal_points, 3},
+  {"pw_cardinal_points", (DL_FUNC)&pw_cardinal_points, 3},
   {"cardinal_points_f32", (DL_FUNC)&w_cardinal_points_f32, 3},
+  {"pw_cardinal_points_f32", (DL_FUNC)&pw_cardinal_points_f32, 3},
   {"surface_seidel", (DL_FUNC)&w_surface_seidel, 5},
+  {"pw_surface_seidel", (DL_FUNC)&pw_surface_seidel, 3},
   {"surface_seidel_f32", (DL_FUNC)&w_surface_seidel_f32, 5},
+  {"pw_surface_seidel_f32", (DL_FUNC)&pw_surface_seidel_f32, 3},
   {"grin_medium", (DL_FUNC)&w_grin_medium, 2},
+  {"pw_grin_medium", (DL_FUNC)&pw_grin_medium, 3},
   {"grin_medium_f32", (DL_FUNC)&w_grin_medium_f32, 2},
+  {"pw_grin_medium_f32", (DL_FUNC)&pw_grin_medium_f32, 3},
   {"real_refract", (DL_FUNC)&w_real_refract, 4},
+  {"pw_real_refract", (DL_FUNC)&pw_real_refract, 3},
   {"real_refract_f32", (DL_FUNC)&w_real_refract_f32, 4},
+  {"pw_real_refract_f32", (DL_FUNC)&pw_real_refract_f32, 3},
   {"real_transfer", (DL_FUNC)&w_real_transfer, 2},
+  {"pw_real_transfer", (DL_FUNC)&pw_real_transfer, 3},
   {"real_transfer_f32", (DL_FUNC)&w_real_transfer_f32, 2},
+  {"pw_real_transfer_f32", (DL_FUNC)&pw_real_transfer_f32, 3},
   {"abbe_number", (DL_FUNC)&w_abbe_number, 3},
+  {"pw_abbe_number", (DL_FUNC)&pw_abbe_number, 3},
   {"abbe_number_f32", (DL_FUNC)&w_abbe_number_f32, 3},
+  {"pw_abbe_number_f32", (DL_FUNC)&pw_abbe_number_f32, 3},
   {"partial_dispersion", (DL_FUNC)&w_partial_dispersion, 4},
+  {"pw_partial_dispersion", (DL_FUNC)&pw_partial_dispersion, 3},
   {"partial_dispersion_f32", (DL_FUNC)&w_partial_dispersion_f32, 4},
+  {"pw_partial_dispersion_f32", (DL_FUNC)&pw_partial_dispersion_f32, 3},
   {"axial_colour", (DL_FUNC)&w_axial_colour, 2},
+  {"pw_axial_colour", (DL_FUNC)&pw_axial_colour, 3},
   {"axial_colour_f32", (DL_FUNC)&w_axial_colour_f32, 2},
+  {"pw_axial_colour_f32", (DL_FUNC)&pw_axial_colour_f32, 3},
   {"secondary_spectrum", (DL_FUNC)&w_secondary_spectrum, 5},
+  {"pw_secondary_spectrum", (DL_FUNC)&pw_secondary_spectrum, 3},
   {"secondary_spectrum_f32", (DL_FUNC)&w_secondary_spectrum_f32, 5},
+  {"pw_secondary_spectrum_f32", (DL_FUNC)&pw_secondary_spectrum_f32, 3},
   {"stop_shift_seidel", (DL_FUNC)&w_stop_shift_seidel, 2},
+  {"pw_stop_shift_seidel", (DL_FUNC)&pw_stop_shift_seidel, 3},
   {"stop_shift_seidel_f32", (DL_FUNC)&w_stop_shift_seidel_f32, 2},
+  {"pw_stop_shift_seidel_f32", (DL_FUNC)&pw_stop_shift_seidel_f32, 3},
   {"thin_lens_seidel", (DL_FUNC)&w_thin_lens_seidel, 6},
+  {"pw_thin_lens_seidel", (DL_FUNC)&pw_thin_lens_seidel, 3},
   {"thin_lens_seidel_f32", (DL_FUNC)&w_thin_lens_seidel_f32, 6},
+  {"pw_thin_lens_seidel_f32", (DL_FUNC)&pw_thin_lens_seidel_f32, 3},
   {"best_form_shape", (DL_FUNC)&w_best_form_shape, 2},
+  {"pw_best_form_shape", (DL_FUNC)&pw_best_form_shape, 3},
   {"best_form_shape_f32", (DL_FUNC)&w_best_form_shape_f32, 2},
+  {"pw_best_form_shape_f32", (DL_FUNC)&pw_best_form_shape_f32, 3},
   {"mode_overlap", (DL_FUNC)&w_mode_overlap, 2},
+  {"pw_mode_overlap", (DL_FUNC)&pw_mode_overlap, 3},
   {"mode_overlap_f32", (DL_FUNC)&w_mode_overlap_f32, 2},
+  {"pw_mode_overlap_f32", (DL_FUNC)&pw_mode_overlap_f32, 3},
   {"system_image", (DL_FUNC)&w_system_image, 2},
+  {"pw_system_image", (DL_FUNC)&pw_system_image, 3},
   {"system_image_f32", (DL_FUNC)&w_system_image_f32, 2},
+  {"pw_system_image_f32", (DL_FUNC)&pw_system_image_f32, 3},
   {"matrix_from_cardinal", (DL_FUNC)&w_matrix_from_cardinal, 5},
+  {"pw_matrix_from_cardinal", (DL_FUNC)&pw_matrix_from_cardinal, 3},
   {"matrix_from_cardinal_f32", (DL_FUNC)&w_matrix_from_cardinal_f32, 5},
+  {"pw_matrix_from_cardinal_f32", (DL_FUNC)&pw_matrix_from_cardinal_f32, 3},
   {"round_trip_stability", (DL_FUNC)&w_round_trip_stability, 1},
+  {"pw_round_trip_stability", (DL_FUNC)&pw_round_trip_stability, 3},
   {"round_trip_stability_f32", (DL_FUNC)&w_round_trip_stability_f32, 1},
+  {"pw_round_trip_stability_f32", (DL_FUNC)&pw_round_trip_stability_f32, 3},
   {"round_trip_q", (DL_FUNC)&w_round_trip_q, 1},
+  {"pw_round_trip_q", (DL_FUNC)&pw_round_trip_q, 3},
   {"round_trip_q_f32", (DL_FUNC)&w_round_trip_q_f32, 1},
+  {"pw_round_trip_q_f32", (DL_FUNC)&pw_round_trip_q_f32, 3},
   {"round_trip_gouy", (DL_FUNC)&w_round_trip_gouy, 1},
+  {"pw_round_trip_gouy", (DL_FUNC)&pw_round_trip_gouy, 3},
   {"round_trip_gouy_f32", (DL_FUNC)&w_round_trip_gouy_f32, 1},
+  {"pw_round_trip_gouy_f32", (DL_FUNC)&pw_round_trip_gouy_f32, 3},
   {"rayleigh_range_m2", (DL_FUNC)&w_rayleigh_range_m2, 4},
+  {"pw_rayleigh_range_m2", (DL_FUNC)&pw_rayleigh_range_m2, 3},
   {"rayleigh_range_m2_f32", (DL_FUNC)&w_rayleigh_range_m2_f32, 4},
+  {"pw_rayleigh_range_m2_f32", (DL_FUNC)&pw_rayleigh_range_m2_f32, 3},
   {"divergence_half_angle_m2", (DL_FUNC)&w_divergence_half_angle_m2, 4},
+  {"pw_divergence_half_angle_m2", (DL_FUNC)&pw_divergence_half_angle_m2, 3},
   {"divergence_half_angle_m2_f32", (DL_FUNC)&w_divergence_half_angle_m2_f32, 4},
+  {"pw_divergence_half_angle_m2_f32", (DL_FUNC)&pw_divergence_half_angle_m2_f32, 3},
   {"gouy_phase_hermite_gauss", (DL_FUNC)&w_gouy_phase_hermite_gauss, 4},
+  {"pw_gouy_phase_hermite_gauss", (DL_FUNC)&pw_gouy_phase_hermite_gauss, 5},
   {"gouy_phase_hermite_gauss_f32", (DL_FUNC)&w_gouy_phase_hermite_gauss_f32, 4},
+  {"pw_gouy_phase_hermite_gauss_f32", (DL_FUNC)&pw_gouy_phase_hermite_gauss_f32, 5},
   {"gouy_phase_laguerre_gauss", (DL_FUNC)&w_gouy_phase_laguerre_gauss, 4},
+  {"pw_gouy_phase_laguerre_gauss", (DL_FUNC)&pw_gouy_phase_laguerre_gauss, 5},
   {"gouy_phase_laguerre_gauss_f32", (DL_FUNC)&w_gouy_phase_laguerre_gauss_f32, 4},
+  {"pw_gouy_phase_laguerre_gauss_f32", (DL_FUNC)&pw_gouy_phase_laguerre_gauss_f32, 5},
   {"matrix_power", (DL_FUNC)&w_matrix_power, 2},
+  {"pw_matrix_power", (DL_FUNC)&pw_matrix_power, 4},
   {"matrix_power_f32", (DL_FUNC)&w_matrix_power_f32, 2},
+  {"pw_matrix_power_f32", (DL_FUNC)&pw_matrix_power_f32, 4},
   {"mirror_spot_radii", (DL_FUNC)&w_mirror_spot_radii, 4},
+  {"pw_mirror_spot_radii", (DL_FUNC)&pw_mirror_spot_radii, 3},
   {"mirror_spot_radii_f32", (DL_FUNC)&w_mirror_spot_radii_f32, 4},
+  {"pw_mirror_spot_radii_f32", (DL_FUNC)&pw_mirror_spot_radii_f32, 3},
   {"mode_matching_distances", (DL_FUNC)&w_mode_matching_distances, 5},
+  {"pw_mode_matching_distances", (DL_FUNC)&pw_mode_matching_distances, 3},
   {"mode_matching_distances_f32", (DL_FUNC)&w_mode_matching_distances_f32, 5},
+  {"pw_mode_matching_distances_f32", (DL_FUNC)&pw_mode_matching_distances_f32, 3},
   {"achromat_powers", (DL_FUNC)&w_achromat_powers, 3},
+  {"pw_achromat_powers", (DL_FUNC)&pw_achromat_powers, 3},
   {"achromat_powers_f32", (DL_FUNC)&w_achromat_powers_f32, 3},
+  {"pw_achromat_powers_f32", (DL_FUNC)&pw_achromat_powers_f32, 3},
   {"system_seidel", (DL_FUNC)&w_system_seidel, 5},
   {"system_seidel_f32", (DL_FUNC)&w_system_seidel_f32, 5},
   {"system_matrix", (DL_FUNC)&w_system_matrix, 1},
