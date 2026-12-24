@@ -282,8 +282,8 @@ macro_rules! measured_export {
             let result = (|| -> Result<(), Fault> {
                 $(if Flat::missing(&$arg) { return Err(null_fault(stringify!($arg), &arg_names)); })*
                 $(if $out.is_null() { return Err(null_fault(stringify!($out), &arg_names)); })+
-                let mut x = [0.0_f64; $n];
-                let mut s = [0.0_f64; $n];
+                let mut x = [0.0_f32; $n];
+                let mut s = [0.0_f32; $n];
                 let mut at_k = 0_usize;
                 $(
                     // SAFETY: null was checked above; the caller guarantees readable records.
