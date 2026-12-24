@@ -5,6 +5,7 @@ Release notes for users of `ricemath-paraxial`.
 ## Unreleased
 
 - MATLAB and Octave: every bound function accepts scalar structs with `value` and `std_dev`, mixed with plain numbers, through the same names. The result holds `value`, `std_dev` and `gradient`; a near limit gives the warning `ricemath:paraxial:near_limit`. Plain calls do not change.
+- Tests: add the final check `tests/uncertain_languages_final.rs` for the uncertain calls in Ada and Fortran; COBOL is recorded as not in scope (no COBOL library yet).
 - Java: add the section "Numbers with an uncertainty" to `java/README.md`, with the plain call and the call with `Measured` side by side and an example that is compiled and run by the tests, and add the Java overloads to the functions page. Plain calls do not change.
 - Fortran: add the module `ricemath_paraxial_uncertain` with the type `measured`, the result type `measured_result` (value, std_dev, gradient, note), the function `note_text` and an optional correlation matrix `corr`. `rayleigh_range`, `beam_radius`, `wavefront_curvature` and `gouy_phase` accept `measured` values under the same generic name. Plain calls do not change. Regenerate `ricemath_paraxial.f90` with `fortran/gen/gen_fortran.py`; `fortran/check.sh` now runs the `check_uncertain` program.
 - Java: add an overload with the same name for each of the 47 functions with uncertain inputs. Each input is a `Measured`, in the order of the plain method (a record argument gives one `Measured` for each field), and the result is a `Propagated`. Plain calls do not change.
