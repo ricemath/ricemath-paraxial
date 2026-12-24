@@ -972,6 +972,26 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 
 - **Method:** The shape that sets the spherical sum to its smallest value.
 
+## Uncertainty
+
+Use this section when you have a measured value and its standard deviation. The calls in the sections above stay as they are. Existing formulas do not change.
+
+A cell holds one number, so the name `RAYLEIGH_RANGE` cannot also take a standard deviation. Each function that the add-in has, and that the scope list marks, has a twin with `_U` at the end. The arguments of the twin are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. A standard deviation has the unit of its input. An empty standard deviation cell counts as 0.
+
+The result is a row for each output: value, std_dev, note. The value is the same number as in the plain call. The note cell is empty, or it says `near_limit:` and the name of an input that is within 2 standard deviations of its limit. An output that cannot be given has `#N/A` in the first two cells and the reason in the note cell. A standard deviation that is negative, infinite or not a number gives the error for bad input, and the text names std_dev.
+
+The plain call and the call with standard deviations, side by side (waist radius 1 mm with 0.01 mm, wavelength 632.8 nm with 1 nm, index 1 exact):
+
+```text
+=PARAXIAL.RAYLEIGH_RANGE(0.001, 0.0000006328, 1)
+4.96459016054
+
+=PARAXIAL.RAYLEIGH_RANGE_U(0.001, 0.0000006328, 1, 0.00001, 0.000000001, 0)
+4.96459016054, 0.0996012701110, (empty)
+```
+
+The list of the `_U` functions is in [the add-in page](excel.md#uncertainty). The functions `SYSTEM_MATRIX` and `SYSTEM_SEIDEL` take a list of elements and have no `_U` twin. A function that Excel does not have today is not in scope.
+
 ## Errors
 
 Excel shows an error value in the cell. The add-in gives two of them.
