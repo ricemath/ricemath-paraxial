@@ -283,6 +283,19 @@ def _gate(ctx: Ctx) -> None:
 
 
 __all__ = [  # the step functions are used by pytest-bdd through their decorators.
-    "_pages", "_split", "_order", "_examples", "_run_examples", "_agree", "_scope",
-    "_coverage", "_covered", "_change", "_checks", "_limits", "_head", "_report", "_gate",
+    "_agree",
+    "_change",
+    "_checks",
+    "_coverage",
+    "_covered",
+    "_examples",
+    "_gate",
+    "_head",
+    "_limits",
+    "_order",
+    "_pages",
+    "_report",
+    "_run_examples",
+    "_scope",
+    "_split",
 ]
