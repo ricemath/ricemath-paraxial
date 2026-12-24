@@ -20,7 +20,7 @@ function [result, err] = ricemath_paraxial_call(name, fields, outputs, labels, r
             end
         end
     end
-    if ~all(cellfun(@is_plain, values))
+    if ~all(cellfun(@is_plain, values)) && any(cellfun(@isstruct, values))
         % The plain numeric check failed: only now look for measured scalar structs.
         [result, err] = measured_call(name, outputs, labels, requested, values);
         return
