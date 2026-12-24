@@ -3165,3 +3165,45 @@ ok 7 - JavaScript declarations and examples: plain overloads come first, f32 fol
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/paraxial	4.482s
+ok  	ricemath.com/paraxial/cgo	1.173s
+?   	ricemath.com/paraxial/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/paraxial	0.008s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/paraxial/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkSurfaceSeidelGo-88     	       1	      2128 ns/op
+BenchmarkSurfaceSeidelCgo-88    	       1	     26564 ns/op
+BenchmarkTransformQGo-88        	       1	      2022 ns/op
+BenchmarkTransformQCgo-88       	       1	     15997 ns/op
+PASS
+ok  	ricemath.com/paraxial/cgo	0.024s
+?   	ricemath.com/paraxial/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/paraxial	1.151s
+?   	ricemath.com/paraxial/cgo	[no test files]
+?   	ricemath.com/paraxial/internal/fixture	[no test files]
+
+== Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+CoverageTest: 201 checks, 0 failures
+ReplayTest: 7021 checks, 0 failures
+ErrorTest: 11 checks, 0 failures
+ThreadTest: 4 checks, 0 failures
+ReadmeExampleTest: 2 checks, 0 failures
+
+== Java: bundled jar replay, loader cleanup, Maven metadata and workflow
+ReplayTest: 7021 checks, 0 failures
+LoaderTest: 26 checks, 0 failures
+PackagingTest: 47 checks, 0 failures
+
+== C#: build, format, console tests (csharp/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/csharp/src/RiceMath.Paraxial.csproj (in 323 ms).
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/csharp/tests/RiceMath.Paraxial.Tests.csproj (in 382 ms).
