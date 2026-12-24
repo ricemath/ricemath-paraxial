@@ -46,7 +46,7 @@ class Measured:
         """Subtract a number or another value, keeping the shared sources."""
         if isinstance(other, Measured):
             return self + (-1.0 * other)
-        return self.derived(self.nominal - other, dict(self.terms))
+        return self.derived(self.nominal - other, self.terms.copy())
 
     def __rmul__(self, g: float) -> "Measured":
         """Scale by a float."""
@@ -58,7 +58,7 @@ class Measured:
             keys = set(self.terms) | set(other.terms)
             terms = {k: self.terms.get(k, 0.0) + other.terms.get(k, 0.0) for k in keys}
             return self.derived(self.nominal + other.nominal, terms)
-        return self.derived(self.nominal + other, dict(self.terms))
+        return self.derived(self.nominal + other, self.terms.copy())
 
     __radd__ = __add__
 

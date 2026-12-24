@@ -9,6 +9,7 @@ the plain call rejected an argument, so plain calls never look up these attribut
 import ctypes as ct
 import warnings
 from dataclasses import field, make_dataclass
+from itertools import chain
 
 from ._errors import NearLimitWarning, NoValueError, check
 from ._native import FIELDS, LIB, MEASURED_OUT, PUBLIC_TYPES, Detail
@@ -97,7 +98,7 @@ def correlation(values: list[object], std: list[float]) -> list[float] | None:
                 continue
             known = known or r != 0.0
             matrix[i][j] = matrix[j][i] = float(r)
-    return [v for row in matrix for v in row] if known else None
+    return list(chain.from_iterable(matrix)) if known else None
 
 
 def count_of(output: type) -> int:
@@ -121,7 +122,7 @@ def propagate(
     s = [v.std_dev if m else 0.0 for v, m in zip(flat, measured, strict=True)]  # pyright: ignore[reportAttributeAccessIssue]
     corr = correlation(flat, [float(d) for d in s])
     counts = [count_of(o) for o in outputs]
-    buffers = [(MEASURED_OUT[suffix] * k)() for k in counts]
+    buffers = [(MEASURED_OUT[suffix] * k)() for k in counts]  # pyright: ignore[reportOperatorIssue]
     total = sum(counts)
     gradient = (scalar * (n * total))()
     detail = Detail()
@@ -135,7 +136,7 @@ def propagate(
     )
     check(status, detail)
     cells, reasons, near = [], {}, []
-    for j, cell in enumerate(c for b in buffers for c in b):
+    for j, cell in enumerate(chain.from_iterable(buffers)):
         text = LIB.rm_paraxial_note_text(cell.note).decode()
         position = (cell.note >> 8) - 1
         label = names[position] if 0 <= position < n else "input"
@@ -148,10 +149,10 @@ def propagate(
         row = gradient[j * n : (j + 1) * n]
         # Caller arithmetic: value + sum(g[i] * (x[i] - x[i].nominal)) keeps shared inputs linked.
         terms = [
-            g * (v - v.nominal)
+            g * (v - v.nominal)  # pyright: ignore[reportAttributeAccessIssue]
             for g, v, m in zip(row, flat, measured, strict=True)
             if m
-        ]  # pyright: ignore[reportAttributeAccessIssue]
+        ]
         cells.append(cell.value + sum(terms[1:], terms[0]))
     if len(reasons) == total:
         text = "; ".join(reasons.values())[:127]
@@ -181,5 +182,5 @@ def shape(
     if len(values) == 1:
         return values[0]
     result = MeasuredTuple(values)
-    result.unavailable = dict(reasons)
+    result.unavailable = reasons.copy()
     return result

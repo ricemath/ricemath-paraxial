@@ -45,29 +45,34 @@ def elements(
     return (native * (len(data) // ct.sizeof(native))).from_buffer_copy(data)
 
 
+def annotation_of(name: str, kind: str) -> object:
+    """Return the public annotation of one argument."""
+    if kind == "f":
+        return float
+    return Sequence[PUBLIC_TYPES[kind]] if name == "elements" else PUBLIC_TYPES[kind]
+
+
+def signature_of(name: str) -> inspect.Signature:
+    """Build the exact public signature of one function."""
+    inputs, outputs, _ = NATIVE_FUNCTIONS[name]
+    params = [
+        inspect.Parameter(
+            n, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=annotation_of(n, k)
+        )
+        for n, k in inputs
+        if k != "size"
+    ]
+    if len(outputs) == 1:
+        returns = PUBLIC_TYPES.get(outputs[0].__name__.removesuffix("_f32"), float)
+    else:
+        returns = tuple[float, float]
+    return inspect.Signature(params, return_annotation=returns)
+
+
 def factory(name: str) -> Callable[..., object]:
     """Build one checked callable with the exact public argument names."""
     inputs, outputs, suffix = NATIVE_FUNCTIONS[name]
-    signature = inspect.Signature(
-        [
-            inspect.Parameter(
-                n,
-                inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=float
-                if k == "f"
-                else Sequence[PUBLIC_TYPES[k]]
-                if n == "elements"
-                else PUBLIC_TYPES[k],
-            )
-            for n, k in inputs
-            if k != "size"
-        ],
-        return_annotation=PUBLIC_TYPES.get(
-            outputs[0].__name__.removesuffix("_f32"), float
-        )
-        if len(outputs) == 1
-        else tuple[float, float],
-    )
+    signature = signature_of(name)
 
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)

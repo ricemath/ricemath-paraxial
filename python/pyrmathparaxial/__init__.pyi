@@ -132,7 +132,7 @@ class MeasuredTuple(tuple[Measured | None, ...]):
     unavailable: dict[int, str]
 
 @overload
-def propagation(distance: float) -> RayMatrix: ...
+def propagation(distance: float) -> RayMatrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def propagation(distance: Scalar) -> MeasuredRayMatrix: ...
 
@@ -140,7 +140,7 @@ def propagation(distance: Scalar) -> MeasuredRayMatrix: ...
 propagation_f32 = propagation
 
 @overload
-def thin_lens(focal_length: float) -> RayMatrix: ...
+def thin_lens(focal_length: float) -> RayMatrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def thin_lens(focal_length: Scalar) -> MeasuredRayMatrix: ...
 
@@ -148,7 +148,7 @@ def thin_lens(focal_length: Scalar) -> MeasuredRayMatrix: ...
 thin_lens_f32 = thin_lens
 
 @overload
-def curved_mirror(curvature: float) -> RayMatrix: ...
+def curved_mirror(curvature: float) -> RayMatrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def curved_mirror(curvature: Scalar) -> MeasuredRayMatrix: ...
 
@@ -156,7 +156,7 @@ def curved_mirror(curvature: Scalar) -> MeasuredRayMatrix: ...
 curved_mirror_f32 = curved_mirror
 
 @overload
-def curved_interface(curvature: float, index_before: float, index_after: float) -> RayMatrix: ...
+def curved_interface(curvature: float, index_before: float, index_after: float) -> RayMatrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def curved_interface(curvature: Scalar, index_before: Scalar, index_after: Scalar) -> MeasuredRayMatrix: ...
 
@@ -164,7 +164,7 @@ def curved_interface(curvature: Scalar, index_before: Scalar, index_after: Scala
 curved_interface_f32 = curved_interface
 
 @overload
-def compose(second: RayMatrix, first: RayMatrix) -> RayMatrix: ...
+def compose(second: RayMatrix, first: RayMatrix) -> RayMatrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def compose(second: RayMatrix | Sequence[Scalar], first: RayMatrix | Sequence[Scalar]) -> MeasuredRayMatrix: ...
 
@@ -172,7 +172,7 @@ def compose(second: RayMatrix | Sequence[Scalar], first: RayMatrix | Sequence[Sc
 compose_f32 = compose
 
 @overload
-def trace_ray(m: RayMatrix, ray: Ray) -> Ray: ...
+def trace_ray(m: RayMatrix, ray: Ray) -> Ray: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def trace_ray(m: RayMatrix | Sequence[Scalar], ray: Ray | Sequence[Scalar]) -> MeasuredRay: ...
 
@@ -180,7 +180,7 @@ def trace_ray(m: RayMatrix | Sequence[Scalar], ray: Ray | Sequence[Scalar]) -> M
 trace_ray_f32 = trace_ray
 
 @overload
-def determinant(m: RayMatrix) -> float: ...
+def determinant(m: RayMatrix) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def determinant(m: RayMatrix | Sequence[Scalar]) -> Measured: ...
 
@@ -188,7 +188,7 @@ def determinant(m: RayMatrix | Sequence[Scalar]) -> Measured: ...
 determinant_f32 = determinant
 
 @overload
-def rayleigh_range(waist_radius: float, wavelength: float, index: float) -> float: ...
+def rayleigh_range(waist_radius: float, wavelength: float, index: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def rayleigh_range(waist_radius: Scalar, wavelength: Scalar, index: Scalar) -> Measured: ...
 
@@ -196,7 +196,7 @@ def rayleigh_range(waist_radius: Scalar, wavelength: Scalar, index: Scalar) -> M
 rayleigh_range_f32 = rayleigh_range
 
 @overload
-def beam_radius(waist_radius: float, rayleigh_range: float, z: float) -> float: ...
+def beam_radius(waist_radius: float, rayleigh_range: float, z: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def beam_radius(waist_radius: Scalar, rayleigh_range: Scalar, z: Scalar) -> Measured: ...
 
@@ -204,7 +204,7 @@ def beam_radius(waist_radius: Scalar, rayleigh_range: Scalar, z: Scalar) -> Meas
 beam_radius_f32 = beam_radius
 
 @overload
-def wavefront_curvature(rayleigh_range: float, z: float) -> float: ...
+def wavefront_curvature(rayleigh_range: float, z: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def wavefront_curvature(rayleigh_range: Scalar, z: Scalar) -> Measured: ...
 
@@ -212,7 +212,7 @@ def wavefront_curvature(rayleigh_range: Scalar, z: Scalar) -> Measured: ...
 wavefront_curvature_f32 = wavefront_curvature
 
 @overload
-def gouy_phase(rayleigh_range: float, z: float) -> float: ...
+def gouy_phase(rayleigh_range: float, z: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def gouy_phase(rayleigh_range: Scalar, z: Scalar) -> Measured: ...
 
@@ -220,7 +220,7 @@ def gouy_phase(rayleigh_range: Scalar, z: Scalar) -> Measured: ...
 gouy_phase_f32 = gouy_phase
 
 @overload
-def divergence_half_angle(waist_radius: float, wavelength: float, index: float) -> float: ...
+def divergence_half_angle(waist_radius: float, wavelength: float, index: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def divergence_half_angle(waist_radius: Scalar, wavelength: Scalar, index: Scalar) -> Measured: ...
 
@@ -246,7 +246,7 @@ def waist_from_beam(
 waist_from_beam_f32 = waist_from_beam
 
 @overload
-def transform_q(m: RayMatrix, q: Complex) -> Complex: ...
+def transform_q(m: RayMatrix, q: Complex) -> Complex: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def transform_q(m: RayMatrix | Sequence[Scalar], q: Complex | Sequence[Scalar]) -> MeasuredComplex: ...
 
@@ -274,7 +274,7 @@ def waist_after_system(
 waist_after_system_f32 = waist_after_system
 
 @overload
-def g_parameter(length: float, curvature: float) -> float: ...
+def g_parameter(length: float, curvature: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def g_parameter(length: Scalar, curvature: Scalar) -> Measured: ...
 
@@ -300,7 +300,7 @@ def cavity_waist(
 cavity_waist_f32 = cavity_waist
 
 @overload
-def gouy_phase_one_pass(length: float, curvature_1: float, curvature_2: float) -> float: ...
+def gouy_phase_one_pass(length: float, curvature_1: float, curvature_2: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def gouy_phase_one_pass(length: Scalar, curvature_1: Scalar, curvature_2: Scalar) -> Measured: ...
 
@@ -348,7 +348,7 @@ def thick_lens_focal_length(
 thick_lens_focal_length_f32 = thick_lens_focal_length
 
 @overload
-def thin_lens_image(focal_length: float, object_distance: float) -> Image: ...
+def thin_lens_image(focal_length: float, object_distance: float) -> Image: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def thin_lens_image(focal_length: Scalar, object_distance: Scalar) -> MeasuredImage: ...
 
@@ -356,7 +356,7 @@ def thin_lens_image(focal_length: Scalar, object_distance: Scalar) -> MeasuredIm
 thin_lens_image_f32 = thin_lens_image
 
 @overload
-def cardinal_points(m: RayMatrix, index_in: float, index_out: float) -> CardinalPoints: ...
+def cardinal_points(m: RayMatrix, index_in: float, index_out: float) -> CardinalPoints: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def cardinal_points(m: RayMatrix | Sequence[Scalar], index_in: Scalar, index_out: Scalar) -> MeasuredCardinalPoints: ...
 
@@ -384,7 +384,7 @@ def surface_seidel(
 surface_seidel_f32 = surface_seidel
 
 @overload
-def grin_medium(length: float, gradient: float) -> RayMatrix: ...
+def grin_medium(length: float, gradient: float) -> RayMatrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def grin_medium(length: Scalar, gradient: Scalar) -> MeasuredRayMatrix: ...
 
@@ -392,7 +392,7 @@ def grin_medium(length: Scalar, gradient: Scalar) -> MeasuredRayMatrix: ...
 grin_medium_f32 = grin_medium
 
 @overload
-def real_refract(curvature: float, index_before: float, index_after: float, ray: Ray) -> Ray: ...
+def real_refract(curvature: float, index_before: float, index_after: float, ray: Ray) -> Ray: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def real_refract(curvature: Scalar, index_before: Scalar, index_after: Scalar, ray: Ray | Sequence[Scalar]) -> MeasuredRay: ...
 
@@ -400,7 +400,7 @@ def real_refract(curvature: Scalar, index_before: Scalar, index_after: Scalar, r
 real_refract_f32 = real_refract
 
 @overload
-def real_transfer(distance: float, ray: Ray) -> Ray: ...
+def real_transfer(distance: float, ray: Ray) -> Ray: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def real_transfer(distance: Scalar, ray: Ray | Sequence[Scalar]) -> MeasuredRay: ...
 
@@ -408,7 +408,7 @@ def real_transfer(distance: Scalar, ray: Ray | Sequence[Scalar]) -> MeasuredRay:
 real_transfer_f32 = real_transfer
 
 @overload
-def abbe_number(index_d: float, index_f: float, index_c: float) -> float: ...
+def abbe_number(index_d: float, index_f: float, index_c: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def abbe_number(index_d: Scalar, index_f: Scalar, index_c: Scalar) -> Measured: ...
 
@@ -434,7 +434,7 @@ def partial_dispersion(
 partial_dispersion_f32 = partial_dispersion
 
 @overload
-def axial_colour(focal_length: float, abbe: float) -> float: ...
+def axial_colour(focal_length: float, abbe: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def axial_colour(focal_length: Scalar, abbe: Scalar) -> Measured: ...
 
@@ -462,7 +462,7 @@ def secondary_spectrum(
 secondary_spectrum_f32 = secondary_spectrum
 
 @overload
-def stop_shift_seidel(sums: SeidelSums, e: float) -> SeidelSums: ...
+def stop_shift_seidel(sums: SeidelSums, e: float) -> SeidelSums: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def stop_shift_seidel(sums: SeidelSums | Sequence[Scalar], e: Scalar) -> MeasuredSeidelSums: ...
 
@@ -492,7 +492,7 @@ def thin_lens_seidel(
 thin_lens_seidel_f32 = thin_lens_seidel
 
 @overload
-def best_form_shape(lens_index: float, position: float) -> float: ...
+def best_form_shape(lens_index: float, position: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def best_form_shape(lens_index: Scalar, position: Scalar) -> Measured: ...
 
@@ -500,7 +500,7 @@ def best_form_shape(lens_index: Scalar, position: Scalar) -> Measured: ...
 best_form_shape_f32 = best_form_shape
 
 @overload
-def mode_overlap(q1: Complex, q2: Complex) -> float: ...
+def mode_overlap(q1: Complex, q2: Complex) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def mode_overlap(q1: Complex | Sequence[Scalar], q2: Complex | Sequence[Scalar]) -> Measured: ...
 
@@ -508,7 +508,7 @@ def mode_overlap(q1: Complex | Sequence[Scalar], q2: Complex | Sequence[Scalar])
 mode_overlap_f32 = mode_overlap
 
 @overload
-def system_image(m: RayMatrix, object_distance: float) -> Image: ...
+def system_image(m: RayMatrix, object_distance: float) -> Image: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def system_image(m: RayMatrix | Sequence[Scalar], object_distance: Scalar) -> MeasuredImage: ...
 
@@ -536,7 +536,7 @@ def matrix_from_cardinal(
 matrix_from_cardinal_f32 = matrix_from_cardinal
 
 @overload
-def round_trip_stability(m: RayMatrix) -> float: ...
+def round_trip_stability(m: RayMatrix) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def round_trip_stability(m: RayMatrix | Sequence[Scalar]) -> Measured: ...
 
@@ -544,7 +544,7 @@ def round_trip_stability(m: RayMatrix | Sequence[Scalar]) -> Measured: ...
 round_trip_stability_f32 = round_trip_stability
 
 @overload
-def round_trip_q(m: RayMatrix) -> Complex: ...
+def round_trip_q(m: RayMatrix) -> Complex: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def round_trip_q(m: RayMatrix | Sequence[Scalar]) -> MeasuredComplex: ...
 
@@ -552,7 +552,7 @@ def round_trip_q(m: RayMatrix | Sequence[Scalar]) -> MeasuredComplex: ...
 round_trip_q_f32 = round_trip_q
 
 @overload
-def round_trip_gouy(m: RayMatrix) -> float: ...
+def round_trip_gouy(m: RayMatrix) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def round_trip_gouy(m: RayMatrix | Sequence[Scalar]) -> Measured: ...
 
