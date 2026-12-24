@@ -130,5 +130,5 @@ def _current(ctx: Ctx) -> None:
     assert ctx["status"] == 0
 
 
-# The pytest-bdd decorators register the steps; this tuple makes each use visible to dead-code checks.
-STEPS = (_gateway, _run_octave, _all_pass, _page, _order, _statements, _generator, _current)
+# The pytest-bdd decorators register the steps; __all__ marks each as used for dead-code checks.
+__all__ = ["_gateway", "_run_octave", "_all_pass", "_page", "_order", "_statements", "_generator", "_current"]
