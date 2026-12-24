@@ -4,22 +4,7 @@ function [result, err] = ricemath_paraxial_call(name, fields, outputs, labels, r
 
     assert(numel(varargin) == numel(fields), ...
            'ricemath:paraxial:invalid_input', 'Wrong argument count');
-    values = {};
-    for k = 1:numel(fields)
-        value = varargin{k};
-        if isempty(fields{k})
-            values{end + 1} = value;
-        else
-            assert(isstruct(value) && isscalar(value), ...
-                   'ricemath:paraxial:invalid_input', 'Expected a scalar struct');
-            for j = 1:numel(fields{k})
-                field = fields{k}{j};
-                assert(isfield(value, field), ...
-                       'ricemath:paraxial:invalid_input', 'Missing field: %s', field);
-                values{end + 1} = value.(field);
-            end
-        end
-    end
+    values = flatten_inputs(fields, varargin);
     if ~all(cellfun(@is_plain, values)) && any(cellfun(@isstruct, values))
         % The plain numeric check failed: only now look for measured scalar structs.
         [result, err] = measured_call(name, outputs, labels, requested, values);
@@ -57,6 +42,26 @@ function [result, err] = ricemath_paraxial_call(name, fields, outputs, labels, r
         result = struct();
         for k = 1:numel(outputs)
             result.(outputs{k}) = reshape(data(:, k), size(shape));
+        end
+    end
+end
+
+function values = flatten_inputs(fields, args)
+    % Flatten_inputs Expand record arguments into their fields in the plain argument order.
+    values = {};
+    for k = 1:numel(fields)
+        value = args{k};
+        if isempty(fields{k})
+            values{end + 1} = value;
+        else
+            assert(isstruct(value) && isscalar(value), ...
+                   'ricemath:paraxial:invalid_input', 'Expected a scalar struct');
+            for j = 1:numel(fields{k})
+                field = fields{k}{j};
+                assert(isfield(value, field), ...
+                       'ricemath:paraxial:invalid_input', 'Missing field: %s', field);
+                values{end + 1} = value.(field);
+            end
         end
     end
 end
