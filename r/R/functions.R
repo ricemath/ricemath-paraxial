@@ -18,37 +18,194 @@ check <- function(result, name) {
 #' Version of the C library
 library_version <- function() .Call(C_version)
 
+#' Nominal value of an uncertain number (the caller's class supplies the method)
+nominal <- function(x, ...) UseMethod("nominal")
+#' @export
+nominal.default <- function(x, ...) stop("no nominal value for this class", call. = FALSE)
+#' Standard deviation of an uncertain number (the caller's class supplies the method)
+std_dev <- function(x, ...) UseMethod("std_dev")
+#' @export
+std_dev.default <- function(x, ...) stop("no standard deviation for this class", call. = FALSE)
+#' Correlation of two uncertain numbers; NA when the class does not state one
+correlation <- function(x, y, ...) UseMethod("correlation")
+#' @export
+correlation.default <- function(x, y, ...) NA_real_
+#' Covariance of two uncertain numbers; NA when the class does not state one
+covariance <- function(x, y, ...) UseMethod("covariance")
+#' @export
+covariance.default <- function(x, y, ...) NA_real_
+
+is_measured <- function(x) {
+  is.object(x) && !is.null(tryCatch(nominal(x), error = function(e) NULL))
+}
+
+has_measured <- function(x) {
+  is_measured(x) || (is.list(x) && any(vapply(x, has_measured, NA)))
+}
+
+reject_batch <- function(x, name) {
+  if (!has_measured(x)) return(invisible(NULL))
+  stop(structure(class = c("paraxial_type_error", "error", "condition"),
+    list(message = paste0(name, ": a batch takes plain numbers; an uncertain number is not accepted"),
+         call = NULL)))
+}
+
+paraxial_failure <- function(name, kind, field, reason, status) {
+  stop(structure(class = c("paraxial_error", "error", "condition"),
+    list(message = paste0(name, ": ", kind, ": ", field, ": ", reason), call = NULL,
+         status = status, kind = kind, field = field, reason = reason)))
+}
+
+correlation_of <- function(parts, s, known) {
+  n <- length(parts)
+  r <- diag(n)
+  stated <- FALSE
+  for (i in seq_len(n - 1L)) for (j in (i + 1L):n) {
+    if (!known[i] || !known[j] || !(s[i] > 0) || !(s[j] > 0)) next
+    value <- if (identical(parts[[i]], parts[[j]])) 1 else correlation(parts[[i]], parts[[j]])
+    if (is.na(value)) {
+      cv <- covariance(parts[[i]], parts[[j]])
+      value <- if (is.na(cv)) NA_real_ else cv / (s[i] * s[j])
+    }
+    if (is.na(value)) next
+    stated <- stated || value != 0
+    r[i, j] <- r[j, i] <- as.double(value)
+  }
+  if (stated) as.double(r) else NULL
+}
+
+# Returns NULL when no argument is an uncertain number: the plain path then raises its own errors.
+measured_call <- function(fn, name, args, sizes, whole, labels, outs) {
+  parts <- list()
+  ints <- list()
+  for (i in seq_along(args)) {
+    a <- args[[i]]
+    if (whole[i]) {
+      ints[[length(ints) + 1L]] <- number(a, 1L)
+      next
+    }
+    p <- if (sizes[i] == 1L) list(a) else if (is.list(a)) a else as.list(a)
+    if (length(p) != sizes[i]) stop("expected ", sizes[i], " number(s)", call. = FALSE)
+    parts <- c(parts, p)
+  }
+  known <- vapply(parts, is_measured, NA)
+  if (!any(known)) return(NULL)
+  x <- vapply(seq_along(parts), function(i) {
+    number(if (known[i]) as.double(nominal(parts[[i]])) else parts[[i]], 1L)
+  }, 0)
+  s <- vapply(seq_along(parts), function(i) {
+    if (known[i]) number(as.double(std_dev(parts[[i]])), 1L) else 0
+  }, 0)
+  res <- check(do.call(.Call, c(list(fn, x, s, correlation_of(parts, s, known)), ints)), name)
+  assemble(res, parts, known, name, labels, outs)
+}
+
+# Rebuilds the caller's objects from the C result: nominal and full gradient on centered inputs.
+assemble <- function(res, parts, known, name, labels, outs) {
+  n <- length(parts)
+  total <- length(res$value)
+  cells <- vector("list", total)
+  reasons <- character()
+  near <- character()
+  names(cells) <- unlist(outs)
+  for (j in seq_len(total)) {
+    note <- res$note[j]
+    where <- note %/% 256L - 1L
+    label <- if (where >= 0L && where < n) labels[where + 1L] else "input"
+    if (note %% 256L == 2L) {
+      cells[[j]] <- NA_real_
+      reasons[[names(cells)[j]]] <- paste0(.Call(C_note_text, note), " (", label, ")")
+      next
+    }
+    if (note %% 256L == 1L && !(label %in% near)) near <- c(near, label)
+    row <- res$grad[(j - 1L) * n + seq_len(n)]
+    terms <- lapply(which(known), function(i) row[i] * (parts[[i]] - nominal(parts[[i]])))
+    cells[[j]] <- Reduce(`+`, terms, res$value[j])
+  }
+  if (length(reasons) == total) {
+    paraxial_failure(name, "no_value", "", paste(reasons, collapse = "; "), 2L)
+  }
+  for (label in near) {
+    warning(structure(class = c("near_limit", "paraxial_warning", "warning", "condition"),
+      list(message = paste0("near_limit: input ", label), call = NULL, input = label)))
+  }
+  if (length(outs) == 1L && identical(outs[[1L]], "")) return(cells[[1L]])
+  structure(cells, unavailable = reasons)
+}
+
 propagation <- function(distance) {
+  if (is.object(distance) || is.list(distance)) {
+    measured <- measured_call(C_pw_propagation, "propagation", list(distance = distance),
+      c(1L), c(FALSE),
+      c("distance"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   distance <- number(distance, 1L)
   check(.Call(C_propagation, distance), "propagation")
 }
 
 propagation_f32 <- function(distance) {
+  if (is.object(distance) || is.list(distance)) {
+    measured <- measured_call(C_pw_propagation_f32, "propagation_f32", list(distance = distance),
+      c(1L), c(FALSE),
+      c("distance"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   distance <- number(distance, 1L)
   check(.Call(C_propagation_f32, distance), "propagation_f32")
 }
 
 thin_lens <- function(focal_length) {
+  if (is.object(focal_length) || is.list(focal_length)) {
+    measured <- measured_call(C_pw_thin_lens, "thin_lens", list(focal_length = focal_length),
+      c(1L), c(FALSE),
+      c("focal_length"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   focal_length <- number(focal_length, 1L)
   check(.Call(C_thin_lens, focal_length), "thin_lens")
 }
 
 thin_lens_f32 <- function(focal_length) {
+  if (is.object(focal_length) || is.list(focal_length)) {
+    measured <- measured_call(C_pw_thin_lens_f32, "thin_lens_f32", list(focal_length = focal_length),
+      c(1L), c(FALSE),
+      c("focal_length"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   focal_length <- number(focal_length, 1L)
   check(.Call(C_thin_lens_f32, focal_length), "thin_lens_f32")
 }
 
 curved_mirror <- function(curvature) {
+  if (is.object(curvature) || is.list(curvature)) {
+    measured <- measured_call(C_pw_curved_mirror, "curved_mirror", list(curvature = curvature),
+      c(1L), c(FALSE),
+      c("curvature"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   curvature <- number(curvature, 1L)
   check(.Call(C_curved_mirror, curvature), "curved_mirror")
 }
 
 curved_mirror_f32 <- function(curvature) {
+  if (is.object(curvature) || is.list(curvature)) {
+    measured <- measured_call(C_pw_curved_mirror_f32, "curved_mirror_f32", list(curvature = curvature),
+      c(1L), c(FALSE),
+      c("curvature"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   curvature <- number(curvature, 1L)
   check(.Call(C_curved_mirror_f32, curvature), "curved_mirror_f32")
 }
 
 curved_interface <- function(curvature, index_before, index_after) {
+  if (is.object(curvature) || is.list(curvature) || is.object(index_before) || is.list(index_before) || is.object(index_after) || is.list(index_after)) {
+    measured <- measured_call(C_pw_curved_interface, "curved_interface", list(curvature = curvature, index_before = index_before, index_after = index_after),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("curvature", "index_before", "index_after"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   curvature <- number(curvature, 1L)
   index_before <- number(index_before, 1L)
   index_after <- number(index_after, 1L)
@@ -56,6 +213,12 @@ curved_interface <- function(curvature, index_before, index_after) {
 }
 
 curved_interface_f32 <- function(curvature, index_before, index_after) {
+  if (is.object(curvature) || is.list(curvature) || is.object(index_before) || is.list(index_before) || is.object(index_after) || is.list(index_after)) {
+    measured <- measured_call(C_pw_curved_interface_f32, "curved_interface_f32", list(curvature = curvature, index_before = index_before, index_after = index_after),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("curvature", "index_before", "index_after"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   curvature <- number(curvature, 1L)
   index_before <- number(index_before, 1L)
   index_after <- number(index_after, 1L)
@@ -63,40 +226,82 @@ curved_interface_f32 <- function(curvature, index_before, index_after) {
 }
 
 compose <- function(second, first) {
+  if (is.object(second) || is.list(second) || is.object(first) || is.list(first)) {
+    measured <- measured_call(C_pw_compose, "compose", list(second = second, first = first),
+      c(4L, 4L), c(FALSE, FALSE),
+      c("second.a", "second.b", "second.c", "second.d", "first.a", "first.b", "first.c", "first.d"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   second <- number(second, 4L)
   first <- number(first, 4L)
   check(.Call(C_compose, second, first), "compose")
 }
 
 compose_f32 <- function(second, first) {
+  if (is.object(second) || is.list(second) || is.object(first) || is.list(first)) {
+    measured <- measured_call(C_pw_compose_f32, "compose_f32", list(second = second, first = first),
+      c(4L, 4L), c(FALSE, FALSE),
+      c("second.a", "second.b", "second.c", "second.d", "first.a", "first.b", "first.c", "first.d"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   second <- number(second, 4L)
   first <- number(first, 4L)
   check(.Call(C_compose_f32, second, first), "compose_f32")
 }
 
 trace_ray <- function(m, ray) {
+  if (is.object(m) || is.list(m) || is.object(ray) || is.list(ray)) {
+    measured <- measured_call(C_pw_trace_ray, "trace_ray", list(m = m, ray = ray),
+      c(4L, 2L), c(FALSE, FALSE),
+      c("m.a", "m.b", "m.c", "m.d", "ray.height", "ray.slope"), list(c("height", "slope")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   ray <- number(ray, 2L)
   check(.Call(C_trace_ray, m, ray), "trace_ray")
 }
 
 trace_ray_f32 <- function(m, ray) {
+  if (is.object(m) || is.list(m) || is.object(ray) || is.list(ray)) {
+    measured <- measured_call(C_pw_trace_ray_f32, "trace_ray_f32", list(m = m, ray = ray),
+      c(4L, 2L), c(FALSE, FALSE),
+      c("m.a", "m.b", "m.c", "m.d", "ray.height", "ray.slope"), list(c("height", "slope")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   ray <- number(ray, 2L)
   check(.Call(C_trace_ray_f32, m, ray), "trace_ray_f32")
 }
 
 determinant <- function(m) {
+  if (is.object(m) || is.list(m)) {
+    measured <- measured_call(C_pw_determinant, "determinant", list(m = m),
+      c(4L), c(FALSE),
+      c("m.a", "m.b", "m.c", "m.d"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   check(.Call(C_determinant, m), "determinant")
 }
 
 determinant_f32 <- function(m) {
+  if (is.object(m) || is.list(m)) {
+    measured <- measured_call(C_pw_determinant_f32, "determinant_f32", list(m = m),
+      c(4L), c(FALSE),
+      c("m.a", "m.b", "m.c", "m.d"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   check(.Call(C_determinant_f32, m), "determinant_f32")
 }
 
 rayleigh_range <- function(waist_radius, wavelength, index) {
+  if (is.object(waist_radius) || is.list(waist_radius) || is.object(wavelength) || is.list(wavelength) || is.object(index) || is.list(index)) {
+    measured <- measured_call(C_pw_rayleigh_range, "rayleigh_range", list(waist_radius = waist_radius, wavelength = wavelength, index = index),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("waist_radius", "wavelength", "index"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   waist_radius <- number(waist_radius, 1L)
   wavelength <- number(wavelength, 1L)
   index <- number(index, 1L)
@@ -104,6 +309,12 @@ rayleigh_range <- function(waist_radius, wavelength, index) {
 }
 
 rayleigh_range_f32 <- function(waist_radius, wavelength, index) {
+  if (is.object(waist_radius) || is.list(waist_radius) || is.object(wavelength) || is.list(wavelength) || is.object(index) || is.list(index)) {
+    measured <- measured_call(C_pw_rayleigh_range_f32, "rayleigh_range_f32", list(waist_radius = waist_radius, wavelength = wavelength, index = index),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("waist_radius", "wavelength", "index"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   waist_radius <- number(waist_radius, 1L)
   wavelength <- number(wavelength, 1L)
   index <- number(index, 1L)
@@ -111,6 +322,12 @@ rayleigh_range_f32 <- function(waist_radius, wavelength, index) {
 }
 
 beam_radius <- function(waist_radius, rayleigh_range, z) {
+  if (is.object(waist_radius) || is.list(waist_radius) || is.object(rayleigh_range) || is.list(rayleigh_range) || is.object(z) || is.list(z)) {
+    measured <- measured_call(C_pw_beam_radius, "beam_radius", list(waist_radius = waist_radius, rayleigh_range = rayleigh_range, z = z),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("waist_radius", "rayleigh_range", "z"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   waist_radius <- number(waist_radius, 1L)
   rayleigh_range <- number(rayleigh_range, 1L)
   z <- number(z, 1L)
@@ -118,6 +335,12 @@ beam_radius <- function(waist_radius, rayleigh_range, z) {
 }
 
 beam_radius_f32 <- function(waist_radius, rayleigh_range, z) {
+  if (is.object(waist_radius) || is.list(waist_radius) || is.object(rayleigh_range) || is.list(rayleigh_range) || is.object(z) || is.list(z)) {
+    measured <- measured_call(C_pw_beam_radius_f32, "beam_radius_f32", list(waist_radius = waist_radius, rayleigh_range = rayleigh_range, z = z),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("waist_radius", "rayleigh_range", "z"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   waist_radius <- number(waist_radius, 1L)
   rayleigh_range <- number(rayleigh_range, 1L)
   z <- number(z, 1L)
@@ -125,30 +348,60 @@ beam_radius_f32 <- function(waist_radius, rayleigh_range, z) {
 }
 
 wavefront_curvature <- function(rayleigh_range, z) {
+  if (is.object(rayleigh_range) || is.list(rayleigh_range) || is.object(z) || is.list(z)) {
+    measured <- measured_call(C_pw_wavefront_curvature, "wavefront_curvature", list(rayleigh_range = rayleigh_range, z = z),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("rayleigh_range", "z"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   rayleigh_range <- number(rayleigh_range, 1L)
   z <- number(z, 1L)
   check(.Call(C_wavefront_curvature, rayleigh_range, z), "wavefront_curvature")
 }
 
 wavefront_curvature_f32 <- function(rayleigh_range, z) {
+  if (is.object(rayleigh_range) || is.list(rayleigh_range) || is.object(z) || is.list(z)) {
+    measured <- measured_call(C_pw_wavefront_curvature_f32, "wavefront_curvature_f32", list(rayleigh_range = rayleigh_range, z = z),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("rayleigh_range", "z"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   rayleigh_range <- number(rayleigh_range, 1L)
   z <- number(z, 1L)
   check(.Call(C_wavefront_curvature_f32, rayleigh_range, z), "wavefront_curvature_f32")
 }
 
 gouy_phase <- function(rayleigh_range, z) {
+  if (is.object(rayleigh_range) || is.list(rayleigh_range) || is.object(z) || is.list(z)) {
+    measured <- measured_call(C_pw_gouy_phase, "gouy_phase", list(rayleigh_range = rayleigh_range, z = z),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("rayleigh_range", "z"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   rayleigh_range <- number(rayleigh_range, 1L)
   z <- number(z, 1L)
   check(.Call(C_gouy_phase, rayleigh_range, z), "gouy_phase")
 }
 
 gouy_phase_f32 <- function(rayleigh_range, z) {
+  if (is.object(rayleigh_range) || is.list(rayleigh_range) || is.object(z) || is.list(z)) {
+    measured <- measured_call(C_pw_gouy_phase_f32, "gouy_phase_f32", list(rayleigh_range = rayleigh_range, z = z),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("rayleigh_range", "z"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   rayleigh_range <- number(rayleigh_range, 1L)
   z <- number(z, 1L)
   check(.Call(C_gouy_phase_f32, rayleigh_range, z), "gouy_phase_f32")
 }
 
 divergence_half_angle <- function(waist_radius, wavelength, index) {
+  if (is.object(waist_radius) || is.list(waist_radius) || is.object(wavelength) || is.list(wavelength) || is.object(index) || is.list(index)) {
+    measured <- measured_call(C_pw_divergence_half_angle, "divergence_half_angle", list(waist_radius = waist_radius, wavelength = wavelength, index = index),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("waist_radius", "wavelength", "index"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   waist_radius <- number(waist_radius, 1L)
   wavelength <- number(wavelength, 1L)
   index <- number(index, 1L)
@@ -156,6 +409,12 @@ divergence_half_angle <- function(waist_radius, wavelength, index) {
 }
 
 divergence_half_angle_f32 <- function(waist_radius, wavelength, index) {
+  if (is.object(waist_radius) || is.list(waist_radius) || is.object(wavelength) || is.list(wavelength) || is.object(index) || is.list(index)) {
+    measured <- measured_call(C_pw_divergence_half_angle_f32, "divergence_half_angle_f32", list(waist_radius = waist_radius, wavelength = wavelength, index = index),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("waist_radius", "wavelength", "index"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   waist_radius <- number(waist_radius, 1L)
   wavelength <- number(wavelength, 1L)
   index <- number(index, 1L)
@@ -163,6 +422,12 @@ divergence_half_angle_f32 <- function(waist_radius, wavelength, index) {
 }
 
 waist_from_beam <- function(beam_radius, curvature, wavelength, index) {
+  if (is.object(beam_radius) || is.list(beam_radius) || is.object(curvature) || is.list(curvature) || is.object(wavelength) || is.list(wavelength) || is.object(index) || is.list(index)) {
+    measured <- measured_call(C_pw_waist_from_beam, "waist_from_beam", list(beam_radius = beam_radius, curvature = curvature, wavelength = wavelength, index = index),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE),
+      c("beam_radius", "curvature", "wavelength", "index"), list(c("radius", "position")))
+    if (!is.null(measured)) return(measured)
+  }
   beam_radius <- number(beam_radius, 1L)
   curvature <- number(curvature, 1L)
   wavelength <- number(wavelength, 1L)
@@ -171,6 +436,12 @@ waist_from_beam <- function(beam_radius, curvature, wavelength, index) {
 }
 
 waist_from_beam_f32 <- function(beam_radius, curvature, wavelength, index) {
+  if (is.object(beam_radius) || is.list(beam_radius) || is.object(curvature) || is.list(curvature) || is.object(wavelength) || is.list(wavelength) || is.object(index) || is.list(index)) {
+    measured <- measured_call(C_pw_waist_from_beam_f32, "waist_from_beam_f32", list(beam_radius = beam_radius, curvature = curvature, wavelength = wavelength, index = index),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE),
+      c("beam_radius", "curvature", "wavelength", "index"), list(c("radius", "position")))
+    if (!is.null(measured)) return(measured)
+  }
   beam_radius <- number(beam_radius, 1L)
   curvature <- number(curvature, 1L)
   wavelength <- number(wavelength, 1L)
@@ -179,18 +450,36 @@ waist_from_beam_f32 <- function(beam_radius, curvature, wavelength, index) {
 }
 
 transform_q <- function(m, q) {
+  if (is.object(m) || is.list(m) || is.object(q) || is.list(q)) {
+    measured <- measured_call(C_pw_transform_q, "transform_q", list(m = m, q = q),
+      c(4L, 2L), c(FALSE, FALSE),
+      c("m.a", "m.b", "m.c", "m.d", "q.re", "q.im"), list(c("re", "im")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   q <- number(q, 2L)
   check(.Call(C_transform_q, m, q), "transform_q")
 }
 
 transform_q_f32 <- function(m, q) {
+  if (is.object(m) || is.list(m) || is.object(q) || is.list(q)) {
+    measured <- measured_call(C_pw_transform_q_f32, "transform_q_f32", list(m = m, q = q),
+      c(4L, 2L), c(FALSE, FALSE),
+      c("m.a", "m.b", "m.c", "m.d", "q.re", "q.im"), list(c("re", "im")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   q <- number(q, 2L)
   check(.Call(C_transform_q_f32, m, q), "transform_q_f32")
 }
 
 waist_after_system <- function(m, waist, wavelength, index_in, index_out) {
+  if (is.object(m) || is.list(m) || is.object(waist) || is.list(waist) || is.object(wavelength) || is.list(wavelength) || is.object(index_in) || is.list(index_in) || is.object(index_out) || is.list(index_out)) {
+    measured <- measured_call(C_pw_waist_after_system, "waist_after_system", list(m = m, waist = waist, wavelength = wavelength, index_in = index_in, index_out = index_out),
+      c(4L, 2L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("m.a", "m.b", "m.c", "m.d", "waist.radius", "waist.position", "wavelength", "index_in", "index_out"), list(c("radius", "position")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   waist <- number(waist, 2L)
   wavelength <- number(wavelength, 1L)
@@ -200,6 +489,12 @@ waist_after_system <- function(m, waist, wavelength, index_in, index_out) {
 }
 
 waist_after_system_f32 <- function(m, waist, wavelength, index_in, index_out) {
+  if (is.object(m) || is.list(m) || is.object(waist) || is.list(waist) || is.object(wavelength) || is.list(wavelength) || is.object(index_in) || is.list(index_in) || is.object(index_out) || is.list(index_out)) {
+    measured <- measured_call(C_pw_waist_after_system_f32, "waist_after_system_f32", list(m = m, waist = waist, wavelength = wavelength, index_in = index_in, index_out = index_out),
+      c(4L, 2L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("m.a", "m.b", "m.c", "m.d", "waist.radius", "waist.position", "wavelength", "index_in", "index_out"), list(c("radius", "position")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   waist <- number(waist, 2L)
   wavelength <- number(wavelength, 1L)
@@ -209,18 +504,36 @@ waist_after_system_f32 <- function(m, waist, wavelength, index_in, index_out) {
 }
 
 g_parameter <- function(length, curvature) {
+  if (is.object(length) || is.list(length) || is.object(curvature) || is.list(curvature)) {
+    measured <- measured_call(C_pw_g_parameter, "g_parameter", list(length = length, curvature = curvature),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("length", "curvature"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   length <- number(length, 1L)
   curvature <- number(curvature, 1L)
   check(.Call(C_g_parameter, length, curvature), "g_parameter")
 }
 
 g_parameter_f32 <- function(length, curvature) {
+  if (is.object(length) || is.list(length) || is.object(curvature) || is.list(curvature)) {
+    measured <- measured_call(C_pw_g_parameter_f32, "g_parameter_f32", list(length = length, curvature = curvature),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("length", "curvature"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   length <- number(length, 1L)
   curvature <- number(curvature, 1L)
   check(.Call(C_g_parameter_f32, length, curvature), "g_parameter_f32")
 }
 
 cavity_waist <- function(length, curvature_1, curvature_2, wavelength) {
+  if (is.object(length) || is.list(length) || is.object(curvature_1) || is.list(curvature_1) || is.object(curvature_2) || is.list(curvature_2) || is.object(wavelength) || is.list(wavelength)) {
+    measured <- measured_call(C_pw_cavity_waist, "cavity_waist", list(length = length, curvature_1 = curvature_1, curvature_2 = curvature_2, wavelength = wavelength),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE),
+      c("length", "curvature_1", "curvature_2", "wavelength"), list(c("radius", "position")))
+    if (!is.null(measured)) return(measured)
+  }
   length <- number(length, 1L)
   curvature_1 <- number(curvature_1, 1L)
   curvature_2 <- number(curvature_2, 1L)
@@ -229,6 +542,12 @@ cavity_waist <- function(length, curvature_1, curvature_2, wavelength) {
 }
 
 cavity_waist_f32 <- function(length, curvature_1, curvature_2, wavelength) {
+  if (is.object(length) || is.list(length) || is.object(curvature_1) || is.list(curvature_1) || is.object(curvature_2) || is.list(curvature_2) || is.object(wavelength) || is.list(wavelength)) {
+    measured <- measured_call(C_pw_cavity_waist_f32, "cavity_waist_f32", list(length = length, curvature_1 = curvature_1, curvature_2 = curvature_2, wavelength = wavelength),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE),
+      c("length", "curvature_1", "curvature_2", "wavelength"), list(c("radius", "position")))
+    if (!is.null(measured)) return(measured)
+  }
   length <- number(length, 1L)
   curvature_1 <- number(curvature_1, 1L)
   curvature_2 <- number(curvature_2, 1L)
@@ -237,6 +556,12 @@ cavity_waist_f32 <- function(length, curvature_1, curvature_2, wavelength) {
 }
 
 gouy_phase_one_pass <- function(length, curvature_1, curvature_2) {
+  if (is.object(length) || is.list(length) || is.object(curvature_1) || is.list(curvature_1) || is.object(curvature_2) || is.list(curvature_2)) {
+    measured <- measured_call(C_pw_gouy_phase_one_pass, "gouy_phase_one_pass", list(length = length, curvature_1 = curvature_1, curvature_2 = curvature_2),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("length", "curvature_1", "curvature_2"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   length <- number(length, 1L)
   curvature_1 <- number(curvature_1, 1L)
   curvature_2 <- number(curvature_2, 1L)
@@ -244,6 +569,12 @@ gouy_phase_one_pass <- function(length, curvature_1, curvature_2) {
 }
 
 gouy_phase_one_pass_f32 <- function(length, curvature_1, curvature_2) {
+  if (is.object(length) || is.list(length) || is.object(curvature_1) || is.list(curvature_1) || is.object(curvature_2) || is.list(curvature_2)) {
+    measured <- measured_call(C_pw_gouy_phase_one_pass_f32, "gouy_phase_one_pass_f32", list(length = length, curvature_1 = curvature_1, curvature_2 = curvature_2),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("length", "curvature_1", "curvature_2"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   length <- number(length, 1L)
   curvature_1 <- number(curvature_1, 1L)
   curvature_2 <- number(curvature_2, 1L)
@@ -251,6 +582,12 @@ gouy_phase_one_pass_f32 <- function(length, curvature_1, curvature_2) {
 }
 
 thick_lens_matrix <- function(curvature_1, curvature_2, thickness, lens_index, medium_index) {
+  if (is.object(curvature_1) || is.list(curvature_1) || is.object(curvature_2) || is.list(curvature_2) || is.object(thickness) || is.list(thickness) || is.object(lens_index) || is.list(lens_index) || is.object(medium_index) || is.list(medium_index)) {
+    measured <- measured_call(C_pw_thick_lens_matrix, "thick_lens_matrix", list(curvature_1 = curvature_1, curvature_2 = curvature_2, thickness = thickness, lens_index = lens_index, medium_index = medium_index),
+      c(1L, 1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("curvature_1", "curvature_2", "thickness", "lens_index", "medium_index"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   curvature_1 <- number(curvature_1, 1L)
   curvature_2 <- number(curvature_2, 1L)
   thickness <- number(thickness, 1L)
@@ -260,6 +597,12 @@ thick_lens_matrix <- function(curvature_1, curvature_2, thickness, lens_index, m
 }
 
 thick_lens_matrix_f32 <- function(curvature_1, curvature_2, thickness, lens_index, medium_index) {
+  if (is.object(curvature_1) || is.list(curvature_1) || is.object(curvature_2) || is.list(curvature_2) || is.object(thickness) || is.list(thickness) || is.object(lens_index) || is.list(lens_index) || is.object(medium_index) || is.list(medium_index)) {
+    measured <- measured_call(C_pw_thick_lens_matrix_f32, "thick_lens_matrix_f32", list(curvature_1 = curvature_1, curvature_2 = curvature_2, thickness = thickness, lens_index = lens_index, medium_index = medium_index),
+      c(1L, 1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("curvature_1", "curvature_2", "thickness", "lens_index", "medium_index"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   curvature_1 <- number(curvature_1, 1L)
   curvature_2 <- number(curvature_2, 1L)
   thickness <- number(thickness, 1L)
@@ -269,6 +612,12 @@ thick_lens_matrix_f32 <- function(curvature_1, curvature_2, thickness, lens_inde
 }
 
 thick_lens_focal_length <- function(curvature_1, curvature_2, thickness, lens_index, medium_index) {
+  if (is.object(curvature_1) || is.list(curvature_1) || is.object(curvature_2) || is.list(curvature_2) || is.object(thickness) || is.list(thickness) || is.object(lens_index) || is.list(lens_index) || is.object(medium_index) || is.list(medium_index)) {
+    measured <- measured_call(C_pw_thick_lens_focal_length, "thick_lens_focal_length", list(curvature_1 = curvature_1, curvature_2 = curvature_2, thickness = thickness, lens_index = lens_index, medium_index = medium_index),
+      c(1L, 1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("curvature_1", "curvature_2", "thickness", "lens_index", "medium_index"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   curvature_1 <- number(curvature_1, 1L)
   curvature_2 <- number(curvature_2, 1L)
   thickness <- number(thickness, 1L)
@@ -278,6 +627,12 @@ thick_lens_focal_length <- function(curvature_1, curvature_2, thickness, lens_in
 }
 
 thick_lens_focal_length_f32 <- function(curvature_1, curvature_2, thickness, lens_index, medium_index) {
+  if (is.object(curvature_1) || is.list(curvature_1) || is.object(curvature_2) || is.list(curvature_2) || is.object(thickness) || is.list(thickness) || is.object(lens_index) || is.list(lens_index) || is.object(medium_index) || is.list(medium_index)) {
+    measured <- measured_call(C_pw_thick_lens_focal_length_f32, "thick_lens_focal_length_f32", list(curvature_1 = curvature_1, curvature_2 = curvature_2, thickness = thickness, lens_index = lens_index, medium_index = medium_index),
+      c(1L, 1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("curvature_1", "curvature_2", "thickness", "lens_index", "medium_index"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   curvature_1 <- number(curvature_1, 1L)
   curvature_2 <- number(curvature_2, 1L)
   thickness <- number(thickness, 1L)
@@ -287,18 +642,36 @@ thick_lens_focal_length_f32 <- function(curvature_1, curvature_2, thickness, len
 }
 
 thin_lens_image <- function(focal_length, object_distance) {
+  if (is.object(focal_length) || is.list(focal_length) || is.object(object_distance) || is.list(object_distance)) {
+    measured <- measured_call(C_pw_thin_lens_image, "thin_lens_image", list(focal_length = focal_length, object_distance = object_distance),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("focal_length", "object_distance"), list(c("distance", "magnification")))
+    if (!is.null(measured)) return(measured)
+  }
   focal_length <- number(focal_length, 1L)
   object_distance <- number(object_distance, 1L)
   check(.Call(C_thin_lens_image, focal_length, object_distance), "thin_lens_image")
 }
 
 thin_lens_image_f32 <- function(focal_length, object_distance) {
+  if (is.object(focal_length) || is.list(focal_length) || is.object(object_distance) || is.list(object_distance)) {
+    measured <- measured_call(C_pw_thin_lens_image_f32, "thin_lens_image_f32", list(focal_length = focal_length, object_distance = object_distance),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("focal_length", "object_distance"), list(c("distance", "magnification")))
+    if (!is.null(measured)) return(measured)
+  }
   focal_length <- number(focal_length, 1L)
   object_distance <- number(object_distance, 1L)
   check(.Call(C_thin_lens_image_f32, focal_length, object_distance), "thin_lens_image_f32")
 }
 
 cardinal_points <- function(m, index_in, index_out) {
+  if (is.object(m) || is.list(m) || is.object(index_in) || is.list(index_in) || is.object(index_out) || is.list(index_out)) {
+    measured <- measured_call(C_pw_cardinal_points, "cardinal_points", list(m = m, index_in = index_in, index_out = index_out),
+      c(4L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("m.a", "m.b", "m.c", "m.d", "index_in", "index_out"), list(c("power", "front_focal_point", "back_focal_point", "front_principal_point", "back_principal_point", "front_nodal_point", "back_nodal_point")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   index_in <- number(index_in, 1L)
   index_out <- number(index_out, 1L)
@@ -306,6 +679,12 @@ cardinal_points <- function(m, index_in, index_out) {
 }
 
 cardinal_points_f32 <- function(m, index_in, index_out) {
+  if (is.object(m) || is.list(m) || is.object(index_in) || is.list(index_in) || is.object(index_out) || is.list(index_out)) {
+    measured <- measured_call(C_pw_cardinal_points_f32, "cardinal_points_f32", list(m = m, index_in = index_in, index_out = index_out),
+      c(4L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("m.a", "m.b", "m.c", "m.d", "index_in", "index_out"), list(c("power", "front_focal_point", "back_focal_point", "front_principal_point", "back_principal_point", "front_nodal_point", "back_nodal_point")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   index_in <- number(index_in, 1L)
   index_out <- number(index_out, 1L)
@@ -313,6 +692,12 @@ cardinal_points_f32 <- function(m, index_in, index_out) {
 }
 
 surface_seidel <- function(curvature, index_before, index_after, marginal, chief) {
+  if (is.object(curvature) || is.list(curvature) || is.object(index_before) || is.list(index_before) || is.object(index_after) || is.list(index_after) || is.object(marginal) || is.list(marginal) || is.object(chief) || is.list(chief)) {
+    measured <- measured_call(C_pw_surface_seidel, "surface_seidel", list(curvature = curvature, index_before = index_before, index_after = index_after, marginal = marginal, chief = chief),
+      c(1L, 1L, 1L, 2L, 2L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("curvature", "index_before", "index_after", "marginal.height", "marginal.slope", "chief.height", "chief.slope"), list(c("spherical", "coma", "astigmatism", "petzval", "distortion")))
+    if (!is.null(measured)) return(measured)
+  }
   curvature <- number(curvature, 1L)
   index_before <- number(index_before, 1L)
   index_after <- number(index_after, 1L)
@@ -322,6 +707,12 @@ surface_seidel <- function(curvature, index_before, index_after, marginal, chief
 }
 
 surface_seidel_f32 <- function(curvature, index_before, index_after, marginal, chief) {
+  if (is.object(curvature) || is.list(curvature) || is.object(index_before) || is.list(index_before) || is.object(index_after) || is.list(index_after) || is.object(marginal) || is.list(marginal) || is.object(chief) || is.list(chief)) {
+    measured <- measured_call(C_pw_surface_seidel_f32, "surface_seidel_f32", list(curvature = curvature, index_before = index_before, index_after = index_after, marginal = marginal, chief = chief),
+      c(1L, 1L, 1L, 2L, 2L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("curvature", "index_before", "index_after", "marginal.height", "marginal.slope", "chief.height", "chief.slope"), list(c("spherical", "coma", "astigmatism", "petzval", "distortion")))
+    if (!is.null(measured)) return(measured)
+  }
   curvature <- number(curvature, 1L)
   index_before <- number(index_before, 1L)
   index_after <- number(index_after, 1L)
@@ -331,18 +722,36 @@ surface_seidel_f32 <- function(curvature, index_before, index_after, marginal, c
 }
 
 grin_medium <- function(length, gradient) {
+  if (is.object(length) || is.list(length) || is.object(gradient) || is.list(gradient)) {
+    measured <- measured_call(C_pw_grin_medium, "grin_medium", list(length = length, gradient = gradient),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("length", "gradient"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   length <- number(length, 1L)
   gradient <- number(gradient, 1L)
   check(.Call(C_grin_medium, length, gradient), "grin_medium")
 }
 
 grin_medium_f32 <- function(length, gradient) {
+  if (is.object(length) || is.list(length) || is.object(gradient) || is.list(gradient)) {
+    measured <- measured_call(C_pw_grin_medium_f32, "grin_medium_f32", list(length = length, gradient = gradient),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("length", "gradient"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   length <- number(length, 1L)
   gradient <- number(gradient, 1L)
   check(.Call(C_grin_medium_f32, length, gradient), "grin_medium_f32")
 }
 
 real_refract <- function(curvature, index_before, index_after, ray) {
+  if (is.object(curvature) || is.list(curvature) || is.object(index_before) || is.list(index_before) || is.object(index_after) || is.list(index_after) || is.object(ray) || is.list(ray)) {
+    measured <- measured_call(C_pw_real_refract, "real_refract", list(curvature = curvature, index_before = index_before, index_after = index_after, ray = ray),
+      c(1L, 1L, 1L, 2L), c(FALSE, FALSE, FALSE, FALSE),
+      c("curvature", "index_before", "index_after", "ray.height", "ray.slope"), list(c("height", "slope")))
+    if (!is.null(measured)) return(measured)
+  }
   curvature <- number(curvature, 1L)
   index_before <- number(index_before, 1L)
   index_after <- number(index_after, 1L)
@@ -351,6 +760,12 @@ real_refract <- function(curvature, index_before, index_after, ray) {
 }
 
 real_refract_f32 <- function(curvature, index_before, index_after, ray) {
+  if (is.object(curvature) || is.list(curvature) || is.object(index_before) || is.list(index_before) || is.object(index_after) || is.list(index_after) || is.object(ray) || is.list(ray)) {
+    measured <- measured_call(C_pw_real_refract_f32, "real_refract_f32", list(curvature = curvature, index_before = index_before, index_after = index_after, ray = ray),
+      c(1L, 1L, 1L, 2L), c(FALSE, FALSE, FALSE, FALSE),
+      c("curvature", "index_before", "index_after", "ray.height", "ray.slope"), list(c("height", "slope")))
+    if (!is.null(measured)) return(measured)
+  }
   curvature <- number(curvature, 1L)
   index_before <- number(index_before, 1L)
   index_after <- number(index_after, 1L)
@@ -359,18 +774,36 @@ real_refract_f32 <- function(curvature, index_before, index_after, ray) {
 }
 
 real_transfer <- function(distance, ray) {
+  if (is.object(distance) || is.list(distance) || is.object(ray) || is.list(ray)) {
+    measured <- measured_call(C_pw_real_transfer, "real_transfer", list(distance = distance, ray = ray),
+      c(1L, 2L), c(FALSE, FALSE),
+      c("distance", "ray.height", "ray.slope"), list(c("height", "slope")))
+    if (!is.null(measured)) return(measured)
+  }
   distance <- number(distance, 1L)
   ray <- number(ray, 2L)
   check(.Call(C_real_transfer, distance, ray), "real_transfer")
 }
 
 real_transfer_f32 <- function(distance, ray) {
+  if (is.object(distance) || is.list(distance) || is.object(ray) || is.list(ray)) {
+    measured <- measured_call(C_pw_real_transfer_f32, "real_transfer_f32", list(distance = distance, ray = ray),
+      c(1L, 2L), c(FALSE, FALSE),
+      c("distance", "ray.height", "ray.slope"), list(c("height", "slope")))
+    if (!is.null(measured)) return(measured)
+  }
   distance <- number(distance, 1L)
   ray <- number(ray, 2L)
   check(.Call(C_real_transfer_f32, distance, ray), "real_transfer_f32")
 }
 
 abbe_number <- function(index_d, index_f, index_c) {
+  if (is.object(index_d) || is.list(index_d) || is.object(index_f) || is.list(index_f) || is.object(index_c) || is.list(index_c)) {
+    measured <- measured_call(C_pw_abbe_number, "abbe_number", list(index_d = index_d, index_f = index_f, index_c = index_c),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("index_d", "index_f", "index_c"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   index_d <- number(index_d, 1L)
   index_f <- number(index_f, 1L)
   index_c <- number(index_c, 1L)
@@ -378,6 +811,12 @@ abbe_number <- function(index_d, index_f, index_c) {
 }
 
 abbe_number_f32 <- function(index_d, index_f, index_c) {
+  if (is.object(index_d) || is.list(index_d) || is.object(index_f) || is.list(index_f) || is.object(index_c) || is.list(index_c)) {
+    measured <- measured_call(C_pw_abbe_number_f32, "abbe_number_f32", list(index_d = index_d, index_f = index_f, index_c = index_c),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("index_d", "index_f", "index_c"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   index_d <- number(index_d, 1L)
   index_f <- number(index_f, 1L)
   index_c <- number(index_c, 1L)
@@ -385,6 +824,12 @@ abbe_number_f32 <- function(index_d, index_f, index_c) {
 }
 
 partial_dispersion <- function(index_short, index_long, index_f, index_c) {
+  if (is.object(index_short) || is.list(index_short) || is.object(index_long) || is.list(index_long) || is.object(index_f) || is.list(index_f) || is.object(index_c) || is.list(index_c)) {
+    measured <- measured_call(C_pw_partial_dispersion, "partial_dispersion", list(index_short = index_short, index_long = index_long, index_f = index_f, index_c = index_c),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE),
+      c("index_short", "index_long", "index_f", "index_c"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   index_short <- number(index_short, 1L)
   index_long <- number(index_long, 1L)
   index_f <- number(index_f, 1L)
@@ -393,6 +838,12 @@ partial_dispersion <- function(index_short, index_long, index_f, index_c) {
 }
 
 partial_dispersion_f32 <- function(index_short, index_long, index_f, index_c) {
+  if (is.object(index_short) || is.list(index_short) || is.object(index_long) || is.list(index_long) || is.object(index_f) || is.list(index_f) || is.object(index_c) || is.list(index_c)) {
+    measured <- measured_call(C_pw_partial_dispersion_f32, "partial_dispersion_f32", list(index_short = index_short, index_long = index_long, index_f = index_f, index_c = index_c),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE),
+      c("index_short", "index_long", "index_f", "index_c"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   index_short <- number(index_short, 1L)
   index_long <- number(index_long, 1L)
   index_f <- number(index_f, 1L)
@@ -401,18 +852,36 @@ partial_dispersion_f32 <- function(index_short, index_long, index_f, index_c) {
 }
 
 axial_colour <- function(focal_length, abbe) {
+  if (is.object(focal_length) || is.list(focal_length) || is.object(abbe) || is.list(abbe)) {
+    measured <- measured_call(C_pw_axial_colour, "axial_colour", list(focal_length = focal_length, abbe = abbe),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("focal_length", "abbe"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   focal_length <- number(focal_length, 1L)
   abbe <- number(abbe, 1L)
   check(.Call(C_axial_colour, focal_length, abbe), "axial_colour")
 }
 
 axial_colour_f32 <- function(focal_length, abbe) {
+  if (is.object(focal_length) || is.list(focal_length) || is.object(abbe) || is.list(abbe)) {
+    measured <- measured_call(C_pw_axial_colour_f32, "axial_colour_f32", list(focal_length = focal_length, abbe = abbe),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("focal_length", "abbe"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   focal_length <- number(focal_length, 1L)
   abbe <- number(abbe, 1L)
   check(.Call(C_axial_colour_f32, focal_length, abbe), "axial_colour_f32")
 }
 
 secondary_spectrum <- function(focal_length, partial_1, abbe_1, partial_2, abbe_2) {
+  if (is.object(focal_length) || is.list(focal_length) || is.object(partial_1) || is.list(partial_1) || is.object(abbe_1) || is.list(abbe_1) || is.object(partial_2) || is.list(partial_2) || is.object(abbe_2) || is.list(abbe_2)) {
+    measured <- measured_call(C_pw_secondary_spectrum, "secondary_spectrum", list(focal_length = focal_length, partial_1 = partial_1, abbe_1 = abbe_1, partial_2 = partial_2, abbe_2 = abbe_2),
+      c(1L, 1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("focal_length", "partial_1", "abbe_1", "partial_2", "abbe_2"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   focal_length <- number(focal_length, 1L)
   partial_1 <- number(partial_1, 1L)
   abbe_1 <- number(abbe_1, 1L)
@@ -422,6 +891,12 @@ secondary_spectrum <- function(focal_length, partial_1, abbe_1, partial_2, abbe_
 }
 
 secondary_spectrum_f32 <- function(focal_length, partial_1, abbe_1, partial_2, abbe_2) {
+  if (is.object(focal_length) || is.list(focal_length) || is.object(partial_1) || is.list(partial_1) || is.object(abbe_1) || is.list(abbe_1) || is.object(partial_2) || is.list(partial_2) || is.object(abbe_2) || is.list(abbe_2)) {
+    measured <- measured_call(C_pw_secondary_spectrum_f32, "secondary_spectrum_f32", list(focal_length = focal_length, partial_1 = partial_1, abbe_1 = abbe_1, partial_2 = partial_2, abbe_2 = abbe_2),
+      c(1L, 1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("focal_length", "partial_1", "abbe_1", "partial_2", "abbe_2"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   focal_length <- number(focal_length, 1L)
   partial_1 <- number(partial_1, 1L)
   abbe_1 <- number(abbe_1, 1L)
@@ -431,18 +906,36 @@ secondary_spectrum_f32 <- function(focal_length, partial_1, abbe_1, partial_2, a
 }
 
 stop_shift_seidel <- function(sums, e) {
+  if (is.object(sums) || is.list(sums) || is.object(e) || is.list(e)) {
+    measured <- measured_call(C_pw_stop_shift_seidel, "stop_shift_seidel", list(sums = sums, e = e),
+      c(5L, 1L), c(FALSE, FALSE),
+      c("sums.spherical", "sums.coma", "sums.astigmatism", "sums.petzval", "sums.distortion", "e"), list(c("spherical", "coma", "astigmatism", "petzval", "distortion")))
+    if (!is.null(measured)) return(measured)
+  }
   sums <- number(sums, 5L)
   e <- number(e, 1L)
   check(.Call(C_stop_shift_seidel, sums, e), "stop_shift_seidel")
 }
 
 stop_shift_seidel_f32 <- function(sums, e) {
+  if (is.object(sums) || is.list(sums) || is.object(e) || is.list(e)) {
+    measured <- measured_call(C_pw_stop_shift_seidel_f32, "stop_shift_seidel_f32", list(sums = sums, e = e),
+      c(5L, 1L), c(FALSE, FALSE),
+      c("sums.spherical", "sums.coma", "sums.astigmatism", "sums.petzval", "sums.distortion", "e"), list(c("spherical", "coma", "astigmatism", "petzval", "distortion")))
+    if (!is.null(measured)) return(measured)
+  }
   sums <- number(sums, 5L)
   e <- number(e, 1L)
   check(.Call(C_stop_shift_seidel_f32, sums, e), "stop_shift_seidel_f32")
 }
 
 thin_lens_seidel <- function(power, lens_index, shape, position, height, lagrange) {
+  if (is.object(power) || is.list(power) || is.object(lens_index) || is.list(lens_index) || is.object(shape) || is.list(shape) || is.object(position) || is.list(position) || is.object(height) || is.list(height) || is.object(lagrange) || is.list(lagrange)) {
+    measured <- measured_call(C_pw_thin_lens_seidel, "thin_lens_seidel", list(power = power, lens_index = lens_index, shape = shape, position = position, height = height, lagrange = lagrange),
+      c(1L, 1L, 1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("power", "lens_index", "shape", "position", "height", "lagrange"), list(c("spherical", "coma", "astigmatism", "petzval", "distortion")))
+    if (!is.null(measured)) return(measured)
+  }
   power <- number(power, 1L)
   lens_index <- number(lens_index, 1L)
   shape <- number(shape, 1L)
@@ -453,6 +946,12 @@ thin_lens_seidel <- function(power, lens_index, shape, position, height, lagrang
 }
 
 thin_lens_seidel_f32 <- function(power, lens_index, shape, position, height, lagrange) {
+  if (is.object(power) || is.list(power) || is.object(lens_index) || is.list(lens_index) || is.object(shape) || is.list(shape) || is.object(position) || is.list(position) || is.object(height) || is.list(height) || is.object(lagrange) || is.list(lagrange)) {
+    measured <- measured_call(C_pw_thin_lens_seidel_f32, "thin_lens_seidel_f32", list(power = power, lens_index = lens_index, shape = shape, position = position, height = height, lagrange = lagrange),
+      c(1L, 1L, 1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("power", "lens_index", "shape", "position", "height", "lagrange"), list(c("spherical", "coma", "astigmatism", "petzval", "distortion")))
+    if (!is.null(measured)) return(measured)
+  }
   power <- number(power, 1L)
   lens_index <- number(lens_index, 1L)
   shape <- number(shape, 1L)
@@ -463,42 +962,84 @@ thin_lens_seidel_f32 <- function(power, lens_index, shape, position, height, lag
 }
 
 best_form_shape <- function(lens_index, position) {
+  if (is.object(lens_index) || is.list(lens_index) || is.object(position) || is.list(position)) {
+    measured <- measured_call(C_pw_best_form_shape, "best_form_shape", list(lens_index = lens_index, position = position),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("lens_index", "position"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   lens_index <- number(lens_index, 1L)
   position <- number(position, 1L)
   check(.Call(C_best_form_shape, lens_index, position), "best_form_shape")
 }
 
 best_form_shape_f32 <- function(lens_index, position) {
+  if (is.object(lens_index) || is.list(lens_index) || is.object(position) || is.list(position)) {
+    measured <- measured_call(C_pw_best_form_shape_f32, "best_form_shape_f32", list(lens_index = lens_index, position = position),
+      c(1L, 1L), c(FALSE, FALSE),
+      c("lens_index", "position"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   lens_index <- number(lens_index, 1L)
   position <- number(position, 1L)
   check(.Call(C_best_form_shape_f32, lens_index, position), "best_form_shape_f32")
 }
 
 mode_overlap <- function(q1, q2) {
+  if (is.object(q1) || is.list(q1) || is.object(q2) || is.list(q2)) {
+    measured <- measured_call(C_pw_mode_overlap, "mode_overlap", list(q1 = q1, q2 = q2),
+      c(2L, 2L), c(FALSE, FALSE),
+      c("q1.re", "q1.im", "q2.re", "q2.im"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   q1 <- number(q1, 2L)
   q2 <- number(q2, 2L)
   check(.Call(C_mode_overlap, q1, q2), "mode_overlap")
 }
 
 mode_overlap_f32 <- function(q1, q2) {
+  if (is.object(q1) || is.list(q1) || is.object(q2) || is.list(q2)) {
+    measured <- measured_call(C_pw_mode_overlap_f32, "mode_overlap_f32", list(q1 = q1, q2 = q2),
+      c(2L, 2L), c(FALSE, FALSE),
+      c("q1.re", "q1.im", "q2.re", "q2.im"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   q1 <- number(q1, 2L)
   q2 <- number(q2, 2L)
   check(.Call(C_mode_overlap_f32, q1, q2), "mode_overlap_f32")
 }
 
 system_image <- function(m, object_distance) {
+  if (is.object(m) || is.list(m) || is.object(object_distance) || is.list(object_distance)) {
+    measured <- measured_call(C_pw_system_image, "system_image", list(m = m, object_distance = object_distance),
+      c(4L, 1L), c(FALSE, FALSE),
+      c("m.a", "m.b", "m.c", "m.d", "object_distance"), list(c("distance", "magnification")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   object_distance <- number(object_distance, 1L)
   check(.Call(C_system_image, m, object_distance), "system_image")
 }
 
 system_image_f32 <- function(m, object_distance) {
+  if (is.object(m) || is.list(m) || is.object(object_distance) || is.list(object_distance)) {
+    measured <- measured_call(C_pw_system_image_f32, "system_image_f32", list(m = m, object_distance = object_distance),
+      c(4L, 1L), c(FALSE, FALSE),
+      c("m.a", "m.b", "m.c", "m.d", "object_distance"), list(c("distance", "magnification")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   object_distance <- number(object_distance, 1L)
   check(.Call(C_system_image_f32, m, object_distance), "system_image_f32")
 }
 
 matrix_from_cardinal <- function(power, front_principal_point, back_principal_point, index_in, index_out) {
+  if (is.object(power) || is.list(power) || is.object(front_principal_point) || is.list(front_principal_point) || is.object(back_principal_point) || is.list(back_principal_point) || is.object(index_in) || is.list(index_in) || is.object(index_out) || is.list(index_out)) {
+    measured <- measured_call(C_pw_matrix_from_cardinal, "matrix_from_cardinal", list(power = power, front_principal_point = front_principal_point, back_principal_point = back_principal_point, index_in = index_in, index_out = index_out),
+      c(1L, 1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("power", "front_principal_point", "back_principal_point", "index_in", "index_out"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   power <- number(power, 1L)
   front_principal_point <- number(front_principal_point, 1L)
   back_principal_point <- number(back_principal_point, 1L)
@@ -508,6 +1049,12 @@ matrix_from_cardinal <- function(power, front_principal_point, back_principal_po
 }
 
 matrix_from_cardinal_f32 <- function(power, front_principal_point, back_principal_point, index_in, index_out) {
+  if (is.object(power) || is.list(power) || is.object(front_principal_point) || is.list(front_principal_point) || is.object(back_principal_point) || is.list(back_principal_point) || is.object(index_in) || is.list(index_in) || is.object(index_out) || is.list(index_out)) {
+    measured <- measured_call(C_pw_matrix_from_cardinal_f32, "matrix_from_cardinal_f32", list(power = power, front_principal_point = front_principal_point, back_principal_point = back_principal_point, index_in = index_in, index_out = index_out),
+      c(1L, 1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("power", "front_principal_point", "back_principal_point", "index_in", "index_out"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   power <- number(power, 1L)
   front_principal_point <- number(front_principal_point, 1L)
   back_principal_point <- number(back_principal_point, 1L)
@@ -517,36 +1064,78 @@ matrix_from_cardinal_f32 <- function(power, front_principal_point, back_principa
 }
 
 round_trip_stability <- function(m) {
+  if (is.object(m) || is.list(m)) {
+    measured <- measured_call(C_pw_round_trip_stability, "round_trip_stability", list(m = m),
+      c(4L), c(FALSE),
+      c("m.a", "m.b", "m.c", "m.d"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   check(.Call(C_round_trip_stability, m), "round_trip_stability")
 }
 
 round_trip_stability_f32 <- function(m) {
+  if (is.object(m) || is.list(m)) {
+    measured <- measured_call(C_pw_round_trip_stability_f32, "round_trip_stability_f32", list(m = m),
+      c(4L), c(FALSE),
+      c("m.a", "m.b", "m.c", "m.d"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   check(.Call(C_round_trip_stability_f32, m), "round_trip_stability_f32")
 }
 
 round_trip_q <- function(m) {
+  if (is.object(m) || is.list(m)) {
+    measured <- measured_call(C_pw_round_trip_q, "round_trip_q", list(m = m),
+      c(4L), c(FALSE),
+      c("m.a", "m.b", "m.c", "m.d"), list(c("re", "im")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   check(.Call(C_round_trip_q, m), "round_trip_q")
 }
 
 round_trip_q_f32 <- function(m) {
+  if (is.object(m) || is.list(m)) {
+    measured <- measured_call(C_pw_round_trip_q_f32, "round_trip_q_f32", list(m = m),
+      c(4L), c(FALSE),
+      c("m.a", "m.b", "m.c", "m.d"), list(c("re", "im")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   check(.Call(C_round_trip_q_f32, m), "round_trip_q_f32")
 }
 
 round_trip_gouy <- function(m) {
+  if (is.object(m) || is.list(m)) {
+    measured <- measured_call(C_pw_round_trip_gouy, "round_trip_gouy", list(m = m),
+      c(4L), c(FALSE),
+      c("m.a", "m.b", "m.c", "m.d"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   check(.Call(C_round_trip_gouy, m), "round_trip_gouy")
 }
 
 round_trip_gouy_f32 <- function(m) {
+  if (is.object(m) || is.list(m)) {
+    measured <- measured_call(C_pw_round_trip_gouy_f32, "round_trip_gouy_f32", list(m = m),
+      c(4L), c(FALSE),
+      c("m.a", "m.b", "m.c", "m.d"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   check(.Call(C_round_trip_gouy_f32, m), "round_trip_gouy_f32")
 }
 
 rayleigh_range_m2 <- function(waist_radius, wavelength, index, m2) {
+  if (is.object(waist_radius) || is.list(waist_radius) || is.object(wavelength) || is.list(wavelength) || is.object(index) || is.list(index) || is.object(m2) || is.list(m2)) {
+    measured <- measured_call(C_pw_rayleigh_range_m2, "rayleigh_range_m2", list(waist_radius = waist_radius, wavelength = wavelength, index = index, m2 = m2),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE),
+      c("waist_radius", "wavelength", "index", "m2"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   waist_radius <- number(waist_radius, 1L)
   wavelength <- number(wavelength, 1L)
   index <- number(index, 1L)
@@ -555,6 +1144,12 @@ rayleigh_range_m2 <- function(waist_radius, wavelength, index, m2) {
 }
 
 rayleigh_range_m2_f32 <- function(waist_radius, wavelength, index, m2) {
+  if (is.object(waist_radius) || is.list(waist_radius) || is.object(wavelength) || is.list(wavelength) || is.object(index) || is.list(index) || is.object(m2) || is.list(m2)) {
+    measured <- measured_call(C_pw_rayleigh_range_m2_f32, "rayleigh_range_m2_f32", list(waist_radius = waist_radius, wavelength = wavelength, index = index, m2 = m2),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE),
+      c("waist_radius", "wavelength", "index", "m2"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   waist_radius <- number(waist_radius, 1L)
   wavelength <- number(wavelength, 1L)
   index <- number(index, 1L)
@@ -563,6 +1158,12 @@ rayleigh_range_m2_f32 <- function(waist_radius, wavelength, index, m2) {
 }
 
 divergence_half_angle_m2 <- function(waist_radius, wavelength, index, m2) {
+  if (is.object(waist_radius) || is.list(waist_radius) || is.object(wavelength) || is.list(wavelength) || is.object(index) || is.list(index) || is.object(m2) || is.list(m2)) {
+    measured <- measured_call(C_pw_divergence_half_angle_m2, "divergence_half_angle_m2", list(waist_radius = waist_radius, wavelength = wavelength, index = index, m2 = m2),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE),
+      c("waist_radius", "wavelength", "index", "m2"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   waist_radius <- number(waist_radius, 1L)
   wavelength <- number(wavelength, 1L)
   index <- number(index, 1L)
@@ -571,6 +1172,12 @@ divergence_half_angle_m2 <- function(waist_radius, wavelength, index, m2) {
 }
 
 divergence_half_angle_m2_f32 <- function(waist_radius, wavelength, index, m2) {
+  if (is.object(waist_radius) || is.list(waist_radius) || is.object(wavelength) || is.list(wavelength) || is.object(index) || is.list(index) || is.object(m2) || is.list(m2)) {
+    measured <- measured_call(C_pw_divergence_half_angle_m2_f32, "divergence_half_angle_m2_f32", list(waist_radius = waist_radius, wavelength = wavelength, index = index, m2 = m2),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE),
+      c("waist_radius", "wavelength", "index", "m2"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   waist_radius <- number(waist_radius, 1L)
   wavelength <- number(wavelength, 1L)
   index <- number(index, 1L)
@@ -579,6 +1186,12 @@ divergence_half_angle_m2_f32 <- function(waist_radius, wavelength, index, m2) {
 }
 
 gouy_phase_hermite_gauss <- function(rayleigh_range, z, m, n) {
+  if (is.object(rayleigh_range) || is.list(rayleigh_range) || is.object(z) || is.list(z)) {
+    measured <- measured_call(C_pw_gouy_phase_hermite_gauss, "gouy_phase_hermite_gauss", list(rayleigh_range = rayleigh_range, z = z, m = m, n = n),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, TRUE, TRUE),
+      c("rayleigh_range", "z"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   rayleigh_range <- number(rayleigh_range, 1L)
   z <- number(z, 1L)
   m <- number(m, 1L)
@@ -587,6 +1200,12 @@ gouy_phase_hermite_gauss <- function(rayleigh_range, z, m, n) {
 }
 
 gouy_phase_hermite_gauss_f32 <- function(rayleigh_range, z, m, n) {
+  if (is.object(rayleigh_range) || is.list(rayleigh_range) || is.object(z) || is.list(z)) {
+    measured <- measured_call(C_pw_gouy_phase_hermite_gauss_f32, "gouy_phase_hermite_gauss_f32", list(rayleigh_range = rayleigh_range, z = z, m = m, n = n),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, TRUE, TRUE),
+      c("rayleigh_range", "z"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   rayleigh_range <- number(rayleigh_range, 1L)
   z <- number(z, 1L)
   m <- number(m, 1L)
@@ -595,6 +1214,12 @@ gouy_phase_hermite_gauss_f32 <- function(rayleigh_range, z, m, n) {
 }
 
 gouy_phase_laguerre_gauss <- function(rayleigh_range, z, p, l) {
+  if (is.object(rayleigh_range) || is.list(rayleigh_range) || is.object(z) || is.list(z)) {
+    measured <- measured_call(C_pw_gouy_phase_laguerre_gauss, "gouy_phase_laguerre_gauss", list(rayleigh_range = rayleigh_range, z = z, p = p, l = l),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, TRUE, TRUE),
+      c("rayleigh_range", "z"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   rayleigh_range <- number(rayleigh_range, 1L)
   z <- number(z, 1L)
   p <- number(p, 1L)
@@ -603,6 +1228,12 @@ gouy_phase_laguerre_gauss <- function(rayleigh_range, z, p, l) {
 }
 
 gouy_phase_laguerre_gauss_f32 <- function(rayleigh_range, z, p, l) {
+  if (is.object(rayleigh_range) || is.list(rayleigh_range) || is.object(z) || is.list(z)) {
+    measured <- measured_call(C_pw_gouy_phase_laguerre_gauss_f32, "gouy_phase_laguerre_gauss_f32", list(rayleigh_range = rayleigh_range, z = z, p = p, l = l),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, TRUE, TRUE),
+      c("rayleigh_range", "z"), list(c("")))
+    if (!is.null(measured)) return(measured)
+  }
   rayleigh_range <- number(rayleigh_range, 1L)
   z <- number(z, 1L)
   p <- number(p, 1L)
@@ -611,18 +1242,36 @@ gouy_phase_laguerre_gauss_f32 <- function(rayleigh_range, z, p, l) {
 }
 
 matrix_power <- function(m, n) {
+  if (is.object(m) || is.list(m)) {
+    measured <- measured_call(C_pw_matrix_power, "matrix_power", list(m = m, n = n),
+      c(4L, 1L), c(FALSE, TRUE),
+      c("m.a", "m.b", "m.c", "m.d"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   n <- number(n, 1L)
   check(.Call(C_matrix_power, m, n), "matrix_power")
 }
 
 matrix_power_f32 <- function(m, n) {
+  if (is.object(m) || is.list(m)) {
+    measured <- measured_call(C_pw_matrix_power_f32, "matrix_power_f32", list(m = m, n = n),
+      c(4L, 1L), c(FALSE, TRUE),
+      c("m.a", "m.b", "m.c", "m.d"), list(c("a", "b", "c", "d")))
+    if (!is.null(measured)) return(measured)
+  }
   m <- number(m, 4L)
   n <- number(n, 1L)
   check(.Call(C_matrix_power_f32, m, n), "matrix_power_f32")
 }
 
 mirror_spot_radii <- function(length, curvature_1, curvature_2, wavelength) {
+  if (is.object(length) || is.list(length) || is.object(curvature_1) || is.list(curvature_1) || is.object(curvature_2) || is.list(curvature_2) || is.object(wavelength) || is.list(wavelength)) {
+    measured <- measured_call(C_pw_mirror_spot_radii, "mirror_spot_radii", list(length = length, curvature_1 = curvature_1, curvature_2 = curvature_2, wavelength = wavelength),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE),
+      c("length", "curvature_1", "curvature_2", "wavelength"), list(c("mirror_1"), c("mirror_2")))
+    if (!is.null(measured)) return(measured)
+  }
   length <- number(length, 1L)
   curvature_1 <- number(curvature_1, 1L)
   curvature_2 <- number(curvature_2, 1L)
@@ -631,6 +1280,12 @@ mirror_spot_radii <- function(length, curvature_1, curvature_2, wavelength) {
 }
 
 mirror_spot_radii_f32 <- function(length, curvature_1, curvature_2, wavelength) {
+  if (is.object(length) || is.list(length) || is.object(curvature_1) || is.list(curvature_1) || is.object(curvature_2) || is.list(curvature_2) || is.object(wavelength) || is.list(wavelength)) {
+    measured <- measured_call(C_pw_mirror_spot_radii_f32, "mirror_spot_radii_f32", list(length = length, curvature_1 = curvature_1, curvature_2 = curvature_2, wavelength = wavelength),
+      c(1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE),
+      c("length", "curvature_1", "curvature_2", "wavelength"), list(c("mirror_1"), c("mirror_2")))
+    if (!is.null(measured)) return(measured)
+  }
   length <- number(length, 1L)
   curvature_1 <- number(curvature_1, 1L)
   curvature_2 <- number(curvature_2, 1L)
@@ -639,6 +1294,12 @@ mirror_spot_radii_f32 <- function(length, curvature_1, curvature_2, wavelength) 
 }
 
 mode_matching_distances <- function(waist_in, waist_out, focal_length, wavelength, index) {
+  if (is.object(waist_in) || is.list(waist_in) || is.object(waist_out) || is.list(waist_out) || is.object(focal_length) || is.list(focal_length) || is.object(wavelength) || is.list(wavelength) || is.object(index) || is.list(index)) {
+    measured <- measured_call(C_pw_mode_matching_distances, "mode_matching_distances", list(waist_in = waist_in, waist_out = waist_out, focal_length = focal_length, wavelength = wavelength, index = index),
+      c(1L, 1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("waist_in", "waist_out", "focal_length", "wavelength", "index"), list(c("distance_in"), c("distance_out")))
+    if (!is.null(measured)) return(measured)
+  }
   waist_in <- number(waist_in, 1L)
   waist_out <- number(waist_out, 1L)
   focal_length <- number(focal_length, 1L)
@@ -648,6 +1309,12 @@ mode_matching_distances <- function(waist_in, waist_out, focal_length, wavelengt
 }
 
 mode_matching_distances_f32 <- function(waist_in, waist_out, focal_length, wavelength, index) {
+  if (is.object(waist_in) || is.list(waist_in) || is.object(waist_out) || is.list(waist_out) || is.object(focal_length) || is.list(focal_length) || is.object(wavelength) || is.list(wavelength) || is.object(index) || is.list(index)) {
+    measured <- measured_call(C_pw_mode_matching_distances_f32, "mode_matching_distances_f32", list(waist_in = waist_in, waist_out = waist_out, focal_length = focal_length, wavelength = wavelength, index = index),
+      c(1L, 1L, 1L, 1L, 1L), c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      c("waist_in", "waist_out", "focal_length", "wavelength", "index"), list(c("distance_in"), c("distance_out")))
+    if (!is.null(measured)) return(measured)
+  }
   waist_in <- number(waist_in, 1L)
   waist_out <- number(waist_out, 1L)
   focal_length <- number(focal_length, 1L)
@@ -657,6 +1324,12 @@ mode_matching_distances_f32 <- function(waist_in, waist_out, focal_length, wavel
 }
 
 achromat_powers <- function(power, abbe_1, abbe_2) {
+  if (is.object(power) || is.list(power) || is.object(abbe_1) || is.list(abbe_1) || is.object(abbe_2) || is.list(abbe_2)) {
+    measured <- measured_call(C_pw_achromat_powers, "achromat_powers", list(power = power, abbe_1 = abbe_1, abbe_2 = abbe_2),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("power", "abbe_1", "abbe_2"), list(c("power_1"), c("power_2")))
+    if (!is.null(measured)) return(measured)
+  }
   power <- number(power, 1L)
   abbe_1 <- number(abbe_1, 1L)
   abbe_2 <- number(abbe_2, 1L)
@@ -664,6 +1337,12 @@ achromat_powers <- function(power, abbe_1, abbe_2) {
 }
 
 achromat_powers_f32 <- function(power, abbe_1, abbe_2) {
+  if (is.object(power) || is.list(power) || is.object(abbe_1) || is.list(abbe_1) || is.object(abbe_2) || is.list(abbe_2)) {
+    measured <- measured_call(C_pw_achromat_powers_f32, "achromat_powers_f32", list(power = power, abbe_1 = abbe_1, abbe_2 = abbe_2),
+      c(1L, 1L, 1L), c(FALSE, FALSE, FALSE),
+      c("power", "abbe_1", "abbe_2"), list(c("power_1"), c("power_2")))
+    if (!is.null(measured)) return(measured)
+  }
   power <- number(power, 1L)
   abbe_1 <- number(abbe_1, 1L)
   abbe_2 <- number(abbe_2, 1L)
@@ -671,6 +1350,9 @@ achromat_powers_f32 <- function(power, abbe_1, abbe_2) {
 }
 
 system_seidel <- function(curvatures, indices, gaps, marginal, chief) {
+  if (is.object(curvatures) || is.list(curvatures)) reject_batch(curvatures, "curvatures")
+  if (is.object(indices) || is.list(indices)) reject_batch(indices, "indices")
+  if (is.object(gaps) || is.list(gaps)) reject_batch(gaps, "gaps")
   curvatures <- as.double(curvatures)
   indices <- as.double(indices)
   gaps <- as.double(gaps)
@@ -680,6 +1362,9 @@ system_seidel <- function(curvatures, indices, gaps, marginal, chief) {
 }
 
 system_seidel_f32 <- function(curvatures, indices, gaps, marginal, chief) {
+  if (is.object(curvatures) || is.list(curvatures)) reject_batch(curvatures, "curvatures")
+  if (is.object(indices) || is.list(indices)) reject_batch(indices, "indices")
+  if (is.object(gaps) || is.list(gaps)) reject_batch(gaps, "gaps")
   curvatures <- as.double(curvatures)
   indices <- as.double(indices)
   gaps <- as.double(gaps)
@@ -689,11 +1374,13 @@ system_seidel_f32 <- function(curvatures, indices, gaps, marginal, chief) {
 }
 
 system_matrix <- function(elements) {
+  if (is.object(elements) || is.list(elements)) reject_batch(elements, "elements")
   elements <- as.double(unlist(elements, use.names = FALSE))
   check(.Call(C_system_matrix, elements), "system_matrix")
 }
 
 system_matrix_f32 <- function(elements) {
+  if (is.object(elements) || is.list(elements)) reject_batch(elements, "elements")
   elements <- as.double(unlist(elements, use.names = FALSE))
   check(.Call(C_system_matrix_f32, elements), "system_matrix_f32")
 }
