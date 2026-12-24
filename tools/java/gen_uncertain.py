@@ -83,8 +83,8 @@ def parse() -> list[Row]:
         marker = f"rm_paraxial_{name}_propagate("
         p = re.search(r"^int32_t " + re.escape(marker) + r"([^)]*)\);", text, re.MULTILINE)
         comment = text[: text.index(marker)].rsplit("/* Same", 1)[1]
-        count = int(re.search(r"values\[(\d+)\]", comment).group(1))
-        if p is None or count != len(names):
+        found = re.search(r"values\[(\d+)\]", comment)
+        if p is None or found is None or int(found.group(1)) != len(names):
             raise SystemExit("input count of " + name)
         rows.append((name, names, extra, outputs_of(p.group(1), outs)))
     return rows
@@ -177,8 +177,8 @@ def readme(rows: list[Row]) -> str:
 
     text = re.sub(r"^Not in this language:(.*)$", fix, text, flags=re.MULTILINE)
     old = re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n\n"
-    text = re.sub(old, "", text, flags=re.DOTALL)
-    return text.replace("## Release notes", readme_block(rows) + "## Release notes", 1)
+    heading = "## Release notes"
+    return re.sub(old, "", text, flags=re.DOTALL).replace(heading, readme_block(rows) + heading, 1)
 
 
 def main() -> int:
