@@ -3779,3 +3779,14 @@ warning: called from
 Building rare-status MEX decoder
 Replaying rare-status MEX codes
 Rare-status decoder: 9 codes passed in 1.889 seconds
+Octave replay: 5321 equal rows, 1337 unavailable rows, 6658 total
+Unavailable functions (later work): mode_overlap, mode_matching_distances, system_image, matrix_from_cardinal, round_trip_stability, round_trip_q, round_trip_gouy, rayleigh_range_m2, divergence_half_angle_m2, gouy_phase_hermite_gauss, gouy_phase_laguerre_gauss, achromat_powers, matrix_power, system_seidel
+MATLAB steps: 33 seconds
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-paraxial v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work)
+   Compiling ricemath-paraxial-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/capi)
+    Finished `release` profile [optimized] target(s) in 16.17s
+
+== XLL: cross build with -Werror
