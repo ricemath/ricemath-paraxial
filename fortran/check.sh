@@ -11,4 +11,5 @@ test -f "$root/target/release/libricemath_paraxial_capi.so" || { printf 'fortran
 cd "$root/fortran"
 export LD_LIBRARY_PATH="$root/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export RICEMATH_FIXTURES="$root/tests/fixtures"
-fpm test --flag "-std=f2018 -Wall -Wextra -Werror -fcheck=all" --link-flag "-L$root/target/release"
+# Optional first argument: the name of one test program (for example check_uncertain).
+fpm test ${1:+"$1"} --flag "-std=f2018 -Wall -Wextra -Werror -fcheck=all" --link-flag "-L$root/target/release"

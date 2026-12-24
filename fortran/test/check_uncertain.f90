@@ -149,12 +149,13 @@ contains
   subroutine check_correlation()
     type(measured_result) :: a, b, c
     type(measured) :: w, l, n
-    real(c_double) :: ident(3, 3), linked(3, 3), var
+    real(c_double) :: ident(3, 3), linked(3, 3), var, u3(3)
     integer(c_int32_t) :: st
     integer :: i, j
     w = measured(0.001_c_double, 1.0e-5_c_double)
     l = measured(1.0e-6_c_double, 1.0e-8_c_double)
     n = measured(1.0_c_double, 0.01_c_double)
+    u3 = [w%std_dev, l%std_dev, n%std_dev]
     ident = 0
     do i = 1, 3
       ident(i, i) = 1
@@ -167,8 +168,7 @@ contains
     var = 0
     do i = 1, 3
       do j = 1, 3
-        var = var + c%gradient(i) * c%gradient(j) * [w%std_dev, l%std_dev, n%std_dev](i) &
-            * [w%std_dev, l%std_dev, n%std_dev](j) * linked(i, j)
+        var = var + c%gradient(i) * c%gradient(j) * u3(i) * u3(j) * linked(i, j)
       end do
     end do
     call expect(near(c%std_dev, sqrt(var), 1.0e-12_c_double), 'linked inputs follow the variance formula')
