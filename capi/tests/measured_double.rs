@@ -3,29 +3,31 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+type TestResult = Result<(), Box<dyn core::error::Error>>;
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-fn build_library() {
+fn build_library() -> TestResult {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let built = Command::new(cargo)
         .args(["build", "-p", "ricemath-paraxial-capi", "--offline"])
         .current_dir(root())
-        .output()
-        .unwrap();
+        .output()?;
     assert!(
         built.status.success(),
         "{}",
         String::from_utf8_lossy(&built.stderr)
     );
+    Ok(())
 }
 
 #[test]
-fn c99_measured_double_program_passes() {
-    build_library();
+fn c99_measured_double_program_passes() -> TestResult {
+    build_library()?;
     let dir = std::env::temp_dir().join(format!("rm_measured_double_{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::create_dir_all(&dir)?;
     let bin = dir.join("measured_double");
     let compiled = Command::new("cc")
         .args([
@@ -42,28 +44,28 @@ fn c99_measured_double_program_passes() {
         .arg(root().join("target/debug/libricemath_paraxial_capi.a"))
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&bin)
-        .output()
-        .unwrap();
+        .output()?;
     assert!(
         compiled.status.success(),
         "{}",
         String::from_utf8_lossy(&compiled.stderr)
     );
-    let ran = Command::new(&bin).output().unwrap();
+    let ran = Command::new(&bin).output()?;
     assert!(
         ran.status.success(),
         "{}",
         String::from_utf8_lossy(&ran.stdout)
     );
+    Ok(())
 }
 
 /// Given the optional header, when a C99 program takes the address of every declared `_u` and
 /// `_propagate` function, then all 94 (47 functions, two forms) link.
 #[test]
-fn every_declared_measured_function_links() {
-    build_library();
+fn every_declared_measured_function_links() -> TestResult {
+    build_library()?;
     let header =
-        std::fs::read_to_string(root().join("capi/include/ricemath_paraxial_uncertain.h")).unwrap();
+        std::fs::read_to_string(root().join("capi/include/ricemath_paraxial_uncertain.h"))?;
     let names: Vec<&str> = header
         .lines()
         .filter_map(|l| l.strip_prefix("int32_t "))
@@ -79,9 +81,9 @@ fn every_declared_measured_function_links() {
     }
     source.push_str("  };\n  return p[0] == 0;\n}\n");
     let dir = std::env::temp_dir().join(format!("rm_measured_link_{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::create_dir_all(&dir)?;
     let src = dir.join("link.c");
-    std::fs::write(&src, source).unwrap();
+    std::fs::write(&src, source)?;
     let out = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-I"])
         .arg(root().join("capi/include"))
@@ -89,11 +91,11 @@ fn every_declared_measured_function_links() {
         .arg(root().join("target/debug/libricemath_paraxial_capi.a"))
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(dir.join("link"))
-        .output()
-        .unwrap();
+        .output()?;
     assert!(
         out.status.success(),
         "{}",
         String::from_utf8_lossy(&out.stderr)
     );
+    Ok(())
 }
