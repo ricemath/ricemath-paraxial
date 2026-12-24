@@ -1,0 +1,280 @@
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Text_IO;
+with Fixture_Tables;        use Fixture_Tables;
+with Ricemath_Paraxial;     use Ricemath_Paraxial;
+with Ricemath_Paraxial.Matrix;
+
+--  Standalone checks of the uncertain Ada calls (no AUnit needed).
+--  Given/When/Then scenarios: tests/features/ada_uncertain.feature.
+--  The checks use IEEE floating arithmetic outside SPARK.
+
+procedure Uncertain_Check with SPARK_Mode => Off is
+   Failures : Natural := 0;
+
+   procedure Expect (Condition : Boolean; Label : String) is
+   begin
+      if not Condition then
+         Failures := Failures + 1;
+         Ada.Text_IO.Put_Line ("FAIL: " & Label);
+      end if;
+   end Expect;
+
+   generic
+      type Real is digits <>;
+      Name : String;
+   procedure Run;
+
+   procedure Run is
+      package T is new Real_Types (Real);
+      use T;
+      package M is new Ricemath_Paraxial.Matrix (Real, T);
+      package U renames M.U;
+      Tolerance : constant Real := 1000.0 * Epsilon;
+
+      function Close (A, B : Real) return Boolean
+      is (abs (A - B) <= Tolerance * Real'Max (1.0, abs B));
+
+      function Raises_With (Probe : access procedure; Text : String)
+        return Boolean is
+      begin
+         Probe.all;
+         return False;
+      exception
+         when E : U.Uncertain_Error =>
+            return
+              Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E),
+                                       Text) > 0;
+      end Raises_With;
+
+      --  Scenario 'Plain literals compile without a qualified expression'.
+      procedure Plain_Literals is
+         P  : constant M.Matrix_Results.Result := M.Propagation (0.5);
+         Q  : constant U.Matrix_Output := M.Propagation ((0.5, 0.0));
+         L  : constant M.Matrix_Results.Result := M.Thin_Lens (0.5);
+         LU : constant U.Matrix_Output := M.Thin_Lens ((0.5, 0.0));
+         K  : constant M.Matrix_Results.Result := M.Curved_Mirror (0.25);
+         KU : constant U.Matrix_Output := M.Curved_Mirror ((0.25, 0.0));
+         I  : constant M.Matrix_Results.Result :=
+           M.Curved_Interface (0.1, 1.0, 1.5);
+         IU : constant U.Matrix_Output :=
+           M.Curved_Interface ((0.1, 0.0), (1.0, 0.0), (1.5, 0.0));
+         D  : constant M.Scalar_Results.Result :=
+           M.Determinant ((1.0, 0.5, -0.2, 1.1));
+         DU : constant U.Output :=
+           M.Determinant
+             (((1.0, 0.0), (0.5, 0.0), (-0.2, 0.0), (1.1, 0.0)));
+         C  : constant M.Matrix_Results.Result :=
+           M.Compose ((1.0, 0.5, -0.2, 1.1), (0.9, 0.3, -0.4, 1.2));
+         CU : constant U.Matrix_Output :=
+           M.Compose
+             (((1.0, 0.0), (0.5, 0.0), (-0.2, 0.0), (1.1, 0.0)),
+              ((0.9, 0.0), (0.3, 0.0), (-0.4, 0.0), (1.2, 0.0)));
+      begin
+         Expect (P.Value.B = Q.B.Nominal and Q.B.Std_Dev = 0.0, "propagation");
+         Expect (L.Value.C = LU.C.Nominal and LU.C.Std_Dev = 0.0, "thin_lens");
+         Expect (K.Value.C = KU.C.Nominal, "curved_mirror");
+         Expect
+           (I.Value.C = IU.C.Nominal and I.Value.D = IU.D.Nominal,
+            "curved_interface");
+         Expect (D.Value = DU.Nominal and DU.Std_Dev = 0.0, "determinant");
+         Expect
+           (C.Value.A = CU.A.Nominal
+            and C.Value.B = CU.B.Nominal
+            and C.Value.C = CU.C.Nominal
+            and C.Value.D = CU.D.Nominal
+            and CU.D.Std_Dev = 0.0,
+            "compose");
+      end Plain_Literals;
+
+      --  Scenario 'Ada agrees with the reference table'.
+      procedure Reference is
+         Text  : Unbounded_String :=
+           To_Unbounded_String ("function" & ASCII.HT & "output" & ASCII.HT
+                                & "args" & ASCII.HT & "grad" & ASCII.LF);
+         File  : Ada.Text_IO.File_Type;
+         Data  : Table;
+         Count : Natural := 0;
+      begin
+         Ada.Text_IO.Open
+           (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+         while not Ada.Text_IO.End_Of_File (File) loop
+            Append (Text, Ada.Text_IO.Get_Line (File) & ASCII.LF);
+         end loop;
+         Ada.Text_IO.Close (File);
+         Data := Parse (To_String (Text));
+         for Row in 1 .. Natural (Data.Rows.Length) loop
+            declare
+               F    : constant String := Cell (Data, Row, "function");
+               O    : constant String := Cell (Data, Row, "output");
+               X    : constant Number_Array :=
+                 Numbers (Cell (Data, Row, "args"));
+               G    : constant Number_Array :=
+                 Numbers (Cell (Data, Row, "grad"));
+               Mm   : U.Measured_Array (1 .. X'Length);
+               Got  : U.Real_Array (1 .. G'Length) := [others => 0.0];
+               Seen : Boolean := True;
+               Tol  : constant Long_Float := Long_Float (Tolerance);
+            begin
+               for I in Mm'Range loop
+                  Mm (I) := (Real (X (I)), 0.5);
+               end loop;
+               if F = "determinant" then
+                  Got := M.Determinant ((Mm (1), Mm (2), Mm (3), Mm (4)))
+                           .Gradient;
+               elsif F = "compose" then
+                  declare
+                     R : constant U.Matrix_Output :=
+                       M.Compose
+                         ((Mm (1), Mm (2), Mm (3), Mm (4)),
+                          (Mm (5), Mm (6), Mm (7), Mm (8)));
+                  begin
+                     Got :=
+                       (if O = "a" then R.A.Gradient
+                        elsif O = "b" then R.B.Gradient
+                        elsif O = "c" then R.C.Gradient
+                        else R.D.Gradient);
+                  end;
+               else
+                  Seen := False;
+               end if;
+               if Seen then
+                  Count := Count + 1;
+                  for I in Got'Range loop
+                     Expect
+                       (abs (Long_Float (Got (I)) - G (I))
+                        <= Tol * Long_Float'Max (1.0, abs G (I)),
+                        F & " " & O & " gradient" & I'Image);
+                  end loop;
+               end if;
+            end;
+         end loop;
+         Expect (Count = 10, "reference rows replayed:" & Count'Image);
+      end Reference;
+
+      --  Scenario 'Exact and correlated inputs'.
+      procedure Exact_And_Correlated is
+         A : constant Real := 1.0;
+         Exact : constant U.Output :=
+           M.Determinant
+             (((A, 0.0), (0.5, 0.0), (-0.2, 0.0), (1.1, 0.0)));
+         Ind : constant U.Output :=
+           M.Determinant
+             (((A, 0.1), (0.5, 0.1), (-0.2, 0.1), (1.1, 0.1)));
+         R : U.Correlation (1 .. 4, 1 .. 4) := [others => [others => 0.0]];
+      begin
+         for I in 1 .. 4 loop
+            R (I, I) := 1.0;
+         end loop;
+         R (1, 4) := 1.0;
+         R (4, 1) := 1.0;
+         declare
+            Cor : constant U.Output :=
+              M.Determinant
+                (((A, 0.1), (0.5, 0.1), (-0.2, 0.1), (1.1, 0.1)), R);
+         begin
+            Expect (Exact.Std_Dev = 0.0, "exact inputs give std_dev 0");
+            --  g = (1.1, 0.2, -0.5, 1.0): independent variance 0.0121+...
+            Expect
+              (Close (Ind.Std_Dev * Ind.Std_Dev, 0.0250), "independent");
+            Expect
+              (Close (Cor.Std_Dev * Cor.Std_Dev, 0.0470), "correlated");
+         end;
+      end Exact_And_Correlated;
+
+      --  Scenario 'Near limit gives a result and a note'.
+      procedure Near_Limit is
+         R : constant U.Matrix_Output :=
+           M.Curved_Interface ((0.1, 0.01), (1.0, 0.1), (1.5, 0.8));
+         Q : constant U.Matrix_Output :=
+           M.Curved_Interface ((0.1, 0.01), (1.0, 0.1), (1.5, 0.1));
+      begin
+         Expect (U.Image (R.C.Note) = "near_limit: index_after",
+                 "near_limit names the input: " & U.Image (R.C.Note));
+         Expect (R.C.Std_Dev > 0.0, "near_limit gives the full result");
+         Expect (U.Image (Q.C.Note) = "", "no note away from the limit");
+      end Near_Limit;
+
+      --  Scenario 'Errors name the reason'.
+      procedure Bad_Std_Dev;
+      procedure Bad_Std_Dev is
+         Dummy : constant U.Matrix_Output := M.Propagation ((0.5, -1.0));
+      begin
+         pragma Unreferenced (Dummy);
+      end Bad_Std_Dev;
+      procedure Nan_Std_Dev;
+      procedure Nan_Std_Dev is
+         Dummy : constant U.Matrix_Output := M.Propagation ((0.5, NaN));
+      begin
+         pragma Unreferenced (Dummy);
+      end Nan_Std_Dev;
+      procedure Inf_Std_Dev;
+      procedure Inf_Std_Dev is
+         Dummy : constant U.Matrix_Output := M.Propagation ((0.5, Infinity));
+      begin
+         pragma Unreferenced (Dummy);
+      end Inf_Std_Dev;
+      procedure Bad_Nominal;
+      procedure Bad_Nominal is
+         Dummy : constant U.Matrix_Output :=
+           M.Curved_Interface ((0.1, 0.0), (0.0, 0.0), (1.5, 0.0));
+      begin
+         pragma Unreferenced (Dummy);
+      end Bad_Nominal;
+      procedure Pole;
+      procedure Pole is
+         Dummy : constant U.Matrix_Output := M.Thin_Lens ((0.1, 0.2));
+      begin
+         pragma Unreferenced (Dummy);
+      end Pole;
+      procedure Bad_Correlation;
+      procedure Bad_Correlation is
+         R     : constant U.Correlation (1 .. 1, 1 .. 1) := [[0.5]];
+         Dummy : constant U.Matrix_Output := M.Propagation ((0.5, 0.1), R);
+      begin
+         pragma Unreferenced (Dummy);
+      end Bad_Correlation;
+      procedure Read_Unavailable;
+      procedure Read_Unavailable is
+         N     : U.Note_Value := (U.Unavailable, 6, [others => ' ']);
+         O     : U.Output (0);
+         Dummy : Real;
+      begin
+         N.Text (1 .. 6) := "pole 0";
+         O := (0, 1.0, 0.0, [], N);
+         Dummy := U.Value (O);
+         pragma Unreferenced (Dummy);
+      end Read_Unavailable;
+      procedure Errors is
+      begin
+         Expect (Raises_With (Bad_Std_Dev'Access, "std_dev"), "negative");
+         Expect (Raises_With (Nan_Std_Dev'Access, "std_dev"), "nan");
+         Expect (Raises_With (Inf_Std_Dev'Access, "std_dev"), "inf");
+         Expect (Raises_With (Bad_Nominal'Access, "index_before"), "range");
+         Expect (Raises_With (Pole'Access, "pole"), "pole");
+         Expect
+           (Raises_With (Bad_Correlation'Access, "correlation"), "corr");
+         Expect
+           (Raises_With (Read_Unavailable'Access, "no value"), "unavailable");
+      end Errors;
+   begin
+      Plain_Literals;
+      Reference;
+      Exact_And_Correlated;
+      Near_Limit;
+      Errors;
+      Ada.Text_IO.Put_Line (Name & " done");
+   end Run;
+
+   procedure Run_Float is new Run (Float, "Float");
+   procedure Run_Long is new Run (Long_Float, "Long_Float");
+begin
+   Run_Float;
+   Run_Long;
+   if Failures > 0 then
+      Ada.Text_IO.Put_Line ("UNCERTAIN CHECK FAILED");
+      raise Program_Error;
+   end if;
+   Ada.Text_IO.Put_Line ("UNCERTAIN CHECK OK");
+end Uncertain_Check;
