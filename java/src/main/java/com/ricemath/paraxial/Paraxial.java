@@ -1545,4 +1545,663 @@ public final class Paraxial {
             return Codec.unpack(out, RayMatrixF32.class);
         }
     }
+    // overloads for Measured begin (tools/java/gen_uncertain.py)
+    /**
+     * Calls propagation with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param distance the input distance
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated propagation(Measured distance) {
+        return ParaxialUncertain.propagationPropagate(new double[] {distance.value()},
+                new double[] {distance.stdDev()}, null);
+    }
+    /**
+     * Calls thinLens with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param focalLength the input focal_length
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated thinLens(Measured focalLength) {
+        return ParaxialUncertain.thinLensPropagate(new double[] {focalLength.value()},
+                new double[] {focalLength.stdDev()}, null);
+    }
+    /**
+     * Calls curvedMirror with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param curvature the input curvature
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated curvedMirror(Measured curvature) {
+        return ParaxialUncertain.curvedMirrorPropagate(new double[] {curvature.value()},
+                new double[] {curvature.stdDev()}, null);
+    }
+    /**
+     * Calls curvedInterface with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param curvature the input curvature
+     * @param indexBefore the input index_before
+     * @param indexAfter the input index_after
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated curvedInterface(Measured curvature, Measured indexBefore, Measured indexAfter) {
+        return ParaxialUncertain.curvedInterfacePropagate(new double[] {curvature.value(), indexBefore.value(), indexAfter.value()},
+                new double[] {curvature.stdDev(), indexBefore.stdDev(), indexAfter.stdDev()}, null);
+    }
+    /**
+     * Calls grinMedium with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param length the input length
+     * @param gradient the input gradient
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated grinMedium(Measured length, Measured gradient) {
+        return ParaxialUncertain.grinMediumPropagate(new double[] {length.value(), gradient.value()},
+                new double[] {length.stdDev(), gradient.stdDev()}, null);
+    }
+    /**
+     * Calls realTransfer with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param distance the input distance
+     * @param rayHeight the input ray.height
+     * @param raySlope the input ray.slope
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated realTransfer(Measured distance, Measured rayHeight, Measured raySlope) {
+        return ParaxialUncertain.realTransferPropagate(new double[] {distance.value(), rayHeight.value(), raySlope.value()},
+                new double[] {distance.stdDev(), rayHeight.stdDev(), raySlope.stdDev()}, null);
+    }
+    /**
+     * Calls realRefract with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param curvature the input curvature
+     * @param indexBefore the input index_before
+     * @param indexAfter the input index_after
+     * @param rayHeight the input ray.height
+     * @param raySlope the input ray.slope
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated realRefract(Measured curvature, Measured indexBefore, Measured indexAfter, Measured rayHeight, Measured raySlope) {
+        return ParaxialUncertain.realRefractPropagate(new double[] {curvature.value(), indexBefore.value(), indexAfter.value(), rayHeight.value(), raySlope.value()},
+                new double[] {curvature.stdDev(), indexBefore.stdDev(), indexAfter.stdDev(), rayHeight.stdDev(), raySlope.stdDev()}, null);
+    }
+    /**
+     * Calls rayleighRange with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param waistRadius the input waist_radius
+     * @param wavelength the input wavelength
+     * @param index the input index
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated rayleighRange(Measured waistRadius, Measured wavelength, Measured index) {
+        return ParaxialUncertain.rayleighRangePropagate(new double[] {waistRadius.value(), wavelength.value(), index.value()},
+                new double[] {waistRadius.stdDev(), wavelength.stdDev(), index.stdDev()}, null);
+    }
+    /**
+     * Calls beamRadius with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param waistRadius the input waist_radius
+     * @param rayleighRange the input rayleigh_range
+     * @param z the input z
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated beamRadius(Measured waistRadius, Measured rayleighRange, Measured z) {
+        return ParaxialUncertain.beamRadiusPropagate(new double[] {waistRadius.value(), rayleighRange.value(), z.value()},
+                new double[] {waistRadius.stdDev(), rayleighRange.stdDev(), z.stdDev()}, null);
+    }
+    /**
+     * Calls wavefrontCurvature with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param rayleighRange the input rayleigh_range
+     * @param z the input z
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated wavefrontCurvature(Measured rayleighRange, Measured z) {
+        return ParaxialUncertain.wavefrontCurvaturePropagate(new double[] {rayleighRange.value(), z.value()},
+                new double[] {rayleighRange.stdDev(), z.stdDev()}, null);
+    }
+    /**
+     * Calls gouyPhase with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param rayleighRange the input rayleigh_range
+     * @param z the input z
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated gouyPhase(Measured rayleighRange, Measured z) {
+        return ParaxialUncertain.gouyPhasePropagate(new double[] {rayleighRange.value(), z.value()},
+                new double[] {rayleighRange.stdDev(), z.stdDev()}, null);
+    }
+    /**
+     * Calls divergenceHalfAngle with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param waistRadius the input waist_radius
+     * @param wavelength the input wavelength
+     * @param index the input index
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated divergenceHalfAngle(Measured waistRadius, Measured wavelength, Measured index) {
+        return ParaxialUncertain.divergenceHalfAnglePropagate(new double[] {waistRadius.value(), wavelength.value(), index.value()},
+                new double[] {waistRadius.stdDev(), wavelength.stdDev(), index.stdDev()}, null);
+    }
+    /**
+     * Calls waistFromBeam with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param beamRadius the input beam_radius
+     * @param curvature the input curvature
+     * @param wavelength the input wavelength
+     * @param index the input index
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated waistFromBeam(Measured beamRadius, Measured curvature, Measured wavelength, Measured index) {
+        return ParaxialUncertain.waistFromBeamPropagate(new double[] {beamRadius.value(), curvature.value(), wavelength.value(), index.value()},
+                new double[] {beamRadius.stdDev(), curvature.stdDev(), wavelength.stdDev(), index.stdDev()}, null);
+    }
+    /**
+     * Calls rayleighRangeM2 with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param waistRadius the input waist_radius
+     * @param wavelength the input wavelength
+     * @param index the input index
+     * @param m2 the input m2
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated rayleighRangeM2(Measured waistRadius, Measured wavelength, Measured index, Measured m2) {
+        return ParaxialUncertain.rayleighRangeM2Propagate(new double[] {waistRadius.value(), wavelength.value(), index.value(), m2.value()},
+                new double[] {waistRadius.stdDev(), wavelength.stdDev(), index.stdDev(), m2.stdDev()}, null);
+    }
+    /**
+     * Calls divergenceHalfAngleM2 with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param waistRadius the input waist_radius
+     * @param wavelength the input wavelength
+     * @param index the input index
+     * @param m2 the input m2
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated divergenceHalfAngleM2(Measured waistRadius, Measured wavelength, Measured index, Measured m2) {
+        return ParaxialUncertain.divergenceHalfAngleM2Propagate(new double[] {waistRadius.value(), wavelength.value(), index.value(), m2.value()},
+                new double[] {waistRadius.stdDev(), wavelength.stdDev(), index.stdDev(), m2.stdDev()}, null);
+    }
+    /**
+     * Calls gouyPhaseHermiteGauss with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param rayleighRange the input rayleigh_range
+     * @param z the input z
+     * @param m an exact integer input
+     * @param n an exact integer input
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated gouyPhaseHermiteGauss(Measured rayleighRange, Measured z, int m, int n) {
+        return ParaxialUncertain.gouyPhaseHermiteGaussPropagate(new double[] {rayleighRange.value(), z.value()},
+                new double[] {rayleighRange.stdDev(), z.stdDev()}, null, m, n);
+    }
+    /**
+     * Calls gouyPhaseLaguerreGauss with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param rayleighRange the input rayleigh_range
+     * @param z the input z
+     * @param p an exact integer input
+     * @param l an exact integer input
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated gouyPhaseLaguerreGauss(Measured rayleighRange, Measured z, int p, int l) {
+        return ParaxialUncertain.gouyPhaseLaguerreGaussPropagate(new double[] {rayleighRange.value(), z.value()},
+                new double[] {rayleighRange.stdDev(), z.stdDev()}, null, p, l);
+    }
+    /**
+     * Calls waistAfterSystem with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param mA the input m.a
+     * @param mB the input m.b
+     * @param mC the input m.c
+     * @param mD the input m.d
+     * @param waistRadius the input waist.radius
+     * @param waistPosition the input waist.position
+     * @param wavelength the input wavelength
+     * @param indexIn the input index_in
+     * @param indexOut the input index_out
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated waistAfterSystem(Measured mA, Measured mB, Measured mC, Measured mD, Measured waistRadius, Measured waistPosition, Measured wavelength, Measured indexIn, Measured indexOut) {
+        return ParaxialUncertain.waistAfterSystemPropagate(new double[] {mA.value(), mB.value(), mC.value(), mD.value(), waistRadius.value(), waistPosition.value(), wavelength.value(), indexIn.value(), indexOut.value()},
+                new double[] {mA.stdDev(), mB.stdDev(), mC.stdDev(), mD.stdDev(), waistRadius.stdDev(), waistPosition.stdDev(), wavelength.stdDev(), indexIn.stdDev(), indexOut.stdDev()}, null);
+    }
+    /**
+     * Calls modeMatchingDistances with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param waistIn the input waist_in
+     * @param waistOut the input waist_out
+     * @param focalLength the input focal_length
+     * @param wavelength the input wavelength
+     * @param index the input index
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated modeMatchingDistances(Measured waistIn, Measured waistOut, Measured focalLength, Measured wavelength, Measured index) {
+        return ParaxialUncertain.modeMatchingDistancesPropagate(new double[] {waistIn.value(), waistOut.value(), focalLength.value(), wavelength.value(), index.value()},
+                new double[] {waistIn.stdDev(), waistOut.stdDev(), focalLength.stdDev(), wavelength.stdDev(), index.stdDev()}, null);
+    }
+    /**
+     * Calls systemImage with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param mA the input m.a
+     * @param mB the input m.b
+     * @param mC the input m.c
+     * @param mD the input m.d
+     * @param objectDistance the input object_distance
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated systemImage(Measured mA, Measured mB, Measured mC, Measured mD, Measured objectDistance) {
+        return ParaxialUncertain.systemImagePropagate(new double[] {mA.value(), mB.value(), mC.value(), mD.value(), objectDistance.value()},
+                new double[] {mA.stdDev(), mB.stdDev(), mC.stdDev(), mD.stdDev(), objectDistance.stdDev()}, null);
+    }
+    /**
+     * Calls cardinalPoints with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param mA the input m.a
+     * @param mB the input m.b
+     * @param mC the input m.c
+     * @param mD the input m.d
+     * @param indexIn the input index_in
+     * @param indexOut the input index_out
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated cardinalPoints(Measured mA, Measured mB, Measured mC, Measured mD, Measured indexIn, Measured indexOut) {
+        return ParaxialUncertain.cardinalPointsPropagate(new double[] {mA.value(), mB.value(), mC.value(), mD.value(), indexIn.value(), indexOut.value()},
+                new double[] {mA.stdDev(), mB.stdDev(), mC.stdDev(), mD.stdDev(), indexIn.stdDev(), indexOut.stdDev()}, null);
+    }
+    /**
+     * Calls matrixFromCardinal with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param power the input power
+     * @param frontPrincipalPoint the input front_principal_point
+     * @param backPrincipalPoint the input back_principal_point
+     * @param indexIn the input index_in
+     * @param indexOut the input index_out
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated matrixFromCardinal(Measured power, Measured frontPrincipalPoint, Measured backPrincipalPoint, Measured indexIn, Measured indexOut) {
+        return ParaxialUncertain.matrixFromCardinalPropagate(new double[] {power.value(), frontPrincipalPoint.value(), backPrincipalPoint.value(), indexIn.value(), indexOut.value()},
+                new double[] {power.stdDev(), frontPrincipalPoint.stdDev(), backPrincipalPoint.stdDev(), indexIn.stdDev(), indexOut.stdDev()}, null);
+    }
+    /**
+     * Calls gParameter with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param length the input length
+     * @param curvature the input curvature
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated gParameter(Measured length, Measured curvature) {
+        return ParaxialUncertain.gParameterPropagate(new double[] {length.value(), curvature.value()},
+                new double[] {length.stdDev(), curvature.stdDev()}, null);
+    }
+    /**
+     * Calls gouyPhaseOnePass with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param length the input length
+     * @param curvature1 the input curvature_1
+     * @param curvature2 the input curvature_2
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated gouyPhaseOnePass(Measured length, Measured curvature1, Measured curvature2) {
+        return ParaxialUncertain.gouyPhaseOnePassPropagate(new double[] {length.value(), curvature1.value(), curvature2.value()},
+                new double[] {length.stdDev(), curvature1.stdDev(), curvature2.stdDev()}, null);
+    }
+    /**
+     * Calls cavityWaist with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param length the input length
+     * @param curvature1 the input curvature_1
+     * @param curvature2 the input curvature_2
+     * @param wavelength the input wavelength
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated cavityWaist(Measured length, Measured curvature1, Measured curvature2, Measured wavelength) {
+        return ParaxialUncertain.cavityWaistPropagate(new double[] {length.value(), curvature1.value(), curvature2.value(), wavelength.value()},
+                new double[] {length.stdDev(), curvature1.stdDev(), curvature2.stdDev(), wavelength.stdDev()}, null);
+    }
+    /**
+     * Calls mirrorSpotRadii with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param length the input length
+     * @param curvature1 the input curvature_1
+     * @param curvature2 the input curvature_2
+     * @param wavelength the input wavelength
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated mirrorSpotRadii(Measured length, Measured curvature1, Measured curvature2, Measured wavelength) {
+        return ParaxialUncertain.mirrorSpotRadiiPropagate(new double[] {length.value(), curvature1.value(), curvature2.value(), wavelength.value()},
+                new double[] {length.stdDev(), curvature1.stdDev(), curvature2.stdDev(), wavelength.stdDev()}, null);
+    }
+    /**
+     * Calls thickLensMatrix with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param curvature1 the input curvature_1
+     * @param curvature2 the input curvature_2
+     * @param thickness the input thickness
+     * @param lensIndex the input lens_index
+     * @param mediumIndex the input medium_index
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated thickLensMatrix(Measured curvature1, Measured curvature2, Measured thickness, Measured lensIndex, Measured mediumIndex) {
+        return ParaxialUncertain.thickLensMatrixPropagate(new double[] {curvature1.value(), curvature2.value(), thickness.value(), lensIndex.value(), mediumIndex.value()},
+                new double[] {curvature1.stdDev(), curvature2.stdDev(), thickness.stdDev(), lensIndex.stdDev(), mediumIndex.stdDev()}, null);
+    }
+    /**
+     * Calls thickLensFocalLength with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param curvature1 the input curvature_1
+     * @param curvature2 the input curvature_2
+     * @param thickness the input thickness
+     * @param lensIndex the input lens_index
+     * @param mediumIndex the input medium_index
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated thickLensFocalLength(Measured curvature1, Measured curvature2, Measured thickness, Measured lensIndex, Measured mediumIndex) {
+        return ParaxialUncertain.thickLensFocalLengthPropagate(new double[] {curvature1.value(), curvature2.value(), thickness.value(), lensIndex.value(), mediumIndex.value()},
+                new double[] {curvature1.stdDev(), curvature2.stdDev(), thickness.stdDev(), lensIndex.stdDev(), mediumIndex.stdDev()}, null);
+    }
+    /**
+     * Calls thinLensImage with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param focalLength the input focal_length
+     * @param objectDistance the input object_distance
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated thinLensImage(Measured focalLength, Measured objectDistance) {
+        return ParaxialUncertain.thinLensImagePropagate(new double[] {focalLength.value(), objectDistance.value()},
+                new double[] {focalLength.stdDev(), objectDistance.stdDev()}, null);
+    }
+    /**
+     * Calls abbeNumber with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param indexD the input index_d
+     * @param indexF the input index_f
+     * @param indexC the input index_c
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated abbeNumber(Measured indexD, Measured indexF, Measured indexC) {
+        return ParaxialUncertain.abbeNumberPropagate(new double[] {indexD.value(), indexF.value(), indexC.value()},
+                new double[] {indexD.stdDev(), indexF.stdDev(), indexC.stdDev()}, null);
+    }
+    /**
+     * Calls partialDispersion with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param indexShort the input index_short
+     * @param indexLong the input index_long
+     * @param indexF the input index_f
+     * @param indexC the input index_c
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated partialDispersion(Measured indexShort, Measured indexLong, Measured indexF, Measured indexC) {
+        return ParaxialUncertain.partialDispersionPropagate(new double[] {indexShort.value(), indexLong.value(), indexF.value(), indexC.value()},
+                new double[] {indexShort.stdDev(), indexLong.stdDev(), indexF.stdDev(), indexC.stdDev()}, null);
+    }
+    /**
+     * Calls axialColour with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param focalLength the input focal_length
+     * @param abbe the input abbe
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated axialColour(Measured focalLength, Measured abbe) {
+        return ParaxialUncertain.axialColourPropagate(new double[] {focalLength.value(), abbe.value()},
+                new double[] {focalLength.stdDev(), abbe.stdDev()}, null);
+    }
+    /**
+     * Calls achromatPowers with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param power the input power
+     * @param abbe1 the input abbe_1
+     * @param abbe2 the input abbe_2
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated achromatPowers(Measured power, Measured abbe1, Measured abbe2) {
+        return ParaxialUncertain.achromatPowersPropagate(new double[] {power.value(), abbe1.value(), abbe2.value()},
+                new double[] {power.stdDev(), abbe1.stdDev(), abbe2.stdDev()}, null);
+    }
+    /**
+     * Calls secondarySpectrum with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param focalLength the input focal_length
+     * @param partial1 the input partial_1
+     * @param abbe1 the input abbe_1
+     * @param partial2 the input partial_2
+     * @param abbe2 the input abbe_2
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated secondarySpectrum(Measured focalLength, Measured partial1, Measured abbe1, Measured partial2, Measured abbe2) {
+        return ParaxialUncertain.secondarySpectrumPropagate(new double[] {focalLength.value(), partial1.value(), abbe1.value(), partial2.value(), abbe2.value()},
+                new double[] {focalLength.stdDev(), partial1.stdDev(), abbe1.stdDev(), partial2.stdDev(), abbe2.stdDev()}, null);
+    }
+    /**
+     * Calls surfaceSeidel with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param curvature the input curvature
+     * @param indexBefore the input index_before
+     * @param indexAfter the input index_after
+     * @param marginalHeight the input marginal.height
+     * @param marginalSlope the input marginal.slope
+     * @param chiefHeight the input chief.height
+     * @param chiefSlope the input chief.slope
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated surfaceSeidel(Measured curvature, Measured indexBefore, Measured indexAfter, Measured marginalHeight, Measured marginalSlope, Measured chiefHeight, Measured chiefSlope) {
+        return ParaxialUncertain.surfaceSeidelPropagate(new double[] {curvature.value(), indexBefore.value(), indexAfter.value(), marginalHeight.value(), marginalSlope.value(), chiefHeight.value(), chiefSlope.value()},
+                new double[] {curvature.stdDev(), indexBefore.stdDev(), indexAfter.stdDev(), marginalHeight.stdDev(), marginalSlope.stdDev(), chiefHeight.stdDev(), chiefSlope.stdDev()}, null);
+    }
+    /**
+     * Calls stopShiftSeidel with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param sumsSpherical the input sums.spherical
+     * @param sumsComa the input sums.coma
+     * @param sumsAstigmatism the input sums.astigmatism
+     * @param sumsPetzval the input sums.petzval
+     * @param sumsDistortion the input sums.distortion
+     * @param e the input e
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated stopShiftSeidel(Measured sumsSpherical, Measured sumsComa, Measured sumsAstigmatism, Measured sumsPetzval, Measured sumsDistortion, Measured e) {
+        return ParaxialUncertain.stopShiftSeidelPropagate(new double[] {sumsSpherical.value(), sumsComa.value(), sumsAstigmatism.value(), sumsPetzval.value(), sumsDistortion.value(), e.value()},
+                new double[] {sumsSpherical.stdDev(), sumsComa.stdDev(), sumsAstigmatism.stdDev(), sumsPetzval.stdDev(), sumsDistortion.stdDev(), e.stdDev()}, null);
+    }
+    /**
+     * Calls thinLensSeidel with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param power the input power
+     * @param lensIndex the input lens_index
+     * @param shape the input shape
+     * @param position the input position
+     * @param height the input height
+     * @param lagrange the input lagrange
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated thinLensSeidel(Measured power, Measured lensIndex, Measured shape, Measured position, Measured height, Measured lagrange) {
+        return ParaxialUncertain.thinLensSeidelPropagate(new double[] {power.value(), lensIndex.value(), shape.value(), position.value(), height.value(), lagrange.value()},
+                new double[] {power.stdDev(), lensIndex.stdDev(), shape.stdDev(), position.stdDev(), height.stdDev(), lagrange.stdDev()}, null);
+    }
+    /**
+     * Calls bestFormShape with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param lensIndex the input lens_index
+     * @param position the input position
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated bestFormShape(Measured lensIndex, Measured position) {
+        return ParaxialUncertain.bestFormShapePropagate(new double[] {lensIndex.value(), position.value()},
+                new double[] {lensIndex.stdDev(), position.stdDev()}, null);
+    }
+    /**
+     * Calls compose with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param secondA the input second.a
+     * @param secondB the input second.b
+     * @param secondC the input second.c
+     * @param secondD the input second.d
+     * @param firstA the input first.a
+     * @param firstB the input first.b
+     * @param firstC the input first.c
+     * @param firstD the input first.d
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated compose(Measured secondA, Measured secondB, Measured secondC, Measured secondD, Measured firstA, Measured firstB, Measured firstC, Measured firstD) {
+        return ParaxialUncertain.composePropagate(new double[] {secondA.value(), secondB.value(), secondC.value(), secondD.value(), firstA.value(), firstB.value(), firstC.value(), firstD.value()},
+                new double[] {secondA.stdDev(), secondB.stdDev(), secondC.stdDev(), secondD.stdDev(), firstA.stdDev(), firstB.stdDev(), firstC.stdDev(), firstD.stdDev()}, null);
+    }
+    /**
+     * Calls traceRay with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param mA the input m.a
+     * @param mB the input m.b
+     * @param mC the input m.c
+     * @param mD the input m.d
+     * @param rayHeight the input ray.height
+     * @param raySlope the input ray.slope
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated traceRay(Measured mA, Measured mB, Measured mC, Measured mD, Measured rayHeight, Measured raySlope) {
+        return ParaxialUncertain.traceRayPropagate(new double[] {mA.value(), mB.value(), mC.value(), mD.value(), rayHeight.value(), raySlope.value()},
+                new double[] {mA.stdDev(), mB.stdDev(), mC.stdDev(), mD.stdDev(), rayHeight.stdDev(), raySlope.stdDev()}, null);
+    }
+    /**
+     * Calls determinant with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param mA the input m.a
+     * @param mB the input m.b
+     * @param mC the input m.c
+     * @param mD the input m.d
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated determinant(Measured mA, Measured mB, Measured mC, Measured mD) {
+        return ParaxialUncertain.determinantPropagate(new double[] {mA.value(), mB.value(), mC.value(), mD.value()},
+                new double[] {mA.stdDev(), mB.stdDev(), mC.stdDev(), mD.stdDev()}, null);
+    }
+    /**
+     * Calls matrixPower with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param mA the input m.a
+     * @param mB the input m.b
+     * @param mC the input m.c
+     * @param mD the input m.d
+     * @param n an exact integer input
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated matrixPower(Measured mA, Measured mB, Measured mC, Measured mD, int n) {
+        return ParaxialUncertain.matrixPowerPropagate(new double[] {mA.value(), mB.value(), mC.value(), mD.value()},
+                new double[] {mA.stdDev(), mB.stdDev(), mC.stdDev(), mD.stdDev()}, null, n);
+    }
+    /**
+     * Calls transformQ with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param mA the input m.a
+     * @param mB the input m.b
+     * @param mC the input m.c
+     * @param mD the input m.d
+     * @param qRe the input q.re
+     * @param qIm the input q.im
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated transformQ(Measured mA, Measured mB, Measured mC, Measured mD, Measured qRe, Measured qIm) {
+        return ParaxialUncertain.transformQPropagate(new double[] {mA.value(), mB.value(), mC.value(), mD.value(), qRe.value(), qIm.value()},
+                new double[] {mA.stdDev(), mB.stdDev(), mC.stdDev(), mD.stdDev(), qRe.stdDev(), qIm.stdDev()}, null);
+    }
+    /**
+     * Calls modeOverlap with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param q1Re the input q1.re
+     * @param q1Im the input q1.im
+     * @param q2Re the input q2.re
+     * @param q2Im the input q2.im
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated modeOverlap(Measured q1Re, Measured q1Im, Measured q2Re, Measured q2Im) {
+        return ParaxialUncertain.modeOverlapPropagate(new double[] {q1Re.value(), q1Im.value(), q2Re.value(), q2Im.value()},
+                new double[] {q1Re.stdDev(), q1Im.stdDev(), q2Re.stdDev(), q2Im.stdDev()}, null);
+    }
+    /**
+     * Calls roundTripQ with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param mA the input m.a
+     * @param mB the input m.b
+     * @param mC the input m.c
+     * @param mD the input m.d
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated roundTripQ(Measured mA, Measured mB, Measured mC, Measured mD) {
+        return ParaxialUncertain.roundTripQPropagate(new double[] {mA.value(), mB.value(), mC.value(), mD.value()},
+                new double[] {mA.stdDev(), mB.stdDev(), mC.stdDev(), mD.stdDev()}, null);
+    }
+    /**
+     * Calls roundTripGouy with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param mA the input m.a
+     * @param mB the input m.b
+     * @param mC the input m.c
+     * @param mD the input m.d
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated roundTripGouy(Measured mA, Measured mB, Measured mC, Measured mD) {
+        return ParaxialUncertain.roundTripGouyPropagate(new double[] {mA.value(), mB.value(), mC.value(), mD.value()},
+                new double[] {mA.stdDev(), mB.stdDev(), mC.stdDev(), mD.stdDev()}, null);
+    }
+    /**
+     * Calls roundTripStability with numbers that have an uncertainty, in the order of the plain method.
+     * Use {@link Measured#exact(double)} for an exact input.
+     *
+     * @param mA the input m.a
+     * @param mB the input m.b
+     * @param mC the input m.c
+     * @param mD the input m.d
+     * @return the outputs with standard deviations, the gradient and the warnings
+     */
+    public static Propagated roundTripStability(Measured mA, Measured mB, Measured mC, Measured mD) {
+        return ParaxialUncertain.roundTripStabilityPropagate(new double[] {mA.value(), mB.value(), mC.value(), mD.value()},
+                new double[] {mA.stdDev(), mB.stdDev(), mC.stdDev(), mD.stdDev()}, null);
+    }
+    // overloads for Measured end
 }

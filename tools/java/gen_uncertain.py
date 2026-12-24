@@ -13,6 +13,9 @@ HEADER = ROOT / "capi/include/ricemath_paraxial_uncertain.h"
 JAVA = ROOT / "java/src/main/java/com/ricemath/paraxial/ParaxialUncertain.java"
 README = ROOT / "java/README.md"
 PAGES = ROOT / "docs/pages/functions.md"
+PLAIN = ROOT / "java/src/main/java/com/ricemath/paraxial/Paraxial.java"
+OV_BEGIN = "    // overloads for Measured begin (tools/java/gen_uncertain.py)"
+OV_END = "    // overloads for Measured end"
 BEGIN = "<!-- propagate sections begin (tools/java/gen_uncertain.py) -->"
 END = "<!-- propagate sections end -->"
 SIG = "double[] values, double[] stdDevs, double[][] correlation"
@@ -130,6 +133,49 @@ def java(rows: list[Row]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def param(name: str) -> str:
+    """Give the Java parameter name of an input name such as ray.height."""
+    return camel(name.replace(".", "_"))
+
+
+def overloads(rows: list[Row]) -> str:
+    """Give the Java overloads of the plain methods that take Measured arguments."""
+    lines = [OV_BEGIN]
+    for name, ins, extra, _outs in rows:
+        method = camel(name)
+        args = [f"Measured {param(i)}" for i in ins] + [f"int {camel(e)}" for e in extra]
+        vals = ", ".join(f"{param(i)}.value()" for i in ins)
+        devs = ", ".join(f"{param(i)}.stdDev()" for i in ins)
+        tail = "".join(", " + camel(e) for e in extra)
+        doc = f"     * Calls {method} with numbers that have an uncertainty,"
+        doc += " in the order of the plain method."
+        lines += [
+            "    /**",
+            doc,
+            "     * Use {@link Measured#exact(double)} for an exact input.",
+            "     *",
+            *[f"     * @param {param(i)} the input {i}" for i in ins],
+            *[f"     * @param {camel(e)} an exact integer input" for e in extra],
+            "     * @return the outputs with standard deviations, the gradient and the warnings",
+            "     */",
+            f"    public static Propagated {method}({', '.join(args)}) {{",
+            f"        return ParaxialUncertain.{method}Propagate(new double[] {{{vals}}},",
+            f"                new double[] {{{devs}}}, null{tail});",
+            "    }",
+        ]
+    lines.append(OV_END)
+    return "\n".join(lines) + "\n"
+
+
+def plain(rows: list[Row]) -> str:
+    """Give Paraxial.java with the generated overloads before the last brace."""
+    text = PLAIN.read_text(encoding="utf-8")
+    block = re.escape(OV_BEGIN) + r".*?" + re.escape(OV_END) + r"\n"
+    text = re.sub(block, "", text, flags=re.DOTALL)
+    end = text.rstrip().rfind("}")
+    return text[:end].rstrip("\n") + "\n" + overloads(rows) + "}\n"
+
+
 def plain_words(page: str, name: str) -> str:
     """Give the In plain words paragraph of a function of functions.md."""
     pattern = r"^### " + re.escape(name) + r"\n\n(\*\*In plain words:\*\*.*?)\n\n"
@@ -184,7 +230,7 @@ def readme(rows: list[Row]) -> str:
 def main() -> int:
     """Write the files, or compare them with --check."""
     rows = parse()
-    new = {JAVA: java(rows), README: readme(rows)}
+    new = {JAVA: java(rows), README: readme(rows), PLAIN: plain(rows)}
     bad = 0
     for path, text in new.items():
         if "--check" in sys.argv:

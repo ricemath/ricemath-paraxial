@@ -245,22 +245,27 @@ test('Given a failing cargo, when the crates.io check runs, then it fails', () =
   assert.match(result.stderr, /gate: ERROR: .*cargo package --list failed/);
 });
 
-// The organisation token is allowed in one place only: the env of the cargo publish step.
+// No stored secret: the crates.io token comes only from the short-lived token of the auth step,
+// in the env of the one cargo publish step.
 function checkReleaseToken(text) {
-  assert.doesNotMatch(text, /id-token|crates-io-auth-action/);
-  assert.equal(text.split('secrets.').length, 2, 'secrets. occurs exactly once');
+  assert.doesNotMatch(text, /secrets\./);
+  assert.equal(text.split('CARGO_REGISTRY_TOKEN').length, 2, 'CARGO_REGISTRY_TOKEN occurs exactly once');
   const publish = text.split(/^ {2}publish-crate:\n/m)[1];
   assert.ok(publish, 'publish-crate job exists');
   assert.match(
     publish,
-    /^ {8}if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/m,
+    /^ {6}- name: Get a short-lived crates\.io token\n {8}id: auth\n/m,
+  );
+  assert.match(
+    publish,
+    /^ {6}- run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/m,
   );
 }
 
 test('Given release.yml, when the token check runs, then it passes', () => {
   checkReleaseToken(readFileSync(resolve('.github/workflows/release.yml'), 'utf8'));
 });
-test('Given the token at job level or in a second step, when the token check runs, then it fails', () => {
+test('Given a stored secret at job level, when the token check runs, then it fails', () => {
   const text = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
   const jobLevel = text.replace(
     '    environment: crates-io\n',
@@ -268,6 +273,9 @@ test('Given the token at job level or in a second step, when the token check run
   );
   assert.notEqual(jobLevel, text);
   assert.throws(() => checkReleaseToken(jobLevel));
+});
+test('Given a stored secret in a second step, when the token check runs, then it fails', () => {
+  const text = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
   const secondStep = `${text}      - name: Other\n        run: echo\n        env:\n          CARGO_REGISTRY_TOKEN: \${{ secrets.CARGO_REGISTRY_TOKEN }}\n`;
   assert.throws(() => checkReleaseToken(secondStep));
 });
@@ -275,22 +283,24 @@ test('Given the token at job level or in a second step, when the token check run
 test('Given release.yml, when read, then the trigger, permissions, jobs and pins are safe', () => {
   const text = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
   assert.match(text, /^name: release$/m);
-  assert.match(text, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\n/m);
-  assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule|branches/);
+  assert.match(text, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n {2}workflow_dispatch:\n\npermissions:\n {2}contents: read\n/m);
+  assert.doesNotMatch(text, /pull_request|schedule|branches/);
   const [top, jobs] = text.split(/^jobs:\n/m);
   assert.doesNotMatch(top, /id-token/);
   const [check, publish] = jobs.split(/^ {2}publish-crate:\n/m);
   assert.match(check, /^ {2}check:\n/);
-  assert.doesNotMatch(check, /id-token|environment/);
+  // The check job has no token, no environment and no full gate (gate.sh runs in ci.yml).
+  assert.doesNotMatch(check, /id-token|environment|secrets\.|gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
-  assert.match(check, /cargo publish --dry-run --locked/);
+  assert.match(check, /cargo package --locked/);
   assert.match(publish, /^ {4}needs: check$/m);
+  assert.match(publish, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {4}steps:\n/m);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write\n {4}steps:\n/m);
   checkReleaseToken(text);
   const uses = text.split('\n').filter((line) => /^\s*-?\s*uses:/.test(line));
   assert.ok(uses.length > 0);
-  for (const line of uses) assert.match(line, /uses: [\w.\/-]+@[0-9a-f]{40} # v\S+$/);
+  for (const line of uses) assert.match(line, /uses: [\w.\/-]+@[0-9a-f]{40} # \S+$/);
 });
 
 // Record setup commands without downloads or changes to the host.
@@ -396,7 +406,8 @@ test('Given a new gate tool, when setup coverage is checked, then it names the m
     /no setup provider for new-tool/);
 });
 
-for (const workflow of ['ci.yml', 'release.yml']) {
+// release.yml is not checked here: its check job runs no gate, so it needs no gate setup.
+for (const workflow of ['ci.yml']) {
   test(`Given ${workflow}, when gate setup is checked, then it supplies all prerequisites`, () => {
     checkSetup(setup, gate, readFileSync(resolve('.github/workflows', workflow), 'utf8'));
   });
