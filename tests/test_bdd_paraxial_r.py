@@ -49,7 +49,7 @@ def run_child(command: list[str], cwd: pathlib.Path, env: dict[str, str]) -> str
     done = subprocess.run(  # Execute only the fixed child text on stdin with this interpreter.
         [sys.executable, "-I", "-"],
         input=CHILD,
-        env={**env, "RUN_ARGUMENT": argument},
+        env=env | {"RUN_ARGUMENT": argument},
         capture_output=True,
         text=True,
         check=True,
@@ -70,8 +70,7 @@ cat(nrow(hit), sum(hit$failed), sum(hit$error), "\\n")
 def library_folder() -> pathlib.Path:
     """Install the R package once into a temporary folder."""
     folder = pathlib.Path(tempfile.mkdtemp(prefix="rlib"))
-    env = {
-        **os.environ,
+    env = os.environ | {
         "RICEMATH_CAPI_INCLUDE": str(ROOT / "capi/include"),
         "RICEMATH_CAPI_LIBDIR": str(ROOT / "target/release"),
     }
@@ -89,21 +88,21 @@ def ctx() -> Ctx:
 
 # New step: the installed package is the starting state of every R scenario.
 @given("the R package built against the C library")
-def _package(library_folder: pathlib.Path, ctx: Ctx) -> None:
+def package_installed(library_folder: pathlib.Path, ctx: Ctx) -> None:  # noqa: V104
     ctx["lib"] = library_folder
 
 
 # New step: runs the test_that block named by the scenario.
 @when(parsers.parse('the R scenario "{title}" runs'))
-def _run(ctx: Ctx, title: str) -> None:
-    env = {**os.environ, "R_LIBS": str(ctx["lib"]), "SCENARIO": title}
+def run_scenario(ctx: Ctx, title: str) -> None:  # noqa: V104
+    env = os.environ | {"R_LIBS": str(ctx["lib"]), "SCENARIO": title}
     output = run_child([str(RSCRIPT), "-e", RUNNER], ROOT / "r/tests/testthat", env)
     ctx["counts"] = output.split()[-3:]
 
 
 # New step: one block found, no failure, no error.
 @then("the R scenario passes")
-def _passes(ctx: Ctx) -> None:
+def scenario_passes(ctx: Ctx) -> None:  # noqa: V104
     found, failed, errors = (int(n) for n in ctx["counts"])
     assert found >= 1
     assert failed == 0

@@ -47,17 +47,18 @@ cells_of = {
 # name -> (scalar type, [integer parameters], [(output type, label)]) of each _propagate entry.
 propagate = {}
 for m in re.finditer(r"^int32_t rm_paraxial_(\w+)_propagate\((.*)\);$", UHEADER, re.MULTILINE):
-    items = m.group(2).split(", ")
+    items = m[2].split(", ")
     scalar = "float" if "const float" in items[0] else "double"
     ints, outs = [], []
     for item in items[3:-2]:
         mm = re.match(r"(\w+)\s*(\*?)\s*(\w+)$", item)
-        if mm.group(2):
-            label = "" if mm.group(3) == "out" else mm.group(3)[4:]
-            outs.append((mm.group(1), label))
+        assert mm
+        if mm[2]:
+            label = "" if mm[3] == "out" else mm[3][4:]
+            outs.append((mm[1], label))
         else:
-            ints.append((mm.group(1), mm.group(3)))
-    propagate[m.group(1)] = (scalar, ints, outs)
+            ints.append((mm[1], mm[3]))
+    propagate[m[1]] = (scalar, ints, outs)
 
 
 def _array_arg(typ: str, p: str, body: list, checks: list) -> None:
@@ -155,8 +156,8 @@ def propagate_wrapper(name: str, params: list) -> str:
     lines = [f"static SEXP pw_{name}({', '.join('SEXP ' + a for a in args)}) {{",
              f'  need(values_, {n}, "values");', f'  need(std_, {n}, "std_dev");',
              f"  {scalar} v[{n}], s[{n}], c[{n * n}];",
-             f"  for (int i = 0; i < {n}; i++) {{ v[i] = ({scalar})REAL(values_)[i]; "
-             f"s[i] = ({scalar})REAL(std_)[i]; }}",
+             (f"  for (int i = 0; i < {n}; i++) {{ v[i] = ({scalar})REAL(values_)[i]; "
+              f"s[i] = ({scalar})REAL(std_)[i]; }}"),
              "  const " + scalar + " *corr = NULL;",
              "  if (corr_ != R_NilValue) {",
              f'    need(corr_, {n * n}, "corr");',
