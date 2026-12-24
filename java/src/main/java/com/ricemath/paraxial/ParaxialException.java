@@ -20,7 +20,13 @@ public final class ParaxialException extends RuntimeException {
         /** The library gave an error that this binding does not know. */
         UNKNOWN_ERROR,
         /** The C library could not be loaded or a symbol is missing. */
-        LIBRARY_NOT_FOUND
+        LIBRARY_NOT_FOUND,
+        /** A standard deviation is negative, infinite or NaN. */
+        INVALID_STD_DEV,
+        /** A jump leaves no output of a call with uncertainty. */
+        NO_OUTPUT,
+        /** The caller read an output that is unavailable. */
+        UNAVAILABLE_OUTPUT
     }
     /** The value that the accessor of the same name gives. */
     private final Kind kind;
