@@ -132,11 +132,13 @@ end
 %!test
 %! % Given the reference inputs with 0.001 deviation, when a call is near a limit, then it warns.
 %! root = fullfile(fileparts(which('ricemath_paraxial_call')), '..', '..');
-%! row = strsplit(strtrim(fileread(fullfile(root, 'tests', 'data', 'uncertain_reference.tsv'))), "\n");
+%! table = fullfile(root, 'tests', 'data', 'uncertain_reference.tsv');
+%! row = strsplit(strtrim(fileread(table)), "\n");
+%! folder = fullfile(root, 'matlab', 'generated', '+ricemath', '+paraxial');
 %! hits = 0;
 %! for r = 1:numel(row)
 %!     cells = strsplit(row{r}, "\t");
-%!     if exist(fullfile(root, 'matlab', 'generated', '+ricemath', '+paraxial', [cells{1} '.m']), 'file') ~= 2
+%!     if exist(fullfile(folder, [cells{1} '.m']), 'file') ~= 2
 %!         continue
 %!     end
 %!     layout = measured_layout(cells{1});
