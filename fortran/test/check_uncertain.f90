@@ -84,7 +84,7 @@ contains
     character(len=*), intent(in) :: line
     integer :: t1, t2, t3, n_in, i
     character(len=:), allocatable :: fn, ins, outs
-    real(c_double) :: x(3), ref(4), ust(3), expect_sd
+    real(c_double) :: x(3), ref(4), ust(3), expect_sd, plain
     type(measured_result) :: u
     type(measured) :: m(3)
     integer(c_int32_t) :: st
@@ -108,12 +108,22 @@ contains
     x = 0
     ref = 0
     read (ins, *) x(1:n_in)
-    read (outs, *) ref(1:n_in + 1)
+    read (outs, *) ref(1:n_in)
     rows = rows + 1
     do i = 1, n_in
       ust(i) = 0.01_c_double * abs(x(i))
       m(i) = measured(x(i), ust(i))
     end do
+    select case (fn)
+    case ('rayleigh_range')
+      call rayleigh_range(x(1), x(2), x(3), plain, st)
+    case ('beam_radius')
+      call beam_radius(x(1), x(2), x(3), plain, st)
+    case ('wavefront_curvature')
+      call wavefront_curvature(x(1), x(2), plain, st)
+    case ('gouy_phase')
+      call gouy_phase(x(1), x(2), plain, st)
+    end select
     select case (fn)
     case ('rayleigh_range')
       call rayleigh_range(m(1), m(2), m(3), u, st)
@@ -126,12 +136,12 @@ contains
     end select
     call expect(st == 0, fn // ' status')
     if (st /= 0) return
-    call expect(near(u%value, ref(1), 1.0e-9_c_double), fn // ' value agrees with the table')
+    call expect(same_bits(u%value, plain), fn // ' value has the plain bits')
     expect_sd = 0
     do i = 1, n_in
-      call expect(near(u%gradient(i), ref(i + 1), 1.0e-9_c_double) .or. abs(ref(i + 1)) < 1.0e-300_c_double, &
+      call expect(near(u%gradient(i), ref(i), 1.0e-9_c_double) .or. abs(ref(i)) < 1.0e-300_c_double, &
           fn // ' gradient agrees with the table')
-      expect_sd = expect_sd + (ref(i + 1) * ust(i))**2
+      expect_sd = expect_sd + (ref(i) * ust(i))**2
     end do
     call expect(near(u%std_dev, sqrt(expect_sd), 1.0e-8_c_double), fn // ' std_dev follows the variance formula')
   end subroutine one_row
