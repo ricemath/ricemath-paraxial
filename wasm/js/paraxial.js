@@ -137,6 +137,71 @@ function flatten(values) {
   return out;
 }
 
+// Integer arguments (exact, last in the list) of the functions that have them.
+/** @type {Record<string, number>} */
+const INTEGERS = { matrix_power: 1, gouy_phase_hermite_gauss: 2, gouy_phase_laguerre_gauss: 2 };
+// Functions that take a list: no measured inputs.
+const NO_MEASURED = new Set(['system_matrix', 'system_seidel']);
+const UNCERTAIN_TEXT = 'a RiceMath Uncertain object loses the correlation between inputs; pass { value, stdDev } records, or use the gradient of the result to propagate correlated inputs';
+
+/**
+ * A measured input record: an object with `value` and `stdDev`.
+ * @param {unknown} v
+ */
+function isRecord(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v) && 'value' in v && 'stdDev' in v;
+}
+
+/**
+ * An object of the RiceMath Uncertain kind (it holds its own deviation under another name).
+ * @param {unknown} v
+ */
+function isUncertainObject(v) {
+  if (v === null || typeof v !== 'object' || Array.isArray(v) || isRecord(v)) return false;
+  const o = /** @type {Record<string, unknown>} */ (v);
+  return o.constructor?.name === 'Uncertain' || typeof o.nominal === 'number' || typeof o.sigma === 'number' || typeof o.uncertainty === 'number';
+}
+
+/**
+ * Whether the arguments hold a measured record. Throws for a RiceMath Uncertain object.
+ * @param {readonly unknown[]} values
+ * @returns {boolean}
+ */
+function hasRecord(values) {
+  let found = false;
+  for (const v of values) {
+    if (typeof v === 'number') continue;
+    if (isRecord(v)) found = true;
+    else if (isUncertainObject(v)) throw new ParaxialError(STATUS.INVALID_INPUT, 'invalid_input', '', UNCERTAIN_TEXT);
+    else if (Array.isArray(v)) found = hasRecord(v) || found;
+    else if (v !== null && typeof v === 'object') found = hasRecord(Object.values(v)) || found;
+  }
+  return found;
+}
+
+/**
+ * Values and deviations in argument order; plain numbers are exact.
+ * @param {readonly unknown[]} values
+ * @param {string[]} order argument names, for errors
+ * @param {number[]} nominal
+ * @param {number[]} deviations
+ */
+function flattenMeasured(values, order, nominal, deviations) {
+  for (const v of values) {
+    if (typeof v === 'number') { nominal.push(v); deviations.push(0); }
+    else if (isRecord(v)) {
+      const { value, stdDev } = /** @type {{value: unknown, stdDev: unknown}} */ (v);
+      if (typeof stdDev !== 'number' || !Number.isFinite(stdDev) || stdDev < 0) {
+        const name = order[nominal.length] ?? String(nominal.length);
+        throw new ParaxialError(STATUS.INVALID_INPUT, 'invalid_input', `${name}.stdDev`, 'stdDev must be finite and not negative');
+      }
+      nominal.push(Number(value)); deviations.push(stdDev);
+    } else if (Array.isArray(v)) flattenMeasured(v, order, nominal, deviations);
+    else if (v !== null && typeof v === 'object') flattenMeasured(Object.values(v), order, nominal, deviations);
+    else { nominal.push(Number(v)); deviations.push(0); }
+  }
+}
+
 /**
  * @param {WebAssembly.Memory} memory
  * @param {number} address
