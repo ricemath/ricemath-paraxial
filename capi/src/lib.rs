@@ -123,7 +123,9 @@ pub struct Fault {
     found: Option<u64>,
 }
 impl Fault {
-    fn new(code: i32, field: &'static str, reason: &'static str) -> Self {
+    /// Build a fault from a code, a field name and a reason; the bindings use it for measured calls.
+    #[must_use]
+    pub fn new(code: i32, field: &'static str, reason: &'static str) -> Self {
         Self {
             code,
             field,
