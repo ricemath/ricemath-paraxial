@@ -97,7 +97,10 @@ fn docs_have_prebuilt_section() {
 fn matrix_entries(text: &str) -> Vec<&str> {
     let start = text.find("        include:\n").unwrap_or(0);
     let end = text.find("    runs-on:").unwrap_or(text.len());
-    text[start..end].split("          - target:").skip(1).collect()
+    text[start..end]
+        .split("          - target:")
+        .skip(1)
+        .collect()
 }
 
 #[test]
@@ -105,7 +108,13 @@ fn matrix_has_ten_entries_with_levels() {
     let text = workflow();
     let entries = matrix_entries(&text);
     assert_eq!(entries.len(), 10);
-    assert_eq!(entries.iter().filter(|e| e.contains("level: baseline")).count(), 6);
+    assert_eq!(
+        entries
+            .iter()
+            .filter(|e| e.contains("level: baseline"))
+            .count(),
+        6
+    );
     assert!(text.contains("aarch64-pc-windows-msvc"));
     assert!(text.contains("windows-11-arm"));
     for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
