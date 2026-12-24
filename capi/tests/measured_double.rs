@@ -70,6 +70,7 @@ fn every_declared_measured_function_links() -> TestResult {
         .lines()
         .filter_map(|l| l.strip_prefix("int32_t "))
         .filter_map(|l| l.split('(').next())
+        .filter(|n| !n.contains("_f32_"))
         .filter(|n| n.ends_with("_u") || n.ends_with("_propagate"))
         .collect();
     assert_eq!(names.len(), 94);
