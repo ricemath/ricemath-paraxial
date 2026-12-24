@@ -294,13 +294,13 @@
               MOVE LK-ARG(2) TO RAY-MATRIX-I1-B
               MOVE LK-ARG(3) TO RAY-MATRIX-I1-C
               MOVE LK-ARG(4) TO RAY-MATRIX-I1-D
-              MOVE LK-ARG(5) TO RAY-MATRIX-I1-A
-              MOVE LK-ARG(6) TO RAY-MATRIX-I1-B
-              MOVE LK-ARG(7) TO RAY-MATRIX-I1-C
-              MOVE LK-ARG(8) TO RAY-MATRIX-I1-D
+              MOVE LK-ARG(5) TO RAY-MATRIX-I2-A
+              MOVE LK-ARG(6) TO RAY-MATRIX-I2-B
+              MOVE LK-ARG(7) TO RAY-MATRIX-I2-C
+              MOVE LK-ARG(8) TO RAY-MATRIX-I2-D
               CALL "rm_paraxial_compose" USING
                  BY REFERENCE RAY-MATRIX-I1
-                 BY REFERENCE RAY-MATRIX-I1
+                 BY REFERENCE RAY-MATRIX-I2
                  BY REFERENCE RAY-MATRIX-O
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
@@ -326,13 +326,13 @@
               MOVE LK-ARG(2) TO RAY-MATRIX-F32-I1-B
               MOVE LK-ARG(3) TO RAY-MATRIX-F32-I1-C
               MOVE LK-ARG(4) TO RAY-MATRIX-F32-I1-D
-              MOVE LK-ARG(5) TO RAY-MATRIX-F32-I1-A
-              MOVE LK-ARG(6) TO RAY-MATRIX-F32-I1-B
-              MOVE LK-ARG(7) TO RAY-MATRIX-F32-I1-C
-              MOVE LK-ARG(8) TO RAY-MATRIX-F32-I1-D
+              MOVE LK-ARG(5) TO RAY-MATRIX-F32-I2-A
+              MOVE LK-ARG(6) TO RAY-MATRIX-F32-I2-B
+              MOVE LK-ARG(7) TO RAY-MATRIX-F32-I2-C
+              MOVE LK-ARG(8) TO RAY-MATRIX-F32-I2-D
               CALL "rm_paraxial_compose_f32" USING
                  BY REFERENCE RAY-MATRIX-F32-I1
-                 BY REFERENCE RAY-MATRIX-F32-I1
+                 BY REFERENCE RAY-MATRIX-F32-I2
                  BY REFERENCE RAY-MATRIX-F32-O
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
@@ -358,11 +358,11 @@
               MOVE LK-ARG(2) TO RAY-MATRIX-I1-B
               MOVE LK-ARG(3) TO RAY-MATRIX-I1-C
               MOVE LK-ARG(4) TO RAY-MATRIX-I1-D
-              MOVE LK-ARG(5) TO RAY-I1-HEIGHT
-              MOVE LK-ARG(6) TO RAY-I1-SLOPE
+              MOVE LK-ARG(5) TO RAY-I2-HEIGHT
+              MOVE LK-ARG(6) TO RAY-I2-SLOPE
               CALL "rm_paraxial_trace_ray" USING
                  BY REFERENCE RAY-MATRIX-I1
-                 BY REFERENCE RAY-I1
+                 BY REFERENCE RAY-I2
                  BY REFERENCE RAY-O
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
@@ -384,11 +384,11 @@
               MOVE LK-ARG(2) TO RAY-MATRIX-F32-I1-B
               MOVE LK-ARG(3) TO RAY-MATRIX-F32-I1-C
               MOVE LK-ARG(4) TO RAY-MATRIX-F32-I1-D
-              MOVE LK-ARG(5) TO RAY-F32-I1-HEIGHT
-              MOVE LK-ARG(6) TO RAY-F32-I1-SLOPE
+              MOVE LK-ARG(5) TO RAY-F32-I2-HEIGHT
+              MOVE LK-ARG(6) TO RAY-F32-I2-SLOPE
               CALL "rm_paraxial_trace_ray_f32" USING
                  BY REFERENCE RAY-MATRIX-F32-I1
-                 BY REFERENCE RAY-F32-I1
+                 BY REFERENCE RAY-F32-I2
                  BY REFERENCE RAY-F32-O
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
@@ -570,11 +570,11 @@
               MOVE LK-ARG(2) TO RAY-MATRIX-I1-B
               MOVE LK-ARG(3) TO RAY-MATRIX-I1-C
               MOVE LK-ARG(4) TO RAY-MATRIX-I1-D
-              MOVE LK-ARG(5) TO COMPLEX-I1-RE
-              MOVE LK-ARG(6) TO COMPLEX-I1-IM
+              MOVE LK-ARG(5) TO COMPLEX-I2-RE
+              MOVE LK-ARG(6) TO COMPLEX-I2-IM
               CALL "rm_paraxial_transform_q" USING
                  BY REFERENCE RAY-MATRIX-I1
-                 BY REFERENCE COMPLEX-I1
+                 BY REFERENCE COMPLEX-I2
                  BY REFERENCE COMPLEX-O
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
@@ -596,11 +596,11 @@
               MOVE LK-ARG(2) TO RAY-MATRIX-F32-I1-B
               MOVE LK-ARG(3) TO RAY-MATRIX-F32-I1-C
               MOVE LK-ARG(4) TO RAY-MATRIX-F32-I1-D
-              MOVE LK-ARG(5) TO COMPLEX-F32-I1-RE
-              MOVE LK-ARG(6) TO COMPLEX-F32-I1-IM
+              MOVE LK-ARG(5) TO COMPLEX-F32-I2-RE
+              MOVE LK-ARG(6) TO COMPLEX-F32-I2-IM
               CALL "rm_paraxial_transform_q_f32" USING
                  BY REFERENCE RAY-MATRIX-F32-I1
-                 BY REFERENCE COMPLEX-F32-I1
+                 BY REFERENCE COMPLEX-F32-I2
                  BY REFERENCE COMPLEX-F32-O
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
@@ -622,14 +622,14 @@
               MOVE LK-ARG(2) TO RAY-MATRIX-I1-B
               MOVE LK-ARG(3) TO RAY-MATRIX-I1-C
               MOVE LK-ARG(4) TO RAY-MATRIX-I1-D
-              MOVE LK-ARG(5) TO WAIST-I1-RADIUS
-              MOVE LK-ARG(6) TO WAIST-I1-POSITION
+              MOVE LK-ARG(5) TO WAIST-I2-RADIUS
+              MOVE LK-ARG(6) TO WAIST-I2-POSITION
               MOVE LK-ARG(7) TO IN-S1
               MOVE LK-ARG(8) TO IN-S2
               MOVE LK-ARG(9) TO IN-S3
               CALL "rm_paraxial_waist_after_system" USING
                  BY REFERENCE RAY-MATRIX-I1
-                 BY REFERENCE WAIST-I1
+                 BY REFERENCE WAIST-I2
                  BY VALUE IN-S1
                  BY VALUE IN-S2
                  BY VALUE IN-S3
@@ -834,14 +834,14 @@
               MOVE LK-ARG(3) TO IN-S3
               MOVE LK-ARG(4) TO RAY-I1-HEIGHT
               MOVE LK-ARG(5) TO RAY-I1-SLOPE
-              MOVE LK-ARG(6) TO RAY-I1-HEIGHT
-              MOVE LK-ARG(7) TO RAY-I1-SLOPE
+              MOVE LK-ARG(6) TO RAY-I2-HEIGHT
+              MOVE LK-ARG(7) TO RAY-I2-SLOPE
               CALL "rm_paraxial_surface_seidel" USING
                  BY VALUE IN-S1
                  BY VALUE IN-S2
                  BY VALUE IN-S3
                  BY REFERENCE RAY-I1
-                 BY REFERENCE RAY-I1
+                 BY REFERENCE RAY-I2
                  BY REFERENCE SEIDEL-SUMS-O
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
@@ -1113,11 +1113,11 @@
            WHEN "mode_overlap"
               MOVE LK-ARG(1) TO COMPLEX-I1-RE
               MOVE LK-ARG(2) TO COMPLEX-I1-IM
-              MOVE LK-ARG(3) TO COMPLEX-I1-RE
-              MOVE LK-ARG(4) TO COMPLEX-I1-IM
+              MOVE LK-ARG(3) TO COMPLEX-I2-RE
+              MOVE LK-ARG(4) TO COMPLEX-I2-IM
               CALL "rm_paraxial_mode_overlap" USING
                  BY REFERENCE COMPLEX-I1
-                 BY REFERENCE COMPLEX-I1
+                 BY REFERENCE COMPLEX-I2
                  BY REFERENCE OUT-D1
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
@@ -1133,11 +1133,11 @@
            WHEN "mode_overlap_f32"
               MOVE LK-ARG(1) TO COMPLEX-F32-I1-RE
               MOVE LK-ARG(2) TO COMPLEX-F32-I1-IM
-              MOVE LK-ARG(3) TO COMPLEX-F32-I1-RE
-              MOVE LK-ARG(4) TO COMPLEX-F32-I1-IM
+              MOVE LK-ARG(3) TO COMPLEX-F32-I2-RE
+              MOVE LK-ARG(4) TO COMPLEX-F32-I2-IM
               CALL "rm_paraxial_mode_overlap_f32" USING
                  BY REFERENCE COMPLEX-F32-I1
-                 BY REFERENCE COMPLEX-F32-I1
+                 BY REFERENCE COMPLEX-F32-I2
                  BY REFERENCE OUT-F1
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
@@ -1563,8 +1563,8 @@
               MOVE 0 TO LK-BASE
               MOVE LK-ARG(4) TO RAY-I1-HEIGHT
               MOVE LK-ARG(5) TO RAY-I1-SLOPE
-              MOVE LK-ARG(6) TO RAY-I1-HEIGHT
-              MOVE LK-ARG(7) TO RAY-I1-SLOPE
+              MOVE LK-ARG(6) TO RAY-I2-HEIGHT
+              MOVE LK-ARG(7) TO RAY-I2-SLOPE
               PERFORM VARYING LK-K FROM 1 BY 1 UNTIL LK-K > LK-LEN1
                  MOVE LK-ARG(7 + LK-BASE + LK-K) TO SCD-1(LK-K)
               END-PERFORM
@@ -1585,7 +1585,7 @@
                  BY REFERENCE SCD-3(1)
                  BY VALUE LK-LEN3
                  BY REFERENCE RAY-I1
-                 BY REFERENCE RAY-I1
+                 BY REFERENCE RAY-I2
                  BY REFERENCE SEIDEL-SUMS-O
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0
@@ -1615,8 +1615,8 @@
               MOVE 0 TO LK-BASE
               MOVE LK-ARG(4) TO RAY-F32-I1-HEIGHT
               MOVE LK-ARG(5) TO RAY-F32-I1-SLOPE
-              MOVE LK-ARG(6) TO RAY-F32-I1-HEIGHT
-              MOVE LK-ARG(7) TO RAY-F32-I1-SLOPE
+              MOVE LK-ARG(6) TO RAY-F32-I2-HEIGHT
+              MOVE LK-ARG(7) TO RAY-F32-I2-SLOPE
               PERFORM VARYING LK-K FROM 1 BY 1 UNTIL LK-K > LK-LEN1
                  MOVE LK-ARG(7 + LK-BASE + LK-K) TO SCF-1(LK-K)
               END-PERFORM
@@ -1637,7 +1637,7 @@
                  BY REFERENCE SCF-3(1)
                  BY VALUE LK-LEN3
                  BY REFERENCE RAY-F32-I1
-                 BY REFERENCE RAY-F32-I1
+                 BY REFERENCE RAY-F32-I2
                  BY REFERENCE SEIDEL-SUMS-F32-O
                  BY REFERENCE DET RETURNING LK-STATUS
               IF LK-STATUS NOT = 0

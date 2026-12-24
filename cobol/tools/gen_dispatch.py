@@ -124,7 +124,7 @@ for name, params in FUNCS:
     nslice_d = sum(1 for k, _, _ in items if k == "dsl")
     if nslice_d:
         ai = nslice_d
-    ns = ni = nu = 0
+    ns = ni = nu = nst = 0
     cargs = []
     outs = []
     dcount = 0
@@ -145,8 +145,8 @@ for name, params in FUNCS:
                 cargs.append("BY VALUE IN-I%d" % ni)
             ai += 1
         elif kind == "stin":
-            ni_ = sum(1 for x in cargs if x.startswith("BY REFERENCE ST-IN")) + 1
-            sn = short(ty) + "-I%d" % ni_
+            nst += 1
+            sn = short(ty) + "-I%d" % nst
             for fl in STRUCTS[ty]:
                 L.append("MOVE LK-ARG(%d) TO %s-%s" % (ai + 1, sn, cname(fl[1])))
                 ai += 1
