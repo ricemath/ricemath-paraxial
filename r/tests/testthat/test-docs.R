@@ -11,7 +11,7 @@ test_that("R documentation example agrees", {
   close <- close[close > open][1]
   code <- rest[(open + 1):(close - 1)]
   shown <- capture.output(for (e in parse(text = code)) {
-    out <- withVisible(eval(e, globalenv()))
+    out <- withVisible(eval(e, environment()))
     if (out$visible) print(out$value)
   })
   out_open <- grep("^Output:$", rest)[1]
