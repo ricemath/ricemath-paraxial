@@ -147,9 +147,11 @@ def overloads(rows: list[Row]) -> str:
         vals = ", ".join(f"{param(i)}.value()" for i in ins)
         devs = ", ".join(f"{param(i)}.stdDev()" for i in ins)
         tail = "".join(", " + camel(e) for e in extra)
+        doc = f"     * Calls {method} with numbers that have an uncertainty,"
+        doc += " in the order of the plain method."
         lines += [
             "    /**",
-            f"     * Calls {method} with numbers that have an uncertainty, in the order of the plain method.",
+            doc,
             "     * Use {@link Measured#exact(double)} for an exact input.",
             "     *",
             *[f"     * @param {param(i)} the input {i}" for i in ins],
@@ -168,7 +170,8 @@ def overloads(rows: list[Row]) -> str:
 def plain(rows: list[Row]) -> str:
     """Give Paraxial.java with the generated overloads before the last brace."""
     text = PLAIN.read_text(encoding="utf-8")
-    text = re.sub(re.escape(OV_BEGIN) + r".*?" + re.escape(OV_END) + r"\n", "", text, flags=re.DOTALL)
+    block = re.escape(OV_BEGIN) + r".*?" + re.escape(OV_END) + r"\n"
+    text = re.sub(block, "", text, flags=re.DOTALL)
     end = text.rstrip().rfind("}")
     return text[:end].rstrip("\n") + "\n" + overloads(rows) + "}\n"
 
