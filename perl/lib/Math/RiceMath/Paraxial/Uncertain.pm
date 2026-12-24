@@ -161,7 +161,9 @@ sub wrap {
         goto &{$plain} if !needs_uncertainty( $kinds, @_ );
         $native //= Math::RiceMath::Paraxial::FFI::library()->function(
             "rm_paraxial_${name}_propagate",
-            [ ('opaque') x ( 3 + ( $layout->{list} ? scalar @{ $layout->{names} } : 1 ) + 1 ), 'record(Math::RiceMath::Paraxial::FFI::Detail)*' ],
+            [   ('opaque') x ( 3 + ( $layout->{list} ? scalar @{ $layout->{names} } : 1 ) + 1 ),
+                'record(Math::RiceMath::Paraxial::FFI::Detail)*'
+            ],
             'sint32'
         );
         return run( $name, $layout, $native, @_ );
