@@ -269,3 +269,106 @@ XLOPER12 *WINAPI xll_u_best_form_shape(double x0, double x1, double s0, double s
     u_scalar(&in, x1, s1);
     return u_result(rm_paraxial_best_form_shape_propagate(in.v, in.s, NULL, (void *)out, NULL, NULL), out, 1);
 }
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_achromat_powers(double x0, double x1, double x2, double s0, double s1, double s2);
+XLOPER12 *WINAPI xll_u_achromat_powers(double x0, double x1, double x2, double s0, double s1, double s2) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    u_scalar(&in, x0, s0);
+    u_scalar(&in, x1, s1);
+    u_scalar(&in, x2, s2);
+    return u_result(rm_paraxial_achromat_powers_propagate(in.v, in.s, NULL, out, out + 1, NULL, NULL), out, 2);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_divergence_half_angle_m2(double x0, double x1, double x2, double x3, double s0, double s1, double s2, double s3);
+XLOPER12 *WINAPI xll_u_divergence_half_angle_m2(double x0, double x1, double x2, double x3, double s0, double s1, double s2, double s3) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    u_scalar(&in, x0, s0);
+    u_scalar(&in, x1, s1);
+    u_scalar(&in, x2, s2);
+    u_scalar(&in, x3, s3);
+    return u_result(rm_paraxial_divergence_half_angle_m2_propagate(in.v, in.s, NULL, (void *)out, NULL, NULL), out, 1);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_gouy_phase_hermite_gauss(double x0, double x1, double x2, double x3, double s0, double s1);
+XLOPER12 *WINAPI xll_u_gouy_phase_hermite_gauss(double x0, double x1, double x2, double x3, double s0, double s1) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    u_scalar(&in, x0, s0);
+    u_scalar(&in, x1, s1);
+    double w2; if (!whole(x2, 0, 4294967295.0, &w2)) { return error(xlerrNum); }
+    double w3; if (!whole(x3, 0, 4294967295.0, &w3)) { return error(xlerrNum); }
+    return u_result(rm_paraxial_gouy_phase_hermite_gauss_propagate(in.v, in.s, NULL, (uint32_t)w2, (uint32_t)w3, (void *)out, NULL, NULL), out, 1);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_gouy_phase_laguerre_gauss(double x0, double x1, double x2, double x3, double s0, double s1);
+XLOPER12 *WINAPI xll_u_gouy_phase_laguerre_gauss(double x0, double x1, double x2, double x3, double s0, double s1) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    u_scalar(&in, x0, s0);
+    u_scalar(&in, x1, s1);
+    double w2; if (!whole(x2, 0, 4294967295.0, &w2)) { return error(xlerrNum); }
+    double w3; if (!whole(x3, -2147483648.0, 2147483647.0, &w3)) { return error(xlerrNum); }
+    return u_result(rm_paraxial_gouy_phase_laguerre_gauss_propagate(in.v, in.s, NULL, (uint32_t)w2, (int32_t)w3, (void *)out, NULL, NULL), out, 1);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_matrix_from_cardinal(double x0, double x1, double x2, double x3, double x4, double s0, double s1, double s2, double s3, double s4);
+XLOPER12 *WINAPI xll_u_matrix_from_cardinal(double x0, double x1, double x2, double x3, double x4, double s0, double s1, double s2, double s3, double s4) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    u_scalar(&in, x0, s0);
+    u_scalar(&in, x1, s1);
+    u_scalar(&in, x2, s2);
+    u_scalar(&in, x3, s3);
+    u_scalar(&in, x4, s4);
+    return u_result(rm_paraxial_matrix_from_cardinal_propagate(in.v, in.s, NULL, (void *)out, NULL, NULL), out, 4);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_matrix_power(XLOPER12 *x0, double x1, XLOPER12 *s0);
+XLOPER12 *WINAPI xll_u_matrix_power(XLOPER12 *x0, double x1, XLOPER12 *s0) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    if (!u_cells(x0, s0, 4, &in)) { return error(xlerrValue); }
+    double w1; if (!whole(x1, 0, 4294967295.0, &w1)) { return error(xlerrNum); }
+    return u_result(rm_paraxial_matrix_power_propagate(in.v, in.s, NULL, (uint32_t)w1, (void *)out, NULL, NULL), out, 4);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_mode_matching_distances(double x0, double x1, double x2, double x3, double x4, double s0, double s1, double s2, double s3, double s4);
+XLOPER12 *WINAPI xll_u_mode_matching_distances(double x0, double x1, double x2, double x3, double x4, double s0, double s1, double s2, double s3, double s4) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    u_scalar(&in, x0, s0);
+    u_scalar(&in, x1, s1);
+    u_scalar(&in, x2, s2);
+    u_scalar(&in, x3, s3);
+    u_scalar(&in, x4, s4);
+    return u_result(rm_paraxial_mode_matching_distances_propagate(in.v, in.s, NULL, out, out + 1, NULL, NULL), out, 2);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_mode_overlap(XLOPER12 *x0, XLOPER12 *x1, XLOPER12 *s0, XLOPER12 *s1);
+XLOPER12 *WINAPI xll_u_mode_overlap(XLOPER12 *x0, XLOPER12 *x1, XLOPER12 *s0, XLOPER12 *s1) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    if (!u_cells(x0, s0, 2, &in)) { return error(xlerrValue); }
+    if (!u_cells(x1, s1, 2, &in)) { return error(xlerrValue); }
+    return u_result(rm_paraxial_mode_overlap_propagate(in.v, in.s, NULL, (void *)out, NULL, NULL), out, 1);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_rayleigh_range_m2(double x0, double x1, double x2, double x3, double s0, double s1, double s2, double s3);
+XLOPER12 *WINAPI xll_u_rayleigh_range_m2(double x0, double x1, double x2, double x3, double s0, double s1, double s2, double s3) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    u_scalar(&in, x0, s0);
+    u_scalar(&in, x1, s1);
+    u_scalar(&in, x2, s2);
+    u_scalar(&in, x3, s3);
+    return u_result(rm_paraxial_rayleigh_range_m2_propagate(in.v, in.s, NULL, (void *)out, NULL, NULL), out, 1);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_round_trip_gouy(XLOPER12 *x0, XLOPER12 *s0);
+XLOPER12 *WINAPI xll_u_round_trip_gouy(XLOPER12 *x0, XLOPER12 *s0) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    if (!u_cells(x0, s0, 4, &in)) { return error(xlerrValue); }
+    return u_result(rm_paraxial_round_trip_gouy_propagate(in.v, in.s, NULL, (void *)out, NULL, NULL), out, 1);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_round_trip_q(XLOPER12 *x0, XLOPER12 *s0);
+XLOPER12 *WINAPI xll_u_round_trip_q(XLOPER12 *x0, XLOPER12 *s0) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    if (!u_cells(x0, s0, 4, &in)) { return error(xlerrValue); }
+    return u_result(rm_paraxial_round_trip_q_propagate(in.v, in.s, NULL, (void *)out, NULL, NULL), out, 2);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_round_trip_stability(XLOPER12 *x0, XLOPER12 *s0);
+XLOPER12 *WINAPI xll_u_round_trip_stability(XLOPER12 *x0, XLOPER12 *s0) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    if (!u_cells(x0, s0, 4, &in)) { return error(xlerrValue); }
+    return u_result(rm_paraxial_round_trip_stability_propagate(in.v, in.s, NULL, (void *)out, NULL, NULL), out, 1);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_u_system_image(XLOPER12 *x0, double x1, XLOPER12 *s0, double s1);
+XLOPER12 *WINAPI xll_u_system_image(XLOPER12 *x0, double x1, XLOPER12 *s0, double s1) {
+    UIn in = {{0}, {0}, 0}; rm_measured_out out[7] = {{0}};
+    if (!u_cells(x0, s0, 4, &in)) { return error(xlerrValue); }
+    u_scalar(&in, x1, s1);
+    return u_result(rm_paraxial_system_image_propagate(in.v, in.s, NULL, (void *)out, NULL, NULL), out, 2);
+}
