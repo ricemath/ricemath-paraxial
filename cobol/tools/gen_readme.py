@@ -1,19 +1,21 @@
-#!/usr/bin/env python3
 """Write cobol/README.md. Inputs: the header, docs/pages/functions.md, docs/c-api.md (list of names that
 the C library does not have), cobol/examples/example.cob and its stored output.
 Run: python3 -I cobol/tools/gen_readme.py (from the repository root)."""
+import importlib
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-import check_pages  # noqa: E402
+check_pages = importlib.import_module("check_pages")
 
 header = (ROOT / "capi/include/ricemath_paraxial.h").read_text()
 ref = (ROOT / "docs/pages/functions.md").read_text()
 capi = (ROOT / "docs/c-api.md").read_text()
-not_line = re.search(r"^Not in this language:.*$", capi, re.M).group(0)
+_nl = re.search(r"^Not in this language:.*$", capi, re.MULTILINE)
+assert _nl
+not_line = _nl.group(0)
 example = (ROOT / "cobol/examples/example.cob").read_text()
 output = (ROOT / "cobol/examples/example.out").read_text()
 
@@ -23,7 +25,7 @@ for m in re.finditer(r"typedef struct (rm_paraxial_(\w+)) \{", header):
         COPY[m.group(1)] = "RMP" + m.group(2).upper().replace("_", "")
 
 funcs = []
-for m in re.finditer(r"^int32_t rm_paraxial_(\w+)\((.*)\);$", header, re.M):
+for m in re.finditer(r"^int32_t rm_paraxial_(\w+)\((.*)\);$", header, re.MULTILINE):
     if not m.group(1).endswith("_f32") and m.group(1) != "error_kind":
         funcs.append((m.group(1), [p.strip() for p in m.group(2).split(",")]))
 
@@ -40,7 +42,7 @@ B = blocks()
 
 
 def field(body, label):
-    m = re.search(r"^\*\*%s:\*\*(.*?)(?=^\*\*[A-Za-z ]+:\*\*|^#|\Z)" % re.escape(label), body, re.M | re.S)
+    m = re.search(r"^\*\*{}:\*\*(.*?)(?=^\*\*[A-Za-z ]+:\*\*|^#|\Z)".format(re.escape(label)), body, re.MULTILINE | re.DOTALL)
     return m.group(0).strip() if m else None
 
 
@@ -52,26 +54,27 @@ def call_line(name, params):
         if p.startswith("rm_paraxial_error_detail"):
             parts.append("BY REFERENCE detail (RMPDET)")
         elif re.match(r"(double) (\w+)$", p):
-            parts.append("BY VALUE %s (COMP-2)" % p.split()[1])
+            parts.append("BY VALUE {} (COMP-2)".format(p.split()[1]))
         elif re.match(r"uint32_t (\w+)$", p):
-            parts.append("BY VALUE %s (BINARY-LONG UNSIGNED)" % p.split()[1])
+            parts.append("BY VALUE {} (BINARY-LONG UNSIGNED)".format(p.split()[1]))
         elif re.match(r"int32_t (\w+)$", p):
-            parts.append("BY VALUE %s (BINARY-LONG)" % p.split()[1])
+            parts.append("BY VALUE {} (BINARY-LONG)".format(p.split()[1]))
         elif re.match(r"(const )?double \*(\w+)$", p) and params[i + 1].startswith("size_t"):
-            parts.append("BY REFERENCE %s (COMP-2 table) BY VALUE %s (BINARY-DOUBLE UNSIGNED)" % (p.split("*")[1], params[i + 1].split()[1]))
+            parts.append("BY REFERENCE {} (COMP-2 table) BY VALUE {} (BINARY-DOUBLE UNSIGNED)".format(p.split("*")[1], params[i + 1].split()[1]))
             i += 1
         elif re.match(r"double \*(\w+)$", p):
-            parts.append("BY REFERENCE %s (COMP-2)" % p.split("*")[1])
+            parts.append("BY REFERENCE {} (COMP-2)".format(p.split("*")[1]))
         else:
             m = re.match(r"(const )?(rm_paraxial_\w+) \*(\w+)$", p)
+            assert m
             nxt = i + 1 < len(params) and params[i + 1].startswith("size_t")
-            t = "table of %s" % COPY[m.group(2)] + "T" if nxt else COPY[m.group(2)]
-            parts.append("BY REFERENCE %s (%s)" % (m.group(3), t))
+            t = "table of {}".format(COPY[m.group(2)]) + "T" if nxt else COPY[m.group(2)]
+            parts.append("BY REFERENCE {} ({})".format(m.group(3), t))
             if nxt:
-                parts.append("BY VALUE %s (BINARY-DOUBLE UNSIGNED)" % params[i + 1].split()[1])
+                parts.append("BY VALUE {} (BINARY-DOUBLE UNSIGNED)".format(params[i + 1].split()[1]))
                 i += 1
         i += 1
-    return 'CALL "rm_paraxial_%s" USING %s RETURNING status' % (name, " ".join(parts))
+    return 'CALL "rm_paraxial_{}" USING {} RETURNING status'.format(name, " ".join(parts))
 
 
 md = []
@@ -125,10 +128,11 @@ for name, params in funcs:
     body = B.get(name)
     if body is None:
         sys.exit("no block in functions.md for " + name)
-    w("### %s\n" % name)
+    w("### {}\n".format(name))
     plain = field(body, "In plain words")
+    assert plain
     w(plain + "\n")
-    w("**COBOL call:** `%s`\n" % call_line(name, params))
+    w("**COBOL call:** `{}`\n".format(call_line(name, params)))
     for lab in ("Inputs", "Result", "It fails when"):
         f = field(body, lab)
         if f:
