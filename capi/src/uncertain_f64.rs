@@ -245,6 +245,15 @@ macro_rules! call_args {
     ($f:path, $m:ident, $k:expr, ($($acc:expr),*), ($($int:ident),*); S $($rest:tt)*) => {
         call_args!($f, $m, $k + 1, ($($acc,)* at(&$m, $k)), ($($int),*); $($rest)*)
     };
+    ($f:path, $m:ident, $k:expr, ($($acc:expr),*), ($($int:ident),*); M4 $($rest:tt)*) => {
+        call_args!($f, $m, $k + 4, ($($acc,)* ricemath_paraxial::RayMatrix::new(at(&$m, $k), at(&$m, $k + 1), at(&$m, $k + 2), at(&$m, $k + 3))), ($($int),*); $($rest)*)
+    };
+    ($f:path, $m:ident, $k:expr, ($($acc:expr),*), ($($int:ident),*); R2 $($rest:tt)*) => {
+        call_args!($f, $m, $k + 2, ($($acc,)* ricemath_paraxial::Ray::new(at(&$m, $k), at(&$m, $k + 1))), ($($int),*); $($rest)*)
+    };
+    ($f:path, $m:ident, $k:expr, ($($acc:expr),*), ($($int:ident),*); C2 $($rest:tt)*) => {
+        call_args!($f, $m, $k + 2, ($($acc,)* ricemath_paraxial::Complex::new(at(&$m, $k), at(&$m, $k + 1))), ($($int),*); $($rest)*)
+    };
     ($f:path, $m:ident, $k:expr, ($($acc:expr),*), ($($int:ident),*); A4 $($rest:tt)*) => {
         call_args!($f, $m, $k + 4, ($($acc,)* [at(&$m, $k), at(&$m, $k + 1), at(&$m, $k + 2), at(&$m, $k + 3)]), ($($int),*); $($rest)*)
     };
@@ -388,3 +397,12 @@ measured_export!("Surface Seidel sums with measured inputs.", rm_paraxial_surfac
 measured_export!("Stop-shifted Seidel sums with measured inputs.", rm_paraxial_stop_shift_seidel_u, rm_paraxial_stop_shift_seidel_propagate, seidel::stop_shift_seidel_u, seidel::stop_shift_seidel_propagate, args(sums: Rec<5>, e: M1), ints(), call[S S S S S S], names["spherical", "coma", "astigmatism", "petzval", "distortion", "e"], n 6, m 5, outs(out: 5), adapt arr);
 measured_export!("Thin lens Seidel sums with measured inputs.", rm_paraxial_thin_lens_seidel_u, rm_paraxial_thin_lens_seidel_propagate, seidel::thin_lens_seidel_u, seidel::thin_lens_seidel_propagate, args(power: M1, lens_index: M1, shape: M1, position: M1, height: M1, lagrange: M1), ints(), call[S S S S S S], names["power", "lens_index", "shape", "position", "height", "lagrange"], n 6, m 5, outs(out: 5), adapt arr);
 measured_export!("Best-form shape with measured inputs.", rm_paraxial_best_form_shape_u, rm_paraxial_best_form_shape_propagate, seidel::best_form_shape_u, seidel::best_form_shape_propagate, args(lens_index: M1, position: M1), ints(), call[S S], names["lens_index", "position"], n 2, m 1, outs(out: 1), adapt one);
+measured_export!("Compose matrices with measured elements.", rm_paraxial_compose_u, rm_paraxial_compose_propagate, matrix::compose_u, matrix::compose_propagate, args(second: Rec<4>, first: Rec<4>), ints(), call[M4 M4], names["second.a", "second.b", "second.c", "second.d", "first.a", "first.b", "first.c", "first.d"], n 8, m 4, outs(out: 4), adapt arr);
+measured_export!("Trace a ray with measured matrix and ray.", rm_paraxial_trace_ray_u, rm_paraxial_trace_ray_propagate, matrix::trace_ray_u, matrix::trace_ray_propagate, args(m: Rec<4>, ray: Rec<2>), ints(), call[M4 R2], names["m.a", "m.b", "m.c", "m.d", "ray.height", "ray.slope"], n 6, m 2, outs(out: 2), adapt arr);
+measured_export!("Determinant of a ray matrix with measured elements.", rm_paraxial_determinant_u, rm_paraxial_determinant_propagate, matrix::determinant_u, matrix::determinant_propagate, args(m: Rec<4>), ints(), call[M4], names["m.a", "m.b", "m.c", "m.d"], n 4, m 1, outs(out: 1), adapt one);
+measured_export!("Matrix power with measured elements; the power is exact.", rm_paraxial_matrix_power_u, rm_paraxial_matrix_power_propagate, matrix::matrix_power_u, matrix::matrix_power_propagate, args(m: Rec<4>), ints(n: u32), call[M4], names["m.a", "m.b", "m.c", "m.d"], n 4, m 4, outs(out: 4), adapt arr);
+measured_export!("Transform q with measured matrix and q.", rm_paraxial_transform_q_u, rm_paraxial_transform_q_propagate, beam::transform_q_u, beam::transform_q_propagate, args(m: Rec<4>, q: Rec<2>), ints(), call[M4 C2], names["m.a", "m.b", "m.c", "m.d", "q.re", "q.im"], n 6, m 2, outs(out: 2), adapt arr);
+measured_export!("Mode overlap with measured q parameters.", rm_paraxial_mode_overlap_u, rm_paraxial_mode_overlap_propagate, beam::mode_overlap_u, beam::mode_overlap_propagate, args(q1: Rec<2>, q2: Rec<2>), ints(), call[C2 C2], names["q1.re", "q1.im", "q2.re", "q2.im"], n 4, m 1, outs(out: 1), adapt one);
+measured_export!("Round-trip q with measured matrix.", rm_paraxial_round_trip_q_u, rm_paraxial_round_trip_q_propagate, cavity::round_trip_q_u, cavity::round_trip_q_propagate, args(m: Rec<4>), ints(), call[M4], names["m.a", "m.b", "m.c", "m.d"], n 4, m 2, outs(out: 2), adapt arr);
+measured_export!("Round-trip Gouy phase with measured matrix.", rm_paraxial_round_trip_gouy_u, rm_paraxial_round_trip_gouy_propagate, cavity::round_trip_gouy_u, cavity::round_trip_gouy_propagate, args(m: Rec<4>), ints(), call[M4], names["m.a", "m.b", "m.c", "m.d"], n 4, m 1, outs(out: 1), adapt one);
+measured_export!("Round-trip stability with measured matrix.", rm_paraxial_round_trip_stability_u, rm_paraxial_round_trip_stability_propagate, cavity::round_trip_stability_u, cavity::round_trip_stability_propagate, args(m: Rec<4>), ints(), call[M4], names["m.a", "m.b", "m.c", "m.d"], n 4, m 1, outs(out: 1), adapt one);

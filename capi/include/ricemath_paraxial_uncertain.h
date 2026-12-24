@@ -27,11 +27,13 @@ typedef struct rm_measured_out_f32 { float value; float std_dev; int32_t note; }
 #endif
 /* Real-valued record inputs have measured fields, in the field order of the plain record. */
 typedef struct rm_paraxial_measured_ray_matrix { rm_measured a; rm_measured b; rm_measured c; rm_measured d; } rm_paraxial_measured_ray_matrix;
+typedef struct rm_paraxial_measured_complex { rm_measured re; rm_measured im; } rm_paraxial_measured_complex;
 typedef struct rm_paraxial_measured_ray { rm_measured height; rm_measured slope; } rm_paraxial_measured_ray;
 typedef struct rm_paraxial_measured_waist { rm_measured radius; rm_measured position; } rm_paraxial_measured_waist;
 typedef struct rm_paraxial_measured_seidel_sums { rm_measured spherical; rm_measured coma; rm_measured astigmatism; rm_measured petzval; rm_measured distortion; } rm_paraxial_measured_seidel_sums;
 /* Record outputs have one rm_measured_out per field, in the field order of the plain record. */
 typedef struct rm_paraxial_measured_out_ray_matrix { rm_measured_out a; rm_measured_out b; rm_measured_out c; rm_measured_out d; } rm_paraxial_measured_out_ray_matrix;
+typedef struct rm_paraxial_measured_out_complex { rm_measured_out re; rm_measured_out im; } rm_paraxial_measured_out_complex;
 typedef struct rm_paraxial_measured_out_ray { rm_measured_out height; rm_measured_out slope; } rm_paraxial_measured_out_ray;
 typedef struct rm_paraxial_measured_out_waist { rm_measured_out radius; rm_measured_out position; } rm_paraxial_measured_out_waist;
 typedef struct rm_paraxial_measured_out_image { rm_measured_out distance; rm_measured_out magnification; } rm_paraxial_measured_out_image;
@@ -197,6 +199,42 @@ int32_t rm_paraxial_best_form_shape_u(rm_measured lens_index, rm_measured positi
 int32_t rm_paraxial_best_form_shape_propagate(const double *values, const double *std_dev, const double *corr, rm_measured_out *out, double *out_grad, rm_paraxial_error_detail *detail);
 /* Return static NUL-terminated text for a note; do not free. Unknown kinds give "unknown note". */
 const char *rm_paraxial_note_text(int32_t note);
+/* Compose matrices with measured elements. */
+int32_t rm_paraxial_compose_u(const rm_paraxial_measured_ray_matrix *second, const rm_paraxial_measured_ray_matrix *first, rm_paraxial_measured_out_ray_matrix *out, rm_paraxial_error_detail *detail);
+/* Same with values[8], std_dev[8], corr (NULL or row-major 8x8), out_grad (NULL or 4x8, output by input). */
+int32_t rm_paraxial_compose_propagate(const double *values, const double *std_dev, const double *corr, rm_paraxial_measured_out_ray_matrix *out, double *out_grad, rm_paraxial_error_detail *detail);
+/* Trace a ray with measured matrix and ray. */
+int32_t rm_paraxial_trace_ray_u(const rm_paraxial_measured_ray_matrix *m, const rm_paraxial_measured_ray *ray, rm_paraxial_measured_out_ray *out, rm_paraxial_error_detail *detail);
+/* Same with values[6], std_dev[6], corr (NULL or row-major 6x6), out_grad (NULL or 2x6, output by input). */
+int32_t rm_paraxial_trace_ray_propagate(const double *values, const double *std_dev, const double *corr, rm_paraxial_measured_out_ray *out, double *out_grad, rm_paraxial_error_detail *detail);
+/* Determinant of a ray matrix with measured elements. */
+int32_t rm_paraxial_determinant_u(const rm_paraxial_measured_ray_matrix *m, rm_measured_out *out, rm_paraxial_error_detail *detail);
+/* Same with values[4], std_dev[4], corr (NULL or row-major 4x4), out_grad (NULL or 1x4, output by input). */
+int32_t rm_paraxial_determinant_propagate(const double *values, const double *std_dev, const double *corr, rm_measured_out *out, double *out_grad, rm_paraxial_error_detail *detail);
+/* Matrix power with measured elements; the power is exact. */
+int32_t rm_paraxial_matrix_power_u(const rm_paraxial_measured_ray_matrix *m, uint32_t n, rm_paraxial_measured_out_ray_matrix *out, rm_paraxial_error_detail *detail);
+/* Same with values[4], std_dev[4], corr (NULL or row-major 4x4), out_grad (NULL or 4x4, output by input). */
+int32_t rm_paraxial_matrix_power_propagate(const double *values, const double *std_dev, const double *corr, uint32_t n, rm_paraxial_measured_out_ray_matrix *out, double *out_grad, rm_paraxial_error_detail *detail);
+/* Transform q with measured matrix and q. */
+int32_t rm_paraxial_transform_q_u(const rm_paraxial_measured_ray_matrix *m, const rm_paraxial_measured_complex *q, rm_paraxial_measured_out_complex *out, rm_paraxial_error_detail *detail);
+/* Same with values[6], std_dev[6], corr (NULL or row-major 6x6), out_grad (NULL or 2x6, output by input). */
+int32_t rm_paraxial_transform_q_propagate(const double *values, const double *std_dev, const double *corr, rm_paraxial_measured_out_complex *out, double *out_grad, rm_paraxial_error_detail *detail);
+/* Mode overlap with measured q parameters. */
+int32_t rm_paraxial_mode_overlap_u(const rm_paraxial_measured_complex *q1, const rm_paraxial_measured_complex *q2, rm_measured_out *out, rm_paraxial_error_detail *detail);
+/* Same with values[4], std_dev[4], corr (NULL or row-major 4x4), out_grad (NULL or 1x4, output by input). */
+int32_t rm_paraxial_mode_overlap_propagate(const double *values, const double *std_dev, const double *corr, rm_measured_out *out, double *out_grad, rm_paraxial_error_detail *detail);
+/* Round-trip q with measured matrix. */
+int32_t rm_paraxial_round_trip_q_u(const rm_paraxial_measured_ray_matrix *m, rm_paraxial_measured_out_complex *out, rm_paraxial_error_detail *detail);
+/* Same with values[4], std_dev[4], corr (NULL or row-major 4x4), out_grad (NULL or 2x4, output by input). */
+int32_t rm_paraxial_round_trip_q_propagate(const double *values, const double *std_dev, const double *corr, rm_paraxial_measured_out_complex *out, double *out_grad, rm_paraxial_error_detail *detail);
+/* Round-trip Gouy phase with measured matrix. */
+int32_t rm_paraxial_round_trip_gouy_u(const rm_paraxial_measured_ray_matrix *m, rm_measured_out *out, rm_paraxial_error_detail *detail);
+/* Same with values[4], std_dev[4], corr (NULL or row-major 4x4), out_grad (NULL or 1x4, output by input). */
+int32_t rm_paraxial_round_trip_gouy_propagate(const double *values, const double *std_dev, const double *corr, rm_measured_out *out, double *out_grad, rm_paraxial_error_detail *detail);
+/* Round-trip stability with measured matrix. */
+int32_t rm_paraxial_round_trip_stability_u(const rm_paraxial_measured_ray_matrix *m, rm_measured_out *out, rm_paraxial_error_detail *detail);
+/* Same with values[4], std_dev[4], corr (NULL or row-major 4x4), out_grad (NULL or 1x4, output by input). */
+int32_t rm_paraxial_round_trip_stability_propagate(const double *values, const double *std_dev, const double *corr, rm_measured_out *out, double *out_grad, rm_paraxial_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

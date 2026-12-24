@@ -54,7 +54,7 @@ fn c99_measured_double_program_passes() {
 }
 
 /// Given the optional header, when a C99 program takes the address of every declared `_u` and
-/// `_propagate` function, then all 76 (38 functions, two forms) link.
+/// `_propagate` function, then all 94 (47 functions, two forms) link.
 #[test]
 fn every_declared_measured_function_links() {
     let header =
@@ -65,7 +65,7 @@ fn every_declared_measured_function_links() {
         .filter_map(|l| l.split('(').next())
         .filter(|n| n.ends_with("_u") || n.ends_with("_propagate"))
         .collect();
-    assert_eq!(names.len(), 76);
+    assert_eq!(names.len(), 94);
     let mut source = String::from(
         "#include \"ricemath_paraxial_uncertain.h\"\nint main(void) {\n  void (*p[])(void) = {\n",
     );
