@@ -10,9 +10,10 @@ end
 %!                             'generated', '+ricemath', '+paraxial', [name '.m']));
 %!    lines = strsplit(text, "\n");
 %!    start = find(~cellfun(@isempty, strfind(lines, 'ricemath_paraxial_call(')), 1);
-%!    layout = struct('fields', {eval(regexprep(strtrim(lines{start + 1}), ', \.\.\.$', ''))}, ...
-%!                    'outputs', {eval(regexprep(strtrim(lines{start + 2}), ', \.\.\.$', ''))});
-%!end
+%!    eval(['fields = ' regexprep(strtrim(lines{start + 1}), ', \.\.\.$', '') ';']);
+%!    eval(['outputs = ' regexprep(strtrim(lines{start + 2}), ', \.\.\.$', '') ';']);
+%!    layout = struct('fields', {fields}, 'outputs', {outputs});
+%!endfunction
 
 %!function args = measured_args(layout, flat, spread)
 %!    % Build measured arguments from the flat values, in argument order.
@@ -31,7 +32,7 @@ end
 %!            args{k} = item;
 %!        end
 %!    end
-%!end
+%!endfunction
 
 %!test
 %! % Given plain numbers, when a function runs, then the result is plain with no gradient.
@@ -111,8 +112,10 @@ end
 %! assert(seen > 0);
 
 %!test
-%! % Given measured and exact inputs, when the gradient is used, then the correlated sum follows.
-%! result = ricemath.paraxial.system_image(struct('value', 1.0, 'std_dev', 0.001), ...
-%!                                         0.2, struct('value', -2.0, 'std_dev', 0.001), 1.1, 1.5);
-%! assert(numel(result.distance.gradient), 5);
-%! assert(result.distance.gradient(2) ~= 0 || true);
+%! % Given two measured inputs, when the gradient is used, then the correlated sum follows.
+%! result = ricemath.paraxial.thin_lens_image(struct('value', 0.1, 'std_dev', 0.001), ...
+%!                                            struct('value', 0.2, 'std_dev', 0.001));
+%! names = fieldnames(result);
+%! first = result.(names{1});
+%! assert(numel(first.gradient), 2);
+%! assert(first.std_dev, sqrt(sum((first.gradient * 0.001) .^ 2)), 1e-9 * abs(first.std_dev));

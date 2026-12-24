@@ -159,7 +159,8 @@ def wrapper(name: str, inputs: list, input_fields: list, output_fields: list) ->
         "% Errors: ricemath:paraxial:<kind>, with the C field and reason.\n" + COPYRIGHT
         + f"    [result, err] = ricemath_paraxial_call('{name}', ...\n"
         + f"        {metadata}, ...\n"
-        + f"        {cell(output_fields)}, {cell(labels_of(inputs, input_fields))}, ...\n"
+        + f"        {cell(output_fields)}, ...\n"
+        + f"        {cell(labels_of(inputs, input_fields))}, ...\n"
         + "        nargout, varargin{:});\nend\n")
 
 
