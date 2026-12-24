@@ -2633,3 +2633,126 @@ cardinal_points: 0.019999666666666666 49.999166652777546
 rayleigh_range_f32: 4.96302223
 thin_lens error: 257 1 1 invalid_input focal_length
 ```
+
+## Numbers with an uncertainty
+
+The calls above take plain numbers. Each function also has an optional form that takes a number and its standard deviation, and gives a number, its standard deviation and a note. Include `ricemath_paraxial_uncertain.h` after `ricemath_paraxial.h`. The plain calls and the plain header do not change.
+
+A measured input is `{ value, std_dev }`. Both parts have the unit of the plain argument, so a waist of 1 mm with a deviation of 0.01 mm is `{1e-3, 1e-5}` when lengths are in metres. A standard deviation of 0 means the input is exact. A negative, infinite or NaN standard deviation gives status 1 plus 256 times the input position, and the detail names `std_dev`. A call that gives no output at all gives status 2. After an error, every output stays as it was.
+
+The double forms end in `_u`. The single-precision forms end in `_f32_u` and use `rm_measured_f32` and `rm_measured_out_f32`. The call below gives the same value as the plain call in the Quick start, and also the standard deviation.
+
+```c
+#include "ricemath_paraxial.h"
+#include "ricemath_paraxial_uncertain.h"
+#include <stdio.h>
+
+int main(void)
+{
+    rm_measured waist = {1e-3, 1e-5};
+    rm_measured wavelength = {633e-9, 0.0};
+    rm_measured index = {1.0, 0.0};
+    rm_measured_out range;
+    int32_t code = rm_paraxial_rayleigh_range_u(waist, wavelength, index, &range, NULL);
+    if (code != 0) {
+        return 1;
+    }
+    printf("Rayleigh range: %.10g +/- %.4g\n", range.value, range.std_dev);
+    printf("note: %d (%s)\n", (int)range.note, rm_paraxial_note_text(range.note));
+    return 0;
+}
+```
+
+Printed:
+
+```text
+Rayleigh range: 4.96302157 +/- 0.09926
+note: 0 (no report)
+```
+
+The single-precision call has the same shape:
+
+```c
+#include "ricemath_paraxial.h"
+#include "ricemath_paraxial_uncertain.h"
+#include <stdio.h>
+
+int main(void)
+{
+    rm_measured_f32 waist = {1e-3f, 1e-5f};
+    rm_measured_f32 wavelength = {633e-9f, 0.0f};
+    rm_measured_f32 index = {1.0f, 0.0f};
+    rm_measured_out_f32 range;
+    int32_t code = rm_paraxial_rayleigh_range_f32_u(waist, wavelength, index, &range, NULL);
+    if (code != 0) {
+        return 1;
+    }
+    printf("Rayleigh range: %.8g +/- %.4g\n", (double)range.value, (double)range.std_dev);
+    return 0;
+}
+```
+
+Printed:
+
+```text
+Rayleigh range: 4.9630222 +/- 0.09926
+```
+
+### The note
+
+Status 0 does not mean that the result is complete. Read `note` after every call, also when the status is 0. A note of 0 means no report. Any other note is `kind + 256 * (input position + 1)`, with kind 1 for `near_limit` (an input is within 2 standard deviations of a limit or corner) and kind 2 for `unavailable` (this output has no value, for example when a jump leaves only some outputs). An unavailable output holds two NaN values. `rm_paraxial_note_text` gives text for a note.
+
+```c
+#include "ricemath_paraxial.h"
+#include "ricemath_paraxial_uncertain.h"
+#include <stdio.h>
+
+int main(void)
+{
+    rm_measured waist = {1e-3, 1e-5};
+    rm_measured wavelength = {633e-9, 0.0};
+    rm_measured index = {1.0, 0.6};
+    rm_measured_out range;
+    int32_t code = rm_paraxial_rayleigh_range_u(waist, wavelength, index, &range, NULL);
+    printf("status %d, note %d (%s)\n", (int)code, (int)range.note, rm_paraxial_note_text(range.note));
+    return 0;
+}
+```
+
+Printed:
+
+```text
+status 0, note 769 (near_limit: input position 2)
+```
+
+### The lower-level form for linked inputs
+
+The `_propagate` form (`_f32_propagate` for single precision) takes arrays: `values`, `std_dev` and `corr`, in the order of the plain arguments. `corr` is a row-major matrix of correlations, or NULL when the inputs are independent. Integer arguments follow `corr`. `out_grad` is NULL, or receives the full gradient, row-major, one row per output and one column per input, also for exact inputs.
+
+```c
+#include "ricemath_paraxial.h"
+#include "ricemath_paraxial_uncertain.h"
+#include <stdio.h>
+
+int main(void)
+{
+    const double values[3] = {1e-3, 633e-9, 1.0};
+    const double std_dev[3] = {1e-5, 0.0, 0.0};
+    double gradient[3];
+    rm_measured_out range;
+    int32_t code = rm_paraxial_rayleigh_range_propagate(values, std_dev, NULL, &range, gradient, NULL);
+    if (code != 0) {
+        return 1;
+    }
+    printf("Rayleigh range: %.10g +/- %.4g\n", range.value, range.std_dev);
+    printf("gradient: %.6g %.6g %.6g\n", gradient[0], gradient[1], gradient[2]);
+    return 0;
+}
+```
+
+Printed:
+
+```text
+Rayleigh range: 4.96302157 +/- 0.09926
+gradient: 9926.04 -7.84048e+06 4.96302
+```
