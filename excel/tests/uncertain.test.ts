@@ -29,7 +29,7 @@ const SHAPES: Record<string, number[]> = {
   compose: [4, 4],
   trace_ray: [4, 2],
   determinant: [4],
-  matrix_power: [4],
+  matrix_power: [4, 1],
 };
 const OUTPUTS: Record<string, string[]> = {
   transform_q: ["re", "im"],

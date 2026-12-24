@@ -6,7 +6,8 @@ import { engine, errorOf } from "./engine.ts";
 type MeasuredRow = (number | string)[];
 
 function cells(value: number | number[][]): number[] {
-  return typeof value === "number" ? [value] : value.flat();
+  // An empty cell can arrive as text: it is kept as it is, and read by the deviation check.
+  return Array.isArray(value) ? value.flat() : [value];
 }
 
 function deviation(cell: unknown): number {
