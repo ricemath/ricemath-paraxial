@@ -3202,3 +3202,20 @@ ThreadTest: 4 checks, 0 failures
 ReadmeExampleTest: 2 checks, 0 failures
 
 == Java: bundled jar replay, loader cleanup, Maven metadata and workflow
+ReplayTest: 7021 checks, 0 failures
+LoaderTest: 26 checks, 0 failures
+PackagingTest: 47 checks, 0 failures
+
+== C#: build, format, console tests (csharp/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/csharp/src/RiceMath.Paraxial.csproj (in 363 ms).
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/csharp/tests/RiceMath.Paraxial.Tests.csproj (in 368 ms).
+  RiceMath.Paraxial -> /home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/target/csharp/bin/RiceMath.Paraxial/Release/net10.0/RiceMath.Paraxial.dll
+  RiceMath.Paraxial.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-156340-d87a9e4b2c1843eda3a97a4280753006/demand-92771e6696614d89b966b1e00c464fc5-20261224-013229/work/target/csharp/bin/RiceMath.Paraxial.Tests/Release/net10.0/RiceMath.Paraxial.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.18
