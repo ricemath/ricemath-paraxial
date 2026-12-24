@@ -24,10 +24,11 @@ for m in re.finditer(r"typedef struct (rm_paraxial_(\w+)) \{", header):
     if m.group(2) != "error_detail" and not m.group(2).endswith("_f32"):
         COPY[m.group(1)] = "RMP" + m.group(2).upper().replace("_", "")
 
-funcs = []
-for m in re.finditer(r"^int32_t rm_paraxial_(\w+)\((.*)\);$", header, re.MULTILINE):
-    if not m.group(1).endswith("_f32") and m.group(1) != "error_kind":
-        funcs.append((m.group(1), [p.strip() for p in m.group(2).split(",")]))
+funcs = [
+    (m.group(1), [p.strip() for p in m.group(2).split(",")])
+    for m in re.finditer(r"^int32_t rm_paraxial_(\w+)\((.*)\);$", header, re.MULTILINE)
+    if not m.group(1).endswith("_f32") and m.group(1) != "error_kind"
+]
 
 
 def blocks():
@@ -42,7 +43,7 @@ B = blocks()
 
 
 def field(body, label):
-    m = re.search(r"^\*\*{}:\*\*(.*?)(?=^\*\*[A-Za-z ]+:\*\*|^#|\Z)".format(re.escape(label)), body, re.MULTILINE | re.DOTALL)
+    m = re.search(rf"^\*\*{re.escape(label)}:\*\*(.*?)(?=^\*\*[A-Za-z ]+:\*\*|^#|\Z)", body, re.MULTILINE | re.DOTALL)
     return m.group(0).strip() if m else None
 
 
@@ -54,11 +55,11 @@ def call_line(name, params):
         if p.startswith("rm_paraxial_error_detail"):
             parts.append("BY REFERENCE detail (RMPDET)")
         elif re.match(r"(double) (\w+)$", p):
-            parts.append("BY VALUE {} (COMP-2)".format(p.split()[1]))
+            parts.append(f"BY VALUE {p.split()[1]} (COMP-2)")
         elif re.match(r"uint32_t (\w+)$", p):
-            parts.append("BY VALUE {} (BINARY-LONG UNSIGNED)".format(p.split()[1]))
+            parts.append(f"BY VALUE {p.split()[1]} (BINARY-LONG UNSIGNED)")
         elif re.match(r"int32_t (\w+)$", p):
-            parts.append("BY VALUE {} (BINARY-LONG)".format(p.split()[1]))
+            parts.append(f"BY VALUE {p.split()[1]} (BINARY-LONG)")
         elif re.match(r"(const )?double \*(\w+)$", p) and params[i + 1].startswith("size_t"):
             parts.append("BY REFERENCE {} (COMP-2 table) BY VALUE {} (BINARY-DOUBLE UNSIGNED)".format(p.split("*")[1], params[i + 1].split()[1]))
             i += 1
@@ -68,10 +69,10 @@ def call_line(name, params):
             m = re.match(r"(const )?(rm_paraxial_\w+) \*(\w+)$", p)
             assert m
             nxt = i + 1 < len(params) and params[i + 1].startswith("size_t")
-            t = "table of {}".format(COPY[m.group(2)]) + "T" if nxt else COPY[m.group(2)]
-            parts.append("BY REFERENCE {} ({})".format(m.group(3), t))
+            t = f"table of {COPY[m.group(2)]}" + "T" if nxt else COPY[m.group(2)]
+            parts.append(f"BY REFERENCE {m.group(3)} ({t})")
             if nxt:
-                parts.append("BY VALUE {} (BINARY-DOUBLE UNSIGNED)".format(params[i + 1].split()[1]))
+                parts.append(f"BY VALUE {params[i + 1].split()[1]} (BINARY-DOUBLE UNSIGNED)")
                 i += 1
         i += 1
     return 'CALL "rm_paraxial_{}" USING {} RETURNING status'.format(name, " ".join(parts))
@@ -128,11 +129,11 @@ for name, params in funcs:
     body = B.get(name)
     if body is None:
         sys.exit("no block in functions.md for " + name)
-    w("### {}\n".format(name))
+    w(f"### {name}\n")
     plain = field(body, "In plain words")
     assert plain
     w(plain + "\n")
-    w("**COBOL call:** `{}`\n".format(call_line(name, params)))
+    w(f"**COBOL call:** `{call_line(name, params)}`\n")
     for lab in ("Inputs", "Result", "It fails when"):
         f = field(body, lab)
         if f:
