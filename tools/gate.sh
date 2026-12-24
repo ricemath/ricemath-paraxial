@@ -441,6 +441,13 @@ bash csharp/check.sh
 step "Ada: optional toolchain and AUnit checks"
 bash ada/check.sh
 
+step "Fortran: uncertain-number generics (fortran/check.sh, when gfortran and fpm are installed)"
+if command -v gfortran >/dev/null 2>&1 && PATH="$PATH:$HOME/.local/rlang/bin" command -v fpm >/dev/null 2>&1; then
+  bash fortran/check.sh
+else
+  echo "fortran: gfortran or fpm not installed, skipped"
+fi
+
 step "Python: package name prefix is pyrmath"
 a='py''rm'; b='PY''RM'
 if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
