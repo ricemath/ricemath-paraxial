@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Java: add the section "Numbers with an uncertainty" to `java/README.md`, with the plain call and the call with `Measured` side by side and an example that is compiled and run by the tests, and add the Java overloads to the functions page. Plain calls do not change.
 - Fortran: add the module `ricemath_paraxial_uncertain` with the type `measured`, the result type `measured_result` (value, std_dev, gradient, note), the function `note_text` and an optional correlation matrix `corr`. `rayleigh_range`, `beam_radius`, `wavefront_curvature` and `gouy_phase` accept `measured` values under the same generic name. Plain calls do not change. Regenerate `ricemath_paraxial.f90` with `fortran/gen/gen_fortran.py`; `fortran/check.sh` now runs the `check_uncertain` program.
 - Java: add an overload with the same name for each of the 47 functions with uncertain inputs. Each input is a `Measured`, in the order of the plain method (a record argument gives one `Measured` for each field), and the result is a `Propagated`. Plain calls do not change.
 - R: every function accepts uncertain S3 objects (with `nominal` and `std_dev` methods) through the `_propagate` entry points; add the generics `nominal`, `std_dev`, `correlation` and `covariance`, the `near_limit` warning and the `unavailable` attribute. Plain calls do not change.

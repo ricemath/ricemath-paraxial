@@ -1025,6 +1025,50 @@ public static RayMatrixF32 systemMatrix(RayMatrixF32[] elements)
 
 **It fails when:** an element is not finite, or a product is too large for the number type.
 
+## Numbers with an uncertainty
+
+Use this section when your inputs are measured numbers with a standard deviation. Plain calls do not change: `Paraxial.thinLensImage(0.1, 0.2)` gives the same bits as before.
+Each function has a second method with the same name. It takes one `Measured` (a value and a standard deviation) for each real input, in the order of the plain method, and gives a `Propagated`.
+
+| Plain call | Call with uncertainty |
+| --- | --- |
+| `Paraxial.thinLensImage(a, b)` | `Paraxial.thinLensImage(new Measured(a, ua), new Measured(b, ub))` |
+
+`Measured.exact(x)` is an input with no uncertainty. `Propagated.warnings()` lists the `near_limit` warnings and the unavailable outputs. `Propagated.isAvailable()` is `true` when every output has a value.
+To give a correlation matrix, call the `Propagate` method of `ParaxialUncertain` with the values, the standard deviations and the matrix (`null` for the identity).
+
+```java
+import com.ricemath.paraxial.Measured;
+import com.ricemath.paraxial.Paraxial;
+import com.ricemath.paraxial.ParaxialUncertain;
+import com.ricemath.paraxial.Propagated;
+
+public class Uncertain {
+    public static void main(String[] args) {
+        Paraxial.Image plain = Paraxial.thinLensImage(0.1, 0.2);
+        Propagated r = Paraxial.thinLensImage(new Measured(0.1, 0.001), new Measured(0.2, 0.002));
+        System.out.printf("plain distance: %.6g%n", plain.distance());
+        System.out.printf("uncertain distance: %.6g +- %.3g%n", r.value(0), r.stdDev(0));
+        System.out.printf("same bits: %b%n", Double.doubleToLongBits(plain.distance()) == Double.doubleToLongBits(r.value(0)));
+        Propagated e = Paraxial.thinLensImage(Measured.exact(0.1), new Measured(0.2, 0.002));
+        System.out.printf("exact focal length: %.3g%n", e.stdDev(0));
+        double[][] correlation = {{1.0, 0.5}, {0.5, 1.0}};
+        Propagated c = ParaxialUncertain.thinLensImagePropagate(new double[] {0.1, 0.2}, new double[] {0.001, 0.002}, correlation);
+        System.out.printf("correlated: %.3g%n", c.stdDev(0));
+        System.out.printf("warnings: %s, available: %b%n", r.warnings(), r.isAvailable());
+    }
+}
+```
+
+```text
+plain distance: 0.200000
+uncertain distance: 0.200000 +- 0.00447
+same bits: true
+exact focal length: 0.00200
+correlated: 0.00346
+warnings: [], available: true
+```
+
 <!-- propagate sections begin (tools/java/gen_uncertain.py) -->
 
 ## Functions with uncertain inputs
