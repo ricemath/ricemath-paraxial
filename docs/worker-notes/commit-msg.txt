@@ -1,0 +1,6 @@
+Fix clippy unwrap_used in the measured_double link test
+
+The test functions return a Result and use `?`, so the workspace lint
+unwrap_used and std_instead_of_core pass.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
