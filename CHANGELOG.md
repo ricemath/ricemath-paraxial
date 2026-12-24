@@ -4,6 +4,8 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Fortran: add the module `ricemath_paraxial_uncertain` with the type `measured`, the result type `measured_result` (value, std_dev, gradient, note), the function `note_text` and an optional correlation matrix `corr`. `rayleigh_range`, `beam_radius`, `wavefront_curvature` and `gouy_phase` accept `measured` values under the same generic name. Plain calls do not change. Regenerate `ricemath_paraxial.f90` with `fortran/gen/gen_fortran.py`; `fortran/check.sh` now runs the `check_uncertain` program.
+
 - Ada: add uncertain-number overloads with the same names for `Propagation`, `Thin_Lens`, `Curved_Mirror`, `Curved_Interface`, `Compose` and `Determinant` of `Ricemath_Paraxial.Matrix` (type `Measured`, optional correlation matrix, `Note` with `Image`). Plain calls do not change. The other Ada functions follow in a later change.
 - Python (ctypes layer): every function accepts measured inputs through the `_propagate` entry points; add `NearLimitWarning` and the plain-first overloads of the type stub.
 - Java: add the records `Measured` and `Propagated`, the class `ParaxialUncertain` with a `Propagate` method for each of the 47 functions with uncertain inputs, and the error kinds `INVALID_STD_DEV`, `NO_OUTPUT` and `UNAVAILABLE_OUTPUT`. Plain methods do not change.

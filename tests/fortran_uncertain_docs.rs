@@ -5,12 +5,17 @@
 #[test]
 fn fortran_page_shows_the_plain_call_first() {
     let page = include_str!("../fortran/README.md");
-    let plain = page.find("call rayleigh_range(0.001_c_double").expect("plain call");
+    let plain = page
+        .find("call rayleigh_range(0.001_c_double")
+        .expect("plain call");
     let word = page
         .to_lowercase()
         .find("uncertain")
         .expect("a section about uncertainty");
-    assert!(plain < word, "the plain call comes before the first word about uncertainty");
+    assert!(
+        plain < word,
+        "the plain call comes before the first word about uncertainty"
+    );
     let section = &page[page.find("## Numbers with an uncertainty").unwrap()..];
     assert!(section.contains("! Plain call."));
     assert!(section.contains("! Uncertain call"));
