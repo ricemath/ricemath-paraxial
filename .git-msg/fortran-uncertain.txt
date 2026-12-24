@@ -1,9 +1,0 @@
-PARAXIAL-UNCERTAIN-06-ADA-FORTRAN-COBOL-2: Fortran measured generics for four Gaussian-beam procedures
-
-Add module ricemath_paraxial_uncertain (type measured, measured_result, note_text, optional corr)
-with generic names rayleigh_range, beam_radius, wavefront_curvature and gouy_phase that keep the
-plain procedures. Regenerate ricemath_paraxial.f90 with the repository generator. Add the
-check_uncertain test program, the Fortran page, a gate step, a scope note and a changelog entry.
-Remaining functions are not done yet.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
