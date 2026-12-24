@@ -2,6 +2,11 @@
 
 Release notes for users of `ricemath-paraxial`.
 
+## Unreleased
+
+- Add the `_u` and `_propagate` forms of `compose`, `determinant`, `matrix_power`, `trace_ray`, `transform_q`, `mode_overlap`, `round_trip_q`, `round_trip_gouy` and `round_trip_stability`. Each real number in a matrix or a complex beam parameter is one measured input.
+- Add the NuGet package `RiceMath.Paraxial` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64, and the workflow `nuget.yml` that publishes it on a `v*` tag.
+
 ## 0.1.2 (2026-12-14)
 
 - Add double-precision C calls `rm_paraxial_<name>_u` (measured inputs) and `rm_paraxial_<name>_propagate` (linked inputs, optional gradient) in `ricemath_paraxial_uncertain.h` for the 38 functions that have a Rust `_u` form. Plain calls do not change.

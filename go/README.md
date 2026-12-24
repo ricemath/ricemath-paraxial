@@ -16,7 +16,7 @@ It is a port of the Rust crate `ricemath-paraxial` of the same repository.
 It is pure Go. It uses the standard library only. It needs no cgo and no other module.
 
 The batch functions are in the Rust library only.
-Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate, divergence_half_angle_u, divergence_half_angle_propagate, waist_from_beam_u, waist_from_beam_propagate, rayleigh_range_m2_u, rayleigh_range_m2_propagate, divergence_half_angle_m2_u, divergence_half_angle_m2_propagate, gouy_phase_hermite_gauss_u, gouy_phase_hermite_gauss_propagate, gouy_phase_laguerre_gauss_u, gouy_phase_laguerre_gauss_propagate, thick_lens_matrix_u, thick_lens_matrix_propagate, thick_lens_focal_length_u, thick_lens_focal_length_propagate, thin_lens_image_u, thin_lens_image_propagate, abbe_number_u, abbe_number_propagate, partial_dispersion_u, partial_dispersion_propagate, axial_colour_u, axial_colour_propagate, achromat_powers_u, achromat_powers_propagate, waist_after_system_u, waist_after_system_propagate, mode_matching_distances_u, mode_matching_distances_propagate, system_image_u, system_image_propagate, cardinal_points_u, cardinal_points_propagate, matrix_from_cardinal_u, matrix_from_cardinal_propagate, g_parameter_u, g_parameter_propagate, gouy_phase_one_pass_u, gouy_phase_one_pass_propagate, cavity_waist_u, cavity_waist_propagate, mirror_spot_radii_u, mirror_spot_radii_propagate, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_refract_u, real_refract_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate, divergence_half_angle_u, divergence_half_angle_propagate, waist_from_beam_u, waist_from_beam_propagate, rayleigh_range_m2_u, rayleigh_range_m2_propagate, divergence_half_angle_m2_u, divergence_half_angle_m2_propagate, gouy_phase_hermite_gauss_u, gouy_phase_hermite_gauss_propagate, gouy_phase_laguerre_gauss_u, gouy_phase_laguerre_gauss_propagate, thick_lens_matrix_u, thick_lens_matrix_propagate, thick_lens_focal_length_u, thick_lens_focal_length_propagate, thin_lens_image_u, thin_lens_image_propagate, abbe_number_u, abbe_number_propagate, partial_dispersion_u, partial_dispersion_propagate, axial_colour_u, axial_colour_propagate, achromat_powers_u, achromat_powers_propagate, waist_after_system_u, waist_after_system_propagate, mode_matching_distances_u, mode_matching_distances_propagate, system_image_u, system_image_propagate, cardinal_points_u, cardinal_points_propagate, matrix_from_cardinal_u, matrix_from_cardinal_propagate, g_parameter_u, g_parameter_propagate, gouy_phase_one_pass_u, gouy_phase_one_pass_propagate, cavity_waist_u, cavity_waist_propagate, mirror_spot_radii_u, mirror_spot_radii_propagate, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_refract_u, real_refract_propagate, compose_u, compose_propagate, determinant_u, determinant_propagate, matrix_power_u, matrix_power_propagate, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, mode_overlap_propagate, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
 
 ## Install
 
@@ -142,6 +142,26 @@ Each name in the table links to its section.
 | [`DivergenceHalfAngleM2`](#divergencehalfanglem2) | Works like `divergence_half_angle` for a real laser beam that is not perfect. |
 | [`GouyPhaseHermiteGauss`](#gouyphasehermitegauss) | Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. |
 | [`GouyPhaseLaguerreGauss`](#gouyphaselaguerregauss) | Tells you the Gouy phase of a beam that has a pattern of bright rings. |
+| [`RayleighRangeU`](#rayleighrangeu) | Gives the Rayleigh range of `RayleighRange` with the uncertainty of each input. |
+| [`RayleighRangePropagate`](#rayleighrangepropagate) | Gives the Rayleigh range of `RayleighRange` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`BeamRadiusU`](#beamradiusu) | Gives the beam radius of `BeamRadius` with the uncertainty of each input. |
+| [`BeamRadiusPropagate`](#beamradiuspropagate) | Gives the beam radius of `BeamRadius` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`WavefrontCurvatureU`](#wavefrontcurvatureu) | Gives the wave front curvature of `WavefrontCurvature` with the uncertainty of each input. |
+| [`WavefrontCurvaturePropagate`](#wavefrontcurvaturepropagate) | Gives the wave front curvature of `WavefrontCurvature` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`GouyPhaseU`](#gouyphaseu) | Gives the Gouy phase in radians of `GouyPhase` with the uncertainty of each input. |
+| [`GouyPhasePropagate`](#gouyphasepropagate) | Gives the Gouy phase in radians of `GouyPhase` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`DivergenceHalfAngleU`](#divergencehalfangleu) | Gives the half angle in radians of `DivergenceHalfAngle` with the uncertainty of each input. |
+| [`DivergenceHalfAnglePropagate`](#divergencehalfanglepropagate) | Gives the half angle in radians of `DivergenceHalfAngle` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`RayleighRangeM2U`](#rayleighrangem2u) | Gives the Rayleigh range of `RayleighRangeM2` with the uncertainty of each input. |
+| [`RayleighRangeM2Propagate`](#rayleighrangem2propagate) | Gives the Rayleigh range of `RayleighRangeM2` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`DivergenceHalfAngleM2U`](#divergencehalfanglem2u) | Gives the half angle in radians of `DivergenceHalfAngleM2` with the uncertainty of each input. |
+| [`DivergenceHalfAngleM2Propagate`](#divergencehalfanglem2propagate) | Gives the half angle in radians of `DivergenceHalfAngleM2` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`GouyPhaseHermiteGaussU`](#gouyphasehermitegaussu) | Gives the Gouy phase in radians of `GouyPhaseHermiteGauss` with the uncertainty of each input. |
+| [`GouyPhaseHermiteGaussPropagate`](#gouyphasehermitegausspropagate) | Gives the Gouy phase in radians of `GouyPhaseHermiteGauss` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`GouyPhaseLaguerreGaussU`](#gouyphaselaguerregaussu) | Gives the Gouy phase in radians of `GouyPhaseLaguerreGauss` with the uncertainty of each input. |
+| [`GouyPhaseLaguerreGaussPropagate`](#gouyphaselaguerregausspropagate) | Gives the Gouy phase in radians of `GouyPhaseLaguerreGauss` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`WaistFromBeamU`](#waistfrombeamu) | Gives the radius and the position of the waist of `WaistFromBeam` with the uncertainty of each input. |
+| [`WaistFromBeamPropagate`](#waistfrombeampropagate) | Gives the radius and the position of the waist of `WaistFromBeam` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 | [`TransformQ`](#transformq) | Tells you how a lens system changes a laser beam. |
 | [`WaistAfterSystem`](#waistaftersystem) | Tells you where a beam focuses and how wide the new waist is after a lens system. |
 | [`NewMeasured`](#newmeasured) | Makes a measured number: a value with its standard deviation. |
@@ -964,6 +984,693 @@ fmt.Printf("%.6g\n", g)
 ```
 
 **Method:** The Gouy phase of the basic beam times two times `p` plus the size of `l` plus 1.
+
+### `RayleighRangeU`
+
+**In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func RayleighRangeU[T Float](waistRadius, wavelength, index Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waistRadius` | `Measured[T]` | length | radius of the waist | Same as `RayleighRange`. |
+| `wavelength` | `Measured[T]` | length | vacuum wavelength | Same as `RayleighRange`. |
+| `index` | `Measured[T]` | none | refractive index | Same as `RayleighRange`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `RayleighRange`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `RayleighRange` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.RayleighRangeU(paraxial.Measured[float64]{Value: 0.001, StdDev: 1e-05}, paraxial.Measured[float64]{Value: 1.064e-06, StdDev: 0.0}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0.0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+2.95262 0.0590525
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `RayleighRangePropagate`
+
+**In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func RayleighRangePropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `RayleighRange` | the nominal inputs, in plain-call order | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `RayleighRange`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `RayleighRange` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.RayleighRangePropagate([]float64{0.001, 1.064e-06, 1.0}, []float64{1e-05, 0.0, 0.0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+2.95262 0.0590525
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `BeamRadiusU`
+
+**In plain words:** The uncertain form of [`beam_radius`](#beam_radius); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func BeamRadiusU[T Float](waistRadius, rayleighRange, z Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waistRadius` | `Measured[T]` | length | radius of the waist | Same as `BeamRadius`. |
+| `rayleighRange` | `Measured[T]` | length | Rayleigh range | Same as `BeamRadius`. |
+| `z` | `Measured[T]` | length | distance from the waist | Same as `BeamRadius`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `BeamRadius`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `BeamRadius` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.BeamRadiusU(paraxial.Measured[float64]{Value: 0.001, StdDev: 1e-05}, paraxial.Measured[float64]{Value: 2.0, StdDev: 0.0}, paraxial.Measured[float64]{Value: 1.5, StdDev: 0.0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.00125 1.25e-05
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `BeamRadiusPropagate`
+
+**In plain words:** The uncertain form of [`beam_radius`](#beam_radius); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func BeamRadiusPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `BeamRadius` | the nominal inputs, in plain-call order | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `BeamRadius`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `BeamRadius` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.BeamRadiusPropagate([]float64{0.001, 2.0, 1.5}, []float64{1e-05, 0.0, 0.0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.00125 1.25e-05
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `WavefrontCurvatureU`
+
+**In plain words:** The uncertain form of [`wavefront_curvature`](#wavefront_curvature); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func WavefrontCurvatureU[T Float](rayleighRange, z Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rayleighRange` | `Measured[T]` | length | Rayleigh range | Same as `WavefrontCurvature`. |
+| `z` | `Measured[T]` | length | distance from the waist | Same as `WavefrontCurvature`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `WavefrontCurvature`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `WavefrontCurvature` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.WavefrontCurvatureU(paraxial.Measured[float64]{Value: 2.0, StdDev: 0.1}, paraxial.Measured[float64]{Value: 1.5, StdDev: 0.0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.24 0.01536
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `WavefrontCurvaturePropagate`
+
+**In plain words:** The uncertain form of [`wavefront_curvature`](#wavefront_curvature); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func WavefrontCurvaturePropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `WavefrontCurvature` | the nominal inputs, in plain-call order | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `WavefrontCurvature`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `WavefrontCurvature` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.WavefrontCurvaturePropagate([]float64{2.0, 1.5}, []float64{0.1, 0.0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.24 0.01536
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `GouyPhaseU`
+
+**In plain words:** The uncertain form of [`gouy_phase`](#gouy_phase); it gives the result and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func GouyPhaseU[T Float](rayleighRange, z Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rayleighRange` | `Measured[T]` | length | Rayleigh range | Same as `GouyPhase`. |
+| `z` | `Measured[T]` | length | distance from the waist | Same as `GouyPhase`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `GouyPhase`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `GouyPhase` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.GouyPhaseU(paraxial.Measured[float64]{Value: 2.0, StdDev: 0.1}, paraxial.Measured[float64]{Value: 1.5, StdDev: 0.0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.643501 0.024
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `GouyPhasePropagate`
+
+**In plain words:** The uncertain form of [`gouy_phase`](#gouy_phase); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func GouyPhasePropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `GouyPhase` | the nominal inputs, in plain-call order | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `GouyPhase`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `GouyPhase` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.GouyPhasePropagate([]float64{2.0, 1.5}, []float64{0.1, 0.0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.643501 0.024
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `DivergenceHalfAngleU`
+
+**In plain words:** The uncertain form of [`divergence_half_angle`](#divergence_half_angle); it gives the half angle of the beam spread and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func DivergenceHalfAngleU[T Float](waistRadius, wavelength, index Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waistRadius` | `Measured[T]` | length | radius of the waist | Same as `DivergenceHalfAngle`. |
+| `wavelength` | `Measured[T]` | length | vacuum wavelength | Same as `DivergenceHalfAngle`. |
+| `index` | `Measured[T]` | none | refractive index | Same as `DivergenceHalfAngle`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `DivergenceHalfAngle`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `DivergenceHalfAngle` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.DivergenceHalfAngleU(paraxial.Measured[float64]{Value: 0.001, StdDev: 1e-05}, paraxial.Measured[float64]{Value: 1.064e-06, StdDev: 0.0}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0.0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.000338682 3.38682e-06
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `DivergenceHalfAnglePropagate`
+
+**In plain words:** The uncertain form of [`divergence_half_angle`](#divergence_half_angle); it gives the half angle of the beam spread and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func DivergenceHalfAnglePropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `DivergenceHalfAngle` | the nominal inputs, in plain-call order | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `DivergenceHalfAngle`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `DivergenceHalfAngle` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.DivergenceHalfAnglePropagate([]float64{0.001, 1.064e-06, 1.0}, []float64{1e-05, 0.0, 0.0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.000338682 3.38682e-06
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `RayleighRangeM2U`
+
+**In plain words:** The uncertain form of [`rayleigh_range_m2`](#rayleigh_range_m2); it gives the Rayleigh range of a real beam and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func RayleighRangeM2U[T Float](waistRadius, wavelength, index, m2 Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waistRadius` | `Measured[T]` | length | radius of the waist | Same as `RayleighRangeM2`. |
+| `wavelength` | `Measured[T]` | length | vacuum wavelength | Same as `RayleighRangeM2`. |
+| `index` | `Measured[T]` | none | refractive index | Same as `RayleighRangeM2`. |
+| `m2` | `Measured[T]` | none | beam quality factor | Same as `RayleighRangeM2`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `RayleighRangeM2`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `RayleighRangeM2` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.RayleighRangeM2U(paraxial.Measured[float64]{Value: 0.001, StdDev: 1e-05}, paraxial.Measured[float64]{Value: 1.064e-06, StdDev: 0.0}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0.0}, paraxial.Measured[float64]{Value: 1.5, StdDev: 0.0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+1.96842 0.0393683
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `RayleighRangeM2Propagate`
+
+**In plain words:** The uncertain form of [`rayleigh_range_m2`](#rayleigh_range_m2); it gives the Rayleigh range of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func RayleighRangeM2Propagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `RayleighRangeM2` | the nominal inputs, in plain-call order | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `RayleighRangeM2`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `RayleighRangeM2` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.RayleighRangeM2Propagate([]float64{0.001, 1.064e-06, 1.0, 1.5}, []float64{1e-05, 0.0, 0.0, 0.0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+1.96842 0.0393683
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `DivergenceHalfAngleM2U`
+
+**In plain words:** The uncertain form of [`divergence_half_angle_m2`](#divergence_half_angle_m2); it gives the half angle of a real beam and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func DivergenceHalfAngleM2U[T Float](waistRadius, wavelength, index, m2 Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waistRadius` | `Measured[T]` | length | radius of the waist | Same as `DivergenceHalfAngleM2`. |
+| `wavelength` | `Measured[T]` | length | vacuum wavelength | Same as `DivergenceHalfAngleM2`. |
+| `index` | `Measured[T]` | none | refractive index | Same as `DivergenceHalfAngleM2`. |
+| `m2` | `Measured[T]` | none | beam quality factor | Same as `DivergenceHalfAngleM2`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `DivergenceHalfAngleM2`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `DivergenceHalfAngleM2` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.DivergenceHalfAngleM2U(paraxial.Measured[float64]{Value: 0.001, StdDev: 1e-05}, paraxial.Measured[float64]{Value: 1.064e-06, StdDev: 0.0}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0.0}, paraxial.Measured[float64]{Value: 1.5, StdDev: 0.0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.000508023 5.08023e-06
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `DivergenceHalfAngleM2Propagate`
+
+**In plain words:** The uncertain form of [`divergence_half_angle_m2`](#divergence_half_angle_m2); it gives the half angle of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func DivergenceHalfAngleM2Propagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `DivergenceHalfAngleM2` | the nominal inputs, in plain-call order | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `DivergenceHalfAngleM2`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `DivergenceHalfAngleM2` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.DivergenceHalfAngleM2Propagate([]float64{0.001, 1.064e-06, 1.0, 1.5}, []float64{1e-05, 0.0, 0.0, 0.0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.000508023 5.08023e-06
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `GouyPhaseHermiteGaussU`
+
+**In plain words:** The uncertain form of [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss); it gives the Gouy phase of a Hermite-Gauss mode and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func GouyPhaseHermiteGaussU[T Float](rayleighRange, z Measured[T], m, n uint32) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rayleighRange` | `Measured[T]` | length | Rayleigh range | Same as `GouyPhaseHermiteGauss`. |
+| `z` | `Measured[T]` | length | distance from the waist | Same as `GouyPhaseHermiteGauss`. |
+| `m` | integer | none | exact integer order | Not measured. |
+| `n` | integer | none | exact integer order | Not measured. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `GouyPhaseHermiteGauss`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `GouyPhaseHermiteGauss` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.GouyPhaseHermiteGaussU(paraxial.Measured[float64]{Value: 2.0, StdDev: 0.1}, paraxial.Measured[float64]{Value: 1.5, StdDev: 0.0}, 1, 2)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+2.574 0.096
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `GouyPhaseHermiteGaussPropagate`
+
+**In plain words:** The uncertain form of [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss); it gives the Gouy phase of a Hermite-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func GouyPhaseHermiteGaussPropagate[T Float](values, stdDevs []T, corr [][]T, m, n uint32) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `GouyPhaseHermiteGauss` | the nominal inputs, in plain-call order | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+| `m` | integer | none | exact integer order | Not measured. |
+| `n` | integer | none | exact integer order | Not measured. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `GouyPhaseHermiteGauss`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `GouyPhaseHermiteGauss` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.GouyPhaseHermiteGaussPropagate([]float64{2.0, 1.5}, []float64{0.1, 0.0}, nil, 1, 2)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+2.574 0.096
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `GouyPhaseLaguerreGaussU`
+
+**In plain words:** The uncertain form of [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss); it gives the Gouy phase of a Laguerre-Gauss mode and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func GouyPhaseLaguerreGaussU[T Float](rayleighRange, z Measured[T], p uint32, l int32) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rayleighRange` | `Measured[T]` | length | Rayleigh range | Same as `GouyPhaseLaguerreGauss`. |
+| `z` | `Measured[T]` | length | distance from the waist | Same as `GouyPhaseLaguerreGauss`. |
+| `p` | integer | none | exact integer order | Not measured. |
+| `l` | integer | none | exact integer order | Not measured. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `GouyPhaseLaguerreGauss`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `GouyPhaseLaguerreGauss` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.GouyPhaseLaguerreGaussU(paraxial.Measured[float64]{Value: 2.0, StdDev: 0.1}, paraxial.Measured[float64]{Value: 1.5, StdDev: 0.0}, 1, -2)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+3.21751 0.12
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `GouyPhaseLaguerreGaussPropagate`
+
+**In plain words:** The uncertain form of [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss); it gives the Gouy phase of a Laguerre-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func GouyPhaseLaguerreGaussPropagate[T Float](values, stdDevs []T, corr [][]T, p uint32, l int32) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `GouyPhaseLaguerreGauss` | the nominal inputs, in plain-call order | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+| `p` | integer | none | exact integer order | Not measured. |
+| `l` | integer | none | exact integer order | Not measured. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `GouyPhaseLaguerreGauss`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `GouyPhaseLaguerreGauss` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.GouyPhaseLaguerreGaussPropagate([]float64{2.0, 1.5}, []float64{0.1, 0.0}, nil, 1, -2)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+3.21751 0.12
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `WaistFromBeamU`
+
+**In plain words:** The uncertain form of [`waist_from_beam`](#waist_from_beam); it gives the waist radius and its position, as two outputs and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func WaistFromBeamU[T Float](beamRadius, curvature, wavelength, index Measured[T]) (WaistResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `beamRadius` | `Measured[T]` | length | beam radius | Same as `WaistFromBeam`. |
+| `curvature` | `Measured[T]` | 1/length | wave front curvature | Same as `WaistFromBeam`. |
+| `wavelength` | `Measured[T]` | length | vacuum wavelength | Same as `WaistFromBeam`. |
+| `index` | `Measured[T]` | none | refractive index | Same as `WaistFromBeam`. |
+
+**Result:** `WaistResult[T]` (fields `Radius` and `Position`), then an `error`. The value is the result of `WaistFromBeam`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `WaistFromBeam` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.WaistFromBeamU(paraxial.Measured[float64]{Value: 0.001, StdDev: 1e-05}, paraxial.Measured[float64]{Value: 0.5, StdDev: 0.0}, paraxial.Measured[float64]{Value: 1.064e-06, StdDev: 0.0}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0.0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g %.6g %.6g\n", r.Radius.Value, r.Radius.StdDev, r.Position.Value, r.Position.StdDev)
+```
+
+```text
+0.000560816 2.08046e-06 -1.37097 0.0172476
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `WaistFromBeamPropagate`
+
+**In plain words:** The uncertain form of [`waist_from_beam`](#waist_from_beam); it gives the waist radius and its position, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func WaistFromBeamPropagate[T Float](values, stdDevs []T, corr [][]T) (WaistResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `WaistFromBeam` | the nominal inputs, in plain-call order | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `WaistResult[T]` (fields `Radius` and `Position`), then an `error`. The value is the result of `WaistFromBeam`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `WaistFromBeam` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.WaistFromBeamPropagate([]float64{0.001, 0.5, 1.064e-06, 1.0}, []float64{1e-05, 0.0, 0.0, 0.0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g %.6g %.6g\n", r.Radius.Value, r.Radius.StdDev, r.Position.Value, r.Position.StdDev)
+```
+
+```text
+0.000560816 2.08046e-06 -1.37097 0.0172476
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
 
 ### `TransformQ`
 
