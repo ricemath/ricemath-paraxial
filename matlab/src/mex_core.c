@@ -4,13 +4,17 @@
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_paraxial.h"
+#include "ricemath_paraxial_uncertain.h"
 typedef int32_t (*invoke)(const double *, double *, rm_paraxial_error_detail *);
+typedef int32_t (*measured_invoke)(const double *, const double *, double *, double *,
+                                  rm_paraxial_error_detail *);
 typedef struct {
     const char *name;
     size_t inputs;
     size_t outputs;
     invoke wide;
     invoke narrow;
+    measured_invoke measured;
 } binding;
 #include "ricemath_paraxial_mex_table.h"
 static void require(bool valid, const char *message) {
@@ -137,6 +141,39 @@ static mxArray *evaluate(const binding *entry, const mxArray *data, bool narrow,
     }
     return result;
 }
+static mxArray *propagate(const binding *entry, const mxArray *values, const mxArray *spread,
+                          mxArray **error) {
+    require(entry->measured != NULL, "Function takes no measured inputs");
+    require(mxIsDouble(values) && !mxIsComplex(values) && !mxIsSparse(values)
+            && mxGetNumberOfElements(values) == entry->inputs
+            && mxIsDouble(spread) && !mxIsComplex(spread) && !mxIsSparse(spread)
+            && mxGetNumberOfElements(spread) == entry->inputs,
+            "Expected one value and one std_dev per input field");
+    double output[48] = {0};
+    double gradient[256] = {0};
+    rm_paraxial_error_detail detail = {0};
+    const int32_t status = entry->measured(mxGetPr(values), mxGetPr(spread), output, gradient,
+                                           &detail);
+    if (status != 0) {
+        fail(status, &detail, error);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateDoubleMatrix((mwSize)entry->outputs, (mwSize)(3 + entry->inputs),
+                                           mxREAL);
+    for (size_t i = 0; i < entry->outputs; ++i) {
+        for (size_t j = 0; j < 3; ++j) {
+            mxGetPr(result)[i + j * entry->outputs] = output[3 * i + j];
+        }
+        for (size_t j = 0; j < entry->inputs; ++j) {
+            mxGetPr(result)[i + (3 + j) * entry->outputs] = gradient[i * entry->inputs + j];
+        }
+    }
+    return result;
+}
+static mxArray *note_text(const mxArray *data) {
+    require(mxIsDouble(data) && mxGetNumberOfElements(data) == 1, "Expected one note");
+    return mxCreateString(rm_paraxial_note_text((int32_t)mxGetScalar(data)));
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
     require(nlhs <= 2 && nrhs >= 1 && mxIsChar(prhs[0]), "Expected a command name");
@@ -157,9 +194,26 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
                   mxCreateString("system_matrix"));
         return;
     }
-    require(nrhs == 3 && mxIsLogicalScalar(prhs[2]), "Expected data and precision flag");
+    if (strcmp(name, "note_text") == 0) {
+        require(nrhs == 2, "note_text takes one note");
+        plhs[0] = note_text(prhs[1]);
+        return;
+    }
     mxArray *error = NULL;
     bool found = false;
+    if (nrhs == 4 && strcmp(name, "propagate") == 0) {
+        require(mxIsChar(prhs[1]), "Expected a function name");
+        char target[96];
+        require(mxGetString(prhs[1], target, sizeof(target)) == 0, "Function name too long");
+        for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
+            if (strcmp(target, bindings[i].name) == 0) {
+                plhs[0] = propagate(&bindings[i], prhs[2], prhs[3], &error);
+                found = true;
+                break;
+            }
+        }
+    } else {
+    require(nrhs == 3 && mxIsLogicalScalar(prhs[2]), "Expected data and precision flag");
     if (strcmp(name, "system_matrix") == 0) {
         plhs[0] = system_matrix(prhs[1], mxIsLogicalScalarTrue(prhs[2]), &error);
         found = true;
@@ -171,6 +225,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
                 break;
             }
         }
+    }
     }
     require(found, "Unknown function");
     if (nlhs == 2) {

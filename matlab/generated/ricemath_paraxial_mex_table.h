@@ -23,6 +23,25 @@ static int32_t call_propagation_f32(const double *input, double *output, rm_para
     }
     return status;
 }
+static int32_t measured_propagation(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_ray_matrix result;
+    const int32_t status = rm_paraxial_propagation_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.a.value;
+        output[1] = result.a.std_dev;
+        output[2] = (double)result.a.note;
+        output[3] = result.b.value;
+        output[4] = result.b.std_dev;
+        output[5] = (double)result.b.note;
+        output[6] = result.c.value;
+        output[7] = result.c.std_dev;
+        output[8] = (double)result.c.note;
+        output[9] = result.d.value;
+        output[10] = result.d.std_dev;
+        output[11] = (double)result.d.note;
+    }
+    return status;
+}
 static int32_t call_thin_lens(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double focal_length = input[0];
     rm_paraxial_ray_matrix out;
@@ -47,6 +66,25 @@ static int32_t call_thin_lens_f32(const double *input, double *output, rm_paraxi
     }
     return status;
 }
+static int32_t measured_thin_lens(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_ray_matrix result;
+    const int32_t status = rm_paraxial_thin_lens_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.a.value;
+        output[1] = result.a.std_dev;
+        output[2] = (double)result.a.note;
+        output[3] = result.b.value;
+        output[4] = result.b.std_dev;
+        output[5] = (double)result.b.note;
+        output[6] = result.c.value;
+        output[7] = result.c.std_dev;
+        output[8] = (double)result.c.note;
+        output[9] = result.d.value;
+        output[10] = result.d.std_dev;
+        output[11] = (double)result.d.note;
+    }
+    return status;
+}
 static int32_t call_curved_mirror(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double curvature = input[0];
     rm_paraxial_ray_matrix out;
@@ -68,6 +106,25 @@ static int32_t call_curved_mirror_f32(const double *input, double *output, rm_pa
         output[1] = (double)out.b;
         output[2] = (double)out.c;
         output[3] = (double)out.d;
+    }
+    return status;
+}
+static int32_t measured_curved_mirror(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_ray_matrix result;
+    const int32_t status = rm_paraxial_curved_mirror_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.a.value;
+        output[1] = result.a.std_dev;
+        output[2] = (double)result.a.note;
+        output[3] = result.b.value;
+        output[4] = result.b.std_dev;
+        output[5] = (double)result.b.note;
+        output[6] = result.c.value;
+        output[7] = result.c.std_dev;
+        output[8] = (double)result.c.note;
+        output[9] = result.d.value;
+        output[10] = result.d.std_dev;
+        output[11] = (double)result.d.note;
     }
     return status;
 }
@@ -99,6 +156,25 @@ static int32_t call_curved_interface_f32(const double *input, double *output, rm
     }
     return status;
 }
+static int32_t measured_curved_interface(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_ray_matrix result;
+    const int32_t status = rm_paraxial_curved_interface_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.a.value;
+        output[1] = result.a.std_dev;
+        output[2] = (double)result.a.note;
+        output[3] = result.b.value;
+        output[4] = result.b.std_dev;
+        output[5] = (double)result.b.note;
+        output[6] = result.c.value;
+        output[7] = result.c.std_dev;
+        output[8] = (double)result.c.note;
+        output[9] = result.d.value;
+        output[10] = result.d.std_dev;
+        output[11] = (double)result.d.note;
+    }
+    return status;
+}
 static int32_t call_compose(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const rm_paraxial_ray_matrix second = {input[0], input[1], input[2], input[3]};
     const rm_paraxial_ray_matrix first = {input[4], input[5], input[6], input[7]};
@@ -125,6 +201,25 @@ static int32_t call_compose_f32(const double *input, double *output, rm_paraxial
     }
     return status;
 }
+static int32_t measured_compose(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_ray_matrix result;
+    const int32_t status = rm_paraxial_compose_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.a.value;
+        output[1] = result.a.std_dev;
+        output[2] = (double)result.a.note;
+        output[3] = result.b.value;
+        output[4] = result.b.std_dev;
+        output[5] = (double)result.b.note;
+        output[6] = result.c.value;
+        output[7] = result.c.std_dev;
+        output[8] = (double)result.c.note;
+        output[9] = result.d.value;
+        output[10] = result.d.std_dev;
+        output[11] = (double)result.d.note;
+    }
+    return status;
+}
 static int32_t call_trace_ray(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const rm_paraxial_ray_matrix m = {input[0], input[1], input[2], input[3]};
     const rm_paraxial_ray ray = {input[4], input[5]};
@@ -147,6 +242,19 @@ static int32_t call_trace_ray_f32(const double *input, double *output, rm_paraxi
     }
     return status;
 }
+static int32_t measured_trace_ray(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_ray result;
+    const int32_t status = rm_paraxial_trace_ray_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.height.value;
+        output[1] = result.height.std_dev;
+        output[2] = (double)result.height.note;
+        output[3] = result.slope.value;
+        output[4] = result.slope.std_dev;
+        output[5] = (double)result.slope.note;
+    }
+    return status;
+}
 static int32_t call_determinant(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const rm_paraxial_ray_matrix m = {input[0], input[1], input[2], input[3]};
     double out;
@@ -162,6 +270,16 @@ static int32_t call_determinant_f32(const double *input, double *output, rm_para
     const int32_t status = rm_paraxial_determinant_f32(&m, &out, detail);
     if (status == 0) {
         output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_determinant(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_determinant_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
     }
     return status;
 }
@@ -187,6 +305,16 @@ static int32_t call_rayleigh_range_f32(const double *input, double *output, rm_p
     }
     return status;
 }
+static int32_t measured_rayleigh_range(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_rayleigh_range_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
+    }
+    return status;
+}
 static int32_t call_beam_radius(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double waist_radius = input[0];
     const double rayleigh_range = input[1];
@@ -206,6 +334,16 @@ static int32_t call_beam_radius_f32(const double *input, double *output, rm_para
     const int32_t status = rm_paraxial_beam_radius_f32(waist_radius, rayleigh_range, z, &out, detail);
     if (status == 0) {
         output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_beam_radius(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_beam_radius_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
     }
     return status;
 }
@@ -229,6 +367,16 @@ static int32_t call_wavefront_curvature_f32(const double *input, double *output,
     }
     return status;
 }
+static int32_t measured_wavefront_curvature(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_wavefront_curvature_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
+    }
+    return status;
+}
 static int32_t call_gouy_phase(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double rayleigh_range = input[0];
     const double z = input[1];
@@ -246,6 +394,16 @@ static int32_t call_gouy_phase_f32(const double *input, double *output, rm_parax
     const int32_t status = rm_paraxial_gouy_phase_f32(rayleigh_range, z, &out, detail);
     if (status == 0) {
         output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_gouy_phase(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_gouy_phase_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
     }
     return status;
 }
@@ -268,6 +426,16 @@ static int32_t call_divergence_half_angle_f32(const double *input, double *outpu
     const int32_t status = rm_paraxial_divergence_half_angle_f32(waist_radius, wavelength, index, &out, detail);
     if (status == 0) {
         output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_divergence_half_angle(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_divergence_half_angle_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
     }
     return status;
 }
@@ -297,6 +465,19 @@ static int32_t call_waist_from_beam_f32(const double *input, double *output, rm_
     }
     return status;
 }
+static int32_t measured_waist_from_beam(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_waist result;
+    const int32_t status = rm_paraxial_waist_from_beam_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.radius.value;
+        output[1] = result.radius.std_dev;
+        output[2] = (double)result.radius.note;
+        output[3] = result.position.value;
+        output[4] = result.position.std_dev;
+        output[5] = (double)result.position.note;
+    }
+    return status;
+}
 static int32_t call_transform_q(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const rm_paraxial_ray_matrix m = {input[0], input[1], input[2], input[3]};
     const rm_paraxial_complex q = {input[4], input[5]};
@@ -316,6 +497,19 @@ static int32_t call_transform_q_f32(const double *input, double *output, rm_para
     if (status == 0) {
         output[0] = (double)out.re;
         output[1] = (double)out.im;
+    }
+    return status;
+}
+static int32_t measured_transform_q(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_complex result;
+    const int32_t status = rm_paraxial_transform_q_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.re.value;
+        output[1] = result.re.std_dev;
+        output[2] = (double)result.re.note;
+        output[3] = result.im.value;
+        output[4] = result.im.std_dev;
+        output[5] = (double)result.im.note;
     }
     return status;
 }
@@ -347,6 +541,19 @@ static int32_t call_waist_after_system_f32(const double *input, double *output, 
     }
     return status;
 }
+static int32_t measured_waist_after_system(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_waist result;
+    const int32_t status = rm_paraxial_waist_after_system_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.radius.value;
+        output[1] = result.radius.std_dev;
+        output[2] = (double)result.radius.note;
+        output[3] = result.position.value;
+        output[4] = result.position.std_dev;
+        output[5] = (double)result.position.note;
+    }
+    return status;
+}
 static int32_t call_g_parameter(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double length = input[0];
     const double curvature = input[1];
@@ -364,6 +571,16 @@ static int32_t call_g_parameter_f32(const double *input, double *output, rm_para
     const int32_t status = rm_paraxial_g_parameter_f32(length, curvature, &out, detail);
     if (status == 0) {
         output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_g_parameter(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_g_parameter_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
     }
     return status;
 }
@@ -393,6 +610,19 @@ static int32_t call_cavity_waist_f32(const double *input, double *output, rm_par
     }
     return status;
 }
+static int32_t measured_cavity_waist(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_waist result;
+    const int32_t status = rm_paraxial_cavity_waist_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.radius.value;
+        output[1] = result.radius.std_dev;
+        output[2] = (double)result.radius.note;
+        output[3] = result.position.value;
+        output[4] = result.position.std_dev;
+        output[5] = (double)result.position.note;
+    }
+    return status;
+}
 static int32_t call_gouy_phase_one_pass(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double length = input[0];
     const double curvature_1 = input[1];
@@ -412,6 +642,16 @@ static int32_t call_gouy_phase_one_pass_f32(const double *input, double *output,
     const int32_t status = rm_paraxial_gouy_phase_one_pass_f32(length, curvature_1, curvature_2, &out, detail);
     if (status == 0) {
         output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_gouy_phase_one_pass(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_gouy_phase_one_pass_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
     }
     return status;
 }
@@ -447,6 +687,25 @@ static int32_t call_thick_lens_matrix_f32(const double *input, double *output, r
     }
     return status;
 }
+static int32_t measured_thick_lens_matrix(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_ray_matrix result;
+    const int32_t status = rm_paraxial_thick_lens_matrix_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.a.value;
+        output[1] = result.a.std_dev;
+        output[2] = (double)result.a.note;
+        output[3] = result.b.value;
+        output[4] = result.b.std_dev;
+        output[5] = (double)result.b.note;
+        output[6] = result.c.value;
+        output[7] = result.c.std_dev;
+        output[8] = (double)result.c.note;
+        output[9] = result.d.value;
+        output[10] = result.d.std_dev;
+        output[11] = (double)result.d.note;
+    }
+    return status;
+}
 static int32_t call_thick_lens_focal_length(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double curvature_1 = input[0];
     const double curvature_2 = input[1];
@@ -473,6 +732,16 @@ static int32_t call_thick_lens_focal_length_f32(const double *input, double *out
     }
     return status;
 }
+static int32_t measured_thick_lens_focal_length(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_thick_lens_focal_length_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
+    }
+    return status;
+}
 static int32_t call_thin_lens_image(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double focal_length = input[0];
     const double object_distance = input[1];
@@ -492,6 +761,19 @@ static int32_t call_thin_lens_image_f32(const double *input, double *output, rm_
     if (status == 0) {
         output[0] = (double)out.distance;
         output[1] = (double)out.magnification;
+    }
+    return status;
+}
+static int32_t measured_thin_lens_image(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_image result;
+    const int32_t status = rm_paraxial_thin_lens_image_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.distance.value;
+        output[1] = result.distance.std_dev;
+        output[2] = (double)result.distance.note;
+        output[3] = result.magnification.value;
+        output[4] = result.magnification.std_dev;
+        output[5] = (double)result.magnification.note;
     }
     return status;
 }
@@ -529,6 +811,34 @@ static int32_t call_cardinal_points_f32(const double *input, double *output, rm_
     }
     return status;
 }
+static int32_t measured_cardinal_points(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_cardinal_points result;
+    const int32_t status = rm_paraxial_cardinal_points_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.power.value;
+        output[1] = result.power.std_dev;
+        output[2] = (double)result.power.note;
+        output[3] = result.front_focal_point.value;
+        output[4] = result.front_focal_point.std_dev;
+        output[5] = (double)result.front_focal_point.note;
+        output[6] = result.back_focal_point.value;
+        output[7] = result.back_focal_point.std_dev;
+        output[8] = (double)result.back_focal_point.note;
+        output[9] = result.front_principal_point.value;
+        output[10] = result.front_principal_point.std_dev;
+        output[11] = (double)result.front_principal_point.note;
+        output[12] = result.back_principal_point.value;
+        output[13] = result.back_principal_point.std_dev;
+        output[14] = (double)result.back_principal_point.note;
+        output[15] = result.front_nodal_point.value;
+        output[16] = result.front_nodal_point.std_dev;
+        output[17] = (double)result.front_nodal_point.note;
+        output[18] = result.back_nodal_point.value;
+        output[19] = result.back_nodal_point.std_dev;
+        output[20] = (double)result.back_nodal_point.note;
+    }
+    return status;
+}
 static int32_t call_surface_seidel(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double curvature = input[0];
     const double index_before = input[1];
@@ -563,6 +873,28 @@ static int32_t call_surface_seidel_f32(const double *input, double *output, rm_p
     }
     return status;
 }
+static int32_t measured_surface_seidel(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_seidel_sums result;
+    const int32_t status = rm_paraxial_surface_seidel_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.spherical.value;
+        output[1] = result.spherical.std_dev;
+        output[2] = (double)result.spherical.note;
+        output[3] = result.coma.value;
+        output[4] = result.coma.std_dev;
+        output[5] = (double)result.coma.note;
+        output[6] = result.astigmatism.value;
+        output[7] = result.astigmatism.std_dev;
+        output[8] = (double)result.astigmatism.note;
+        output[9] = result.petzval.value;
+        output[10] = result.petzval.std_dev;
+        output[11] = (double)result.petzval.note;
+        output[12] = result.distortion.value;
+        output[13] = result.distortion.std_dev;
+        output[14] = (double)result.distortion.note;
+    }
+    return status;
+}
 static int32_t call_grin_medium(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double length = input[0];
     const double gradient = input[1];
@@ -586,6 +918,25 @@ static int32_t call_grin_medium_f32(const double *input, double *output, rm_para
         output[1] = (double)out.b;
         output[2] = (double)out.c;
         output[3] = (double)out.d;
+    }
+    return status;
+}
+static int32_t measured_grin_medium(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_ray_matrix result;
+    const int32_t status = rm_paraxial_grin_medium_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.a.value;
+        output[1] = result.a.std_dev;
+        output[2] = (double)result.a.note;
+        output[3] = result.b.value;
+        output[4] = result.b.std_dev;
+        output[5] = (double)result.b.note;
+        output[6] = result.c.value;
+        output[7] = result.c.std_dev;
+        output[8] = (double)result.c.note;
+        output[9] = result.d.value;
+        output[10] = result.d.std_dev;
+        output[11] = (double)result.d.note;
     }
     return status;
 }
@@ -615,6 +966,19 @@ static int32_t call_real_refract_f32(const double *input, double *output, rm_par
     }
     return status;
 }
+static int32_t measured_real_refract(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_ray result;
+    const int32_t status = rm_paraxial_real_refract_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.height.value;
+        output[1] = result.height.std_dev;
+        output[2] = (double)result.height.note;
+        output[3] = result.slope.value;
+        output[4] = result.slope.std_dev;
+        output[5] = (double)result.slope.note;
+    }
+    return status;
+}
 static int32_t call_real_transfer(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double distance = input[0];
     const rm_paraxial_ray ray = {input[1], input[2]};
@@ -637,6 +1001,19 @@ static int32_t call_real_transfer_f32(const double *input, double *output, rm_pa
     }
     return status;
 }
+static int32_t measured_real_transfer(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_ray result;
+    const int32_t status = rm_paraxial_real_transfer_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.height.value;
+        output[1] = result.height.std_dev;
+        output[2] = (double)result.height.note;
+        output[3] = result.slope.value;
+        output[4] = result.slope.std_dev;
+        output[5] = (double)result.slope.note;
+    }
+    return status;
+}
 static int32_t call_abbe_number(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double index_d = input[0];
     const double index_f = input[1];
@@ -656,6 +1033,16 @@ static int32_t call_abbe_number_f32(const double *input, double *output, rm_para
     const int32_t status = rm_paraxial_abbe_number_f32(index_d, index_f, index_c, &out, detail);
     if (status == 0) {
         output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_abbe_number(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_abbe_number_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
     }
     return status;
 }
@@ -683,6 +1070,16 @@ static int32_t call_partial_dispersion_f32(const double *input, double *output, 
     }
     return status;
 }
+static int32_t measured_partial_dispersion(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_partial_dispersion_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
+    }
+    return status;
+}
 static int32_t call_axial_colour(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double focal_length = input[0];
     const double abbe = input[1];
@@ -700,6 +1097,16 @@ static int32_t call_axial_colour_f32(const double *input, double *output, rm_par
     const int32_t status = rm_paraxial_axial_colour_f32(focal_length, abbe, &out, detail);
     if (status == 0) {
         output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_axial_colour(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_axial_colour_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
     }
     return status;
 }
@@ -729,6 +1136,16 @@ static int32_t call_secondary_spectrum_f32(const double *input, double *output, 
     }
     return status;
 }
+static int32_t measured_secondary_spectrum(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_secondary_spectrum_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
+    }
+    return status;
+}
 static int32_t call_stop_shift_seidel(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const rm_paraxial_seidel_sums sums = {input[0], input[1], input[2], input[3], input[4]};
     const double e = input[5];
@@ -754,6 +1171,28 @@ static int32_t call_stop_shift_seidel_f32(const double *input, double *output, r
         output[2] = (double)out.astigmatism;
         output[3] = (double)out.petzval;
         output[4] = (double)out.distortion;
+    }
+    return status;
+}
+static int32_t measured_stop_shift_seidel(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_seidel_sums result;
+    const int32_t status = rm_paraxial_stop_shift_seidel_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.spherical.value;
+        output[1] = result.spherical.std_dev;
+        output[2] = (double)result.spherical.note;
+        output[3] = result.coma.value;
+        output[4] = result.coma.std_dev;
+        output[5] = (double)result.coma.note;
+        output[6] = result.astigmatism.value;
+        output[7] = result.astigmatism.std_dev;
+        output[8] = (double)result.astigmatism.note;
+        output[9] = result.petzval.value;
+        output[10] = result.petzval.std_dev;
+        output[11] = (double)result.petzval.note;
+        output[12] = result.distortion.value;
+        output[13] = result.distortion.std_dev;
+        output[14] = (double)result.distortion.note;
     }
     return status;
 }
@@ -793,6 +1232,28 @@ static int32_t call_thin_lens_seidel_f32(const double *input, double *output, rm
     }
     return status;
 }
+static int32_t measured_thin_lens_seidel(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_seidel_sums result;
+    const int32_t status = rm_paraxial_thin_lens_seidel_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.spherical.value;
+        output[1] = result.spherical.std_dev;
+        output[2] = (double)result.spherical.note;
+        output[3] = result.coma.value;
+        output[4] = result.coma.std_dev;
+        output[5] = (double)result.coma.note;
+        output[6] = result.astigmatism.value;
+        output[7] = result.astigmatism.std_dev;
+        output[8] = (double)result.astigmatism.note;
+        output[9] = result.petzval.value;
+        output[10] = result.petzval.std_dev;
+        output[11] = (double)result.petzval.note;
+        output[12] = result.distortion.value;
+        output[13] = result.distortion.std_dev;
+        output[14] = (double)result.distortion.note;
+    }
+    return status;
+}
 static int32_t call_best_form_shape(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double lens_index = input[0];
     const double position = input[1];
@@ -810,6 +1271,16 @@ static int32_t call_best_form_shape_f32(const double *input, double *output, rm_
     const int32_t status = rm_paraxial_best_form_shape_f32(lens_index, position, &out, detail);
     if (status == 0) {
         output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_best_form_shape(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_best_form_shape_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
     }
     return status;
 }
@@ -842,38 +1313,38 @@ static int32_t call_mirror_spot_radii_f32(const double *input, double *output, r
     return status;
 }
 static const binding bindings[] = {
-    {"propagation", 1, 4, call_propagation, call_propagation_f32},
-    {"thin_lens", 1, 4, call_thin_lens, call_thin_lens_f32},
-    {"curved_mirror", 1, 4, call_curved_mirror, call_curved_mirror_f32},
-    {"curved_interface", 3, 4, call_curved_interface, call_curved_interface_f32},
-    {"compose", 8, 4, call_compose, call_compose_f32},
-    {"trace_ray", 6, 2, call_trace_ray, call_trace_ray_f32},
-    {"determinant", 4, 1, call_determinant, call_determinant_f32},
-    {"rayleigh_range", 3, 1, call_rayleigh_range, call_rayleigh_range_f32},
-    {"beam_radius", 3, 1, call_beam_radius, call_beam_radius_f32},
-    {"wavefront_curvature", 2, 1, call_wavefront_curvature, call_wavefront_curvature_f32},
-    {"gouy_phase", 2, 1, call_gouy_phase, call_gouy_phase_f32},
-    {"divergence_half_angle", 3, 1, call_divergence_half_angle, call_divergence_half_angle_f32},
-    {"waist_from_beam", 4, 2, call_waist_from_beam, call_waist_from_beam_f32},
-    {"transform_q", 6, 2, call_transform_q, call_transform_q_f32},
-    {"waist_after_system", 9, 2, call_waist_after_system, call_waist_after_system_f32},
-    {"g_parameter", 2, 1, call_g_parameter, call_g_parameter_f32},
-    {"cavity_waist", 4, 2, call_cavity_waist, call_cavity_waist_f32},
-    {"gouy_phase_one_pass", 3, 1, call_gouy_phase_one_pass, call_gouy_phase_one_pass_f32},
-    {"thick_lens_matrix", 5, 4, call_thick_lens_matrix, call_thick_lens_matrix_f32},
-    {"thick_lens_focal_length", 5, 1, call_thick_lens_focal_length, call_thick_lens_focal_length_f32},
-    {"thin_lens_image", 2, 2, call_thin_lens_image, call_thin_lens_image_f32},
-    {"cardinal_points", 6, 7, call_cardinal_points, call_cardinal_points_f32},
-    {"surface_seidel", 7, 5, call_surface_seidel, call_surface_seidel_f32},
-    {"grin_medium", 2, 4, call_grin_medium, call_grin_medium_f32},
-    {"real_refract", 5, 2, call_real_refract, call_real_refract_f32},
-    {"real_transfer", 3, 2, call_real_transfer, call_real_transfer_f32},
-    {"abbe_number", 3, 1, call_abbe_number, call_abbe_number_f32},
-    {"partial_dispersion", 4, 1, call_partial_dispersion, call_partial_dispersion_f32},
-    {"axial_colour", 2, 1, call_axial_colour, call_axial_colour_f32},
-    {"secondary_spectrum", 5, 1, call_secondary_spectrum, call_secondary_spectrum_f32},
-    {"stop_shift_seidel", 6, 5, call_stop_shift_seidel, call_stop_shift_seidel_f32},
-    {"thin_lens_seidel", 6, 5, call_thin_lens_seidel, call_thin_lens_seidel_f32},
-    {"best_form_shape", 2, 1, call_best_form_shape, call_best_form_shape_f32},
-    {"mirror_spot_radii", 4, 2, call_mirror_spot_radii, call_mirror_spot_radii_f32}
+    {"propagation", 1, 4, call_propagation, call_propagation_f32, measured_propagation},
+    {"thin_lens", 1, 4, call_thin_lens, call_thin_lens_f32, measured_thin_lens},
+    {"curved_mirror", 1, 4, call_curved_mirror, call_curved_mirror_f32, measured_curved_mirror},
+    {"curved_interface", 3, 4, call_curved_interface, call_curved_interface_f32, measured_curved_interface},
+    {"compose", 8, 4, call_compose, call_compose_f32, measured_compose},
+    {"trace_ray", 6, 2, call_trace_ray, call_trace_ray_f32, measured_trace_ray},
+    {"determinant", 4, 1, call_determinant, call_determinant_f32, measured_determinant},
+    {"rayleigh_range", 3, 1, call_rayleigh_range, call_rayleigh_range_f32, measured_rayleigh_range},
+    {"beam_radius", 3, 1, call_beam_radius, call_beam_radius_f32, measured_beam_radius},
+    {"wavefront_curvature", 2, 1, call_wavefront_curvature, call_wavefront_curvature_f32, measured_wavefront_curvature},
+    {"gouy_phase", 2, 1, call_gouy_phase, call_gouy_phase_f32, measured_gouy_phase},
+    {"divergence_half_angle", 3, 1, call_divergence_half_angle, call_divergence_half_angle_f32, measured_divergence_half_angle},
+    {"waist_from_beam", 4, 2, call_waist_from_beam, call_waist_from_beam_f32, measured_waist_from_beam},
+    {"transform_q", 6, 2, call_transform_q, call_transform_q_f32, measured_transform_q},
+    {"waist_after_system", 9, 2, call_waist_after_system, call_waist_after_system_f32, measured_waist_after_system},
+    {"g_parameter", 2, 1, call_g_parameter, call_g_parameter_f32, measured_g_parameter},
+    {"cavity_waist", 4, 2, call_cavity_waist, call_cavity_waist_f32, measured_cavity_waist},
+    {"gouy_phase_one_pass", 3, 1, call_gouy_phase_one_pass, call_gouy_phase_one_pass_f32, measured_gouy_phase_one_pass},
+    {"thick_lens_matrix", 5, 4, call_thick_lens_matrix, call_thick_lens_matrix_f32, measured_thick_lens_matrix},
+    {"thick_lens_focal_length", 5, 1, call_thick_lens_focal_length, call_thick_lens_focal_length_f32, measured_thick_lens_focal_length},
+    {"thin_lens_image", 2, 2, call_thin_lens_image, call_thin_lens_image_f32, measured_thin_lens_image},
+    {"cardinal_points", 6, 7, call_cardinal_points, call_cardinal_points_f32, measured_cardinal_points},
+    {"surface_seidel", 7, 5, call_surface_seidel, call_surface_seidel_f32, measured_surface_seidel},
+    {"grin_medium", 2, 4, call_grin_medium, call_grin_medium_f32, measured_grin_medium},
+    {"real_refract", 5, 2, call_real_refract, call_real_refract_f32, measured_real_refract},
+    {"real_transfer", 3, 2, call_real_transfer, call_real_transfer_f32, measured_real_transfer},
+    {"abbe_number", 3, 1, call_abbe_number, call_abbe_number_f32, measured_abbe_number},
+    {"partial_dispersion", 4, 1, call_partial_dispersion, call_partial_dispersion_f32, measured_partial_dispersion},
+    {"axial_colour", 2, 1, call_axial_colour, call_axial_colour_f32, measured_axial_colour},
+    {"secondary_spectrum", 5, 1, call_secondary_spectrum, call_secondary_spectrum_f32, measured_secondary_spectrum},
+    {"stop_shift_seidel", 6, 5, call_stop_shift_seidel, call_stop_shift_seidel_f32, measured_stop_shift_seidel},
+    {"thin_lens_seidel", 6, 5, call_thin_lens_seidel, call_thin_lens_seidel_f32, measured_thin_lens_seidel},
+    {"best_form_shape", 2, 1, call_best_form_shape, call_best_form_shape_f32, measured_best_form_shape},
+    {"mirror_spot_radii", 4, 2, call_mirror_spot_radii, call_mirror_spot_radii_f32, NULL}
 };
