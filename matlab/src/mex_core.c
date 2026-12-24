@@ -143,7 +143,12 @@ static mxArray *evaluate(const binding *entry, const mxArray *data, bool narrow,
 }
 static mxArray *propagate(const binding *entry, const mxArray *values, const mxArray *spread,
                           mxArray **error) {
-    require(entry->measured != NULL, "Function takes no measured inputs");
+    measured_invoke measured = entry->measured;
+    if (measured == NULL) {
+        mexErrMsgIdAndTxt("ricemath:paraxial:invalid_input", "%s",
+                          "Function takes no measured inputs");
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
     require(mxIsDouble(values) && !mxIsComplex(values) && !mxIsSparse(values)
             && mxGetNumberOfElements(values) == entry->inputs
             && mxIsDouble(spread) && !mxIsComplex(spread) && !mxIsSparse(spread)
@@ -152,7 +157,7 @@ static mxArray *propagate(const binding *entry, const mxArray *values, const mxA
     double output[48] = {0};
     double gradient[256] = {0};
     rm_paraxial_error_detail detail = {0};
-    const int32_t status = entry->measured(mxGetPr(values), mxGetPr(spread), output, gradient,
+    const int32_t status = measured(mxGetPr(values), mxGetPr(spread), output, gradient,
                                            &detail);
     if (status != 0) {
         fail(status, &detail, error);
@@ -174,64 +179,66 @@ static mxArray *note_text(const mxArray *data) {
     require(mxIsDouble(data) && mxGetNumberOfElements(data) == 1, "Expected one note");
     return mxCreateString(rm_paraxial_note_text((int32_t)mxGetScalar(data)));
 }
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
-    char name[96];
-    require(nlhs <= 2 && nrhs >= 1 && mxIsChar(prhs[0]), "Expected a command name");
-    require(mxGetString(prhs[0], name, sizeof(name)) == 0, "Command name too long");
+static const binding *find_binding(const char *name) {
+    for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
+        if (strcmp(name, bindings[i].name) == 0) {
+            return &bindings[i];
+        }
+    }
+    return NULL;
+}
+static mxArray *list_functions(void) {
+    const size_t count = sizeof(bindings) / sizeof(bindings[0]);
+    mxArray *list = mxCreateCellMatrix(count + 2, 1);
+    for (size_t i = 0; i < count; ++i) {
+        mxSetCell(list, (mwIndex)i, mxCreateString(bindings[i].name));
+    }
+    mxSetCell(list, count, mxCreateString("version"));
+    mxSetCell(list, count + 1, mxCreateString("system_matrix"));
+    return list;
+}
+static bool simple_command(const char *name, const mxArray *prhs[], int nrhs, mxArray **out) {
     if (strcmp(name, "version") == 0) {
         require(nrhs == 1, "version takes no arguments");
-        plhs[0] = mxCreateString(rm_paraxial_version());
-        return;
+        *out = mxCreateString(rm_paraxial_version());
+        return true;
     }
     if (strcmp(name, "functions") == 0) {
         require(nrhs == 1, "functions takes no arguments");
-        plhs[0] = mxCreateCellMatrix((size_t)(sizeof(bindings) / sizeof(bindings[0])) + 2, 1);
-        for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-            mxSetCell(plhs[0], (mwIndex)i, mxCreateString(bindings[i].name));
-        }
-        mxSetCell(plhs[0], sizeof(bindings) / sizeof(bindings[0]), mxCreateString("version"));
-        mxSetCell(plhs[0], sizeof(bindings) / sizeof(bindings[0]) + 1,
-                  mxCreateString("system_matrix"));
-        return;
+        *out = list_functions();
+        return true;
     }
     if (strcmp(name, "note_text") == 0) {
         require(nrhs == 2, "note_text takes one note");
-        plhs[0] = note_text(prhs[1]);
-        return;
+        *out = note_text(prhs[1]);
+        return true;
     }
-    mxArray *error = NULL;
-    bool found = false;
-    if (nrhs == 4 && strcmp(name, "propagate") == 0) {
-        require(mxIsChar(prhs[1]), "Expected a function name");
-        char target[96];
-        require(mxGetString(prhs[1], target, sizeof(target)) == 0, "Function name too long");
-        for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-            if (strcmp(target, bindings[i].name) == 0) {
-                plhs[0] = propagate(&bindings[i], prhs[2], prhs[3], &error);
-                found = true;
-                break;
-            }
-        }
-    } else {
-        require(nrhs == 3 && mxIsLogicalScalar(prhs[2]), "Expected data and precision flag");
-        if (strcmp(name, "system_matrix") == 0) {
-            plhs[0] = system_matrix(prhs[1], mxIsLogicalScalarTrue(prhs[2]), &error);
-            found = true;
-        } else {
-            for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-                if (strcmp(name, bindings[i].name) == 0) {
-                    plhs[0] = evaluate(&bindings[i], prhs[1], mxIsLogicalScalarTrue(prhs[2]), &error);
-                    found = true;
-                    break;
-                }
-            }
-        }
+    return false;
+}
+static mxArray *run_propagate(const mxArray *prhs[], mxArray **error) {
+    require(mxIsChar(prhs[1]), "Expected a function name");
+    char target[96];
+    require(mxGetString(prhs[1], target, sizeof(target)) == 0, "Function name too long");
+    const binding *entry = find_binding(target);
+    require(entry != NULL, "Unknown function");
+    return propagate(entry, prhs[2], prhs[3], error);
+}
+static mxArray *run_plain(const char *name, const mxArray *prhs[], int nrhs, mxArray **error) {
+    require(nrhs == 3 && mxIsLogicalScalar(prhs[2]), "Expected data and precision flag");
+    const bool narrow = mxIsLogicalScalarTrue(prhs[2]);
+    if (strcmp(name, "system_matrix") == 0) {
+        return system_matrix(prhs[1], narrow, error);
     }
-
-    require(found, "Unknown function");
+    const binding *entry = find_binding(name);
+    require(entry != NULL, "Unknown function");
+    return evaluate(entry, prhs[1], narrow, error);
+}
+static void report_error(int nlhs, mxArray *plhs[], mxArray *error) {
     if (nlhs == 2) {
         plhs[1] = error != NULL ? error : mxCreateDoubleMatrix(0, 0, mxREAL);
-    } else if (error != NULL) {
+        return;
+    }
+    if (error != NULL) {
         char identifier[96];
         char message[256];
         char kind[32];
@@ -241,4 +248,19 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         mxDestroyArray(error);
         mexErrMsgIdAndTxt(identifier, "%s", message);
     }
+}
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
+    char name[96];
+    require(nlhs <= 2 && nrhs >= 1 && mxIsChar(prhs[0]), "Expected a command name");
+    require(mxGetString(prhs[0], name, sizeof(name)) == 0, "Command name too long");
+    if (simple_command(name, prhs, nrhs, &plhs[0])) {
+        return;
+    }
+    mxArray *error = NULL;
+    if (nrhs == 4 && strcmp(name, "propagate") == 0) {
+        plhs[0] = run_propagate(prhs, &error);
+    } else {
+        plhs[0] = run_plain(name, prhs, nrhs, &error);
+    }
+    report_error(nlhs, plhs, error);
 }
