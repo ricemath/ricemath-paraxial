@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Python (ctypes layer): every function accepts measured inputs through the `_propagate` entry points; add `NearLimitWarning` and the plain-first overloads of the type stub.
 - Add the `_u` and `_propagate` forms of `compose`, `determinant`, `matrix_power`, `trace_ray`, `transform_q`, `mode_overlap`, `round_trip_q`, `round_trip_gouy` and `round_trip_stability`. Each real number in a matrix or a complex beam parameter is one measured input.
 - Add the NuGet package `RiceMath.Paraxial` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64, and the workflow `nuget.yml` that publishes it on a `v*` tag.
 
