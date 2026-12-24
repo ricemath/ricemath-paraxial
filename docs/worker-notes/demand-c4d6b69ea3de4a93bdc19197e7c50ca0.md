@@ -1,1 +1,2 @@
 Plan: add Ada cavity_waist,g_parameter,round_trip_{gouy,q,stability}; check gouy_phase_one_pass, mirror_spot_radii. Tests vs tests/data.
+- 2026-12-24T21:28:52Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: ada/src/ricemath_paraxial-cavity.adb, ada/src/ricemath_paraxial-cavity.ads, ada/tests/cavity_tests.adb, ada/tests/cavity_tests.ads, ada/tests/check_api.adb, docs/worker-notes/demand-c4d6b69ea3de4a93bdc19197e7c50ca0.md.
