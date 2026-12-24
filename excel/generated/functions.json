@@ -1402,6 +1402,2179 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "TRANSFORM_Q_U",
+      "name": "TRANSFORM_Q_U",
+      "description": "Transform the Gaussian beam parameter through a ray transfer matrix, with standard deviations.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Nominal value: same as in TRANSFORM_Q.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Nominal value: same as in TRANSFORM_Q.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_std_dev",
+          "description": "Standard deviation of m, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q_std_dev",
+          "description": "Standard deviation of q, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WAIST_AFTER_SYSTEM_U",
+      "name": "WAIST_AFTER_SYSTEM_U",
+      "description": "Find the output waist relative to the output plane, with standard deviations.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Nominal value: same as in WAIST_AFTER_SYSTEM.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "waist",
+          "description": "Nominal value: same as in WAIST_AFTER_SYSTEM.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Nominal value: same as in WAIST_AFTER_SYSTEM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_in",
+          "description": "Nominal value: same as in WAIST_AFTER_SYSTEM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_out",
+          "description": "Nominal value: same as in WAIST_AFTER_SYSTEM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m_std_dev",
+          "description": "Standard deviation of m, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "waist_std_dev",
+          "description": "Standard deviation of waist, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_in_std_dev",
+          "description": "Standard deviation of index_in, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_out_std_dev",
+          "description": "Standard deviation of index_out, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODE_OVERLAP_U",
+      "name": "MODE_OVERLAP_U",
+      "description": "Compute TEM00 power coupling of coaxial beams in one medium and wavelength, with standard deviations.",
+      "parameters": [
+        {
+          "name": "q1",
+          "description": "Nominal value: same as in MODE_OVERLAP.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q2",
+          "description": "Nominal value: same as in MODE_OVERLAP.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q1_std_dev",
+          "description": "Standard deviation of q1, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q2_std_dev",
+          "description": "Standard deviation of q2, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODE_MATCHING_DISTANCES_U",
+      "name": "MODE_MATCHING_DISTANCES_U",
+      "description": "Find thin-lens distances between specified Gaussian waists, with standard deviations.",
+      "parameters": [
+        {
+          "name": "waist_in",
+          "description": "Nominal value: same as in MODE_MATCHING_DISTANCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_out",
+          "description": "Nominal value: same as in MODE_MATCHING_DISTANCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length",
+          "description": "Nominal value: same as in MODE_MATCHING_DISTANCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Nominal value: same as in MODE_MATCHING_DISTANCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Nominal value: same as in MODE_MATCHING_DISTANCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_in_std_dev",
+          "description": "Standard deviation of waist_in, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_out_std_dev",
+          "description": "Standard deviation of waist_out, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length_std_dev",
+          "description": "Standard deviation of focal_length, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_std_dev",
+          "description": "Standard deviation of index, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CARDINAL_POINTS_U",
+      "name": "CARDINAL_POINTS_U",
+      "description": "Find system power and cardinal coordinates, with standard deviations.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Nominal value: same as in CARDINAL_POINTS.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "index_in",
+          "description": "Nominal value: same as in CARDINAL_POINTS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_out",
+          "description": "Nominal value: same as in CARDINAL_POINTS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m_std_dev",
+          "description": "Standard deviation of m, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "index_in_std_dev",
+          "description": "Standard deviation of index_in, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_out_std_dev",
+          "description": "Standard deviation of index_out, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SYSTEM_IMAGE_U",
+      "name": "SYSTEM_IMAGE_U",
+      "description": "Find system image distance and signed magnification, with standard deviations.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Nominal value: same as in SYSTEM_IMAGE.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "object_distance",
+          "description": "Nominal value: same as in SYSTEM_IMAGE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m_std_dev",
+          "description": "Standard deviation of m, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "object_distance_std_dev",
+          "description": "Standard deviation of object_distance, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MATRIX_FROM_CARDINAL_U",
+      "name": "MATRIX_FROM_CARDINAL_U",
+      "description": "Build a matrix from power and principal coordinates, with standard deviations.",
+      "parameters": [
+        {
+          "name": "power",
+          "description": "Nominal value: same as in MATRIX_FROM_CARDINAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_principal_point",
+          "description": "Nominal value: same as in MATRIX_FROM_CARDINAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_principal_point",
+          "description": "Nominal value: same as in MATRIX_FROM_CARDINAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_in",
+          "description": "Nominal value: same as in MATRIX_FROM_CARDINAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_out",
+          "description": "Nominal value: same as in MATRIX_FROM_CARDINAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "power_std_dev",
+          "description": "Standard deviation of power, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "front_principal_point_std_dev",
+          "description": "Standard deviation of front_principal_point, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_principal_point_std_dev",
+          "description": "Standard deviation of back_principal_point, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_in_std_dev",
+          "description": "Standard deviation of index_in, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_out_std_dev",
+          "description": "Standard deviation of index_out, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "G_PARAMETER_U",
+      "name": "G_PARAMETER_U",
+      "description": "Compute the cavity g parameter; concave curvature is positive, with standard deviations.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Nominal value: same as in G_PARAMETER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature",
+          "description": "Nominal value: same as in G_PARAMETER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length_std_dev",
+          "description": "Standard deviation of length, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_std_dev",
+          "description": "Standard deviation of curvature, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CAVITY_WAIST_U",
+      "name": "CAVITY_WAIST_U",
+      "description": "Find the stable two-mirror cavity waist; concave curvatures are positive, with standard deviations.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Nominal value: same as in CAVITY_WAIST.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_1",
+          "description": "Nominal value: same as in CAVITY_WAIST.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2",
+          "description": "Nominal value: same as in CAVITY_WAIST.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Nominal value: same as in CAVITY_WAIST.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length_std_dev",
+          "description": "Standard deviation of length, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_1_std_dev",
+          "description": "Standard deviation of curvature_1, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2_std_dev",
+          "description": "Standard deviation of curvature_2, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIRROR_SPOT_RADII_U",
+      "name": "MIRROR_SPOT_RADII_U",
+      "description": "Find stable cavity mirror spots; concave curvatures are positive, with standard deviations.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Nominal value: same as in MIRROR_SPOT_RADII.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_1",
+          "description": "Nominal value: same as in MIRROR_SPOT_RADII.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2",
+          "description": "Nominal value: same as in MIRROR_SPOT_RADII.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Nominal value: same as in MIRROR_SPOT_RADII.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length_std_dev",
+          "description": "Standard deviation of length, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_1_std_dev",
+          "description": "Standard deviation of curvature_1, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2_std_dev",
+          "description": "Standard deviation of curvature_2, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GOUY_PHASE_ONE_PASS_U",
+      "name": "GOUY_PHASE_ONE_PASS_U",
+      "description": "Find stable cavity phase; concave curvatures are positive, with standard deviations.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Nominal value: same as in GOUY_PHASE_ONE_PASS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_1",
+          "description": "Nominal value: same as in GOUY_PHASE_ONE_PASS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2",
+          "description": "Nominal value: same as in GOUY_PHASE_ONE_PASS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length_std_dev",
+          "description": "Standard deviation of length, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_1_std_dev",
+          "description": "Standard deviation of curvature_1, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2_std_dev",
+          "description": "Standard deviation of curvature_2, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUND_TRIP_STABILITY_U",
+      "name": "ROUND_TRIP_STABILITY_U",
+      "description": "Find half the trace of a stable round-trip matrix, with standard deviations.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Nominal value: same as in ROUND_TRIP_STABILITY.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_std_dev",
+          "description": "Standard deviation of m, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUND_TRIP_Q_U",
+      "name": "ROUND_TRIP_Q_U",
+      "description": "Find the stable round-trip eigenmode, with standard deviations.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Nominal value: same as in ROUND_TRIP_Q.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_std_dev",
+          "description": "Standard deviation of m, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUND_TRIP_GOUY_U",
+      "name": "ROUND_TRIP_GOUY_U",
+      "description": "Find the stable round-trip Gouy phase, with standard deviations.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Nominal value: same as in ROUND_TRIP_GOUY.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_std_dev",
+          "description": "Standard deviation of m, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_RANGE_U",
+      "name": "RAYLEIGH_RANGE_U",
+      "description": "Compute a Gaussian beam Rayleigh range, with standard deviations.",
+      "parameters": [
+        {
+          "name": "waist_radius",
+          "description": "Nominal value: same as in RAYLEIGH_RANGE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Nominal value: same as in RAYLEIGH_RANGE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Nominal value: same as in RAYLEIGH_RANGE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_radius_std_dev",
+          "description": "Standard deviation of waist_radius, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_std_dev",
+          "description": "Standard deviation of index, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BEAM_RADIUS_U",
+      "name": "BEAM_RADIUS_U",
+      "description": "Compute the Gaussian intensity radius at a plane, with standard deviations.",
+      "parameters": [
+        {
+          "name": "waist_radius",
+          "description": "Nominal value: same as in BEAM_RADIUS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rayleigh_range",
+          "description": "Nominal value: same as in BEAM_RADIUS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Nominal value: same as in BEAM_RADIUS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_radius_std_dev",
+          "description": "Standard deviation of waist_radius, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rayleigh_range_std_dev",
+          "description": "Standard deviation of rayleigh_range, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_std_dev",
+          "description": "Standard deviation of z, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WAVEFRONT_CURVATURE_U",
+      "name": "WAVEFRONT_CURVATURE_U",
+      "description": "Compute wavefront curvature; zero at the waist, with standard deviations.",
+      "parameters": [
+        {
+          "name": "rayleigh_range",
+          "description": "Nominal value: same as in WAVEFRONT_CURVATURE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Nominal value: same as in WAVEFRONT_CURVATURE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rayleigh_range_std_dev",
+          "description": "Standard deviation of rayleigh_range, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_std_dev",
+          "description": "Standard deviation of z, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GOUY_PHASE_U",
+      "name": "GOUY_PHASE_U",
+      "description": "Compute Gouy phase relative to the waist, with standard deviations.",
+      "parameters": [
+        {
+          "name": "rayleigh_range",
+          "description": "Nominal value: same as in GOUY_PHASE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Nominal value: same as in GOUY_PHASE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rayleigh_range_std_dev",
+          "description": "Standard deviation of rayleigh_range, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_std_dev",
+          "description": "Standard deviation of z, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPOSE_U",
+      "name": "COMPOSE_U",
+      "description": "Multiply second by first; the ray meets first first, with standard deviations.",
+      "parameters": [
+        {
+          "name": "second",
+          "description": "Nominal value: same as in COMPOSE.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "first",
+          "description": "Nominal value: same as in COMPOSE.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "second_std_dev",
+          "description": "Standard deviation of second, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "first_std_dev",
+          "description": "Standard deviation of first, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MATRIX_POWER_U",
+      "name": "MATRIX_POWER_U",
+      "description": "Compute repeated passes by binary exponentiation, with standard deviations.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Nominal value: same as in MATRIX_POWER.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Nominal value: same as in MATRIX_POWER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m_std_dev",
+          "description": "Standard deviation of m, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_std_dev",
+          "description": "Standard deviation of n, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRACE_RAY_U",
+      "name": "TRACE_RAY_U",
+      "description": "Trace a paraxial ray through a matrix, with standard deviations.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Nominal value: same as in TRACE_RAY.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ray",
+          "description": "Nominal value: same as in TRACE_RAY.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_std_dev",
+          "description": "Standard deviation of m, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ray_std_dev",
+          "description": "Standard deviation of ray, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DETERMINANT_U",
+      "name": "DETERMINANT_U",
+      "description": "Compute the matrix determinant, with standard deviations.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Nominal value: same as in DETERMINANT.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_std_dev",
+          "description": "Standard deviation of m, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIVERGENCE_HALF_ANGLE_U",
+      "name": "DIVERGENCE_HALF_ANGLE_U",
+      "description": "Compute the paraxial far-field half-angle, with standard deviations.",
+      "parameters": [
+        {
+          "name": "waist_radius",
+          "description": "Nominal value: same as in DIVERGENCE_HALF_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Nominal value: same as in DIVERGENCE_HALF_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Nominal value: same as in DIVERGENCE_HALF_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_radius_std_dev",
+          "description": "Standard deviation of waist_radius, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_std_dev",
+          "description": "Standard deviation of index, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WAIST_FROM_BEAM_U",
+      "name": "WAIST_FROM_BEAM_U",
+      "description": "Recover waist from radius and wavefront curvature, with standard deviations.",
+      "parameters": [
+        {
+          "name": "beam_radius",
+          "description": "Nominal value: same as in WAIST_FROM_BEAM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature",
+          "description": "Nominal value: same as in WAIST_FROM_BEAM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Nominal value: same as in WAIST_FROM_BEAM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Nominal value: same as in WAIST_FROM_BEAM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beam_radius_std_dev",
+          "description": "Standard deviation of beam_radius, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_std_dev",
+          "description": "Standard deviation of curvature, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_std_dev",
+          "description": "Standard deviation of index, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_RANGE_M2_U",
+      "name": "RAYLEIGH_RANGE_M2_U",
+      "description": "Compute the embedded Gaussian Rayleigh range, with standard deviations.",
+      "parameters": [
+        {
+          "name": "waist_radius",
+          "description": "Nominal value: same as in RAYLEIGH_RANGE_M2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Nominal value: same as in RAYLEIGH_RANGE_M2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Nominal value: same as in RAYLEIGH_RANGE_M2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Nominal value: same as in RAYLEIGH_RANGE_M2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_radius_std_dev",
+          "description": "Standard deviation of waist_radius, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_std_dev",
+          "description": "Standard deviation of index, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2_std_dev",
+          "description": "Standard deviation of m2, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIVERGENCE_HALF_ANGLE_M2_U",
+      "name": "DIVERGENCE_HALF_ANGLE_M2_U",
+      "description": "Compute the M-squared paraxial half-angle, with standard deviations.",
+      "parameters": [
+        {
+          "name": "waist_radius",
+          "description": "Nominal value: same as in DIVERGENCE_HALF_ANGLE_M2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Nominal value: same as in DIVERGENCE_HALF_ANGLE_M2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Nominal value: same as in DIVERGENCE_HALF_ANGLE_M2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Nominal value: same as in DIVERGENCE_HALF_ANGLE_M2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_radius_std_dev",
+          "description": "Standard deviation of waist_radius, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_std_dev",
+          "description": "Standard deviation of index, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2_std_dev",
+          "description": "Standard deviation of m2, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GOUY_PHASE_HERMITE_GAUSS_U",
+      "name": "GOUY_PHASE_HERMITE_GAUSS_U",
+      "description": "Compute Hermite-Gauss mode Gouy phase, with standard deviations.",
+      "parameters": [
+        {
+          "name": "rayleigh_range",
+          "description": "Nominal value: same as in GOUY_PHASE_HERMITE_GAUSS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Nominal value: same as in GOUY_PHASE_HERMITE_GAUSS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Nominal value: same as in GOUY_PHASE_HERMITE_GAUSS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Nominal value: same as in GOUY_PHASE_HERMITE_GAUSS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rayleigh_range_std_dev",
+          "description": "Standard deviation of rayleigh_range, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_std_dev",
+          "description": "Standard deviation of z, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m_std_dev",
+          "description": "Standard deviation of m, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_std_dev",
+          "description": "Standard deviation of n, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GOUY_PHASE_LAGUERRE_GAUSS_U",
+      "name": "GOUY_PHASE_LAGUERRE_GAUSS_U",
+      "description": "Compute Laguerre-Gauss mode Gouy phase, with standard deviations.",
+      "parameters": [
+        {
+          "name": "rayleigh_range",
+          "description": "Nominal value: same as in GOUY_PHASE_LAGUERRE_GAUSS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Nominal value: same as in GOUY_PHASE_LAGUERRE_GAUSS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Nominal value: same as in GOUY_PHASE_LAGUERRE_GAUSS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Nominal value: same as in GOUY_PHASE_LAGUERRE_GAUSS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rayleigh_range_std_dev",
+          "description": "Standard deviation of rayleigh_range, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_std_dev",
+          "description": "Standard deviation of z, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std_dev",
+          "description": "Standard deviation of p, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l_std_dev",
+          "description": "Standard deviation of l, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THICK_LENS_MATRIX_U",
+      "name": "THICK_LENS_MATRIX_U",
+      "description": "Build a thick-lens vertex matrix; curvature is positive for centres after surfaces, with standard deviations.",
+      "parameters": [
+        {
+          "name": "curvature_1",
+          "description": "Nominal value: same as in THICK_LENS_MATRIX.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2",
+          "description": "Nominal value: same as in THICK_LENS_MATRIX.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Nominal value: same as in THICK_LENS_MATRIX.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lens_index",
+          "description": "Nominal value: same as in THICK_LENS_MATRIX.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "medium_index",
+          "description": "Nominal value: same as in THICK_LENS_MATRIX.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_1_std_dev",
+          "description": "Standard deviation of curvature_1, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2_std_dev",
+          "description": "Standard deviation of curvature_2, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness_std_dev",
+          "description": "Standard deviation of thickness, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lens_index_std_dev",
+          "description": "Standard deviation of lens_index, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "medium_index_std_dev",
+          "description": "Standard deviation of medium_index, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THICK_LENS_FOCAL_LENGTH_U",
+      "name": "THICK_LENS_FOCAL_LENGTH_U",
+      "description": "Find effective focal length; curvature is positive for centres after surfaces, with standard deviations.",
+      "parameters": [
+        {
+          "name": "curvature_1",
+          "description": "Nominal value: same as in THICK_LENS_FOCAL_LENGTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2",
+          "description": "Nominal value: same as in THICK_LENS_FOCAL_LENGTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Nominal value: same as in THICK_LENS_FOCAL_LENGTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lens_index",
+          "description": "Nominal value: same as in THICK_LENS_FOCAL_LENGTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "medium_index",
+          "description": "Nominal value: same as in THICK_LENS_FOCAL_LENGTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_1_std_dev",
+          "description": "Standard deviation of curvature_1, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_2_std_dev",
+          "description": "Standard deviation of curvature_2, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness_std_dev",
+          "description": "Standard deviation of thickness, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lens_index_std_dev",
+          "description": "Standard deviation of lens_index, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "medium_index_std_dev",
+          "description": "Standard deviation of medium_index, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_LENS_IMAGE_U",
+      "name": "THIN_LENS_IMAGE_U",
+      "description": "Find the thin-lens image and signed magnification, with standard deviations.",
+      "parameters": [
+        {
+          "name": "focal_length",
+          "description": "Nominal value: same as in THIN_LENS_IMAGE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "object_distance",
+          "description": "Nominal value: same as in THIN_LENS_IMAGE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length_std_dev",
+          "description": "Standard deviation of focal_length, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "object_distance_std_dev",
+          "description": "Standard deviation of object_distance, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ABBE_NUMBER_U",
+      "name": "ABBE_NUMBER_U",
+      "description": "Compute the Abbe number from supplied indices, with standard deviations.",
+      "parameters": [
+        {
+          "name": "index_d",
+          "description": "Nominal value: same as in ABBE_NUMBER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_f",
+          "description": "Nominal value: same as in ABBE_NUMBER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_c",
+          "description": "Nominal value: same as in ABBE_NUMBER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_d_std_dev",
+          "description": "Standard deviation of index_d, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_f_std_dev",
+          "description": "Standard deviation of index_f, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_c_std_dev",
+          "description": "Standard deviation of index_c, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARTIAL_DISPERSION_U",
+      "name": "PARTIAL_DISPERSION_U",
+      "description": "Compute relative partial dispersion, with standard deviations.",
+      "parameters": [
+        {
+          "name": "index_short",
+          "description": "Nominal value: same as in PARTIAL_DISPERSION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_long",
+          "description": "Nominal value: same as in PARTIAL_DISPERSION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_f",
+          "description": "Nominal value: same as in PARTIAL_DISPERSION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_c",
+          "description": "Nominal value: same as in PARTIAL_DISPERSION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_short_std_dev",
+          "description": "Standard deviation of index_short, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_long_std_dev",
+          "description": "Standard deviation of index_long, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_f_std_dev",
+          "description": "Standard deviation of index_f, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_c_std_dev",
+          "description": "Standard deviation of index_c, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AXIAL_COLOUR_U",
+      "name": "AXIAL_COLOUR_U",
+      "description": "Compute first-order signed axial colour, with standard deviations.",
+      "parameters": [
+        {
+          "name": "focal_length",
+          "description": "Nominal value: same as in AXIAL_COLOUR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe",
+          "description": "Nominal value: same as in AXIAL_COLOUR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length_std_dev",
+          "description": "Standard deviation of focal_length, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_std_dev",
+          "description": "Standard deviation of abbe, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ACHROMAT_POWERS_U",
+      "name": "ACHROMAT_POWERS_U",
+      "description": "Compute contact-doublet component powers, with standard deviations.",
+      "parameters": [
+        {
+          "name": "power",
+          "description": "Nominal value: same as in ACHROMAT_POWERS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_1",
+          "description": "Nominal value: same as in ACHROMAT_POWERS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_2",
+          "description": "Nominal value: same as in ACHROMAT_POWERS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "power_std_dev",
+          "description": "Standard deviation of power, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_1_std_dev",
+          "description": "Standard deviation of abbe_1, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_2_std_dev",
+          "description": "Standard deviation of abbe_2, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECONDARY_SPECTRUM_U",
+      "name": "SECONDARY_SPECTRUM_U",
+      "description": "Compute the secondary spectrum of a contact achromat, with standard deviations.",
+      "parameters": [
+        {
+          "name": "focal_length",
+          "description": "Nominal value: same as in SECONDARY_SPECTRUM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "partial_1",
+          "description": "Nominal value: same as in SECONDARY_SPECTRUM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_1",
+          "description": "Nominal value: same as in SECONDARY_SPECTRUM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "partial_2",
+          "description": "Nominal value: same as in SECONDARY_SPECTRUM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_2",
+          "description": "Nominal value: same as in SECONDARY_SPECTRUM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length_std_dev",
+          "description": "Standard deviation of focal_length, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "partial_1_std_dev",
+          "description": "Standard deviation of partial_1, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_1_std_dev",
+          "description": "Standard deviation of abbe_1, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "partial_2_std_dev",
+          "description": "Standard deviation of partial_2, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "abbe_2_std_dev",
+          "description": "Standard deviation of abbe_2, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROPAGATION_U",
+      "name": "PROPAGATION_U",
+      "description": "Build the free propagation matrix, with standard deviations.",
+      "parameters": [
+        {
+          "name": "distance",
+          "description": "Nominal value: same as in PROPAGATION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance_std_dev",
+          "description": "Standard deviation of distance, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_LENS_U",
+      "name": "THIN_LENS_U",
+      "description": "Build the thin lens matrix, with standard deviations.",
+      "parameters": [
+        {
+          "name": "focal_length",
+          "description": "Nominal value: same as in THIN_LENS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length_std_dev",
+          "description": "Standard deviation of focal_length, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CURVED_MIRROR_U",
+      "name": "CURVED_MIRROR_U",
+      "description": "Build the unfolded mirror matrix, with standard deviations.",
+      "parameters": [
+        {
+          "name": "curvature",
+          "description": "Nominal value: same as in CURVED_MIRROR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_std_dev",
+          "description": "Standard deviation of curvature, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CURVED_INTERFACE_U",
+      "name": "CURVED_INTERFACE_U",
+      "description": "Build a refracting surface matrix, with standard deviations.",
+      "parameters": [
+        {
+          "name": "curvature",
+          "description": "Nominal value: same as in CURVED_INTERFACE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_before",
+          "description": "Nominal value: same as in CURVED_INTERFACE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_after",
+          "description": "Nominal value: same as in CURVED_INTERFACE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_std_dev",
+          "description": "Standard deviation of curvature, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_before_std_dev",
+          "description": "Standard deviation of index_before, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_after_std_dev",
+          "description": "Standard deviation of index_after, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GRIN_MEDIUM_U",
+      "name": "GRIN_MEDIUM_U",
+      "description": "Build a quadratic gradient-index medium matrix, with standard deviations.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Nominal value: same as in GRIN_MEDIUM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradient",
+          "description": "Nominal value: same as in GRIN_MEDIUM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length_std_dev",
+          "description": "Standard deviation of length, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradient_std_dev",
+          "description": "Standard deviation of gradient, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REAL_REFRACT_U",
+      "name": "REAL_REFRACT_U",
+      "description": "Trace exact meridional refraction at a spherical surface, with standard deviations.",
+      "parameters": [
+        {
+          "name": "curvature",
+          "description": "Nominal value: same as in REAL_REFRACT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_before",
+          "description": "Nominal value: same as in REAL_REFRACT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_after",
+          "description": "Nominal value: same as in REAL_REFRACT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ray",
+          "description": "Nominal value: same as in REAL_REFRACT.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "curvature_std_dev",
+          "description": "Standard deviation of curvature, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_before_std_dev",
+          "description": "Standard deviation of index_before, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_after_std_dev",
+          "description": "Standard deviation of index_after, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ray_std_dev",
+          "description": "Standard deviation of ray, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REAL_TRANSFER_U",
+      "name": "REAL_TRANSFER_U",
+      "description": "Transfer an exact ray along the axis, with standard deviations.",
+      "parameters": [
+        {
+          "name": "distance",
+          "description": "Nominal value: same as in REAL_TRANSFER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ray",
+          "description": "Nominal value: same as in REAL_TRANSFER.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "distance_std_dev",
+          "description": "Standard deviation of distance, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ray_std_dev",
+          "description": "Standard deviation of ray, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SURFACE_SEIDEL_U",
+      "name": "SURFACE_SEIDEL_U",
+      "description": "Compute the five spherical surface Seidel sums, with standard deviations.",
+      "parameters": [
+        {
+          "name": "curvature",
+          "description": "Nominal value: same as in SURFACE_SEIDEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_before",
+          "description": "Nominal value: same as in SURFACE_SEIDEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_after",
+          "description": "Nominal value: same as in SURFACE_SEIDEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "marginal",
+          "description": "Nominal value: same as in SURFACE_SEIDEL.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "chief",
+          "description": "Nominal value: same as in SURFACE_SEIDEL.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "curvature_std_dev",
+          "description": "Standard deviation of curvature, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_before_std_dev",
+          "description": "Standard deviation of index_before, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_after_std_dev",
+          "description": "Standard deviation of index_after, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "marginal_std_dev",
+          "description": "Standard deviation of marginal, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "chief_std_dev",
+          "description": "Standard deviation of chief, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STOP_SHIFT_SEIDEL_U",
+      "name": "STOP_SHIFT_SEIDEL_U",
+      "description": "Apply chief ray shift by e times the marginal ray, with standard deviations.",
+      "parameters": [
+        {
+          "name": "sums",
+          "description": "Nominal value: same as in STOP_SHIFT_SEIDEL.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Nominal value: same as in STOP_SHIFT_SEIDEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sums_std_dev",
+          "description": "Standard deviation of sums, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_std_dev",
+          "description": "Standard deviation of e, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_LENS_SEIDEL_U",
+      "name": "THIN_LENS_SEIDEL_U",
+      "description": "Compute thin lens Seidel sums in air with stop at lens, with standard deviations.",
+      "parameters": [
+        {
+          "name": "power",
+          "description": "Nominal value: same as in THIN_LENS_SEIDEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lens_index",
+          "description": "Nominal value: same as in THIN_LENS_SEIDEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Nominal value: same as in THIN_LENS_SEIDEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "position",
+          "description": "Nominal value: same as in THIN_LENS_SEIDEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Nominal value: same as in THIN_LENS_SEIDEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lagrange",
+          "description": "Nominal value: same as in THIN_LENS_SEIDEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "power_std_dev",
+          "description": "Standard deviation of power, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lens_index_std_dev",
+          "description": "Standard deviation of lens_index, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_std_dev",
+          "description": "Standard deviation of shape, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "position_std_dev",
+          "description": "Standard deviation of position, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_std_dev",
+          "description": "Standard deviation of height, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lagrange_std_dev",
+          "description": "Standard deviation of lagrange, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BEST_FORM_SHAPE_U",
+      "name": "BEST_FORM_SHAPE_U",
+      "description": "Find the stationary spherical-aberration shape, with standard deviations.",
+      "parameters": [
+        {
+          "name": "lens_index",
+          "description": "Nominal value: same as in BEST_FORM_SHAPE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "position",
+          "description": "Nominal value: same as in BEST_FORM_SHAPE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lens_index_std_dev",
+          "description": "Standard deviation of lens_index, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "position_std_dev",
+          "description": "Standard deviation of position, same unit and shape; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

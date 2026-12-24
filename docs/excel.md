@@ -1462,6 +1462,78 @@ A pass count outside 0 to 4294967295, or a fractional count, gives `#VALUE!`. Us
 
 **Method:** The shape that sets the spherical sum to its smallest value.
 
+## Uncertainty
+
+Use this section when you have a measured value and its standard deviation. The calls in the sections above stay as they are. Existing formulas do not change.
+
+A cell holds one number, so the name `RAYLEIGH_RANGE` cannot also take a standard deviation. Each function in the table below has a twin with `_U` at the end. The arguments of the twin are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. A standard deviation has the unit of its input. An empty standard deviation cell counts as 0, which means the input is exact.
+
+The result is a row for each output: value, std_dev, note. The value is the same number as in the plain call. The note cell is empty, or it says `near_limit:` and the name of an input that is within 2 standard deviations of its limit. An output that cannot be given has `#N/A` in the first two cells and the reason in the note cell. A standard deviation that is negative, infinite or not a number gives `#NUM!`, and the text names `std_dev`.
+
+The plain call and the call with standard deviations, side by side (waist radius 1 mm with 0.01 mm, wavelength 632.8 nm with 1 nm, index 1 exact):
+
+```text
+=PARAXIAL.RAYLEIGH_RANGE(0.001, 0.0000006328, 1)
+4.96459016054
+
+=PARAXIAL.RAYLEIGH_RANGE_U(0.001, 0.0000006328, 1, 0.00001, 0.000000001, 0)
+4.96459016054, 0.0996012701110, (empty)
+```
+
+The _U functions and the plain functions that they follow:
+
+| Name | Plain function |
+| --- | --- |
+| `TRANSFORM_Q_U` | `TRANSFORM_Q` |
+| `WAIST_AFTER_SYSTEM_U` | `WAIST_AFTER_SYSTEM` |
+| `MODE_OVERLAP_U` | `MODE_OVERLAP` |
+| `MODE_MATCHING_DISTANCES_U` | `MODE_MATCHING_DISTANCES` |
+| `CARDINAL_POINTS_U` | `CARDINAL_POINTS` |
+| `SYSTEM_IMAGE_U` | `SYSTEM_IMAGE` |
+| `MATRIX_FROM_CARDINAL_U` | `MATRIX_FROM_CARDINAL` |
+| `G_PARAMETER_U` | `G_PARAMETER` |
+| `CAVITY_WAIST_U` | `CAVITY_WAIST` |
+| `MIRROR_SPOT_RADII_U` | `MIRROR_SPOT_RADII` |
+| `GOUY_PHASE_ONE_PASS_U` | `GOUY_PHASE_ONE_PASS` |
+| `ROUND_TRIP_STABILITY_U` | `ROUND_TRIP_STABILITY` |
+| `ROUND_TRIP_Q_U` | `ROUND_TRIP_Q` |
+| `ROUND_TRIP_GOUY_U` | `ROUND_TRIP_GOUY` |
+| `RAYLEIGH_RANGE_U` | `RAYLEIGH_RANGE` |
+| `BEAM_RADIUS_U` | `BEAM_RADIUS` |
+| `WAVEFRONT_CURVATURE_U` | `WAVEFRONT_CURVATURE` |
+| `GOUY_PHASE_U` | `GOUY_PHASE` |
+| `COMPOSE_U` | `COMPOSE` |
+| `MATRIX_POWER_U` | `MATRIX_POWER` |
+| `TRACE_RAY_U` | `TRACE_RAY` |
+| `DETERMINANT_U` | `DETERMINANT` |
+| `DIVERGENCE_HALF_ANGLE_U` | `DIVERGENCE_HALF_ANGLE` |
+| `WAIST_FROM_BEAM_U` | `WAIST_FROM_BEAM` |
+| `RAYLEIGH_RANGE_M2_U` | `RAYLEIGH_RANGE_M2` |
+| `DIVERGENCE_HALF_ANGLE_M2_U` | `DIVERGENCE_HALF_ANGLE_M2` |
+| `GOUY_PHASE_HERMITE_GAUSS_U` | `GOUY_PHASE_HERMITE_GAUSS` |
+| `GOUY_PHASE_LAGUERRE_GAUSS_U` | `GOUY_PHASE_LAGUERRE_GAUSS` |
+| `THICK_LENS_MATRIX_U` | `THICK_LENS_MATRIX` |
+| `THICK_LENS_FOCAL_LENGTH_U` | `THICK_LENS_FOCAL_LENGTH` |
+| `THIN_LENS_IMAGE_U` | `THIN_LENS_IMAGE` |
+| `ABBE_NUMBER_U` | `ABBE_NUMBER` |
+| `PARTIAL_DISPERSION_U` | `PARTIAL_DISPERSION` |
+| `AXIAL_COLOUR_U` | `AXIAL_COLOUR` |
+| `ACHROMAT_POWERS_U` | `ACHROMAT_POWERS` |
+| `SECONDARY_SPECTRUM_U` | `SECONDARY_SPECTRUM` |
+| `PROPAGATION_U` | `PROPAGATION` |
+| `THIN_LENS_U` | `THIN_LENS` |
+| `CURVED_MIRROR_U` | `CURVED_MIRROR` |
+| `CURVED_INTERFACE_U` | `CURVED_INTERFACE` |
+| `GRIN_MEDIUM_U` | `GRIN_MEDIUM` |
+| `REAL_REFRACT_U` | `REAL_REFRACT` |
+| `REAL_TRANSFER_U` | `REAL_TRANSFER` |
+| `SURFACE_SEIDEL_U` | `SURFACE_SEIDEL` |
+| `STOP_SHIFT_SEIDEL_U` | `STOP_SHIFT_SEIDEL` |
+| `THIN_LENS_SEIDEL_U` | `THIN_LENS_SEIDEL` |
+| `BEST_FORM_SHAPE_U` | `BEST_FORM_SHAPE` |
+
+The functions `SYSTEM_MATRIX` and `SYSTEM_SEIDEL` take a list of elements and have no _U twin. The functions `batch_kernel`, `divergence_half_angle_batch` and `rayleigh_range_batch` are not in Excel today, so they have no _U twin either.
+
 ## Errors
 
 A function shows an error in the cell. The cell error depends on the cause.

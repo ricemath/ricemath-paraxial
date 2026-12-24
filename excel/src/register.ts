@@ -3,6 +3,7 @@ import { load } from "../../wasm/js/paraxial.js";
 import type { ExcelErrorCode } from "./engine.ts";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as measured from "./functions_u.ts";
 
 // Ambient declarations for the few Office.js members used here (no typings package).
 type Handler = (...args: never[]) => unknown;
@@ -24,7 +25,7 @@ const CODES = {
 
 /** The one map from custom function id to implementation: every export, id in upper case. */
 export const registrations: Record<string, Handler> = Object.fromEntries(
-  Object.entries(functions).map(([name, handler]): [string, Handler] => [
+  Object.entries({ ...functions, ...measured }).map(([name, handler]): [string, Handler] => [
     name.toUpperCase(),
     handler,
   ]),

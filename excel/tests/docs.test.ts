@@ -75,10 +75,15 @@ const FIELDS = [
   "Method",
 ] as const;
 
-function metadata(): Metadata {
+function allMetadata(): Metadata {
   return JSON.parse(
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as Metadata;
+}
+
+// The plain functions have a section each; the _U functions share the Uncertainty section.
+function metadata(): Metadata {
+  return { functions: allMetadata().functions.filter((fn) => !fn.id.endsWith("_U")) };
 }
 
 function sectionOf(document: string, id: string): string {
@@ -239,4 +244,18 @@ await test("Given Quick start, when its calls run, then its values and error agr
     },
     "the error example has the documented cell code and message",
   );
+});
+
+await test("Given the Uncertainty section, when read, then it names every _U function and the plain call comes first", (): void => {
+  const document = readFileSync(documentUrl, "utf8");
+  const part = document.split("\n## Uncertainty\n")[1]?.split("\n## ")[0];
+  assert.ok(part, "Uncertainty section exists");
+  assert.ok(document.indexOf("\n## Functions\n") < document.indexOf("\n## Uncertainty\n"));
+  assert.ok(
+    !document.split("\n## Uncertainty\n")[0]?.match(/uncertain|std_dev|standard deviation/i),
+  );
+  assert.ok(part.includes("Existing formulas do not change."));
+  assert.ok(part.includes("cell holds one number"));
+  for (const fn of allMetadata().functions.filter((f) => f.id.endsWith("_U")))
+    assert.ok(part.includes(`\`${fn.id}\``), `${fn.id} is listed`);
 });

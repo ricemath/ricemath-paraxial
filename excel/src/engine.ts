@@ -30,3 +30,8 @@ export function call<T>(fn: () => T): T {
     throw errorFactory(code, `${error.input}: ${error.reason}`);
   }
 }
+
+/** The error the add-in gives for a refused call, with the reason in its text. */
+export function errorOf(code: ExcelErrorCode, message: string): unknown {
+  return errorFactory(code, message);
+}

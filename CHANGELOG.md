@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Excel add-in: add a `_U` twin for each of the 47 functions that accept uncertain inputs (the arguments are the inputs, then one standard deviation for each input; the result is a row value, std_dev, note for each output). Existing formulas do not change. The XLL does not have the `_U` functions yet.
 - MATLAB and Octave: every bound function accepts scalar structs with `value` and `std_dev`, mixed with plain numbers, through the same names. The result holds `value`, `std_dev` and `gradient`; a near limit gives the warning `ricemath:paraxial:near_limit`. Plain calls do not change.
 - Tests: add the final check `tests/uncertain_languages_final.rs` for the uncertain calls in Ada and Fortran; COBOL is recorded as not in scope (no COBOL library yet).
 - Java: add the section "Numbers with an uncertainty" to `java/README.md`, with the plain call and the call with `Measured` side by side and an example that is compiled and run by the tests, and add the Java overloads to the functions page. Plain calls do not change.

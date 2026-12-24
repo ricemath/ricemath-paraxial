@@ -25,7 +25,7 @@ struct XLOPER12 {
 _Static_assert(sizeof(XCHAR) == 2, "Excel characters are UTF-16");
 _Static_assert(sizeof(XLOPER12) == 32, "Windows x64 Excel value size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "Excel type offset");
-enum { xltypeNum=1, xltypeStr=2, xltypeErr=16, xltypeMulti=64, xltypeInt=2048,
+enum { xltypeNum=1, xltypeStr=2, xltypeErr=16, xltypeNil=128, xlerrNA=42, xltypeMulti=64, xltypeInt=2048,
        xlerrValue=15, xlerrNum=36, xlretSuccess=0, xlSpecial=0x4000,
        xlFree=xlSpecial, xlCoerce=xlSpecial+2, xlGetName=xlSpecial+9, xlfRegister=149 };
 #define TYPE_QQ "QQQ$"
