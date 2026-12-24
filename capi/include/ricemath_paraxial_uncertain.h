@@ -406,8 +406,6 @@ int32_t rm_paraxial_thin_lens_seidel_f32_propagate(const float *values, const fl
 int32_t rm_paraxial_best_form_shape_f32_u(rm_measured_f32 lens_index, rm_measured_f32 position, rm_measured_out_f32 *out, rm_paraxial_error_detail *detail);
 /* Same with values[2], std_dev[2], corr (NULL or row-major 2x2), out_grad (NULL or 1x2, output by input). */
 int32_t rm_paraxial_best_form_shape_f32_propagate(const float *values, const float *std_dev, const float *corr, rm_measured_out_f32 *out, float *out_grad, rm_paraxial_error_detail *detail);
-/* Return static NUL-terminated text for a note; do not free. Unknown kinds give "unknown note". */
-const char *rm_paraxial_note_text(int32_t note);
 /* Compose matrices with measured elements. */
 int32_t rm_paraxial_compose_f32_u(const rm_paraxial_measured_ray_matrix_f32 *second, const rm_paraxial_measured_ray_matrix_f32 *first, rm_paraxial_measured_out_ray_matrix_f32 *out, rm_paraxial_error_detail *detail);
 /* Same with values[8], std_dev[8], corr (NULL or row-major 8x8), out_grad (NULL or 4x8, output by input). */
