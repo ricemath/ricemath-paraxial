@@ -1,7 +1,7 @@
 //! The guide page `docs/guide/numbers-with-an-uncertainty.md`: order, rules and example output.
+use ricemath_paraxial::matrix::thin_lens_u;
 use ricemath_paraxial::thin_lens;
 use ricemath_paraxial::uncertain::Measured;
-use ricemath_paraxial::matrix::thin_lens_u;
 
 const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 
@@ -21,7 +21,11 @@ fn rust_example() -> String {
 
 /// The text block that follows the nth block of a language on the page.
 fn block_after(lang: &str, n: usize) -> String {
-    let start = PAGE.match_indices(&format!("```{lang}\n")).nth(n).expect("block").0;
+    let start = PAGE
+        .match_indices(&format!("```{lang}\n"))
+        .nth(n)
+        .expect("block")
+        .0;
     let rest = &PAGE[start..];
     let (_, rest) = rest.split_once("```text\n").expect("output block");
     rest.split_once("```").unwrap().0.to_string()
@@ -51,9 +55,18 @@ fn rust_example_on_the_page_has_the_test_calls() {
 fn second_section_says_nothing_changes() {
     let headings: Vec<&str> = PAGE.lines().filter(|l| l.starts_with("## ")).collect();
     assert_eq!(headings[1], "## Without uncertainty nothing changes");
-    let section = PAGE.split("## Without uncertainty nothing changes").nth(1).unwrap();
+    let section = PAGE
+        .split("## Without uncertainty nothing changes")
+        .nth(1)
+        .unwrap();
     let section = section.split("\n## ").next().unwrap();
-    for needle in ["same signature", "same type", "no slower", "no new argument", "nothing more to install"] {
+    for needle in [
+        "same signature",
+        "same type",
+        "no slower",
+        "no new argument",
+        "nothing more to install",
+    ] {
         assert!(section.contains(needle), "missing: {needle}");
     }
 }
@@ -80,7 +93,9 @@ fn page_covers_its_topics() {
 fn readme_puts_plain_call_first() {
     let readme = include_str!("../README.md");
     let quick = readme.find("## Quick start").unwrap();
-    let section = readme.find("## Numbers with an uncertainty (optional)").expect("section");
+    let section = readme
+        .find("## Numbers with an uncertainty (optional)")
+        .expect("section");
     assert!(quick < section);
     assert!(!readme[..section].to_lowercase().contains("uncertain"));
     assert!(readme[section..].contains("docs/guide/numbers-with-an-uncertainty.md"));
