@@ -35,7 +35,8 @@ public final class MeasuredOverloadTest {
     private static Propagated call(Method m, double[] values, double[] devs, int[] extra) throws Exception {
         Object[] args = new Object[m.getParameterCount()];
         for (int i = 0; i < args.length; i++) {
-            args[i] = i < values.length ? new Measured(values[i], devs[i]) : (Object) extra[i - values.length];
+            Class<?> c = m.getParameterTypes()[i];
+            args[i] = c == Measured.class ? new Measured(values[i], devs[i]) : (Object) extra[i - measuredCount(m)];
         }
         try {
             return (Propagated) m.invoke(null, args);
@@ -45,6 +46,13 @@ public final class MeasuredOverloadTest {
             }
             throw e;
         }
+    }
+    private static int measuredCount(Method m) {
+        int n = 0;
+        for (Class<?> c : m.getParameterTypes()) {
+            n += c == Measured.class ? 1 : 0;
+        }
+        return n;
     }
     private static int[] extraOf(String name) {
         return name.equals("matrix_power") ? new int[] {3} : new int[] {1, 2};
@@ -117,11 +125,11 @@ public final class MeasuredOverloadTest {
         Propagated q = call(overload("beam_radius"), new double[] {1e-3, 0.5, 0.3}, new double[3], new int[0]);
         t.check(raw(q.value(), Paraxial.beamRadius(1e-3, 0.5, 0.3)) && q.stdDev() == 0.0, "beam_radius exact");
         Propagated p = call(overload("propagation"), new double[] {0.5}, new double[1], new int[0]);
-        RayMatrix pm = Paraxial.propagation(0.5);
+        Paraxial.RayMatrix pm = Paraxial.propagation(0.5);
         t.check(raw(p.value(0), pm.a()) && raw(p.value(1), pm.b()) && raw(p.value(2), pm.c()) && raw(p.value(3), pm.d()),
                 "propagation exact");
         Propagated s = call(overload("thin_lens_image"), new double[] {0.1, 0.3}, new double[2], new int[0]);
-        Paraxial.ThinLensImage image = Paraxial.thinLensImage(0.1, 0.3);
+        Paraxial.Image image = Paraxial.thinLensImage(0.1, 0.3);
         t.check(raw(s.value(0), image.distance()) && raw(s.value(1), image.magnification()) && s.stdDev(0) == 0.0,
                 "thin_lens_image exact");
         for (String name : scope) {
