@@ -48,8 +48,9 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       exception
          when E : U.Uncertain_Error =>
             return
-              Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E),
-                                       Text) > 0;
+              Ada.Strings.Fixed.Index
+                (Ada.Exceptions.Exception_Message (E), Text)
+              > 0;
       end Raises_With;
 
       --  Scenario 'Plain literals compile without a qualified expression'.
@@ -68,8 +69,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          D  : constant M.Scalar_Results.Result :=
            M.Determinant ((1.0, 0.5, -0.2, 1.1));
          DU : constant U.Output :=
-           M.Determinant
-             (((1.0, 0.0), (0.5, 0.0), (-0.2, 0.0), (1.1, 0.0)));
+           M.Determinant (((1.0, 0.0), (0.5, 0.0), (-0.2, 0.0), (1.1, 0.0)));
          C  : constant M.Matrix_Results.Result :=
            M.Compose ((1.0, 0.5, -0.2, 1.1), (0.9, 0.3, -0.4, 1.2));
          CU : constant U.Matrix_Output :=
@@ -97,8 +97,15 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       procedure Reference;
       procedure Reference is
          Text  : Unbounded_String :=
-           To_Unbounded_String ("function" & ASCII.HT & "output" & ASCII.HT
-                                & "args" & ASCII.HT & "grad" & ASCII.LF);
+           To_Unbounded_String
+             ("function"
+              & ASCII.HT
+              & "output"
+              & ASCII.HT
+              & "args"
+              & ASCII.HT
+              & "grad"
+              & ASCII.LF);
          File  : Ada.Text_IO.File_Type;
          Data  : Table;
          Count : Natural := 0;
@@ -127,8 +134,8 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                   Mm (I) := (Real (X (I)), 0.5);
                end loop;
                if F = "determinant" then
-                  Got := M.Determinant ((Mm (1), Mm (2), Mm (3), Mm (4)))
-                           .Gradient;
+                  Got :=
+                    M.Determinant ((Mm (1), Mm (2), Mm (3), Mm (4))).Gradient;
                elsif F = "compose" then
                   declare
                      R : constant U.Matrix_Output :=
@@ -137,9 +144,12 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                           (Mm (5), Mm (6), Mm (7), Mm (8)));
                   begin
                      Got :=
-                       (if O = "a" then R.A.Gradient
-                        elsif O = "b" then R.B.Gradient
-                        elsif O = "c" then R.C.Gradient
+                       (if O = "a"
+                        then R.A.Gradient
+                        elsif O = "b"
+                        then R.B.Gradient
+                        elsif O = "c"
+                        then R.C.Gradient
                         else R.D.Gradient);
                   end;
                else
@@ -162,14 +172,12 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       --  Scenario 'Exact and correlated inputs'.
       procedure Exact_And_Correlated;
       procedure Exact_And_Correlated is
-         A : constant Real := 1.0;
+         A     : constant Real := 1.0;
          Exact : constant U.Output :=
-           M.Determinant
-             (((A, 0.0), (0.5, 0.0), (-0.2, 0.0), (1.1, 0.0)));
-         Ind : constant U.Output :=
-           M.Determinant
-             (((A, 0.1), (0.5, 0.1), (-0.2, 0.1), (1.1, 0.1)));
-         R : U.Correlation (1 .. 4, 1 .. 4) := [others => [others => 0.0]];
+           M.Determinant (((A, 0.0), (0.5, 0.0), (-0.2, 0.0), (1.1, 0.0)));
+         Ind   : constant U.Output :=
+           M.Determinant (((A, 0.1), (0.5, 0.1), (-0.2, 0.1), (1.1, 0.1)));
+         R     : U.Correlation (1 .. 4, 1 .. 4) := [others => [others => 0.0]];
       begin
          for I in 1 .. 4 loop
             R (I, I) := 1.0;
@@ -183,10 +191,8 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          begin
             Expect (Exact.Std_Dev = 0.0, "exact inputs give std_dev 0");
             --  g = (1.1, 0.2, -0.5, 1.0): independent variance 0.0121+...
-            Expect
-              (Close (Ind.Std_Dev * Ind.Std_Dev, 0.0250), "independent");
-            Expect
-              (Close (Cor.Std_Dev * Cor.Std_Dev, 0.0470), "correlated");
+            Expect (Close (Ind.Std_Dev * Ind.Std_Dev, 0.0250), "independent");
+            Expect (Close (Cor.Std_Dev * Cor.Std_Dev, 0.0470), "correlated");
          end;
       end Exact_And_Correlated;
 
@@ -198,8 +204,9 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          Q : constant U.Matrix_Output :=
            M.Curved_Interface ((0.1, 0.01), (1.0, 0.1), (1.5, 0.1));
       begin
-         Expect (U.Image (R.C.Note) = "near_limit: index_after",
-                 "near_limit names the input: " & U.Image (R.C.Note));
+         Expect
+           (U.Image (R.C.Note) = "near_limit: index_after",
+            "near_limit names the input: " & U.Image (R.C.Note));
          Expect (R.C.Std_Dev > 0.0, "near_limit gives the full result");
          Expect (U.Image (Q.C.Note) = "", "no note away from the limit");
       end Near_Limit;
@@ -262,8 +269,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          Expect (Raises_With (Inf_Std_Dev'Access, "std_dev"), "inf");
          Expect (Raises_With (Bad_Nominal'Access, "index_before"), "range");
          Expect (Raises_With (Pole'Access, "pole"), "pole");
-         Expect
-           (Raises_With (Bad_Correlation'Access, "correlation"), "corr");
+         Expect (Raises_With (Bad_Correlation'Access, "correlation"), "corr");
          Expect
            (Raises_With (Read_Unavailable'Access, "no value"), "unavailable");
       end Errors;

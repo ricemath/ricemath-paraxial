@@ -1,4 +1,6 @@
-package body Ricemath_Paraxial.Uncertain with SPARK_Mode => Off is
+package body Ricemath_Paraxial.Uncertain
+  with SPARK_Mode => Off
+is
    use Types, Math;
 
    function Image (N : Note_Value) return String
@@ -102,8 +104,8 @@ package body Ricemath_Paraxial.Uncertain with SPARK_Mode => Off is
    end Check_Inputs;
 
    function Limit_Note
-     (Inputs : Measured_Array; Names : String; Mask : String)
-      return Note_Value is
+     (Inputs : Measured_Array; Names : String; Mask : String) return Note_Value
+   is
    begin
       for I in Inputs'Range loop
          if Mask (Mask'First + I - Inputs'First) = 'p'
@@ -163,12 +165,7 @@ package body Ricemath_Paraxial.Uncertain with SPARK_Mode => Off is
       if not Is_Finite (Variance) then
          Raise_Error (None ("the std_dev is not a finite value of the type"));
       end if;
-      return
-        (N,
-         Nominal,
-         Math.Sqrt (Maximum (Variance, Zero)),
-         Grad,
-         Note);
+      return (N, Nominal, Math.Sqrt (Maximum (Variance, Zero)), Grad, Note);
    end Make;
 
    function Make_Matrix

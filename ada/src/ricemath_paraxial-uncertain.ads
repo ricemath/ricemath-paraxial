@@ -52,7 +52,8 @@ package Ricemath_Paraxial.Uncertain with SPARK_Mode => Off is
    procedure Check_Inputs
      (Inputs : Measured_Array; Names : String; Corr : Correlation);
    --  Raises Uncertain_Error with the plain error text.
-   procedure Raise_Error (E : Error) with No_Return;
+   procedure Raise_Error (E : Error)
+   with No_Return;
    --  Input i of the mask 'p' must be > 0: gives near_limit when
    --  value - 2 std_dev <= 0 (first such input).
    function Limit_Note

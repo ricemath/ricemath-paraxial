@@ -359,8 +359,8 @@ is
 
    function Curved_Interface
      (Curvature, Index_Before, Index_After : U.Measured;
-      Corr                                 : U.Correlation :=
-        U.No_Correlation) return U.Matrix_Output
+      Corr                                 : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output
    is
       In_3  : constant U.Measured_Array :=
         [Curvature, Index_Before, Index_After];
@@ -386,8 +386,7 @@ is
 
    function Compose
      (Second, First : U.Measured_Matrix;
-      Corr          : U.Correlation := U.No_Correlation)
-      return U.Matrix_Output
+      Corr          : U.Correlation := U.No_Correlation) return U.Matrix_Output
    is
       Inputs : constant U.Measured_Array := Flat (Second, First);
       S      : constant Ray_Matrix := Plain_Matrix (Second);

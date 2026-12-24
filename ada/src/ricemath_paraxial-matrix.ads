@@ -73,8 +73,8 @@ package Ricemath_Paraxial.Matrix with SPARK_Mode => Off is
       return U.Matrix_Output;
    function Curved_Interface
      (Curvature, Index_Before, Index_After : U.Measured;
-      Corr                                 : U.Correlation :=
-        U.No_Correlation) return U.Matrix_Output;
+      Corr                                 : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output;
    --  Inputs in field order: second (a, b, c, d), then first.
    function Compose
      (Second, First : U.Measured_Matrix;
