@@ -482,3 +482,661 @@ export function trace_ray_u(
 export function determinant_u(m: number[][], m_std_dev: number[][]): number[][] {
   return measuredRows("determinant", [m], [m_std_dev]);
 }
+
+/**
+ * Compute the paraxial far-field half-angle, with standard deviations.
+ * @param waist_radius Nominal value: same as in DIVERGENCE_HALF_ANGLE.
+ * @param wavelength Nominal value: same as in DIVERGENCE_HALF_ANGLE.
+ * @param index Nominal value: same as in DIVERGENCE_HALF_ANGLE.
+ * @param waist_radius_std_dev Standard deviation of waist_radius, same unit and shape; empty counts as 0.
+ * @param wavelength_std_dev Standard deviation of wavelength, same unit and shape; empty counts as 0.
+ * @param index_std_dev Standard deviation of index, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction DIVERGENCE_HALF_ANGLE_U
+ */
+export function divergence_half_angle_u(
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+  waist_radius_std_dev: number,
+  wavelength_std_dev: number,
+  index_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "divergence_half_angle",
+    [waist_radius, wavelength, index],
+    [waist_radius_std_dev, wavelength_std_dev, index_std_dev],
+  );
+}
+
+/**
+ * Recover waist from radius and wavefront curvature, with standard deviations.
+ * @param beam_radius Nominal value: same as in WAIST_FROM_BEAM.
+ * @param curvature Nominal value: same as in WAIST_FROM_BEAM.
+ * @param wavelength Nominal value: same as in WAIST_FROM_BEAM.
+ * @param index Nominal value: same as in WAIST_FROM_BEAM.
+ * @param beam_radius_std_dev Standard deviation of beam_radius, same unit and shape; empty counts as 0.
+ * @param curvature_std_dev Standard deviation of curvature, same unit and shape; empty counts as 0.
+ * @param wavelength_std_dev Standard deviation of wavelength, same unit and shape; empty counts as 0.
+ * @param index_std_dev Standard deviation of index, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction WAIST_FROM_BEAM_U
+ */
+export function waist_from_beam_u(
+  beam_radius: number,
+  curvature: number,
+  wavelength: number,
+  index: number,
+  beam_radius_std_dev: number,
+  curvature_std_dev: number,
+  wavelength_std_dev: number,
+  index_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "waist_from_beam",
+    [beam_radius, curvature, wavelength, index],
+    [beam_radius_std_dev, curvature_std_dev, wavelength_std_dev, index_std_dev],
+  );
+}
+
+/**
+ * Compute the embedded Gaussian Rayleigh range, with standard deviations.
+ * @param waist_radius Nominal value: same as in RAYLEIGH_RANGE_M2.
+ * @param wavelength Nominal value: same as in RAYLEIGH_RANGE_M2.
+ * @param index Nominal value: same as in RAYLEIGH_RANGE_M2.
+ * @param m2 Nominal value: same as in RAYLEIGH_RANGE_M2.
+ * @param waist_radius_std_dev Standard deviation of waist_radius, same unit and shape; empty counts as 0.
+ * @param wavelength_std_dev Standard deviation of wavelength, same unit and shape; empty counts as 0.
+ * @param index_std_dev Standard deviation of index, same unit and shape; empty counts as 0.
+ * @param m2_std_dev Standard deviation of m2, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction RAYLEIGH_RANGE_M2_U
+ */
+export function rayleigh_range_m2_u(
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+  m2: number,
+  waist_radius_std_dev: number,
+  wavelength_std_dev: number,
+  index_std_dev: number,
+  m2_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "rayleigh_range_m2",
+    [waist_radius, wavelength, index, m2],
+    [waist_radius_std_dev, wavelength_std_dev, index_std_dev, m2_std_dev],
+  );
+}
+
+/**
+ * Compute the M-squared paraxial half-angle, with standard deviations.
+ * @param waist_radius Nominal value: same as in DIVERGENCE_HALF_ANGLE_M2.
+ * @param wavelength Nominal value: same as in DIVERGENCE_HALF_ANGLE_M2.
+ * @param index Nominal value: same as in DIVERGENCE_HALF_ANGLE_M2.
+ * @param m2 Nominal value: same as in DIVERGENCE_HALF_ANGLE_M2.
+ * @param waist_radius_std_dev Standard deviation of waist_radius, same unit and shape; empty counts as 0.
+ * @param wavelength_std_dev Standard deviation of wavelength, same unit and shape; empty counts as 0.
+ * @param index_std_dev Standard deviation of index, same unit and shape; empty counts as 0.
+ * @param m2_std_dev Standard deviation of m2, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction DIVERGENCE_HALF_ANGLE_M2_U
+ */
+export function divergence_half_angle_m2_u(
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+  m2: number,
+  waist_radius_std_dev: number,
+  wavelength_std_dev: number,
+  index_std_dev: number,
+  m2_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "divergence_half_angle_m2",
+    [waist_radius, wavelength, index, m2],
+    [waist_radius_std_dev, wavelength_std_dev, index_std_dev, m2_std_dev],
+  );
+}
+
+/**
+ * Compute Hermite-Gauss mode Gouy phase, with standard deviations.
+ * @param rayleigh_range Nominal value: same as in GOUY_PHASE_HERMITE_GAUSS.
+ * @param z Nominal value: same as in GOUY_PHASE_HERMITE_GAUSS.
+ * @param m Nominal value: same as in GOUY_PHASE_HERMITE_GAUSS.
+ * @param n Nominal value: same as in GOUY_PHASE_HERMITE_GAUSS.
+ * @param rayleigh_range_std_dev Standard deviation of rayleigh_range, same unit and shape; empty counts as 0.
+ * @param z_std_dev Standard deviation of z, same unit and shape; empty counts as 0.
+ * @param m_std_dev Standard deviation of m, same unit and shape; empty counts as 0.
+ * @param n_std_dev Standard deviation of n, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction GOUY_PHASE_HERMITE_GAUSS_U
+ */
+export function gouy_phase_hermite_gauss_u(
+  rayleigh_range: number,
+  z: number,
+  m: number,
+  n: number,
+  rayleigh_range_std_dev: number,
+  z_std_dev: number,
+  m_std_dev: number,
+  n_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "gouy_phase_hermite_gauss",
+    [rayleigh_range, z, m, n],
+    [rayleigh_range_std_dev, z_std_dev, m_std_dev, n_std_dev],
+    2,
+  );
+}
+
+/**
+ * Compute Laguerre-Gauss mode Gouy phase, with standard deviations.
+ * @param rayleigh_range Nominal value: same as in GOUY_PHASE_LAGUERRE_GAUSS.
+ * @param z Nominal value: same as in GOUY_PHASE_LAGUERRE_GAUSS.
+ * @param p Nominal value: same as in GOUY_PHASE_LAGUERRE_GAUSS.
+ * @param l Nominal value: same as in GOUY_PHASE_LAGUERRE_GAUSS.
+ * @param rayleigh_range_std_dev Standard deviation of rayleigh_range, same unit and shape; empty counts as 0.
+ * @param z_std_dev Standard deviation of z, same unit and shape; empty counts as 0.
+ * @param p_std_dev Standard deviation of p, same unit and shape; empty counts as 0.
+ * @param l_std_dev Standard deviation of l, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction GOUY_PHASE_LAGUERRE_GAUSS_U
+ */
+export function gouy_phase_laguerre_gauss_u(
+  rayleigh_range: number,
+  z: number,
+  p: number,
+  l: number,
+  rayleigh_range_std_dev: number,
+  z_std_dev: number,
+  p_std_dev: number,
+  l_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "gouy_phase_laguerre_gauss",
+    [rayleigh_range, z, p, l],
+    [rayleigh_range_std_dev, z_std_dev, p_std_dev, l_std_dev],
+    2,
+  );
+}
+
+/**
+ * Build a thick-lens vertex matrix; curvature is positive for centres after surfaces, with standard deviations.
+ * @param curvature_1 Nominal value: same as in THICK_LENS_MATRIX.
+ * @param curvature_2 Nominal value: same as in THICK_LENS_MATRIX.
+ * @param thickness Nominal value: same as in THICK_LENS_MATRIX.
+ * @param lens_index Nominal value: same as in THICK_LENS_MATRIX.
+ * @param medium_index Nominal value: same as in THICK_LENS_MATRIX.
+ * @param curvature_1_std_dev Standard deviation of curvature_1, same unit and shape; empty counts as 0.
+ * @param curvature_2_std_dev Standard deviation of curvature_2, same unit and shape; empty counts as 0.
+ * @param thickness_std_dev Standard deviation of thickness, same unit and shape; empty counts as 0.
+ * @param lens_index_std_dev Standard deviation of lens_index, same unit and shape; empty counts as 0.
+ * @param medium_index_std_dev Standard deviation of medium_index, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction THICK_LENS_MATRIX_U
+ */
+export function thick_lens_matrix_u(
+  curvature_1: number,
+  curvature_2: number,
+  thickness: number,
+  lens_index: number,
+  medium_index: number,
+  curvature_1_std_dev: number,
+  curvature_2_std_dev: number,
+  thickness_std_dev: number,
+  lens_index_std_dev: number,
+  medium_index_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "thick_lens_matrix",
+    [curvature_1, curvature_2, thickness, lens_index, medium_index],
+    [
+      curvature_1_std_dev,
+      curvature_2_std_dev,
+      thickness_std_dev,
+      lens_index_std_dev,
+      medium_index_std_dev,
+    ],
+  );
+}
+
+/**
+ * Find effective focal length; curvature is positive for centres after surfaces, with standard deviations.
+ * @param curvature_1 Nominal value: same as in THICK_LENS_FOCAL_LENGTH.
+ * @param curvature_2 Nominal value: same as in THICK_LENS_FOCAL_LENGTH.
+ * @param thickness Nominal value: same as in THICK_LENS_FOCAL_LENGTH.
+ * @param lens_index Nominal value: same as in THICK_LENS_FOCAL_LENGTH.
+ * @param medium_index Nominal value: same as in THICK_LENS_FOCAL_LENGTH.
+ * @param curvature_1_std_dev Standard deviation of curvature_1, same unit and shape; empty counts as 0.
+ * @param curvature_2_std_dev Standard deviation of curvature_2, same unit and shape; empty counts as 0.
+ * @param thickness_std_dev Standard deviation of thickness, same unit and shape; empty counts as 0.
+ * @param lens_index_std_dev Standard deviation of lens_index, same unit and shape; empty counts as 0.
+ * @param medium_index_std_dev Standard deviation of medium_index, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction THICK_LENS_FOCAL_LENGTH_U
+ */
+export function thick_lens_focal_length_u(
+  curvature_1: number,
+  curvature_2: number,
+  thickness: number,
+  lens_index: number,
+  medium_index: number,
+  curvature_1_std_dev: number,
+  curvature_2_std_dev: number,
+  thickness_std_dev: number,
+  lens_index_std_dev: number,
+  medium_index_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "thick_lens_focal_length",
+    [curvature_1, curvature_2, thickness, lens_index, medium_index],
+    [
+      curvature_1_std_dev,
+      curvature_2_std_dev,
+      thickness_std_dev,
+      lens_index_std_dev,
+      medium_index_std_dev,
+    ],
+  );
+}
+
+/**
+ * Find the thin-lens image and signed magnification, with standard deviations.
+ * @param focal_length Nominal value: same as in THIN_LENS_IMAGE.
+ * @param object_distance Nominal value: same as in THIN_LENS_IMAGE.
+ * @param focal_length_std_dev Standard deviation of focal_length, same unit and shape; empty counts as 0.
+ * @param object_distance_std_dev Standard deviation of object_distance, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction THIN_LENS_IMAGE_U
+ */
+export function thin_lens_image_u(
+  focal_length: number,
+  object_distance: number,
+  focal_length_std_dev: number,
+  object_distance_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "thin_lens_image",
+    [focal_length, object_distance],
+    [focal_length_std_dev, object_distance_std_dev],
+  );
+}
+
+/**
+ * Compute the Abbe number from supplied indices, with standard deviations.
+ * @param index_d Nominal value: same as in ABBE_NUMBER.
+ * @param index_f Nominal value: same as in ABBE_NUMBER.
+ * @param index_c Nominal value: same as in ABBE_NUMBER.
+ * @param index_d_std_dev Standard deviation of index_d, same unit and shape; empty counts as 0.
+ * @param index_f_std_dev Standard deviation of index_f, same unit and shape; empty counts as 0.
+ * @param index_c_std_dev Standard deviation of index_c, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction ABBE_NUMBER_U
+ */
+export function abbe_number_u(
+  index_d: number,
+  index_f: number,
+  index_c: number,
+  index_d_std_dev: number,
+  index_f_std_dev: number,
+  index_c_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "abbe_number",
+    [index_d, index_f, index_c],
+    [index_d_std_dev, index_f_std_dev, index_c_std_dev],
+  );
+}
+
+/**
+ * Compute relative partial dispersion, with standard deviations.
+ * @param index_short Nominal value: same as in PARTIAL_DISPERSION.
+ * @param index_long Nominal value: same as in PARTIAL_DISPERSION.
+ * @param index_f Nominal value: same as in PARTIAL_DISPERSION.
+ * @param index_c Nominal value: same as in PARTIAL_DISPERSION.
+ * @param index_short_std_dev Standard deviation of index_short, same unit and shape; empty counts as 0.
+ * @param index_long_std_dev Standard deviation of index_long, same unit and shape; empty counts as 0.
+ * @param index_f_std_dev Standard deviation of index_f, same unit and shape; empty counts as 0.
+ * @param index_c_std_dev Standard deviation of index_c, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction PARTIAL_DISPERSION_U
+ */
+export function partial_dispersion_u(
+  index_short: number,
+  index_long: number,
+  index_f: number,
+  index_c: number,
+  index_short_std_dev: number,
+  index_long_std_dev: number,
+  index_f_std_dev: number,
+  index_c_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "partial_dispersion",
+    [index_short, index_long, index_f, index_c],
+    [index_short_std_dev, index_long_std_dev, index_f_std_dev, index_c_std_dev],
+  );
+}
+
+/**
+ * Compute first-order signed axial colour, with standard deviations.
+ * @param focal_length Nominal value: same as in AXIAL_COLOUR.
+ * @param abbe Nominal value: same as in AXIAL_COLOUR.
+ * @param focal_length_std_dev Standard deviation of focal_length, same unit and shape; empty counts as 0.
+ * @param abbe_std_dev Standard deviation of abbe, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction AXIAL_COLOUR_U
+ */
+export function axial_colour_u(
+  focal_length: number,
+  abbe: number,
+  focal_length_std_dev: number,
+  abbe_std_dev: number,
+): number[][] {
+  return measuredRows("axial_colour", [focal_length, abbe], [focal_length_std_dev, abbe_std_dev]);
+}
+
+/**
+ * Compute contact-doublet component powers, with standard deviations.
+ * @param power Nominal value: same as in ACHROMAT_POWERS.
+ * @param abbe_1 Nominal value: same as in ACHROMAT_POWERS.
+ * @param abbe_2 Nominal value: same as in ACHROMAT_POWERS.
+ * @param power_std_dev Standard deviation of power, same unit and shape; empty counts as 0.
+ * @param abbe_1_std_dev Standard deviation of abbe_1, same unit and shape; empty counts as 0.
+ * @param abbe_2_std_dev Standard deviation of abbe_2, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction ACHROMAT_POWERS_U
+ */
+export function achromat_powers_u(
+  power: number,
+  abbe_1: number,
+  abbe_2: number,
+  power_std_dev: number,
+  abbe_1_std_dev: number,
+  abbe_2_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "achromat_powers",
+    [power, abbe_1, abbe_2],
+    [power_std_dev, abbe_1_std_dev, abbe_2_std_dev],
+  );
+}
+
+/**
+ * Compute the secondary spectrum of a contact achromat, with standard deviations.
+ * @param focal_length Nominal value: same as in SECONDARY_SPECTRUM.
+ * @param partial_1 Nominal value: same as in SECONDARY_SPECTRUM.
+ * @param abbe_1 Nominal value: same as in SECONDARY_SPECTRUM.
+ * @param partial_2 Nominal value: same as in SECONDARY_SPECTRUM.
+ * @param abbe_2 Nominal value: same as in SECONDARY_SPECTRUM.
+ * @param focal_length_std_dev Standard deviation of focal_length, same unit and shape; empty counts as 0.
+ * @param partial_1_std_dev Standard deviation of partial_1, same unit and shape; empty counts as 0.
+ * @param abbe_1_std_dev Standard deviation of abbe_1, same unit and shape; empty counts as 0.
+ * @param partial_2_std_dev Standard deviation of partial_2, same unit and shape; empty counts as 0.
+ * @param abbe_2_std_dev Standard deviation of abbe_2, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction SECONDARY_SPECTRUM_U
+ */
+export function secondary_spectrum_u(
+  focal_length: number,
+  partial_1: number,
+  abbe_1: number,
+  partial_2: number,
+  abbe_2: number,
+  focal_length_std_dev: number,
+  partial_1_std_dev: number,
+  abbe_1_std_dev: number,
+  partial_2_std_dev: number,
+  abbe_2_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "secondary_spectrum",
+    [focal_length, partial_1, abbe_1, partial_2, abbe_2],
+    [focal_length_std_dev, partial_1_std_dev, abbe_1_std_dev, partial_2_std_dev, abbe_2_std_dev],
+  );
+}
+
+/**
+ * Build the free propagation matrix, with standard deviations.
+ * @param distance Nominal value: same as in PROPAGATION.
+ * @param distance_std_dev Standard deviation of distance, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction PROPAGATION_U
+ */
+export function propagation_u(distance: number, distance_std_dev: number): number[][] {
+  return measuredRows("propagation", [distance], [distance_std_dev]);
+}
+
+/**
+ * Build the thin lens matrix, with standard deviations.
+ * @param focal_length Nominal value: same as in THIN_LENS.
+ * @param focal_length_std_dev Standard deviation of focal_length, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction THIN_LENS_U
+ */
+export function thin_lens_u(focal_length: number, focal_length_std_dev: number): number[][] {
+  return measuredRows("thin_lens", [focal_length], [focal_length_std_dev]);
+}
+
+/**
+ * Build the unfolded mirror matrix, with standard deviations.
+ * @param curvature Nominal value: same as in CURVED_MIRROR.
+ * @param curvature_std_dev Standard deviation of curvature, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction CURVED_MIRROR_U
+ */
+export function curved_mirror_u(curvature: number, curvature_std_dev: number): number[][] {
+  return measuredRows("curved_mirror", [curvature], [curvature_std_dev]);
+}
+
+/**
+ * Build a refracting surface matrix, with standard deviations.
+ * @param curvature Nominal value: same as in CURVED_INTERFACE.
+ * @param index_before Nominal value: same as in CURVED_INTERFACE.
+ * @param index_after Nominal value: same as in CURVED_INTERFACE.
+ * @param curvature_std_dev Standard deviation of curvature, same unit and shape; empty counts as 0.
+ * @param index_before_std_dev Standard deviation of index_before, same unit and shape; empty counts as 0.
+ * @param index_after_std_dev Standard deviation of index_after, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction CURVED_INTERFACE_U
+ */
+export function curved_interface_u(
+  curvature: number,
+  index_before: number,
+  index_after: number,
+  curvature_std_dev: number,
+  index_before_std_dev: number,
+  index_after_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "curved_interface",
+    [curvature, index_before, index_after],
+    [curvature_std_dev, index_before_std_dev, index_after_std_dev],
+  );
+}
+
+/**
+ * Build a quadratic gradient-index medium matrix, with standard deviations.
+ * @param length Nominal value: same as in GRIN_MEDIUM.
+ * @param gradient Nominal value: same as in GRIN_MEDIUM.
+ * @param length_std_dev Standard deviation of length, same unit and shape; empty counts as 0.
+ * @param gradient_std_dev Standard deviation of gradient, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction GRIN_MEDIUM_U
+ */
+export function grin_medium_u(
+  length: number,
+  gradient: number,
+  length_std_dev: number,
+  gradient_std_dev: number,
+): number[][] {
+  return measuredRows("grin_medium", [length, gradient], [length_std_dev, gradient_std_dev]);
+}
+
+/**
+ * Trace exact meridional refraction at a spherical surface, with standard deviations.
+ * @param curvature Nominal value: same as in REAL_REFRACT.
+ * @param index_before Nominal value: same as in REAL_REFRACT.
+ * @param index_after Nominal value: same as in REAL_REFRACT.
+ * @param ray Nominal value: same as in REAL_REFRACT.
+ * @param curvature_std_dev Standard deviation of curvature, same unit and shape; empty counts as 0.
+ * @param index_before_std_dev Standard deviation of index_before, same unit and shape; empty counts as 0.
+ * @param index_after_std_dev Standard deviation of index_after, same unit and shape; empty counts as 0.
+ * @param ray_std_dev Standard deviation of ray, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction REAL_REFRACT_U
+ */
+export function real_refract_u(
+  curvature: number,
+  index_before: number,
+  index_after: number,
+  ray: number[][],
+  curvature_std_dev: number,
+  index_before_std_dev: number,
+  index_after_std_dev: number,
+  ray_std_dev: number[][],
+): number[][] {
+  return measuredRows(
+    "real_refract",
+    [curvature, index_before, index_after, ray],
+    [curvature_std_dev, index_before_std_dev, index_after_std_dev, ray_std_dev],
+  );
+}
+
+/**
+ * Transfer an exact ray along the axis, with standard deviations.
+ * @param distance Nominal value: same as in REAL_TRANSFER.
+ * @param ray Nominal value: same as in REAL_TRANSFER.
+ * @param distance_std_dev Standard deviation of distance, same unit and shape; empty counts as 0.
+ * @param ray_std_dev Standard deviation of ray, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction REAL_TRANSFER_U
+ */
+export function real_transfer_u(
+  distance: number,
+  ray: number[][],
+  distance_std_dev: number,
+  ray_std_dev: number[][],
+): number[][] {
+  return measuredRows("real_transfer", [distance, ray], [distance_std_dev, ray_std_dev]);
+}
+
+/**
+ * Compute the five spherical surface Seidel sums, with standard deviations.
+ * @param curvature Nominal value: same as in SURFACE_SEIDEL.
+ * @param index_before Nominal value: same as in SURFACE_SEIDEL.
+ * @param index_after Nominal value: same as in SURFACE_SEIDEL.
+ * @param marginal Nominal value: same as in SURFACE_SEIDEL.
+ * @param chief Nominal value: same as in SURFACE_SEIDEL.
+ * @param curvature_std_dev Standard deviation of curvature, same unit and shape; empty counts as 0.
+ * @param index_before_std_dev Standard deviation of index_before, same unit and shape; empty counts as 0.
+ * @param index_after_std_dev Standard deviation of index_after, same unit and shape; empty counts as 0.
+ * @param marginal_std_dev Standard deviation of marginal, same unit and shape; empty counts as 0.
+ * @param chief_std_dev Standard deviation of chief, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction SURFACE_SEIDEL_U
+ */
+export function surface_seidel_u(
+  curvature: number,
+  index_before: number,
+  index_after: number,
+  marginal: number[][],
+  chief: number[][],
+  curvature_std_dev: number,
+  index_before_std_dev: number,
+  index_after_std_dev: number,
+  marginal_std_dev: number[][],
+  chief_std_dev: number[][],
+): number[][] {
+  return measuredRows(
+    "surface_seidel",
+    [curvature, index_before, index_after, marginal, chief],
+    [curvature_std_dev, index_before_std_dev, index_after_std_dev, marginal_std_dev, chief_std_dev],
+  );
+}
+
+/**
+ * Apply chief ray shift by e times the marginal ray, with standard deviations.
+ * @param sums Nominal value: same as in STOP_SHIFT_SEIDEL.
+ * @param e Nominal value: same as in STOP_SHIFT_SEIDEL.
+ * @param sums_std_dev Standard deviation of sums, same unit and shape; empty counts as 0.
+ * @param e_std_dev Standard deviation of e, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction STOP_SHIFT_SEIDEL_U
+ */
+export function stop_shift_seidel_u(
+  sums: number[][],
+  e: number,
+  sums_std_dev: number[][],
+  e_std_dev: number,
+): number[][] {
+  return measuredRows("stop_shift_seidel", [sums, e], [sums_std_dev, e_std_dev]);
+}
+
+/**
+ * Compute thin lens Seidel sums in air with stop at lens, with standard deviations.
+ * @param power Nominal value: same as in THIN_LENS_SEIDEL.
+ * @param lens_index Nominal value: same as in THIN_LENS_SEIDEL.
+ * @param shape Nominal value: same as in THIN_LENS_SEIDEL.
+ * @param position Nominal value: same as in THIN_LENS_SEIDEL.
+ * @param height Nominal value: same as in THIN_LENS_SEIDEL.
+ * @param lagrange Nominal value: same as in THIN_LENS_SEIDEL.
+ * @param power_std_dev Standard deviation of power, same unit and shape; empty counts as 0.
+ * @param lens_index_std_dev Standard deviation of lens_index, same unit and shape; empty counts as 0.
+ * @param shape_std_dev Standard deviation of shape, same unit and shape; empty counts as 0.
+ * @param position_std_dev Standard deviation of position, same unit and shape; empty counts as 0.
+ * @param height_std_dev Standard deviation of height, same unit and shape; empty counts as 0.
+ * @param lagrange_std_dev Standard deviation of lagrange, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction THIN_LENS_SEIDEL_U
+ */
+export function thin_lens_seidel_u(
+  power: number,
+  lens_index: number,
+  shape: number,
+  position: number,
+  height: number,
+  lagrange: number,
+  power_std_dev: number,
+  lens_index_std_dev: number,
+  shape_std_dev: number,
+  position_std_dev: number,
+  height_std_dev: number,
+  lagrange_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "thin_lens_seidel",
+    [power, lens_index, shape, position, height, lagrange],
+    [
+      power_std_dev,
+      lens_index_std_dev,
+      shape_std_dev,
+      position_std_dev,
+      height_std_dev,
+      lagrange_std_dev,
+    ],
+  );
+}
+
+/**
+ * Find the stationary spherical-aberration shape, with standard deviations.
+ * @param lens_index Nominal value: same as in BEST_FORM_SHAPE.
+ * @param position Nominal value: same as in BEST_FORM_SHAPE.
+ * @param lens_index_std_dev Standard deviation of lens_index, same unit and shape; empty counts as 0.
+ * @param position_std_dev Standard deviation of position, same unit and shape; empty counts as 0.
+ * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
+ * @customfunction BEST_FORM_SHAPE_U
+ */
+export function best_form_shape_u(
+  lens_index: number,
+  position: number,
+  lens_index_std_dev: number,
+  position_std_dev: number,
+): number[][] {
+  return measuredRows(
+    "best_form_shape",
+    [lens_index, position],
+    [lens_index_std_dev, position_std_dev],
+  );
+}

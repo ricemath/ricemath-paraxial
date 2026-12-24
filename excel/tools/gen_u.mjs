@@ -7,30 +7,18 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Functions of docs/uncertainty-scope.md that Excel already has; matrix_power has one exact integer.
 const SCOPE = [
-  "transform_q",
-  "waist_after_system",
-  "mode_overlap",
-  "mode_matching_distances",
-  "cardinal_points",
-  "system_image",
-  "matrix_from_cardinal",
-  "g_parameter",
-  "cavity_waist",
-  "mirror_spot_radii",
-  "gouy_phase_one_pass",
-  "round_trip_stability",
-  "round_trip_q",
-  "round_trip_gouy",
-  "rayleigh_range",
-  "beam_radius",
-  "wavefront_curvature",
-  "gouy_phase",
-  "compose",
-  "matrix_power",
-  "trace_ray",
-  "determinant",
+  "transform_q", "waist_after_system", "mode_overlap", "mode_matching_distances", "cardinal_points",
+  "system_image", "matrix_from_cardinal", "g_parameter", "cavity_waist", "mirror_spot_radii",
+  "gouy_phase_one_pass", "round_trip_stability", "round_trip_q", "round_trip_gouy",
+  "rayleigh_range", "beam_radius", "wavefront_curvature", "gouy_phase", "compose", "matrix_power",
+  "trace_ray", "determinant", "divergence_half_angle", "waist_from_beam", "rayleigh_range_m2",
+  "divergence_half_angle_m2", "gouy_phase_hermite_gauss", "gouy_phase_laguerre_gauss",
+  "thick_lens_matrix", "thick_lens_focal_length", "thin_lens_image", "abbe_number",
+  "partial_dispersion", "axial_colour", "achromat_powers", "secondary_spectrum", "propagation",
+  "thin_lens", "curved_mirror", "curved_interface", "grin_medium", "real_refract", "real_transfer",
+  "surface_seidel", "stop_shift_seidel", "thin_lens_seidel", "best_form_shape",
 ];
-const INTEGERS = { matrix_power: 1 };
+const INTEGERS = { matrix_power: 1, gouy_phase_hermite_gauss: 2, gouy_phase_laguerre_gauss: 2 };
 const text = readFileSync(join(root, "src/functions.ts"), "utf8");
 const pattern =
   /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\(([\s\S]*?)\):\s*([^{]+?)\s*\{/g;
