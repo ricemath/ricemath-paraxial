@@ -32,6 +32,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       use T;
       package M is new Ricemath_Paraxial.Matrix (Real, T);
       package U renames M.U;
+      use U;
       Tolerance : constant Real := 1000.0 * Epsilon;
 
       function Close (A, B : Real) return Boolean
