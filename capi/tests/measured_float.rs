@@ -59,7 +59,6 @@ fn c99_measured_float_program_passes() -> TestResult {
     Ok(())
 }
 
-
 /// Given the optional header, when a C99 program takes the address of every declared `_f32_u` and
 /// `_f32_propagate` function, then all 94 (47 functions, two forms) link.
 #[test]
