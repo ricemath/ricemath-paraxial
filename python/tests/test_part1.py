@@ -40,6 +40,7 @@ def test_exports() -> None:
     deferred = {name + suffix for name in _functions.SKIPPED for suffix in ("", "_f32")}
     # The measured-input prototypes (propagate) sit in the second header.
     extra = (ROOT / "capi/include/ricemath_paraxial_uncertain.h").read_text()
+    names.append("note_text")
     for base in re.findall("rm_paraxial_(\\w+)_propagate\\(", extra):
         if base not in deferred:
             names.append(base + "_propagate")
