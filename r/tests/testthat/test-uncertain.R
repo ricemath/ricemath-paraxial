@@ -39,6 +39,8 @@ test_that("R measured inputs", {
     })
     out <- suppressWarnings(do.call(row$name, args))
     cell <- if (inherits(out, "rm_test")) out else out[[row$field]]
+    expect_true(is_m <- !is.null(cell) && inherits(cell, "rm_test"), info = paste(row$name, row$field))
+    if (!is_m) next
     expect_equal(std_dev(cell), sqrt(sum((row$grad * s)^2)), tolerance = 1e-6, info = row$name)
   }
 })
@@ -68,12 +70,13 @@ test_that("R propagation errors", {
 })
 
 test_that("R limits and corners", {
-  w <- tryCatch(thin_lens(meas(1, 0.6)), warning = function(w) w)
+  call <- function() rayleigh_range(meas(1e-3, 0.6e-3), 6e-7, 1)
+  w <- tryCatch(call(), warning = function(w) w)
   expect_s3_class(w, "near_limit")
-  expect_match(w$message, "focal_length")
-  r <- suppressWarnings(thin_lens(meas(1, 0.6)))
-  expect_equal(nominal(r$c), -1)
-  expect_silent(thin_lens(meas(1, 0.01)))
+  expect_match(w$message, "waist_radius")
+  r <- suppressWarnings(call())
+  expect_equal(nominal(r), pi * 1e-6 / 6e-7)
+  expect_silent(rayleigh_range(meas(1e-3, 1e-5), 6e-7, 1))
 })
 
 test_that("R jump availability", {
