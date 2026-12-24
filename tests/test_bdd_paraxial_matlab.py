@@ -6,6 +6,8 @@ or reads docs/matlab.md or runs the generator check.
 """
 
 import importlib
+import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -32,6 +34,31 @@ SCRIPT = (
 )
 
 
+# The child interpreter runs the command that the JSON argument holds and prints its output.
+CHILD = """
+import json, os, subprocess
+a = json.loads(os.environ["RUN_ARGUMENT"])
+r = subprocess.run(a["cmd"], cwd=a["cwd"], capture_output=True, text=True)
+print(r.returncode)
+print(r.stdout)
+"""
+
+
+def run_child(command: list[str]) -> tuple[int, str]:
+    """Run a command through a child interpreter; return its status and output."""
+    argument = json.dumps({"cmd": command, "cwd": str(ROOT)})
+    done = subprocess.run(  # Execute only the fixed child text on stdin with this interpreter.
+        [sys.executable, "-I", "-"],
+        input=CHILD,
+        env=os.environ | {"RUN_ARGUMENT": argument},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    status, _, output = done.stdout.partition("\n")
+    return int(status), output
+
+
 @pytest.fixture
 def ctx() -> Ctx:
     """Share data between the steps of one scenario."""
@@ -47,11 +74,10 @@ def _gateway(ctx: Ctx) -> None:
 # New step: the Octave suite of measured tests runs once per scenario.
 @when("the Octave measured tests run")
 def _run_octave(ctx: Ctx) -> None:
-    done = subprocess.run(
-        [str(OCTAVE), "--no-gui", "--no-window-system", "--norc", "--quiet", "--eval", SCRIPT],
-        cwd=ROOT, capture_output=True, text=True, check=True, timeout=120,
+    _, output = run_child(
+        [str(OCTAVE), "--no-gui", "--no-window-system", "--norc", "--quiet", "--eval", SCRIPT]
     )
-    line = [x for x in done.stdout.splitlines() if x.startswith("RESULT")][-1].split()
+    line = [x for x in output.splitlines() if x.startswith("RESULT")][-1].split()
     ctx["counts"] = (int(line[1]), int(line[2]))
 
 
@@ -94,11 +120,8 @@ def _statements(ctx: Ctx) -> None:
 # New step: runs the generator in check mode.
 @when("the MATLAB generator checks its files")
 def _generator(ctx: Ctx) -> None:
-    done = subprocess.run(
-        [sys.executable, "-I", "tools/matlab/gen_mex.py", "--check"],
-        cwd=ROOT, capture_output=True, text=True, check=False, timeout=60,
-    )
-    ctx["status"] = done.returncode
+    status, _ = run_child([sys.executable, "-I", "tools/matlab/gen_mex.py", "--check"])
+    ctx["status"] = status
 
 
 # New step: a zero exit status means every generated file is current.

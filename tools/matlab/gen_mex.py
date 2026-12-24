@@ -112,7 +112,7 @@ def adapter(
 
 def labels_of(inputs: list, input_fields: list) -> list[str]:
     """Return the flat input names used in measured warnings, in argument order."""
-    return [f for (_, n), fs in zip(inputs, input_fields) for f in (fs or [n])]
+    return [f for (_, n), fs in zip(inputs, input_fields, strict=True) for f in (fs or [n])]
 
 
 def measured_out_table(uncertain: str) -> dict[str, list[str]]:
@@ -123,7 +123,7 @@ def measured_out_table(uncertain: str) -> dict[str, list[str]]:
 
 def propagate_adapter(name: str, signature: str, outs: dict[str, list[str]]) -> str | None:
     """Return the C adapter of the measured call, or None when it is not bound."""
-    if re.search(r"int32_t \w+,", signature.split("rm_paraxial_error_detail")[0]):
+    if re.search(r"int32_t \w+,", signature.partition("rm_paraxial_error_detail")[0]):
         return None
     kind = re.search(r"(rm_paraxial_measured_out_\w+|rm_measured_out) \*out,", signature)
     if kind is None:
