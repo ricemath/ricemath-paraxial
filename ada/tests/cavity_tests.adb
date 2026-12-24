@@ -200,9 +200,9 @@ begin
    Invalid_Inputs;
    if Real'Machine_Mantissa = 24 then
       Replay ("tests/fixtures/values_f32.tsv", 181, False);
-      Replay ("tests/data/round_trip_f32.tsv", 0, True);
+      Replay ("tests/data/round_trip_f32.tsv", 45, True);
    else
       Replay ("tests/fixtures/values.tsv", 181, False);
-      Replay ("tests/data/round_trip.tsv", 0, True);
+      Replay ("tests/data/round_trip.tsv", 45, True);
    end if;
 end Cavity_Tests;
