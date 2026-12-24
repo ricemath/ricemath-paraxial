@@ -169,8 +169,17 @@ final class Native {
         all[args.length] = detail;
         int status = invokeInt(name, all);
         if (status != 0) {
-            throw error(status, detail);
+            ParaxialException e = error(status, detail);
+            if (e.kind() == ParaxialException.Kind.INVALID_INPUT && e.field().equals("std_dev")) {
+                e = retag(e, ParaxialException.Kind.INVALID_STD_DEV);
+            } else if (e.kind() == ParaxialException.Kind.NO_VALUE && name.endsWith("_propagate")) {
+                e = retag(e, ParaxialException.Kind.NO_OUTPUT);
+            }
+            throw e;
         }
+    }
+    private static ParaxialException retag(ParaxialException e, ParaxialException.Kind kind) {
+        return new ParaxialException(kind, e.position(), 0, 0, 0, 0, 0, 0, e.field(), e.reason());
     }
     private static String text(MemorySegment detail, long offset, long size) {
         return detail.asSlice(offset, size).getString(0);
