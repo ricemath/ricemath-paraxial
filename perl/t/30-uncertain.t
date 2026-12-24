@@ -2,10 +2,12 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+no warnings qw(once);
 use FindBin qw($Bin);
 use lib "$Bin/../lib";
 use Test2::V0;
-use Math::RiceMath::Paraxial qw(thin_lens thin_lens_image rayleigh_range);
+require Math::RiceMath::Paraxial;
+Math::RiceMath::Paraxial->import(qw(thin_lens thin_lens_image rayleigh_range));
 my $U     = 'Math::RiceMath::Paraxial::Uncertain';
 my $input = 'Math::RiceMath::Paraxial::Error::InvalidInput';
 
