@@ -3062,3 +3062,109 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 == C library: example of docs/c-api.md, static and shared library, output as in the document
 
 == C library: every example of docs/c-api.md runs and prints the shown result
+check_page_examples: 55 examples, 0 faults
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.05s
+types check: 3 value exports, 98 Functions members
+wasm replay: 6658 fixture rows with equal bits; 5586 named member rows equal
+TAP version 13
+# Subtest: README title and sections are in order
+ok 1 - README title and sections are in order
+  ---
+  duration_ms: 7.295582
+  type: 'test'
+  ...
+# Subtest: README links start with https:// or \# and no line names ricemath-paraxial-rust
+ok 2 - README links start with https:// or \# and no line names ricemath-paraxial-rust
+  ---
+  duration_ms: 7.092188
+  type: 'test'
+  ...
+# Subtest: the checker names a line with the old repository name or a relative link
+ok 3 - the checker names a line with the old repository name or a relative link
+  ---
+  duration_ms: 0.738185
+  type: 'test'
+  ...
+# Subtest: every function has an example, and every example prints the output that the page shows
+ok 4 - every function has an example, and every example prints the output that the page shows
+  ---
+  duration_ms: 309.442379
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 481.561785
+TAP version 13
+# Subtest: Plain JavaScript compatibility: plain numbers give the plain result, not a record
+ok 1 - Plain JavaScript compatibility: plain numbers give the plain result, not a record
+  ---
+  duration_ms: 7.553041
+  type: 'test'
+  ...
+# Subtest: JavaScript reference results: value bits, stdDev and gradient against the reference table
+ok 2 - JavaScript reference results: value bits, stdDev and gradient against the reference table
+  ---
+  duration_ms: 34.181368
+  type: 'test'
+  ...
+# Subtest: Shared variance propagation: independent sum of squares, and correlated variance from the gradient
+ok 3 - Shared variance propagation: independent sum of squares, and correlated variance from the gradient
+  ---
+  duration_ms: 0.995087
+  type: 'test'
+  ...
+# Subtest: JavaScript input errors: Uncertain objects, bad deviations and bad nominal values
+ok 4 - JavaScript input errors: Uncertain objects, bad deviations and bad nominal values
+  ---
+  duration_ms: 2.001647
+  type: 'test'
+  ...
+# Subtest: JavaScript limits and corners: near_limit in warnings and on console.warn
+ok 5 - JavaScript limits and corners: near_limit in warnings and on console.warn
+  ---
+  duration_ms: 1.58819
+  type: 'test'
+  ...
+# Subtest: JavaScript jumps: a seam within the deviation makes the output unavailable; loss of all raises an error
+ok 6 - JavaScript jumps: a seam within the deviation makes the output unavailable; loss of all raises an error
+  ---
+  duration_ms: 0.9178
+  type: 'test'
+  ...
+# Subtest: JavaScript declarations and examples: plain overloads come first, f32 follows the same rules
+ok 7 - JavaScript declarations and examples: plain overloads come first, f32 follows the same rules
+  ---
+  duration_ms: 5.762515
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 248.191224
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/paraxial	4.998s
+ok  	ricemath.com/paraxial/cgo	1.227s
+?   	ricemath.com/paraxial/internal/fixture	[no test files]
