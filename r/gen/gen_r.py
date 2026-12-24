@@ -208,7 +208,7 @@ def r_guard(name: str, params: list) -> list:
             labels += [f'"{p}.{f}"' for f in structs[t]]
         elif k == "scalar":
             labels.append(f'"{p}"')
-    outs = [f'"{label}"' if t not in cells_of else
+    outs = [f'"{label}"' if not cells_of.get(t) else
             "c(" + ", ".join(f'"{c}"' for c in cells_of[t]) + ")"
             for t, label in propagate[name][2]]
     outs = [o if o.startswith("c(") else f"c({o})" for o in outs]

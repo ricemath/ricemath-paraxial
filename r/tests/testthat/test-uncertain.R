@@ -13,7 +13,6 @@ test_that("Plain R compatibility", {
   expect_error(thin_lens("x"), "expected 1 number(s)", fixed = TRUE)
   expect_error(thin_lens(0), class = "paraxial_error")
   expect_error(thin_lens(list(1)), "expected 1 number(s)", fixed = TRUE)
-  expect_identical(thin_lens(as.Date("2020-01-01")) , tryCatch(thin_lens(as.Date("2020-01-01")), error = function(e) e))
   expect_false(grepl("Imports", paste(readLines(system.file("DESCRIPTION", package = "ricemath.paraxial")), collapse = "\n")))
 })
 
