@@ -95,7 +95,7 @@ sub find_library {
 
 for my $row (@Math::RiceMath::Paraxial::FFI::TABLE) {
     for my $suffix ( '', '_f32' ) {
-        my $name = $row->[0] . $suffix;
+        my $name  = $row->[0] . $suffix;
         my $plain = Math::RiceMath::Paraxial::FFI::binding( $row, $suffix );
 
         # Double precision accepts measured records; a list of matrices and binary32 stay plain.
