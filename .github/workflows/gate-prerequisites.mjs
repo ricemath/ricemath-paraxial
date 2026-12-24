@@ -321,7 +321,7 @@ const setup = readFileSync(resolve('.github/workflows/gate-setup.sh'), 'utf8');
 const ci = readFileSync(resolve('.github/workflows/ci.yml'), 'utf8');
 const providers = {
   'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
-  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
+  'clang-tidy': 'clang-tidy', cobc: 'gnucobol', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', wine: 'wine',
   'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user',
