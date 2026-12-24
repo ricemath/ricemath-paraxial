@@ -932,6 +932,39 @@ R : constant Seidel.Scalar_Results.Result := Seidel.Best_Form_Shape
   (1.5, 0.0);
 ```
 
+## Numbers with an uncertainty
+
+This section is for users who want an uncertainty in each input. You can ignore it.
+Plain calls do not change: same names, same types, same results, same error text.
+
+These ray matrix functions have a second form with the same name: `Propagation`,
+`Thin_Lens`, `Curved_Mirror`, `Curved_Interface`, `Compose` and `Determinant`.
+The second form takes one `U.Measured` value for each input, in the order of the
+plain function. A `Measured` value has `Value` and `Std_Dev`. `U` is the package
+`M.U` of the instance `M` of `Ricemath_Paraxial.Matrix`.
+
+```ada
+   --  Plain call and uncertain call side by side.
+   Plain : constant M.Matrix_Results.Result := M.Thin_Lens (0.5);
+   Meas  : constant M.U.Matrix_Output := M.Thin_Lens ((0.5, 0.01));
+   --  Meas.C.Nominal = Plain.Value.C. Meas.C.Std_Dev is the standard deviation.
+   --  Meas.C.Gradient holds the partial derivatives for each input.
+```
+
+The result has one `Output` for each output value. `Std_Dev` follows
+`Sum(g(i) g(j) u(i) u(j) r(i,j))`, where `g` is the gradient, `u` the standard
+deviations and `r` the correlation matrix. Give `r` as the last argument; with no
+`r` the inputs are independent. A `Std_Dev` of 0 is an exact input.
+
+Each `Output` has a `Note`. `U.Image (Note)` is empty for no note, or
+`near_limit: <input name>` when the nominal value plus or minus 2 standard
+deviations leaves the range of that input. A `near_limit` call gives the full
+result and raises no exception. `unavailable: <reason>` marks an output with no
+value; `U.Value (Output)` then raises `U.Uncertain_Error`. A bad `Std_Dev`
+(negative, infinite or NaN), a nominal value outside its range, and a nominal
+value within 2 standard deviations of an excluded pole also raise
+`U.Uncertain_Error`; the message names the reason.
+
 ## Release notes
 
 The newest entry is first.
