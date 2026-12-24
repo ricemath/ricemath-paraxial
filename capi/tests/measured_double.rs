@@ -7,8 +7,7 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-#[test]
-fn c99_measured_double_program_passes() {
+fn build_library() {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let built = Command::new(cargo)
         .args(["build", "-p", "ricemath-paraxial-capi", "--offline"])
@@ -20,6 +19,11 @@ fn c99_measured_double_program_passes() {
         "{}",
         String::from_utf8_lossy(&built.stderr)
     );
+}
+
+#[test]
+fn c99_measured_double_program_passes() {
+    build_library();
     let dir = std::env::temp_dir().join(format!("rm_measured_double_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let bin = dir.join("measured_double");
@@ -57,6 +61,7 @@ fn c99_measured_double_program_passes() {
 /// `_propagate` function, then all 94 (47 functions, two forms) link.
 #[test]
 fn every_declared_measured_function_links() {
+    build_library();
     let header =
         std::fs::read_to_string(root().join("capi/include/ricemath_paraxial_uncertain.h")).unwrap();
     let names: Vec<&str> = header
