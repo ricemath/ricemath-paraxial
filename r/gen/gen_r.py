@@ -39,6 +39,28 @@ for m in re.finditer(r"^int32_t rm_paraxial_(\w+)\((.*)\);$", HEADER, re.MULTILI
     funcs.append((m.group(1), params))
 lens = set(re.findall(r"size_t (\w+)_len", HEADER))
 
+UHEADER = (ROOT / "capi/include/ricemath_paraxial_uncertain.h").read_text(encoding="utf-8")
+cells_of = {
+    m.group(1): re.findall(r"rm_measured_out(?:_f32)?\s+(\w+);", m.group(2))
+    for m in re.finditer(r"typedef struct (\w+) \{(.*?)\} \1;", UHEADER)
+}
+# name -> (scalar type, [integer parameters], [(output type, label)]) of each _propagate entry.
+propagate = {}
+for m in re.finditer(r"^int32_t rm_paraxial_(\w+)_propagate\((.*)\);$", UHEADER, re.MULTILINE):
+    items = m.group(2).split(", ")
+    scalar = "float" if "const float" in items[0] else "double"
+    ints, outs = [], []
+    for item in items[3:-2]:
+        mm = re.match(r"(\w+)\s*(\*?)\s*(\w+)$", item)
+        if mm.group(2):
+            label = "" if mm.group(3) == "out" else mm.group(3)[4:]
+            outs.append((mm.group(1), label))
+        else:
+            ints.append((mm.group(1), mm.group(3)))
+    propagate[m.group(1)] = (scalar, ints, outs)
+    if m.group(1).endswith("_f32"):
+        propagate[m.group(1)] = (scalar, ints, outs)
+
 
 def _array_arg(typ: str, p: str, body: list, checks: list) -> None:
     """Add the C and R lines of an array argument."""
