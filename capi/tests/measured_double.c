@@ -231,8 +231,8 @@ static void grouped_matrix_calls(void) {
     rm_paraxial_ray_matrix plain;
     rm_paraxial_measured_out_ray_matrix out;
     rm_paraxial_error_detail d;
-    double v[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    double s[8] = {0.01, 0, 0, 0.02, 0, 0, 0, 0};
+    const double v[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+    const double s[8] = {0.01, 0, 0, 0.02, 0, 0, 0, 0};
     double grad[32];
     rm_measured_out det;
     CHECK(rm_paraxial_compose(&p2, &p1, &plain, &d) == 0);
