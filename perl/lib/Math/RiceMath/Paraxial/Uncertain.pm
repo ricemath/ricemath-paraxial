@@ -90,14 +90,20 @@ sub layout {
         = @outputs > 1       ? @{ $LIST_NAMES{$name} }
         : $outputs[0] eq 'f' ? ('value')
         :                      @{ $Math::RiceMath::Paraxial::FFI::FIELDS{ $outputs[0] } };
-    return { kinds => [ map { $_->[1] } @params ], params => \@params, inputs => \@inputs, names => \@names, list => scalar( @outputs > 1 ) };
+    return {
+        kinds  => [ map { $_->[1] } @params ],
+        params => \@params,
+        inputs => \@inputs,
+        names  => \@names,
+        list   => scalar( @outputs > 1 )
+    };
 }
 
 # Put the flat outputs back in the shape of the plain result.
 sub shape {
     my ( $layout, $flat ) = @_;
     my $names = $layout->{names};
-    return $flat->[0] if @{$names} == 1 && !$layout->{list} && $names->[0] eq 'value';
+    return $flat->[0]   if @{$names} == 1 && !$layout->{list} && $names->[0] eq 'value';
     return [ @{$flat} ] if $layout->{list};
     return { map { $names->[$_] => $flat->[$_] } 0 .. $#{$names} };
 }
@@ -124,15 +130,20 @@ sub run {
     my ( $n, $m ) = ( scalar @values, scalar @{ $layout->{names} } );
     my $values = pack 'd*', @values;
     my $devs   = pack 'd*', @devs;
-    my @out    = $layout->{list} ? ( ("\0" x $OUT_BYTES) x $m ) : ( "\0" x ( $OUT_BYTES * $m ) );
+    my @out    = $layout->{list} ? ( ( "\0" x $OUT_BYTES ) x $m ) : ( "\0" x ( $OUT_BYTES * $m ) );
     my $grad   = "\0" x ( 8 * $m * $n );
     my $detail = Math::RiceMath::Paraxial::FFI::Detail->new;
-    my @pointers = map { ( Math::RiceMath::Paraxial::FFI::scalar_to_buffer($_) )[0] } $values, $devs;
-    my $null     = 0;
-    my $status   = $native->call( @pointers, $null, ( map { ( Math::RiceMath::Paraxial::FFI::scalar_to_buffer($_) )[0] } @out, $grad ), $detail );
+    my @pointers = map { ( Math::RiceMath::Paraxial::FFI::scalar_to_buffer($_) )[0] } $values,
+        $devs;
+    my $null = 0;
+    my $status
+        = $native->call( @pointers, $null,
+        ( map { ( Math::RiceMath::Paraxial::FFI::scalar_to_buffer($_) )[0] } @out, $grad ),
+        $detail );
     Math::RiceMath::Paraxial::Error->from_detail( $status, $detail ) if $status;
     my @cells = unpack '(d d l x4)*', join q{}, @out;
     my ( @value, @std, @gradient, %unavailable, @near );
+
     for my $i ( 0 .. $m - 1 ) {
         my ( $v, $s, $note ) = @cells[ 3 * $i .. 3 * $i + 2 ];
         my @row  = unpack "x@{[ 8 * $i * $n ]} d$n", $grad;
@@ -151,8 +162,13 @@ sub run {
         push @gradient, \@row;
     }
     carp "$name: $_" for @near;
-    return { value => shape( $layout, \@value ), std_dev => shape( $layout, \@std ), gradient => \@gradient,
-        unavailable => \%unavailable, near_limit => \@near };
+    return {
+        value       => shape( $layout, \@value ),
+        std_dev     => shape( $layout, \@std ),
+        gradient    => \@gradient,
+        unavailable => \%unavailable,
+        near_limit  => \@near
+    };
 }
 
 # Wrap a plain binding: plain numbers keep the plain code, a measured record takes the shared calculation.
