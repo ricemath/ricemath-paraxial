@@ -131,4 +131,13 @@ def _current(ctx: Ctx) -> None:
 
 
 # The pytest-bdd decorators register the steps; __all__ marks each as used for dead-code checks.
-__all__ = ["_gateway", "_run_octave", "_all_pass", "_page", "_order", "_statements", "_generator", "_current"]
+__all__ = [
+    "_all_pass",
+    "_current",
+    "_gateway",
+    "_generator",
+    "_order",
+    "_page",
+    "_run_octave",
+    "_statements",
+]
