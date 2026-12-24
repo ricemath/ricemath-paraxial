@@ -88,13 +88,13 @@ def ctx() -> Ctx:
 
 # New step: the installed package is the starting state of every R scenario.
 @given("the R package built against the C library")
-def package_installed(library_folder: pathlib.Path, ctx: Ctx) -> None:  # noqa: V104
+def _package_installed(library_folder: pathlib.Path, ctx: Ctx) -> None:
     ctx["lib"] = library_folder
 
 
 # New step: runs the test_that block named by the scenario.
 @when(parsers.parse('the R scenario "{title}" runs'))
-def run_scenario(ctx: Ctx, title: str) -> None:  # noqa: V104
+def _run_scenario(ctx: Ctx, title: str) -> None:
     env = os.environ | {"R_LIBS": str(ctx["lib"]), "SCENARIO": title}
     output = run_child([str(RSCRIPT), "-e", RUNNER], ROOT / "r/tests/testthat", env)
     ctx["counts"] = output.split()[-3:]
@@ -102,7 +102,7 @@ def run_scenario(ctx: Ctx, title: str) -> None:  # noqa: V104
 
 # New step: one block found, no failure, no error.
 @then("the R scenario passes")
-def scenario_passes(ctx: Ctx) -> None:  # noqa: V104
+def _scenario_passes(ctx: Ctx) -> None:
     found, failed, errors = (int(n) for n in ctx["counts"])
     assert found >= 1
     assert failed == 0
