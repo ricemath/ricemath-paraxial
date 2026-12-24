@@ -424,6 +424,23 @@ mod tests {
     }
 
     #[test]
+    fn measured_call_gives_the_core_propagate_bits_and_rejects_bad_calls() {
+        let (mut out, mut notes) = (Vec::new(), Vec::new());
+        let (x, s) = ([1e-3, 5e-7, 1.0], [1e-5, 1e-8, 0.0]);
+        assert!(measured::call_u::<f64>(7, &x, &s, &mut out, &mut notes).is_ok());
+        let direct = gaussian::rayleigh_range_propagate(x, s, None).unwrap();
+        let want = [direct.output.value, direct.output.std_dev, direct.gradient[0], direct.gradient[1], direct.gradient[2]];
+        assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), want.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
+        assert_eq!(notes, b"\n");
+        for (function, args, stds) in [(7_u32, vec![1.0], vec![0.0]), (24, vec![1.0; 4], vec![0.0; 4]), (45, vec![1.0; 3], vec![0.0; 3]), (7, vec![1.0; 3], vec![0.0; 2]), (42, vec![1.0, 0.0, 0.0, 1.0, -1.0], vec![0.0; 5])] {
+            assert!(matches!(measured::call_u::<f64>(function, &args, &stds, &mut out, &mut notes), Err(Fault::BadCall(_))), "function {function}");
+            assert!(out.is_empty());
+        }
+        let Err(Fault::Core(fault)) = measured::call_u::<f64>(7, &x, &[0.0, -1.0, 0.0], &mut out, &mut notes) else { panic!("expected core fault") };
+        assert_eq!(fault.detail().code & 255, 1);
+    }
+
+    #[test]
     fn each_function_gives_the_core_bits() { all::<f64>(); all::<f32>(); }
 
     #[test]
