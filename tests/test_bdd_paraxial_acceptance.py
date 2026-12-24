@@ -53,13 +53,13 @@ def _section(text: str) -> tuple[str, str]:
 Measured = importlib.import_module("test_bdd_paraxial_python").Measured
 
 
-def _num(item: Any) -> float | None:
+def _num(item: object) -> float | None:
     """Return the float of a number or the nominal of a measured field, else None."""
     value = getattr(item, "nominal", item)
     return float(value) if isinstance(value, (int, float)) else None
 
 
-def _fields(result: Any) -> list[float]:
+def _fields(result: object) -> list[float]:
     """Flatten a result into its float fields; take the nominal of a measured field."""
     if dataclasses.is_dataclass(result):
         items = [
