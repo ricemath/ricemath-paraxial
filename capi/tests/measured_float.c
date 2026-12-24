@@ -115,37 +115,37 @@ static void bad_std_dev(void) {
     float grad[3] = {5.0f, 5.0f, 5.0f};
     CHECK(rm_paraxial_rayleigh_range_f32_u(good, bad, nan_in, &out, &d) == 1 + 256 * 2);
     CHECK(strcmp(d.field, "std_dev") == 0);
-    CHECK(out.value == 7.0 && out.std_dev == 8.0 && out.note == 9);
+    CHECK(out.value == 7.0f && out.std_dev == 8.0f && out.note == 9);
     CHECK(rm_paraxial_rayleigh_range_f32_u(good, good, nan_in, &out, &d) == 1 + 256 * 3);
     CHECK(out.note == 9);
     CHECK(rm_paraxial_rayleigh_range_f32_propagate(v, s, NULL, &out, grad, &d) == 1 + 256 * 2);
-    CHECK(grad[0] == 5.0 && out.note == 9);
+    CHECK(grad[0] == 5.0f && out.note == 9);
 }
 
 /* Given a null pointer, when either form runs, then the status is the null-pointer status. */
 static void null_pointers(void) {
-    rm_measured_f32 good = {1e-3, 1e-5};
-    rm_measured_out_f32 out = {7.0, 8.0, 9};
+    rm_measured_f32 good = {1e-3f, 1e-5f};
+    rm_measured_out_f32 out = {7.0f, 8.0f, 9};
     rm_paraxial_error_detail d;
-    const float v[3] = {1e-3, 1e-6, 1.0};
-    const float s[3] = {1e-5, 0.0, 0.0};
-    float grad[3] = {5.0, 5.0, 5.0};
+    const float v[3] = {1e-3f, 1e-6f, 1.0f};
+    const float s[3] = {1e-5f, 0.0f, 0.0f};
+    float grad[3] = {5.0f, 5.0f, 5.0f};
     CHECK(rm_paraxial_rayleigh_range_f32_propagate(NULL, s, NULL, &out, grad, &d) % 256 == 3);
     CHECK(rm_paraxial_rayleigh_range_f32_propagate(v, NULL, NULL, &out, grad, &d) % 256 == 3);
     CHECK(rm_paraxial_rayleigh_range_f32_propagate(v, s, NULL, NULL, grad, &d) % 256 == 3);
     CHECK(rm_paraxial_rayleigh_range_f32_u(good, good, good, NULL, &d) % 256 == 3);
-    CHECK(out.note == 9 && grad[0] == 5.0);
+    CHECK(out.note == 9 && grad[0] == 5.0f);
 }
 
 /* Given an invalid nominal input, when _u runs, then the plain status is kept. */
 static void plain_error_kept(void) {
-    rm_measured_f32 good = {1e-3, 1e-5};
-    rm_measured_f32 negative = {-1.0, 0.0};
-    rm_measured_out_f32 out = {7.0, 8.0, 9};
+    rm_measured_f32 good = {1e-3f, 1e-5f};
+    rm_measured_f32 negative = {-1.0f, 0.0f};
+    rm_measured_out_f32 out = {7.0f, 8.0f, 9};
     rm_paraxial_error_detail d;
     rm_paraxial_error_detail pd;
-    float plain = 0.0;
-    int32_t plain_status = rm_paraxial_rayleigh_range_f32(1e-3, 1e-3, -1.0, &plain, &pd);
+    float plain = 0.0f;
+    int32_t plain_status = rm_paraxial_rayleigh_range_f32(1e-3f, 1e-3f, -1.0f, &plain, &pd);
     CHECK(plain_status != 0);
     CHECK(rm_paraxial_rayleigh_range_f32_u(good, good, negative, &out, &d) == plain_status);
     CHECK(out.note == 9);
@@ -153,28 +153,28 @@ static void plain_error_kept(void) {
 
 /* Given a nominal value within two std_dev of its limit, then status is 0 and the note names it. */
 static void warnings(void) {
-    rm_measured_f32 w = {1e-3, 1e-5};
-    rm_measured_f32 l = {1e-6, 0.0};
-    rm_measured_f32 n = {1.0, 0.6};
+    rm_measured_f32 w = {1e-3f, 1e-5f};
+    rm_measured_f32 l = {1e-6f, 0.0f};
+    rm_measured_f32 n = {1.0f, 0.6f};
     rm_measured_out_f32 out;
     rm_paraxial_error_detail d;
     CHECK(rm_paraxial_rayleigh_range_f32_u(w, l, n, &out, &d) == 0);
     CHECK(out.note == 1 + 256 * 3);
     CHECK(strncmp(rm_paraxial_note_text(out.note), "near_limit", 10) == 0);
-    n.std_dev = 0.1;
+    n.std_dev = 0.1f;
     CHECK(rm_paraxial_rayleigh_range_f32_u(w, l, n, &out, &d) == 0);
     CHECK(out.note == 0);
 }
 
 /* Given a record input and output, when called, then fields follow the plain order. */
 static void record_image(void) {
-    rm_paraxial_measured_ray_matrix_f32 m = {{1.0, 0.0}, {0.5, 0.0}, {-2.0, 0.01}, {1.0, 0.0}};
-    rm_paraxial_ray_matrix_f32 pm = {1.0, 0.5, -2.0, 1.0};
+    rm_paraxial_measured_ray_matrix_f32 m = {{1.0f, 0.0f}, {0.5f, 0.0f}, {-2.0f, 0.01f}, {1.0f, 0.0f}};
+    rm_paraxial_ray_matrix_f32 pm = {1.0f, 0.5f, -2.0f, 1.0f};
     rm_paraxial_measured_out_image_f32 img;
     rm_paraxial_image_f32 plain_i;
     rm_paraxial_error_detail d;
-    rm_measured_f32 dist = {0.3, 0.001};
-    CHECK(rm_paraxial_system_image_f32(&pm, 0.3, &plain_i, &d) == 0);
+    rm_measured_f32 dist = {0.3f, 0.001f};
+    CHECK(rm_paraxial_system_image_f32(&pm, 0.3f, &plain_i, &d) == 0);
     CHECK(rm_paraxial_system_image_f32_u(&m, dist, &img, &d) == 0);
     CHECK(same_bits(img.distance.value, plain_i.distance));
     CHECK(same_bits(img.magnification.value, plain_i.magnification));
@@ -185,22 +185,22 @@ static void record_image(void) {
 static void record_matrix(void) {
     rm_paraxial_measured_out_ray_matrix_f32 mat;
     rm_paraxial_error_detail d;
-    rm_measured_f32 dist = {0.3, 0.001};
+    rm_measured_f32 dist = {0.3f, 0.001f};
     CHECK(rm_paraxial_propagation_f32_u(dist, &mat, &d) == 0);
-    CHECK(mat.a.value == 1.0 && mat.a.std_dev == 0.0);
-    CHECK(mat.b.value == 0.3f && close_to(mat.b.std_dev, 0.001, 1e-6));
+    CHECK(mat.a.value == 1.0f && mat.a.std_dev == 0.0f);
+    CHECK(mat.b.value == 0.3f && close_to(mat.b.std_dev, 0.001f, 1e-5f));
 }
 
 static void *worker(void *arg) {
     int round;
     int *bad = (int *)arg;
     for (round = 0; round < 200; round++) {
-        rm_measured_f32 w = {1e-3, 1e-5};
-        rm_measured_f32 l = {1e-6, 0.0};
-        rm_measured_f32 n = {1.0, 0.0};
-        rm_measured_f32 neg = {1.0, -1.0};
+        rm_measured_f32 w = {1e-3f, 1e-5f};
+        rm_measured_f32 l = {1e-6f, 0.0f};
+        rm_measured_f32 n = {1.0f, 0.0f};
+        rm_measured_f32 neg = {1.0f, -1.0f};
         rm_measured_out_f32 out;
-        rm_measured_out_f32 keep = {1.0, 2.0, 3};
+        rm_measured_out_f32 keep = {1.0f, 2.0f, 3};
         rm_paraxial_error_detail d;
         int32_t ok = rm_paraxial_rayleigh_range_f32_u(w, l, n, &out, &d);
         int32_t rejected = rm_paraxial_rayleigh_range_f32_u(w, l, neg, &keep, &d);
@@ -224,7 +224,7 @@ static void threads(void) {
 }
 
 static void grouped_matrix_calls(void) {
-    rm_paraxial_measured_ray_matrix_f32 m1 = {{1, 0.01}, {2, 0}, {3, 0}, {4, 0.02}};
+    rm_paraxial_measured_ray_matrix_f32 m1 = {{1, 0.01f}, {2, 0}, {3, 0}, {4, 0.02f}};
     rm_paraxial_measured_ray_matrix_f32 m2 = {{5, 0}, {6, 0}, {7, 0}, {8, 0}};
     rm_paraxial_ray_matrix_f32 p1 = {1, 2, 3, 4};
     rm_paraxial_ray_matrix_f32 p2 = {5, 6, 7, 8};
@@ -232,21 +232,21 @@ static void grouped_matrix_calls(void) {
     rm_paraxial_measured_out_ray_matrix_f32 out;
     rm_paraxial_error_detail d;
     const float v[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    const float s[8] = {0.01, 0, 0, 0.02, 0, 0, 0, 0};
-    const float s_bad[8] = {-1.0, 0, 0, 0.02, 0, 0, 0, 0};
+    const float s[8] = {0.01f, 0, 0, 0.02f, 0, 0, 0, 0};
+    const float s_bad[8] = {-1.0f, 0, 0, 0.02f, 0, 0, 0, 0};
     float grad[32];
     rm_measured_out_f32 det;
     CHECK(rm_paraxial_compose_f32(&p2, &p1, &plain, &d) == 0);
     CHECK(rm_paraxial_compose_f32_u(&m2, &m1, &out, &d) == 0);
     CHECK(same_bits(out.a.value, plain.a) && same_bits(out.d.value, plain.d));
-    CHECK(out.a.note == 0 && out.a.std_dev > 0.0);
+    CHECK(out.a.note == 0 && out.a.std_dev > 0.0f);
     CHECK(rm_paraxial_compose_f32_propagate(v, s, NULL, &out, grad, &d) == 0);
-    CHECK(grad[0] == 5.0 && grad[4] == 1.0);
+    CHECK(grad[0] == 5.0f && grad[4] == 1.0f);
     CHECK(rm_paraxial_determinant_f32_u(&m1, &det, &d) == 0);
-    CHECK(det.value == -2.0 && det.std_dev > 0.0);
-    det.value = 7.0;
+    CHECK(det.value == -2.0f && det.std_dev > 0.0f);
+    det.value = 7.0f;
     CHECK(rm_paraxial_determinant_f32_propagate(v, s_bad, NULL, &det, NULL, &d) == 1 + 256);
-    CHECK(det.value == 7.0 && strcmp(d.field, "std_dev") == 0);
+    CHECK(det.value == 7.0f && strcmp(d.field, "std_dev") == 0);
 }
 
 int main(void) {
