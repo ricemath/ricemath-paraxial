@@ -110,6 +110,38 @@ def adapter(
             "double *output, rm_paraxial_error_detail *detail) {\n" + "\n".join(lines))
 
 
+def labels_of(inputs: list, input_fields: list) -> list[str]:
+    """Return the flat input names used in measured warnings, in argument order."""
+    return [f for (_, n), fs in zip(inputs, input_fields) for f in (fs or [n])]
+
+
+def measured_out_table(uncertain: str) -> dict[str, list[str]]:
+    """Map each measured output struct to its field names."""
+    return {n: re.findall(r"rm_measured_out (\w+);", b) for n, b in re.findall(
+        r"typedef struct (rm_paraxial_measured_out_\w+) \{([^}]+)\}", uncertain)}
+
+
+def propagate_adapter(name: str, signature: str, outs: dict[str, list[str]]) -> str | None:
+    """Return the C adapter of the measured call, or None when it is not bound."""
+    if re.search(r"int32_t \w+,", signature.split("rm_paraxial_error_detail")[0]):
+        return None
+    kind = re.search(r"(rm_paraxial_measured_out_\w+|rm_measured_out) \*out,", signature)
+    if kind is None:
+        return None
+    reads = []
+    for j, f in enumerate(outs.get(kind.group(1), [""])):
+        member = "result." + f + "." if f else "result."
+        reads += [f"        output[{3 * j}] = {member}value;",
+                  f"        output[{3 * j + 1}] = {member}std_dev;",
+                  f"        output[{3 * j + 2}] = (double){member}note;"]
+    return (f"static int32_t measured_{name}(const double *values, const double *std_dev, "
+            "double *output, double *gradient, rm_paraxial_error_detail *detail) {\n"
+            f"    {kind.group(1)} result;\n"
+            f"    const int32_t status = rm_paraxial_{name}_propagate(values, std_dev, NULL, "
+            "&result, gradient, detail);\n    if (status == 0) {\n"
+            + "\n".join(reads) + "\n    }\n    return status;\n}")
+
+
 def wrapper(name: str, inputs: list, input_fields: list, output_fields: list) -> str:
     """Return the MATLAB wrapper text of one function."""
     metadata = "{" + ", ".join(cell(f) for f in input_fields) + "}"
@@ -122,13 +154,17 @@ def wrapper(name: str, inputs: list, input_fields: list, output_fields: list) ->
         "% Lengths share units; curvature is inverse length; angles are radians.\n"
         "% Indices, magnification and matrix a,d are dimensionless.\n"
         "% Outputs: numeric array or struct retaining C field names and input shape.\n"
+        "% A scalar struct with value and std_dev is a measured input; the result then holds\n"
+        "% value, std_dev and gradient (see docs/matlab.md).\n"
         "% Errors: ricemath:paraxial:<kind>, with the C field and reason.\n" + COPYRIGHT
         + f"    [result, err] = ricemath_paraxial_call('{name}', ...\n"
         + f"        {metadata}, ...\n"
-        + f"        {cell(output_fields)}, nargout, varargin{{:}});\nend\n")
+        + f"        {cell(output_fields)}, {cell(labels_of(inputs, input_fields))}, ...\n"
+        + "        nargout, varargin{:});\nend\n")
 
 
-def bind(name: str, signature: str, structs: dict) -> tuple[list[str], str, str]:
+def bind(name: str, signature: str, structs: dict,
+         measured: str | None = None) -> tuple[list[str], str, str]:
     """Return adapters, table entry and wrapper text of one scalar function."""
     def fields(t: str) -> list[str]:
         return structs.get(t.removeprefix("const "), [])
@@ -141,7 +177,10 @@ def bind(name: str, signature: str, structs: dict) -> tuple[list[str], str, str]
     count_in = sum(len(f) or 1 for f in input_fields)
     count_out = sum(len(fields(t)) or 1 for t, _ in outputs)
     adapters = [adapter(name, s, inputs, outputs, fields) for s in ("", "_f32")]
-    entry = f'    {{"{name}", {count_in}, {count_out}, call_{name}, call_{name}_f32}}'
+    if measured:
+        adapters.append(measured)
+    prop = f"measured_{name}" if measured else "NULL"
+    entry = f'    {{"{name}", {count_in}, {count_out}, call_{name}, call_{name}_f32, {prop}}}'
     return adapters, entry, wrapper(name, inputs, input_fields, output_fields)
 
 
@@ -149,6 +188,9 @@ def generate() -> tuple[dict[str, str], list[str]]:
     """Return deterministic generated paths, text and skipped function names."""
     header = (ROOT / "capi/include/ricemath_paraxial.h").read_text()
     structs = struct_table(header)
+    uncertain = (ROOT / "capi/include/ricemath_paraxial_uncertain.h").read_text()
+    outs = measured_out_table(uncertain)
+    propagate = dict(re.findall(r"int32_t rm_paraxial_(\w+)_propagate\(([^;]+)\);", uncertain))
     files = {"miss_hit.cfg": "enable: false\n"}
     adapters, entries, skipped = [], [], []
     for name, signature in re.findall(r"int32_t rm_paraxial_(\w+)\(([^;]+)\);", header):
@@ -159,7 +201,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
         elif "size_t" in signature or "callback" in signature:
             skipped.append(name)
         else:
-            more, entry, text = bind(name, signature, structs)
+            extra = propagate_adapter(name, propagate[name], outs) if name in propagate else None
+            more, entry, text = bind(name, signature, structs, extra)
             adapters += more
             entries.append(entry)
             files[f"+ricemath/+paraxial/{name}.m"] = text
