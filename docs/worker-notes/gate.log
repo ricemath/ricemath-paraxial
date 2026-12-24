@@ -2317,3 +2317,411 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-paraxial v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155554-389cd7aa1240441382adeeef9a633031/demand-9b2ca9802b984f819df18bb1c422d4d0-20261223-201640/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.99s
+     Running unittests src/lib.rs (target/debug/build/ricemath-paraxial/ad9dd9b8833abcef/out/ricemath_paraxial-ad9dd9b8833abcef)
+
+running 9 tests
+test error::tests::checks ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::constants ... ok
+test error::tests::structured_checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test matrix::tests::errors ... ok
+test matrix::tests::product_order ... ok
+test tests::version_is_set ... ok
+test types::tests::constructors ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-paraxial/60070c65fa704045/out/batch-60070c65fa704045)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test fixture_bits_errors_lengths_and_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/beam.rs (target/debug/build/ricemath-paraxial/5a53fbe0d8b4061c/out/beam-5a53fbe0d8b4061c)
+
+running 9 tests
+test f32_agrees_with_f64 ... ok
+test errors_name_q_and_reject_a_negative_determinant ... ok
+test identity_keeps_q ... ok
+test propagation_adds_distance ... ok
+test transform_of_a_product_is_two_transforms ... ok
+test thin_lens_at_a_matched_waist ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-paraxial/429a8aad9617015f/out/benchmarks_doc-429a8aad9617015f)
+
+running 3 tests
+test readme_shows_feature_and_same_bits ... ok
+test table_has_three_measurements_per_function_and_size ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/cardinal.rs (target/debug/build/ricemath-paraxial/8bb69e404b0fd004/out/cardinal-8bb69e404b0fd004)
+
+running 10 tests
+test f32_agrees_with_f64 ... ok
+test focal_lengths_in_different_media ... ok
+test afocal_and_nonfinite_results_have_no_value ... ok
+test front_focus_emits_parallel_ray_and_nodal_equals_principal ... ok
+test input_propagation_shifts_only_front_points ... ok
+test invalid_inputs_are_checked_in_argument_order ... ok
+test thin_lens_cardinal_points ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cavity.rs (target/debug/build/ricemath-paraxial/e1666e3568713136/out/cavity-e1666e3568713136)
+
+running 9 tests
+test confocal_limit_matches_closed_forms ... ok
+test exchanging_mirrors_exchanges_spots_and_waist ... ok
+test f32_agrees_with_f64 ... ok
+test symmetric_cavity_waist_is_centred_and_spots_match ... ok
+test flat_concentric_and_negative_g_product_have_no_value ... ok
+test waist_is_no_larger_than_either_spot ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/chromatic.rs (target/debug/build/ricemath-paraxial/8485fdfd554e6f4c/out/chromatic-8485fdfd554e6f4c)
+
+running 2 tests
+test replay_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-paraxial/c75e2e999f1aff5f/out/doc_examples-c75e2e999f1aff5f)
+
+running 15 tests
+test gaussian_beam_through_optical_system_block_1 ... ok
+test gaussian_beam_radius_and_curvature_block_1 ... ok
+test lens_images_and_cardinal_points_block_1 ... ok
+test guide_index_covers_readme_tasks_and_questions ... ok
+test package_and_repository_search_metadata ... ok
+test readme_block_1 ... ok
+test guide_blocks_match_their_tests ... ok
+test trace_rays_through_abcd_matrices_block_1 ... ok
+test two_mirror_laser_cavity_modes_block_1 ... ok
+test readme_dump ... ok
+test seidel_surface_aberration_sums_block_1 ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_has_sections_root_functions_and_matching_examples ... ok
+test readme_examples_run_and_print_the_shown_result ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/docs_approachable.rs (target/debug/build/ricemath-paraxial/4260e525fb88ee87/out/docs_approachable-4260e525fb88ee87)
+
+running 3 tests
+test common::common_helpers_are_used ... ok
+test public_functions_connect_plain_introductions_and_reading ... ok
+test overview_sections_and_accessible_drawings ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-paraxial/e214c2eea7910da8/out/fixtures-e214c2eea7910da8)
+
+running 4 tests
+test both_files_hold_the_plan ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test common::common_helpers_are_used ... ok
+test the_hard_cases_have_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-paraxial/2936bf01bc3a507d/out/fn_docs-2936bf01bc3a507d)
+
+running 3 tests
+test common::common_helpers_are_used ... ok
+test public_function_docs_require_sections ... ok
+test crate_public_function_docs_pass ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/gate.rs (target/debug/build/ricemath-paraxial/61f04736bb2a81de/out/gate-61f04736bb2a81de)
+
+running 8 tests
+test clean_lint_and_self_test_allow_later_steps ... ok
+test lint_fault_stops_before_self_test_and_later_steps ... ok
+test self_test_fault_stops_before_later_steps ... ok
+test javascript_without_node_reports_required_tool_failure ... ok
+test javascript_fault_stops_later_steps ... ok
+test javascript_checks_every_discovered_file ... ok
+test javascript_without_files_reports_skip ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/gaussian.rs (target/debug/build/ricemath-paraxial/187abdbcee322310/out/gaussian-187abdbcee322310)
+
+running 10 tests
+test curvature_is_odd_and_peaks_at_rayleigh_range ... ok
+test divergence_times_range_is_waist_radius ... ok
+test f32_agrees_with_f64 ... ok
+test gouy_phase_at_range_and_in_far_field ... ok
+test radius_at_rayleigh_range ... ok
+test recover_waist_from_propagated_beam ... ok
+test zero_waist_is_invalid ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/grin_power.rs (target/debug/build/ricemath-paraxial/c092fc3af6d9dffe/out/grin_power-c092fc3af6d9dffe)
+
+running 3 tests
+test identities_both_precisions ... ok
+test replay_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/lens.rs (target/debug/build/ricemath-paraxial/539a693470c565bd/out/lens-539a693470c565bd)
+
+running 8 tests
+test f32_agrees_with_f64 ... ok
+test image_of_image_is_object ... ok
+test thick_lens_matches_surface_product ... ok
+test zero_thickness_focal_length ... ok
+test symmetric_image_and_errors ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/m2_beam.rs (target/debug/build/ricemath-paraxial/455b10348a221bb5/out/m2_beam-455b10348a221bb5)
+
+running 2 tests
+test replay_both_precisions ... ok
+test reductions_and_mode_equivalence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/matrix.rs (target/debug/build/ricemath-paraxial/df1eec60c2fc9c49/out/matrix-df1eec60c2fc9c49)
+
+running 7 tests
+test determinants_multiply ... ok
+test equivalences_and_f32 ... ok
+test errors_name_the_argument ... ok
+test propagation_adds_and_a_lens_focuses ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/mode_matching.rs (target/debug/build/ricemath-paraxial/32729f449e27b9b7/out/mode_matching-32729f449e27b9b7)
+
+running 2 tests
+test oracle_and_properties ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_1_beam_matrix.rs (target/debug/build/ricemath-paraxial/7cc31565b9320553/out/mutants_1_beam_matrix-7cc31565b9320553)
+
+running 7 tests
+test grin_sinc_switches_at_one_ten_thousandth ... ok
+test matrix_power_does_not_square_after_the_last_bit ... ok
+test mode_matching_threshold_uses_the_index ... ok
+test mode_overlap_halves_when_the_real_difference_overflows ... ok
+test real_refract_accepts_exactly_the_critical_angle ... ok
+test real_refract_reports_each_rejection_with_its_own_reason ... ok
+test thin_lens_image_branches_at_extreme_ratios ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_cavity_seidel.rs (target/debug/build/ricemath-paraxial/f546aab47a1f77e2/out/mutants_2_cavity_seidel-f546aab47a1f77e2)
+
+running 4 tests
+test confocal_phase_and_nonconfocal_edges_in_both_precisions ... ok
+test symmetric_unit_lens_has_exact_sums_in_both_precisions ... ok
+test round_trip_zero_b_and_phase_branches_in_both_precisions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_3_cavity_seidel.rs (target/debug/build/ricemath-paraxial/9287f70a451fccb5/out/mutants_3_cavity_seidel-9287f70a451fccb5)
+
+running 4 tests
+test one_pass_phase_on_both_g_branches_and_confocal_in_both_precisions ... ok
+test index_two_spherical_sums_are_exact_in_both_precisions ... ok
+test round_trip_gouy_smallest_nonzero_b_takes_the_sign_branch ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_4_cavity_seidel.rs (target/debug/build/ricemath-paraxial/2807b1d34e1bc4a1/out/mutants_4_cavity_seidel-2807b1d34e1bc4a1)
+
+running 4 tests
+test index_three_spherical_sum_is_exact_in_both_precisions ... ok
+test one_pass_phase_with_g1_exactly_zero_in_both_precisions ... ok
+test round_trip_gouy_b_at_zero_and_at_the_smallest_subnormal ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_6_cavity_seidel.rs (target/debug/build/ricemath-paraxial/e808567db6bfc2f0/out/mutants_6_cavity_seidel-e808567db6bfc2f0)
+
+running 2 tests
+test confocal_one_pass_is_half_pi ... ok
+test round_trip_with_zero_b_has_no_value ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_cavity_seidel.rs (target/debug/build/ricemath-paraxial/666ac75c58247329/out/mutants_7_cavity_seidel-666ac75c58247329)
+
+running 2 tests
+test confocal_one_pass_is_half_pi_f32 ... ok
+test round_trip_zero_b_is_error_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/paraxial_c_abi.rs (target/debug/build/ricemath-paraxial/ccea604b59115866/out/paraxial_c_abi-ccea604b59115866)
+
+running 7 tests
+test archive_ships_both_headers ... ok
+test header_documents_layout_and_note ... ok
+test symbol_check_reads_both_headers ... ok
+test plain_header_has_no_uncertainty_names ... ok
+test frozen_measured_layouts ... ok
+test plain_only_consumer_sees_no_measured_type ... ok
+test shared_measured_types_compile_in_both_orders ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-paraxial/c0cf498fd3362f9e/out/plain_api_unchanged-c0cf498fd3362f9e)
+
+running 6 tests
+test comparison_rejects_changes_and_allows_additions ... ok
+test plain_baseline_excludes_only_uncertainty_forms ... ok
+test common::common_helpers_are_used ... ok
+test uncertainty_scope_covers_public_functions ... ok
+test plain_api_unchanged ... ok
+test snapshot_has_three_points_per_scalar_and_precision ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-paraxial/c43ae53344ecfb45/out/readme_for_users-c43ae53344ecfb45)
+
+running 3 tests
+test first_line_is_crate_name_then_description ... ok
+test no_repository_work_text ... ok
+test main_headings_are_in_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/real_ray.rs (target/debug/build/ricemath-paraxial/e1e2dda55dc51b49/out/real_ray-e1e2dda55dc51b49)
+
+running 5 tests
+test paraxial_limit ... ok
+test plane_obeys_snell ... ok
+test reversed_ray_traces_back ... ok
+test transfer_returns ... ok
+test replay_both_precisions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-paraxial/b831f2df1adfd92d/out/replay_guard-b831f2df1adfd92d)
+
+running 16 tests
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test common::common_helpers_are_used ... ok
+test replay_rejects_the_textbook_gouy_phase_of_a_cavity - should panic ... ok
+test replay_rejects_the_textbook_cavity_waist - should panic ... ok
+test replay_rejects_the_textbook_beam_radius - should panic ... ok
+test replay_rejects_the_textbook_distortion - should panic ... ok
+test replay_rejects_the_textbook_q_law - should panic ... ok
+test variants_parse ... ok
+test replay_rejects_the_textbook_thin_lens_image - should panic ... ok
+test replay_rejects_the_textbook_waist_from_beam - should panic ... ok
+test replay_rejects_the_textbook_wavefront_curvature - should panic ... ok
+test helpers_accept_the_f32_oracle ... ok
+test helpers_accept_the_f64_oracle ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/round_trip.rs (target/debug/build/ricemath-paraxial/5be90875401af5b0/out/round_trip-5be90875401af5b0)
+
+running 2 tests
+test two_mirror_consistency ... ok
+test replay_both_precisions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/seidel.rs (target/debug/build/ricemath-paraxial/fb6ea573c22a4199/out/seidel-fb6ea573c22a4199)
+
+running 11 tests
+test chief_through_centre_gives_zero_coma_astigmatism_distortion ... ok
+test equal_indices_give_zero_sums ... ok
+test f32_agrees_with_f64 ... ok
+test flat_surface_has_zero_petzval ... ok
+test invalid_inputs_are_checked_in_argument_order ... ok
+test marginal_through_centre_keeps_distortion_finite ... ok
+test stop_shift_relations ... ok
+test thin_lens_sums_are_finite_and_petzval_matches ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-paraxial/5c61ec99ae082ae9/out/sverif-5c61ec99ae082ae9)
+
+running 38 tests
+test d2_17_unequal_indices_independent_trace ... ok
+test d3_23_center_of_curvature_polynomial ... ok
+test d3_25_matching_and_real_ray_boundaries ... ok
+test d3_26_underflow_and_f32_rounded_boundaries ... ok
+test d4_01_products_and_order ... ok
+test d4_02_determinants ... ok
+test d3_24_integer_and_sequence_extremes ... ok
+test d4_04_gaussian_symmetries_and_curvature_maximum ... ok
+test d4_05_phase_and_divergence ... ok
+test d4_06_reconstruct_waist ... ok
+test d4_03_focus_and_mirror ... ok
+test d4_07_q_composition ... ok
+test d4_08_lens_at_waist ... ok
+test d4_10_confocal_limit ... ok
+test d4_09_cavity_exchange ... ok
+test d4_11_thick_lens_reduction ... ok
+test d4_12_image_reversibility ... ok
+test d4_13_cardinal_rays_and_reference ... ok
+test d4_14_surface_seidel_identities ... ok
+test d4_15_overlap_and_matching ... ok
+test d4_16_system_image_and_inverse_cardinal ... ok
+test d4_17_round_trip_fixed_point_and_cavity ... ok
+test d4_18_mode_reductions_and_orders ... ok
+test d4_19_chromatic_identities ... ok
+test d4_21_real_ray_limits_and_reversal ... ok
+test d4_20_grin_and_power_identities ... ok
+test d4_22_system_seidel_and_inverse_shift ... ok
+test error_variants_of_bad_inputs ... ok
+test d4_23_thin_lens_surface_sum_and_stationarity ... ok
+test fresh_points_f32 ... ok
+test d3_18_validation_precedes_arithmetic_both_types ... ok
+test d3_17_nonfinite_every_field_both_types ... ok
+test d3_17_finite_extremes_every_field_both_types ... ok
+test fresh_points_f64 ... ok
+test common::common_helpers_are_used ... ok
+test d3_20_f32_textbook_overflow_has_fresh_oracle_rows ... ok
