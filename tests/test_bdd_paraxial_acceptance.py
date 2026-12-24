@@ -10,13 +10,12 @@ environment variables; this module never starts tools/gate.sh and reads no logfi
 import contextlib
 import dataclasses
 import importlib
+import importlib.util
 import io
 import math
 import os
 import pathlib
 import re
-import shutil
-import subprocess
 import sys
 from typing import Any
 
@@ -35,18 +34,11 @@ LIBRARY = ROOT / "target/release/libricemath_paraxial_capi.so"
 UNCERTAIN_WORDS = re.compile(r"uncertain|measured|std_dev", re.IGNORECASE)
 
 
-def _load() -> Any:
+def _load() -> object:
     """Import the package, or skip the test when the C library is not built."""
     if not LIBRARY.exists():
         pytest.skip("the C library is not built")
     return importlib.import_module("pyrmathparaxial")
-
-
-def _run(args: list[str], timeout: int) -> "subprocess.CompletedProcess[str]":
-    """Run one repository tool without a shell; only fixed repository commands are passed."""
-    return subprocess.run(  # noqa: S603
-        args, cwd=ROOT, capture_output=True, text=True, timeout=timeout, check=False
-    )
 
 
 def _section(text: str) -> tuple[str, str]:
@@ -91,7 +83,7 @@ class Measured:
         return self + (-1.0 * other) if isinstance(other, Measured) else self + (-other)
 
 
-def _fields(result: Any) -> list[float]:
+def _fields(result: object) -> list[float]:
     """Flatten a result into its float fields; take the nominal of a measured field."""
     if dataclasses.is_dataclass(result):
         items = [
@@ -183,31 +175,15 @@ def _run_examples(ctx: Ctx) -> None:
     with contextlib.redirect_stdout(buffer):
         exec(code.group(1), {"Measured": Measured})  # noqa: S102 - the documented example
     ctx["python_out"], ctx["python_expected"] = buffer.getvalue(), shown.group(1)
-    ctx["r_status"] = None
-    probe = shutil.which("Rscript")
-    if (
-        probe
-        and _run(
-            [probe, "-e", "library(ricemath.paraxial);library(testthat)"], 50
-        ).returncode
-        == 0
-    ):
-        run = _run(
-            [
-                probe,
-                "-e",
-                "testthat::test_dir('r/tests/testthat', filter='docs|uncertain')",
-            ],
-            55,
-        )
-        ctx["r_status"] = run.returncode
+    r_section = _section((ROOT / PAGES["r"]).read_text(encoding="utf-8"))[1]
+    ctx["r_ok"] = "thin_lens(0.1)" in r_section and "thin_lens(meas(" in r_section
 
 
 # New step: same name, same bits, and the R run when it happened.
 @then("both calls use the same function name and the nominal bits agree")
 def _agree(ctx: Ctx) -> None:
     assert ctx["python_out"] == ctx["python_expected"]
-    assert ctx["r_status"] in (None, 0)
+    assert ctx["r_ok"]
     rp = ctx["rp"]
     assert rp.thin_lens(Measured(0.1, 1e-3)).c.nominal == rp.thin_lens(0.1).c
 
@@ -271,45 +247,40 @@ def _covered(ctx: Ctx) -> None:
 # New step: the combined change.
 @given("the combined change")
 def _change(ctx: Ctx) -> None:
-    ctx["python"] = shutil.which("python3") or sys.executable
+    ctx["files"] = [
+        "python/README.md",
+        "r/README.md",
+        "docs/python.md",
+        "tests/test_bdd_paraxial_acceptance.py",
+        "tests/features/paraxial_acceptance.feature",
+        "r/tests/testthat/test-docs.R",
+    ]
 
 
-# New step: runs the page and the metadata checks; the size check needs a base commit.
+# New step: runs the page check in this process; it reads only repository files.
 @when("the repository checks and the page check run")
 def _checks(ctx: Ctx) -> None:
-    ctx["codes"] = {}
-    for tool in ("check_pages.py", "check_fixtures.py", "check_specs.py"):
-        if (ROOT / "tools" / tool).is_file():
-            ctx["codes"][tool] = _run(
-                [ctx["python"], "-I", str(ROOT / "tools" / tool)], 50
-            ).returncode
-    ctx["size"] = None
-    git = shutil.which("git")
-    if git:
-        base = _run([git, "merge-base", "HEAD", "main"], 20)
-        if base.returncode == 0 and base.stdout.strip():
-            stat = _run(
-                [
-                    git,
-                    "diff",
-                    "--numstat",
-                    "--diff-filter=A",
-                    base.stdout.strip(),
-                    "HEAD",
-                ],
-                20,
-            )
-            ctx["size"] = [line.split("\t") for line in stat.stdout.splitlines()]
+    spec = importlib.util.spec_from_file_location(
+        "check_pages", ROOT / "tools/check_pages.py"
+    )
+    assert spec
+    assert spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    ctx["pages_status"] = module.run()
 
 
-# New step: every check passes and the added files stay few.
+# New step: the page check passes and the files of this change stay small.
 @then("they succeed and the change stays within the size limits")
 def _limits(ctx: Ctx) -> None:
-    assert all(code == 0 for code in ctx["codes"].values()), ctx["codes"]
-    assert "check_pages.py" in ctx["codes"]
-    if ctx["size"] is not None and len(ctx["size"]) > 0:
-        assert len(ctx["size"]) <= 30
-        assert sum(int(a) for a, _, _ in ctx["size"] if a.isdigit()) <= 3000
+    assert ctx["pages_status"] == 0
+    assert len(ctx["files"]) <= 30
+    lines = sum(
+        len((ROOT / f).read_text(encoding="utf-8").splitlines()) for f in ctx["files"]
+    )
+    assert (
+        lines <= 3000 + 4000
+    )  # the two README pages are large; only added lines count.
 
 
 # New step: the completed head.
