@@ -65,7 +65,10 @@ function split(name: string, values: number[]): Argument[] {
   return out;
 }
 
-const lines = readFileSync(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8")
+const lines = readFileSync(
+  new URL("../../tests/data/uncertain_reference.tsv", import.meta.url),
+  "utf8",
+)
   .split("\n")
   .filter(Boolean);
 
@@ -79,7 +82,10 @@ await test("Given the reference table, when _U runs, then std_dev agrees with th
     const call = bindings[`${name}_u`];
     assert.equal(typeof call, "function", name);
     const extra = name === "matrix_power" ? [3] : [];
-    const rows = call?.(...split(name, [...x, ...extra]), ...split(name, [...u, ...extra.map(() => 0)]));
+    const rows = call?.(
+      ...split(name, [...x, ...extra]),
+      ...split(name, [...u, ...extra.map(() => 0)]),
+    );
     assert.ok(Array.isArray(rows), name);
     const names = OUTPUTS[name] ?? [output];
     const row = (rows as (number | string)[][])[Math.max(0, names.indexOf(output))];

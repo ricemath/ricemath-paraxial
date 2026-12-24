@@ -16,11 +16,7 @@ export function transform_q_u(
   m_std_dev: number[][],
   q_std_dev: number[][],
 ): number[][] {
-  return measuredRows(
-    "transform_q",
-    [m, q],
-    [m_std_dev, q_std_dev],
-  );
+  return measuredRows("transform_q", [m, q], [m_std_dev, q_std_dev]);
 }
 
 /**
@@ -72,11 +68,7 @@ export function mode_overlap_u(
   q1_std_dev: number[][],
   q2_std_dev: number[][],
 ): number[][] {
-  return measuredRows(
-    "mode_overlap",
-    [q1, q2],
-    [q1_std_dev, q2_std_dev],
-  );
+  return measuredRows("mode_overlap", [q1, q2], [q1_std_dev, q2_std_dev]);
 }
 
 /**
@@ -154,11 +146,7 @@ export function system_image_u(
   m_std_dev: number[][],
   object_distance_std_dev: number,
 ): number[][] {
-  return measuredRows(
-    "system_image",
-    [m, object_distance],
-    [m_std_dev, object_distance_std_dev],
-  );
+  return measuredRows("system_image", [m, object_distance], [m_std_dev, object_distance_std_dev]);
 }
 
 /**
@@ -191,7 +179,13 @@ export function matrix_from_cardinal_u(
   return measuredRows(
     "matrix_from_cardinal",
     [power, front_principal_point, back_principal_point, index_in, index_out],
-    [power_std_dev, front_principal_point_std_dev, back_principal_point_std_dev, index_in_std_dev, index_out_std_dev],
+    [
+      power_std_dev,
+      front_principal_point_std_dev,
+      back_principal_point_std_dev,
+      index_in_std_dev,
+      index_out_std_dev,
+    ],
   );
 }
 
@@ -210,11 +204,7 @@ export function g_parameter_u(
   length_std_dev: number,
   curvature_std_dev: number,
 ): number[][] {
-  return measuredRows(
-    "g_parameter",
-    [length, curvature],
-    [length_std_dev, curvature_std_dev],
-  );
+  return measuredRows("g_parameter", [length, curvature], [length_std_dev, curvature_std_dev]);
 }
 
 /**
@@ -310,15 +300,8 @@ export function gouy_phase_one_pass_u(
  * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
  * @customfunction ROUND_TRIP_STABILITY_U
  */
-export function round_trip_stability_u(
-  m: number[][],
-  m_std_dev: number[][],
-): number[][] {
-  return measuredRows(
-    "round_trip_stability",
-    [m],
-    [m_std_dev],
-  );
+export function round_trip_stability_u(m: number[][], m_std_dev: number[][]): number[][] {
+  return measuredRows("round_trip_stability", [m], [m_std_dev]);
 }
 
 /**
@@ -328,15 +311,8 @@ export function round_trip_stability_u(
  * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
  * @customfunction ROUND_TRIP_Q_U
  */
-export function round_trip_q_u(
-  m: number[][],
-  m_std_dev: number[][],
-): number[][] {
-  return measuredRows(
-    "round_trip_q",
-    [m],
-    [m_std_dev],
-  );
+export function round_trip_q_u(m: number[][], m_std_dev: number[][]): number[][] {
+  return measuredRows("round_trip_q", [m], [m_std_dev]);
 }
 
 /**
@@ -346,15 +322,8 @@ export function round_trip_q_u(
  * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
  * @customfunction ROUND_TRIP_GOUY_U
  */
-export function round_trip_gouy_u(
-  m: number[][],
-  m_std_dev: number[][],
-): number[][] {
-  return measuredRows(
-    "round_trip_gouy",
-    [m],
-    [m_std_dev],
-  );
+export function round_trip_gouy_u(m: number[][], m_std_dev: number[][]): number[][] {
+  return measuredRows("round_trip_gouy", [m], [m_std_dev]);
 }
 
 /**
@@ -446,11 +415,7 @@ export function gouy_phase_u(
   rayleigh_range_std_dev: number,
   z_std_dev: number,
 ): number[][] {
-  return measuredRows(
-    "gouy_phase",
-    [rayleigh_range, z],
-    [rayleigh_range_std_dev, z_std_dev],
-  );
+  return measuredRows("gouy_phase", [rayleigh_range, z], [rayleigh_range_std_dev, z_std_dev]);
 }
 
 /**
@@ -468,11 +433,7 @@ export function compose_u(
   second_std_dev: number[][],
   first_std_dev: number[][],
 ): number[][] {
-  return measuredRows(
-    "compose",
-    [second, first],
-    [second_std_dev, first_std_dev],
-  );
+  return measuredRows("compose", [second, first], [second_std_dev, first_std_dev]);
 }
 
 /**
@@ -490,12 +451,7 @@ export function matrix_power_u(
   m_std_dev: number[][],
   n_std_dev: number,
 ): number[][] {
-  return measuredRows(
-    "matrix_power",
-    [m, n],
-    [m_std_dev, n_std_dev],
-    1,
-  );
+  return measuredRows("matrix_power", [m, n], [m_std_dev, n_std_dev], 1);
 }
 
 /**
@@ -513,11 +469,7 @@ export function trace_ray_u(
   m_std_dev: number[][],
   ray_std_dev: number[][],
 ): number[][] {
-  return measuredRows(
-    "trace_ray",
-    [m, ray],
-    [m_std_dev, ray_std_dev],
-  );
+  return measuredRows("trace_ray", [m, ray], [m_std_dev, ray_std_dev]);
 }
 
 /**
@@ -527,13 +479,6 @@ export function trace_ray_u(
  * @returns One row for each output: value, std_dev, note; note is empty or a near_limit warning.
  * @customfunction DETERMINANT_U
  */
-export function determinant_u(
-  m: number[][],
-  m_std_dev: number[][],
-): number[][] {
-  return measuredRows(
-    "determinant",
-    [m],
-    [m_std_dev],
-  );
+export function determinant_u(m: number[][], m_std_dev: number[][]): number[][] {
+  return measuredRows("determinant", [m], [m_std_dev]);
 }

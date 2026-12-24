@@ -7,11 +7,28 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Functions of docs/uncertainty-scope.md that Excel already has; matrix_power has one exact integer.
 const SCOPE = [
-  "transform_q", "waist_after_system", "mode_overlap", "mode_matching_distances", "cardinal_points",
-  "system_image", "matrix_from_cardinal", "g_parameter", "cavity_waist", "mirror_spot_radii",
-  "gouy_phase_one_pass", "round_trip_stability", "round_trip_q", "round_trip_gouy",
-  "rayleigh_range", "beam_radius", "wavefront_curvature", "gouy_phase", "compose", "matrix_power",
-  "trace_ray", "determinant",
+  "transform_q",
+  "waist_after_system",
+  "mode_overlap",
+  "mode_matching_distances",
+  "cardinal_points",
+  "system_image",
+  "matrix_from_cardinal",
+  "g_parameter",
+  "cavity_waist",
+  "mirror_spot_radii",
+  "gouy_phase_one_pass",
+  "round_trip_stability",
+  "round_trip_q",
+  "round_trip_gouy",
+  "rayleigh_range",
+  "beam_radius",
+  "wavefront_curvature",
+  "gouy_phase",
+  "compose",
+  "matrix_power",
+  "trace_ray",
+  "determinant",
 ];
 const INTEGERS = { matrix_power: 1 };
 const text = readFileSync(join(root, "src/functions.ts"), "utf8");
@@ -30,7 +47,11 @@ for (const name of SCOPE) {
   const flat = lines.join(" ");
   const parts = flat.split(/(?:^|\s)@(?=\w)/);
   const prose = parts[0].trim().replace(/\s+/g, " ");
-  const params = m[3].split(",").map((p) => p.trim()).filter(Boolean).map((p) => p.split(":").map((s) => s.trim()));
+  const params = m[3]
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => p.split(":").map((s) => s.trim()));
   const sig = [];
   const docs = [];
   const nameList = [];
@@ -41,7 +62,9 @@ for (const name of SCOPE) {
   }
   for (const [pn, pt] of params) {
     sig.push(`  ${pn}_std_dev: ${pt},`);
-    docs.push(` * @param ${pn}_std_dev Standard deviation of ${pn}, same unit and shape; empty counts as 0.`);
+    docs.push(
+      ` * @param ${pn}_std_dev Standard deviation of ${pn}, same unit and shape; empty counts as 0.`,
+    );
   }
   const integers = INTEGERS[name] ?? 0;
   out += `
@@ -64,5 +87,8 @@ ${sig.join("\n")}
 }
 const path = join(root, "src/functions_u.ts");
 if (process.argv.includes("--check")) {
-  if (readFileSync(path, "utf8") !== out) { console.error("functions_u.ts is out of date"); process.exitCode = 1; }
+  if (readFileSync(path, "utf8") !== out) {
+    console.error("functions_u.ts is out of date");
+    process.exitCode = 1;
+  }
 } else writeFileSync(path, out);
