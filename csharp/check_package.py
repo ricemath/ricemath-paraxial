@@ -59,7 +59,7 @@ def _read(path: str) -> tuple[list[str], ET.Element] | None:
         # The last "end" event is the root element.
         root = None
         for event in parser.read_events():
-            if len(event) == 2 and isinstance(event[1], ET.Element):  # noqa: PLR2004
+            if len(event) == 2 and isinstance(event[1], ET.Element):
                 root = event[1]
         if root is None:
             print("nuspec has no root element")
