@@ -1277,6 +1277,136 @@ It prints:
 - **Method:** The Gouy phase of the basic beam times two times `p` plus the size of `l` plus 1.
 - **Import:** `use ricemath_paraxial::gaussian::gouy_phase_laguerre_gauss;` (the crate root does not re-export this function).
 
+### `hermite_gauss_amplitude`
+
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
+
+**More detail:** The field is scaled so that the total power over a plane is 1. The field has the factor exp(-i k z) with the plane wave left out, so the Gouy phase is plus and the curvature phase is minus, as in the other functions of the crate. The sum of the polynomials runs on scaled functions, so orders up to 10000 do not overflow.
+
+**How it fits:** Use [`hermite_gauss_intensity`](#hermite_gauss_intensity) when you need only the brightness. Choose [`laguerre_gauss_amplitude`](#laguerre_gauss_amplitude) for modes with rings, and [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss) for the phase alone.
+
+**Inputs:** `l`, `m`: whole mode orders, 0 to 10000. `x`, `y`: transverse offsets, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite.
+
+**Result:** Two numbers: the real and the imaginary part, in 1 per length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+**Method:** The Hermite-Gauss equation of the Wikipedia article "Gaussian beam", with a recurrence on the scaled polynomials.
+
+**Example:**
+
+```rust
+use ricemath_paraxial::modes::hermite_gauss_amplitude;
+let (re, im) = hermite_gauss_amplitude(1, 0, 0.0005_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0).unwrap();
+assert!(re.is_finite() && im.abs() < 1e-9 * re.abs());
+```
+
+**Availability:** Rust only.
+
+### `hermite_gauss_intensity`
+
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
+
+**More detail:** It is the square of the size of [`hermite_gauss_amplitude`](#hermite_gauss_amplitude), with no phase. The field is scaled so that the intensity over a whole plane adds up to 1.
+
+**How it fits:** Use [`hermite_gauss_amplitude`](#hermite_gauss_amplitude) when you need the phase too.
+
+**Inputs:** `l`, `m`: whole mode orders, 0 to 10000. `x`, `y`: transverse offsets, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite.
+
+**Result:** The intensity, in 1 per square length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+**Method:** The square of the size of the field.
+
+**Example:**
+
+```rust
+use ricemath_paraxial::modes::hermite_gauss_intensity;
+let i = hermite_gauss_intensity(0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0).unwrap();
+assert!((i - 2.0 / core::f64::consts::PI / 1e-6).abs() < 1e-9 * i);
+```
+
+**Availability:** Rust only.
+
+### `laguerre_gauss_amplitude`
+
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
+
+**More detail:** The field is scaled so that the total power over a plane is 1. The field has the factor exp(-i k z) with the plane wave left out, so the Gouy phase is plus and the curvature phase is minus, as in the other functions of the crate. With `p` and `l` both 0 it is the same field as [`hermite_gauss_amplitude`](#hermite_gauss_amplitude) with orders 0.
+
+**How it fits:** Use [`laguerre_gauss_intensity`](#laguerre_gauss_intensity) when you need only the brightness. Choose [`hermite_gauss_amplitude`](#hermite_gauss_amplitude) for modes along two axes, and [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss) for the phase alone.
+
+**Inputs:** `p`: ring number, 0 to 10000. `l`: twist number, whole, size at most 10000. `r`: radius, 0 or more. `phi`: angle in radians, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite.
+
+**Result:** Two numbers: the real and the imaginary part, in 1 per length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+**Method:** The Laguerre-Gauss equation of the Wikipedia article "Gaussian beam", with a recurrence on the scaled polynomials.
+
+**Example:**
+
+```rust
+use ricemath_paraxial::modes::laguerre_gauss_amplitude;
+let (re, im) = laguerre_gauss_amplitude(1, 2, 0.0005_f64, 0.3, 0.0, 1e-3, 1e-6, 1.0).unwrap();
+assert!(re.is_finite() && im.is_finite());
+```
+
+**Availability:** Rust only.
+
+### `laguerre_gauss_intensity`
+
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
+
+**More detail:** It is the square of the size of [`laguerre_gauss_amplitude`](#laguerre_gauss_amplitude), with no phase. The field is scaled so that the intensity over a whole plane adds up to 1.
+
+**How it fits:** Use [`laguerre_gauss_amplitude`](#laguerre_gauss_amplitude) when you need the phase too.
+
+**Inputs:** `p`: ring number, 0 to 10000. `l`: twist number, whole, size at most 10000. `r`: radius, 0 or more. `phi`: angle in radians, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite.
+
+**Result:** The intensity, in 1 per square length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+**Method:** The square of the size of the field.
+
+**Example:**
+
+```rust
+use ricemath_paraxial::modes::laguerre_gauss_intensity;
+let i = laguerre_gauss_intensity(0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0).unwrap();
+assert!((i - 2.0 / core::f64::consts::PI / 1e-6).abs() < 1e-9 * i);
+```
+
+**Availability:** Rust only.
+
+### `elliptical_gauss_amplitude`
+
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
+
+**More detail:** The field is the product of two one-axis factors. Each has its own waist and focus position and half of the Gouy phase. The total power is 1. The field has the factor exp(-i k z) with the plane wave left out, so the Gouy phase is plus and the curvature phase is minus, as in the other functions of the crate.
+
+**How it fits:** Use [`hermite_gauss_amplitude`](#hermite_gauss_amplitude) with orders 0 for a round beam. Choose [`rayleigh_range`](#rayleigh_range) to find the length scale of each axis.
+
+**Inputs:** `x`, `y`: transverse offsets, finite. `z`: distance on the beam axis, finite. `waist_x`, `waist_y`: waist radii, above 0. `z0_x`, `z0_y`: focus positions, finite. `wavelength`, `index`: above 0 and finite.
+
+**Result:** Two numbers: the real and the imaginary part, in 1 per length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+**Method:** The product of the two one-axis Gaussian factors.
+
+**Example:**
+
+```rust
+use ricemath_paraxial::modes::elliptical_gauss_amplitude;
+let (re, im) = elliptical_gauss_amplitude(0.0_f64, 0.0, 0.0, 1e-3, 2e-3, 0.0, 0.0, 1e-6, 1.0).unwrap();
+assert!(re > 0.0 && im.abs() < 1e-12 * re);
+```
+
+**Availability:** Rust only.
+
 ### `transform_q`
 
 **In plain words:** Tells you how a lens system changes a laser beam. Use it to follow a beam through a set of lenses.

@@ -496,3 +496,38 @@ bits f32 surface_seidel point=3 00000000323c8ef2 00000000323c8ef2 00000000323c8e
 bits f32 stop_shift_seidel point=3 000000003ae56042 000000003b9db22e 000000003c58d4fe 000000003ae56042 000000003d219db2
 bits f32 thin_lens_seidel point=3 000000002f599d2d 0000000032d37b24 0000000036b3d4af 00000000366fc63f 0000000000000000
 bits f32 best_form_shape point=3 00000000bf0ccccd
+rust modes::hermite_gauss_amplitude pub fn hermite_gauss_amplitude<T: Float>( l: u32, m: u32, x: T, y: T, z: T, waist_radius: T, wavelength: T, index: T, ) -> Result<(T, T), Error>
+rust modes::hermite_gauss_intensity pub fn hermite_gauss_intensity<T: Float>( l: u32, m: u32, x: T, y: T, z: T, waist_radius: T, wavelength: T, index: T, ) -> Result<T, Error>
+rust modes::laguerre_gauss_amplitude pub fn laguerre_gauss_amplitude<T: Float>( p: u32, l: i32, r: T, phi: T, z: T, waist_radius: T, wavelength: T, index: T, ) -> Result<(T, T), Error>
+rust modes::laguerre_gauss_intensity pub fn laguerre_gauss_intensity<T: Float>( p: u32, l: i32, r: T, phi: T, z: T, waist_radius: T, wavelength: T, index: T, ) -> Result<T, Error>
+rust modes::elliptical_gauss_amplitude pub fn elliptical_gauss_amplitude<T: Float>( x: T, y: T, z: T, waist_x: T, waist_y: T, z0_x: T, z0_y: T, wavelength: T, index: T, ) -> Result<(T, T), Error>
+bits f64 hermite_gauss_amplitude point=1 bfac92d246373c22 bf67d2ee9ad999da
+bits f64 hermite_gauss_intensity point=1 3f69954e446857c7
+bits f64 laguerre_gauss_amplitude point=1 3f9d6ccd95124421 3f939cf5e5287370
+bits f64 laguerre_gauss_intensity point=1 3f538a063a01f72b
+bits f64 elliptical_gauss_amplitude point=1 3fd963af97765858 3f6b22fcdff8d062
+bits f64 hermite_gauss_amplitude point=2 3fbc4d7761024afc 3f8e6c2489d902ed
+bits f64 hermite_gauss_intensity point=2 3f897bfd39e94544
+bits f64 laguerre_gauss_amplitude point=2 3fa9c4f527d69e0d 3fc2fa7db1691afb
+bits f64 laguerre_gauss_intensity point=2 3f991afbd507adc1
+bits f64 elliptical_gauss_amplitude point=2 3fd6aa501396b1c6 3f73f2fa6ec4daac
+bits f64 hermite_gauss_amplitude point=3 3fd05bce477dbc87 3fafd3700ae6b480
+bits f64 hermite_gauss_intensity point=3 3fb1b6e444edd9d8
+bits f64 laguerre_gauss_amplitude point=3 bfb967e7b84c4c56 3fcea453e03a5e52
+bits f64 laguerre_gauss_intensity point=3 3fb13129fec8c2a5
+bits f64 elliptical_gauss_amplitude point=3 3fd2c4787cb77ad8 3f6fe46a65c200a1
+bits f32 hermite_gauss_amplitude point=1 00000000bd649692 00000000bb3e9775
+bits f32 hermite_gauss_intensity point=1 000000003b4caa72
+bits f32 laguerre_gauss_amplitude point=1 000000003ceb666d 000000003c9ce7af
+bits f32 laguerre_gauss_intensity point=1 000000003a9c5032
+bits f32 elliptical_gauss_amplitude point=1 000000003ecb1d7d 000000003b5917e7
+bits f32 hermite_gauss_amplitude point=2 000000003de26bbb 000000003c736124
+bits f32 hermite_gauss_intensity point=2 000000003c4bdfea
+bits f32 laguerre_gauss_amplitude point=2 000000003d4e27a9 000000003e17d3ee
+bits f32 laguerre_gauss_intensity point=2 000000003cc8d7df
+bits f32 elliptical_gauss_amplitude point=2 000000003eb55281 000000003b9f97d3
+bits f32 hermite_gauss_amplitude point=3 000000003e82de72 000000003d7e9b80
+bits f32 hermite_gauss_intensity point=3 000000003d8db722
+bits f32 laguerre_gauss_amplitude point=3 00000000bdcb3f3e 000000003e75229f
+bits f32 laguerre_gauss_intensity point=3 000000003d898950
+bits f32 elliptical_gauss_amplitude point=3 000000003e9623c4 000000003b7f2353

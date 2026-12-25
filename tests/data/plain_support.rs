@@ -2,7 +2,7 @@
 
 use core::fmt::Write;
 use ricemath_paraxial::{Complex, Float, Ray, RayMatrix, SeidelSums, Waist};
-use ricemath_paraxial::{beam, cardinal, cavity, gaussian, lens, matrix, seidel};
+use ricemath_paraxial::{beam, cardinal, cavity, gaussian, lens, matrix, modes, seidel};
 use std::path::Path;
 
 pub(crate) trait NativeBits: Float {
@@ -250,6 +250,31 @@ fn gaussian_results<T: NativeBits>(out: &mut String, kind: &str, point: u32) {
     );
 }
 
+fn modes_results<T: NativeBits>(out: &mut String, kind: &str, point: u32) {
+    let x = T::from_f64(0.25 * f64::from(point));
+    let (zero, one, w0, wavelength) = (T::ZERO, T::ONE, T::from_f64(1.5), T::from_f64(0.5));
+    save!(out, kind, point, T; pair,
+        hermite_gauss_amplitude,
+        modes::hermite_gauss_amplitude(point, 1, x, -x, x, w0, wavelength, one)
+    );
+    save!(out, kind, point, T; scalar,
+        hermite_gauss_intensity,
+        modes::hermite_gauss_intensity(point, 1, x, -x, x, w0, wavelength, one)
+    );
+    save!(out, kind, point, T; pair,
+        laguerre_gauss_amplitude,
+        modes::laguerre_gauss_amplitude(point, -2, x, x, x, w0, wavelength, one)
+    );
+    save!(out, kind, point, T; scalar,
+        laguerre_gauss_intensity,
+        modes::laguerre_gauss_intensity(point, -2, x, x, x, w0, wavelength, one)
+    );
+    save!(out, kind, point, T; pair,
+        elliptical_gauss_amplitude,
+        modes::elliptical_gauss_amplitude(x, -x, x, w0, w0 + one, zero, x, wavelength, one)
+    );
+}
+
 fn beam_results<T: NativeBits>(out: &mut String, kind: &str, point: u32) {
     let x = T::from_f64(1.0 + f64::from(point) / 4.0);
     let one = T::ONE;
@@ -370,6 +395,7 @@ fn results<T: NativeBits>(kind: &str) -> String {
         matrix_results::<T>(&mut out, kind, point);
         gaussian_results::<T>(&mut out, kind, point);
         beam_results::<T>(&mut out, kind, point);
+        modes_results::<T>(&mut out, kind, point);
         cavity_results::<T>(&mut out, kind, point);
         lens_results::<T>(&mut out, kind, point);
         cardinal_results::<T>(&mut out, kind, point);

@@ -58,8 +58,8 @@ Adjustments to the plan row WAVE-5 (2026-12-01):
 4. The Rust crate `prakash` and the Python package rayoptics were not read (no code port; nothing was
    downloaded).
 
-Later, not in 0.1: real (exact) ray tracing, higher-order modes (Hermite-Gauss, Laguerre-Gauss), M^2
-beams, astigmatic and elliptical beams, ring cavities, system Seidel sums over a slice, thin-lens Seidel
+Later, not in 0.1: real (exact) ray tracing, M^2
+beams, astigmatic beams (the elliptical field is in `modes`), ring cavities, system Seidel sums over a slice, thin-lens Seidel
 closed forms, chromatic aberration, glass dispersion (crate `ricemath-materials-optical`), unit types,
 the Python package (its own repository), calculator pages, other languages, the platform
 matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).

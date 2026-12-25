@@ -30,3 +30,5 @@ Numerical Recipes, of rayoptics or of the Rust crate prakash while writing this 
 downloaded.
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+
+Wikipedia, article "Gaussian beam" (CC BY-SA text; equations only, no code), sections "Hermite-Gaussian modes" and "Laguerre-Gaussian modes", read on 2026-12-24: source of the equations of `src/modes.rs`, taken via task PARAXIAL-MODE-AMPLITUDES-RS (`read: via` in `spec/modes.yaml`).
