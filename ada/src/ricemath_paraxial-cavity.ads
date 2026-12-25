@@ -57,8 +57,8 @@ package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
       Mirror_1, Mirror_2 : U.Output (Count);
    end record;
    --  Inputs: length, curvature_1, curvature_2. At the confocal point
-   --  (g1=g2=0) the slope depends on the direction: the call raises there and within 2
-   --  std_dev of it. Near_limit names length near the edge of stability.
+   --  (g1=g2=0) the slope depends on the direction: the call raises there
+   --  and within 2 std_dev of it. Near_limit names length near the edge.
    function Gouy_Phase_One_Pass
      (Length, Curvature_1, Curvature_2 : U.Measured;
       Corr                             : U.Correlation := U.No_Correlation)
