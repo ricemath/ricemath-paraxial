@@ -110,3 +110,47 @@ func TestPart4CorrelatedSeamNearLimitAndErrors(t *testing.T) {
 		t.Fatal("U bits differ")
 	}
 }
+
+func TestPart4WaistAfterSystem(t *testing.T) {
+	x := []float64{1, 0.3, -0.5, 0.9, 1e-3, 0.02, 1e-6, 1, 1.2}
+	sd := make([]float64, 9)
+	w, err := WaistAfterSystemPropagate(x, sd, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkOutputs(t, "waist_after_system", x, []Result[float64]{w.Radius, w.Position}, func(v []float64) []float64 {
+		o, _ := WaistAfterSystem(matrixOf(v, 0), NewWaist(v[4], v[5]), v[6], v[7], v[8])
+		return []float64{o.Radius, o.Position}
+	})
+	// correlated: wavelength and waist radius linked.
+	sd2 := []float64{0, 0, 0, 0, 1e-5, 0, 1e-8, 0, 0}
+	corr := make([][]float64, 9)
+	for i := range corr {
+		corr[i] = make([]float64, 9)
+		corr[i][i] = 1
+	}
+	corr[4][6], corr[6][4] = 0.7, 0.7
+	c, err := WaistAfterSystemPropagate(x, sd2, corr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := c.Radius.Gradient
+	v := g[4]*g[4]*sd2[4]*sd2[4] + g[6]*g[6]*sd2[6]*sd2[6] + 2*0.7*g[4]*g[6]*sd2[4]*sd2[6]
+	if math.Abs(c.Radius.StdDev*c.Radius.StdDev-v) > 1e-9*v {
+		t.Fatalf("variance %v against %v", c.Radius.StdDev*c.Radius.StdDev, v)
+	}
+	// near limit: radius within 2 sigma of 0 warns.
+	sd3 := make([]float64, 9)
+	sd3[4] = 6e-4
+	n, err := WaistAfterSystemPropagate(x, sd3, nil)
+	if err != nil || n.Radius.Warning == nil || n.Radius.Warning.Kind != NearLimit {
+		t.Fatalf("no near_limit: %+v %v", n.Radius.Warning, err)
+	}
+	// the plain error is kept.
+	var iv *InvalidInputError
+	bad := append([]float64{}, x...)
+	bad[6] = -1
+	if _, err := WaistAfterSystemPropagate(bad, sd, nil); !errors.As(err, &iv) {
+		t.Fatalf("plain error: %v", err)
+	}
+}

@@ -209,3 +209,56 @@ func RoundTripStabilityU[T Float](m MeasuredMatrix[T]) (Result[T], error) {
 func RoundTripStabilityPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error) {
 	return roundTripStabilityCore(values, stdDevs, corr, true)
 }
+
+var specWaistAfter = spec{
+	names:    []string{"m.a", "m.b", "m.c", "m.d", "waist_radius", "waist_position", "wavelength", "index_in", "index_out"},
+	positive: []bool{false, false, false, false, true, false, true, true, true}, edge: make([]float64, 9),
+}
+
+func waistAfterSystemCore[T Float](x, s []T, r [][]T, full bool) (WaistResult[T], error) {
+	var imV, imSD float64
+	res, err := runMany(specWaistAfter, x, s, r, full,
+		func() ([]T, error) {
+			w, e := WaistAfterSystem(matrixOf(x, 0), NewWaist(x[4], x[5]), x[6], x[7], x[8])
+			return []T{w.Radius, w.Position}, e
+		},
+		func(v, _ []float64) [][]float64 {
+			i := dualInputs(v)
+			a, b, c, d, w0, pos, lam, nIn, nOut := i[0], i[1], i[2], i[3], i[4], i[5], i[6], i[7], i[8]
+			pi := dualConst(math.Pi, 9)
+			zr1 := pi.mul(nIn).mul(w0).mul(w0.div(lam))
+			q1r := pos.neg()
+			nr, ni := a.mul(q1r).add(b), a.mul(zr1)
+			dr, di := c.mul(q1r).add(d), c.mul(zr1)
+			den := dr.mul(dr).add(di.mul(di))
+			re := nr.mul(dr).add(ni.mul(di)).div(den)
+			im := ni.mul(dr).sub(nr.mul(di)).div(den)
+			radius := lam.div(pi.mul(nOut)).sqrt().mul(im.sqrt())
+			imV = im.v
+			for k, g := range im.g {
+				imSD += (g * toF64(s[k])) * (g * toF64(s[k]))
+			}
+			imSD = math.Sqrt(imSD)
+			return [][]float64{radius.g, re.neg().g}
+		})
+	if err != nil {
+		return WaistResult[T]{}, err
+	}
+	for k := range res {
+		if res[k].Warning == nil && imV-2*imSD <= 0 {
+			res[k].Warning = &Warning{Kind: NearLimit, Input: "m.a"}
+		}
+	}
+	return WaistResult[T]{Radius: res[0], Position: res[1]}, nil
+}
+
+// WaistAfterSystemU is WaistAfterSystem with a measured matrix, input waist, wavelength and indices.
+func WaistAfterSystemU[T Float](m MeasuredMatrix[T], waistRadius, waistPosition, wavelength, indexIn, indexOut Measured[T]) (WaistResult[T], error) {
+	x, s := splitMeasured(m.A, m.B, m.C, m.D, waistRadius, waistPosition, wavelength, indexIn, indexOut)
+	return waistAfterSystemCore(x, s, nil, false)
+}
+
+// WaistAfterSystemPropagate is WaistAfterSystem with slices (a, b, c, d, waist radius, waist position, wavelength, index in, index out) and a correlation matrix.
+func WaistAfterSystemPropagate[T Float](values, stdDevs []T, corr [][]T) (WaistResult[T], error) {
+	return waistAfterSystemCore(values, stdDevs, corr, true)
+}
