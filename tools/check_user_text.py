@@ -56,25 +56,44 @@ def files_to_check() -> list[pathlib.Path]:
     return [p for p in found if p.is_file() and p.name not in WORK_NOTES]
 
 
-def scan() -> list[str]:
-    """Return one `file:line: problem` string per problem in the user text."""
+def _report(path: pathlib.Path, number: int, text: str) -> list[str]:
+    """Return `file:line: problem` strings for one line of user text."""
+    return [f"{path.relative_to(ROOT)}:{number}: {msg}" for msg in problems(text)]
+
+
+def _markdown_errors() -> list[str]:
+    """Problems in the Markdown pages that users read."""
     errors = []
     for path in files_to_check():
         for number, text in markdown_lines(path):
-            for msg in problems(text):
-                errors.append(f"{path.relative_to(ROOT)}:{number}: {msg}")
+            errors += _report(path, number, text)
+    return errors
+
+
+def _spec_errors() -> list[str]:
+    """Problems in the citation fields of spec/*.yaml."""
+    errors = []
     for path in sorted((ROOT / "spec").glob("*.yaml")):
         for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             match = re.match(r"\s*(\w+):\s*(.*)$", text)
             if match and match.group(1) in CITATION_KEYS:
-                for msg in problems(match.group(2)):
-                    errors.append(f"{path.relative_to(ROOT)}:{number}: {msg}")
+                errors += _report(path, number, match.group(2))
+    return errors
+
+
+def _src_errors() -> list[str]:
+    """Problems in the doc comments of src/**/*.rs."""
+    errors = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
         for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if re.match(r"\s*(///|//!)", text):
-                for msg in problems(text):
-                    errors.append(f"{path.relative_to(ROOT)}:{number}: {msg}")
+                errors += _report(path, number, text)
     return errors
+
+
+def scan() -> list[str]:
+    """Return one `file:line: problem` string per problem in the user text."""
+    return _markdown_errors() + _spec_errors() + _src_errors()
 
 
 def self_test() -> int:
