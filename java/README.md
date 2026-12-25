@@ -15,7 +15,18 @@ It has no JNI code and no other package.
 
 ## Install
 
-You need Java 22 or later. The jar includes the C library; no separate native installation is needed.
+You need Java 22 or later.
+
+The package is not on Maven Central yet. Until then, build it from the source. Use a copy of this repository:
+
+1. Build the C library: `cargo build --release -p ricemath-paraxial-capi`. The library is in `target/release/`.
+2. Compile the Java files: `javac --release 22 -d target/java/classes $(find java/src/main/java -name '*.java')`.
+3. Make the jar: `jar --create --file ricemath-paraxial.jar -C target/java/classes .`.
+4. Run your program with the jar and the system property that names the C library: `java --enable-native-access=ALL-UNNAMED -Dricemath.paraxial.lib=/absolute/path/to/library -cp ricemath-paraxial.jar:. MyProgram`.
+
+When the package is on Maven Central, the jar includes the C library and no separate native installation is needed.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 

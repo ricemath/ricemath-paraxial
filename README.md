@@ -38,7 +38,7 @@ ricemath-paraxial = "0.1"
 What else the crate gives:
 
 - No allocation.
-- No unsafe code.
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - `f32` and `f64` through the sealed `Float` trait.
 - Transcendental operations (for example `sin`, `exp` and `atan`) use `libm` in both modes, so the result bits are the same on every platform.
 

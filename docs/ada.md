@@ -16,13 +16,13 @@ Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_k
 
 ## Install
 
-Use Alire. Run this command in your crate:
+The library is not in the Alire index yet. Make a copy of this repository. Then use Alire and run this command in your crate. The crate name is the name in `ada/alire.toml`. Replace `<path of the copy>` with the folder of your copy:
 
 ```sh
-alr with ricemath_paraxial
+alr with ricemath_paraxial --use=<path of the copy>/ada
 ```
 
-Or use a clone of the repository. Build the library with GNAT and `gprbuild`:
+Or use the project file in `ada/` with GNAT and `gprbuild`:
 
 ```sh
 gprbuild -P ada/ricemath_paraxial.gpr
