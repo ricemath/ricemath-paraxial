@@ -29,7 +29,7 @@ jobs:
       - name: Fixture replay through wasm/js/paraxial.js
         run: |
           mkdir -p target/wasm
-          cargo run --locked --quiet -p ricemath-paraxial-wasm --example fixture_results > target/wasm/fixture_results.tsv
+          cargo run --locked --quiet -p ricemath-paraxial-wasm --example fixture_results -- --modes > target/wasm/fixture_results.tsv
           node wasm/tests/replay.mjs target/wasm/fixture_results.tsv wasm/js/paraxial.wasm
       - name: Package test (npm pack, install, load() with no argument)
         run: node --test wasm/tests/package.mjs

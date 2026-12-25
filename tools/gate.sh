@@ -357,7 +357,7 @@ cargo build --offline --locked $J --release -p ricemath-paraxial-wasm --target w
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_paraxial_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs
-cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results -- --modes > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node wasm/tests/modes.mjs target/wasm/ricemath_paraxial_wasm.wasm
 node --test wasm/tests/readme.mjs

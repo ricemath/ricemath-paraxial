@@ -135,9 +135,12 @@ fn main() -> Result<(), Failure> {
     files!("data"; "chromatic", "grin_power", "m2_beam", "mode_matching", "real_ray",
         "round_trip", "system_image", "system_seidel", "thin_lens_seidel");
     // The mode file has one table for both widths: the module is compared with the native call.
-    let modes = include_str!("../../tests/data/modes.tsv");
-    count += replay::<f64>("modes", modes, &mut writer)?;
-    count += replay::<f32>("modes", modes, &mut writer)?;
+    // Only the WebAssembly and Excel replays ask for it (`--modes`): the C library has no mode functions yet.
+    if std::env::args().any(|a| a == "--modes") {
+        let modes = include_str!("../../tests/data/modes.tsv");
+        count += replay::<f64>("modes", modes, &mut writer)?;
+        count += replay::<f32>("modes", modes, &mut writer)?;
+    }
     writeln!(writer, "END {count}")?;
     writer.flush()?;
     Ok(())
