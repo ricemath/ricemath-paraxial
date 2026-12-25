@@ -213,7 +213,6 @@ macro_rules! functions {
         #[doc = concat!("Call ", stringify!($name), "; lengths share units; angles are radians.")]
         #[pyfunction]
         #[pyo3(signature = ($($arg),*))]
-        #[allow(clippy::too_many_arguments)]
         fn $name(py: Python<'_>, $($arg: &Bound<'_, PyAny>),*) -> PyResult<Py<PyAny>> {
             $(let $arg = Input::input($arg)?;)*
             let result = run(py, move || ricemath_paraxial::$module::$core::<$t>($($arg),*));
