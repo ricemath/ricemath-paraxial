@@ -23,11 +23,11 @@ procedure Modes_Tests with SPARK_Mode => Off is
       Data.Rows.Prepend (Data.Columns);
       for Row of Data.Rows loop
          declare
-            Name   : constant String := Row (1);
-            A      : constant Number_Array := Numbers (Row (2));
-            Want   : constant Long_Float := Number (Row (3));
-            Want_I : constant Long_Float := Number (Row (4));
-            Scale  : constant Long_Float := Number (Row (7));
+            Name   : constant String := Row.Element (1);
+            A      : constant Number_Array := Numbers (Row.Element (2));
+            Want   : constant Long_Float := Number (Row.Element (3));
+            Want_I : constant Long_Float := Number (Row.Element (4));
+            Scale  : constant Long_Float := Number (Row.Element (7));
             Re, Im : Real := Zero;
             O0     : constant Interfaces.Unsigned_32 :=
               Interfaces.Unsigned_32 (A (1));
@@ -47,7 +47,7 @@ procedure Modes_Tests with SPARK_Mode => Off is
                        Real (A (7)),
                        Real (A (8)));
                begin
-                  Assert (R.Success, "hg amplitude " & Row (2));
+                  Assert (R.Success, "hg amplitude " & Row.Element (2));
                   Re := R.Value.Re;
                   Im := R.Value.Im;
                end;
@@ -64,7 +64,7 @@ procedure Modes_Tests with SPARK_Mode => Off is
                        Real (A (7)),
                        Real (A (8)));
                begin
-                  Assert (R.Success, "lg amplitude " & Row (2));
+                  Assert (R.Success, "lg amplitude " & Row.Element (2));
                   Re := R.Value.Re;
                   Im := R.Value.Im;
                end;
@@ -81,7 +81,7 @@ procedure Modes_Tests with SPARK_Mode => Off is
                        Real (A (7)),
                        Real (A (8)));
                begin
-                  Assert (R.Success, "hg intensity " & Row (2));
+                  Assert (R.Success, "hg intensity " & Row.Element (2));
                   Re := R.Value;
                end;
             elsif Name = "laguerre_gauss_intensity" then
@@ -97,7 +97,7 @@ procedure Modes_Tests with SPARK_Mode => Off is
                        Real (A (7)),
                        Real (A (8)));
                begin
-                  Assert (R.Success, "lg intensity " & Row (2));
+                  Assert (R.Success, "lg intensity " & Row.Element (2));
                   Re := R.Value;
                end;
             else
@@ -114,7 +114,7 @@ procedure Modes_Tests with SPARK_Mode => Off is
                        Real (A (8)),
                        Real (A (9)));
                begin
-                  Assert (R.Success, "elliptical " & Row (2));
+                  Assert (R.Success, "elliptical " & Row.Element (2));
                   Re := R.Value.Re;
                   Im := R.Value.Im;
                end;
@@ -122,7 +122,7 @@ procedure Modes_Tests with SPARK_Mode => Off is
             Assert
               (abs (Long_Float (Re) - Want) <= 256.0 * Eps * Scale
                and abs (Long_Float (Im) - Want_I) <= 256.0 * Eps * Scale,
-               "outside bound: " & Name & " " & Row (2));
+               "outside bound: " & Name & " " & Row.Element (2));
             Count := Count + 1;
          end;
       end loop;
