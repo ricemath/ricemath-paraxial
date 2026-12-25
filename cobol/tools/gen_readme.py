@@ -1,4 +1,6 @@
-"""Write cobol/README.md. Inputs: the header, docs/pages/functions.md, docs/c-api.md (list of names that
+"""Write cobol/README.md.
+
+Inputs: the header, docs/pages/functions.md, docs/c-api.md (list of names that
 the C library does not have), cobol/examples/example.cob and its stored output.
 Run: python3 -I cobol/tools/gen_readme.py (from the repository root).
 """
@@ -32,7 +34,8 @@ funcs = [
 ]
 
 
-def blocks():
+def blocks() -> dict[str, str]:
+    """Split the functions page into one block per function name."""
     out = {}
     for b in re.split(r"(?m)^### ", ref)[1:]:
         name, _, body = b.partition("\n")
@@ -43,12 +46,18 @@ def blocks():
 B = blocks()
 
 
-def field(body, label):
-    m = re.search(rf"^\*\*{re.escape(label)}:\*\*(.*?)(?=^\*\*[A-Za-z ]+:\*\*|^#|\Z)", body, re.MULTILINE | re.DOTALL)
+def field(body: str, label: str) -> str | None:
+    """Return the ``**label:**`` paragraph of a function block, or None."""
+    m = re.search(
+        rf"^\*\*{re.escape(label)}:\*\*(.*?)(?=^\*\*[A-Za-z ]+:\*\*|^#|\Z)",
+        body,
+        re.MULTILINE | re.DOTALL,
+    )
     return m.group(0).strip() if m else None
 
 
-def call_line(name, params):
+def call_line(name: str, params: list[str]) -> str:
+    """Return the COBOL CALL line of one C function."""
     parts = []
     i = 0
     while i < len(params):
@@ -62,7 +71,11 @@ def call_line(name, params):
         elif re.match(r"int32_t (\w+)$", p):
             parts.append(f"BY VALUE {p.split()[1]} (BINARY-LONG)")
         elif re.match(r"(const )?double \*(\w+)$", p) and params[i + 1].startswith("size_t"):
-            parts.append("BY REFERENCE {} (COMP-2 table) BY VALUE {} (BINARY-DOUBLE UNSIGNED)".format(p.split("*")[1], params[i + 1].split()[1]))
+            parts.append(
+                "BY REFERENCE {} (COMP-2 table) BY VALUE {} (BINARY-DOUBLE UNSIGNED)".format(
+                    p.split("*")[1], params[i + 1].split()[1]
+                )
+            )
             i += 1
         elif re.match(r"double \*(\w+)$", p):
             parts.append("BY REFERENCE {} (COMP-2)".format(p.split("*")[1]))
@@ -104,7 +117,11 @@ w(
     "You need GnuCOBOL 3 or later (`cobc`) and the C library. Build the C library in the "
     "repository, then build your program:\n"
 )
-w('```sh\ncargo build --release -p ricemath-paraxial-capi\ncobc -x -static -I cobol/copybooks -o myprogram myprogram.cob \\\n  -L target/release -l ricemath_paraxial_capi -Q "-Wl,-rpath,$PWD/target/release"\n```\n')
+w(
+    "```sh\ncargo build --release -p ricemath-paraxial-capi\n"
+    "cobc -x -static -I cobol/copybooks -o myprogram myprogram.cob \\\n"
+    '  -L target/release -l ricemath_paraxial_capi -Q "-Wl,-rpath,$PWD/target/release"\n```\n'
+)
 w(
     "Use `-static` so that `CALL` finds the C names at link time. Start a COBOL source file "
     "with `>>SOURCE FORMAT IS FREE` to use the copybooks as they are.\n"
@@ -189,7 +206,10 @@ w(
     "Rust library or another language page for them.\n"
 )
 w(not_line + "\n")
-w('The `double` functions below are all callable. The `_f32` functions with a `float` argument are not callable, as the section "How to call the functions" says.\n')
+w(
+    "The `double` functions below are all callable. The `_f32` functions with a `float` "
+    'argument are not callable, as the section "How to call the functions" says.\n'
+)
 w("## Functions\n")
 w(
     "Each section shows the COBOL call, then what the function does, its inputs with their "
