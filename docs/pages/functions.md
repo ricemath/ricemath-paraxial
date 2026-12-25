@@ -554,7 +554,7 @@ let (re, im) = hermite_gauss_amplitude(1, 0, 0.0005_f64, 0.0, 0.0, 1e-3, 1e-6, 1
 assert!(re.is_finite() && im.abs() < 1e-9 * re.abs());
 ```
 
-**Availability:** Rust only.
+**Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
 ### hermite_gauss_intensity
 
@@ -580,7 +580,7 @@ let i = hermite_gauss_intensity(0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0).unwrap
 assert!((i - 2.0 / core::f64::consts::PI / 1e-6).abs() < 1e-9 * i);
 ```
 
-**Availability:** Rust only.
+**Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
 ### laguerre_gauss_amplitude
 
@@ -606,7 +606,7 @@ let (re, im) = laguerre_gauss_amplitude(1, 2, 0.0005_f64, 0.3, 0.0, 1e-3, 1e-6, 
 assert!(re.is_finite() && im.is_finite());
 ```
 
-**Availability:** Rust only.
+**Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
 ### laguerre_gauss_intensity
 
@@ -632,7 +632,7 @@ let i = laguerre_gauss_intensity(0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0).unwra
 assert!((i - 2.0 / core::f64::consts::PI / 1e-6).abs() < 1e-9 * i);
 ```
 
-**Availability:** Rust only.
+**Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
 ### elliptical_gauss_amplitude
 
@@ -658,7 +658,7 @@ let (re, im) = elliptical_gauss_amplitude(0.0_f64, 0.0, 0.0, 1e-3, 2e-3, 0.0, 0.
 assert!(re > 0.0 && im.abs() < 1e-12 * re);
 ```
 
-**Availability:** Rust only.
+**Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
 ## Beams through systems
 
