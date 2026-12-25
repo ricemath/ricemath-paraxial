@@ -123,7 +123,3 @@ def then_gate(ctx: dict) -> None:
     assert "GATE GREEN" in ctx["gate"].strip().splitlines()[-1]
     assert "Go uncertainty coverage" in ctx["log"]
 
-
-# Step functions are used by pytest-bdd through the decorators above.
-STEPS = (given_real, when_runs, then_ok, given_copy, when_runs_copy, then_named, given_reasons,
-         when_checked, then_bad, given_files, when_read, then_gate)

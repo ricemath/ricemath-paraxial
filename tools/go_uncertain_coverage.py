@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ada_uncertain_coverage import c_functions  # noqa: E402  same header scan as the Ada tool
+from ada_uncertain_coverage import c_functions  # same header scan as the Ada tool
 
 # Functions that cannot have a Go uncertain form: name -> reason.
 # "Not written yet" is not a reason. Empty: every C form has a Go form.
