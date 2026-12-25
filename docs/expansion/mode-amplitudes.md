@@ -29,4 +29,4 @@ Left out, with the reason:
   rule over the inputs is not useful. A caller who needs it can use `gouy_phase_*_u` for the phase.
 - `_f32` names: the functions are generic over `f32` and `f64`.
 - No work memory argument: the recurrences keep two values, so nothing is allocated.
-- `capi/` and other languages: later tasks.
+- Languages with the five functions now: Rust, C, Go, Ada, WebAssembly and JavaScript, the Excel add-in, Excel XLL, Python, Perl, MATLAB and Octave, R, Fortran, COBOL, C#, and Java.

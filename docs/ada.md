@@ -10,7 +10,7 @@ For example, you have a lens with a focal length of 0.1 metres and an object 0.2
 The function `Thin_Lens_Image` tells you where the image forms and how big it is.
 Each function takes plain numbers and gives back a result or a clear error.
 
-The library has 42 functions in six packages. It works with `Float` and with `Long_Float`.
+The library has 42 functions in six packages, and five mode functions in the package `Modes`. It works with `Float` and with `Long_Float`.
 The batch functions and the cavity functions are in the Rust library only.
 Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, g_parameter, cavity_waist, mirror_spot_radii, gouy_phase_one_pass, round_trip_stability, round_trip_q, round_trip_gouy, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate, divergence_half_angle_u, divergence_half_angle_propagate, waist_from_beam_u, waist_from_beam_propagate, rayleigh_range_m2_u, rayleigh_range_m2_propagate, divergence_half_angle_m2_u, divergence_half_angle_m2_propagate, gouy_phase_hermite_gauss_u, gouy_phase_hermite_gauss_propagate, gouy_phase_laguerre_gauss_u, gouy_phase_laguerre_gauss_propagate, thick_lens_matrix_u, thick_lens_matrix_propagate, thick_lens_focal_length_u, thick_lens_focal_length_propagate, thin_lens_image_u, thin_lens_image_propagate, abbe_number_u, abbe_number_propagate, partial_dispersion_u, partial_dispersion_propagate, axial_colour_u, axial_colour_propagate, achromat_powers_u, achromat_powers_propagate, waist_after_system_u, waist_after_system_propagate, mode_matching_distances_u, mode_matching_distances_propagate, system_image_u, system_image_propagate, cardinal_points_u, cardinal_points_propagate, matrix_from_cardinal_u, matrix_from_cardinal_propagate, g_parameter_u, g_parameter_propagate, gouy_phase_one_pass_u, gouy_phase_one_pass_propagate, cavity_waist_u, cavity_waist_propagate, mirror_spot_radii_u, mirror_spot_radii_propagate, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_refract_u, real_refract_propagate, compose_u, compose_propagate, determinant_u, determinant_propagate, matrix_power_u, matrix_power_propagate, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, mode_overlap_propagate, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
 
@@ -55,7 +55,7 @@ The functions raise no exception for a bad input.
 
 ## Example
 
-The program in `ada/examples/paraxial_example.adb` uses five functions and one error case.
+The program in `ada/examples/paraxial_example.adb` uses six functions and one error case.
 The function `Report` of the package `Paraxial_Example` gives the output.
 A test of the repository keeps the code and the output below equal to these files.
 
@@ -64,18 +64,22 @@ A test of the repository keeps the code and the output below equal to these file
 with Ada.Characters.Latin_1;
 with Ada.Long_Float_Text_IO;
 with Ada.Strings.Fixed;
-with Ricemath_Paraxial;          use Ricemath_Paraxial;
+with Ricemath_Paraxial; use Ricemath_Paraxial;
 with Ricemath_Paraxial.Beam;
 with Ricemath_Paraxial.Gaussian;
 with Ricemath_Paraxial.Lens;
 with Ricemath_Paraxial.Matrix;
+with Ricemath_Paraxial.Modes;
 
-package body Paraxial_Example with SPARK_Mode => Off is
+package body Paraxial_Example
+  with SPARK_Mode => Off
+is
    package T renames Double;
    package Lens is new Ricemath_Paraxial.Lens (Long_Float, T);
    package Gauss is new Ricemath_Paraxial.Gaussian (Long_Float, T);
    package Beam is new Ricemath_Paraxial.Beam (Long_Float, T);
    package Matrix is new Ricemath_Paraxial.Matrix (Long_Float, T);
+   package Modes is new Ricemath_Paraxial.Modes (Long_Float, T);
 
    function Num (Item : Long_Float) return String;
    function Num (Item : Long_Float) return String is
@@ -95,14 +99,34 @@ package body Paraxial_Example with SPARK_Mode => Off is
         Matrix.Thin_Lens (-0.1);
       Q       : constant Beam.Complex_Results.Result :=
         Beam.Transform_Q ((1.0, 0.0, -10.0, 1.0), (0.0, 1.0));
+      Mode    : constant Modes.Complex_Results.Result :=
+        Modes.Hermite_Gauss_Amplitude
+          (1, 0, 0.0005, 0.0, 0.0, 0.001, 0.000_001, 1.0);
       Bad     : constant Matrix.Matrix_Results.Result :=
         Matrix.Propagation (T.NaN);
       Text    : constant String :=
-        "image distance: " & Num (Image.Value.Distance) & LF
-        & "magnification: " & Num (Image.Value.Magnification) & LF
-        & "rayleigh range: " & Num (Range_Z.Value) & LF
-        & "thin lens C: " & Num (Mirror.Value.C) & LF
-        & "q: " & Num (Q.Value.Re) & " " & Num (Q.Value.Im) & LF;
+        "image distance: "
+        & Num (Image.Value.Distance)
+        & LF
+        & "magnification: "
+        & Num (Image.Value.Magnification)
+        & LF
+        & "rayleigh range: "
+        & Num (Range_Z.Value)
+        & LF
+        & "thin lens C: "
+        & Num (Mirror.Value.C)
+        & LF
+        & "q: "
+        & Num (Q.Value.Re)
+        & " "
+        & Num (Q.Value.Im)
+        & LF
+        & "mode field: "
+        & Num (Mode.Value.Re)
+        & " "
+        & Num (Mode.Value.Im)
+        & LF;
    begin
       if Bad.Success then
          return Text & "no error" & LF;
@@ -119,6 +143,7 @@ magnification: -1.0000
 rayleigh range: 3.1416
 thin lens C: 10.0000
 q: -0.0990 0.0099
+mode field: 621.3931 0.0000
 error: invalid input distance: must be finite
 ```
 
@@ -919,6 +944,50 @@ R : constant Lens.Power_Results.Result := Lens.Achromat_Powers
 R : constant Lens.Scalar_Results.Result := Lens.Secondary_Spectrum
   (0.1, 0.30, 64.0, 0.28, 36.0);
 ```
+
+## Laser modes
+
+The package `Ricemath_Paraxial.Modes` has the five functions below. Each is a generic package over `Real` and `Types`, like the other packages. A field is a `Types.Complex` record with `Re` and `Im`. The field has the unit 1 per length and the total power over a plane is 1. The time factor is exp(-i k z) with the plane wave left out, so the Gouy phase is plus. Each function checks its inputs first and gives `Invalid_Input` with the input name, or `No_Value` when the result is not finite. The orders are `Interfaces.Unsigned_32` (`Interfaces.Integer_32` for `L` of a Laguerre-Gauss mode) and at most `Max_Order` = 10000. The inputs `Waist_Radius`, `Wavelength` and `Index` are finite and above 0. The calls are checked against the reference file `tests/data/modes.tsv` in the test suite. The example above calls `Hermite_Gauss_Amplitude`.
+
+### Hermite_Gauss_Amplitude
+
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
+
+**Ada call:** `function Hermite_Gauss_Amplitude (L, M : Interfaces.Unsigned_32; X, Y, Z, Waist_Radius, Wavelength, Index : Real) return Complex_Results.Result;`
+
+**Result:** The real and imaginary part, in 1 per length unit.
+
+### Hermite_Gauss_Intensity
+
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
+
+**Ada call:** `function Hermite_Gauss_Intensity (L, M : Interfaces.Unsigned_32; X, Y, Z, Waist_Radius, Wavelength, Index : Real) return Scalar_Results.Result;`
+
+**Result:** The intensity, in 1 per length unit squared.
+
+### Laguerre_Gauss_Amplitude
+
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
+
+**Ada call:** `function Laguerre_Gauss_Amplitude (P : Interfaces.Unsigned_32; L : Interfaces.Integer_32; R, Phi, Z, Waist_Radius, Wavelength, Index : Real) return Complex_Results.Result;`
+
+**Result:** The real and imaginary part, in 1 per length unit.
+
+### Laguerre_Gauss_Intensity
+
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
+
+**Ada call:** `function Laguerre_Gauss_Intensity (P : Interfaces.Unsigned_32; L : Interfaces.Integer_32; R, Phi, Z, Waist_Radius, Wavelength, Index : Real) return Scalar_Results.Result;`
+
+**Result:** The intensity, in 1 per length unit squared.
+
+### Elliptical_Gauss_Amplitude
+
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
+
+**Ada call:** `function Elliptical_Gauss_Amplitude (X, Y, Z, Waist_X, Waist_Y, Z0_X, Z0_Y, Wavelength, Index : Real) return Complex_Results.Result;`
+
+**Result:** The real and imaginary part, in 1 per length unit. `Z0_X` and `Z0_Y` are the focus positions and are finite.
 
 ## Focal, principal and nodal points
 

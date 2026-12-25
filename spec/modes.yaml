@@ -18,7 +18,7 @@ citations:
   - source: "Wikipedia, article Gaussian beam, sections Hermite-Gaussian modes and Laguerre-Gaussian modes, read on 2026-12-24"
     locator: "sections Hermite-Gaussian modes and Laguerre-Gaussian modes"
     read: via
-    via: "task PARAXIAL-MODE-AMPLITUDES-RS (the equations are in the task text)"
+    via: "the text that asked for this function (the equations are in that text)"
   - source: "mpmath (BSD-3-Clause)"
     locator: "route O of tools/oracle/gen_modes.py; documentation only"
     read: none

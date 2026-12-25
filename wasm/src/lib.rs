@@ -458,7 +458,7 @@ mod tests {
     #[test]
     fn core_errors_give_the_c_code_and_field() {
         // beam, cardinal, cavity, gaussian: (function, arguments, code, field)
-        let cases: [(u32, &[f64], i32, &[u8]); 7] = [
+        let cases: [(u32, &[f64], i32, &[u8]); 9] = [
             (1, &[0.0], 257, b"focal_length"),
             (36, &[0.0, 1.6, 1.4], 257, b"index_d"),
             (48, &[0.5, 0.0], 257, b"lens_index"),
@@ -466,6 +466,8 @@ mod tests {
             (28, &[5.0, 0.01, 0.02, 0.0, 1.0], 1025, b"index_in"),
             (15, &[-1.0, 2.0], 257, b"length"),
             (7, &[0.0, 5e-7, 1.0], 257, b"waist_radius"),
+            (49, &[10001.0, 0.0, 0.0, 0.0, 0.0, 1e-3, 1e-6, 1.0], 257, b"l"),
+            (51, &[0.0, 0.0, -1.0, 0.0, 0.0, 1e-3, 1e-6, 1.0], 769, b"r"),
         ];
         for (function, args, code, name) in cases {
             set_args(args);
@@ -479,7 +481,7 @@ mod tests {
 
     #[test]
     fn a_wrong_call_gives_100_and_no_result() {
-        for (function, args) in [(7_u32, vec![1.0]), (999, vec![1.0, 2.0, 3.0]), (54, vec![]), (36, vec![]), (0, vec![1.0, 2.0]), (24, vec![1.0; 5]), (45, vec![2.0, 1.0]), (42, vec![1.0, 0.0, 0.0, 1.0, -1.0]), (34, vec![1.0, 1.0, -1.0, 0.0])] {
+        for (function, args) in [(7_u32, vec![1.0]), (999, vec![1.0, 2.0, 3.0]), (54, vec![]), (49, vec![1.0]), (36, vec![]), (0, vec![1.0, 2.0]), (24, vec![1.0; 5]), (45, vec![2.0, 1.0]), (42, vec![1.0, 0.0, 0.0, 1.0, -1.0]), (34, vec![1.0, 1.0, -1.0, 0.0]), (49, vec![-1.0, 0.0, 0.0, 0.0, 0.0, 1e-3, 1e-6, 1.0])] {
             set_args(&args);
             assert_eq!(rm_paraxial_wasm_call(function), RM_PARAXIAL_WASM_BAD_CALL);
             assert_eq!(rm_paraxial_wasm_call_f32(function), RM_PARAXIAL_WASM_BAD_CALL);
