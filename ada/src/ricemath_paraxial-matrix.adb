@@ -429,4 +429,34 @@ is
            Corr,
            (others => <>));
    end Determinant;
+
+   function Grin_Medium
+     (Length, Gradient : U.Measured;
+      Corr             : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output
+   is
+      In_2  : constant U.Measured_Array := [Length, Gradient];
+      Names : constant String := "length,gradient";
+      L     : constant Real := Length.Value;
+      G     : constant Real := Gradient.Value;
+      Z     : constant Real := G * L;
+      Sn    : constant Real := From_F64 (LF.Sin (To_F64 (Z)));
+      Cs    : constant Real := From_F64 (LF.Cos (To_F64 (Z)));
+      Db    : constant Real :=
+        (if abs Z < 1.0E-3
+         then L * L * Z * (-1.0 / 3.0 + Z * Z / 30.0)
+         else (Z * Cs - Sn) / (G * G));
+   begin
+      U.Check_Inputs (In_2, Names, Corr);
+      return
+        U.Make_Matrix
+          (Plain (Grin_Medium (L, G)),
+           [-G * Sn, -L * Sn],
+           [Cs, Db],
+           [-G * G * Cs, -Sn - Z * Cs],
+           [-G * Sn, -L * Sn],
+           In_2,
+           Corr,
+           U.Limit_Note (In_2, Names, "np"));
+   end Grin_Medium;
 end Ricemath_Paraxial.Matrix;
