@@ -240,6 +240,12 @@ Each name in the table links to its section.
 | [`ThinLensImagePropagate`](#thinlensimagepropagate) | Gives the image of a thin lens of `ThinLensImage` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 | [`SecondarySpectrumU`](#secondaryspectrumu) | Gives the secondary spectrum of `SecondarySpectrum` with the uncertainty of each input. |
 | [`SecondarySpectrumPropagate`](#secondaryspectrumpropagate) | Gives the secondary spectrum of `SecondarySpectrum` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`SystemImageU`](#systemimageu) | Gives the image distance and magnification of a system of `SystemImage` with the uncertainty of each input. |
+| [`SystemImagePropagate`](#systemimagepropagate) | Gives the image distance and magnification of a system of `SystemImage` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`CardinalPointsU`](#cardinalpointsu) | Gives the seven cardinal quantities of a system of `CardinalPoints` with the uncertainty of each input. |
+| [`CardinalPointsPropagate`](#cardinalpointspropagate) | Gives the seven cardinal quantities of a system of `CardinalPoints` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`MatrixFromCardinalU`](#matrixfromcardinalu) | Gives the ray matrix of a system from its power and principal points of `MatrixFromCardinal` with the uncertainty of each input. |
+| [`MatrixFromCardinalPropagate`](#matrixfromcardinalpropagate) | Gives the ray matrix of a system from its power and principal points of `MatrixFromCardinal` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 | [`MirrorSpotRadiiU`](#mirrorspotradiiu) | Gives the spot radii on the two mirrors of `MirrorSpotRadii` with the uncertainty of each input. |
 | [`MirrorSpotRadiiPropagate`](#mirrorspotradiipropagate) | Gives the spot radii on the two mirrors of `MirrorSpotRadii` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 | [`ModeMatchingDistancesU`](#modematchingdistancesu) | Gives the lens distances for mode matching of `ModeMatchingDistances` with the uncertainty of each input. |
@@ -4735,5 +4741,203 @@ See the [Go build guide](https://github.com/ricemath/ricemath-paraxial/blob/main
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
+
+### `SystemImageU`
+
+**In plain words:** The uncertain form of [`system_image`](#system_image); it gives the image distance and magnification of a system and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func SystemImageU[T Float](m paraxial.MeasuredMatrix[T], objectDistance Measured[T]) (ImageResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m`, `objectDistance` | `Measured[T]` | as `SystemImage` | the inputs of `SystemImage`, each with a standard deviation | As `SystemImage`. |
+
+**Result:** `ImageResult[T]`, then an `error`. Each value is the result of `SystemImage`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `SystemImage` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.SystemImageU(paraxial.MeasuredMatrix[float64]{A: paraxial.Measured[float64]{Value: 1, StdDev: 0}, B: paraxial.Measured[float64]{Value: 0, StdDev: 0}, C: paraxial.Measured[float64]{Value: -2, StdDev: 0}, D: paraxial.Measured[float64]{Value: 1, StdDev: 0}}, paraxial.Measured[float64]{Value: 1, StdDev: 0.01})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Distance.Value, r.Distance.StdDev)
+```
+
+```text
+1 0.01
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `SystemImagePropagate`
+
+**In plain words:** The uncertain form of [`system_image`](#system_image); it gives the image distance and magnification of a system and and the full gradient its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func SystemImagePropagate[T Float](values, stdDevs []T, corr [][]T) (ImageResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `SystemImage` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `ImageResult[T]`, then an `error`. Each value is the result of `SystemImage`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `SystemImage` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.SystemImagePropagate([]float64{1, 0, -2, 1, 1}, []float64{0, 0, 0, 0, 0.01}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Distance.Value, r.Distance.StdDev)
+```
+
+```text
+1 0.01
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `CardinalPointsU`
+
+**In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the seven cardinal quantities of a system and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func CardinalPointsU[T Float](m MeasuredMatrix[T], indexIn, indexOut Measured[T]) (CardinalPointsResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m`, `indexIn`, `indexOut` | `Measured[T]` | as `CardinalPoints` | the inputs of `CardinalPoints`, each with a standard deviation | As `CardinalPoints`. |
+
+**Result:** `CardinalPointsResult[T]`, then an `error`. Each value is the result of `CardinalPoints`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `CardinalPoints` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.CardinalPointsU(paraxial.MeasuredMatrix[float64]{A: paraxial.Measured[float64]{Value: 1, StdDev: 0}, B: paraxial.Measured[float64]{Value: 0, StdDev: 0}, C: paraxial.Measured[float64]{Value: -2, StdDev: 0.02}, D: paraxial.Measured[float64]{Value: 1, StdDev: 0}}, paraxial.Measured[float64]{Value: 1, StdDev: 0}, paraxial.Measured[float64]{Value: 1, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Power.Value, r.Power.StdDev)
+```
+
+```text
+2 0.02
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `CardinalPointsPropagate`
+
+**In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the seven cardinal quantities of a system and and the full gradient its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func CardinalPointsPropagate[T Float](values, stdDevs []T, corr [][]T) (CardinalPointsResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `CardinalPoints` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `CardinalPointsResult[T]`, then an `error`. Each value is the result of `CardinalPoints`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `CardinalPoints` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.CardinalPointsPropagate([]float64{1, 0, -2, 1, 1, 1}, []float64{0, 0, 0.02, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Power.Value, r.Power.StdDev)
+```
+
+```text
+2 0.02
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `MatrixFromCardinalU`
+
+**In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the ray matrix of a system from its power and principal points and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func MatrixFromCardinalU[T Float](power, frontPrincipalPoint, backPrincipalPoint, indexIn, indexOut Measured[T]) (MatrixResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `power`, `frontPrincipalPoint`, `backPrincipalPoint`, `indexIn`, `indexOut` | `Measured[T]` | as `MatrixFromCardinal` | the inputs of `MatrixFromCardinal`, each with a standard deviation | As `MatrixFromCardinal`. |
+
+**Result:** `MatrixResult[T]`, then an `error`. Each value is the result of `MatrixFromCardinal`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `MatrixFromCardinal` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.MatrixFromCardinalU(paraxial.Measured[float64]{Value: 2, StdDev: 0.02}, paraxial.Measured[float64]{Value: 0, StdDev: 0}, paraxial.Measured[float64]{Value: 0, StdDev: 0}, paraxial.Measured[float64]{Value: 1, StdDev: 0}, paraxial.Measured[float64]{Value: 1, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.C.Value, r.C.StdDev)
+```
+
+```text
+-2 0.02
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `MatrixFromCardinalPropagate`
+
+**In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the ray matrix of a system from its power and principal points and and the full gradient its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func MatrixFromCardinalPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `MatrixFromCardinal` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `MatrixResult[T]`, then an `error`. Each value is the result of `MatrixFromCardinal`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `MatrixFromCardinal` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.MatrixFromCardinalPropagate([]float64{2, 0, 0, 1, 1}, []float64{0.02, 0, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.C.Value, r.C.StdDev)
+```
+
+```text
+-2 0.02
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
 
 <!-- user-page -->

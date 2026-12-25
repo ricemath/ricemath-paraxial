@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Go: add the `U` and `Propagate` forms of `SystemImage`, `CardinalPoints` and `MatrixFromCardinal` (part 2, continued). Still missing, to finish in a next task: `ModeOverlap`, `RealRefract`, `RoundTripGouy`, `RoundTripQ`, `RoundTripStability`, `StopShiftSeidel`, `SurfaceSeidel`, `ThinLensSeidel`, `TransformQ`, `WaistAfterSystem`.
 - COBOL: add the `-U` entries for the second half (23) of the functions with an uncertain form (all 47 now have one), with call inputs and tests in `cobol/tests/uncertain.cob`.
 - Go: add the `U` and `Propagate` forms of `AbbeNumber`, `AchromatPowers`, `AxialColour`, `BestFormShape`, `CavityWaist`, `CurvedInterface`, `CurvedMirror`, `GParameter`, `GouyPhaseOnePass`, `GrinMedium`, `Compose`, `Determinant`, `MirrorSpotRadii`, `ModeMatchingDistances` and `PartialDispersion`. Not yet: `CardinalPoints`, `MatrixFromCardinal`, `MatrixPower`, `ModeOverlap`.
 - COBOL: add the `-U` entries for the first half (24) of the functions with an uncertain form: a copybook `RMPU<NAME>` and a call of the C `_propagate` function for each, tests against `tests/data/uncertain_reference.tsv`, and the list of the other 24 functions in `docs/uncertainty-scope.md`. Plain calls do not change.
