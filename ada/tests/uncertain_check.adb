@@ -229,10 +229,14 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          function Mz (V : Real; S : Real := 0.0) return LE.U.Measured
          is (LE.U.Measured'(V, (if S = 0.0 then 0.01 * abs V else S)));
          Abbe : constant LE.U.Output :=
-           LE.Abbe_Number (Mz (1.5168), Mz (1.5224), Mz (1.5143));
+           LE.Abbe_Number
+             (Mz (1.5168, 5.0E-4), Mz (1.5224, 5.0E-4), Mz (1.5143, 5.0E-4));
          Part : constant LE.U.Output :=
            LE.Partial_Dispersion
-             (Mz (1.52), Mz (1.51), Mz (1.5224), Mz (1.5143));
+             (Mz (1.52, 5.0E-4),
+              Mz (1.51, 5.0E-4),
+              Mz (1.5224, 5.0E-4),
+              Mz (1.5143, 5.0E-4));
          Axi  : constant LE.U.Output := LE.Axial_Colour (Mz (0.1), Mz (64.0));
          Sec  : constant LE.U.Output :=
            LE.Secondary_Spectrum
@@ -260,20 +264,18 @@ procedure Uncertain_Check with SPARK_Mode => Off is
             = Pl (LE.Secondary_Spectrum (0.1, 0.55, 64.0, 0.57, 36.0)),
             "secondary bits");
          Expect
-           (abs
-              (Abbe.Gradient (2)
-               - (Pl (LE.Abbe_Number (1.5168, 1.5224 + H, 1.5143))
-                  - Pl (LE.Abbe_Number (1.5168, 1.5224 - H, 1.5143)))
-                 / (2.0 * H))
+           (abs (Abbe.Gradient (2)
+                 - (Pl (LE.Abbe_Number (1.5168, 1.5224 + H, 1.5143))
+                    - Pl (LE.Abbe_Number (1.5168, 1.5224 - H, 1.5143)))
+                   / (2.0 * H))
             <= 1.0E-3 * abs Abbe.Gradient (2),
             "abbe gradient");
          Expect
-           (abs
-              (Sec.Gradient (3)
-               - (Pl (LE.Secondary_Spectrum (0.1, 0.55, 64.01, 0.57, 36.0))
-                  - Pl
-                      (LE.Secondary_Spectrum (0.1, 0.55, 63.99, 0.57, 36.0)))
-                 / 0.02)
+           (abs (Sec.Gradient (3)
+                 - (Pl (LE.Secondary_Spectrum (0.1, 0.55, 64.01, 0.57, 36.0))
+                    - Pl
+                        (LE.Secondary_Spectrum (0.1, 0.55, 63.99, 0.57, 36.0)))
+                   / 0.02)
             <= 1.0E-3 * abs Sec.Gradient (3),
             "secondary gradient");
          Expect (Part.Gradient'Length = 4, "partial gradient size");
@@ -286,10 +288,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          R (3, 2) := 1.0;
          Cor :=
            LE.Abbe_Number
-             (Mz (1.5168, 0.001),
-              Mz (1.5224, 0.001),
-              Mz (1.5143, 0.001),
-              R);
+             (Mz (1.5168, 0.001), Mz (1.5224, 0.001), Mz (1.5143, 0.001), R);
          Expect (Cor.Std_Dev /= Ind.Std_Dev, "correlation changes variance");
       end Lens_Forms;
 

@@ -230,8 +230,7 @@ is
 
    function Axial_Colour
      (Focal_Length, Abbe : U.Measured;
-      Corr               : U.Correlation := U.No_Correlation)
-      return U.Output
+      Corr               : U.Correlation := U.No_Correlation) return U.Output
    is
       In_2  : constant U.Measured_Array := [Focal_Length, Abbe];
       Names : constant String := "focal_length,abbe";

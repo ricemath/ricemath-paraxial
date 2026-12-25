@@ -140,7 +140,8 @@ is
          then Zero
          else Corr (Corr'First (1) + I - 1, Corr'First (2) + J - 1));
       V : constant Real :=
-        A.Std_Dev * A.Std_Dev
+        A.Std_Dev
+        * A.Std_Dev
         + B.Std_Dev * B.Std_Dev
         - Two * R * A.Std_Dev * B.Std_Dev;
    begin

@@ -65,8 +65,7 @@ package Ricemath_Paraxial.Lens with SPARK_Mode => Off is
         U.No_Correlation) return U.Output;
    function Axial_Colour
      (Focal_Length, Abbe : U.Measured;
-      Corr               : U.Correlation := U.No_Correlation)
-      return U.Output;
+      Corr               : U.Correlation := U.No_Correlation) return U.Output;
    function Secondary_Spectrum
      (Focal_Length, Partial_1, Abbe_1, Partial_2, Abbe_2 : U.Measured;
       Corr                                               : U.Correlation :=
