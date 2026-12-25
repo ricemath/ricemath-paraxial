@@ -142,6 +142,17 @@ type(rm_paraxial_error_detail), intent(out), optional :: detail
 
 **It fails when:** `focal_length` is 0, NaN or infinite.
 
+**Example:** a thin lens with a focal length of 0.1 metres. Entry C is minus one divided by the focal length.
+
+```fortran
+use ricemath_paraxial
+type(rm_paraxial_ray_matrix) :: m
+integer(c_int32_t) :: status
+call thin_lens(0.1_c_double, m, status)
+print *, status, m%a, m%b, m%c, m%d
+! Output: 0  1.0  0.0  -10.0  1.0
+```
+
 ### `curved_mirror`
 
 **In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
