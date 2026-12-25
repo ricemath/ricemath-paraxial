@@ -8,3 +8,4 @@ docs/spec/readme done; running full cargo test + lint checks
 - 2026-12-25T01:28:14Z launcher: no commit for 64 s; 751 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, PROVENANCE.md, README.md, docs/expansion/mode-amplitudes.md, docs/pages/functions.md, docs/worker-notes/demand-3d70f8b055124ac09dfa0b5ff8b7ed9e.md, spec/modes.yaml, src/lib.rs, src/modes.rs, tests/data/modes.tsv, tests/modes.rs.
 full cargo test: only plain_api_unchanged fails; fixing
 plain_api pins + scope rows added; commit; final checks (full tests, clippy, no_std, rustdoc, gate availability)
+- 2026-12-25T01:31:30Z launcher: no commit for 63 s; 947 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, PROVENANCE.md, README.md, docs/expansion/mode-amplitudes.md, docs/pages/functions.md, docs/uncertainty-scope.md, docs/worker-notes/demand-3d70f8b055124ac09dfa0b5ff8b7ed9e.md, spec/modes.yaml, src/lib.rs, src/modes.rs, tests/data/modes.tsv.
