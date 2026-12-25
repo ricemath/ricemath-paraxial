@@ -159,6 +159,7 @@ Use metres for lengths and radians for angles. You can use another length unit i
 | [`ricemath.paraxial.round_trip_gouy()`](#round_trip_gouy) | Gives the Gouy phase of one round trip in a cavity. |
 | [`ricemath.paraxial.mode_matching_distances()`](#mode_matching_distances) | Gives the two distances of a lens that match one beam waist to another. |
 | [`ricemath.paraxial.achromat_powers()`](#achromat_powers) | Gives the two powers of a thin lens pair that has no colour error. |
+| [`ricemath.paraxial.system_seidel()`](#system_seidel) | Adds the five Seidel sums of all surfaces of an optical system. |
 | [`ricemath.paraxial.hermite_gauss_amplitude()`](#hermite_gauss_amplitude) | Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles. |
 | [`ricemath.paraxial.hermite_gauss_intensity()`](#hermite_gauss_intensity) | Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile. |
 | [`ricemath.paraxial.laguerre_gauss_amplitude()`](#laguerre_gauss_amplitude) | Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point. |
@@ -1088,6 +1089,39 @@ achromat_powers out_power_2: -10
 ```
 
 - **Method:** The powers share the total power in the ratio of the two Abbe numbers.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `system_seidel`
+
+**In plain words:** Adds the five Seidel sums of all surfaces of an optical system. Use it to see the image errors of a whole system.
+
+- **Call:** `ricemath.paraxial.system_seidel(curvatures, indices, gaps, marginal, chief)`. With two outputs, `[result, err] = ricemath.paraxial.system_seidel(curvatures, indices, gaps, marginal, chief)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `curvatures` | `double` or `single` vector | 1 per your length unit | curvature of each surface. | Finite. |
+| `indices` | `double` or `single` vector | none | refractive index of each space, one more than the surfaces. | Finite and above 0. |
+| `gaps` | `double` or `single` vector | your length unit | distance between two surfaces, one less than the surfaces. | Finite. |
+| `marginal` | struct | none | struct with `height` and `slope` of the marginal ray. | Finite. |
+| `chief` | struct | none | struct with `height` and `slope` of the chief ray. | Finite. |
+
+- **Result:** a struct with the scalar fields `spherical`, `coma`, `astigmatism`, `petzval` and `distortion`.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: A list has the wrong length or an input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.system_seidel([0.1, -0.1], [1, 1.5, 1], [0.01], struct('height', 1, 'slope', 0), struct('height', 0, 'slope', 0.1));
+fprintf('system_seidel spherical: %.12g\n', r.spherical);
+fprintf('system_seidel petzval: %.12g\n', r.petzval);
+```
+```text
+system_seidel spherical: 0.00333007534238
+system_seidel petzval: 0.000666666666667
+```
+
+- **Method:** The sum of the Seidel terms of each surface for the two rays.
 - **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
 
 ### `hermite_gauss_amplitude`
