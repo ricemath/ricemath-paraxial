@@ -6,6 +6,18 @@ module uncertain_forms_dispatch
   use ricemath_paraxial_uncertain
   use ricemath_paraxial_uncertain_forms
   implicit none
+  character(len=32), parameter :: function_names(43) = [character(len=32) :: 'propagation', &
+          'thin_lens', 'curved_mirror', 'curved_interface', 'grin_medium', 'real_transfer', &
+          'real_refract', 'divergence_half_angle', 'waist_from_beam', 'rayleigh_range_m2', &
+          'divergence_half_angle_m2', 'gouy_phase_hermite_gauss', 'gouy_phase_laguerre_gauss', &
+          'waist_after_system', 'mode_matching_distances', 'system_image', 'cardinal_points', &
+          'matrix_from_cardinal', 'g_parameter', 'gouy_phase_one_pass', 'cavity_waist', &
+          'mirror_spot_radii', 'thick_lens_matrix', 'thick_lens_focal_length', &
+          'thin_lens_image', 'abbe_number', 'partial_dispersion', 'axial_colour', &
+          'achromat_powers', 'secondary_spectrum', 'surface_seidel', 'stop_shift_seidel', &
+          'thin_lens_seidel', 'best_form_shape', 'compose', 'trace_ray', 'determinant', &
+          'matrix_power', 'transform_q', 'mode_overlap', 'round_trip_q', 'round_trip_gouy', &
+          'round_trip_stability']
 contains
   subroutine call_measured(fname, x, nx, y, ny, names, status, known, bad_std)
     character(len=*), intent(in) :: fname

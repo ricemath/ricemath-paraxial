@@ -244,6 +244,7 @@ def emit_dispatch(funcs):
     w("  use ricemath_paraxial_uncertain")
     w("  use ricemath_paraxial_uncertain_forms")
     w("  implicit none")
+    w(wrap("  character(len=32), parameter :: function_names(%d) = [character(len=32) :: " % len(funcs), ["'" + f["name"] + "'" for f in funcs], "]", indent="      "))
     w("contains")
     w("  subroutine call_measured(fname, x, nx, y, ny, names, status, known, bad_std)")
     w("    character(len=*), intent(in) :: fname")
