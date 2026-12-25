@@ -5,7 +5,7 @@ use core::panic::AssertUnwindSafe;
 
 use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyBytes, PyMemoryView, PyTuple};
+use pyo3::types::{PyBytes, PyDict, PyDictMethods, PyMemoryView, PyTuple};
 use ricemath_paraxial::{CardinalPoints, Complex, Error, Image, Ray, RayMatrix, SeidelSums, Waist};
 
 use crate::{PANIC, classes, detail_error, to_pyerr};
@@ -294,9 +294,8 @@ mod modes {
         modes::laguerre_gauss_amplitude(p, l, r, phi, z, w, wl, n).map(|(re, im)| Complex { re, im })
     }
     /// `elliptical_gauss_amplitude` with a `Complex` result.
-    #[expect(clippy::too_many_arguments, reason = "the function takes the nine numbers of the beam")]
-    pub(super) fn elliptical_gauss_amplitude<T: Float>(x: T, y: T, z: T, wx: T, wy: T, zx: T, zy: T, wl: T, n: T) -> Result<Complex<T>, Error> {
-        modes::elliptical_gauss_amplitude(x, y, z, wx, wy, zx, zy, wl, n).map(|(re, im)| Complex { re, im })
+    pub(super) fn elliptical_gauss_amplitude<T: Float>(a: [T; 9]) -> Result<Complex<T>, Error> {
+        modes::elliptical_gauss_amplitude(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]).map(|(re, im)| Complex { re, im })
     }
 }
 
@@ -313,6 +312,8 @@ macro_rules! mode_functions {
                 module.add_function(wrap_pyfunction!($f64, module)?)?;
                 module.add_function(wrap_pyfunction!($f32, module)?)?;
             )*
+            module.add_function(wrap_pyfunction!(elliptical_gauss_amplitude, module)?)?;
+            module.add_function(wrap_pyfunction!(elliptical_gauss_amplitude_f32, module)?)?;
             Ok(())
         }
     };
@@ -336,9 +337,59 @@ mode_functions! {
     hermite_gauss_intensity, hermite_gauss_intensity_f32, hermite_gauss_intensity, (l, m, x, y, z, waist_radius, wavelength, index);
     laguerre_gauss_amplitude, laguerre_gauss_amplitude_f32, laguerre_gauss_amplitude, (p, l, r, phi, z, waist_radius, wavelength, index);
     laguerre_gauss_intensity, laguerre_gauss_intensity_f32, laguerre_gauss_intensity, (p, l, r, phi, z, waist_radius, wavelength, index);
-    #[expect(clippy::too_many_arguments, reason = "the C export takes the nine numbers of the beam")]
-    elliptical_gauss_amplitude, elliptical_gauss_amplitude_f32, elliptical_gauss_amplitude, (x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index);
 }
+
+/// The names of the nine arguments of `elliptical_gauss_amplitude`.
+const ELLIPTICAL_NAMES: [&str; 9] = ["x", "y", "z", "waist_x", "waist_y", "z0_x", "z0_y", "wavelength", "index"];
+
+/// Bind the nine arguments of `elliptical_gauss_amplitude` by position or by name, as Python does.
+fn bind_elliptical<'py>(args: &Bound<'py, PyTuple>, kwargs: Option<&Bound<'py, PyDict>>) -> PyResult<Vec<Bound<'py, PyAny>>> {
+    let name = "elliptical_gauss_amplitude";
+    if args.len() > ELLIPTICAL_NAMES.len() {
+        return Err(PyTypeError::new_err(format!("{name}() takes {} positional arguments but {} were given", ELLIPTICAL_NAMES.len(), args.len())));
+    }
+    let mut bound = Vec::with_capacity(ELLIPTICAL_NAMES.len());
+    for (i, key) in ELLIPTICAL_NAMES.iter().enumerate() {
+        let named = match kwargs {
+            Some(k) => k.get_item(key)?,
+            None => None,
+        };
+        match (args.get_item(i).ok(), named) {
+            (Some(_), Some(_)) => return Err(PyTypeError::new_err(format!("{name}() got multiple values for argument '{key}'"))),
+            (Some(v), None) | (None, Some(v)) => bound.push(v),
+            (None, None) => return Err(PyTypeError::new_err(format!("{name}() missing required argument: '{key}'"))),
+        }
+    }
+    if let Some(k) = kwargs {
+        for key in k.keys() {
+            let key: String = key.extract()?;
+            if !ELLIPTICAL_NAMES.contains(&key.as_str()) {
+                return Err(PyTypeError::new_err(format!("{name}() got an unexpected keyword argument '{key}'")));
+            }
+        }
+    }
+    Ok(bound)
+}
+
+/// The f64 and f32 forms of `elliptical_gauss_amplitude`, which has nine arguments.
+macro_rules! elliptical_function {
+    ($name:ident, $t:ty) => {
+        #[doc = concat!("Call ", stringify!($name), "; lengths share units.")]
+        #[pyfunction]
+        #[pyo3(signature = (*args, **kwargs), text_signature = "(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)")]
+        fn $name(py: Python<'_>, args: &Bound<'_, PyTuple>, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Py<PyAny>> {
+            let bound = bind_elliptical(args, kwargs)?;
+            let list = bound.iter().map(Input::input).collect::<PyResult<Vec<$t>>>()?;
+            let values: [$t; 9] = list.try_into().map_err(|_| PyTypeError::new_err("nine numbers are needed"))?;
+            let result = run(py, move || modes::elliptical_gauss_amplitude::<$t>(values));
+            let mut names = ELLIPTICAL_NAMES.to_vec();
+            names.push("out");
+            finish(py, result, &names)
+        }
+    };
+}
+elliptical_function!(elliptical_gauss_amplitude, f64);
+elliptical_function!(elliptical_gauss_amplitude_f32, f32);
 
 /// The elements of `system_matrix`: a C-contiguous buffer of the float type (or of bytes), four
 /// values per matrix, through the buffer protocol; or else a sequence of ray matrices. The
