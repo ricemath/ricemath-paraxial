@@ -23,6 +23,9 @@ func part1Rows(name string, x, sd []float64, corr [][]float64) (map[string]Resul
 	case "mirror_spot_radii":
 		r, err := MirrorSpotRadiiPropagate(x, sd, corr)
 		return map[string]Result[float64]{"spot_1": r.Spot1, "spot_2": r.Spot2}, err
+	case "mode_matching_distances":
+		r, err := ModeMatchingDistancesPropagate(x, sd, corr)
+		return map[string]Result[float64]{"distance_in": r.DistanceIn, "distance_out": r.DistanceOut}, err
 	}
 	return nil, nil
 }
@@ -56,7 +59,7 @@ func TestReplayPart1UncertainReference(t *testing.T) {
 		}
 		count++
 	}
-	if count != 12 {
+	if count != 16 {
 		t.Fatalf("replayed %d rows", count)
 	}
 }
@@ -160,5 +163,43 @@ func TestPart1CavitySeamAndLimit(t *testing.T) {
 	gq, err := GParameterU(Measured[float64]{0.5, 0.01}, Exact(1.0))
 	if err != nil || math.Abs(gq.StdDev-0.01) > 1e-15 {
 		t.Fatalf("%v %v", gq, err)
+	}
+}
+
+func TestPart1MatrixElements(t *testing.T) {
+	m, err := CurvedMirrorU(Measured[float64]{0.5, 0.01})
+	w, _ := CurvedMirror(0.5)
+	if err != nil || m.C.Value != w.C || math.Abs(m.C.StdDev-0.02) > 1e-15 || m.A.StdDev != 0 {
+		t.Fatalf("%v %v", m, err)
+	}
+	i, err := CurvedInterfaceU(Measured[float64]{0.5, 0.01}, Exact(1.0), Measured[float64]{1.5, 0.01})
+	iw, _ := CurvedInterface(0.5, 1.0, 1.5)
+	if err != nil || i.D.Value != iw.D || i.C.StdDev <= 0 {
+		t.Fatalf("%v %v", i, err)
+	}
+	// grin gradient against a central difference, across the small-z seam.
+	for _, g := range []float64{0, 1e-4, 0.3} {
+		r, err := GrinMediumPropagate([]float64{0.7, g}, []float64{0.01, 0.01}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		h := 1e-6
+		hi, _ := GrinMedium(0.7, g+h)
+		lo, _ := GrinMedium(0.7, math.Max(g-h, 0))
+		den := g + h - math.Max(g-h, 0)
+		if math.Abs(r.B.Gradient[1]-(hi.B-lo.B)/den) > 1e-5 || math.Abs(r.C.Gradient[1]-(hi.C-lo.C)/den) > 1e-5 {
+			t.Fatalf("grin gradient at %v: %v %v", g, r.B.Gradient, (hi.B-lo.B)/den)
+		}
+	}
+	// mode matching at the edge of its range: focal length equals f0.
+	f0 := math.Pi * 1.0 * 0.001 * (0.002 / 1e-6)
+	e, err := ModeMatchingDistancesU(Exact(0.001), Exact(0.002), Measured[float64]{f0, 1e-3}, Exact(1e-6), Exact(1.0))
+	var ue *UnavailableError
+	if !errors.As(err, &ue) && (err != nil || (e.DistanceIn.Err == nil)) {
+		t.Fatalf("edge: %v %v", e, err)
+	}
+	n, err := ModeMatchingDistancesU(Exact(0.001), Exact(0.002), Measured[float64]{f0 + 1, 0.6}, Exact(1e-6), Exact(1.0))
+	if err != nil || n.DistanceIn.Warning == nil || n.DistanceIn.Warning.Input != "focal_length" {
+		t.Fatalf("near_limit: %v %v", n, err)
 	}
 }
