@@ -1292,6 +1292,8 @@ Use these calls when each input is a measured number with a standard deviation. 
 
 In Java, each function in this section is a method with the same name as the plain method, and it takes one `Measured` for each real input, in the order of the plain method. It gives a `Propagated`. Each `_propagate` call is the method `<name>Propagate` of `ParaxialUncertain`, for example `thinLensImagePropagate` for `thin_lens_image_propagate`. See the section "Numbers with an uncertainty" in [the Java page](https://github.com/ricemath/ricemath-paraxial/blob/main/java/README.md). Plain Java calls do not change.
 
+In Fortran, each function in this section has a second form under the plain name. It takes one `measured` for each real input, in the order of the plain procedure, and gives a `measured_result` (an array of them for a record result). Use the modules `ricemath_paraxial_uncertain` and `ricemath_paraxial_uncertain_forms`. Fortran has no single-precision form with an uncertainty. See the section "More functions with an uncertainty" in [the Fortran page](https://github.com/ricemath/ricemath-paraxial/blob/main/fortran/README.md).
+
 ### rayleigh_range_u
 
 **In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result and its standard deviation. Use it when the inputs are measured.
