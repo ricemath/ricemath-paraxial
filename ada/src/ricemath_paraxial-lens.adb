@@ -160,4 +160,130 @@ is
           else
             Value
               (Focal_Length * (Partial_1 - Partial_2) / (Abbe_1 - Abbe_2))));
+
+   --  Uncertain overloads. The value is the plain result, so the bits agree.
+   function Plain (R : Scalar_Results.Result) return Real;
+   function Plain (R : Scalar_Results.Result) return Real is
+   begin
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      return R.Value;
+   end Plain;
+
+   function Abbe_Number
+     (Index_D, Index_F, Index_C : U.Measured;
+      Corr                      : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      In_3  : constant U.Measured_Array := [Index_D, Index_F, Index_C];
+      Names : constant String := "index_d,index_f,index_c";
+      V     : Real;
+   begin
+      U.Check_Inputs (In_3, Names, Corr);
+      V := Plain (Abbe_Number (Index_D.Value, Index_F.Value, Index_C.Value));
+      U.Check_Pole (U.Difference (In_3, Corr, 2, 3), "index_f - index_c");
+      declare
+         D : constant Real := Index_F.Value - Index_C.Value;
+      begin
+         return
+           U.Make
+             (V,
+              [One / D, -V / D, V / D],
+              In_3,
+              Corr,
+              U.Limit_Note (In_3, Names, "ppp"));
+      end;
+   end Abbe_Number;
+
+   function Partial_Dispersion
+     (Index_Short, Index_Long, Index_F, Index_C : U.Measured;
+      Corr                                      : U.Correlation :=
+        U.No_Correlation) return U.Output
+   is
+      In_4  : constant U.Measured_Array :=
+        [Index_Short, Index_Long, Index_F, Index_C];
+      Names : constant String := "index_short,index_long,index_f,index_c";
+      V     : Real;
+   begin
+      U.Check_Inputs (In_4, Names, Corr);
+      V :=
+        Plain
+          (Partial_Dispersion
+             (Index_Short.Value,
+              Index_Long.Value,
+              Index_F.Value,
+              Index_C.Value));
+      U.Check_Pole (U.Difference (In_4, Corr, 3, 4), "index_f - index_c");
+      declare
+         D : constant Real := Index_F.Value - Index_C.Value;
+      begin
+         return
+           U.Make
+             (V,
+              [One / D, -One / D, -V / D, V / D],
+              In_4,
+              Corr,
+              U.Limit_Note (In_4, Names, "pppp"));
+      end;
+   end Partial_Dispersion;
+
+   function Axial_Colour
+     (Focal_Length, Abbe : U.Measured;
+      Corr               : U.Correlation := U.No_Correlation) return U.Output
+   is
+      In_2  : constant U.Measured_Array := [Focal_Length, Abbe];
+      Names : constant String := "focal_length,abbe";
+      V     : Real;
+   begin
+      U.Check_Inputs (In_2, Names, Corr);
+      V := Plain (Axial_Colour (Focal_Length.Value, Abbe.Value));
+      U.Check_Pole (Abbe, "abbe");
+      return
+        U.Make
+          (V,
+           [One / Abbe.Value, -V / Abbe.Value],
+           In_2,
+           Corr,
+           U.Limit_Note (In_2, Names, "nn"));
+   end Axial_Colour;
+
+   function Secondary_Spectrum
+     (Focal_Length, Partial_1, Abbe_1, Partial_2, Abbe_2 : U.Measured;
+      Corr                                               : U.Correlation :=
+        U.No_Correlation) return U.Output
+   is
+      In_5  : constant U.Measured_Array :=
+        [Focal_Length, Partial_1, Abbe_1, Partial_2, Abbe_2];
+      Names : constant String :=
+        "focal_length,partial_1,abbe_1,partial_2,abbe_2";
+      V     : Real;
+   begin
+      U.Check_Inputs (In_5, Names, Corr);
+      V :=
+        Plain
+          (Secondary_Spectrum
+             (Focal_Length.Value,
+              Partial_1.Value,
+              Abbe_1.Value,
+              Partial_2.Value,
+              Abbe_2.Value));
+      U.Check_Pole (U.Difference (In_5, Corr, 3, 5), "abbe_1 - abbe_2");
+      declare
+         Q : constant Real := Abbe_1.Value - Abbe_2.Value;
+         F : constant Real := Focal_Length.Value;
+      begin
+         return
+           U.Make
+             (V,
+              [(Partial_1.Value - Partial_2.Value) / Q,
+               F / Q,
+               -V / Q,
+               -F / Q,
+               V / Q],
+              In_5,
+              Corr,
+              U.Limit_Note (In_5, Names, "nnnnn"));
+      end;
+   end Secondary_Spectrum;
 end Ricemath_Paraxial.Lens;

@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- COBOL: add the `-U` entries for the second half (23) of the functions with an uncertain form (all 47 now have one), with call inputs and tests in `cobol/tests/uncertain.cob`.
 - Go: add the `U` and `Propagate` forms of `AbbeNumber`, `AchromatPowers`, `AxialColour`, `BestFormShape`, `CavityWaist`, `CurvedInterface`, `CurvedMirror`, `GParameter`, `GouyPhaseOnePass`, `GrinMedium`, `Compose`, `Determinant`, `MirrorSpotRadii`, `ModeMatchingDistances` and `PartialDispersion`. Not yet: `CardinalPoints`, `MatrixFromCardinal`, `MatrixPower`, `ModeOverlap`.
 - COBOL: add the `-U` entries for the first half (24) of the functions with an uncertain form: a copybook `RMPU<NAME>` and a call of the C `_propagate` function for each, tests against `tests/data/uncertain_reference.tsv`, and the list of the other 24 functions in `docs/uncertainty-scope.md`. Plain calls do not change.
 - Ada: add `tools/ada_uncertain_coverage.py` (lists the C functions that have a `_u` or `_propagate` form and the ones that `ada/` does not have; `--half first|second`), and add uncertain overloads (`Measured` inputs, value, standard deviation, gradient and note) of `Beam_Radius`, `Gouy_Phase`, `Gouy_Phase_Hermite_Gauss`, `Gouy_Phase_Laguerre_Gauss`, `Divergence_Half_Angle` and `Divergence_Half_Angle_M2` in `Ricemath_Paraxial.Gaussian`. 14 functions of the first half are not written yet.

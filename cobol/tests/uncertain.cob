@@ -1,5 +1,5 @@
 >>SOURCE FORMAT IS FREE
-*> Test of the -U entries (the _propagate calls of the first half of the functions that cobol/ lacked).
+*> Test of the -U entries (the _propagate calls of all 47 functions that have a _u form).
 *> 1. Each function of cobol/tests/uncertain_functions.tsv runs with the inputs of cobol/tests/smoke.tsv, with the
 *>    identity and with a correlation matrix. The value has the bits of the plain result. The standard deviation
 *>    equals sqrt(g C g) of the full gradient g, with the correlation matrix C.
@@ -41,7 +41,7 @@ WORKING-STORAGE SECTION.
    05 WS-XV COMP-2 OCCURS 16.
 01 WS-NX BINARY-LONG.
 01 WS-TABLE.
-   05 WS-T OCCURS 40.
+   05 WS-T OCCURS 60.
       10 WS-TNAME PIC X(48).
       10 WS-TNIN BINARY-LONG.
       10 WS-TNINT BINARY-LONG.
@@ -91,7 +91,7 @@ WORKING-STORAGE SECTION.
 01 WS-NFUNC BINARY-LONG VALUE 0.
 01 WS-EOF BINARY-LONG.
 01 WS-DONE.
-   05 WS-D PIC X(48) OCCURS 40.
+   05 WS-D PIC X(48) OCCURS 60.
 01 WS-ND BINARY-LONG VALUE 0.
 01 WS-HIT BINARY-LONG.
 01 WS-KIND BINARY-LONG.
