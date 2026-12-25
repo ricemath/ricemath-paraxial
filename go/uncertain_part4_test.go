@@ -112,7 +112,7 @@ func TestPart4CorrelatedSeamNearLimitAndErrors(t *testing.T) {
 }
 
 func TestPart4WaistAfterSystem(t *testing.T) {
-	x := []float64{1, 0.3, -0.5, 0.9, 1e-3, 0.02, 1e-6, 1, 1.2}
+	x := []float64{1, 0.3, -0.5, 0.9, 1, 0.2, 0.6, 1, 1.2}
 	sd := make([]float64, 9)
 	w, err := WaistAfterSystemPropagate(x, sd, nil)
 	if err != nil {
@@ -123,7 +123,7 @@ func TestPart4WaistAfterSystem(t *testing.T) {
 		return []float64{o.Radius, o.Position}
 	})
 	// correlated: wavelength and waist radius linked.
-	sd2 := []float64{0, 0, 0, 0, 1e-5, 0, 1e-8, 0, 0}
+	sd2 := []float64{0, 0, 0, 0, 0.01, 0, 0.005, 0, 0}
 	corr := make([][]float64, 9)
 	for i := range corr {
 		corr[i] = make([]float64, 9)
@@ -141,7 +141,7 @@ func TestPart4WaistAfterSystem(t *testing.T) {
 	}
 	// near limit: radius within 2 sigma of 0 warns.
 	sd3 := make([]float64, 9)
-	sd3[4] = 6e-4
+	sd3[4] = 0.6
 	n, err := WaistAfterSystemPropagate(x, sd3, nil)
 	if err != nil || n.Radius.Warning == nil || n.Radius.Warning.Kind != NearLimit {
 		t.Fatalf("no near_limit: %+v %v", n.Radius.Warning, err)
