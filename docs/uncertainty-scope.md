@@ -74,6 +74,11 @@ data table. Float operations and constructors are helpers, outside the pilot.
 | `seidel::stop_shift_seidel` | In scope; all five sums and e F | none; polynomial | [src/seidel.rs](../src/seidel.rs) |
 | `seidel::thin_lens_seidel` | In scope; power F nonzero; lens_index>1; shape,position,height,lagrange F | n=1 excluded pole; no interior seam | [src/seidel.rs](../src/seidel.rs) |
 | `seidel::best_form_shape` | In scope; lens_index>1; position F | none; n=1 excluded domain edge | [src/seidel.rs](../src/seidel.rs) |
+| `modes::hermite_gauss_amplitude` | Out: complex field or intensity of a mode | the phase spans many radians and the field has nodes, so a first-order rule says little | [src/modes.rs](../src/modes.rs) |
+| `modes::hermite_gauss_intensity` | Out: complex field or intensity of a mode | the phase spans many radians and the field has nodes, so a first-order rule says little | [src/modes.rs](../src/modes.rs) |
+| `modes::laguerre_gauss_amplitude` | Out: complex field or intensity of a mode | the phase spans many radians and the field has nodes, so a first-order rule says little | [src/modes.rs](../src/modes.rs) |
+| `modes::laguerre_gauss_intensity` | Out: complex field or intensity of a mode | the phase spans many radians and the field has nodes, so a first-order rule says little | [src/modes.rs](../src/modes.rs) |
+| `modes::elliptical_gauss_amplitude` | Out: complex field or intensity of a mode | the phase spans many radians and the field has nodes, so a first-order rule says little | [src/modes.rs](../src/modes.rs) |
 | `batch::rayleigh_range_batch` | Out: batch and slice inputs | per-lane scalar API | [src/batch.rs](../src/batch.rs) |
 | `batch::divergence_half_angle_batch` | Out: batch and slice inputs | per-lane scalar API | [src/batch.rs](../src/batch.rs) |
 | `batch::batch_kernel` | Out: dispatch helper returning a string | SIMD selection helper | [src/batch.rs](../src/batch.rs) |
