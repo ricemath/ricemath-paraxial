@@ -1827,6 +1827,20 @@ static int32_t call_mirror_spot_radii_f32(const double *input, double *output, r
     }
     return status;
 }
+static int32_t measured_mirror_spot_radii(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out out_mirror_1;
+    rm_measured_out out_mirror_2;
+    const int32_t status = rm_paraxial_mirror_spot_radii_propagate(values, std_dev, NULL, &out_mirror_1, &out_mirror_2, gradient, detail);
+    if (status == 0) {
+        output[0] = out_mirror_1.value;
+        output[1] = out_mirror_1.std_dev;
+        output[2] = (double)out_mirror_1.note;
+        output[3] = out_mirror_2.value;
+        output[4] = out_mirror_2.std_dev;
+        output[5] = (double)out_mirror_2.note;
+    }
+    return status;
+}
 static int32_t call_mode_matching_distances(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double waist_in = input[0];
     const double waist_out = input[1];
@@ -1857,6 +1871,20 @@ static int32_t call_mode_matching_distances_f32(const double *input, double *out
     }
     return status;
 }
+static int32_t measured_mode_matching_distances(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out out_distance_in;
+    rm_measured_out out_distance_out;
+    const int32_t status = rm_paraxial_mode_matching_distances_propagate(values, std_dev, NULL, &out_distance_in, &out_distance_out, gradient, detail);
+    if (status == 0) {
+        output[0] = out_distance_in.value;
+        output[1] = out_distance_in.std_dev;
+        output[2] = (double)out_distance_in.note;
+        output[3] = out_distance_out.value;
+        output[4] = out_distance_out.std_dev;
+        output[5] = (double)out_distance_out.note;
+    }
+    return status;
+}
 static int32_t call_achromat_powers(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double power = input[0];
     const double abbe_1 = input[1];
@@ -1880,6 +1908,20 @@ static int32_t call_achromat_powers_f32(const double *input, double *output, rm_
     if (status == 0) {
         output[0] = (double)out_power_1;
         output[1] = (double)out_power_2;
+    }
+    return status;
+}
+static int32_t measured_achromat_powers(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out out_power_1;
+    rm_measured_out out_power_2;
+    const int32_t status = rm_paraxial_achromat_powers_propagate(values, std_dev, NULL, &out_power_1, &out_power_2, gradient, detail);
+    if (status == 0) {
+        output[0] = out_power_1.value;
+        output[1] = out_power_1.std_dev;
+        output[2] = (double)out_power_1.note;
+        output[3] = out_power_2.value;
+        output[4] = out_power_2.std_dev;
+        output[5] = (double)out_power_2.note;
     }
     return status;
 }
@@ -1933,7 +1975,7 @@ static const binding bindings[] = {
     {"laguerre_gauss_amplitude", 8, 2, call_laguerre_gauss_amplitude, call_laguerre_gauss_amplitude_f32, NULL},
     {"laguerre_gauss_intensity", 8, 1, call_laguerre_gauss_intensity, call_laguerre_gauss_intensity_f32, NULL},
     {"elliptical_gauss_amplitude", 9, 2, call_elliptical_gauss_amplitude, call_elliptical_gauss_amplitude_f32, NULL},
-    {"mirror_spot_radii", 4, 2, call_mirror_spot_radii, call_mirror_spot_radii_f32, NULL},
-    {"mode_matching_distances", 5, 2, call_mode_matching_distances, call_mode_matching_distances_f32, NULL},
-    {"achromat_powers", 3, 2, call_achromat_powers, call_achromat_powers_f32, NULL}
+    {"mirror_spot_radii", 4, 2, call_mirror_spot_radii, call_mirror_spot_radii_f32, measured_mirror_spot_radii},
+    {"mode_matching_distances", 5, 2, call_mode_matching_distances, call_mode_matching_distances_f32, measured_mode_matching_distances},
+    {"achromat_powers", 3, 2, call_achromat_powers, call_achromat_powers_f32, measured_achromat_powers}
 };

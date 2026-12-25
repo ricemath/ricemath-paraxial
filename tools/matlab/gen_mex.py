@@ -122,6 +122,25 @@ def propagate_adapter(name: str, signature: str, outs: dict[str, list[str]]) -> 
     """Return the C adapter of the measured call, or None when it is not bound."""
     if re.search(r"int32_t \w+,", signature.partition("rm_paraxial_error_detail")[0]):
         return None
+    pointers = re.findall(
+        r"(rm_paraxial_measured_out_\w+|rm_measured_out) \*(out\w*),", signature)
+    if not pointers:
+        return None
+    if len(pointers) > 1:
+        # Several plain outputs: one measured result each, in the order of the C arguments.
+        reads = []
+        for j, (_, member) in enumerate(pointers):
+            reads += [f"        output[{3 * j}] = {member}.value;",
+                      f"        output[{3 * j + 1}] = {member}.std_dev;",
+                      f"        output[{3 * j + 2}] = (double){member}.note;"]
+        declarations = "".join(f"    rm_measured_out {m};\n" for _, m in pointers)
+        call = ", ".join("&" + m for _, m in pointers)
+        return (f"static int32_t measured_{name}(const double *values, const double *std_dev, "
+                "double *output, double *gradient, rm_paraxial_error_detail *detail) {\n"
+                + declarations
+                + f"    const int32_t status = rm_paraxial_{name}_propagate(values, std_dev, "
+                f"NULL, {call}, gradient, detail);\n    if (status == 0) {{\n"
+                + "\n".join(reads) + "\n    }\n    return status;\n}")
     kind = re.search(r"(rm_paraxial_measured_out_\w+|rm_measured_out) \*out,", signature)
     if kind is None:
         return None
