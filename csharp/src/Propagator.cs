@@ -10,7 +10,7 @@ internal static unsafe class Propagator
     private static readonly ConcurrentDictionary<string, IntPtr> Exports = new();
 
     private static IntPtr Export(string name) => Exports.GetOrAdd(name, static n =>
-        NativeLibrary.GetExport(NativeLibrary.Load(Native.Lib, typeof(Native).Assembly, null), n));
+        NativeLibrary.GetExport(Native.Handle(), n));
 
     private static ParaxialException Bad(string function, string field, string reason) =>
         ParaxialException.Make(function, ParaxialErrorKind.InvalidInput, field, reason);

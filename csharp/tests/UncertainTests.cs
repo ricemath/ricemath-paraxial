@@ -51,7 +51,7 @@ internal static class UncertainTests
         float rf = Paraxial.RayleighRange(1e-3f, 1e-6f, 1.0f);
         check(Math.Abs(d.Distance - 0.15) < 1e-12 && Math.Abs(f.Distance - 0.15f) < 1e-6f, "plain ThinLensImage");
         check(m.C == -2.0 && mf.C == -2.0f, "plain ThinLens");
-        check(r > 6283 && rf > 6283, "plain RayleighRange");
+        check(Math.Abs(r - Math.PI) < 1e-9 && Math.Abs(rf - MathF.PI) < 1e-5f, "plain RayleighRange");
     }
 
     private static void Basics(Action<bool, string> check)
@@ -102,14 +102,25 @@ internal static class UncertainTests
         int rows = 0;
         foreach (string line in File.ReadAllLines(Path.Combine(Root(), "tests/data/uncertain_reference.tsv")))
         {
+            if (line.Length == 0)
+            {
+                continue;
+            }
+
             string[] f = line.Split('\t');
             double[] x = Numbers(f[2]);
             double[] want = Numbers(f[3]);
             Propagated p = UncertainCalls.Call(f[0], x, new double[x.Length], null, 3);
-            int o = p.Outputs.ToList().IndexOf(f[1]);
+            int o = p.Outputs.ToList().IndexOf(f[1].Replace("spot_", "mirror_", StringComparison.Ordinal));
             if (o < 0)
             {
                 o = p.Outputs.ToList().IndexOf("value");
+            }
+
+            if (o < 0 || want.Length != x.Length)
+            {
+                check(false, $"{f[0]} {f[1]}: outputs {string.Join(',', p.Outputs)}, {want.Length} derivatives for {x.Length} inputs");
+                continue;
             }
 
             double[,] g = p.Gradient;
