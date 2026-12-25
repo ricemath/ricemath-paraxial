@@ -42,7 +42,7 @@ func TestReplayPart2UncertainReference(t *testing.T) {
 		}
 		count++
 	}
-	if count != 6 {
+	if count != 12 {
 		t.Fatalf("replayed %d rows", count)
 	}
 }
