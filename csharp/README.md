@@ -125,6 +125,42 @@ End Module
 
 Both print `distance 0.15, magnification -0.5` (up to the last digit).
 
+## Numbers with an uncertainty
+
+Use this section when your inputs are measured numbers with a standard deviation. Plain calls do not change: `Paraxial.ThinLensImage(0.1, 0.2)` has the same signature, the same result bits and the same errors as before.
+Each of the 47 functions that accept uncertain inputs has a second method with the same name. It takes one `Measured` (a value and a standard deviation) for each real input, in the order of the plain method, and gives a `Propagated`.
+
+| Plain call | Call with uncertainty |
+| --- | --- |
+| `Paraxial.ThinLensImage(a, b)` | `Paraxial.ThinLensImage(new Measured(a, ua), new Measured(b, ub))` |
+
+`Measured.Exact(x)` is an input with no uncertainty. A standard deviation that is negative, infinite or NaN throws a `ParaxialException` with the kind `InvalidStdDev` and the field `std_dev`.
+`Propagated.Warnings` lists the `near_limit` warnings (the nominal value plus or minus 2 standard deviations of an input leaves its range) and the unavailable outputs, and `ToString()` shows them. The result is still complete.
+`Propagated.IsAvailable()` is `true` when the output has a value. To read an output that is unavailable throws a `ParaxialException` with the kind `UnavailableOutput` and the reason.
+`Propagated.Gradient` has one row for each output and one column for each input.
+To give a correlation matrix, call the `Propagate` method of `ParaxialUncertain` with the values, the standard deviations and the matrix (`null` for the identity). The methods of `ParaxialUncertain` take `ReadOnlySpan<double>` for the values and the standard deviations.
+
+```csharp
+using RiceMath.Paraxial;
+
+Image plain = Paraxial.ThinLensImage(0.1, 0.2);
+Propagated r = Paraxial.ThinLensImage(new Measured(0.1, 0.001), new Measured(0.2, 0.002));
+Console.WriteLine($"plain distance: {plain.Distance:G6}");
+Console.WriteLine($"uncertain distance: {r.ValueOf("distance"):G6} +- {r.StdDevOf("distance"):G3}");
+Console.WriteLine($"same bits: {BitConverter.DoubleToInt64Bits(plain.Distance) == BitConverter.DoubleToInt64Bits(r.ValueOf("distance"))}");
+Propagated e = Paraxial.ThinLensImage(Measured.Exact(0.1), new Measured(0.2, 0.002));
+Console.WriteLine($"exact focal length: {e.StdDevOf("distance"):G3}");
+double[,] correlation = { { 1.0, 0.5 }, { 0.5, 1.0 } };
+Propagated c = ParaxialUncertain.ThinLensImagePropagate([0.1, 0.2], [0.001, 0.002], correlation);
+Console.WriteLine($"correlated: {c.StdDevOf("distance"):G3}");
+Propagated n = Paraxial.RayleighRange(Measured.Exact(1e-3), Measured.Exact(1e-6), new Measured(1.0, 0.6));
+Console.WriteLine($"warnings: [{string.Join("; ", n.Warnings)}], available: {n.IsAvailable()}");
+```
+
+```text
+PLACEHOLDER
+```
+
 ## Functions
 
 Each function has two forms.
@@ -139,7 +175,7 @@ The method `Paraxial.Version()` gives the version of the C library.
 Not callable from C#: `rm_paraxial_error_kind` (the package reads the error kind itself and gives it as `ParaxialException.Kind`, so a status code never reaches you), `rm_paraxial_error_kind_name` (the name of the kind is the text of the enum constant).
 
 The batch functions are in the Rust library only.
-Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate, divergence_half_angle_u, divergence_half_angle_propagate, waist_from_beam_u, waist_from_beam_propagate, rayleigh_range_m2_u, rayleigh_range_m2_propagate, divergence_half_angle_m2_u, divergence_half_angle_m2_propagate, gouy_phase_hermite_gauss_u, gouy_phase_hermite_gauss_propagate, gouy_phase_laguerre_gauss_u, gouy_phase_laguerre_gauss_propagate, thick_lens_matrix_u, thick_lens_matrix_propagate, thick_lens_focal_length_u, thick_lens_focal_length_propagate, thin_lens_image_u, thin_lens_image_propagate, abbe_number_u, abbe_number_propagate, partial_dispersion_u, partial_dispersion_propagate, axial_colour_u, axial_colour_propagate, achromat_powers_u, achromat_powers_propagate, waist_after_system_u, waist_after_system_propagate, mode_matching_distances_u, mode_matching_distances_propagate, system_image_u, system_image_propagate, cardinal_points_u, cardinal_points_propagate, matrix_from_cardinal_u, matrix_from_cardinal_propagate, g_parameter_u, g_parameter_propagate, gouy_phase_one_pass_u, gouy_phase_one_pass_propagate, cavity_waist_u, cavity_waist_propagate, mirror_spot_radii_u, mirror_spot_radii_propagate, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_transfer_u, real_transfer_propagate, real_refract_u, real_refract_propagate, compose_u, compose_propagate, determinant_u, determinant_propagate, matrix_power_u, matrix_power_propagate, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, mode_overlap_propagate, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel
 
 Each name in the table links to its section.
 

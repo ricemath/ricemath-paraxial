@@ -38,6 +38,7 @@ internal static class UncertainTests
         Basics(check);
         Errors(check);
         Reference(check);
+        Readme(check);
     }
 
     // Plain calls with double and float arguments compile without a cast: no overload is ambiguous.
@@ -135,5 +136,46 @@ internal static class UncertainTests
         }
 
         check(rows >= 42, "rows replayed: " + rows);
+    }
+
+    // The example of the section "Numbers with an uncertainty" in csharp/README.md. Keep the two equal.
+    internal static List<string> Example()
+    {
+        List<string> o = [];
+        Image plain = Paraxial.ThinLensImage(0.1, 0.2);
+        Propagated r = Paraxial.ThinLensImage(new Measured(0.1, 0.001), new Measured(0.2, 0.002));
+        o.Add(FormattableString.Invariant($"plain distance: {plain.Distance:G6}"));
+        o.Add(FormattableString.Invariant($"uncertain distance: {r.ValueOf("distance"):G6} +- {r.StdDevOf("distance"):G3}"));
+        o.Add($"same bits: {BitConverter.DoubleToInt64Bits(plain.Distance) == BitConverter.DoubleToInt64Bits(r.ValueOf("distance"))}");
+        Propagated e = Paraxial.ThinLensImage(Measured.Exact(0.1), new Measured(0.2, 0.002));
+        o.Add(FormattableString.Invariant($"exact focal length: {e.StdDevOf("distance"):G3}"));
+        double[,] correlation = { { 1.0, 0.5 }, { 0.5, 1.0 } };
+        Propagated c = ParaxialUncertain.ThinLensImagePropagate([0.1, 0.2], [0.001, 0.002], correlation);
+        o.Add(FormattableString.Invariant($"correlated: {c.StdDevOf("distance"):G3}"));
+        Propagated n = Paraxial.RayleighRange(Measured.Exact(1e-3), Measured.Exact(1e-6), new Measured(1.0, 0.6));
+        o.Add($"warnings: [{string.Join("; ", n.Warnings)}], available: {n.IsAvailable()}");
+        return o;
+    }
+
+    private static void Readme(Action<bool, string> check)
+    {
+        string text = File.ReadAllText(Path.Combine(Root(), "csharp/README.md"));
+        int start = text.IndexOf("## Numbers with an uncertainty", StringComparison.Ordinal);
+        check(start > 0, "README has the uncertainty section");
+        if (start < 0)
+        {
+            return;
+        }
+
+        string section = text[start..];
+        int fence = section.IndexOf("```text\n", StringComparison.Ordinal);
+        check(fence > 0, "README has the output block");
+        string shown = section[(fence + 8)..];
+        shown = shown[..shown.IndexOf("```", StringComparison.Ordinal)].TrimEnd('\n');
+        check(shown == string.Join("\n", Example()), "the README output equals the run:\n" + string.Join("\n", Example()));
+        foreach (string needle in new[] { "Paraxial.ThinLensImage(0.1, 0.2)", "new Measured(0.1, 0.001)", "Measured.Exact(0.1)", "ThinLensImagePropagate([0.1, 0.2], [0.001, 0.002], correlation)", "Plain calls do not change" })
+        {
+            check(section.Contains(needle, StringComparison.Ordinal), "README section has " + needle);
+        }
     }
 }
