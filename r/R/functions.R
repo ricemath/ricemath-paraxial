@@ -46,8 +46,7 @@ has_measured <- function(x) {
 reject_batch <- function(x, name) {
   if (!has_measured(x)) return(invisible(NULL))
   stop(structure(class = c("paraxial_type_error", "error", "condition"),
-    list(message = paste0(name,
-                          ": a batch takes plain numbers; an uncertain number is not accepted"),
+    list(message = paste0(name, ": a batch takes plain numbers; an uncertain number is not accepted"),
          call = NULL)))
 }
 

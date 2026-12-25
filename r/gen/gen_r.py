@@ -174,8 +174,8 @@ def propagate_wrapper(name: str, params: list) -> str:
         call.append(f"&o{k}")
     lines += [f"  {scalar} grad[{total * n}];", "  rm_paraxial_error_detail detail;",
               "  memset(&detail, 0, sizeof detail);",
-              f"  int32_t status = {PREFIX}{name}_propagate("
-              f"{', '.join([*call, 'grad', '&detail'])});",
+              (f"  int32_t status = {PREFIX}{name}_propagate("
+               f"{', '.join([*call, 'grad', '&detail'])});"),
               "  if (status != RM_PARAXIAL_OK) return failure(status, &detail);",
               f"  SEXP value = PROTECT(Rf_allocVector(REALSXP, {total}));",
               f"  SEXP note = PROTECT(Rf_allocVector(INTSXP, {total}));",
@@ -286,8 +286,7 @@ has_measured <- function(x) {
 reject_batch <- function(x, name) {
   if (!has_measured(x)) return(invisible(NULL))
   stop(structure(class = c("paraxial_type_error", "error", "condition"),
-    list(message = paste0(name,
-                          ": a batch takes plain numbers; an uncertain number is not accepted"),
+    list(message = paste0(name, ": a batch takes plain numbers; """ r"""an uncertain number is not accepted"),
          call = NULL)))
 }
 
@@ -416,9 +415,8 @@ static SEXP failure(int32_t status, const rm_paraxial_error_detail *detail) {{
 
 static SEXP w_version(void) {{ return Rf_mkString(rm_paraxial_version()); }}
 
-static SEXP w_note_text(SEXP note) {{
-  return Rf_mkString(rm_paraxial_note_text(Rf_asInteger(note)));
-}}
+static SEXP w_note_text(SEXP note) {{ return Rf_mkString(\
+rm_paraxial_note_text(Rf_asInteger(note))); }}
 """
 
 c_parts, r_parts, table = [C_HEAD], [f"# {NOTE}", """

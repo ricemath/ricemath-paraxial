@@ -37,9 +37,7 @@ static SEXP failure(int32_t status, const rm_paraxial_error_detail *detail) {
 
 static SEXP w_version(void) { return Rf_mkString(rm_paraxial_version()); }
 
-static SEXP w_note_text(SEXP note) {
-  return Rf_mkString(rm_paraxial_note_text(Rf_asInteger(note)));
-}
+static SEXP w_note_text(SEXP note) { return Rf_mkString(rm_paraxial_note_text(Rf_asInteger(note))); }
 
 static SEXP w_propagation(SEXP distance_) {
   need(distance_, 1, "distance");
