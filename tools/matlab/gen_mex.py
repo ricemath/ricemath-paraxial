@@ -54,7 +54,8 @@ end
 """
 
 
-SYSTEM_SEIDEL = """function [result, err] = system_seidel(curvatures, indices, gaps, marginal, chief)
+SYSTEM_SEIDEL = """function [result, err] = system_seidel(curvatures, indices, gaps, ...
+                                 marginal, chief)
 % SYSTEM_SEIDEL Add the five Seidel sums of all surfaces of a system.
 % Usage: result = ricemath.paraxial.system_seidel(curvatures, indices, gaps, marginal, chief)
 % Inputs: real vectors curvatures, indices and gaps (one number per entry, any length);
@@ -78,7 +79,8 @@ SYSTEM_SEIDEL = """function [result, err] = system_seidel(curvatures, indices, g
     given = {marginal, chief};
     for k = 1:2
         ray = given{k};
-        assert(isstruct(ray) && isscalar(ray) && isfield(ray, 'height') && isfield(ray, 'slope'), ...
+        assert(isstruct(ray) && isscalar(ray) && isfield(ray, 'height') ...
+               && isfield(ray, 'slope'), ...
                'ricemath:paraxial:invalid_input', 'Expected a struct with height and slope');
         assert((isa(ray.height, 'double') || isa(ray.height, 'single')) && ...
                (isa(ray.slope, 'double') || isa(ray.slope, 'single')) && ...
