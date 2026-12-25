@@ -1,13 +1,14 @@
 # Copyright (c) 2026 Kevin J. Rice
 """The COBOL coverage tool without pytest-bdd (same checks as the feature file)."""
 
+import importlib
 import pathlib
 import shutil
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import cobol_uncertain_coverage as _cov
+_cov = importlib.import_module("cobol_uncertain_coverage")
 
 
 def test_real_tree_is_complete() -> None:
