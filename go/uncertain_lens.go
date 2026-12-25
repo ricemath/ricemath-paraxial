@@ -9,7 +9,7 @@ var (
 )
 
 func abbeNumberCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specAbbe, x, s, r, full, func() (T, error) { return AbbeNumber(x[0], x[1], x[2]) },
+	return runOne(&specAbbe, x, s, r, full, func() (T, error) { return AbbeNumber(x[0], x[1], x[2]) },
 		func(v []float64, o float64) []float64 {
 			d := v[1] - v[2]
 			return []float64{1 / d, -o / d, o / d}
@@ -28,7 +28,7 @@ func AbbeNumberPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], e
 }
 
 func partialDispersionCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specPartial, x, s, r, full, func() (T, error) { return PartialDispersion(x[0], x[1], x[2], x[3]) },
+	return runOne(&specPartial, x, s, r, full, func() (T, error) { return PartialDispersion(x[0], x[1], x[2], x[3]) },
 		func(v []float64, o float64) []float64 {
 			d := v[2] - v[3]
 			return []float64{1 / d, -1 / d, -o / d, o / d}
@@ -47,7 +47,7 @@ func PartialDispersionPropagate[T Float](values, stdDevs []T, corr [][]T) (Resul
 }
 
 func axialColourCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specAxial, x, s, r, full, func() (T, error) { return AxialColour(x[0], x[1]) },
+	return runOne(&specAxial, x, s, r, full, func() (T, error) { return AxialColour(x[0], x[1]) },
 		func(v []float64, o float64) []float64 { return []float64{1 / v[1], -o / v[1]} })
 }
 
@@ -68,7 +68,7 @@ type AchromatResult[T Float] struct {
 }
 
 func achromatPowersCore[T Float](x, s []T, r [][]T, full bool) (AchromatResult[T], error) {
-	res, err := runMany(specAchro, x, s, r, full,
+	res, err := runMany(&specAchro, x, s, r, full,
 		func() ([]T, error) {
 			a, b, e := AchromatPowers(x[0], x[1], x[2])
 			return []T{a, b}, e
@@ -99,7 +99,7 @@ func AchromatPowersPropagate[T Float](values, stdDevs []T, corr [][]T) (Achromat
 }
 
 func bestFormShapeCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specBest, x, s, r, full, func() (T, error) { return BestFormShape(x[0], x[1]) },
+	return runOne(&specBest, x, s, r, full, func() (T, error) { return BestFormShape(x[0], x[1]) },
 		func(v []float64, _ float64) []float64 {
 			n, p := v[0], v[1]
 			q := (n + 1) / (n + 2)

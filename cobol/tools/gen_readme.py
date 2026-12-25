@@ -206,7 +206,7 @@ w(
     "These Rust functions are not in the C library, so a COBOL program cannot call them: the "
     "batch functions and the functions with an uncertainty (`_u` and `_propagate`). Use the "
     "Rust library or another language page for them. Exception: the `_propagate` form of the "
-    "functions in the section \"Numbers with an uncertainty\" has a -U entry and is callable.\n"
+    'functions in the section "Numbers with an uncertainty" has a -U entry and is callable.\n'
 )
 w(not_line + "\n")
 w(

@@ -45,7 +45,7 @@ func dualRowsOf(o ...dual) [][]float64 {
 }
 
 func surfaceSeidelCore[T Float](x, s []T, r [][]T, full bool) (SeidelResult[T], error) {
-	return seidelOut(runMany(specSurfaceSeidel, x, s, r, full,
+	return seidelOut(runMany(&specSurfaceSeidel, x, s, r, full,
 		func() ([]T, error) {
 			return plainSeidel(SurfaceSeidel(x[0], x[1], x[2], Ray[T]{Height: x[3], Slope: x[4]}, Ray[T]{Height: x[5], Slope: x[6]}))
 		},
@@ -83,7 +83,7 @@ func SurfaceSeidelPropagate[T Float](values, stdDevs []T, corr [][]T) (SeidelRes
 }
 
 func stopShiftSeidelCore[T Float](x, s []T, r [][]T, full bool) (SeidelResult[T], error) {
-	return seidelOut(runMany(specStopShiftSeidel, x, s, r, full,
+	return seidelOut(runMany(&specStopShiftSeidel, x, s, r, full,
 		func() ([]T, error) {
 			return plainSeidel(StopShiftSeidel(SeidelSums[T]{x[0], x[1], x[2], x[3], x[4]}, x[5]))
 		},
@@ -114,7 +114,7 @@ func StopShiftSeidelPropagate[T Float](values, stdDevs []T, corr [][]T) (SeidelR
 }
 
 func thinLensSeidelCore[T Float](x, s []T, r [][]T, full bool) (SeidelResult[T], error) {
-	return seidelOut(runMany(specThinLensSeidel, x, s, r, full,
+	return seidelOut(runMany(&specThinLensSeidel, x, s, r, full,
 		func() ([]T, error) { return plainSeidel(ThinLensSeidel(x[0], x[1], x[2], x[3], x[4], x[5])) },
 		func(v, _ []float64) [][]float64 {
 			i := dualInputs(v)

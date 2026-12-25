@@ -73,7 +73,7 @@ func TestReplayPart1UncertainReference(t *testing.T) {
 func TestPart1BitsAndLens(t *testing.T) {
 	m := Measured[float64]{Value: 1.5168, StdDev: 1e-4}
 	r, err := AbbeNumberU(m, Exact(1.5224), Exact(1.5143))
-	want, _ := AbbeNumber(1.5168, 1.5224, 1.5143)
+	want := must(AbbeNumber(1.5168, 1.5224, 1.5143))
 	if err != nil || math.Float64bits(r.Value) != math.Float64bits(want) || r.StdDev <= 0 {
 		t.Fatalf("%v %v", r, err)
 	}
@@ -100,7 +100,10 @@ func TestPart1BitsAndLens(t *testing.T) {
 		t.Fatalf("pole: %v", err)
 	}
 	a, err := AchromatPowersU(Measured[float64]{10, 0.1}, Exact(64.0), Exact(36.0))
-	p1, p2, _ := AchromatPowers(10.0, 64.0, 36.0)
+	p1, p2, perr := AchromatPowers(10.0, 64.0, 36.0)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	if err != nil || a.Power1.Value != p1 || a.Power2.Value != p2 || a.Power1.StdDev <= 0 {
 		t.Fatalf("%v %v", a, err)
 	}
@@ -120,12 +123,12 @@ func TestPart1BitsAndLens2(t *testing.T) {
 		t.Fatalf("%v %v", nl, err)
 	}
 	bf, err := BestFormShapeU(Measured[float64]{1.5, 0.01}, Exact(0.5))
-	bw, _ := BestFormShape(1.5, 0.5)
+	bw := must(BestFormShape(1.5, 0.5))
 	if err != nil || bf.Value != bw || math.Abs(bf.Gradient[0]-(-2*0.5*(2.5/3.5+0.5/12.25))) > 1e-12 {
 		t.Fatalf("%v %v", bf, err)
 	}
 	f32, err := AxialColourU(Exact(float32(0.1)), Exact(float32(64)))
-	w32, _ := AxialColour(float32(0.1), float32(64))
+	w32 := must(AxialColour(float32(0.1), float32(64)))
 	if err != nil || f32.Value != w32 {
 		t.Fatal("float32 bits")
 	}
@@ -143,13 +146,16 @@ func TestPart1CavitySeamAndLimit(t *testing.T) {
 	}
 	// exact inputs at the confocal point stay available with the plain bits.
 	gp, err := GouyPhaseOnePassU(Exact(1.0), Exact(1.0), Exact(1.0))
-	pw, _ := GouyPhaseOnePass(1.0, 1.0, 1.0)
+	pw := must(GouyPhaseOnePass(1.0, 1.0, 1.0))
 	if err != nil || gp.Value != pw {
 		t.Fatalf("%v %v", gp, err)
 	}
 	// near the edge of stability: warning on length, bits kept.
 	s, err := MirrorSpotRadiiU(Measured[float64]{1, 0.02}, Exact(0.3), Exact(0.6), Exact(1e-6))
-	a, b, _ := MirrorSpotRadii(1.0, 0.3, 0.6, 1e-6)
+	a, b, merr := MirrorSpotRadii(1.0, 0.3, 0.6, 1e-6)
+	if merr != nil {
+		t.Fatal(merr)
+	}
 	if err != nil || s.Spot1.Value != a || s.Spot2.Value != b || s.Spot1.StdDev <= 0 {
 		t.Fatalf("%v %v", s, err)
 	}
@@ -177,24 +183,24 @@ func TestPart1CavitySeamAndLimit(t *testing.T) {
 
 func TestPart1MatrixElements(t *testing.T) {
 	m, err := CurvedMirrorU(Measured[float64]{0.5, 0.01})
-	w, _ := CurvedMirror(0.5)
+	w := must(CurvedMirror(0.5))
 	if err != nil || m.C.Value != w.C || math.Abs(m.C.StdDev-0.02) > 1e-15 || m.A.StdDev != 0 {
 		t.Fatalf("%v %v", m, err)
 	}
 	i, err := CurvedInterfaceU(Measured[float64]{0.5, 0.01}, Exact(1.0), Measured[float64]{1.5, 0.01})
-	iw, _ := CurvedInterface(0.5, 1.0, 1.5)
+	iw := must(CurvedInterface(0.5, 1.0, 1.5))
 	if err != nil || i.D.Value != iw.D || i.C.StdDev <= 0 {
 		t.Fatalf("%v %v", i, err)
 	}
 	// grin gradient against a central difference, across the small-z seam.
 	for _, g := range []float64{0, 1e-4, 0.3} {
-		r, err := GrinMediumPropagate([]float64{0.7, g}, []float64{0.01, 0.01}, nil)
-		if err != nil {
-			t.Fatal(err)
+		r, gerr := GrinMediumPropagate([]float64{0.7, g}, []float64{0.01, 0.01}, nil)
+		if gerr != nil {
+			t.Fatal(gerr)
 		}
 		h := 1e-6
-		hi, _ := GrinMedium(0.7, g+h)
-		lo, _ := GrinMedium(0.7, math.Max(g-h, 0))
+		hi := must(GrinMedium(0.7, g+h))
+		lo := must(GrinMedium(0.7, math.Max(g-h, 0)))
 		den := g + h - math.Max(g-h, 0)
 		if math.Abs(r.B.Gradient[1]-(hi.B-lo.B)/den) > 1e-5 || math.Abs(r.C.Gradient[1]-(hi.C-lo.C)/den) > 1e-5 {
 			t.Fatalf("grin gradient at %v: %v %v", g, r.B.Gradient, (hi.B-lo.B)/den)
@@ -211,12 +217,12 @@ func TestPart1MatrixElements(t *testing.T) {
 func TestPart1MatrixGroup(t *testing.T) {
 	a := MeasuredMatrix[float64]{A: Measured[float64]{1, 0.01}, B: Exact(0.5), C: Exact(-0.2), D: Exact(1.1)}
 	d, err := DeterminantU(a)
-	w, _ := Determinant(RayMatrix[float64]{A: 1, B: 0.5, C: -0.2, D: 1.1})
+	w := must(Determinant(RayMatrix[float64]{A: 1, B: 0.5, C: -0.2, D: 1.1}))
 	if err != nil || d.Value != w || math.Abs(d.StdDev-0.011) > 1e-15 {
 		t.Fatalf("%v %v", d, err)
 	}
 	c, err := ComposeU(a, MeasuredMatrix[float64]{A: Exact(0.9), B: Exact(0.3), C: Exact(-0.4), D: Exact(1.2)})
-	cw, _ := Compose(RayMatrix[float64]{A: 1, B: 0.5, C: -0.2, D: 1.1}, RayMatrix[float64]{A: 0.9, B: 0.3, C: -0.4, D: 1.2})
+	cw := must(Compose(RayMatrix[float64]{A: 1, B: 0.5, C: -0.2, D: 1.1}, RayMatrix[float64]{A: 0.9, B: 0.3, C: -0.4, D: 1.2}))
 	if err != nil || c.A.Value != cw.A || c.D.Value != cw.D || math.Abs(c.A.StdDev-0.009) > 1e-15 || c.C.StdDev != 0 {
 		t.Fatalf("%v %v", c, err)
 	}

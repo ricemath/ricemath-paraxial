@@ -68,7 +68,7 @@ var (
 )
 
 func propagationCore[T Float](x, s []T, r [][]T, full bool) (MatrixResult[T], error) {
-	return matrixOut(runMany(specPropagation, x, s, r, full,
+	return matrixOut(runMany(&specPropagation, x, s, r, full,
 		func() ([]T, error) { return plainMatrix(Propagation(x[0])) },
 		func(_, _ []float64) [][]float64 { return [][]float64{{0}, {1}, {0}, {0}} }))
 }
@@ -85,7 +85,7 @@ func PropagationPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResul
 }
 
 func thinLensCore[T Float](x, s []T, r [][]T, full bool) (MatrixResult[T], error) {
-	return matrixOut(runMany(specThinLens, x, s, r, full,
+	return matrixOut(runMany(&specThinLens, x, s, r, full,
 		func() ([]T, error) { return plainMatrix(ThinLens(x[0])) },
 		func(v, _ []float64) [][]float64 { return [][]float64{{0}, {0}, {1 / (v[0] * v[0])}, {0}} }))
 }
@@ -102,7 +102,7 @@ func ThinLensPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T
 }
 
 func realTransferCore[T Float](x, s []T, r [][]T, full bool) (RayResult[T], error) {
-	return rayOut(runMany(specRealTransfer, x, s, r, full,
+	return rayOut(runMany(&specRealTransfer, x, s, r, full,
 		func() ([]T, error) { return plainRay(RealTransfer(x[0], Ray[T]{Height: x[1], Slope: x[2]})) },
 		func(v, _ []float64) [][]float64 { return [][]float64{{v[2], 1, v[0]}, {0, 0, 1}} }))
 }
@@ -119,7 +119,7 @@ func RealTransferPropagate[T Float](values, stdDevs []T, corr [][]T) (RayResult[
 }
 
 func traceRayCore[T Float](x, s []T, r [][]T, full bool) (RayResult[T], error) {
-	return rayOut(runMany(specTraceRay, x, s, r, full,
+	return rayOut(runMany(&specTraceRay, x, s, r, full,
 		func() ([]T, error) { return plainRay(TraceRay(matrixOf(x, 0), Ray[T]{Height: x[4], Slope: x[5]})) },
 		func(v, _ []float64) [][]float64 {
 			a, b, c, d, y, u := v[0], v[1], v[2], v[3], v[4], v[5]
@@ -192,7 +192,7 @@ func dualRows(m dualMat) [][]float64 {
 }
 
 func matrixPowerCore[T Float](x, s []T, r [][]T, n uint32, full bool) (MatrixResult[T], error) {
-	return matrixOut(runMany(specMatrixPower, x, s, r, full,
+	return matrixOut(runMany(&specMatrixPower, x, s, r, full,
 		func() ([]T, error) { return plainMatrix(MatrixPower(matrixOf(x, 0), n)) },
 		func(v, _ []float64) [][]float64 { return powerGradient(v, n) }))
 }
@@ -223,7 +223,7 @@ func thickPower(v []float64) (float64, []float64) {
 }
 
 func thickLensMatrixCore[T Float](x, s []T, r [][]T, full bool) (MatrixResult[T], error) {
-	return matrixOut(runMany(specThickLens, x, s, r, full,
+	return matrixOut(runMany(&specThickLens, x, s, r, full,
 		func() ([]T, error) { return plainMatrix(ThickLensMatrix(x[0], x[1], x[2], x[3], x[4])) },
 		func(v, _ []float64) [][]float64 {
 			c1, c2, t, n, nm := v[0], v[1], v[2], v[3], v[4]
@@ -249,7 +249,7 @@ func ThickLensMatrixPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixR
 }
 
 func thickLensFocalCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specThickFocal, x, s, r, full,
+	return runOne(&specThickFocal, x, s, r, full,
 		func() (T, error) { return ThickLensFocalLength(x[0], x[1], x[2], x[3], x[4]) },
 		func(v []float64, f float64) []float64 {
 			p, dp := thickPower(v)
@@ -270,7 +270,7 @@ func ThickLensFocalLengthPropagate[T Float](values, stdDevs []T, corr [][]T) (Re
 }
 
 func thinLensImageCore[T Float](x, s []T, r [][]T, full bool) (ImageResult[T], error) {
-	return imageOut(runMany(specThinLensImage, x, s, r, full,
+	return imageOut(runMany(&specThinLensImage, x, s, r, full,
 		func() ([]T, error) { return plainImage(ThinLensImage(x[0], x[1])) },
 		func(v, _ []float64) [][]float64 {
 			f, o := v[0], v[1]
@@ -291,7 +291,7 @@ func ThinLensImagePropagate[T Float](values, stdDevs []T, corr [][]T) (ImageResu
 }
 
 func secondarySpectrumCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specSecondary, x, s, r, full,
+	return runOne(&specSecondary, x, s, r, full,
 		func() (T, error) { return SecondarySpectrum(x[0], x[1], x[2], x[3], x[4]) },
 		func(v []float64, o float64) []float64 {
 			q := v[2] - v[4]

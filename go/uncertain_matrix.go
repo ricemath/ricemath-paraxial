@@ -25,7 +25,7 @@ func plainMatrix[T Float](m RayMatrix[T], err error) ([]T, error) {
 }
 
 func curvedMirrorCore[T Float](x, s []T, r [][]T, full bool) (MatrixResult[T], error) {
-	return matrixOut(runMany(specMirror, x, s, r, full,
+	return matrixOut(runMany(&specMirror, x, s, r, full,
 		func() ([]T, error) { return plainMatrix(CurvedMirror(x[0])) },
 		func(_, _ []float64) [][]float64 { return [][]float64{{0}, {0}, {-2}, {0}} }))
 }
@@ -42,7 +42,7 @@ func CurvedMirrorPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResu
 }
 
 func curvedInterfaceCore[T Float](x, s []T, r [][]T, full bool) (MatrixResult[T], error) {
-	return matrixOut(runMany(specInterface, x, s, r, full,
+	return matrixOut(runMany(&specInterface, x, s, r, full,
 		func() ([]T, error) { return plainMatrix(CurvedInterface(x[0], x[1], x[2])) },
 		func(v, _ []float64) [][]float64 {
 			k, n1, n2 := v[0], v[1], v[2]
@@ -67,7 +67,7 @@ func CurvedInterfacePropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixR
 }
 
 func grinMediumCore[T Float](x, s []T, r [][]T, full bool) (MatrixResult[T], error) {
-	return matrixOut(runMany(specGrin, x, s, r, full,
+	return matrixOut(runMany(&specGrin, x, s, r, full,
 		func() ([]T, error) { return plainMatrix(GrinMedium(x[0], x[1])) },
 		func(v, _ []float64) [][]float64 {
 			l, g := v[0], v[1]

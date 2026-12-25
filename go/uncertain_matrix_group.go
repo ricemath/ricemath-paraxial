@@ -14,7 +14,7 @@ var (
 )
 
 func determinantCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specDeterminant, x, s, r, full,
+	return runOne(&specDeterminant, x, s, r, full,
 		func() (T, error) { return Determinant(RayMatrix[T]{A: x[0], B: x[1], C: x[2], D: x[3]}) },
 		func(v []float64, _ float64) []float64 { return []float64{v[3], -v[2], -v[1], v[0]} })
 }
@@ -31,7 +31,7 @@ func DeterminantPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], 
 }
 
 func composeCore[T Float](x, s []T, r [][]T, full bool) (MatrixResult[T], error) {
-	return matrixOut(runMany(specCompose, x, s, r, full,
+	return matrixOut(runMany(&specCompose, x, s, r, full,
 		func() ([]T, error) {
 			return plainMatrix(Compose(RayMatrix[T]{A: x[0], B: x[1], C: x[2], D: x[3]}, RayMatrix[T]{A: x[4], B: x[5], C: x[6], D: x[7]}))
 		},
