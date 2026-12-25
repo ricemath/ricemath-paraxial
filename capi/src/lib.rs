@@ -331,7 +331,12 @@ export!("Laguerre-Gauss field as real and imaginary parts, unit 1/length; p unsi
 export!("Laguerre-Gauss intensity, unit 1/length squared; p unsigned, l signed, r at least 0, phi in radians.", rm_paraxial_laguerre_gauss_intensity, rm_paraxial_laguerre_gauss_intensity_f32, modes::laguerre_gauss_intensity, (p: u32, l: i32, r: T, phi: T, z: T, waist_radius: T, wavelength: T, index: T) -> T);
 export!("Elliptical Gauss field as real and imaginary parts, unit 1/length; lengths share one unit.", rm_paraxial_elliptical_gauss_amplitude, rm_paraxial_elliptical_gauss_amplitude_f32, modes::elliptical_gauss_amplitude, (x: T, y: T, z: T, waist_x: T, waist_y: T, z0_x: T, z0_y: T, wavelength: T, index: T) -> Complex);
 impl<T> From<(T, T)> for RmParaxialComplex<T> {
-    fn from(value: (T, T)) -> Self { Self { re: value.0, im: value.1 } }
+    fn from(value: (T, T)) -> Self {
+        Self {
+            re: value.0,
+            im: value.1,
+        }
+    }
 }
 macro_rules! export_spots {
     ($name:ident, $t:ty) => {
