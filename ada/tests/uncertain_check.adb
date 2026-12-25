@@ -178,18 +178,30 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                      end loop;
                   end;
                elsif F = "rayleigh_range" then
-                  Got (1 .. 3) :=
-                    GA.Rayleigh_Range
-                      (GA.U.Measured'(Mm (1).Value, Mm (1).Std_Dev),
-                       GA.U.Measured'(Mm (2).Value, Mm (2).Std_Dev),
-                       GA.U.Measured'(Mm (3).Value, Mm (3).Std_Dev))
-                      .Gradient;
+                  declare
+                     Tmp : constant GA.U.Real_Array :=
+                       GA.Rayleigh_Range
+                         (GA.U.Measured'(Mm (1).Value, Mm (1).Std_Dev),
+                          GA.U.Measured'(Mm (2).Value, Mm (2).Std_Dev),
+                          GA.U.Measured'(Mm (3).Value, Mm (3).Std_Dev))
+                         .Gradient;
+                  begin
+                     for I in Tmp'Range loop
+                        Got (I) := Tmp (I);
+                     end loop;
+                  end;
                elsif F = "wavefront_curvature" then
-                  Got (1 .. 2) :=
-                    GA.Wavefront_Curvature
-                      (GA.U.Measured'(Mm (1).Value, Mm (1).Std_Dev),
-                       GA.U.Measured'(Mm (2).Value, Mm (2).Std_Dev))
-                      .Gradient;
+                  declare
+                     Tmp : constant GA.U.Real_Array :=
+                       GA.Wavefront_Curvature
+                         (GA.U.Measured'(Mm (1).Value, Mm (1).Std_Dev),
+                          GA.U.Measured'(Mm (2).Value, Mm (2).Std_Dev))
+                         .Gradient;
+                  begin
+                     for I in Tmp'Range loop
+                        Got (I) := Tmp (I);
+                     end loop;
+                  end;
                else
                   Seen := False;
                end if;
@@ -211,10 +223,11 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       --  lens forms against a central difference of the plain call.
       procedure Lens_Forms;
       procedure Lens_Forms is
+         use type LE.U.Note_Kind;
          function Pl (R : LE.Scalar_Results.Result) return Real
          is (R.Value);
-         function Mz (V : Real) return LE.U.Measured
-         is ((V, 0.01 * abs V));
+         function Mz (V : Real; S : Real := 0.0) return LE.U.Measured
+         is (LE.U.Measured'(V, (if S = 0.0 then 0.01 * abs V else S)));
          Abbe : constant LE.U.Output :=
            LE.Abbe_Number (Mz (1.5168), Mz (1.5224), Mz (1.5143));
          Part : constant LE.U.Output :=
@@ -226,13 +239,13 @@ procedure Uncertain_Check with SPARK_Mode => Off is
              (Mz (0.1), Mz (0.55), Mz (64.0), Mz (0.57), Mz (36.0));
          H    : constant Real := 1.0E-4;
          Near : constant LE.U.Output :=
-           LE.Axial_Colour ((0.1, 0.01), (64.0, 0.0));
+           LE.Axial_Colour (Mz (0.1, 0.01), Mz (64.0, 1.0E-30));
          R    : LE.U.Correlation (1 .. 3, 1 .. 3) :=
            [others => [others => 0.0]];
          Cor  : LE.U.Output (3);
          Ind  : constant LE.U.Output :=
            LE.Abbe_Number
-             ((1.5168, 0.001), (1.5224, 0.001), (1.5143, 0.001));
+             (Mz (1.5168, 0.001), Mz (1.5224, 0.001), Mz (1.5143, 0.001));
       begin
          Expect
            (Abbe.Nominal = Pl (LE.Abbe_Number (1.5168, 1.5224, 1.5143)),
@@ -257,10 +270,9 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          Expect
            (abs
               (Sec.Gradient (3)
-               - (Pl
-                    (LE.Secondary_Spectrum (0.1, 0.55, 64.0 + 0.01, 0.57, 36.0))
+               - (Pl (LE.Secondary_Spectrum (0.1, 0.55, 64.01, 0.57, 36.0))
                   - Pl
-                      (LE.Secondary_Spectrum
+                      (LE.Secondary_Spectrum (0.1, 0.55, 63.99, 0.57, 36.0)))
                          (0.1, 0.55, 64.0 - 0.01, 0.57, 36.0)))
                  / 0.02)
             <= 1.0E-3 * abs Sec.Gradient (3),
@@ -275,7 +287,10 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          R (3, 2) := 1.0;
          Cor :=
            LE.Abbe_Number
-             ((1.5168, 0.001), (1.5224, 0.001), (1.5143, 0.001), R);
+             (Mz (1.5168, 0.001),
+              Mz (1.5224, 0.001),
+              Mz (1.5143, 0.001),
+              R);
          Expect (Cor.Std_Dev /= Ind.Std_Dev, "correlation changes variance");
       end Lens_Forms;
 
