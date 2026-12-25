@@ -5,6 +5,7 @@ package body Ricemath_Paraxial.Beam
   with SPARK_Mode => Off
 is
    use Types;
+   use type U.Note_Kind;
    use Complex_Results, Waist_Results, Scalar_Results, Distance_Results;
    package Math is new Real_Math (Real, Types);
    use Math;
@@ -216,7 +217,9 @@ is
             return U.Unavailable_Output (5, "the derivative is not finite");
          end if;
       end loop;
-      Note := U.Limit_Note (X, "waist_in,waist_out,focal_length,wavelength,index", "ppppp");
+      Note :=
+        U.Limit_Note
+          (X, "waist_in,waist_out,focal_length,wavelength,index", "ppppp");
       if Note.Kind = U.Clear
         and then Gap.V - Two * D5.Sigma (Gap, Std) <= Zero
       then
