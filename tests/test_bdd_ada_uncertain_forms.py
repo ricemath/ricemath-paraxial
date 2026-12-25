@@ -6,7 +6,6 @@ no name is stored here. The reference replay is in ada/tests/uncertain_check.adb
 """
 
 import importlib.util
-import json
 import pathlib
 import shutil
 import subprocess
@@ -16,6 +15,8 @@ import tempfile
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+from test_bdd_ada_uncertain_first_half import run_child  # noqa: E402
+
 bdd = pytest.importorskip("pytest_bdd")
 given, then, when = bdd.given, bdd.then, bdd.when
 
@@ -32,30 +33,6 @@ def _tool() -> object:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
-CHILD = """
-import json, os, subprocess, sys
-a = json.loads(os.environ["RUN_ARGUMENT"])
-r = subprocess.run(a["cmd"], cwd=a["cwd"], capture_output=True, text=True, timeout=50)
-sys.stdout.write(r.stdout)
-sys.stderr.write(r.stderr)
-sys.exit(r.returncode)
-"""
-
-
-def run_child(command: list[str]) -> subprocess.CompletedProcess[str]:
-    """Run a command through a child interpreter and return the result."""
-    argument = json.dumps({"cmd": command, "cwd": str(ROOT)})
-    return subprocess.run(  # Run only this interpreter on a fixed child text.
-        [sys.executable, "-I", "-"],
-        input=CHILD,
-        env={"RUN_ARGUMENT": argument},
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=100,
-    )
 
 
 @pytest.fixture(scope="module")
@@ -95,7 +72,7 @@ def ada_run() -> subprocess.CompletedProcess[str]:
 @given("each new Ada form for a name a to m")
 @given("the plain Ada call of each function that got a new form")
 @given("the exception list of tools/ada_uncertain_coverage.py")
-def step_given() -> None:
+def _step_given() -> None:
     """Note that the inputs are the repository files."""
 
 
@@ -103,12 +80,12 @@ def step_given() -> None:
 @when("the Ada check runs it on the rows of tests/data/uncertain_reference.tsv")
 @when("the Ada check calls it with the reference inputs")
 @when("the test reads it")
-def step_when() -> None:
+def _step_when() -> None:
     """Note that the run is done by the fixture of the Then step."""
 
 
 @then("it prints no missing name whose first letter is a to m")
-def step_then_names(tool_output: subprocess.CompletedProcess[str]) -> None:
+def _step_then_names(tool_output: subprocess.CompletedProcess[str]) -> None:
     """No printed missing name starts with a letter from a to m."""
     missing = [
         line.split(":", 1)[1].strip()
@@ -120,14 +97,14 @@ def step_then_names(tool_output: subprocess.CompletedProcess[str]) -> None:
 
 @then("the value and the uncertainty agree with the reference")
 @then("the signature, the result bits and the errors are the same as before the change")
-def step_then_ada(ada_run: subprocess.CompletedProcess[str]) -> None:
+def _step_then_ada(ada_run: subprocess.CompletedProcess[str]) -> None:
     """Check that the Ada check ends with its success line."""
     assert ada_run.returncode == 0, ada_run.stdout
     assert "UNCERTAIN CHECK OK" in ada_run.stdout
 
 
 @then('each entry has a reason and no reason is "not written yet"')
-def step_then_reasons() -> None:
+def _step_then_reasons() -> None:
     """Each exception entry has a non-empty reason that is not 'not written yet'."""
     table = _tool().NO_ADA_FORM  # type: ignore[attr-defined]
     for name, reason in table.items():
