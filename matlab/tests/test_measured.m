@@ -20,7 +20,10 @@ end
 %!    args = cell(1, numel(layout.fields));
 %!    at = 0;
 %!    for k = 1:numel(layout.fields)
-%!        if isempty(layout.fields{k})
+%!        if isempty(layout.fields{k}) && at >= numel(flat)
+%!            % An exact integer argument (a power or a mode order) is not in the table.
+%!            args{k} = 1;
+%!        elseif isempty(layout.fields{k})
 %!            at = at + 1;
 %!            args{k} = struct('value', flat(at), 'std_dev', spread);
 %!        else
