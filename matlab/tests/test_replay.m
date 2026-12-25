@@ -58,11 +58,12 @@ end
 
 function [equal, detail] = replay_row(name, cells, c_names)
     % Replay_row Compare transport bits and optional core error fields.
-    values = decode(cells{5});
+    exact = decode(cells{5});
+    values = exact;
     if strcmp(cells{2}, 'f32')
         values = single(values);
     end
-    if strcmp(name, 'gouy_phase_laguerre_gauss') && abs(values(4)) >= 2 ^ 31
+    if strcmp(name, 'gouy_phase_laguerre_gauss') && abs(exact(4)) >= 2 ^ 31
         % The native transport reads an order of magnitude 2^31 as 0 (wasm/src/lib.rs, signed);
         % the C library takes that order as is, so this row has no common expected bits.
         equal = true;
@@ -70,6 +71,13 @@ function [equal, detail] = replay_row(name, cells, c_names)
         return
     end
     args = make_args(name, values);
+    % A whole-number argument stays double: single cannot hold every 32-bit integer.
+    whole = struct('gouy_phase_hermite_gauss', [3 4], 'gouy_phase_laguerre_gauss', [3 4], ...
+                   'matrix_power', 2);
+    if isfield(whole, name)
+        exact_args = make_args(name, exact);
+        args(whole.(name)) = exact_args(whole.(name));
+    end
     call = str2func(['ricemath.paraxial.' name]);
     [result, err] = call(args{:});
     status = 0;

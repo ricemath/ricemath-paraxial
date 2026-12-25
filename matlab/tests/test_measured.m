@@ -108,6 +108,9 @@ end
 %!     if ~isempty(layout.outputs)
 %!         if isfield(result, cells{2})
 %!             result = result.(cells{2});
+%!         elseif isfield(result, ['out_' cells{2}])
+%!             % The wrapper keeps the C name of an output, which has the prefix out_.
+%!             result = result.(['out_' cells{2}]);
 %!         else
 %!             % The reference names an output by number; the wrapper keeps the C name.
 %!             names = fieldnames(result);
