@@ -78,6 +78,7 @@ mod gaussian_u2;
 pub mod lens;
 mod lens_u;
 pub mod matrix;
+pub mod modes;
 mod matrix_group_u;
 mod matrix_u;
 mod q_group_u;
