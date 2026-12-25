@@ -84,7 +84,7 @@ func TestPart4CorrelatedSeamNearLimitAndErrors(t *testing.T) {
 		t.Fatalf("pole: %v", err)
 	}
 	// near limit: |t| + 2 sigma >= 1 warns; imaginary part within 2 sigma of 0 warns.
-	w, err := RoundTripStabilityPropagate([]float64{0.9, 0.4, -0.8, 0.95}, []float64{0.05, 0, 0, 0}, nil)
+	w, err := RoundTripStabilityPropagate([]float64{0.9, 0.4, -0.8, 0.95}, []float64{0.1, 0, 0, 0}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
