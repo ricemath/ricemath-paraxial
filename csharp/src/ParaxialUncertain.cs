@@ -9,7 +9,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated PropagationPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -22,7 +22,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated ThinLensPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -35,7 +35,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated CurvedMirrorPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -48,7 +48,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated CurvedInterfacePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -61,7 +61,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated GrinMediumPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -74,7 +74,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated RealTransferPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -87,7 +87,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated RealRefractPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -100,7 +100,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated RayleighRangePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -113,7 +113,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated BeamRadiusPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -126,7 +126,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated WavefrontCurvaturePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -139,7 +139,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated GouyPhasePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -152,7 +152,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated DivergenceHalfAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -165,7 +165,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated WaistFromBeamPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -178,7 +178,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated RayleighRangeM2Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -191,7 +191,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated DivergenceHalfAngleM2Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -206,7 +206,7 @@ public static class ParaxialUncertain
     /// </param>
     /// <param name="m">An exact integer input.</param>
     /// <param name="n">An exact integer input.</param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated GouyPhaseHermiteGaussPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation, uint m, uint n)
     {
@@ -221,7 +221,7 @@ public static class ParaxialUncertain
     /// </param>
     /// <param name="p">An exact integer input.</param>
     /// <param name="l">An exact integer input.</param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated GouyPhaseLaguerreGaussPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation, uint p, int l)
     {
@@ -234,7 +234,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated WaistAfterSystemPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -247,7 +247,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated ModeMatchingDistancesPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -260,7 +260,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated SystemImagePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -273,7 +273,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated CardinalPointsPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -286,7 +286,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated MatrixFromCardinalPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -299,7 +299,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated GParameterPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -312,7 +312,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated GouyPhaseOnePassPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -325,7 +325,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated CavityWaistPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -338,7 +338,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated MirrorSpotRadiiPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -351,7 +351,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated ThickLensMatrixPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -364,7 +364,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated ThickLensFocalLengthPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -377,7 +377,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated ThinLensImagePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -390,7 +390,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated AbbeNumberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -403,7 +403,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated PartialDispersionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -416,7 +416,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated AxialColourPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -429,7 +429,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated AchromatPowersPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -442,7 +442,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated SecondarySpectrumPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -455,7 +455,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated SurfaceSeidelPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -468,7 +468,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated StopShiftSeidelPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -481,7 +481,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated ThinLensSeidelPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -494,7 +494,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated BestFormShapePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -507,7 +507,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated ComposePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -520,7 +520,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated TraceRayPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -533,7 +533,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated DeterminantPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -547,7 +547,7 @@ public static class ParaxialUncertain
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
     /// <param name="n">An exact integer input.</param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated MatrixPowerPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation, uint n)
     {
@@ -560,7 +560,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated TransformQPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -573,7 +573,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated ModeOverlapPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -586,7 +586,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated RoundTripQPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -599,7 +599,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated RoundTripGouyPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
@@ -612,7 +612,7 @@ public static class ParaxialUncertain
     /// <param name="stdDevs">One standard deviation for each input.</param>
     /// <param name="correlation">The correlation matrix, or null for the identity.
     /// </param>
-    /// <returns>The outputs, their standard deviations, the gradient and the warnings.
+    /// <returns>The outputs, standard deviations, gradient and warnings.
     /// </returns>
     public static Propagated RoundTripStabilityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
