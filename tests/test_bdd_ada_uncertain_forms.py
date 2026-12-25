@@ -6,6 +6,7 @@ no name is stored here. The reference replay is in ada/tests/uncertain_check.adb
 """
 
 import importlib.util
+import json
 import pathlib
 import shutil
 import subprocess
@@ -33,28 +34,45 @@ def _tool() -> object:
     return module
 
 
-@pytest.fixture(scope="module")
-def tool_output() -> subprocess.CompletedProcess[str]:
-    """Run the coverage tool with no --half option."""
-    return subprocess.run(  # noqa: S603 - a fixed repository script, no user input
-        [sys.executable, "-I", str(ROOT / "tools" / "ada_uncertain_coverage.py")],
+CHILD = """
+import json, os, subprocess, sys
+a = json.loads(os.environ["RUN_ARGUMENT"])
+r = subprocess.run(a["cmd"], cwd=a["cwd"], capture_output=True, text=True, timeout=50)
+sys.stdout.write(r.stdout)
+sys.stderr.write(r.stderr)
+sys.exit(r.returncode)
+"""
+
+
+def run_child(command: list[str]) -> subprocess.CompletedProcess[str]:
+    """Run a command through a child interpreter and return the result."""
+    argument = json.dumps({"cmd": command, "cwd": str(ROOT)})
+    return subprocess.run(  # Run only this interpreter on a fixed child text.
+        [sys.executable, "-I", "-"],
+        input=CHILD,
+        env={"RUN_ARGUMENT": argument},
         capture_output=True,
         text=True,
         check=False,
-        timeout=50,
+        timeout=100,
     )
+
+
+@pytest.fixture(scope="module")
+def tool_output() -> subprocess.CompletedProcess[str]:
+    """Run the coverage tool with no --half option."""
+    return run_child([sys.executable, "-I", "tools/ada_uncertain_coverage.py"])
 
 
 @pytest.fixture(scope="module")
 def ada_run() -> subprocess.CompletedProcess[str]:
     """Build and run uncertain_check once; skip without gnatmake."""
-    gnatmake = shutil.which("gnatmake")
-    if gnatmake is None:
+    if shutil.which("gnatmake") is None:
         pytest.skip("gnatmake is not installed")
     with tempfile.TemporaryDirectory() as tmp:
-        build = subprocess.run(  # noqa: S603 - fixed Ada build command
+        build = run_child(
             [
-                gnatmake,
+                "gnatmake",
                 "-q",
                 "-gnat2022",
                 "-gnata",
@@ -67,17 +85,10 @@ def ada_run() -> subprocess.CompletedProcess[str]:
                 "-o",
                 f"{tmp}/uc",
                 "ada/tests/uncertain_check.adb",
-            ],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=100,
+            ]
         )
         assert build.returncode == 0, build.stdout + build.stderr
-        return subprocess.run(  # noqa: S603 - the program that was just built
-            [f"{tmp}/uc"], cwd=ROOT, capture_output=True, text=True, check=False, timeout=50
-        )
+        return run_child([f"{tmp}/uc"])
 
 
 @given("the real capi/include/ and ada/")
