@@ -252,6 +252,16 @@ Each name in the table links to its section.
 | [`ModeMatchingDistancesPropagate`](#modematchingdistancespropagate) | Gives the lens distances for mode matching of `ModeMatchingDistances` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 | [`PartialDispersionU`](#partialdispersionu) | Gives the partial dispersion of `PartialDispersion` with the uncertainty of each input. |
 | [`PartialDispersionPropagate`](#partialdispersionpropagate) | Gives the partial dispersion of `PartialDispersion` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`TransformQU`](#transformqu) | Gives the new q of `TransformQ` with the uncertainty of each input. |
+| [`TransformQPropagate`](#transformqpropagate) | Gives the new q of `TransformQ` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`ModeOverlapU`](#modeoverlapu) | Gives the power coupling of `ModeOverlap` with the uncertainty of each input. |
+| [`ModeOverlapPropagate`](#modeoverlappropagate) | Gives the power coupling of `ModeOverlap` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`RoundTripQU`](#roundtripqu) | Gives the beam parameter of the cavity mode of `RoundTripQ` with the uncertainty of each input. |
+| [`RoundTripQPropagate`](#roundtripqpropagate) | Gives the beam parameter of the cavity mode of `RoundTripQ` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`RoundTripGouyU`](#roundtripgouyu) | Gives the round-trip Gouy phase of `RoundTripGouy` with the uncertainty of each input. |
+| [`RoundTripGouyPropagate`](#roundtripgouypropagate) | Gives the round-trip Gouy phase of `RoundTripGouy` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`RoundTripStabilityU`](#roundtripstabilityu) | Gives the stability number of `RoundTripStability` with the uncertainty of each input. |
+| [`RoundTripStabilityPropagate`](#roundtripstabilitypropagate) | Gives the stability number of `RoundTripStability` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 
 Words to know:
 
@@ -4936,6 +4946,336 @@ fmt.Printf("%.6g %.6g\n", r.C.Value, r.C.StdDev)
 
 ```text
 -2 0.02
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `TransformQU`
+
+**In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new beam parameter of the q law and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func TransformQU[T Float](m MeasuredMatrix[T], q MeasuredComplex[T]) (QResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| m | `Measured`-type | as `TransformQ` | a measured matrix and a measured q, each part with a standard deviation | As `TransformQ`. |
+
+**Result:** `QResult[T]`, then an `error`. Each value is the result of `TransformQ`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `TransformQ` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite, or when the matrix B or the denominator of the q law is within 2 standard deviations of 0. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.TransformQU(paraxial.MeasuredMatrix[float64]{A: paraxial.Measured[float64]{Value: 1, StdDev: 0}, B: paraxial.Measured[float64]{Value: 0, StdDev: 0}, C: paraxial.Measured[float64]{Value: -0.5, StdDev: 0}, D: paraxial.Measured[float64]{Value: 1, StdDev: 0}}, paraxial.MeasuredComplex[float64]{Re: paraxial.Measured[float64]{Value: 0, StdDev: 0.01}, Im: paraxial.Measured[float64]{Value: 1, StdDev: 0.01}})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Re.Value, r.Re.StdDev)
+```
+
+```text
+-0.4 0.008
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `TransformQPropagate`
+
+**In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new beam parameter of the q law with the full gradient and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func TransformQPropagate[T Float](values, stdDevs []T, corr [][]T) (QResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `TransformQ` | the nominal inputs, in plain-call order (a, b, c, d, q.re, q.im) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `QResult[T]`, then an `error`. Each value is the result of `TransformQ`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `TransformQ` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite, or when the matrix B or the denominator of the q law is within 2 standard deviations of 0. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.TransformQPropagate([]float64{1, 0, -0.5, 1, 0, 1}, []float64{0, 0, 0, 0, 0.01, 0.01}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Re.Value, r.Re.StdDev)
+```
+
+```text
+-0.4 0.008
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `ModeOverlapU`
+
+**In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power coupling of two beams and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func ModeOverlapU[T Float](q1, q2 MeasuredComplex[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| q1 | `Measured`-type | as `ModeOverlap` | two measured beam parameters, each part with a standard deviation | As `ModeOverlap`. |
+
+**Result:** `Result[T]`, then an `error`. Each value is the result of `ModeOverlap`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `ModeOverlap` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite, or when the matrix B or the denominator of the q law is within 2 standard deviations of 0. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.ModeOverlapU(paraxial.MeasuredComplex[float64]{Re: paraxial.Measured[float64]{Value: 0, StdDev: 0.01}, Im: paraxial.Measured[float64]{Value: 1, StdDev: 0.01}}, paraxial.MeasuredComplex[float64]{Re: paraxial.Measured[float64]{Value: 0.5, StdDev: 0}, Im: paraxial.Measured[float64]{Value: 1.5, StdDev: 0}})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.923077 0.00256015
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `ModeOverlapPropagate`
+
+**In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power coupling of two beams with the full gradient and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func ModeOverlapPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `ModeOverlap` | the nominal inputs, in plain-call order (q1.re, q1.im, q2.re, q2.im) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. Each value is the result of `ModeOverlap`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `ModeOverlap` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite, or when the matrix B or the denominator of the q law is within 2 standard deviations of 0. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.ModeOverlapPropagate([]float64{0, 1, 0.5, 1.5}, []float64{0.01, 0.01, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.923077 0.00256015
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `RoundTripQU`
+
+**In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the beam parameter of the cavity mode and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func RoundTripQU[T Float](m MeasuredMatrix[T]) (QResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| m | `Measured`-type | as `RoundTripQ` | a measured round-trip matrix, each part with a standard deviation | As `RoundTripQ`. |
+
+**Result:** `QResult[T]`, then an `error`. Each value is the result of `RoundTripQ`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `RoundTripQ` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite, or when the matrix B or the denominator of the q law is within 2 standard deviations of 0. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.RoundTripQU(paraxial.MeasuredMatrix[float64]{A: paraxial.Measured[float64]{Value: 0.6, StdDev: 0.01}, B: paraxial.Measured[float64]{Value: 0.4, StdDev: 0}, C: paraxial.Measured[float64]{Value: -0.8, StdDev: 0}, D: paraxial.Measured[float64]{Value: 0.5, StdDev: 0.01}})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Im.Value, r.Im.StdDev)
+```
+
+```text
+0.477237 0.00268557
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `RoundTripQPropagate`
+
+**In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the beam parameter of the cavity mode with the full gradient and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func RoundTripQPropagate[T Float](values, stdDevs []T, corr [][]T) (QResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `RoundTripQ` | the nominal inputs, in plain-call order (a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `QResult[T]`, then an `error`. Each value is the result of `RoundTripQ`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `RoundTripQ` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite, or when the matrix B or the denominator of the q law is within 2 standard deviations of 0. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.RoundTripQPropagate([]float64{0.6, 0.4, -0.8, 0.5}, []float64{0.01, 0, 0, 0.01}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Im.Value, r.Im.StdDev)
+```
+
+```text
+0.477237 0.00268557
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `RoundTripGouyU`
+
+**In plain words:** The uncertain form of [`round_trip_gouy`](#round_trip_gouy); it gives the round-trip Gouy phase and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func RoundTripGouyU[T Float](m MeasuredMatrix[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| m | `Measured`-type | as `RoundTripGouy` | a measured round-trip matrix, each part with a standard deviation | As `RoundTripGouy`. |
+
+**Result:** `Result[T]`, then an `error`. Each value is the result of `RoundTripGouy`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `RoundTripGouy` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite, or when the matrix B or the denominator of the q law is within 2 standard deviations of 0. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.RoundTripGouyU(paraxial.MeasuredMatrix[float64]{A: paraxial.Measured[float64]{Value: 0.6, StdDev: 0.01}, B: paraxial.Measured[float64]{Value: 0.4, StdDev: 0}, C: paraxial.Measured[float64]{Value: -0.8, StdDev: 0}, D: paraxial.Measured[float64]{Value: 0.5, StdDev: 0.01}})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.988432 0.00846668
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `RoundTripGouyPropagate`
+
+**In plain words:** The uncertain form of [`round_trip_gouy`](#round_trip_gouy); it gives the round-trip Gouy phase with the full gradient and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func RoundTripGouyPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `RoundTripGouy` | the nominal inputs, in plain-call order (a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. Each value is the result of `RoundTripGouy`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `RoundTripGouy` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite, or when the matrix B or the denominator of the q law is within 2 standard deviations of 0. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.RoundTripGouyPropagate([]float64{0.6, 0.4, -0.8, 0.5}, []float64{0.01, 0, 0, 0.01}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.988432 0.00846668
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `RoundTripStabilityU`
+
+**In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the stability number of a cavity and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func RoundTripStabilityU[T Float](m MeasuredMatrix[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| m | `Measured`-type | as `RoundTripStability` | a measured round-trip matrix, each part with a standard deviation | As `RoundTripStability`. |
+
+**Result:** `Result[T]`, then an `error`. Each value is the result of `RoundTripStability`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `RoundTripStability` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite, or when the matrix B or the denominator of the q law is within 2 standard deviations of 0. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.RoundTripStabilityU(paraxial.MeasuredMatrix[float64]{A: paraxial.Measured[float64]{Value: 0.6, StdDev: 0.01}, B: paraxial.Measured[float64]{Value: 0.4, StdDev: 0}, C: paraxial.Measured[float64]{Value: -0.8, StdDev: 0}, D: paraxial.Measured[float64]{Value: 0.5, StdDev: 0.01}})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.55 0.00707107
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `RoundTripStabilityPropagate`
+
+**In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the stability number of a cavity with the full gradient and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func RoundTripStabilityPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `RoundTripStability` | the nominal inputs, in plain-call order (a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. Each value is the result of `RoundTripStability`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `RoundTripStability` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite, or when the matrix B or the denominator of the q law is within 2 standard deviations of 0. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.RoundTripStabilityPropagate([]float64{0.6, 0.4, -0.8, 0.5}, []float64{0.01, 0, 0, 0.01}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.55 0.00707107
 ```
 
 **Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
