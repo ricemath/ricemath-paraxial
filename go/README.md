@@ -4758,7 +4758,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### `SystemImageU`
 
-**In plain words:** The uncertain form of [`system_image`](#system_image); it gives the image distance and magnification of a system and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`system_image`](#system_image); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func SystemImageU[T Float](m paraxial.MeasuredMatrix[T], objectDistance Measured[T]) (ImageResult[T], error)`
 
@@ -4790,7 +4790,7 @@ fmt.Printf("%.6g %.6g\n", r.Distance.Value, r.Distance.StdDev)
 
 ### `SystemImagePropagate`
 
-**In plain words:** The uncertain form of [`system_image`](#system_image); it gives the image distance and magnification of a system and and the full gradient its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`system_image`](#system_image); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func SystemImagePropagate[T Float](values, stdDevs []T, corr [][]T) (ImageResult[T], error)`
 
@@ -4824,7 +4824,7 @@ fmt.Printf("%.6g %.6g\n", r.Distance.Value, r.Distance.StdDev)
 
 ### `CardinalPointsU`
 
-**In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the seven cardinal quantities of a system and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func CardinalPointsU[T Float](m MeasuredMatrix[T], indexIn, indexOut Measured[T]) (CardinalPointsResult[T], error)`
 
@@ -4856,7 +4856,7 @@ fmt.Printf("%.6g %.6g\n", r.Power.Value, r.Power.StdDev)
 
 ### `CardinalPointsPropagate`
 
-**In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the seven cardinal quantities of a system and and the full gradient its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func CardinalPointsPropagate[T Float](values, stdDevs []T, corr [][]T) (CardinalPointsResult[T], error)`
 
@@ -4890,7 +4890,7 @@ fmt.Printf("%.6g %.6g\n", r.Power.Value, r.Power.StdDev)
 
 ### `MatrixFromCardinalU`
 
-**In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the ray matrix of a system from its power and principal points and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func MatrixFromCardinalU[T Float](power, frontPrincipalPoint, backPrincipalPoint, indexIn, indexOut Measured[T]) (MatrixResult[T], error)`
 
@@ -4922,7 +4922,7 @@ fmt.Printf("%.6g %.6g\n", r.C.Value, r.C.StdDev)
 
 ### `MatrixFromCardinalPropagate`
 
-**In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the ray matrix of a system from its power and principal points and and the full gradient its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func MatrixFromCardinalPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
 
@@ -4956,7 +4956,7 @@ fmt.Printf("%.6g %.6g\n", r.C.Value, r.C.StdDev)
 
 ### `TransformQU`
 
-**In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new beam parameter of the q law and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new complex beam parameter after a ray matrix and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func TransformQU[T Float](m MeasuredMatrix[T], q MeasuredComplex[T]) (QResult[T], error)`
 
@@ -4988,7 +4988,7 @@ fmt.Printf("%.6g %.6g\n", r.Re.Value, r.Re.StdDev)
 
 ### `TransformQPropagate`
 
-**In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new beam parameter of the q law with the full gradient and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new complex beam parameter after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func TransformQPropagate[T Float](values, stdDevs []T, corr [][]T) (QResult[T], error)`
 
@@ -5022,7 +5022,7 @@ fmt.Printf("%.6g %.6g\n", r.Re.Value, r.Re.StdDev)
 
 ### `ModeOverlapU`
 
-**In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power coupling of two beams and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power overlap of two beams and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func ModeOverlapU[T Float](q1, q2 MeasuredComplex[T]) (Result[T], error)`
 
@@ -5054,7 +5054,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `ModeOverlapPropagate`
 
-**In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power coupling of two beams with the full gradient and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power overlap of two beams and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func ModeOverlapPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -5088,7 +5088,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `RoundTripQU`
 
-**In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the beam parameter of the cavity mode and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the complex beam parameter of the cavity mode and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func RoundTripQU[T Float](m MeasuredMatrix[T]) (QResult[T], error)`
 
@@ -5120,7 +5120,7 @@ fmt.Printf("%.6g %.6g\n", r.Im.Value, r.Im.StdDev)
 
 ### `RoundTripQPropagate`
 
-**In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the beam parameter of the cavity mode with the full gradient and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the complex beam parameter of the cavity mode and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func RoundTripQPropagate[T Float](values, stdDevs []T, corr [][]T) (QResult[T], error)`
 
@@ -5186,7 +5186,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `RoundTripGouyPropagate`
 
-**In plain words:** The uncertain form of [`round_trip_gouy`](#round_trip_gouy); it gives the round-trip Gouy phase with the full gradient and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`round_trip_gouy`](#round_trip_gouy); it gives the round-trip Gouy phase and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func RoundTripGouyPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -5220,7 +5220,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `RoundTripStabilityU`
 
-**In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the stability number of a cavity and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the round-trip stability parameter and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func RoundTripStabilityU[T Float](m MeasuredMatrix[T]) (Result[T], error)`
 
@@ -5252,7 +5252,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `RoundTripStabilityPropagate`
 
-**In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the stability number of a cavity with the full gradient and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the round-trip stability parameter and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func RoundTripStabilityPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -5286,7 +5286,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `WaistAfterSystemU`
 
-**In plain words:** The uncertain form of [`waist_after_system`](#waist_after_system); it gives the output waist and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`waist_after_system`](#waist_after_system); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func WaistAfterSystemU[T Float](m MeasuredMatrix[T], waistRadius, waistPosition, wavelength, indexIn, indexOut Measured[T]) (WaistResult[T], error)`
 
@@ -5318,7 +5318,7 @@ fmt.Printf("%.6g %.6g\n", r.Radius.Value, r.Radius.StdDev)
 
 ### `WaistAfterSystemPropagate`
 
-**In plain words:** The uncertain form of [`waist_after_system`](#waist_after_system); it gives the output waist with the full gradient and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`waist_after_system`](#waist_after_system); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func WaistAfterSystemPropagate[T Float](values, stdDevs []T, corr [][]T) (WaistResult[T], error)`
 
@@ -5352,7 +5352,7 @@ fmt.Printf("%.6g %.6g\n", r.Radius.Value, r.Radius.StdDev)
 
 ### `RealRefractU`
 
-**In plain words:** The uncertain form of [`real_refract`](#real_refract); it gives the refracted real ray and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`real_refract`](#real_refract); it gives the refracted ray at a curved surface and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func RealRefractU[T Float](curvature, indexBefore, indexAfter Measured[T], ray MeasuredRay[T]) (RayResult[T], error)`
 
@@ -5384,7 +5384,7 @@ fmt.Printf("%.6g %.6g\n", r.Slope.Value, r.Slope.StdDev)
 
 ### `RealRefractPropagate`
 
-**In plain words:** The uncertain form of [`real_refract`](#real_refract); it gives the refracted real ray with the full gradient and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`real_refract`](#real_refract); it gives the refracted ray at a curved surface and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func RealRefractPropagate[T Float](values, stdDevs []T, corr [][]T) (RayResult[T], error)`
 
