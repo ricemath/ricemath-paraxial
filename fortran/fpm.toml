@@ -18,3 +18,8 @@ main = "check_uncertain.f90"
 name = "check_modes"
 source-dir = "test"
 main = "check_modes.f90"
+
+[[test]]
+name = "check_uncertain_forms"
+source-dir = "test"
+main = "check_uncertain_forms.f90"

@@ -177,6 +177,129 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          return True;
       end Forms_A_To_M;
 
+      --  Scenario 'Forms n to z match reference': the gradient of the new
+      --  forms for names n to z. Gives False for a name that is not one of
+      --  them. The std_dev is tiny, so no output is unavailable.
+      function Forms_N_To_Z
+        (F, O : String; X : Number_Array; Got : in out U.Real_Array)
+         return Boolean;
+      function Forms_N_To_Z
+        (F, O : String; X : Number_Array; Got : in out U.Real_Array)
+         return Boolean
+      is
+         Tiny : constant Real := 1.0E-9;
+         function Mt (I : Positive) return M.U.Measured
+         is (M.U.Measured'(Real (X (I)), Tiny));
+         function Cm (I : Positive) return CV.U.Measured
+         is (CV.U.Measured'(Real (X (I)), Tiny));
+         function Bm (I : Positive) return BE.U.Measured
+         is (BE.U.Measured'(Real (X (I)), Tiny));
+         function Am (I : Positive) return CA.U.Measured
+         is (CA.U.Measured'(Real (X (I)), Tiny));
+         procedure Put (G : M.U.Real_Array);
+         procedure Put (G : M.U.Real_Array) is
+         begin
+            for I in G'Range loop
+               Got (I) := G (I);
+            end loop;
+         end Put;
+         procedure Put_C (G : CV.U.Real_Array);
+         procedure Put_C (G : CV.U.Real_Array) is
+         begin
+            for I in G'Range loop
+               Got (I) := G (I);
+            end loop;
+         end Put_C;
+         procedure Put_B (G : BE.U.Real_Array);
+         procedure Put_B (G : BE.U.Real_Array) is
+         begin
+            for I in G'Range loop
+               Got (I) := G (I);
+            end loop;
+         end Put_B;
+         procedure Put_A (G : CA.U.Real_Array);
+         procedure Put_A (G : CA.U.Real_Array) is
+         begin
+            for I in G'Range loop
+               Got (I) := G (I);
+            end loop;
+         end Put_A;
+      begin
+         if F = "trace_ray" then
+            declare
+               R : constant M.Ray_Output :=
+                 M.Trace_Ray
+                   (M.U.Measured_Matrix'(Mt (1), Mt (2), Mt (3), Mt (4)),
+                    Mt (5),
+                    Mt (6));
+            begin
+               Put
+                 (if O = "height"
+                  then R.Height.Gradient
+                  else R.Slope.Gradient);
+            end;
+         elsif F = "transform_q" then
+            declare
+               R : constant BE.Complex_Output :=
+                 BE.Transform_Q
+                   (BE.U.Measured_Matrix'(Bm (1), Bm (2), Bm (3), Bm (4)),
+                    Bm (5),
+                    Bm (6));
+            begin
+               Put_B (if O = "re" then R.Re.Gradient else R.Im.Gradient);
+            end;
+         elsif F = "waist_after_system" then
+            declare
+               R : constant BE.Waist_Outputs :=
+                 BE.Waist_After_System
+                   (BE.U.Measured_Matrix'(Bm (1), Bm (2), Bm (3), Bm (4)),
+                    Bm (5),
+                    Bm (6),
+                    Bm (7),
+                    Bm (8),
+                    Bm (9));
+            begin
+               Put_B
+                 (if O = "radius"
+                  then R.Radius.Gradient
+                  else R.Position.Gradient);
+            end;
+         elsif F = "system_image" then
+            declare
+               R : constant CA.Image_Output :=
+                 CA.System_Image
+                   (CA.U.Measured_Matrix'(Am (1), Am (2), Am (3), Am (4)),
+                    Am (5));
+            begin
+               Put_A
+                 (if O = "distance"
+                  then R.Distance.Gradient
+                  else R.Magnification.Gradient);
+            end;
+         elsif F = "round_trip_q" then
+            declare
+               R : constant CV.Complex_Output :=
+                 CV.Round_Trip_Q
+                   (CV.U.Measured_Matrix'(Cm (1), Cm (2), Cm (3), Cm (4)));
+            begin
+               Put_C (if O = "re" then R.Re.Gradient else R.Im.Gradient);
+            end;
+         elsif F = "round_trip_gouy" then
+            Put_C
+              (CV.Round_Trip_Gouy
+                 (CV.U.Measured_Matrix'(Cm (1), Cm (2), Cm (3), Cm (4)))
+                 .Gradient);
+         elsif F = "round_trip_stability" then
+            Put_C
+              (CV.Round_Trip_Stability
+                 (CV.U.Measured_Matrix'(Cm (1), Cm (2), Cm (3), Cm (4)))
+                 .Gradient);
+         else
+            return False;
+         end if;
+         return True;
+      end Forms_N_To_Z;
+
       --  Scenario 'Ada agrees with the reference table'.
       procedure Reference;
       procedure Reference is
@@ -350,7 +473,9 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                      end loop;
                   end;
                else
-                  Seen := Forms_A_To_M (F, O, X, Got);
+                  Seen :=
+                    Forms_A_To_M (F, O, X, Got)
+                    or else Forms_N_To_Z (F, O, X, Got);
                end if;
                if Seen then
                   Count := Count + 1;
@@ -364,7 +489,8 @@ procedure Uncertain_Check with SPARK_Mode => Off is
             end;
          end loop;
          Expect
-           (Count = 34 + 8 + 8 + 14, "reference rows replayed:" & Count'Image);
+           (Count = 34 + 8 + 8 + 14 + 24,
+            "reference rows replayed:" & Count'Image);
       end Reference;
 
       --  Scenario 'Value bits equal the plain call' and the gradient of the
@@ -518,6 +644,136 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          end;
          Expect (Raised, "confocal gouy raises");
       end Forms_A_To_M_Edges;
+
+      --  Scenarios 'Forms n to z match reference' and 'Plain calls
+      --  unchanged': value bits, a correlated case, a seam and a near-limit.
+      procedure Forms_N_To_Z_Edges;
+      procedure Forms_N_To_Z_Edges is
+         use type LE.U.Note_Kind;
+         use type GA.U.Note_Kind;
+         function Lm (V : Real; S : Real := 0.01) return LE.U.Measured
+         is (LE.U.Measured'(V, S));
+         function Sm (V : Real; S : Real := 0.01) return SE.U.Measured
+         is (SE.U.Measured'(V, S));
+         Raised : Boolean := False;
+      begin
+         --  Thin lens image: bits, and the pole object = focal length.
+         declare
+            Plain : constant LE.Image_Results.Result :=
+              LE.Thin_Lens_Image (0.5, 2.0);
+            Img   : constant LE.Image_Output :=
+              LE.Thin_Lens_Image (Lm (0.5), Lm (2.0));
+         begin
+            Expect (Img.Distance.Nominal = Plain.Value.Distance, "tli bits d");
+            Expect
+              (Img.Magnification.Nominal = Plain.Value.Magnification,
+               "tli bits m");
+            begin
+               Raised := False;
+               declare
+                  Dummy : constant LE.Image_Output :=
+                    LE.Thin_Lens_Image (Lm (1.0), Lm (1.0));
+               begin
+                  Expect (Dummy.Count = 2, "unused");
+               end;
+            exception
+               when LE.U.Uncertain_Error =>
+                  Raised := True;
+            end;
+            Expect (Raised, "tli pole raises");
+         end;
+         --  Thick lens: bits of the focal length and the matrix; near_limit.
+         declare
+            Plain : constant LE.Scalar_Results.Result :=
+              LE.Thick_Lens_Focal_Length (1.0, -1.0, 0.05, 1.5, 1.0);
+            F     : constant LE.U.Output :=
+              LE.Thick_Lens_Focal_Length
+                (Lm (1.0), Lm (-1.0), Lm (0.05), Lm (1.5), Lm (1.0));
+            Pm    : constant LE.Matrix_Results.Result :=
+              LE.Thick_Lens_Matrix (1.0, -1.0, 0.05, 1.5, 1.0);
+            Mx    : constant LE.U.Matrix_Output :=
+              LE.Thick_Lens_Matrix
+                (Lm (1.0), Lm (-1.0), Lm (0.05), Lm (1.5), Lm (1.0));
+            Near  : constant LE.U.Output :=
+              LE.Thick_Lens_Focal_Length
+                (Lm (1.0), Lm (-1.0), Lm (0.05, 0.1), Lm (1.5), Lm (1.0));
+         begin
+            Expect (F.Nominal = Plain.Value, "thick focal bits");
+            Expect (Mx.A.Nominal = Pm.Value.A, "thick matrix bits a");
+            Expect (Mx.D.Nominal = Pm.Value.D, "thick matrix bits d");
+            Expect (Near.Note.Kind = LE.U.Near_Limit, "thick near_limit");
+         end;
+         --  Seidel forms: bits of every sum; correlated variance differs.
+         declare
+            Plain : constant SE.Seidel_Results.Result :=
+              SE.Surface_Seidel (0.5, 1.0, 1.5, (1.0, 0.1), (0.2, 0.3));
+            Out_S : constant SE.Seidel_Output :=
+              SE.Surface_Seidel
+                (Sm (0.5),
+                 Sm (1.0),
+                 Sm (1.5),
+                 Sm (1.0),
+                 Sm (0.1),
+                 Sm (0.2),
+                 Sm (0.3));
+            Shift : constant SE.Seidel_Output :=
+              SE.Stop_Shift_Seidel
+                (Sm (1.0), Sm (0.5), Sm (0.2), Sm (0.1), Sm (0.3), Sm (0.4));
+            Thin  : constant SE.Seidel_Output :=
+              SE.Thin_Lens_Seidel
+                (Sm (2.0), Sm (1.5), Sm (0.3), Sm (0.1), Sm (1.0), Sm (0.2));
+            Pt    : constant SE.Seidel_Results.Result :=
+              SE.Thin_Lens_Seidel (2.0, 1.5, 0.3, 0.1, 1.0, 0.2);
+            Ps    : constant SE.Seidel_Results.Result :=
+              SE.Stop_Shift_Seidel ((1.0, 0.5, 0.2, 0.1, 0.3), 0.4);
+         begin
+            Expect
+              (Out_S.Spherical.Nominal = Plain.Value.Spherical, "ss bits");
+            Expect
+              (Out_S.Distortion.Nominal = Plain.Value.Distortion, "sd bits");
+            Expect (Shift.Coma.Nominal = Ps.Value.Coma, "shift bits");
+            Expect (Thin.Spherical.Nominal = Pt.Value.Spherical, "thin bits");
+            Expect (Thin.Distortion.Std_Dev = 0.0, "thin distortion exact");
+         end;
+         --  Round trip: the pole b = 0 raises.
+         begin
+            Raised := False;
+            declare
+               Dummy : constant CV.U.Output :=
+                 CV.Round_Trip_Stability
+                   (CV.U.Measured_Matrix'
+                      ((0.5, 0.01), (0.01, 0.1), (0.0, 0.0), (0.4, 0.01)));
+            begin
+               Expect (Dummy.Count = 4, "unused");
+            end;
+         exception
+            when CV.U.Uncertain_Error =>
+               Raised := True;
+         end;
+         Expect (Raised, "round trip pole raises");
+         --  Waist from beam: bits and a near_limit note.
+         declare
+            Plain : constant GA.Waist_Results.Result :=
+              GA.Waist_From_Beam (0.001, 0.5, 1.0E-6, 1.0);
+            Out_W : constant GA.Waist_Output :=
+              GA.Waist_From_Beam
+                (GA.U.Measured'(0.001, 1.0E-6),
+                 GA.U.Measured'(0.5, 0.01),
+                 GA.U.Measured'(1.0E-6, 1.0E-9),
+                 GA.U.Measured'(1.0, 0.0));
+            Near  : constant GA.Waist_Output :=
+              GA.Waist_From_Beam
+                (GA.U.Measured'(0.001, 0.001),
+                 GA.U.Measured'(0.5, 0.01),
+                 GA.U.Measured'(1.0E-6, 1.0E-9),
+                 GA.U.Measured'(1.0, 0.0));
+         begin
+            Expect (Out_W.Radius.Nominal = Plain.Value.Radius, "wfb bits r");
+            Expect
+              (Out_W.Position.Nominal = Plain.Value.Position, "wfb bits p");
+            Expect (Near.Radius.Note.Kind = GA.U.Near_Limit, "wfb near_limit");
+         end;
+      end Forms_N_To_Z_Edges;
 
       --  Scenario 'Exact and correlated inputs'.
       procedure Exact_And_Correlated;
@@ -730,6 +986,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       end Errors;
    begin
       Plain_Literals;
+      Forms_N_To_Z_Edges;
       Reference;
       Lens_Forms;
       Cavity_Seidel_Forms;

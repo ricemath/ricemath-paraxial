@@ -73,4 +73,19 @@ package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
      (Length, Curvature_1, Curvature_2, Wavelength : U.Measured;
       Corr                                         : U.Correlation :=
         U.No_Correlation) return Spot_Outputs;
+   type Complex_Output (Count : Natural) is record
+      Re, Im : U.Output (Count);
+   end record;
+   --  Inputs: a, b, c, d of the round-trip matrix. The call raises within 2
+   --  std_dev of the pole b = 0. Near_limit names a when |(a+d)/2| is within
+   --  2 std_dev of 1.
+   function Round_Trip_Stability
+     (M : U.Measured_Matrix; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
+   function Round_Trip_Gouy
+     (M : U.Measured_Matrix; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
+   function Round_Trip_Q
+     (M : U.Measured_Matrix; Corr : U.Correlation := U.No_Correlation)
+      return Complex_Output;
 end Ricemath_Paraxial.Cavity;

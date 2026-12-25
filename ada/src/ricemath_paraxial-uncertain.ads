@@ -71,6 +71,16 @@ package Ricemath_Paraxial.Uncertain with SPARK_Mode => Off is
    --  An output with no value (Note Unavailable, Reason), zero gradient.
    function Unavailable_Output
      (Count : Natural; Reason : String) return Output;
+   --  Like Make, but an output whose gradient is not finite for an input with
+   --  std_dev > 0 is unavailable (Note Unavailable, zero gradient).
+   function Field
+     (Nominal : Real;
+      Grad    : Real_Array;
+      Inputs  : Measured_Array;
+      Corr    : Correlation;
+      Note    : Note_Value) return Output;
+   --  Raises Uncertain_Error with the reason of Last when All_Unavailable.
+   procedure Check_Any (All_Unavailable : Boolean; Last : Output);
    function Make
      (Nominal : Real;
       Grad    : Real_Array;

@@ -1,3 +1,4 @@
+with Ricemath_Paraxial.Dual;
 with Ricemath_Paraxial.Real_Math;
 
 package body Ricemath_Paraxial.Cardinal
@@ -252,4 +253,51 @@ is
            Corr,
            U.Limit_Note (Inputs, Names, "nnnpp"));
    end Matrix_From_Cardinal;
+
+   package D5 is new Ricemath_Paraxial.Dual (Real, Types, 5);
+
+   function System_Image
+     (M               : U.Measured_Matrix;
+      Object_Distance : U.Measured;
+      Corr            : U.Correlation := U.No_Correlation) return Image_Output
+   is
+      use D5;
+      In_5 : constant U.Measured_Array :=
+        [M.A, M.B, M.C, M.D, Object_Distance];
+      R    : constant Image_Results.Result :=
+        System_Image
+          ((M.A.Value, M.B.Value, M.C.Value, M.D.Value),
+           Object_Distance.Value);
+   begin
+      U.Check_Inputs (In_5, "m.a,m.b,m.c,m.d,object_distance", Corr);
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      declare
+         A        : constant D5.D := Input (M.A.Value, 1);
+         B        : constant D5.D := Input (M.B.Value, 2);
+         C        : constant D5.D := Input (M.C.Value, 3);
+         Dd       : constant D5.D := Input (M.D.Value, 4);
+         S0       : constant D5.D := Input (Object_Distance.Value, 5);
+         Den      : constant D5.D := C * S0 + Dd;
+         Dist     : constant D5.D := -(A * S0 + B) / Den;
+         Mag      : constant D5.D := (A * Dd - B * C) / Den;
+         Dist_Out : constant U.Output :=
+           U.Field
+             (R.Value.Distance,
+              U.Real_Array (Dist.G),
+              In_5,
+              Corr,
+              (others => <>));
+         MO       : constant U.Output :=
+           U.Field
+             (R.Value.Magnification,
+              U.Real_Array (Mag.G),
+              In_5,
+              Corr,
+              (others => <>));
+      begin
+         return (5, Dist_Out, MO);
+      end;
+   end System_Image;
 end Ricemath_Paraxial.Cardinal;
