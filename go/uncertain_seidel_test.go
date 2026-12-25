@@ -25,8 +25,7 @@ func TestSeidelUGradientsAndBits(t *testing.T) {
 		s, _ := SurfaceSeidel(v[0], v[1], v[2], Ray[float64]{v[3], v[4]}, Ray[float64]{v[5], v[6]})
 		return plainSeidelList(s)
 	})
-	xt := []float64{0.8, 1.2, 1.5, 0.3, 0.7, 2, 0.4, 0.9}[:6]
-	xt = []float64{0.8, 1.6, 0.3, -0.2, 0.7, 0.4}
+	xt := []float64{0.8, 1.6, 0.3, -0.2, 0.7, 0.4}
 	ts, err := ThinLensSeidelPropagate(xt, zero(6), nil)
 	if err != nil {
 		t.Fatal(err)
