@@ -4,6 +4,7 @@ Run `python3 -I tools/bibliography.py --check` (the gate does) or `--write`.
 Use `--root DIR` to work on another tree (the tests do). Form of the files:
 docs/bibliography/README.md. Standard library only.
 """
+
 import re
 import sys
 import textwrap
@@ -94,7 +95,7 @@ def entry_of(funcs: Data, name: str) -> Data | None:
     if name in funcs:
         return funcs[name]
     if "::" in name:
-        return funcs.get(name.split("::")[0] + "::*")
+        return funcs.get(name.partition("::")[0] + "::*")
     return None
 
 
@@ -102,8 +103,11 @@ def good_ref(ref: Data, works: Data) -> bool:
     """Tell if a ref is a read source with a locator, from a work that counts."""
     work = works.get(ref.get("work"), {})
     loc = str(ref.get("locator", "")).strip()
-    return (ref.get("read") in ("direct", "via") and loc not in ("", "missing")
-            and work.get("kind") != "web")
+    return (
+        ref.get("read") in ("direct", "via")
+        and loc not in ("", "missing")
+        and work.get("kind") != "web"
+    )
 
 
 def method_section(root: Path, e: Data) -> str | None:
@@ -137,22 +141,29 @@ def check_listing(root: Path, src: dict, data: Data) -> list[str]:
         has = entry_of(data["funcs"], name) is not None
         done = is_complete(data, root, name)
         if not has and name not in gaps:
-            errs.append(f'{name}: no entry; add ["{name}"] to docs/bibliography/functions.toml '
-                        f"or the name and a reason to {GAP_HINT}")
+            errs.append(
+                f'{name}: no entry; add ["{name}"] to docs/bibliography/functions.toml '
+                f"or the name and a reason to {GAP_HINT}"
+            )
         if name in gaps and done:
             errs.append(f"{name}: complete, but listed in {GAP_HINT}; remove the line")
         if has and not done and name not in gaps:
             errs.append(f"{name}: not complete; add the line `{name}<TAB>reason` to {GAP_HINT}")
     for name in sorted(gaps):
         if name not in data["first"]:
-            errs.append(f"{name}: gap name is not in docs/bibliography/first-gaps.txt "
-                        "(the list only gets shorter)")
+            errs.append(
+                f"{name}: gap name is not in docs/bibliography/first-gaps.txt "
+                "(the list only gets shorter)"
+            )
         if name not in src:
             errs.append(f"{name}: gap name does not exist in src/")
         if not gaps[name]:
             errs.append(f"{name}: gap line has no reason; write `{name}<TAB>reason`")
-    errs += [f"{n}: name in first-gaps.txt does not exist in src/"
-             for n in sorted(data["first"]) if n not in src]
+    errs += [
+        f"{n}: name in first-gaps.txt does not exist in src/"
+        for n in sorted(data["first"])
+        if n not in src
+    ]
     return errs
 
 
@@ -161,18 +172,23 @@ def check_refs(key: str, e: Data, works: Data) -> list[str]:
     errs = []
     for r in e.get("refs", []):
         if r.get("work") not in works:
-            errs.append(f"{key}: ref names no work: {r.get('work')}; "
-                        "add it to docs/bibliography/works.toml")
+            errs.append(
+                f"{key}: ref names no work: {r.get('work')}; add it to docs/bibliography/works.toml"
+            )
         if r.get("read") not in READS:
             errs.append(f"{key}: read must be direct, via or none")
         if r.get("role") not in ROLES:
             errs.append(f"{key}: role must be one of {sorted(ROLES)}")
         if r.get("read") == "via" and r.get("via") not in works:
             errs.append(f"{key}: read via needs `via` = the key of a work that was read")
-        if r.get("read") in ("direct", "via") and \
-                str(r.get("locator", "")).strip() in ("", "missing"):
-            errs.append(f"{key}: a direct or via ref needs a locator that was read; "
-                        'write read = "none" and locator = "missing" if not')
+        if r.get("read") in ("direct", "via") and str(r.get("locator", "")).strip() in (
+            "",
+            "missing",
+        ):
+            errs.append(
+                f"{key}: a direct or via ref needs a locator that was read; "
+                'write read = "none" and locator = "missing" if not'
+            )
     return errs
 
 
@@ -192,8 +208,10 @@ def check_entry(root: Path, src: dict, data: Data, key: str) -> list[str]:
         return errs
     errs = check_refs(key, e, data["works"])
     if method_section(root, e) is None:
-        errs.append(f"{key}: method heading is missing; write "
-                    '`method = "docs/methods/<module>.md#<heading>"` and the section')
+        errs.append(
+            f"{key}: method heading is missing; write "
+            '`method = "docs/methods/<module>.md#<heading>"` and the section'
+        )
     return errs
 
 
@@ -203,8 +221,11 @@ def check_data(root: Path, src: dict, data: Data) -> list[str]:
     for key in sorted(data["funcs"]):
         errs += check_entry(root, src, data, key)
     for key, w in sorted(data["works"].items()):
-        errs += [f"{key}: work has no `{need}`"
-                 for need in ("kind", "authors", "title", "year", "checked") if need not in w]
+        errs += [
+            f"{key}: work has no `{need}`"
+            for need in ("kind", "authors", "title", "year", "checked")
+            if need not in w
+        ]
         if w.get("kind") not in WORK_KINDS:
             errs.append(f"{key}: work kind must be one of {sorted(WORK_KINDS)}")
     return errs
@@ -239,9 +260,16 @@ def read_words(ref: Data) -> str:
 def bib_text(works: Data) -> str:
     """Give the text of works.bib."""
     kinds = {"paper": "article", "book": "book", "report": "techreport"}
-    fields = (("container", "journal"), ("volume", "volume"), ("issue", "number"),
-              ("pages", "pages"), ("publisher", "publisher"), ("edition", "edition"),
-              ("doi", "doi"), ("url", "url"))
+    fields = (
+        ("container", "journal"),
+        ("volume", "volume"),
+        ("issue", "number"),
+        ("pages", "pages"),
+        ("publisher", "publisher"),
+        ("edition", "edition"),
+        ("doi", "doi"),
+        ("url", "url"),
+    )
     out = []
     for key, w in sorted(works.items()):
         out.append(f"@{kinds.get(w.get('kind'), 'misc')}{{{key},")
@@ -260,19 +288,26 @@ def page_text(data: Data, src: dict) -> str:
         for r in e.get("refs", []):
             if r.get("work") in uses:
                 uses[r["work"]].append((name, r))
-    out = ["# Bibliography", "",
-           "Each work below, the functions that use it, and whether anyone read it. "
-           "Publication data checked in a register prove the data, not that the work was read.",
-           ""]
+    intro = (
+        "Each work below, the functions that use it, and whether anyone read it. "
+        "Publication data checked in a register prove the data, not that the work was read."
+    )
+    out = ["# Bibliography", "", intro, ""]
     for key, w in sorted(data["works"].items()):
         out += [f"## {key}", "", work_text(w), "", f"Data checked: {w.get('checked')}.", ""]
         if not uses[key]:
             out += ["No function uses this work yet.", ""]
-        out += [f"- `{n}`: {r.get('role')}, locator {r.get('locator')}, {read_words(r)}."
-                for n, r in uses[key]]
+        out += [
+            f"- `{n}`: {r.get('role')}, locator {r.get('locator')}, {read_words(r)}."
+            for n, r in uses[key]
+        ]
         out += [""] if uses[key] else []
-    out += ["## Functions without a complete source", "",
-            f"{len(data['gaps'])} of {len(src)} public functions are in {GAP_HINT}.", ""]
+    out += [
+        "## Functions without a complete source",
+        "",
+        f"{len(data['gaps'])} of {len(src)} public functions are in {GAP_HINT}.",
+        "",
+    ]
     return "\n".join(out).rstrip("\n") + "\n"
 
 
@@ -293,8 +328,13 @@ def refs_block(data: Data, name: str) -> list[str] | None:
         lines.append(f"Source not complete yet: {data['gaps'][name]}.")
     out: list[str] = []
     for text in lines:
-        out += textwrap.wrap(text, 92, subsequent_indent="  " if text.startswith("- ") else "",
-                             break_on_hyphens=False, break_long_words=False)
+        out += textwrap.wrap(
+            text,
+            92,
+            subsequent_indent="  " if text.startswith("- ") else "",
+            break_on_hyphens=False,
+            break_long_words=False,
+        )
     return out
 
 
@@ -321,12 +361,12 @@ def set_references(doc: list[str], block: list[str] | None, indent: str) -> list
         k = heads[0] + 1
         while k < len(doc) and not re.match(r"\s*/// # ", doc[k]):
             k += 1
-        del doc[heads[0]:k]
+        del doc[heads[0] : k]
     if block:
         new = [f"{indent}/// {t}" for t in block] + [f"{indent}///"]
         further = [j for j, t in enumerate(doc) if t.strip() == "/// # Further reading"]
         if further:
-            doc[further[0]:further[0]] = new
+            doc[further[0] : further[0]] = new
         else:
             doc += [f"{indent}///", *new[:-1]]
     return doc
@@ -356,8 +396,10 @@ def sources_note(data: Data, name: str) -> str:
     if e["kind"] == "same-as":
         note = f"Same method and sources as `{e.get('of')}`."
     else:
-        refs = [f"{data['works'].get(r['work'], {}).get('title')} ({read_words(r)})"
-                for r in e.get("refs", [])]
+        refs = [
+            f"{data['works'].get(r['work'], {}).get('title')} ({read_words(r)})"
+            for r in e.get("refs", [])
+        ]
         note = f"How it works: {e.get('method')}. Sources: " + ("; ".join(refs) or "none named")
         note += "."
     if name in data["gaps"]:
@@ -386,8 +428,10 @@ def rewrite_functions_page(data: Data, text: str) -> str:
 def counts_line(data: Data, src: dict, root: Path) -> str:
     """Give the README line with the true counts."""
     done = sum(1 for n in src if is_complete(data, root, n))
-    return (f"{README_MARK} Sources: {done} of {len(src)} public functions have a complete "
-            f"source entry; see [the bibliography]({BASE}docs/pages/bibliography.md).")
+    return (
+        f"{README_MARK} Sources: {done} of {len(src)} public functions have a complete "
+        f"source entry; see [the bibliography]({BASE}docs/pages/bibliography.md)."
+    )
 
 
 def expected(root: Path, src: dict, data: Data) -> dict[Path, str]:
@@ -430,8 +474,10 @@ def main(argv: list[str]) -> int:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
         elif "--check" in argv and not same:
-            errs.append(f"{path.relative_to(root)}: differs from what --write gives; run "
-                        "python3 -I tools/bibliography.py --write")
+            errs.append(
+                f"{path.relative_to(root)}: differs from what --write gives; run "
+                "python3 -I tools/bibliography.py --write"
+            )
     if errs:
         print("\n".join(errs), file=sys.stderr)
     return 1 if errs else 0
