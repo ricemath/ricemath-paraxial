@@ -114,11 +114,11 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | [`DIVERGENCE_HALF_ANGLE_M2`](#divergence_half_angle_m2) | Works like `divergence_half_angle` for a real laser beam that is not perfect. |
 | [`GOUY_PHASE_HERMITE_GAUSS`](#gouy_phase_hermite_gauss) | Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. |
 | [`GOUY_PHASE_LAGUERRE_GAUSS`](#gouy_phase_laguerre_gauss) | Tells you the Gouy phase of a beam that has a pattern of bright rings. |
-| [`HERMITE_GAUSS_AMPLITUDE`](#hermite_gauss_amplitude) | Gives the complex field of a beam that has a pattern of bright spots in a grid. |
-| [`HERMITE_GAUSS_INTENSITY`](#hermite_gauss_intensity) | Gives the brightness of a beam that has a pattern of bright spots in a grid. |
-| [`LAGUERRE_GAUSS_AMPLITUDE`](#laguerre_gauss_amplitude) | Gives the complex field of a beam that has a pattern of bright rings. |
-| [`LAGUERRE_GAUSS_INTENSITY`](#laguerre_gauss_intensity) | Gives the brightness of a beam that has a pattern of bright rings. |
-| [`ELLIPTICAL_GAUSS_AMPLITUDE`](#elliptical_gauss_amplitude) | Gives the complex field of a beam that has a different width in x and in y. |
+| [`HERMITE_GAUSS_AMPLITUDE`](#hermite_gauss_amplitude) | Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles. |
+| [`HERMITE_GAUSS_INTENSITY`](#hermite_gauss_intensity) | Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile. |
+| [`LAGUERRE_GAUSS_AMPLITUDE`](#laguerre_gauss_amplitude) | Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point. |
+| [`LAGUERRE_GAUSS_INTENSITY`](#laguerre_gauss_intensity) | Tells you how bright a Laguerre-Gauss laser mode is at one point. |
+| [`ELLIPTICAL_GAUSS_AMPLITUDE`](#elliptical_gauss_amplitude) | Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis. |
 | [`THICK_LENS_MATRIX`](#thick_lens_matrix) | Gives the matrix for a lens that has a real thickness. |
 | [`THICK_LENS_FOCAL_LENGTH`](#thick_lens_focal_length) | Tells you the focal length of a lens that has a real thickness. |
 | [`THIN_LENS_IMAGE`](#thin_lens_image) | Tells you where a thin lens makes the image of an object and how much it enlarges it. |
@@ -796,7 +796,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 ### `HERMITE_GAUSS_AMPLITUDE`
 
-**In plain words:** Gives the complex field of a beam that has a pattern of bright spots in a grid.
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
 
 **Call:** `=PARAXIAL.HERMITE_GAUSS_AMPLITUDE(l, m, x, y, z, waist_radius, wavelength, index)`. Type it in a cell. Give each argument as a cell, a number or an array constant.
 
@@ -828,7 +828,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 ### `HERMITE_GAUSS_INTENSITY`
 
-**In plain words:** Gives the brightness of a beam that has a pattern of bright spots in a grid.
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
 
 **Call:** `=PARAXIAL.HERMITE_GAUSS_INTENSITY(l, m, x, y, z, waist_radius, wavelength, index)`. Type it in a cell. Give each argument as a cell, a number or an array constant.
 
@@ -860,7 +860,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 ### `LAGUERRE_GAUSS_AMPLITUDE`
 
-**In plain words:** Gives the complex field of a beam that has a pattern of bright rings.
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
 
 **Call:** `=PARAXIAL.LAGUERRE_GAUSS_AMPLITUDE(p, l, r, phi, z, waist_radius, wavelength, index)`. Type it in a cell. Give each argument as a cell, a number or an array constant.
 
@@ -892,7 +892,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 ### `LAGUERRE_GAUSS_INTENSITY`
 
-**In plain words:** Gives the brightness of a beam that has a pattern of bright rings.
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
 
 **Call:** `=PARAXIAL.LAGUERRE_GAUSS_INTENSITY(p, l, r, phi, z, waist_radius, wavelength, index)`. Type it in a cell. Give each argument as a cell, a number or an array constant.
 
@@ -924,7 +924,7 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 ### `ELLIPTICAL_GAUSS_AMPLITUDE`
 
-**In plain words:** Gives the complex field of a beam that has a different width in x and in y.
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
 
 **Call:** `=PARAXIAL.ELLIPTICAL_GAUSS_AMPLITUDE(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)`. Type it in a cell. Give each argument as a cell, a number or an array constant.
 
