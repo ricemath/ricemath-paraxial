@@ -48,3 +48,8 @@ UDF(round_trip_q, ROUND_TRIP_Q, Q_COMPLEX, "m (round-trip ABCD); q=[re,im] in le
 UDF(round_trip_stability, ROUND_TRIP_STABILITY, Q_DOUBLE, "m (round-trip ABCD); stability parameter, dimensionless.")
 UDF(system_image, SYSTEM_IMAGE, QB_IMAGE, "m, object_distance; [image distance, magnification].")
 UDF(system_seidel, SYSTEM_SEIDEL, QQQQQ_SEIDEL_SUMS, "curvatures, indices (one more), gaps (one fewer), marginal, chief; five Seidel sums.")
+UDF(hermite_gauss_amplitude, HERMITE_GAUSS_AMPLITUDE, UUBBBBBB_COMPLEX, "l, m (whole numbers), x, y, z, waist_radius, wavelength, index; amplitude [re,im] in 1/length.")
+UDF(hermite_gauss_intensity, HERMITE_GAUSS_INTENSITY, UUBBBBBB_DOUBLE, "l, m (whole numbers), x, y, z, waist_radius, wavelength, index; intensity in 1/length^2.")
+UDF(laguerre_gauss_amplitude, LAGUERRE_GAUSS_AMPLITUDE, USBBBBBB_COMPLEX, "p, l (whole numbers), r, phi, z, waist_radius, wavelength, index; amplitude [re,im] in 1/length.")
+UDF(laguerre_gauss_intensity, LAGUERRE_GAUSS_INTENSITY, USBBBBBB_DOUBLE, "p, l (whole numbers), r, phi, z, waist_radius, wavelength, index; intensity in 1/length^2.")
+UDF(elliptical_gauss_amplitude, ELLIPTICAL_GAUSS_AMPLITUDE, BBBBBBBBB_COMPLEX, "x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index; amplitude [re,im] in 1/length.")
