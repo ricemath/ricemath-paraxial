@@ -1,0 +1,1 @@
+Plan: port Java generator to C#: tools/csharp/gen_uncertain.py makes csharp/src/ParaxialUncertain.cs + Paraxial overloads (Measured), Measured/Propagated types, function-pointer Propagator; tests in Program.cs; README + guide page.
