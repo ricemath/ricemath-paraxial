@@ -146,6 +146,19 @@ Use metres for lengths and radians for angles. You can use another length unit i
 | [`ricemath.paraxial.gouy_phase()`](#gouy_phase) | Tells you the extra phase that a beam gets on its way through the waist. |
 | [`ricemath.paraxial.gouy_phase_one_pass()`](#gouy_phase_one_pass) | Tells you the extra phase of the beam on one trip from one mirror to the other. |
 | [`ricemath.paraxial.grin_medium()`](#grin_medium) | Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. |
+| [`ricemath.paraxial.rayleigh_range_m2()`](#rayleigh_range_m2) | Gives the Rayleigh range of a real laser beam that is not perfect. |
+| [`ricemath.paraxial.divergence_half_angle_m2()`](#divergence_half_angle_m2) | Tells you how fast a real laser beam that is not perfect spreads out far from its waist. |
+| [`ricemath.paraxial.gouy_phase_hermite_gauss()`](#gouy_phase_hermite_gauss) | Gives the Gouy phase of a Hermite-Gauss mode at a distance z from the waist. |
+| [`ricemath.paraxial.gouy_phase_laguerre_gauss()`](#gouy_phase_laguerre_gauss) | Gives the Gouy phase of a Laguerre-Gauss mode at a distance z from the waist. |
+| [`ricemath.paraxial.mode_overlap()`](#mode_overlap) | Tells you how much power of one beam couples into another beam. |
+| [`ricemath.paraxial.system_image()`](#system_image) | Finds where an optical system makes an image of an object. |
+| [`ricemath.paraxial.matrix_from_cardinal()`](#matrix_from_cardinal) | Builds the ray matrix of a system from its power and its principal points. |
+| [`ricemath.paraxial.matrix_power()`](#matrix_power) | Gives the ray matrix of n equal systems in a row. |
+| [`ricemath.paraxial.round_trip_stability()`](#round_trip_stability) | Tells you if a cavity is stable from the matrix of one round trip. |
+| [`ricemath.paraxial.round_trip_q()`](#round_trip_q) | Gives the beam parameter that repeats after one round trip. |
+| [`ricemath.paraxial.round_trip_gouy()`](#round_trip_gouy) | Gives the Gouy phase of one round trip in a cavity. |
+| [`ricemath.paraxial.mode_matching_distances()`](#mode_matching_distances) | Gives the two distances of a lens that match one beam waist to another. |
+| [`ricemath.paraxial.achromat_powers()`](#achromat_powers) | Gives the two powers of a thin lens pair that has no colour error. |
 | [`ricemath.paraxial.hermite_gauss_amplitude()`](#hermite_gauss_amplitude) | Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles. |
 | [`ricemath.paraxial.hermite_gauss_intensity()`](#hermite_gauss_intensity) | Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile. |
 | [`ricemath.paraxial.laguerre_gauss_amplitude()`](#laguerre_gauss_amplitude) | Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point. |
@@ -172,7 +185,7 @@ Use metres for lengths and radians for angles. You can use another length unit i
 | [`ricemath.paraxial.waist_from_beam()`](#waist_from_beam) | Finds the waist of a beam when you know its radius and wave front curvature at one place. |
 | [`ricemath.paraxial.wavefront_curvature()`](#wavefront_curvature) | Tells you how much the wave front of a beam bends at a given distance from the waist. |
 
-Not in this language: achromat_powers, divergence_half_angle_m2, gouy_phase_hermite_gauss, gouy_phase_laguerre_gauss, matrix_from_cardinal, matrix_power, mode_matching_distances, mode_overlap, rayleigh_range_m2, round_trip_gouy, round_trip_q, round_trip_stability, system_image, system_seidel
+Not in this language: the batch functions and the `_u` and `_propagate` forms of the C library. A measured input is a struct with `value` and `std_dev`; it works for all functions with a form that takes only real inputs. The functions `matrix_power`, `gouy_phase_hermite_gauss` and `gouy_phase_laguerre_gauss` take a whole number that a measured struct cannot hold, so they take no measured input.
 
 ### `abbe_number`
 
@@ -671,6 +684,410 @@ d: 0.921060994003
 ```
 
 - **Method:** The ray path in the rod is a sine wave, and the matrix holds sine and cosine terms of the gradient times the length.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `rayleigh_range_m2`
+
+**In plain words:** Gives the Rayleigh range of a real laser beam that is not perfect. Use it when you know the M squared value of the beam.
+
+- **Call:** `ricemath.paraxial.rayleigh_range_m2(waist_radius, wavelength, index, m2)`. With two outputs, `[result, err] = ricemath.paraxial.rayleigh_range_m2(waist_radius, wavelength, index, m2)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waist_radius` | `double` or `single` array | your length unit | radius of the beam at the waist. | Finite and above 0. |
+| `wavelength` | `double` or `single` array | your length unit | wavelength in vacuum. | Finite and above 0. |
+| `index` | `double` or `single` array | none | refractive index of the medium. | Finite and above 0. |
+| `m2` | `double` or `single` array | none | the M squared value of the beam. | Finite and at least 1. |
+
+- **Result:** a `double` or `single` array. The Rayleigh range, in your length unit.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.rayleigh_range_m2(0.001, 1e-6, 1, 2);
+fprintf('rayleigh_range_m2: %.12g\n', r);
+```
+```text
+rayleigh_range_m2: 1.57079632679
+```
+
+- **Method:** The ideal Rayleigh range divided by `m2`.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `divergence_half_angle_m2`
+
+**In plain words:** Tells you how fast a real laser beam that is not perfect spreads out far from its waist. Use it when you know the M squared value of the beam.
+
+- **Call:** `ricemath.paraxial.divergence_half_angle_m2(waist_radius, wavelength, index, m2)`. With two outputs, `[result, err] = ricemath.paraxial.divergence_half_angle_m2(waist_radius, wavelength, index, m2)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waist_radius` | `double` or `single` array | your length unit | radius of the beam at the waist. | Finite and above 0. |
+| `wavelength` | `double` or `single` array | your length unit | wavelength in vacuum. | Finite and above 0. |
+| `index` | `double` or `single` array | none | refractive index of the medium. | Finite and above 0. |
+| `m2` | `double` or `single` array | none | the M squared value of the beam. | Finite and at least 1. |
+
+- **Result:** a `double` or `single` array. The half angle, in radians.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.divergence_half_angle_m2(0.0005, 1e-6, 1, 2);
+fprintf('divergence_half_angle_m2: %.12g\n', r);
+```
+```text
+divergence_half_angle_m2: 0.00127323954474
+```
+
+- **Method:** The ideal half angle multiplied by `m2`.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `gouy_phase_hermite_gauss`
+
+**In plain words:** Gives the Gouy phase of a Hermite-Gauss mode at a distance z from the waist. Use it to add modes with the right phase.
+
+- **Call:** `ricemath.paraxial.gouy_phase_hermite_gauss(rayleigh_range, z, m, n)`. With two outputs, `[result, err] = ricemath.paraxial.gouy_phase_hermite_gauss(rayleigh_range, z, m, n)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rayleigh_range` | `double` or `single` array | your length unit | the Rayleigh range. | Finite and above 0. |
+| `z` | `double` or `single` array | your length unit | distance from the waist. | Finite. |
+| `m` | `double` or `single` array | none | mode order in x. | Whole number, 0 or more. |
+| `n` | `double` or `single` array | none | number of systems in a row. | Whole number, 0 or more. |
+
+- **Result:** a `double` or `single` array. The Gouy phase, in radians.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.gouy_phase_hermite_gauss(0.5, 1.0, 2, 1);
+fprintf('gouy_phase_hermite_gauss: %.12g\n', r);
+```
+```text
+gouy_phase_hermite_gauss: 4.42859487118
+```
+
+- **Method:** The sum of the two orders plus 1, multiplied by the arc tangent of z divided by the Rayleigh range.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `gouy_phase_laguerre_gauss`
+
+**In plain words:** Gives the Gouy phase of a Laguerre-Gauss mode at a distance z from the waist. Use it to add modes with the right phase.
+
+- **Call:** `ricemath.paraxial.gouy_phase_laguerre_gauss(rayleigh_range, z, p, l)`. With two outputs, `[result, err] = ricemath.paraxial.gouy_phase_laguerre_gauss(rayleigh_range, z, p, l)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rayleigh_range` | `double` or `single` array | your length unit | the Rayleigh range. | Finite and above 0. |
+| `z` | `double` or `single` array | your length unit | distance from the waist. | Finite. |
+| `p` | `double` or `single` array | none | radial order of the mode. | Whole number, 0 or more. |
+| `l` | `double` or `single` array | none | azimuthal order of the mode. | Whole number; it can be negative. |
+
+- **Result:** a `double` or `single` array. The Gouy phase, in radians.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.gouy_phase_laguerre_gauss(0.5, 1.0, 1, 2);
+fprintf('gouy_phase_laguerre_gauss: %.12g\n', r);
+```
+```text
+gouy_phase_laguerre_gauss: 5.53574358897
+```
+
+- **Method:** Twice `p` plus the absolute value of `l` plus 1, multiplied by the arc tangent of z divided by the Rayleigh range.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `mode_overlap`
+
+**In plain words:** Tells you how much power of one beam couples into another beam. Use it to judge a mode match.
+
+- **Call:** `ricemath.paraxial.mode_overlap(q1, q2)`. With two outputs, `[result, err] = ricemath.paraxial.mode_overlap(q1, q2)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q1` | `double` or `single` array | see the C header | input of the function. | Finite. |
+| `q2` | `double` or `single` array | see the C header | input of the function. | Finite. |
+
+- **Result:** a `double` or `single` array. The power coupling, from 0 to 1.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.mode_overlap(struct('re', 0, 'im', 0.5), struct('re', 0, 'im', 0.6));
+fprintf('mode_overlap: %.12g\n', r);
+```
+```text
+mode_overlap: 0.99173553719
+```
+
+- **Method:** The overlap integral of two Gaussian modes from their complex beam parameters.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `system_image`
+
+**In plain words:** Finds where an optical system makes an image of an object. Use it with the matrix of a system.
+
+- **Call:** `ricemath.paraxial.system_image(m, object_distance)`. With two outputs, `[result, err] = ricemath.paraxial.system_image(m, object_distance)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `double` or `single` array | none | mode order in x. | Whole number, 0 or more. |
+| `object_distance` | `double` or `single` array | see the C header | input of the function. | Finite. |
+
+- **Result:** a struct with the fields `distance` and `magnification`.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.system_image(struct('a', 1, 'b', 0, 'c', -10, 'd', 1), 0.5);
+fn = fieldnames(r);
+for k = 1:numel(fn)
+    fprintf('system_image %s: %.12g\n', fn{k}, r.(fn{k}));
+end
+```
+```text
+system_image distance: 0.125
+system_image magnification: -0.25
+```
+
+- **Method:** The image distance and the magnification follow from the matrix elements and the object distance.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `matrix_from_cardinal`
+
+**In plain words:** Builds the ray matrix of a system from its power and its principal points. Use it to replace a lens system by one matrix.
+
+- **Call:** `ricemath.paraxial.matrix_from_cardinal(power, front_principal_point, back_principal_point, index_in, index_out)`. With two outputs, `[result, err] = ricemath.paraxial.matrix_from_cardinal(power, front_principal_point, back_principal_point, index_in, index_out)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `power` | `double` or `single` array | see the C header | input of the function. | Finite. |
+| `front_principal_point` | `double` or `single` array | see the C header | input of the function. | Finite. |
+| `back_principal_point` | `double` or `single` array | see the C header | input of the function. | Finite. |
+| `index_in` | `double` or `single` array | see the C header | input of the function. | Finite. |
+| `index_out` | `double` or `single` array | see the C header | input of the function. | Finite. |
+
+- **Result:** a struct with the fields `a`, `b`, `c` and `d`.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.matrix_from_cardinal(10, 0.01, -0.01, 1, 1);
+fn = fieldnames(r);
+for k = 1:numel(fn)
+    fprintf('matrix_from_cardinal %s: %.12g\n', fn{k}, r.(fn{k}));
+end
+```
+```text
+matrix_from_cardinal a: 0.9
+matrix_from_cardinal b: 0.019
+matrix_from_cardinal c: -10
+matrix_from_cardinal d: 0.9
+```
+
+- **Method:** The matrix that has the given power and principal points.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `matrix_power`
+
+**In plain words:** Gives the ray matrix of n equal systems in a row. Use it for a periodic system.
+
+- **Call:** `ricemath.paraxial.matrix_power(m, n)`. With two outputs, `[result, err] = ricemath.paraxial.matrix_power(m, n)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `double` or `single` array | none | mode order in x. | Whole number, 0 or more. |
+| `n` | `double` or `single` array | none | number of systems in a row. | Whole number, 0 or more. |
+
+- **Result:** a struct with the fields `a`, `b`, `c` and `d`.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.matrix_power(struct('a', 1, 'b', 0.1, 'c', -1, 'd', 0.9), 3);
+fn = fieldnames(r);
+for k = 1:numel(fn)
+    fprintf('matrix_power %s: %.12g\n', fn{k}, r.(fn{k}));
+end
+```
+```text
+matrix_power a: 0.71
+matrix_power b: 0.261
+matrix_power c: -2.61
+matrix_power d: 0.449
+```
+
+- **Method:** The matrix multiplied by itself n times.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `round_trip_stability`
+
+**In plain words:** Tells you if a cavity is stable from the matrix of one round trip. Use it to check a resonator.
+
+- **Call:** `ricemath.paraxial.round_trip_stability(m)`. With two outputs, `[result, err] = ricemath.paraxial.round_trip_stability(m)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `double` or `single` array | none | mode order in x. | Whole number, 0 or more. |
+
+- **Result:** a `double` or `single` array. The half trace of the matrix; the cavity is stable when its absolute value is below 1.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.round_trip_stability(struct('a', 0.5, 'b', 1, 'c', -0.25, 'd', 0.5));
+fprintf('round_trip_stability: %.12g\n', r);
+```
+```text
+round_trip_stability: 0.5
+```
+
+- **Method:** Half of the sum of a and d.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `round_trip_q`
+
+**In plain words:** Gives the beam parameter that repeats after one round trip. Use it to find the mode of a cavity.
+
+- **Call:** `ricemath.paraxial.round_trip_q(m)`. With two outputs, `[result, err] = ricemath.paraxial.round_trip_q(m)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `double` or `single` array | none | mode order in x. | Whole number, 0 or more. |
+
+- **Result:** a struct with the fields `re` and `im`, the complex beam parameter.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.round_trip_q(struct('a', 0.5, 'b', 1, 'c', -0.25, 'd', 0.5));
+fn = fieldnames(r);
+for k = 1:numel(fn)
+    fprintf('round_trip_q %s: %.12g\n', fn{k}, r.(fn{k}));
+end
+```
+```text
+round_trip_q re: 0
+round_trip_q im: 1.15470053838
+```
+
+- **Method:** The fixed point of the round trip matrix.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `round_trip_gouy`
+
+**In plain words:** Gives the Gouy phase of one round trip in a cavity. Use it to find the frequencies of the transverse modes.
+
+- **Call:** `ricemath.paraxial.round_trip_gouy(m)`. With two outputs, `[result, err] = ricemath.paraxial.round_trip_gouy(m)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `double` or `single` array | none | mode order in x. | Whole number, 0 or more. |
+
+- **Result:** a `double` or `single` array. The phase, in radians.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.round_trip_gouy(struct('a', 0.5, 'b', 1, 'c', -0.25, 'd', 0.5));
+fprintf('round_trip_gouy: %.12g\n', r);
+```
+```text
+round_trip_gouy: 1.0471975512
+```
+
+- **Method:** The arc cosine of the half trace, with the sign of b.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `mode_matching_distances`
+
+**In plain words:** Gives the two distances of a lens that match one beam waist to another. Use it to couple two cavities or fibers.
+
+- **Call:** `ricemath.paraxial.mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index)`. With two outputs, `[result, err] = ricemath.paraxial.mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waist_in` | `double` or `single` array | see the C header | input of the function. | Finite. |
+| `waist_out` | `double` or `single` array | see the C header | input of the function. | Finite. |
+| `focal_length` | `double` or `single` array | see the C header | input of the function. | Finite. |
+| `wavelength` | `double` or `single` array | your length unit | wavelength in vacuum. | Finite and above 0. |
+| `index` | `double` or `single` array | none | refractive index of the medium. | Finite and above 0. |
+
+- **Result:** a struct with the fields `distance_in` and `distance_out`: the distance from the first waist to the lens and from the lens to the second waist, in your length unit.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.mode_matching_distances(0.0005, 0.001, 5, 1e-6, 1);
+fn = fieldnames(r);
+for k = 1:numel(fn)
+    fprintf('mode_matching_distances %s: %.12g\n', fn{k}, r.(fn{k}));
+end
+```
+```text
+mode_matching_distances out_distance_in: 7.37342573613
+mode_matching_distances out_distance_out: 14.4937029445
+```
+
+- **Method:** The lens equation with the Gaussian beam rule.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `achromat_powers`
+
+**In plain words:** Gives the two powers of a thin lens pair that has no colour error. Use it to design an achromat.
+
+- **Call:** `ricemath.paraxial.achromat_powers(power, abbe_1, abbe_2)`. With two outputs, `[result, err] = ricemath.paraxial.achromat_powers(power, abbe_1, abbe_2)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `power` | `double` or `single` array | see the C header | input of the function. | Finite. |
+| `abbe_1` | `double` or `single` array | see the C header | input of the function. | Finite. |
+| `abbe_2` | `double` or `single` array | see the C header | input of the function. | Finite. |
+
+- **Result:** a struct with the fields `power_1` and `power_2`, the powers of the two lenses, in 1 per your length unit.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid; the message names the field. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.achromat_powers(10, 60, 30);
+fn = fieldnames(r);
+for k = 1:numel(fn)
+    fprintf('achromat_powers %s: %.12g\n', fn{k}, r.(fn{k}));
+end
+```
+```text
+achromat_powers out_power_1: 20
+achromat_powers out_power_2: -10
+```
+
+- **Method:** The powers share the total power in the ratio of the two Abbe numbers.
 - **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
 
 ### `hermite_gauss_amplitude`
