@@ -1,0 +1,112 @@
+package paraxial
+
+import (
+	"errors"
+	"math"
+	"testing"
+)
+
+func TestPart4GradientsAndBits(t *testing.T) {
+	zero := func(n int) []float64 { return make([]float64, n) }
+	xq := []float64{1.1, 0.2, -0.5, 0.9, 0.3, 0.7}
+	tq, err := TransformQPropagate(xq, zero(6), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkOutputs(t, "transform_q", xq, []Result[float64]{tq.Re, tq.Im}, func(v []float64) []float64 {
+		q, _ := TransformQ(matrixOf(v, 0), NewComplex(v[4], v[5]))
+		return []float64{q.Re, q.Im}
+	})
+	xo := []float64{0.3, 0.8, -0.2, 1.1}
+	mo, err := ModeOverlapPropagate(xo, zero(4), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkOutputs(t, "mode_overlap", xo, []Result[float64]{mo}, func(v []float64) []float64 {
+		w, _ := ModeOverlap(NewComplex(v[0], v[1]), NewComplex(v[2], v[3]))
+		return []float64{w}
+	})
+	xr := []float64{0.6, 0.4, -0.8, 0.5}
+	rq, err := RoundTripQPropagate(xr, zero(4), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkOutputs(t, "round_trip_q", xr, []Result[float64]{rq.Re, rq.Im}, func(v []float64) []float64 {
+		q, _ := RoundTripQ(matrixOf(v, 0))
+		return []float64{q.Re, q.Im}
+	})
+	rg, err := RoundTripGouyPropagate(xr, zero(4), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkOutputs(t, "round_trip_gouy", xr, []Result[float64]{rg}, func(v []float64) []float64 {
+		g, _ := RoundTripGouy(matrixOf(v, 0))
+		return []float64{g}
+	})
+	rs, err := RoundTripStabilityPropagate(xr, zero(4), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkOutputs(t, "round_trip_stability", xr, []Result[float64]{rs}, func(v []float64) []float64 {
+		g, _ := RoundTripStability(matrixOf(v, 0))
+		return []float64{g}
+	})
+}
+
+func TestPart4CorrelatedSeamNearLimitAndErrors(t *testing.T) {
+	// correlated: variance is g^T R g with the full gradient.
+	x := []float64{0.6, 0.4, -0.8, 0.5}
+	sd := []float64{0.01, 0.02, 0, 0.01}
+	corr := [][]float64{{1, 0.5, 0, 0}, {0.5, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}
+	g, err := RoundTripGouyPropagate(x, sd, corr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// stability is (a+d)/2, linear: variance = 0.25*(sa^2+sd^2+2*rho*sa*sd) with rho(a,d)=0.
+	s, err := RoundTripStabilityPropagate(x, sd, corr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := 0.25 * (sd[0]*sd[0] + sd[3]*sd[3])
+	if math.Abs(s.StdDev*s.StdDev-want) > 1e-12 {
+		t.Fatalf("variance %v against %v", s.StdDev*s.StdDev, want)
+	}
+	if g.StdDev <= 0 {
+		t.Fatal("no gouy deviation")
+	}
+	// seam: b within 2 sigma of 0 is unavailable.
+	var un *UnavailableError
+	if _, err := RoundTripGouyPropagate([]float64{0.6, 0.01, -0.8, 0.5}, []float64{0, 0.02, 0, 0}, nil); !errors.As(err, &un) {
+		t.Fatalf("seam: %v", err)
+	}
+	// transform_q pole: Cq+D within 2 sigma of 0.
+	if _, err := TransformQPropagate([]float64{1, 0, 1, 0.1, 0, 1}, []float64{0, 0, 0.5, 0, 0, 0}, nil); !errors.As(err, &un) {
+		t.Fatalf("pole: %v", err)
+	}
+	// near limit: |t| + 2 sigma >= 1 warns; imaginary part within 2 sigma of 0 warns.
+	w, err := RoundTripStabilityPropagate([]float64{0.9, 0.4, -0.8, 0.95}, []float64{0.05, 0, 0, 0}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w.Warning == nil || w.Warning.Kind != NearLimit {
+		t.Fatalf("no near_limit warning: %+v", w.Warning)
+	}
+	o, err := ModeOverlapPropagate([]float64{0.3, 0.8, -0.2, 1.1}, []float64{0, 0.5, 0, 0}, nil)
+	if err != nil || o.Warning == nil || o.Warning.Kind != NearLimit {
+		t.Fatalf("overlap warning: %+v %v", o.Warning, err)
+	}
+	// the plain errors are kept: unstable matrix.
+	var nv *NoValueError
+	if _, err := RoundTripQU(MeasuredMatrix[float64]{A: Measured[float64]{Value: 3}, B: Measured[float64]{Value: 1}, D: Measured[float64]{Value: 3}}); !errors.As(err, &nv) {
+		t.Fatalf("plain error: %v", err)
+	}
+	// U form equals Propagate form with the same inputs.
+	u, err := ModeOverlapU(MeasuredComplex[float64]{Measured[float64]{Value: 0.3}, Measured[float64]{Value: 0.8}}, MeasuredComplex[float64]{Measured[float64]{Value: -0.2}, Measured[float64]{Value: 1.1}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, _ := ModeOverlapPropagate([]float64{0.3, 0.8, -0.2, 1.1}, make([]float64, 4), nil)
+	if math.Float64bits(u.Value) != math.Float64bits(p.Value) {
+		t.Fatal("U bits differ")
+	}
+}
