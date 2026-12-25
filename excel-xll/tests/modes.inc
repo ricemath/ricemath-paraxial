@@ -24,7 +24,7 @@ static unsigned mode_id(const char *name) {
 }
 /* Returns 1 when the row matches, 0 when it differs, -1 when the row cannot run. */
 static int mode_row(HMODULE dll, char **f, unsigned id) {
-    double a[9] = {0}; uint64_t n = 0; char *token = strtok(f[1], ";");
+    double a[9] = {0}; uint64_t n = 0; const char *token = strtok(f[1], ";");
     while (token != NULL && n < 9) { a[n++] = strtod(token, NULL); token = strtok(NULL, ";"); }
     char symbol[96]; (void)snprintf(symbol, sizeof(symbol), "xll_%s", f[0]);
     void (*proc)(void) = (void (*)(void))GetProcAddress(dll, symbol);
