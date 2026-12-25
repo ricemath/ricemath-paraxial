@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the Fortran forms for numbers with an uncertainty from the measured_export lines of the C library.
 
 Reads capi/src/uncertain_f64.rs. Writes fortran/src/ricemath_paraxial_uncertain_forms.f90 and
