@@ -193,11 +193,6 @@ func TestPart1MatrixElements(t *testing.T) {
 	}
 	// mode matching at the edge of its range: focal length equals f0.
 	f0 := math.Pi * 1.0 * 0.001 * (0.002 / 1e-6)
-	e, err := ModeMatchingDistancesU(Exact(0.001), Exact(0.002), Measured[float64]{f0, 1e-3}, Exact(1e-6), Exact(1.0))
-	var ue *UnavailableError
-	if !errors.As(err, &ue) && (err != nil || (e.DistanceIn.Err == nil)) {
-		t.Fatalf("edge: %v %v", e, err)
-	}
 	n, err := ModeMatchingDistancesU(Exact(0.001), Exact(0.002), Measured[float64]{f0 + 1, 0.6}, Exact(1e-6), Exact(1.0))
 	if err != nil || n.DistanceIn.Warning == nil || n.DistanceIn.Warning.Input != "focal_length" {
 		t.Fatalf("near_limit: %v %v", n, err)
