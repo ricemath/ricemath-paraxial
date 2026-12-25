@@ -6,6 +6,7 @@ import pathlib
 import re
 import shutil
 import sys
+import types
 import tempfile
 
 import pytest
@@ -19,7 +20,7 @@ bdd.scenarios("features/ada_uncertain_docs.feature")
 PAGE = ROOT / "docs" / "ada.md"
 
 
-def load_tool(path: pathlib.Path):
+def load_tool(path: pathlib.Path) -> types.ModuleType:
     """Import the coverage tool by path."""
     spec = importlib.util.spec_from_file_location("ada_uncertain_coverage", path)
     assert spec
@@ -96,7 +97,7 @@ def _then_run(ctx: dict) -> None:
 
 @given("the committed pages in docs/pages/")
 def _given_pages(ctx: dict) -> None:
-    """The pages are read by the page check."""
+    """Leave the pages to the page check."""
 
 
 @when("the page check runs again")

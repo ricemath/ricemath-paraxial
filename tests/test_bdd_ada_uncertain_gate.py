@@ -1,12 +1,12 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Gate and coverage test of the Ada uncertainty forms (tests/features/ada_uncertain_gate.feature)."""
+"""Gate and coverage test of the Ada uncertainty forms (feature: ada_uncertain_gate)."""
 
 import importlib.util
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
+import types
 
 import pytest
 from test_bdd_ada_uncertain_first_half import run_child
@@ -25,7 +25,7 @@ def ctx() -> dict:
     return {}
 
 
-def load_tool():
+def load_tool() -> types.ModuleType:
     """Import the coverage tool by path."""
     spec = importlib.util.spec_from_file_location("ada_uncertain_coverage", TOOL)
     assert spec
@@ -46,7 +46,10 @@ def _when_real(ctx: dict) -> None:
     ctx["result"] = run_child([sys.executable, "-I", str(TOOL)])
 
 
-@then("it passes and each function with an uncertainty form in the C header has one in ada/ or is in the reasoned list")
+@then(
+    "it passes and each function with an uncertainty form in the C header has one in ada/ "
+    "or is in the reasoned list"
+)
 def _then_real(ctx: dict) -> None:
     """Exit code 0 and no missing line."""
     r = ctx["result"]
@@ -105,15 +108,15 @@ def _given_gate(ctx: dict) -> None:
 def _when_gate(ctx: dict) -> None:
     """Run the step lines in bash with a python3 that fails, and the gate's fail function."""
     script = (
-        "fail() { echo \"gate: ERROR: $*\" >&2; exit 1; }\n"
+        'fail() { echo "gate: ERROR: $*" >&2; exit 1; }\n'
         "python3() { return 1; }\n" + ctx["step"] + "\necho GATE GREEN\n"
     )
-    ctx["result"] = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=False)
+    ctx["result"] = run_child(["bash", "-c", script])
 
 
 @then("the step gives an exit code that is not 0 and GATE GREEN is not printed")
 def _then_gate(ctx: dict) -> None:
-    """The step stops the script."""
+    """Check that the step stops the script."""
     r = ctx["result"]
     assert r.returncode != 0
     assert "GATE GREEN" not in r.stdout
