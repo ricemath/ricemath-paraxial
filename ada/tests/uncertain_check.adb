@@ -6,6 +6,8 @@ with Interfaces;
 with Fixture_Tables;        use Fixture_Tables;
 with Ricemath_Paraxial;     use Ricemath_Paraxial;
 with Ricemath_Paraxial.Gaussian;
+with Ricemath_Paraxial.Beam;
+with Ricemath_Paraxial.Cardinal;
 with Ricemath_Paraxial.Cavity;
 with Ricemath_Paraxial.Lens;
 with Ricemath_Paraxial.Matrix;
@@ -42,6 +44,8 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       package LE is new Ricemath_Paraxial.Lens (Real, T);
       package CV is new Ricemath_Paraxial.Cavity (Real, T);
       package SE is new Ricemath_Paraxial.Seidel (Real, T);
+      package BE is new Ricemath_Paraxial.Beam (Real, T);
+      package CA is new Ricemath_Paraxial.Cardinal (Real, T);
       Tolerance : constant Real := 1000.0 * Epsilon;
 
       function Close (A, B : Real) return Boolean
@@ -101,6 +105,77 @@ procedure Uncertain_Check with SPARK_Mode => Off is
             and CU.D.Std_Dev = 0.0,
             "compose");
       end Plain_Literals;
+
+      --  Scenario 'Forms a to m match reference': the gradient of the new
+      --  forms for names a to m. The std_dev is tiny, so no output is
+      --  unavailable. Gives False for a name that is not one of them.
+      function Forms_A_To_M
+        (F, O : String; X : Number_Array; Got : in out U.Real_Array)
+         return Boolean;
+      function Forms_A_To_M
+        (F, O : String; X : Number_Array; Got : in out U.Real_Array)
+         return Boolean
+      is
+         Tiny : constant Real := 1.0E-9;
+         function C (I : Positive) return CV.U.Measured
+         is (CV.U.Measured'(Real (X (I)), Tiny));
+         function B (I : Positive) return BE.U.Measured
+         is (BE.U.Measured'(Real (X (I)), Tiny));
+         procedure Put (G : CV.U.Real_Array);
+         procedure Put (G : CV.U.Real_Array) is
+         begin
+            for I in G'Range loop
+               Got (I) := G (I);
+            end loop;
+         end Put;
+         procedure Put (G : BE.U.Real_Array);
+         procedure Put (G : BE.U.Real_Array) is
+         begin
+            for I in G'Range loop
+               Got (I) := G (I);
+            end loop;
+         end Put;
+      begin
+         if F = "cavity_waist" then
+            declare
+               R : constant CV.Waist_Outputs :=
+                 CV.Cavity_Waist (C (1), C (2), C (3), C (4));
+            begin
+               Put
+                 (if O = "radius"
+                  then R.Radius.Gradient
+                  else R.Position.Gradient);
+            end;
+         elsif F = "mirror_spot_radii" then
+            declare
+               R : constant CV.Spot_Outputs :=
+                 CV.Mirror_Spot_Radii (C (1), C (2), C (3), C (4));
+            begin
+               Put
+                 (if O = "spot_1"
+                  then R.Mirror_1.Gradient
+                  else R.Mirror_2.Gradient);
+            end;
+         elsif F = "gouy_phase_one_pass" then
+            Put (CV.Gouy_Phase_One_Pass (C (1), C (2), C (3)).Gradient);
+         elsif F = "mode_matching_distances" then
+            declare
+               R : constant BE.Distance_Outputs :=
+                 BE.Mode_Matching_Distances
+                   (B (1), B (2), B (3), B (4), B (5));
+            begin
+               Put
+                 (if O = "distance_in"
+                  then R.Distance_In.Gradient
+                  else R.Distance_Out.Gradient);
+            end;
+         elsif F = "mode_overlap" then
+            Put (BE.Mode_Overlap (B (1), B (2), B (3), B (4)).Gradient);
+         else
+            return False;
+         end if;
+         return True;
+      end Forms_A_To_M;
 
       --  Scenario 'Ada agrees with the reference table'.
       procedure Reference;
@@ -206,8 +281,76 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                         Got (I) := Tmp (I);
                      end loop;
                   end;
+               elsif F = "matrix_power" then
+                  declare
+                     R : constant U.Matrix_Output :=
+                       M.Matrix_Power ((Mm (1), Mm (2), Mm (3), Mm (4)), 3);
+                  begin
+                     Got :=
+                       (if O = "a"
+                        then R.A.Gradient
+                        elsif O = "b"
+                        then R.B.Gradient
+                        elsif O = "c"
+                        then R.C.Gradient
+                        else R.D.Gradient);
+                  end;
+               elsif F = "matrix_from_cardinal" then
+                  declare
+                     R   : constant CA.U.Matrix_Output :=
+                       CA.Matrix_From_Cardinal
+                         (CA.U.Measured'(Mm (1).Value, 0.01),
+                          CA.U.Measured'(Mm (2).Value, 0.01),
+                          CA.U.Measured'(Mm (3).Value, 0.01),
+                          CA.U.Measured'(Mm (4).Value, 0.01),
+                          CA.U.Measured'(Mm (5).Value, 0.01));
+                     Tmp : CA.U.Real_Array (1 .. Got'Length);
+                  begin
+                     Tmp :=
+                       (if O = "a"
+                        then R.A.Gradient
+                        elsif O = "b"
+                        then R.B.Gradient
+                        elsif O = "c"
+                        then R.C.Gradient
+                        else R.D.Gradient);
+                     for K in Tmp'Range loop
+                        Got (K) := Tmp (K);
+                     end loop;
+                  end;
+               elsif F = "cardinal_points" then
+                  declare
+                     R   : constant CA.Cardinal_Output :=
+                       CA.Cardinal_Points
+                         (CA.U.Measured_Matrix'
+                            ((Mm (1).Value, 0.01),
+                             (Mm (2).Value, 0.01),
+                             (Mm (3).Value, 0.01),
+                             (Mm (4).Value, 0.01)),
+                          CA.U.Measured'(Mm (5).Value, 0.01),
+                          CA.U.Measured'(Mm (6).Value, 0.01));
+                     Tmp : CA.U.Real_Array (1 .. Got'Length);
+                  begin
+                     Tmp :=
+                       (if O = "power"
+                        then R.Power.Gradient
+                        elsif O = "front_focal_point"
+                        then R.Front_Focal_Point.Gradient
+                        elsif O = "back_focal_point"
+                        then R.Back_Focal_Point.Gradient
+                        elsif O = "front_principal_point"
+                        then R.Front_Principal_Point.Gradient
+                        elsif O = "back_principal_point"
+                        then R.Back_Principal_Point.Gradient
+                        elsif O = "front_nodal_point"
+                        then R.Front_Nodal_Point.Gradient
+                        else R.Back_Nodal_Point.Gradient);
+                     for K in Tmp'Range loop
+                        Got (K) := Tmp (K);
+                     end loop;
+                  end;
                else
-                  Seen := False;
+                  Seen := Forms_A_To_M (F, O, X, Got);
                end if;
                if Seen then
                   Count := Count + 1;
@@ -220,7 +363,8 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                end if;
             end;
          end loop;
-         Expect (Count = 18, "reference rows replayed:" & Count'Image);
+         Expect
+           (Count = 34 + 8 + 8 + 14, "reference rows replayed:" & Count'Image);
       end Reference;
 
       --  Scenario 'Value bits equal the plain call' and the gradient of the
@@ -331,6 +475,49 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          Expect (Seam.Note.Kind = SE.U.Near_Limit, "best form near_limit");
          Expect (B.Note.Kind = SE.U.Clear, "best form clear");
       end Cavity_Seidel_Forms;
+
+      --  Scenarios 'Plain calls unchanged' and 'Forms a to m match reference'
+      --  for the seam and near-limit cases of the new forms.
+      procedure Forms_A_To_M_Edges;
+      procedure Forms_A_To_M_Edges is
+         use type CV.U.Note_Kind;
+         Grin   : constant M.U.Matrix_Output :=
+           M.Grin_Medium (M.U.Measured'(0.1, 0.001), M.U.Measured'(2.0, 0.01));
+         Seam   : constant M.U.Matrix_Output :=
+           M.Grin_Medium (M.U.Measured'(0.1, 0.001), M.U.Measured'(0.0, 0.01));
+         Plain  : constant M.Matrix_Results.Result := M.Grin_Medium (0.1, 2.0);
+         Conf   : constant CV.Waist_Outputs :=
+           CV.Cavity_Waist
+             (CV.U.Measured'(1.0, 0.01),
+              CV.U.Measured'(1.0, 0.01),
+              CV.U.Measured'(1.0, 0.0),
+              CV.U.Measured'(1.0E-6, 0.0));
+         Raised : Boolean := False;
+      begin
+         Expect (Grin.A.Nominal = Plain.Value.A, "grin bits a");
+         Expect (Grin.B.Nominal = Plain.Value.B, "grin bits b");
+         Expect (Grin.A.Note.Kind = M.U.Clear, "grin clear");
+         Expect (Seam.B.Note.Kind = M.U.Near_Limit, "grin seam near_limit");
+         Expect (Seam.B.Nominal = 0.1, "grin seam value");
+         Expect
+           (Conf.Radius.Note.Kind = CV.U.Unavailable,
+            "confocal radius unavailable");
+         begin
+            declare
+               Dummy : constant CV.U.Output :=
+                 CV.Gouy_Phase_One_Pass
+                   (CV.U.Measured'(1.0, 0.01),
+                    CV.U.Measured'(1.0, 0.01),
+                    CV.U.Measured'(1.0, 0.0));
+            begin
+               Expect (Dummy.Nominal > 0.0, "unused");
+            end;
+         exception
+            when CV.U.Uncertain_Error =>
+               Raised := True;
+         end;
+         Expect (Raised, "confocal gouy raises");
+      end Forms_A_To_M_Edges;
 
       --  Scenario 'Exact and correlated inputs'.
       procedure Exact_And_Correlated;
@@ -546,6 +733,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       Reference;
       Lens_Forms;
       Cavity_Seidel_Forms;
+      Forms_A_To_M_Edges;
       Exact_And_Correlated;
       Near_Limit;
       Errors;

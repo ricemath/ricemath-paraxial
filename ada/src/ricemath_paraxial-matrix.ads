@@ -83,4 +83,14 @@ package Ricemath_Paraxial.Matrix with SPARK_Mode => Off is
    function Determinant
      (M : U.Measured_Matrix; Corr : U.Correlation := U.No_Correlation)
       return U.Output;
+   --  m**n with measured elements a, b, c, d; n is exact. No seam, no limit.
+   function Matrix_Power
+     (M    : U.Measured_Matrix;
+      N    : Interfaces.Unsigned_32;
+      Corr : U.Correlation := U.No_Correlation) return U.Matrix_Output;
+   --  Inputs: length, gradient. A gradient within 2 std_dev of 0 gives
+   --  near_limit. The value is the plain result, bit for bit.
+   function Grin_Medium
+     (Length, Gradient : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output;
 end Ricemath_Paraxial.Matrix;

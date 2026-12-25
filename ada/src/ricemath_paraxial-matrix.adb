@@ -429,4 +429,96 @@ is
            Corr,
            (others => <>));
    end Determinant;
+
+   --  Derivatives of m**n by the same squaring steps as the plain call.
+   type Dual is record
+      V : Real;
+      G : U.Real_Array (1 .. 4);
+   end record;
+   type Dual_Matrix is array (1 .. 4) of Dual;
+
+   function "*" (X, Y : Dual) return Dual
+   is ((X.V * Y.V, [for I in 1 .. 4 => X.G (I) * Y.V + X.V * Y.G (I)]));
+   function "+" (X, Y : Dual) return Dual
+   is ((X.V + Y.V, [for I in 1 .. 4 => X.G (I) + Y.G (I)]));
+
+   function Dual_Product (S, F : Dual_Matrix) return Dual_Matrix
+   is ([S (1) * F (1) + S (2) * F (3),
+        S (1) * F (2) + S (2) * F (4),
+        S (3) * F (1) + S (4) * F (3),
+        S (3) * F (2) + S (4) * F (4)]);
+
+   function Matrix_Power
+     (M    : U.Measured_Matrix;
+      N    : Interfaces.Unsigned_32;
+      Corr : U.Correlation := U.No_Correlation) return U.Matrix_Output
+   is
+      Inputs    : constant U.Measured_Array := [M.A, M.B, M.C, M.D];
+      Plain_M   : constant Ray_Matrix := Plain_Matrix (M);
+      Zero_G    : constant U.Real_Array (1 .. 4) := [others => Zero];
+      Zero_D    : constant Dual := (Zero, Zero_G);
+      One_D     : constant Dual := (One, Zero_G);
+      Result    : Dual_Matrix := [One_D, Zero_D, Zero_D, One_D];
+      Power     : Dual_Matrix :=
+        [(Plain_M.A, [One, Zero, Zero, Zero]),
+         (Plain_M.B, [Zero, One, Zero, Zero]),
+         (Plain_M.C, [Zero, Zero, One, Zero]),
+         (Plain_M.D, [Zero, Zero, Zero, One])];
+      Remaining : Interfaces.Unsigned_32 := N;
+      Value     : constant Ray_Matrix := Plain (Matrix_Power (Plain_M, N));
+   begin
+      U.Check_Inputs (Inputs, "a,b,c,d", Corr);
+      if N = 1 then
+         Result := Power;
+      else
+         while Remaining > 0 loop
+            if (Remaining mod 2) /= 0 then
+               Result := Dual_Product (Power, Result);
+            end if;
+            Remaining := Remaining / 2;
+            if Remaining > 0 then
+               Power := Dual_Product (Power, Power);
+            end if;
+         end loop;
+      end if;
+      return
+        U.Make_Matrix
+          (Value,
+           Result (1).G,
+           Result (2).G,
+           Result (3).G,
+           Result (4).G,
+           Inputs,
+           Corr,
+           (others => <>));
+   end Matrix_Power;
+
+   function Grin_Medium
+     (Length, Gradient : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output
+   is
+      In_2  : constant U.Measured_Array := [Length, Gradient];
+      Names : constant String := "length,gradient";
+      L     : constant Real := Length.Value;
+      G     : constant Real := Gradient.Value;
+      Z     : constant Real := G * L;
+      Sn    : constant Real := From_F64 (LF.Sin (To_F64 (Z)));
+      Cs    : constant Real := From_F64 (LF.Cos (To_F64 (Z)));
+      Db    : constant Real :=
+        (if abs Z < 1.0E-3
+         then L * L * Z * (-1.0 / 3.0 + Z * Z / 30.0)
+         else (Z * Cs - Sn) / (G * G));
+   begin
+      U.Check_Inputs (In_2, Names, Corr);
+      return
+        U.Make_Matrix
+          (Plain (Grin_Medium (L, G)),
+           [-G * Sn, -L * Sn],
+           [Cs, Db],
+           [-G * G * Cs, -Sn - Z * Cs],
+           [-G * Sn, -L * Sn],
+           In_2,
+           Corr,
+           U.Limit_Note (In_2, Names, "np"));
+   end Grin_Medium;
 end Ricemath_Paraxial.Matrix;

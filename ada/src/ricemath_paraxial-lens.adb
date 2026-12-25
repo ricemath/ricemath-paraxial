@@ -286,4 +286,44 @@ is
               U.Limit_Note (In_5, Names, "nnnnn"));
       end;
    end Secondary_Spectrum;
+
+   function Achromat_Powers
+     (Power, Abbe_1, Abbe_2 : U.Measured;
+      Corr                  : U.Correlation := U.No_Correlation)
+      return Power_Outputs
+   is
+      In_3  : constant U.Measured_Array := [Power, Abbe_1, Abbe_2];
+      Names : constant String := "power,abbe_1,abbe_2";
+      R     : constant Power_Results.Result :=
+        Achromat_Powers (Power.Value, Abbe_1.Value, Abbe_2.Value);
+      P     : constant Real := Power.Value;
+      A1    : constant Real := Abbe_1.Value;
+      A2    : constant Real := Abbe_2.Value;
+   begin
+      U.Check_Inputs (In_3, Names, Corr);
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      U.Check_Pole (U.Difference (In_3, Corr, 2, 3), "abbe_1 - abbe_2");
+      declare
+         D    : constant Real := A1 - A2;
+         D2   : constant Real := D * D;
+         Note : constant U.Note_Value := U.Limit_Note (In_3, Names, "nnn");
+      begin
+         return
+           (3,
+            U.Make
+              (R.Value.P1,
+               [A1 / D, -P * A2 / D2, P * A1 / D2],
+               In_3,
+               Corr,
+               Note),
+            U.Make
+              (R.Value.P2,
+               [-A2 / D, P * A2 / D2, -P * A1 / D2],
+               In_3,
+               Corr,
+               Note));
+      end;
+   end Achromat_Powers;
 end Ricemath_Paraxial.Lens;

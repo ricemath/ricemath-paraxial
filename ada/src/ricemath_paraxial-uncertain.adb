@@ -148,6 +148,20 @@ is
       return (A.Value - B.Value, Math.Sqrt (Maximum (V, Zero)));
    end Difference;
 
+   function Near_Limit_Note (Name : String) return Note_Value
+   is (Make_Note (Near_Limit, Name));
+
+   function Unavailable_Output (Count : Natural; Reason : String) return Output
+   is
+   begin
+      return
+        (Count,
+         Zero,
+         Zero,
+         [1 .. Count => Zero],
+         Make_Note (Unavailable, Reason));
+   end Unavailable_Output;
+
    function Make
      (Nominal : Real;
       Grad    : Real_Array;
