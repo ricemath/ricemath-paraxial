@@ -91,6 +91,9 @@ fn rayleigh_range_core<T: Float>(
 /// # See also
 /// [`rayleigh_range`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `rayleigh_range`.
+///
 /// # Further reading
 ///
 /// [Rayleigh length](https://en.wikipedia.org/wiki/Rayleigh_length) on English Wikipedia.
@@ -123,6 +126,9 @@ pub fn rayleigh_range_u<T: Float>(
 ///
 /// # See also
 /// [`rayleigh_range`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `rayleigh_range`.
 ///
 /// # Further reading
 ///
@@ -180,6 +186,10 @@ fn beam_radius_core<T: Float>(
 /// # See also
 /// [`beam_radius`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `beam_radius`.
+/// Source not complete yet: same as beam_radius, which is in this list.
+///
 /// # Further reading
 ///
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
@@ -210,6 +220,10 @@ pub fn beam_radius_u<T: Float>(
 ///
 /// # See also
 /// [`beam_radius`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `beam_radius`.
+/// Source not complete yet: same as beam_radius, which is in this list.
 ///
 /// # Further reading
 ///
@@ -266,6 +280,9 @@ fn wavefront_curvature_core<T: Float>(
 /// # See also
 /// [`wavefront_curvature`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `wavefront_curvature`.
+///
 /// # Further reading
 ///
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
@@ -295,6 +312,9 @@ pub fn wavefront_curvature_u<T: Float>(
 ///
 /// # See also
 /// [`wavefront_curvature`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `wavefront_curvature`.
 ///
 /// # Further reading
 ///
@@ -350,6 +370,10 @@ fn gouy_phase_core<T: Float>(
 /// # See also
 /// [`gouy_phase`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `gouy_phase`.
+/// Source not complete yet: same as gouy_phase, which is in this list.
+///
 /// # Further reading
 ///
 /// [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) on English Wikipedia.
@@ -379,6 +403,10 @@ pub fn gouy_phase_u<T: Float>(
 ///
 /// # See also
 /// [`gouy_phase`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `gouy_phase`.
+/// Source not complete yet: same as gouy_phase, which is in this list.
 ///
 /// # Further reading
 ///

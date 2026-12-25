@@ -87,6 +87,9 @@ fn divergence_core<T: Float>(
 /// # See also
 /// [`divergence_half_angle`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `divergence_half_angle`.
+///
 /// # Further reading
 ///
 /// [Beam divergence](https://en.wikipedia.org/wiki/Beam_divergence) on English Wikipedia.
@@ -122,6 +125,9 @@ pub fn divergence_half_angle_u<T: Float>(
 ///
 /// # See also
 /// [`divergence_half_angle`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `divergence_half_angle`.
 ///
 /// # Further reading
 ///
@@ -207,6 +213,9 @@ fn waist_core<T: Float>(
 /// # See also
 /// [`waist_from_beam`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `waist_from_beam`.
+///
 /// # Further reading
 ///
 /// [Complex beam parameter](https://en.wikipedia.org/wiki/Complex_beam_parameter) on English Wikipedia.
@@ -242,6 +251,9 @@ pub fn waist_from_beam_u<T: Float>(
 ///
 /// # See also
 /// [`waist_from_beam`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `waist_from_beam`.
 ///
 /// # Further reading
 ///
@@ -303,6 +315,10 @@ fn rayleigh_m2_core<T: Float>(
 /// # See also
 /// [`rayleigh_range_m2`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `rayleigh_range_m2`.
+/// Source not complete yet: same as rayleigh_range_m2, which is in this list.
+///
 /// # Further reading
 ///
 /// [Beam parameter product](https://en.wikipedia.org/wiki/Beam_parameter_product) on English Wikipedia.
@@ -338,6 +354,10 @@ pub fn rayleigh_range_m2_u<T: Float>(
 ///
 /// # See also
 /// [`rayleigh_range_m2`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `rayleigh_range_m2`.
+/// Source not complete yet: same as rayleigh_range_m2, which is in this list.
 ///
 /// # Further reading
 ///
@@ -399,6 +419,10 @@ fn divergence_m2_core<T: Float>(
 /// # See also
 /// [`divergence_half_angle_m2`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `divergence_half_angle_m2`.
+/// Source not complete yet: same as divergence_half_angle_m2, which is in this list.
+///
 /// # Further reading
 ///
 /// [Beam divergence](https://en.wikipedia.org/wiki/Beam_divergence) on English Wikipedia.
@@ -434,6 +458,10 @@ pub fn divergence_half_angle_m2_u<T: Float>(
 ///
 /// # See also
 /// [`divergence_half_angle_m2`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `divergence_half_angle_m2`.
+/// Source not complete yet: same as divergence_half_angle_m2, which is in this list.
 ///
 /// # Further reading
 ///
@@ -498,6 +526,10 @@ fn hermite_core<T: Float>(
 /// # See also
 /// [`gouy_phase_hermite_gauss`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `gouy_phase_hermite_gauss`.
+/// Source not complete yet: same as gouy_phase_hermite_gauss, which is in this list.
+///
 /// # Further reading
 ///
 /// [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) on English Wikipedia.
@@ -533,6 +565,10 @@ pub fn gouy_phase_hermite_gauss_u<T: Float>(
 ///
 /// # See also
 /// [`gouy_phase_hermite_gauss`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `gouy_phase_hermite_gauss`.
+/// Source not complete yet: same as gouy_phase_hermite_gauss, which is in this list.
 ///
 /// # Further reading
 ///
@@ -593,6 +629,10 @@ fn laguerre_core<T: Float>(
 /// # See also
 /// [`gouy_phase_laguerre_gauss`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `gouy_phase_laguerre_gauss`.
+/// Source not complete yet: same as gouy_phase_laguerre_gauss, which is in this list.
+///
 /// # Further reading
 ///
 /// [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) on English Wikipedia.
@@ -628,6 +668,10 @@ pub fn gouy_phase_laguerre_gauss_u<T: Float>(
 ///
 /// # See also
 /// [`gouy_phase_laguerre_gauss`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `gouy_phase_laguerre_gauss`.
+/// Source not complete yet: same as gouy_phase_laguerre_gauss, which is in this list.
 ///
 /// # Further reading
 ///

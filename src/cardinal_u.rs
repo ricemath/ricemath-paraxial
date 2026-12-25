@@ -279,6 +279,9 @@ fn system_image_core<T: Float>(
 /// # See also
 /// [`system_image`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `system_image`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrices](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -313,6 +316,9 @@ pub fn system_image_u<T: Float>(
 ///
 /// # See also
 /// [`system_image`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `system_image`.
 ///
 /// # Further reading
 ///
@@ -385,6 +391,10 @@ fn cardinal_points_core<T: Float>(
 /// # See also
 /// [`cardinal_points`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `cardinal_points`.
+/// Source not complete yet: same as cardinal_points, which is in this list.
+///
 /// # Further reading
 ///
 /// [Cardinal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics)) on English Wikipedia.
@@ -425,6 +435,10 @@ pub fn cardinal_points_u<T: Float>(
 ///
 /// # See also
 /// [`cardinal_points`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `cardinal_points`.
+/// Source not complete yet: same as cardinal_points, which is in this list.
 ///
 /// # Further reading
 ///
@@ -503,6 +517,10 @@ fn matrix_from_cardinal_core<T: Float>(
 /// # See also
 /// [`matrix_from_cardinal`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `matrix_from_cardinal`.
+/// Source not complete yet: same as matrix_from_cardinal, which is in this list.
+///
 /// # Further reading
 ///
 /// [Cardinal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics)) on English Wikipedia.
@@ -548,6 +566,10 @@ pub fn matrix_from_cardinal_u<T: Float>(
 ///
 /// # See also
 /// [`matrix_from_cardinal`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `matrix_from_cardinal`.
+/// Source not complete yet: same as matrix_from_cardinal, which is in this list.
 ///
 /// # Further reading
 ///
@@ -608,6 +630,9 @@ fn g_parameter_core<T: Float>(
 /// # See also
 /// [`g_parameter`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `g_parameter`.
+///
 /// # Further reading
 ///
 /// [Optical cavity](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
@@ -638,6 +663,9 @@ pub fn g_parameter_u<T: Float>(
 ///
 /// # See also
 /// [`g_parameter`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `g_parameter`.
 ///
 /// # Further reading
 ///

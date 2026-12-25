@@ -99,4 +99,4 @@ Data checked: no.
 
 ## Functions without a complete source
 
-125 of 160 public functions are in docs/missing-citations.txt.
+69 of 160 public functions are in docs/missing-citations.txt.

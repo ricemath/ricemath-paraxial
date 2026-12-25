@@ -261,6 +261,10 @@ fn matrix_pair<T: Float>(m: RayMatrix<Measured<T>>) -> [Measured<T>; 4] {
 /// # See also
 /// [`transform_q`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `transform_q`.
+/// Source not complete yet: same as transform_q, which is in this list.
+///
 /// # Further reading
 ///
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
@@ -291,6 +295,10 @@ pub fn transform_q_u<T: Float>(
 ///
 /// # See also
 /// [`transform_q`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `transform_q`.
+/// Source not complete yet: same as transform_q, which is in this list.
 ///
 /// # Further reading
 ///
@@ -330,6 +338,10 @@ pub fn transform_q_propagate<T: Float>(
 /// # See also
 /// [`mode_overlap`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `mode_overlap`.
+/// Source not complete yet: same as mode_overlap, which is in this list.
+///
 /// # Further reading
 ///
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
@@ -358,6 +370,10 @@ pub fn mode_overlap_u<T: Float>(
 ///
 /// # See also
 /// [`mode_overlap`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `mode_overlap`.
+/// Source not complete yet: same as mode_overlap, which is in this list.
 ///
 /// # Further reading
 ///
@@ -398,6 +414,9 @@ pub fn mode_overlap_propagate<T: Float>(
 /// # See also
 /// [`round_trip_q`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `round_trip_q`.
+///
 /// # Further reading
 ///
 /// [Optical cavity](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
@@ -425,6 +444,9 @@ pub fn round_trip_q_u<T: Float>(
 ///
 /// # See also
 /// [`round_trip_q`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `round_trip_q`.
 ///
 /// # Further reading
 ///
@@ -464,6 +486,10 @@ pub fn round_trip_q_propagate<T: Float>(
 /// # See also
 /// [`round_trip_gouy`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `round_trip_gouy`.
+/// Source not complete yet: same as round_trip_gouy, which is in this list.
+///
 /// # Further reading
 ///
 /// [Optical cavity](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
@@ -491,6 +517,10 @@ pub fn round_trip_gouy_u<T: Float>(
 ///
 /// # See also
 /// [`round_trip_gouy`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `round_trip_gouy`.
+/// Source not complete yet: same as round_trip_gouy, which is in this list.
 ///
 /// # Further reading
 ///
@@ -530,6 +560,9 @@ pub fn round_trip_gouy_propagate<T: Float>(
 /// # See also
 /// [`round_trip_stability`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `round_trip_stability`.
+///
 /// # Further reading
 ///
 /// [Optical cavity](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
@@ -557,6 +590,9 @@ pub fn round_trip_stability_u<T: Float>(
 ///
 /// # See also
 /// [`round_trip_stability`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `round_trip_stability`.
 ///
 /// # Further reading
 ///

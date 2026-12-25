@@ -1418,6 +1418,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `rayleigh_range`.
+
 ### rayleigh_range_propagate
 
 **In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1433,6 +1435,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `rayleigh_range`.
 
 ### beam_radius_u
 
@@ -1450,6 +1454,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `beam_radius`. Not complete yet: same as beam_radius, which is in this list.
+
 ### beam_radius_propagate
 
 **In plain words:** The uncertain form of [`beam_radius`](#beam_radius); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1465,6 +1471,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `beam_radius`. Not complete yet: same as beam_radius, which is in this list.
 
 ### wavefront_curvature_u
 
@@ -1482,6 +1490,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `wavefront_curvature`.
+
 ### wavefront_curvature_propagate
 
 **In plain words:** The uncertain form of [`wavefront_curvature`](#wavefront_curvature); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1497,6 +1507,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `wavefront_curvature`.
 
 ### gouy_phase_u
 
@@ -1514,6 +1526,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `gouy_phase`. Not complete yet: same as gouy_phase, which is in this list.
+
 ### gouy_phase_propagate
 
 **In plain words:** The uncertain form of [`gouy_phase`](#gouy_phase); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1529,6 +1543,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or a derivative is not finite.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `gouy_phase`. Not complete yet: same as gouy_phase, which is in this list.
 
 ### waist_after_system_u
 
@@ -1546,6 +1562,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `waist_after_system`. Not complete yet: same as waist_after_system, which is in this list.
+
 ### waist_after_system_propagate
 
 **In plain words:** The uncertain form of [`waist_after_system`](#waist_after_system); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1561,6 +1579,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `waist_after_system`. Not complete yet: same as waist_after_system, which is in this list.
 
 ### mode_matching_distances_u
 
@@ -1578,6 +1598,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `mode_matching_distances`. Not complete yet: same as mode_matching_distances, which is in this list.
+
 ### mode_matching_distances_propagate
 
 **In plain words:** The uncertain form of [`mode_matching_distances`](#mode_matching_distances); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1593,6 +1615,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `mode_matching_distances`. Not complete yet: same as mode_matching_distances, which is in this list.
 
 ### system_image_u
 
@@ -1610,6 +1634,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `system_image`.
+
 ### system_image_propagate
 
 **In plain words:** The uncertain form of [`system_image`](#system_image); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1625,6 +1651,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `system_image`.
 
 ### cardinal_points_u
 
@@ -1642,6 +1670,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `cardinal_points`. Not complete yet: same as cardinal_points, which is in this list.
+
 ### cardinal_points_propagate
 
 **In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1657,6 +1687,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `cardinal_points`. Not complete yet: same as cardinal_points, which is in this list.
 
 ### matrix_from_cardinal_u
 
@@ -1674,6 +1706,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `matrix_from_cardinal`. Not complete yet: same as matrix_from_cardinal, which is in this list.
+
 ### matrix_from_cardinal_propagate
 
 **In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1689,6 +1723,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `matrix_from_cardinal`. Not complete yet: same as matrix_from_cardinal, which is in this list.
 
 ### g_parameter_u
 
@@ -1706,6 +1742,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `g_parameter`.
+
 ### g_parameter_propagate
 
 **In plain words:** The uncertain form of [`g_parameter`](#g_parameter); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1721,6 +1759,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `g_parameter`.
 
 ### gouy_phase_one_pass_u
 
@@ -1738,6 +1778,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `gouy_phase_one_pass`. Not complete yet: same as gouy_phase_one_pass, which is in this list.
+
 ### gouy_phase_one_pass_propagate
 
 **In plain words:** The uncertain form of [`gouy_phase_one_pass`](#gouy_phase_one_pass); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1753,6 +1795,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `gouy_phase_one_pass`. Not complete yet: same as gouy_phase_one_pass, which is in this list.
 
 ### cavity_waist_u
 
@@ -1770,6 +1814,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `cavity_waist`. Not complete yet: same as cavity_waist, which is in this list.
+
 ### cavity_waist_propagate
 
 **In plain words:** The uncertain form of [`cavity_waist`](#cavity_waist); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1785,6 +1831,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `cavity_waist`. Not complete yet: same as cavity_waist, which is in this list.
 
 ### mirror_spot_radii_u
 
@@ -1802,6 +1850,8 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `mirror_spot_radii`. Not complete yet: same as mirror_spot_radii, which is in this list.
+
 ### mirror_spot_radii_propagate
 
 **In plain words:** The uncertain form of [`mirror_spot_radii`](#mirror_spot_radii); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1817,6 +1867,8 @@ In Fortran, each function in this section has a second form under the plain name
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is left.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `mirror_spot_radii`. Not complete yet: same as mirror_spot_radii, which is in this list.
 
 ## Words to know
 
@@ -1902,6 +1954,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `divergence_half_angle`.
+
 ### divergence_half_angle_propagate
 
 **In plain words:** The uncertain form of [`divergence_half_angle`](#divergence_half_angle); it gives the half angle of the beam spread and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1917,6 +1971,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `divergence_half_angle`.
 
 ### waist_from_beam_u
 
@@ -1934,6 +1990,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `waist_from_beam`.
+
 ### waist_from_beam_propagate
 
 **In plain words:** The uncertain form of [`waist_from_beam`](#waist_from_beam); it gives the waist radius and its position, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1949,6 +2007,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `waist_from_beam`.
 
 ### rayleigh_range_m2_u
 
@@ -1966,6 +2026,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `rayleigh_range_m2`. Not complete yet: same as rayleigh_range_m2, which is in this list.
+
 ### rayleigh_range_m2_propagate
 
 **In plain words:** The uncertain form of [`rayleigh_range_m2`](#rayleigh_range_m2); it gives the Rayleigh range of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -1981,6 +2043,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `rayleigh_range_m2`. Not complete yet: same as rayleigh_range_m2, which is in this list.
 
 ### divergence_half_angle_m2_u
 
@@ -1998,6 +2062,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `divergence_half_angle_m2`. Not complete yet: same as divergence_half_angle_m2, which is in this list.
+
 ### divergence_half_angle_m2_propagate
 
 **In plain words:** The uncertain form of [`divergence_half_angle_m2`](#divergence_half_angle_m2); it gives the half angle of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2013,6 +2079,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `divergence_half_angle_m2`. Not complete yet: same as divergence_half_angle_m2, which is in this list.
 
 ### gouy_phase_hermite_gauss_u
 
@@ -2030,6 +2098,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `gouy_phase_hermite_gauss`. Not complete yet: same as gouy_phase_hermite_gauss, which is in this list.
+
 ### gouy_phase_hermite_gauss_propagate
 
 **In plain words:** The uncertain form of [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss); it gives the Gouy phase of a Hermite-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2045,6 +2115,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `gouy_phase_hermite_gauss`. Not complete yet: same as gouy_phase_hermite_gauss, which is in this list.
 
 ### gouy_phase_laguerre_gauss_u
 
@@ -2062,6 +2134,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `gouy_phase_laguerre_gauss`. Not complete yet: same as gouy_phase_laguerre_gauss, which is in this list.
+
 ### gouy_phase_laguerre_gauss_propagate
 
 **In plain words:** The uncertain form of [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss); it gives the Gouy phase of a Laguerre-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2077,6 +2151,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `gouy_phase_laguerre_gauss`. Not complete yet: same as gouy_phase_laguerre_gauss, which is in this list.
 
 ### thick_lens_matrix_u
 
@@ -2094,6 +2170,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `thick_lens_matrix`.
+
 ### thick_lens_matrix_propagate
 
 **In plain words:** The uncertain form of [`thick_lens_matrix`](#thick_lens_matrix); it gives the four matrix elements, as four outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2109,6 +2187,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `thick_lens_matrix`.
 
 ### thick_lens_focal_length_u
 
@@ -2126,6 +2206,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `thick_lens_focal_length`.
+
 ### thick_lens_focal_length_propagate
 
 **In plain words:** The uncertain form of [`thick_lens_focal_length`](#thick_lens_focal_length); it gives the focal length of a thick lens and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2141,6 +2223,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `thick_lens_focal_length`.
 
 ### thin_lens_image_u
 
@@ -2158,6 +2242,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `thin_lens_image`.
+
 ### thin_lens_image_propagate
 
 **In plain words:** The uncertain form of [`thin_lens_image`](#thin_lens_image); it gives the image distance and the magnification, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2173,6 +2259,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `thin_lens_image`.
 
 ### abbe_number_u
 
@@ -2190,6 +2278,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `abbe_number`.
+
 ### abbe_number_propagate
 
 **In plain words:** The uncertain form of [`abbe_number`](#abbe_number); it gives the Abbe number and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2205,6 +2295,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `abbe_number`.
 
 ### partial_dispersion_u
 
@@ -2222,6 +2314,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `partial_dispersion`.
+
 ### partial_dispersion_propagate
 
 **In plain words:** The uncertain form of [`partial_dispersion`](#partial_dispersion); it gives the partial dispersion and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2237,6 +2331,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `partial_dispersion`.
 
 ### axial_colour_u
 
@@ -2254,6 +2350,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `axial_colour`.
+
 ### axial_colour_propagate
 
 **In plain words:** The uncertain form of [`axial_colour`](#axial_colour); it gives the axial colour and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2269,6 +2367,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `axial_colour`.
 
 ### achromat_powers_u
 
@@ -2286,6 +2386,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `achromat_powers`.
+
 ### achromat_powers_propagate
 
 **In plain words:** The uncertain form of [`achromat_powers`](#achromat_powers); it gives the two powers of the pair, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2301,6 +2403,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `achromat_powers`.
 
 ### secondary_spectrum_u
 
@@ -2318,6 +2422,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `secondary_spectrum`.
+
 ### secondary_spectrum_propagate
 
 **In plain words:** The uncertain form of [`secondary_spectrum`](#secondary_spectrum); it gives the secondary spectrum of a lens pair and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2333,6 +2439,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `secondary_spectrum`.
 
 ### propagation_u
 
@@ -2350,6 +2458,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `propagation`.
+
 ### propagation_propagate
 
 **In plain words:** The uncertain form of [`propagation`](#propagation); it gives the ray matrix of free space and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2365,6 +2475,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `propagation`.
 
 ### thin_lens_u
 
@@ -2382,6 +2494,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `thin_lens`.
+
 ### thin_lens_propagate
 
 **In plain words:** The uncertain form of [`thin_lens`](#thin_lens); it gives the ray matrix of a thin lens and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2397,6 +2511,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `thin_lens`.
 
 ### curved_mirror_u
 
@@ -2414,6 +2530,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `curved_mirror`.
+
 ### curved_mirror_propagate
 
 **In plain words:** The uncertain form of [`curved_mirror`](#curved_mirror); it gives the ray matrix of a curved mirror and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2429,6 +2547,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `curved_mirror`.
 
 ### curved_interface_u
 
@@ -2446,6 +2566,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `curved_interface`.
+
 ### curved_interface_propagate
 
 **In plain words:** The uncertain form of [`curved_interface`](#curved_interface); it gives the ray matrix of a curved interface and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2461,6 +2583,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `curved_interface`.
 
 ### grin_medium_u
 
@@ -2478,6 +2602,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `grin_medium`.
+
 ### grin_medium_propagate
 
 **In plain words:** The uncertain form of [`grin_medium`](#grin_medium); it gives the ray matrix of a gradient-index medium and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2493,6 +2619,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `grin_medium`.
 
 ### real_refract_u
 
@@ -2510,6 +2638,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `real_refract`. Not complete yet: same as real_refract, which is in this list.
+
 ### real_refract_propagate
 
 **In plain words:** The uncertain form of [`real_refract`](#real_refract); it gives the refracted ray at a curved surface and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2525,6 +2655,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `real_refract`. Not complete yet: same as real_refract, which is in this list.
 
 ### real_transfer_u
 
@@ -2542,6 +2674,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `real_transfer`.
+
 ### real_transfer_propagate
 
 **In plain words:** The uncertain form of [`real_transfer`](#real_transfer); it gives the ray after a straight step through free space and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2557,6 +2691,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `real_transfer`.
 
 ### surface_seidel_u
 
@@ -2574,6 +2710,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `surface_seidel`. Not complete yet: same as surface_seidel, which is in this list.
+
 ### surface_seidel_propagate
 
 **In plain words:** The uncertain form of [`surface_seidel`](#surface_seidel); it gives the Seidel sums of one surface and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2589,6 +2727,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `surface_seidel`. Not complete yet: same as surface_seidel, which is in this list.
 
 ### stop_shift_seidel_u
 
@@ -2606,6 +2746,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `stop_shift_seidel`. Not complete yet: same as stop_shift_seidel, which is in this list.
+
 ### stop_shift_seidel_propagate
 
 **In plain words:** The uncertain form of [`stop_shift_seidel`](#stop_shift_seidel); it gives the Seidel sums after a shift of the stop and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2621,6 +2763,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `stop_shift_seidel`. Not complete yet: same as stop_shift_seidel, which is in this list.
 
 ### thin_lens_seidel_u
 
@@ -2638,6 +2782,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `thin_lens_seidel`. Not complete yet: same as thin_lens_seidel, which is in this list.
+
 ### thin_lens_seidel_propagate
 
 **In plain words:** The uncertain form of [`thin_lens_seidel`](#thin_lens_seidel); it gives the Seidel sums of a thin lens and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2653,6 +2799,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `thin_lens_seidel`. Not complete yet: same as thin_lens_seidel, which is in this list.
 
 ### best_form_shape_u
 
@@ -2670,6 +2818,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `best_form_shape`. Not complete yet: same as best_form_shape, which is in this list.
+
 ### best_form_shape_propagate
 
 **In plain words:** The uncertain form of [`best_form_shape`](#best_form_shape); it gives the lens shape of least spherical aberration and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2685,6 +2835,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `best_form_shape`. Not complete yet: same as best_form_shape, which is in this list.
 
 ### compose_u
 
@@ -2702,6 +2854,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `compose`.
+
 ### compose_propagate
 
 **In plain words:** The uncertain form of [`compose`](#compose); it gives the product of two ray matrices and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2717,6 +2871,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `compose`.
 
 ### determinant_u
 
@@ -2734,6 +2890,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `determinant`.
+
 ### determinant_propagate
 
 **In plain words:** The uncertain form of [`determinant`](#determinant); it gives the determinant of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2749,6 +2907,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `determinant`.
 
 ### matrix_power_u
 
@@ -2766,6 +2926,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `matrix_power`.
+
 ### matrix_power_propagate
 
 **In plain words:** The uncertain form of [`matrix_power`](#matrix_power); it gives the n-th power of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2781,6 +2943,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `matrix_power`.
 
 ### trace_ray_u
 
@@ -2798,6 +2962,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `trace_ray`.
+
 ### trace_ray_propagate
 
 **In plain words:** The uncertain form of [`trace_ray`](#trace_ray); it gives the ray after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2813,6 +2979,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `trace_ray`.
 
 ### transform_q_u
 
@@ -2830,6 +2998,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `transform_q`. Not complete yet: same as transform_q, which is in this list.
+
 ### transform_q_propagate
 
 **In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new complex beam parameter after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2845,6 +3015,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `transform_q`. Not complete yet: same as transform_q, which is in this list.
 
 ### mode_overlap_u
 
@@ -2862,6 +3034,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `mode_overlap`. Not complete yet: same as mode_overlap, which is in this list.
+
 ### mode_overlap_propagate
 
 **In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power overlap of two beams and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2877,6 +3051,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `mode_overlap`. Not complete yet: same as mode_overlap, which is in this list.
 
 ### round_trip_q_u
 
@@ -2894,6 +3070,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `round_trip_q`.
+
 ### round_trip_q_propagate
 
 **In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the complex beam parameter of the cavity mode and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2909,6 +3087,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `round_trip_q`.
 
 ### round_trip_gouy_u
 
@@ -2926,6 +3106,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `round_trip_gouy`. Not complete yet: same as round_trip_gouy, which is in this list.
+
 ### round_trip_gouy_propagate
 
 **In plain words:** The uncertain form of [`round_trip_gouy`](#round_trip_gouy); it gives the round-trip Gouy phase and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2941,6 +3123,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `round_trip_gouy`. Not complete yet: same as round_trip_gouy, which is in this list.
 
 ### round_trip_stability_u
 
@@ -2958,6 +3142,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
+**Sources:** Same method and sources as `round_trip_stability`.
+
 ### round_trip_stability_propagate
 
 **In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the round-trip stability parameter and its standard deviation and the full gradient. Use it when the inputs are measured.
@@ -2973,3 +3159,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** An input is refused by the plain call, a standard deviation is negative, infinite or NaN, or no output is available.
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
+
+**Sources:** Same method and sources as `round_trip_stability`.
