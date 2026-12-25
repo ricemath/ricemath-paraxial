@@ -1,6 +1,6 @@
 //! Final check for the languages with an uncertain call: each function that a language records as
 //! done must have its uncertain form in that language directory; a missing one fails with its name.
-//! COBOL: `cobol/` has no library (no copybook), so COBOL is not in scope and is recorded as such.
+//! COBOL: the first half of the `-U` entries exists; the rest is listed in `docs/uncertainty-scope.md`.
 
 #[test]
 fn ada_has_each_recorded_uncertain_call() {
@@ -39,9 +39,10 @@ fn fortran_has_each_recorded_uncertain_call() {
 }
 
 #[test]
-fn cobol_without_a_library_is_recorded_out_of_scope() {
+fn cobol_first_half_is_recorded_and_the_rest_is_listed() {
     let scope = include_str!("../docs/uncertainty-scope.md");
-    assert!(scope.contains("COBOL: not in scope"));
+    assert!(scope.contains("COBOL: the `_propagate` form of the first half"));
+    assert!(scope.contains("## COBOL -U forms: functions still missing"));
     let check = include_str!("../cobol/check.sh");
     assert!(check.contains("tests/*.cob"));
 }

@@ -19,6 +19,8 @@ capi = (ROOT / "docs/c-api.md").read_text()
 _nl = re.search(r"^Not in this language:.*$", capi, re.MULTILINE)
 assert _nl
 not_line = _nl.group(0)
+sys.path.insert(0, str(ROOT / "cobol/tools"))
+GU = importlib.import_module("gen_uncertain")
 example = (ROOT / "cobol/examples/example.cob").read_text()
 output = (ROOT / "cobol/examples/example.out").read_text()
 
@@ -203,7 +205,8 @@ w("## What COBOL cannot call\n")
 w(
     "These Rust functions are not in the C library, so a COBOL program cannot call them: the "
     "batch functions and the functions with an uncertainty (`_u` and `_propagate`). Use the "
-    "Rust library or another language page for them.\n"
+    "Rust library or another language page for them. Exception: the `_propagate` form of the "
+    "functions in the section \"Numbers with an uncertainty\" has a -U entry and is callable.\n"
 )
 w(not_line + "\n")
 w(
@@ -228,6 +231,7 @@ for name, params in funcs:
         f = field(body, lab)
         if f:
             w(f + "\n")
+w(GU.readme_section())
 w("## Release notes\n")
 w("Newest first. The full list is in [CHANGELOG.md](" + check_pages.BASE + "CHANGELOG.md).\n")
 w("- **Unreleased:** the COBOL binding with copybooks, tests, an example and this page.\n")
@@ -235,7 +239,8 @@ w("## Technical notes\n")
 w(
     "Run `cobol/check.sh` after `cargo build --release -p ricemath-paraxial-capi`. It builds "
     "and runs `tests/replay.cob` (every function against the stored test values, and one "
-    "call of each function that has no stored values), `tests/errors.cob` and "
+    "call of each function that has no stored values), `tests/uncertain.cob` (the -U entries), "
+    "`tests/errors.cob` and "
     "`examples/example.cob`. A missing `cobc` is an error. `cobol/tools/gen_dispatch.py` "
     "writes the copybooks and `tests/replay_dispatch.cob` from the header.\n"
 )
