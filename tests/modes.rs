@@ -224,7 +224,7 @@ fn bad(e: Result<impl Sized, Error>, name: &str) {
     match e.map(|_| ()) {
         Err(Error::InvalidInput { name: n, .. }) => assert_eq!(n, name),
         Err(other) => panic!("{other:?}"),
-        Ok(_) => panic!("no error for {name}"),
+        Ok(()) => panic!("no error for {name}"),
     }
 }
 
