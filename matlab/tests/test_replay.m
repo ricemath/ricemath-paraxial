@@ -10,13 +10,9 @@ function test_replay()
     names = cellfun(@(item) item{1}, names, 'UniformOutput', false);
     bound = ricemath_paraxial_mex('functions');
     bound(strcmp(bound, 'version')) = [];
-    unavailable = {'mode_overlap', 'mode_matching_distances', 'system_image', ...
-                   'matrix_from_cardinal', 'round_trip_stability', 'round_trip_q', ...
-                   'round_trip_gouy', 'rayleigh_range_m2', 'divergence_half_angle_m2', ...
-                   'gouy_phase_hermite_gauss', 'gouy_phase_laguerre_gauss', ...
-                   'achromat_powers', 'matrix_power', 'system_seidel'};
-    assert(isequal(sort(setdiff(names, bound)), sort(unavailable)), ...
-           'Unavailable functions changed: update the binding scope explicitly');
+    assert(isempty(setdiff(names, bound)), ...
+           'Every function of the transport catalog must be bound: %s', ...
+           strjoin(setdiff(names, bound), ', '));
     rare_status_codes_decode();
     signatures = c_arguments(bound);
     lines = strsplit(strtrim(fileread(path)), '\n');
@@ -57,7 +53,6 @@ function test_replay()
     assert(all(ismember(bound, names)), 'Bound function absent from transport catalog');
     fprintf('Octave replay: %d equal rows, %d unavailable rows, %d total\n', ...
             replayed - differences, count - replayed, count);
-    fprintf('Unavailable functions (later work): %s\n', strjoin(unavailable, ', '));
     assert(differences == 0, '%d differing replay rows', differences);
 end
 
@@ -158,6 +153,17 @@ function args = make_args(name, values)
             groups = {{}, {}, {}, ray};
         case 'stop_shift_seidel'
             groups = {{'spherical', 'coma', 'astigmatism', 'petzval', 'distortion'}};
+        case 'system_seidel'
+            % The transport holds the surface count, then three lists and two rays.
+            count = values(1);
+            sizes = [count, count + 1, max(count - 1, 0)];
+            stops = cumsum(sizes);
+            lists = {values(1 + (1:sizes(1))), values(1 + stops(1) + (1:sizes(2))), ...
+                     values(1 + stops(2) + (1:sizes(3)))};
+            rays = values(1 + stops(3) + (1:4));
+            args = [lists, {struct('height', rays(1), 'slope', rays(2)), ...
+                            struct('height', rays(3), 'slope', rays(4))}];
+            return
         case 'system_matrix'
             data = reshape(values, 4, []);
             args = {cell2struct(num2cell(data, 2), matrix, 1)};

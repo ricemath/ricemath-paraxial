@@ -39,13 +39,18 @@ end
 %!     assert(strcmp(fault.identifier, 'ricemath:paraxial:invalid_input'));
 %! end
 %!test
-%! % Given the C header, when exports are checked, then system_seidel has a C
-%! % export but its MATLAB wrapper is deferred, and the generator skip list is empty.
+%! % Given the C header, when exports are checked, then each C function has a MATLAB wrapper
+%! % and the generator skip list is empty.
 %! header = fileread('capi/include/ricemath_paraxial.h');
-%! missing = {'system_seidel'};
-%! for k = 1:numel(missing)
-%!     assert(~isempty(strfind(header, ['rm_paraxial_' missing{k}])));
-%!     assert(isempty(which(['ricemath.paraxial.' missing{k}])));
+%! names = regexp(header, 'int32_t rm_paraxial_([a-z_0-9]+)\(', 'tokens');
+%! missing = {};
+%! for k = 1:numel(names)
+%!     name = names{k}{1};
+%!     if isempty(regexp(name, '_f32$', 'once')) && ~strcmp(name, 'error_kind') && ...
+%!             isempty(which(['ricemath.paraxial.' name]))
+%!         missing{end + 1} = name;
+%!     end
 %! end
+%! assert(isempty(missing), 'No MATLAB wrapper for: %s', strjoin(missing, ', '));
 %! [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status == 0 && isempty(strtrim(listing)));
