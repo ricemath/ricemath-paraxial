@@ -133,6 +133,9 @@ fn terms<T: Float>(length: T, curvature_1: T, curvature_2: T) -> Result<Terms<T>
 /// # See also
 /// [`cavity_waist`] finds the mode; [`gouy_phase_one_pass`] gives its phase.
 ///
+/// # References
+/// Method: `docs/methods/cavity.md#g_parameter` (kind: definition).
+///
 /// # Further reading
 ///
 /// [Optical cavities](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
@@ -172,6 +175,13 @@ pub fn g_parameter<T: Float>(length: T, curvature: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`mirror_spot_radii`] gives mirror radii; [`gouy_phase_one_pass`] gives mode phase.
+///
+/// # References
+/// Method: `docs/methods/cavity.md#cavity_waist` (kind: published).
+/// Source not complete yet: published formula; no source was read, locator missing.
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
 ///
 /// # Further reading
 ///
@@ -233,6 +243,13 @@ pub fn cavity_waist<T: Float>(
 /// # See also
 /// [`cavity_waist`] gives waist radius and position; [`g_parameter`] characterizes one mirror.
 ///
+/// # References
+/// Method: `docs/methods/cavity.md#mirror_spot_radii` (kind: published).
+/// Source not complete yet: published formula; no source was read, locator missing.
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
+///
 /// # Further reading
 ///
 /// [Optical cavities](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
@@ -289,6 +306,13 @@ pub fn mirror_spot_radii<T: Float>(
 /// # See also
 /// [`crate::gouy_phase`] gives beam phase at z; [`cavity_waist`] finds the cavity waist.
 ///
+/// # References
+/// Method: `docs/methods/cavity.md#gouy_phase_one_pass` (kind: published).
+/// Source not complete yet: published formula; no source was read, locator missing.
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
+///
 /// # Further reading
 ///
 /// [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) on English Wikipedia.
@@ -324,6 +348,9 @@ pub fn gouy_phase_one_pass<T: Float>(
 /// # See also
 /// [`round_trip_q`] computes the stable mode; [`round_trip_gouy`] gives its phase.
 ///
+/// # References
+/// Method: `docs/methods/cavity.md#round_trip_stability` (kind: definition).
+///
 /// # Further reading
 ///
 /// [Optical cavity stability](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
@@ -355,6 +382,12 @@ pub fn round_trip_stability<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
 ///
 /// # See also
 /// [`round_trip_stability`] checks stability; [`crate::transform_q`] propagates the mode.
+///
+/// # References
+/// Method: `docs/methods/cavity.md#round_trip_q` (kind: derived).
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
 ///
 /// # Further reading
 ///
@@ -393,6 +426,13 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
 ///
 /// # See also
 /// [`round_trip_q`] gives the mode; [`gouy_phase_one_pass`] gives the two-mirror one-pass phase.
+///
+/// # References
+/// Method: `docs/methods/cavity.md#round_trip_gouy` (kind: published).
+/// Source not complete yet: published formula; no source was read, locator missing.
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
 ///
 /// # Further reading
 ///

@@ -63,9 +63,7 @@ def _fields(result: object) -> list[float]:
     """Flatten a result into its float fields; take the nominal of a measured field."""
     if dataclasses.is_dataclass(result):
         items = [
-            getattr(result, f.name)
-            for f in dataclasses.fields(result)
-            if f.name != "unavailable"
+            getattr(result, f.name) for f in dataclasses.fields(result) if f.name != "unavailable"
         ]
     elif isinstance(result, tuple):
         items = list(result)
@@ -91,9 +89,7 @@ def ctx() -> Ctx:
 @given("the user pages of the present bindings")
 def _pages(ctx: Ctx) -> None:
     ctx["pages"] = {
-        k: (ROOT / v).read_text(encoding="utf-8")
-        for k, v in PAGES.items()
-        if (ROOT / v).is_file()
+        k: (ROOT / v).read_text(encoding="utf-8") for k, v in PAGES.items() if (ROOT / v).is_file()
     }
     assert ctx["pages"]
 
@@ -103,12 +99,8 @@ def _pages(ctx: Ctx) -> None:
 def _split(ctx: Ctx) -> None:
     ctx["split"] = {k: _section(v) for k, v in ctx["pages"].items()}
     ctx["split"]["docs/python.md"] = (
-        (ROOT / "docs/python.md")
-        .read_text(encoding="utf-8")
-        .split("## Measured inputs")[0],
-        (ROOT / "docs/python.md")
-        .read_text(encoding="utf-8")
-        .split("## Measured inputs")[1],
+        (ROOT / "docs/python.md").read_text(encoding="utf-8").split("## Measured inputs")[0],
+        (ROOT / "docs/python.md").read_text(encoding="utf-8").split("## Measured inputs")[1],
     )
 
 
@@ -118,8 +110,7 @@ def _order(ctx: Ctx) -> None:
     for name, (before, section) in ctx["split"].items():
         assert "```" in before or name == "docs/python.md", name
         assert (
-            not UNCERTAIN_WORDS.search(before.split("\n## ", 1)[-1])
-            or name == "docs/python.md"
+            not UNCERTAIN_WORDS.search(before.split("\n## ", 1)[-1]) or name == "docs/python.md"
         ), name
         assert "thin_lens(0.1)" in section, name
         assert re.search(r"thin_lens\((Measured|meas)\(", section), name
@@ -180,19 +171,13 @@ def _coverage(ctx: Ctx) -> None:
     rp = ctx["rp"]
     py_page = (ROOT / PAGES["python"]).read_text(encoding="utf-8")
     r_names = (ROOT / "r/NAMESPACE").read_text(encoding="utf-8")
-    ctx["missing"] = [
-        n for n in ctx["scoped"] if not hasattr(rp, n) and f"{n}," not in py_page
-    ]
+    ctx["missing"] = [n for n in ctx["scoped"] if not hasattr(rp, n) and f"{n}," not in py_page]
     ctx["missing_r"] = [
-        n
-        for n in ctx["scoped"]
-        if not re.search(rf"\b{n}\b", r_names) and f"{n}," not in py_page
+        n for n in ctx["scoped"] if not re.search(rf"\b{n}\b", r_names) and f"{n}," not in py_page
     ]
     checked, bad = 0, []
     for row in (
-        (ROOT / "tests/data/uncertain_reference.tsv")
-        .read_text(encoding="utf-8")
-        .splitlines()
+        (ROOT / "tests/data/uncertain_reference.tsv").read_text(encoding="utf-8").splitlines()
     ):
         name, _, inputs, _ = row.split("\t")
         values = [float(v) for v in inputs.split(";")]
@@ -211,9 +196,7 @@ def _coverage(ctx: Ctx) -> None:
 
 
 # New step: the result of the coverage check.
-@then(
-    "every in-scope function is bound and the reference cases agree with the plain calls"
-)
+@then("every in-scope function is bound and the reference cases agree with the plain calls")
 def _covered(ctx: Ctx) -> None:
     assert not ctx["missing"], ctx["missing"]
     assert not ctx["missing_r"], ctx["missing_r"]
@@ -234,9 +217,7 @@ def _change(ctx: Ctx) -> None:
 # New step: runs the page check in this process; it reads only repository files.
 @when("the repository checks and the page check run")
 def _checks(ctx: Ctx) -> None:
-    spec = importlib.util.spec_from_file_location(
-        "check_pages", ROOT / "tools/check_pages.py"
-    )
+    spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools/check_pages.py")
     assert spec
     assert spec.loader
     module = importlib.util.module_from_spec(spec)
@@ -249,12 +230,8 @@ def _checks(ctx: Ctx) -> None:
 def _limits(ctx: Ctx) -> None:
     assert ctx["pages_status"] == 0
     assert len(ctx["files"]) <= 30
-    lines = sum(
-        len((ROOT / f).read_text(encoding="utf-8").splitlines()) for f in ctx["files"]
-    )
-    assert (
-        lines <= 3000 + 4000
-    )  # the two README pages are large; only added lines count.
+    lines = sum(len((ROOT / f).read_text(encoding="utf-8").splitlines()) for f in ctx["files"])
+    assert lines <= 3000 + 4000  # the two README pages are large; only added lines count.
 
 
 # New step: the completed head.

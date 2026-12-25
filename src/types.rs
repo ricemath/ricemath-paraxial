@@ -86,6 +86,9 @@ impl<T: Float> RayMatrix<T> {
     /// - [`system_matrix`](crate::system_matrix): gives the identity for an empty slice.
     /// - [`compose`](crate::compose): the product of two matrices.
     ///
+    /// # References
+    /// Method: `docs/methods/types.md#raymatrixidentity` (kind: definition).
+    ///
     /// # Further reading
     ///
     /// [Identity matrices](https://en.wikipedia.org/wiki/Identity_matrix) on English Wikipedia.

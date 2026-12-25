@@ -53,9 +53,10 @@ def _when_compare(ctx: dict) -> None:
 def _then_names(ctx: dict) -> None:
     """Each Ada name is in the section about uncertainty."""
     page = ctx["page"]
-    section = page[page.index("## Numbers with an uncertainty"):page.index("## Release notes")]
+    section = page[page.index("## Numbers with an uncertainty") : page.index("## Release notes")]
     missing = [
-        n for n in ctx["names"]
+        n
+        for n in ctx["names"]
         if "`" + "_".join(w.capitalize() for w in n.split("_")) + "`" not in section
     ]
     assert not missing
@@ -82,8 +83,19 @@ def _when_run(ctx: dict) -> None:
             assert found
             name = found.group(1).lower()
             (pathlib.Path(tmp) / f"{name}.adb").write_text(block, encoding="utf-8")
-            build = run_child(["gnatmake", "-q", "-gnat2022", "-D", tmp, f"-aI{ROOT / 'ada/src'}",
-                               "-o", f"{tmp}/{name}", f"{tmp}/{name}.adb"])
+            build = run_child(
+                [
+                    "gnatmake",
+                    "-q",
+                    "-gnat2022",
+                    "-D",
+                    tmp,
+                    f"-aI{ROOT / 'ada/src'}",
+                    "-o",
+                    f"{tmp}/{name}",
+                    f"{tmp}/{name}.adb",
+                ]
+            )
             results.extend((build, run_child([f"{tmp}/{name}"])))
     ctx["results"] = results
 
@@ -114,7 +126,17 @@ def _then_pages(ctx: dict) -> None:
 
 
 # Steps are registered by their decorators; this tuple is the use of each name.
-assert all(callable(step) for step in (
-    _given_page, _when_compare, _then_names, _given_examples, _when_run,
-    _then_run, _given_pages, _when_pages, _then_pages,
-))
+assert all(
+    callable(step)
+    for step in (
+        _given_page,
+        _when_compare,
+        _then_names,
+        _given_examples,
+        _when_run,
+        _then_run,
+        _given_pages,
+        _when_pages,
+        _then_pages,
+    )
+)

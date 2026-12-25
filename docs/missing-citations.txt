@@ -1,0 +1,125 @@
+Measured::exact	next part
+Measured::new	next part
+Measured::std_dev	next part
+Measured::value	next part
+abbe_number_propagate	next part
+abbe_number_u	next part
+achromat_powers_propagate	next part
+achromat_powers_u	next part
+axial_colour_propagate	next part
+axial_colour_u	next part
+beam_radius	published formula; no source was read, locator missing
+beam_radius_propagate	next part
+beam_radius_u	next part
+best_form_shape	textbook relation; no source was read, locator missing
+best_form_shape_propagate	next part
+best_form_shape_u	next part
+cardinal_points	textbook relation; no source was read, locator missing
+cardinal_points_propagate	next part
+cardinal_points_u	next part
+cavity_waist	published formula; no source was read, locator missing
+cavity_waist_propagate	next part
+cavity_waist_u	next part
+compose_propagate	next part
+compose_u	next part
+curved_interface_propagate	next part
+curved_interface_u	next part
+curved_mirror_propagate	next part
+curved_mirror_u	next part
+determinant_propagate	next part
+determinant_u	next part
+divergence_half_angle_m2	published formula; no source was read, locator missing
+divergence_half_angle_m2_propagate	next part
+divergence_half_angle_m2_u	next part
+divergence_half_angle_propagate	next part
+divergence_half_angle_u	next part
+elliptical_gauss_amplitude	only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read
+g_parameter_propagate	next part
+g_parameter_u	next part
+gouy_phase	published formula; no source was read, locator missing
+gouy_phase_hermite_gauss	published formula; no source was read, locator missing
+gouy_phase_hermite_gauss_propagate	next part
+gouy_phase_hermite_gauss_u	next part
+gouy_phase_laguerre_gauss	published formula; no source was read, locator missing
+gouy_phase_laguerre_gauss_propagate	next part
+gouy_phase_laguerre_gauss_u	next part
+gouy_phase_one_pass	published formula; no source was read, locator missing
+gouy_phase_one_pass_propagate	next part
+gouy_phase_one_pass_u	next part
+gouy_phase_propagate	next part
+gouy_phase_u	next part
+grin_medium_propagate	next part
+grin_medium_u	next part
+hermite_gauss_amplitude	only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read
+hermite_gauss_intensity	only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read
+laguerre_gauss_amplitude	only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read
+laguerre_gauss_intensity	only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read
+matrix_from_cardinal	textbook relation; no source was read, locator missing
+matrix_from_cardinal_propagate	next part
+matrix_from_cardinal_u	next part
+matrix_power_propagate	next part
+matrix_power_u	next part
+mirror_spot_radii	published formula; no source was read, locator missing
+mirror_spot_radii_propagate	next part
+mirror_spot_radii_u	next part
+mode_matching_distances	no source was read and no full derivation yet
+mode_matching_distances_propagate	next part
+mode_matching_distances_u	next part
+mode_overlap	published formula; no source was read, locator missing
+mode_overlap_propagate	next part
+mode_overlap_u	next part
+partial_dispersion_propagate	next part
+partial_dispersion_u	next part
+propagation_propagate	next part
+propagation_u	next part
+rayleigh_range_m2	published formula; no source was read, locator missing
+rayleigh_range_m2_propagate	next part
+rayleigh_range_m2_u	next part
+rayleigh_range_propagate	next part
+rayleigh_range_u	next part
+real_refract	no source was read and no full derivation yet
+real_refract_propagate	next part
+real_refract_u	next part
+real_transfer_propagate	next part
+real_transfer_u	next part
+round_trip_gouy	published formula; no source was read, locator missing
+round_trip_gouy_propagate	next part
+round_trip_gouy_u	next part
+round_trip_q_propagate	next part
+round_trip_q_u	next part
+round_trip_stability_propagate	next part
+round_trip_stability_u	next part
+secondary_spectrum_propagate	next part
+secondary_spectrum_u	next part
+stop_shift_seidel	textbook relation; no source was read, locator missing
+stop_shift_seidel_propagate	next part
+stop_shift_seidel_u	next part
+surface_seidel	textbook relation; no source was read, locator missing
+surface_seidel_propagate	next part
+surface_seidel_u	next part
+system_image_propagate	next part
+system_image_u	next part
+system_seidel	no source was read and no full derivation yet
+thick_lens_focal_length_propagate	next part
+thick_lens_focal_length_u	next part
+thick_lens_matrix_propagate	next part
+thick_lens_matrix_u	next part
+thin_lens_image_propagate	next part
+thin_lens_image_u	next part
+thin_lens_propagate	next part
+thin_lens_seidel	textbook relation; no source was read, locator missing
+thin_lens_seidel_propagate	next part
+thin_lens_seidel_u	next part
+thin_lens_u	next part
+trace_ray_propagate	next part
+trace_ray_u	next part
+transform_q	published formula; no source was read, locator missing
+transform_q_propagate	next part
+transform_q_u	next part
+waist_after_system	no source was read and no full derivation yet
+waist_after_system_propagate	next part
+waist_after_system_u	next part
+waist_from_beam_propagate	next part
+waist_from_beam_u	next part
+wavefront_curvature_propagate	next part
+wavefront_curvature_u	next part

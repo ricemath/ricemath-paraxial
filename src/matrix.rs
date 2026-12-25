@@ -92,6 +92,9 @@ pub(crate) fn product<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Ra
 /// - [`system_matrix`]: puts the distances and the other elements in sequence.
 /// - [`trace_ray`]: applies the matrix to a ray.
 ///
+/// # References
+/// Method: `docs/methods/matrix.md#propagation` (kind: definition).
+///
 /// # Further reading
 ///
 /// [Ray transfer matrices](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -135,6 +138,9 @@ pub fn propagation<T: Float>(distance: T) -> Result<RayMatrix<T>, Error> {
 /// - [`curved_mirror`]: the same form of matrix, from the curvature of a mirror.
 /// - [`thick_lens_matrix`](crate::thick_lens_matrix): a lens with a thickness and two surfaces.
 /// - [`thin_lens_image`](crate::thin_lens_image): the image distance and magnification.
+///
+/// # References
+/// Method: `docs/methods/matrix.md#thin_lens` (kind: definition).
 ///
 /// # Further reading
 ///
@@ -184,6 +190,9 @@ pub fn thin_lens<T: Float>(focal_length: T) -> Result<RayMatrix<T>, Error> {
 /// - [`thin_lens`]: the same form of matrix, from a focal length.
 /// - [`curved_interface`]: refraction at a curved surface, not reflection.
 /// - [`g_parameter`](crate::g_parameter): the stability parameter of a mirror in a cavity.
+///
+/// # References
+/// Method: `docs/methods/matrix.md#curved_mirror` (kind: derived).
 ///
 /// # Further reading
 ///
@@ -239,6 +248,9 @@ pub fn curved_mirror<T: Float>(curvature: T) -> Result<RayMatrix<T>, Error> {
 /// - [`curved_mirror`]: reflection at a curved surface.
 /// - [`surface_seidel`](crate::surface_seidel): the third-order aberrations of this surface.
 ///
+/// # References
+/// Method: `docs/methods/matrix.md#curved_interface` (kind: derived).
+///
 /// # Further reading
 ///
 /// [Ray transfer matrices](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -293,6 +305,9 @@ pub fn curved_interface<T: Float>(
 /// - [`trace_ray`]: applies a matrix to a ray, not to a matrix.
 /// - [`determinant`]: a check of the product.
 ///
+/// # References
+/// Method: `docs/methods/matrix.md#compose` (kind: definition).
+///
 /// # Further reading
 ///
 /// [Matrix multiplication](https://en.wikipedia.org/wiki/Matrix_multiplication) on English Wikipedia.
@@ -323,6 +338,9 @@ pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<Ra
 /// ```
 /// # See also
 /// [`propagation`], [`matrix_power`].
+///
+/// # References
+/// Method: `docs/methods/matrix.md#grin_medium` (kind: derived).
 ///
 /// # Further reading
 ///
@@ -367,6 +385,9 @@ pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Err
 /// ```
 /// # See also
 /// [`compose`], [`system_matrix`].
+///
+/// # References
+/// Method: `docs/methods/matrix.md#matrix_power` (kind: derived).
 ///
 /// # Further reading
 ///
@@ -427,6 +448,9 @@ pub fn matrix_power<T: Float>(m: RayMatrix<T>, n: u32) -> Result<RayMatrix<T>, E
 /// - [`cardinal_points`](crate::cardinal_points): focal, principal and nodal points of the system.
 /// - [`waist_after_system`](crate::waist_after_system): a Gaussian beam through the system.
 ///
+/// # References
+/// Method: `docs/methods/matrix.md#system_matrix` (kind: definition).
+///
 /// # Further reading
 ///
 /// [Ray transfer matrices](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -477,6 +501,9 @@ pub fn system_matrix<T: Float>(elements: &[RayMatrix<T>]) -> Result<RayMatrix<T>
 /// - [`system_matrix`]: builds the matrix of a whole system first.
 /// - [`transform_q`](crate::transform_q): the beam parameter `q` through the same matrix.
 /// - [`surface_seidel`](crate::surface_seidel): takes the marginal and chief rays at a surface.
+///
+/// # References
+/// Method: `docs/methods/matrix.md#trace_ray` (kind: definition).
 ///
 /// # Further reading
 ///
@@ -536,6 +563,10 @@ pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error
 ///
 /// - [`curved_interface`]: the paraxial limit of this function.
 /// - [`real_transfer`]: the straight path between two surfaces.
+///
+/// # References
+/// Method: `docs/methods/matrix.md#real_refract` (kind: algorithm).
+/// Source not complete yet: no source was read and no full derivation yet.
 ///
 /// # Further reading
 ///
@@ -616,6 +647,9 @@ pub fn real_refract<T: Float>(
 /// - [`propagation`]: the paraxial matrix of the same transfer.
 /// - [`real_refract`]: the exact refraction.
 ///
+/// # References
+/// Method: `docs/methods/matrix.md#real_transfer` (kind: definition).
+///
 /// # Further reading
 ///
 /// [Ray optics](https://en.wikipedia.org/wiki/Geometrical_optics) on English Wikipedia.
@@ -662,6 +696,9 @@ pub fn real_transfer<T: Float>(distance: T, ray: Ray<T>) -> Result<Ray<T>, Error
 /// - [`curved_interface`]: an element with a determinant other than 1.
 /// - [`compose`]: the determinant of a product is the product of the determinants.
 /// - [`system_matrix`]: the matrix of a whole system to check.
+///
+/// # References
+/// Method: `docs/methods/matrix.md#determinant` (kind: definition).
 ///
 /// # Further reading
 ///

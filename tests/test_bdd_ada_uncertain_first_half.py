@@ -52,8 +52,21 @@ def ada_run() -> subprocess.CompletedProcess[str]:
     """Build and run uncertain_check once for all scenarios."""
     with tempfile.TemporaryDirectory() as tmp:
         build = run_child(
-            ["gnatmake", "-q", "-gnat2022", "-gnata", "-ffp-contract=off", "-O1", "-D", tmp,
-             "-aIada/src", "-aIada/tests", "-o", f"{tmp}/uc", "ada/tests/uncertain_check.adb"]
+            [
+                "gnatmake",
+                "-q",
+                "-gnat2022",
+                "-gnata",
+                "-ffp-contract=off",
+                "-O1",
+                "-D",
+                tmp,
+                "-aIada/src",
+                "-aIada/tests",
+                "-o",
+                f"{tmp}/uc",
+                "ada/tests/uncertain_check.adb",
+            ]
         )
         assert build.returncode == 0, build.stdout + build.stderr
         return run_child([f"{tmp}/uc"])

@@ -107,6 +107,8 @@ Pass the combined matrix to [`trace_ray`](#trace_ray).
 
 **Method:** The height grows by the slope times the distance, and the slope stays the same.
 
+**Sources:** How it works: docs/methods/matrix.md#propagation. Sources: none named.
+
 ### thin_lens
 
 **In plain words:** Gives the matrix for a thin lens. Use it when the lens is so thin that its thickness does not matter.
@@ -127,6 +129,8 @@ Use [`thick_lens_matrix`](#thick_lens_matrix) when the separation of the two fac
 
 **Method:** The height stays the same and the slope changes by minus the height divided by the focal length.
 
+**Sources:** How it works: docs/methods/matrix.md#thin_lens. Sources: none named.
+
 ### curved_mirror
 
 **In plain words:** Gives the matrix for a curved mirror, drawn as if the light goes straight on. Use it for one mirror in a system.
@@ -146,6 +150,8 @@ For a two-mirror beam size, use [`cavity_waist`](#cavity_waist).
 **It fails when:** `curvature` is NaN or infinite.
 
 **Method:** The slope changes by minus two times the curvature times the height.
+
+**Sources:** How it works: docs/methods/matrix.md#curved_mirror. Sources: none named.
 
 ### curved_interface
 
@@ -168,6 +174,8 @@ Choose [`real_refract`](#real_refract) for exact angles at a spherical surface.
 
 **Method:** Snell's law for small angles gives a slope change from the curvature and the two indices.
 
+**Sources:** How it works: docs/methods/matrix.md#curved_interface. Sources: none named.
+
 ### compose
 
 **In plain words:** Joins two matrices into one. Use it when you know two parts of a system and you want one matrix for both.
@@ -187,6 +195,8 @@ Use [`matrix_power`](#matrix_power) when the same combined part repeats.
 **It fails when:** an element is not finite, or the result is too large for the number type.
 
 **Method:** The two matrices are multiplied, with `second` on the left.
+
+**Sources:** How it works: docs/methods/matrix.md#compose. Sources: none named.
 
 ### grin_medium
 
@@ -208,6 +218,8 @@ Compare its zero-gradient limit with [`propagation`](#propagation).
 
 **Method:** The ray path in the rod is a sine wave, and the matrix holds sine and cosine terms of the gradient times the length.
 
+**Sources:** How it works: docs/methods/matrix.md#grin_medium. Sources: none named.
+
 ### matrix_power
 
 **In plain words:** Repeats the same system many times. Use it when light goes through the same part again and again, for example in a ring.
@@ -227,6 +239,8 @@ Pass the result to [`trace_ray`](#trace_ray) or [`transform_q`](#transform_q).
 **It fails when:** an element of `m` is not finite, or a product is too large for the number type.
 
 **Method:** The matrix is multiplied by itself `n` times.
+
+**Sources:** How it works: docs/methods/matrix.md#matrix_power. Sources: none named.
 
 ### system_matrix
 
@@ -248,6 +262,8 @@ Use the result with [`trace_ray`](#trace_ray), [`cardinal_points`](#cardinal_poi
 
 **Method:** The matrices are multiplied in order, with the first part on the right.
 
+**Sources:** How it works: docs/methods/matrix.md#system_matrix. Sources: none named.
+
 ### trace_ray
 
 **In plain words:** Follows one ray through a system. Use it to find the height and slope of a ray after the system.
@@ -267,6 +283,8 @@ Use [`real_transfer`](#real_transfer) and [`real_refract`](#real_refract) when t
 **It fails when:** the matrix or the ray is not finite, or the result is too large for the number type.
 
 **Method:** The matrix is multiplied by the height and slope of the ray.
+
+**Sources:** How it works: docs/methods/matrix.md#trace_ray. Sources: none named.
 
 ### real_refract
 
@@ -288,6 +306,8 @@ Compare small-angle results with [`curved_interface`](#curved_interface) followe
 
 **Method:** Snell's law is applied to the true angle of the ray with the surface.
 
+**Sources:** How it works: docs/methods/matrix.md#real_refract. Sources: none named. Not complete yet: no source was read and no full derivation yet.
+
 ### real_transfer
 
 **In plain words:** Moves one ray straight through free space with no small-angle rule. Use it between two calls of `real_refract`.
@@ -308,6 +328,8 @@ For small-angle system calculations, combine [`propagation`](#propagation) and [
 
 **Method:** The height grows by the tangent of the slope times the distance.
 
+**Sources:** How it works: docs/methods/matrix.md#real_transfer. Sources: none named.
+
 ### determinant
 
 **In plain words:** Gives a check number for a matrix. Use it to test that a matrix is right: it must equal the index before divided by the index after.
@@ -326,6 +348,8 @@ Large products can exceed the number type even when the input entries are finite
 **It fails when:** an element is not finite, or the result is too large for the number type.
 
 **Method:** The product of the two diagonal elements minus the product of the other two.
+
+**Sources:** How it works: docs/methods/matrix.md#determinant. Sources: none named.
 
 ## Gaussian beams
 
@@ -349,6 +373,8 @@ Choose [`rayleigh_range_m2`](#rayleigh_range_m2) for a measured M squared value 
 
 **Method:** Pi times the waist radius squared times the index, divided by the wavelength.
 
+**Sources:** How it works: docs/methods/gaussian.md#rayleigh_range. Sources: none named.
+
 ### beam_radius
 
 **In plain words:** Tells you how wide a laser beam is at a given distance from its waist. Use it to know if the beam fits through a hole.
@@ -368,6 +394,8 @@ Use [`waist_from_beam`](#waist_from_beam) to recover a waist from a radius and c
 **It fails when:** `waist_radius` or `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large.
 
 **Method:** The waist radius times the square root of one plus the square of `z` over the Rayleigh range.
+
+**Sources:** How it works: docs/methods/gaussian.md#beam_radius. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
 
 ### wavefront_curvature
 
@@ -389,6 +417,8 @@ Give both measurements to [`waist_from_beam`](#waist_from_beam) for the reverse 
 
 **Method:** `z` divided by the sum of `z` squared and the Rayleigh range squared.
 
+**Sources:** How it works: docs/methods/gaussian.md#wavefront_curvature. Sources: Laser Beams and Resonators (not read); Lasers (not read).
+
 ### gouy_phase
 
 **In plain words:** Tells you the extra phase that a beam gets on its way through the waist. Use it to find the resonance of a cavity.
@@ -409,6 +439,8 @@ For mirror-to-mirror phase, use [`gouy_phase_one_pass`](#gouy_phase_one_pass).
 
 **Method:** The arc tangent of `z` divided by the Rayleigh range.
 
+**Sources:** How it works: docs/methods/gaussian.md#gouy_phase. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+
 ### divergence_half_angle
 
 **In plain words:** Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
@@ -428,6 +460,8 @@ Choose [`divergence_half_angle_m2`](#divergence_half_angle_m2) for a nonideal be
 **It fails when:** an input is not finite or is not above 0.
 
 **Method:** The wavelength divided by pi, the index and the waist radius.
+
+**Sources:** How it works: docs/methods/gaussian.md#divergence_half_angle. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### waist_from_beam
 
@@ -450,6 +484,8 @@ Pass the recovered waist to [`waist_after_system`](#waist_after_system).
 
 **Method:** The q parameter is built from the radius and the curvature, and the waist is read from it.
 
+**Sources:** How it works: docs/methods/gaussian.md#waist_from_beam. Sources: Laser Beams and Resonators (not read); Lasers (not read).
+
 ### rayleigh_range_m2
 
 **In plain words:** Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
@@ -469,6 +505,8 @@ Pair this range with [`beam_radius`](#beam_radius) and compare the far-field spr
 **It fails when:** an input is not finite or is not above 0, or `m2` is below 1.
 
 **Method:** The ideal Rayleigh range divided by `m2`.
+
+**Sources:** How it works: docs/methods/gaussian.md#rayleigh_range_m2. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
 
 ### divergence_half_angle_m2
 
@@ -490,6 +528,8 @@ Use [`divergence_half_angle`](#divergence_half_angle) when no beam quality corre
 
 **Method:** The ideal half angle times `m2`.
 
+**Sources:** How it works: docs/methods/gaussian.md#divergence_half_angle_m2. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+
 ### gouy_phase_hermite_gauss
 
 **In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
@@ -510,6 +550,8 @@ Choose [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss) for modes descr
 
 **Method:** The Gouy phase of the basic beam times `m` plus `n` plus 1.
 
+**Sources:** How it works: docs/methods/gaussian.md#gouy_phase_hermite_gauss. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+
 ### gouy_phase_laguerre_gauss
 
 **In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
@@ -529,6 +571,8 @@ Choose [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss) for modes describ
 **It fails when:** `rayleigh_range` is not finite or not above 0, `z` is not finite, or the result is too large.
 
 **Method:** The Gouy phase of the basic beam times two times `p` plus the size of `l` plus 1.
+
+**Sources:** How it works: docs/methods/gaussian.md#gouy_phase_laguerre_gauss. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
 
 ### hermite_gauss_amplitude
 
@@ -556,6 +600,8 @@ assert!(re.is_finite() && im.abs() < 1e-9 * re.abs());
 
 **Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
+**Sources:** How it works: docs/methods/modes.md#hermite_gauss_amplitude. Sources: Gaussian beam (read through taskrow2026modes). Not complete yet: only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read.
+
 ### hermite_gauss_intensity
 
 **In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
@@ -581,6 +627,8 @@ assert!((i - 2.0 / core::f64::consts::PI / 1e-6).abs() < 1e-9 * i);
 ```
 
 **Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
+
+**Sources:** How it works: docs/methods/modes.md#hermite_gauss_intensity. Sources: Gaussian beam (read through taskrow2026modes). Not complete yet: only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read.
 
 ### laguerre_gauss_amplitude
 
@@ -608,6 +656,8 @@ assert!(re.is_finite() && im.is_finite());
 
 **Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
+**Sources:** How it works: docs/methods/modes.md#laguerre_gauss_amplitude. Sources: Gaussian beam (read through taskrow2026modes). Not complete yet: only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read.
+
 ### laguerre_gauss_intensity
 
 **In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
@@ -633,6 +683,8 @@ assert!((i - 2.0 / core::f64::consts::PI / 1e-6).abs() < 1e-9 * i);
 ```
 
 **Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
+
+**Sources:** How it works: docs/methods/modes.md#laguerre_gauss_intensity. Sources: Gaussian beam (read through taskrow2026modes). Not complete yet: only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read.
 
 ### elliptical_gauss_amplitude
 
@@ -660,6 +712,8 @@ assert!(re > 0.0 && im.abs() < 1e-12 * re);
 
 **Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
+**Sources:** How it works: docs/methods/modes.md#elliptical_gauss_amplitude. Sources: Gaussian beam (read through taskrow2026modes). Not complete yet: only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read.
+
 ## Beams through systems
 
 ### transform_q
@@ -681,6 +735,8 @@ Use [`waist_after_system`](#waist_after_system) if you want a waist instead of a
 
 **Method:** The q law: the new q is (A q + B) divided by (C q + D).
 
+**Sources:** How it works: docs/methods/beam.md#transform_q. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+
 ### waist_after_system
 
 **In plain words:** Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
@@ -700,6 +756,8 @@ Use [`mode_overlap`](#mode_overlap) to compare the outgoing beam with a target b
 **It fails when:** an input is not finite or is not above 0 where it must be, or the result has no finite value.
 
 **Method:** The q law is applied to the beam at the waist, and the new waist is read from the result.
+
+**Sources:** How it works: docs/methods/beam.md#waist_after_system. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: no source was read and no full derivation yet.
 
 ### mode_overlap
 
@@ -722,6 +780,8 @@ Use [`mode_matching_distances`](#mode_matching_distances) to place a lens for a 
 
 **Method:** The overlap integral of two Gaussian beams in closed form.
 
+**Sources:** How it works: docs/methods/beam.md#mode_overlap. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+
 ### mode_matching_distances
 
 **In plain words:** Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
@@ -742,6 +802,8 @@ Use [`mode_overlap`](#mode_overlap) to measure the match after changing a distan
 **It fails when:** an input is not finite or is not above 0, or the focal length is too short for this pair of waists.
 
 **Method:** The distances come from the condition that the lens must turn the first waist into the second.
+
+**Sources:** How it works: docs/methods/beam.md#mode_matching_distances. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: no source was read and no full derivation yet.
 
 ## Cavities
 
@@ -765,6 +827,8 @@ Use [`round_trip_stability`](#round_trip_stability) for a complete round-trip ma
 
 **Method:** One minus the length times the curvature.
 
+**Sources:** How it works: docs/methods/cavity.md#g_parameter. Sources: none named.
+
 ### cavity_waist
 
 **In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
@@ -786,6 +850,8 @@ Follow with [`mirror_spot_radii`](#mirror_spot_radii) to check beam size on the 
 
 **Method:** The waist comes from the g numbers of the two mirrors.
 
+**Sources:** How it works: docs/methods/cavity.md#cavity_waist. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+
 ### mirror_spot_radii
 
 **In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
@@ -805,6 +871,8 @@ Use [`beam_radius`](#beam_radius) to find radii at intermediate planes.
 **It fails when:** an input is not valid, or the cavity is not stable.
 
 **Method:** The radii come from the g numbers of the two mirrors and the wavelength.
+
+**Sources:** How it works: docs/methods/cavity.md#mirror_spot_radii. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
 
 ### gouy_phase_one_pass
 
@@ -826,6 +894,8 @@ Use [`round_trip_gouy`](#round_trip_gouy) for a caller-built round-trip matrix.
 
 **Method:** The arc cosine of the signed square root of the product of the two g numbers.
 
+**Sources:** How it works: docs/methods/cavity.md#gouy_phase_one_pass. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+
 ### round_trip_stability
 
 **In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
@@ -845,6 +915,8 @@ Then use [`round_trip_q`](#round_trip_q) to find the repeating beam.
 **It fails when:** an element of `m` is not finite, or the result is too large.
 
 **Method:** Half of the sum of A and D of the round trip matrix.
+
+**Sources:** How it works: docs/methods/cavity.md#round_trip_stability. Sources: none named.
 
 ### round_trip_q
 
@@ -867,6 +939,8 @@ Feed the returned q to [`transform_q`](#transform_q) to check that a full trip r
 
 **Method:** The q law is set equal to q, and the result is solved for q.
 
+**Sources:** How it works: docs/methods/cavity.md#round_trip_q. Sources: Laser Beams and Resonators (not read); Lasers (not read).
+
 ### round_trip_gouy
 
 **In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
@@ -887,6 +961,8 @@ Use [`gouy_phase_one_pass`](#gouy_phase_one_pass) for one pass in a two-mirror c
 **It fails when:** an element of `m` is not finite, or the cavity is not stable.
 
 **Method:** The arc cosine of half of the sum of A and D.
+
+**Sources:** How it works: docs/methods/cavity.md#round_trip_gouy. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
 
 ## Lenses
 
@@ -911,6 +987,8 @@ Feed this matrix to [`cardinal_points`](#cardinal_points) or [`system_image`](#s
 
 **Method:** The matrices of the first face, the glass and the second face are multiplied.
 
+**Sources:** How it works: docs/methods/lens.md#thick_lens_matrix. Sources: Principles of Optics (not read).
+
 ### thick_lens_focal_length
 
 **In plain words:** Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
@@ -931,6 +1009,8 @@ Use [`cardinal_points`](#cardinal_points) to distinguish effective focal length 
 **It fails when:** an input is not valid, or the lens has no power (it is <abbr title="A system with zero focusing power and no finite axial focal points.">[afocal](https://en.wikipedia.org/wiki/Afocal_system)</abbr>) so the focal length is infinite.
 
 **Method:** The focal length is minus one divided by the C element of the thick lens matrix, times the medium index.
+
+**Sources:** How it works: docs/methods/lens.md#thick_lens_focal_length. Sources: Principles of Optics (not read).
 
 ### thin_lens_image
 
@@ -953,6 +1033,8 @@ Use [`system_image`](#system_image) for a thick lens or a complete system.
 
 **Method:** The thin lens equation: one over the image distance equals one over the focal length minus one over the object distance.
 
+**Sources:** How it works: docs/methods/lens.md#thin_lens_image. Sources: Principles of Optics (not read).
+
 ### abbe_number
 
 **In plain words:** Tells you how much the colour of the light changes the index of a glass. Use it to compare glasses.
@@ -972,6 +1054,8 @@ Use two glass values in [`achromat_powers`](#achromat_powers).
 **It fails when:** an index is not valid, `index_f` equals `index_c`, or the result is not finite.
 
 **Method:** The index at d minus 1, divided by the index at F minus the index at C.
+
+**Sources:** How it works: docs/methods/lens.md#abbe_number. Sources: none named.
 
 ### partial_dispersion
 
@@ -993,6 +1077,8 @@ It describes which colours remain separated after an achromat corrects its refer
 
 **Method:** The index difference of the two chosen colours divided by the index at F minus the index at C.
 
+**Sources:** How it works: docs/methods/lens.md#partial_dispersion. Sources: none named.
+
 ### axial_colour
 
 **In plain words:** Tells you how far the focus of a single lens moves between colours. Use it to see how large the colour error is.
@@ -1012,6 +1098,8 @@ Use [`achromat_powers`](#achromat_powers) to cancel the reference colour shift w
 **It fails when:** an input is not finite or is 0, or the result is not finite.
 
 **Method:** The focal length divided by the Abbe number.
+
+**Sources:** How it works: docs/methods/lens.md#axial_colour. Sources: none named.
 
 ### achromat_powers
 
@@ -1034,6 +1122,8 @@ Use [`secondary_spectrum`](#secondary_spectrum) to estimate the colour error tha
 
 **Method:** The two powers add up to the total power, and their colour effects cancel.
 
+**Sources:** How it works: docs/methods/lens.md#achromat_powers. Sources: none named.
+
 ### secondary_spectrum
 
 **In plain words:** Tells you the colour error that stays in a doublet after two colours are joined. Use it to judge a glass pair.
@@ -1053,6 +1143,8 @@ Supply glass values from [`partial_dispersion`](#partial_dispersion) and [`abbe_
 **It fails when:** an input is not valid, the two Abbe numbers are equal, or the result is not finite.
 
 **Method:** The focal length times the difference of the partial dispersions divided by the difference of the Abbe numbers.
+
+**Sources:** How it works: docs/methods/lens.md#secondary_spectrum. Sources: none named.
 
 ## Focal, principal and nodal points
 
@@ -1077,6 +1169,8 @@ Use [`matrix_from_cardinal`](#matrix_from_cardinal) to reconstruct it or [`syste
 
 **Method:** The points are read from the elements of the matrix and the two indices.
 
+**Sources:** How it works: docs/methods/cardinal.md#cardinal_points. Sources: Principles of Optics (not read). Not complete yet: textbook relation; no source was read, locator missing.
+
 ### system_image
 
 **In plain words:** Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
@@ -1098,6 +1192,8 @@ Use [`thin_lens_image`](#thin_lens_image) for a single thin lens.
 
 **Method:** The image is where the ray height after the system is 0 for any start slope.
 
+**Sources:** How it works: docs/methods/cardinal.md#system_image. Sources: Principles of Optics (not read).
+
 ### matrix_from_cardinal
 
 **In plain words:** Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
@@ -1117,6 +1213,8 @@ Then pass the reconstructed matrix to [`trace_ray`](#trace_ray) or [`system_imag
 **It fails when:** an input is not valid, the power is 0, or a result is not finite.
 
 **Method:** This is the reverse of `cardinal_points`: the matrix is built from the power, the two principal points and the indices.
+
+**Sources:** How it works: docs/methods/cardinal.md#matrix_from_cardinal. Sources: Principles of Optics (not read). Not complete yet: textbook relation; no source was read, locator missing.
 
 ## Seidel aberrations
 
@@ -1141,6 +1239,8 @@ Use [`real_refract`](#real_refract) for exact single-ray bending instead.
 
 **Method:** The third-order formulas of Seidel for a spherical surface.
 
+**Sources:** How it works: docs/methods/seidel.md#surface_seidel. Sources: Aberrations of Optical Systems (not read). Not complete yet: textbook relation; no source was read, locator missing.
+
 ### system_seidel
 
 **In plain words:** Tells you the five main image errors of a whole system of surfaces. Use it to judge a lens design.
@@ -1160,6 +1260,8 @@ Use [`stop_shift_seidel`](#stop_shift_seidel) to change the chief ray after comp
 **It fails when:** the lists have lengths that do not fit, an input is not valid, or a sum is not finite.
 
 **Method:** The rays are traced surface by surface, and the sums of all surfaces are added.
+
+**Sources:** How it works: docs/methods/seidel.md#system_seidel. Sources: Aberrations of Optical Systems (not read). Not complete yet: no source was read and no full derivation yet.
 
 ### stop_shift_seidel
 
@@ -1182,6 +1284,8 @@ For a thin lens with its stop at the lens, use [`thin_lens_seidel`](#thin_lens_s
 
 **Method:** The chief ray is changed by `e` times the marginal ray, and the sums follow from the Seidel shift formulas.
 
+**Sources:** How it works: docs/methods/seidel.md#stop_shift_seidel. Sources: Aberrations of Optical Systems (not read). Not complete yet: textbook relation; no source was read, locator missing.
+
 ### thin_lens_seidel
 
 **In plain words:** Tells you the five main image errors of one thin lens. Use it to choose the shape of a simple lens.
@@ -1203,6 +1307,8 @@ Use [`system_seidel`](#system_seidel) for separated surfaces with finite thickne
 
 **Method:** The thin lens formulas for the Seidel sums use the power, the index, the shape and the position.
 
+**Sources:** How it works: docs/methods/seidel.md#thin_lens_seidel. Sources: Aberrations of Optical Systems (not read). Not complete yet: textbook relation; no source was read, locator missing.
+
 ### best_form_shape
 
 **In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
@@ -1222,6 +1328,8 @@ Compare all five coefficients there before choosing a lens shape.
 **It fails when:** an input is not finite, `lens_index` is not above 1, or the result is not finite.
 
 **Method:** The shape that sets the spherical sum to its smallest value.
+
+**Sources:** How it works: docs/methods/seidel.md#best_form_shape. Sources: Aberrations of Optical Systems (not read). Not complete yet: textbook relation; no source was read, locator missing.
 
 ## rayleigh_range_batch
 **In plain words:** Find the Rayleigh range for each beam in a list.

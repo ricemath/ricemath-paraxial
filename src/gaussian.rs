@@ -87,6 +87,9 @@ pub use crate::gaussian_u2::{
 /// # See also
 /// [`beam_radius`] gives radius at z; [`divergence_half_angle`] gives far-field divergence.
 ///
+/// # References
+/// Method: `docs/methods/gaussian.md#rayleigh_range` (kind: definition).
+///
 /// # Further reading
 ///
 /// [Rayleigh range](https://en.wikipedia.org/wiki/Rayleigh_length) on English Wikipedia.
@@ -125,6 +128,13 @@ pub fn rayleigh_range<T: Float>(waist_radius: T, wavelength: T, index: T) -> Res
 /// # See also
 /// [`rayleigh_range`] computes the propagation scale; [`wavefront_curvature`] gives curvature.
 ///
+/// # References
+/// Method: `docs/methods/gaussian.md#beam_radius` (kind: published).
+/// Source not complete yet: published formula; no source was read, locator missing.
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
+///
 /// # Further reading
 ///
 /// [Gaussian beams](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
@@ -161,6 +171,12 @@ pub fn beam_radius<T: Float>(waist_radius: T, rayleigh_range: T, z: T) -> Result
 /// # See also
 /// [`beam_radius`] gives spot size; [`waist_from_beam`] inverts radius and curvature.
 ///
+/// # References
+/// Method: `docs/methods/gaussian.md#wavefront_curvature` (kind: derived).
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
+///
 /// # Further reading
 ///
 /// [Gaussian beams](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
@@ -195,6 +211,13 @@ pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error
 ///
 /// # See also
 /// [`crate::gouy_phase_one_pass`] gives cavity phase; [`rayleigh_range`] computes the scale.
+///
+/// # References
+/// Method: `docs/methods/gaussian.md#gouy_phase` (kind: published).
+/// Source not complete yet: published formula; no source was read, locator missing.
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
 ///
 /// # Further reading
 ///
@@ -231,6 +254,12 @@ pub fn gouy_phase<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`beam_radius`] gives radius at z; [`rayleigh_range`] gives the propagation scale.
+///
+/// # References
+/// Method: `docs/methods/gaussian.md#divergence_half_angle` (kind: derived).
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
 ///
 /// # Further reading
 ///
@@ -276,6 +305,12 @@ pub fn divergence_half_angle<T: Float>(
 /// # See also
 /// [`beam_radius`] and [`wavefront_curvature`] compute the forward relations;
 /// [`crate::waist_after_system`] propagates a waist.
+///
+/// # References
+/// Method: `docs/methods/gaussian.md#waist_from_beam` (kind: derived).
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
 ///
 /// # Further reading
 ///
@@ -327,6 +362,13 @@ pub fn waist_from_beam<T: Float>(
 /// [`divergence_half_angle_m2`] gives the corresponding far-field divergence;
 /// [`beam_radius`] computes the radius using this propagation scale.
 ///
+/// # References
+/// Method: `docs/methods/gaussian.md#rayleigh_range_m2` (kind: published).
+/// Source not complete yet: published formula; no source was read, locator missing.
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
+///
 /// # Further reading
 ///
 /// [Beam quality](https://en.wikipedia.org/wiki/M_squared) on English Wikipedia.
@@ -366,6 +408,13 @@ pub fn rayleigh_range_m2<T: Float>(
 /// # See also
 /// [`rayleigh_range_m2`] gives the propagation scale;
 /// [`divergence_half_angle`] handles a fundamental Gaussian beam.
+///
+/// # References
+/// Method: `docs/methods/gaussian.md#divergence_half_angle_m2` (kind: published).
+/// Source not complete yet: published formula; no source was read, locator missing.
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
 ///
 /// # Further reading
 ///
@@ -418,6 +467,13 @@ fn check_m2_inputs<T: Float>(waist_radius: T, wavelength: T, index: T, m2: T) ->
 /// [`gouy_phase_laguerre_gauss`] gives the phase for radial and azimuthal orders;
 /// [`rayleigh_range`] computes the fundamental beam's propagation scale.
 ///
+/// # References
+/// Method: `docs/methods/gaussian.md#gouy_phase_hermite_gauss` (kind: published).
+/// Source not complete yet: published formula; no source was read, locator missing.
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
+///
 /// # Further reading
 ///
 /// [Hermite-Gaussian modes](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
@@ -457,6 +513,13 @@ pub fn gouy_phase_hermite_gauss<T: Float>(
 /// # See also
 /// [`gouy_phase_hermite_gauss`] gives the phase for Cartesian transverse orders;
 /// [`rayleigh_range`] computes the fundamental beam's propagation scale.
+///
+/// # References
+/// Method: `docs/methods/gaussian.md#gouy_phase_laguerre_gauss` (kind: published).
+/// Source not complete yet: published formula; no source was read, locator missing.
+/// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
+///   doi:10.1364/ao.5.001550 Locator: missing; not read.
+/// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
 ///
 /// # Further reading
 ///

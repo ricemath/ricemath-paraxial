@@ -50,6 +50,9 @@ impl core::error::Error for BatchError {}
 /// # See also
 /// [`crate::rayleigh_range`], [`divergence_half_angle_batch`], [`batch_kernel`].
 ///
+/// # References
+/// Same method and sources as `rayleigh_range`.
+///
 /// # Further reading
 ///
 /// [Rayleigh range](https://en.wikipedia.org/wiki/Rayleigh_length) on English Wikipedia.
@@ -78,6 +81,9 @@ pub fn rayleigh_range_batch<T: Float>(
 /// # See also
 /// [`crate::divergence_half_angle`], [`rayleigh_range_batch`], [`batch_kernel`].
 ///
+/// # References
+/// Same method and sources as `divergence_half_angle`.
+///
 /// # Further reading
 ///
 /// [Beam divergence](https://en.wikipedia.org/wiki/Beam_divergence) on English Wikipedia.
@@ -103,6 +109,9 @@ pub fn divergence_half_angle_batch<T: Float>(
 /// ```
 /// # See also
 /// [`rayleigh_range_batch`], [`divergence_half_angle_batch`].
+///
+/// # References
+/// Method: `docs/methods/batch.md#batch_kernel` (kind: definition).
 ///
 /// # Further reading
 ///
