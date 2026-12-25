@@ -692,7 +692,7 @@
         },
         {
           "name": "l",
-          "description": "Whole azimuthal order, dimensionless, -2147483648 to 2147483647.",
+          "description": "Whole azimuthal order, dimensionless, 0 to 4294967295.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1534,7 +1534,7 @@
         },
         {
           "name": "l",
-          "description": "Whole azimuthal order, dimensionless, 0 to 4294967295.",
+          "description": "Whole azimuthal order, dimensionless, -2147483648 to 2147483647.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -1593,7 +1593,7 @@
         },
         {
           "name": "l",
-          "description": "Whole azimuthal order, dimensionless, 0 to 4294967295.",
+          "description": "Whole azimuthal order, dimensionless, -2147483648 to 2147483647.",
           "type": "number",
           "dimensionality": "scalar"
         },
