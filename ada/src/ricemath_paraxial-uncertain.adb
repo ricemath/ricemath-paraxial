@@ -213,8 +213,7 @@ is
            and then not Is_Finite (Grad (I))
          then
             return
-              Unavailable_Output
-                (Grad'Length, "the derivative is not finite");
+              Unavailable_Output (Grad'Length, "the derivative is not finite");
          end if;
       end loop;
       return Make (Nominal, Grad, Inputs, Corr, Note);

@@ -294,18 +294,18 @@ is
    begin
       U.Check_Inputs (In_4, Names, Corr);
       declare
-         R   : constant Waist_Results.Result :=
+         R    : constant Waist_Results.Result :=
            Waist_From_Beam (W.Value, C.Value, Lambda.Value, N.Value);
-         Wd  : constant D4.D := Input (W.Value, 1);
-         Cd  : constant D4.D := Input (C.Value, 2);
-         Ld  : constant D4.D := Input (Lambda.Value, 3);
-         Nd  : constant D4.D := Input (N.Value, 4);
-         K   : constant D4.D := Ld / (Constant_Of (Pi) * Nd);
-         B   : constant D4.D := K / (Wd * Wd);
-         H2  : constant D4.D := Cd * Cd + B * B;
-         ZR  : constant D4.D := B / H2;
-         Rad : constant D4.D := Sqrt (K * ZR);
-         Pos : constant D4.D := -(Cd / H2);
+         Wd   : constant D4.D := Input (W.Value, 1);
+         Cd   : constant D4.D := Input (C.Value, 2);
+         Ld   : constant D4.D := Input (Lambda.Value, 3);
+         Nd   : constant D4.D := Input (N.Value, 4);
+         K    : constant D4.D := Ld / (Constant_Of (Pi) * Nd);
+         B    : constant D4.D := K / (Wd * Wd);
+         H2   : constant D4.D := Cd * Cd + B * B;
+         ZR   : constant D4.D := B / H2;
+         Rad  : constant D4.D := Sqrt (K * ZR);
+         Pos  : constant D4.D := -(Cd / H2);
          Note : constant U.Note_Value := U.Limit_Note (In_4, Names, "pnpp");
       begin
          if not R.Success then
@@ -313,8 +313,7 @@ is
          end if;
          declare
             RO : constant U.Output :=
-              U.Field
-                (R.Value.Radius, U.Real_Array (Rad.G), In_4, Corr, Note);
+              U.Field (R.Value.Radius, U.Real_Array (Rad.G), In_4, Corr, Note);
             PO : constant U.Output :=
               U.Field
                 (R.Value.Position, U.Real_Array (Pos.G), In_4, Corr, Note);

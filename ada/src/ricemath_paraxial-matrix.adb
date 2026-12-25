@@ -580,7 +580,8 @@ is
 
    function Real_Refract
      (Curvature, Index_Before, Index_After, Height, Slope : U.Measured;
-      Corr : U.Correlation := U.No_Correlation) return Ray_Output
+      Corr                                                : U.Correlation :=
+        U.No_Correlation) return Ray_Output
    is
       use D5;
       In_5  : constant U.Measured_Array :=
@@ -643,16 +644,13 @@ is
       Ray_S : U.Measured;
       Corr  : U.Correlation := U.No_Correlation) return Ray_Output
    is
-      In_6 : constant U.Measured_Array :=
-        [M.A, M.B, M.C, M.D, Ray_H, Ray_S];
+      In_6 : constant U.Measured_Array := [M.A, M.B, M.C, M.D, Ray_H, Ray_S];
       Y    : constant Real := Ray_H.Value;
       T    : constant Real := Ray_S.Value;
       R    : Ray;
    begin
       U.Check_Inputs (In_6, "m.a,m.b,m.c,m.d,ray.height,ray.slope", Corr);
-      R :=
-        Plain_Ray
-          (Trace_Ray (Plain_Matrix (M), (Y, T)));
+      R := Plain_Ray (Trace_Ray (Plain_Matrix (M), (Y, T)));
       return
         Ray_Pair
           (R,

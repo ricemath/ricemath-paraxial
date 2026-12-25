@@ -55,15 +55,17 @@ package Ricemath_Paraxial.Seidel with SPARK_Mode => Off is
      (Curvature, Index_Before, Index_After : U.Measured;
       Marginal_Height, Marginal_Slope      : U.Measured;
       Chief_Height, Chief_Slope            : U.Measured;
-      Corr                                 : U.Correlation :=
-        U.No_Correlation) return Seidel_Output;
+      Corr                                 : U.Correlation := U.No_Correlation)
+      return Seidel_Output;
    --  Inputs: the five sums in order, then e. No seam, no limit.
    function Stop_Shift_Seidel
      (Spherical, Coma, Astigmatism, Petzval, Distortion, E : U.Measured;
-      Corr : U.Correlation := U.No_Correlation) return Seidel_Output;
+      Corr                                                 : U.Correlation :=
+        U.No_Correlation) return Seidel_Output;
    --  Inputs: power, lens_index, shape, position, height, lagrange.
    --  Near_limit names a lens index within 2 std_dev of its limit 1.
    function Thin_Lens_Seidel
      (Power, Lens_Index, Shape, Position, Height, Lagrange : U.Measured;
-      Corr : U.Correlation := U.No_Correlation) return Seidel_Output;
+      Corr                                                 : U.Correlation :=
+        U.No_Correlation) return Seidel_Output;
 end Ricemath_Paraxial.Seidel;

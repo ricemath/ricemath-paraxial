@@ -279,8 +279,7 @@ is
       Corr : U.Correlation := U.No_Correlation) return Complex_Output
    is
       use D6;
-      In_6  : constant U.Measured_Array :=
-        [M.A, M.B, M.C, M.D, Q_Re, Q_Im];
+      In_6  : constant U.Measured_Array := [M.A, M.B, M.C, M.D, Q_Re, Q_Im];
       Names : constant String := "m.a,m.b,m.c,m.d,q.re,q.im";
       R     : constant Complex_Results.Result :=
         Transform_Q
@@ -292,32 +291,32 @@ is
          U.Raise_Error (R.Failure);
       end if;
       declare
-         A     : constant D6.D := Input (M.A.Value, 1);
-         B     : constant D6.D := Input (M.B.Value, 2);
-         C     : constant D6.D := Input (M.C.Value, 3);
-         Dd    : constant D6.D := Input (M.D.Value, 4);
-         Qr    : constant D6.D := Input (Q_Re.Value, 5);
-         Qi    : constant D6.D := Input (Q_Im.Value, 6);
-         NR    : constant D6.D := A * Qr + B;
-         NI    : constant D6.D := A * Qi;
-         DR    : constant D6.D := C * Qr + Dd;
-         DI    : constant D6.D := C * Qi;
-         Den   : constant D6.D := DR * DR + DI * DI;
-         Re    : constant D6.D := (NR * DR + NI * DI) / Den;
-         Im    : constant D6.D := (NI * DR - NR * DI) / Den;
-         H     : constant Real := Hypot (DR.V, DI.V);
-         GR    : constant Real := (if H > Zero then DR.V / H else Zero);
-         GI    : constant Real := (if H > Zero then DI.V / H else Zero);
-         PG    : constant U.Real_Array (1 .. 6) :=
+         A    : constant D6.D := Input (M.A.Value, 1);
+         B    : constant D6.D := Input (M.B.Value, 2);
+         C    : constant D6.D := Input (M.C.Value, 3);
+         Dd   : constant D6.D := Input (M.D.Value, 4);
+         Qr   : constant D6.D := Input (Q_Re.Value, 5);
+         Qi   : constant D6.D := Input (Q_Im.Value, 6);
+         NR   : constant D6.D := A * Qr + B;
+         NI   : constant D6.D := A * Qi;
+         DR   : constant D6.D := C * Qr + Dd;
+         DI   : constant D6.D := C * Qi;
+         Den  : constant D6.D := DR * DR + DI * DI;
+         Re   : constant D6.D := (NR * DR + NI * DI) / Den;
+         Im   : constant D6.D := (NI * DR - NR * DI) / Den;
+         H    : constant Real := Hypot (DR.V, DI.V);
+         GR   : constant Real := (if H > Zero then DR.V / H else Zero);
+         GI   : constant Real := (if H > Zero then DI.V / H else Zero);
+         PG   : constant U.Real_Array (1 .. 6) :=
            [Zero,
             Zero,
             GR * Q_Re.Value + GI * Q_Im.Value,
             GR,
             GR * M.C.Value,
             GI * M.C.Value];
-         Note  : constant U.Note_Value := U.Limit_Note (In_6, Names, "nnnnnp");
-         RO    : U.Output (6);
-         IO    : U.Output (6);
+         Note : constant U.Note_Value := U.Limit_Note (In_6, Names, "nnnnnp");
+         RO   : U.Output (6);
+         IO   : U.Output (6);
       begin
          U.Check_Pole
            ((H, U.Make (H, PG, In_6, Corr, (others => <>)).Std_Dev),
@@ -387,8 +386,7 @@ is
          Rad   : constant D9.D := Sqrt (Lam / (Pi_D * N_Out)) * Sqrt (Im);
          Posn  : constant D9.D := -Re;
          Std   : D9.Grad;
-         Note  : U.Note_Value :=
-           U.Limit_Note (In_9, Names, "nnnnpnppp");
+         Note  : U.Note_Value := U.Limit_Note (In_9, Names, "nnnnpnppp");
       begin
          for I in Std'Range loop
             Std (I) := In_9 (In_9'First + I - 1).Std_Dev;

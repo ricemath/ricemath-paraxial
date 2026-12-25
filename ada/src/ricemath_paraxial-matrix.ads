@@ -107,7 +107,8 @@ package Ricemath_Paraxial.Matrix with SPARK_Mode => Off is
    --  names an index within 2 std_dev of 0.
    function Real_Refract
      (Curvature, Index_Before, Index_After, Height, Slope : U.Measured;
-      Corr : U.Correlation := U.No_Correlation) return Ray_Output;
+      Corr                                                : U.Correlation :=
+        U.No_Correlation) return Ray_Output;
    --  Inputs: m.a, m.b, m.c, m.d, ray.height, ray.slope.
    function Trace_Ray
      (M     : U.Measured_Matrix;

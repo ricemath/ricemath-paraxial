@@ -458,8 +458,8 @@ is
    is ((M.A.Value, M.B.Value, M.C.Value, M.D.Value));
 
    function Round_Trip_Stability
-     (M    : U.Measured_Matrix;
-      Corr : U.Correlation := U.No_Correlation) return U.Output
+     (M : U.Measured_Matrix; Corr : U.Correlation := U.No_Correlation)
+      return U.Output
    is
       In_4 : constant U.Measured_Array := [M.A, M.B, M.C, M.D];
       Note : constant U.Note_Value := Round_Trip_Note (M, In_4, Corr);
@@ -470,18 +470,16 @@ is
          U.Raise_Error (R.Failure);
       end if;
       Check_B_Pole (M, In_4, Corr);
-      return
-        U.Field (R.Value, [Half, Zero, Zero, Half], In_4, Corr, Note);
+      return U.Field (R.Value, [Half, Zero, Zero, Half], In_4, Corr, Note);
    end Round_Trip_Stability;
 
    function Round_Trip_Gouy
-     (M    : U.Measured_Matrix;
-      Corr : U.Correlation := U.No_Correlation) return U.Output
+     (M : U.Measured_Matrix; Corr : U.Correlation := U.No_Correlation)
+      return U.Output
    is
       In_4 : constant U.Measured_Array := [M.A, M.B, M.C, M.D];
       Note : constant U.Note_Value := Round_Trip_Note (M, In_4, Corr);
-      R    : constant Scalar_Results.Result :=
-        Round_Trip_Gouy (Matrix_Of (M));
+      R    : constant Scalar_Results.Result := Round_Trip_Gouy (Matrix_Of (M));
       T    : constant Real := (M.A.Value + M.D.Value) / Two;
    begin
       if not R.Success then
@@ -498,34 +496,33 @@ is
    end Round_Trip_Gouy;
 
    function Round_Trip_Q
-     (M    : U.Measured_Matrix;
-      Corr : U.Correlation := U.No_Correlation) return Complex_Output
+     (M : U.Measured_Matrix; Corr : U.Correlation := U.No_Correlation)
+      return Complex_Output
    is
       use Dl;
       In_4 : constant U.Measured_Array := [M.A, M.B, M.C, M.D];
       Note : constant U.Note_Value := Round_Trip_Note (M, In_4, Corr);
-      R    : constant Complex_Results.Result :=
-        Round_Trip_Q (Matrix_Of (M));
+      R    : constant Complex_Results.Result := Round_Trip_Q (Matrix_Of (M));
    begin
       if not R.Success then
          U.Raise_Error (R.Failure);
       end if;
       Check_B_Pole (M, In_4, Corr);
       declare
-         A    : constant Dl.D := Input (M.A.Value, 1);
-         B    : constant Dl.D := Input (M.B.Value, 2);
-         Dd   : constant Dl.D := Input (M.D.Value, 4);
+         A      : constant Dl.D := Input (M.A.Value, 1);
+         B      : constant Dl.D := Input (M.B.Value, 2);
+         Dd     : constant Dl.D := Input (M.D.Value, 4);
          Half_D : constant Dl.D := Constant_Of (Half);
-         T    : constant Dl.D := (A + Dd) * Half_D;
-         Sq   : constant Dl.D := Constant_Of (One) - T * T;
-         H    : constant Dl.D := (Dd - A) * Half_D;
-         Den  : constant Dl.D := H * H + Sq;
-         Sign : constant Real := (if M.B.Value < Zero then -One else One);
-         Re   : constant Dl.D := B * H / Den;
-         Im   : constant Dl.D := B * Constant_Of (Sign) * Sqrt (Sq) / Den;
-         RO   : constant U.Output :=
+         T      : constant Dl.D := (A + Dd) * Half_D;
+         Sq     : constant Dl.D := Constant_Of (One) - T * T;
+         H      : constant Dl.D := (Dd - A) * Half_D;
+         Den    : constant Dl.D := H * H + Sq;
+         Sign   : constant Real := (if M.B.Value < Zero then -One else One);
+         Re     : constant Dl.D := B * H / Den;
+         Im     : constant Dl.D := B * Constant_Of (Sign) * Sqrt (Sq) / Den;
+         RO     : constant U.Output :=
            U.Field (R.Value.Re, U.Real_Array (Re.G), In_4, Corr, Note);
-         IO   : constant U.Output :=
+         IO     : constant U.Output :=
            U.Field (R.Value.Im, U.Real_Array (Im.G), In_4, Corr, Note);
       begin
          U.Check_Any

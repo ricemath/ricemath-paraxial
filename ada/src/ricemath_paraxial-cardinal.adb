@@ -274,22 +274,22 @@ is
          U.Raise_Error (R.Failure);
       end if;
       declare
-         A    : constant D5.D := Input (M.A.Value, 1);
-         B    : constant D5.D := Input (M.B.Value, 2);
-         C    : constant D5.D := Input (M.C.Value, 3);
-         Dd   : constant D5.D := Input (M.D.Value, 4);
-         S0   : constant D5.D := Input (Object_Distance.Value, 5);
-         Den  : constant D5.D := C * S0 + Dd;
-         Dist : constant D5.D := -(A * S0 + B) / Den;
-         Mag  : constant D5.D := (A * Dd - B * C) / Den;
-         Dist_Out  : constant U.Output :=
+         A        : constant D5.D := Input (M.A.Value, 1);
+         B        : constant D5.D := Input (M.B.Value, 2);
+         C        : constant D5.D := Input (M.C.Value, 3);
+         Dd       : constant D5.D := Input (M.D.Value, 4);
+         S0       : constant D5.D := Input (Object_Distance.Value, 5);
+         Den      : constant D5.D := C * S0 + Dd;
+         Dist     : constant D5.D := -(A * S0 + B) / Den;
+         Mag      : constant D5.D := (A * Dd - B * C) / Den;
+         Dist_Out : constant U.Output :=
            U.Field
              (R.Value.Distance,
               U.Real_Array (Dist.G),
               In_5,
               Corr,
               (others => <>));
-         MO   : constant U.Output :=
+         MO       : constant U.Output :=
            U.Field
              (R.Value.Magnification,
               U.Real_Array (Mag.G),

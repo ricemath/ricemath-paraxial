@@ -1,4 +1,5 @@
 with Ricemath_Paraxial.Dual;
+
 package body Ricemath_Paraxial.Lens
   with SPARK_Mode => Off
 is
@@ -353,7 +354,8 @@ is
    function Thick_Lens_Matrix
      (Curvature_1, Curvature_2, Thickness, Lens_Index, Medium_Index :
         U.Measured;
-      Corr : U.Correlation := U.No_Correlation) return U.Matrix_Output
+      Corr                                                          :
+        U.Correlation := U.No_Correlation) return U.Matrix_Output
    is
       use D5;
       In_5 : constant U.Measured_Array :=
@@ -394,7 +396,8 @@ is
    function Thick_Lens_Focal_Length
      (Curvature_1, Curvature_2, Thickness, Lens_Index, Medium_Index :
         U.Measured;
-      Corr : U.Correlation := U.No_Correlation) return U.Output
+      Corr                                                          :
+        U.Correlation := U.No_Correlation) return U.Output
    is
       use D5;
       In_5 : constant U.Measured_Array :=
@@ -417,8 +420,7 @@ is
          end if;
          U.Check_Pole
            ((L.P.V,
-             U.Make
-               (L.P.V, U.Real_Array (L.P.G), In_5, Corr, (others => <>))
+             U.Make (L.P.V, U.Real_Array (L.P.G), In_5, Corr, (others => <>))
                .Std_Dev),
             "power");
          return

@@ -305,11 +305,9 @@ is
       is (G (G'First + (K - 1) * N .. G'First + K * N - 1));
       S : constant U.Output := U.Field (V.Spherical, Row (1), X, Corr, Note);
       C : constant U.Output := U.Field (V.Coma, Row (2), X, Corr, Note);
-      A : constant U.Output :=
-        U.Field (V.Astigmatism, Row (3), X, Corr, Note);
+      A : constant U.Output := U.Field (V.Astigmatism, Row (3), X, Corr, Note);
       P : constant U.Output := U.Field (V.Petzval, Row (4), X, Corr, Note);
-      D : constant U.Output :=
-        U.Field (V.Distortion, Row (5), X, Corr, Note);
+      D : constant U.Output := U.Field (V.Distortion, Row (5), X, Corr, Note);
       use type U.Note_Kind;
    begin
       U.Check_Any
@@ -335,8 +333,8 @@ is
      (Curvature, Index_Before, Index_After : U.Measured;
       Marginal_Height, Marginal_Slope      : U.Measured;
       Chief_Height, Chief_Slope            : U.Measured;
-      Corr                                 : U.Correlation :=
-        U.No_Correlation) return Seidel_Output
+      Corr                                 : U.Correlation := U.No_Correlation)
+      return Seidel_Output
    is
       use D7;
       In_7  : constant U.Measured_Array :=
@@ -353,7 +351,7 @@ is
    begin
       U.Check_Inputs (In_7, Names, Corr);
       declare
-         R    : constant Seidel_Sums :=
+         R   : constant Seidel_Sums :=
            Plain_Sums
              (Surface_Seidel
                 (Curvature.Value,
@@ -361,26 +359,26 @@ is
                  Index_After.Value,
                  (Marginal_Height.Value, Marginal_Slope.Value),
                  (Chief_Height.Value, Chief_Slope.Value)));
-         C    : constant D7.D := Input (Curvature.Value, 1);
-         N    : constant D7.D := Input (Index_Before.Value, 2);
-         N2   : constant D7.D := Input (Index_After.Value, 3);
-         H    : constant D7.D := Input (Marginal_Height.Value, 4);
-         Uu   : constant D7.D := Input (Marginal_Slope.Value, 5);
-         Hb   : constant D7.D := Input (Chief_Height.Value, 6);
-         Ub   : constant D7.D := Input (Chief_Slope.Value, 7);
-         A    : constant D7.D := N * (H * C + Uu);
-         Ab   : constant D7.D := N * (Hb * C + Ub);
-         NN   : constant D7.D := N * N2;
-         Dn   : constant D7.D := (N - N2) / NN;
-         Dn2  : constant D7.D := (N - N2) * (N + N2) / (NN * NN);
-         Du   : constant D7.D := A * Dn2 - H * C * Dn;
-         Lag  : constant D7.D := Ab * H - A * Hb;
-         Hab  : constant D7.D := H * Ab;
-         S1   : constant D7.D := -(A * A * H * Du);
-         S2   : constant D7.D := -(A * Ab * H * Du);
-         S3   : constant D7.D := -(Ab * Ab * H * Du);
-         S4   : constant D7.D := -(Lag * Lag * C * Dn);
-         S5   : constant D7.D :=
+         C   : constant D7.D := Input (Curvature.Value, 1);
+         N   : constant D7.D := Input (Index_Before.Value, 2);
+         N2  : constant D7.D := Input (Index_After.Value, 3);
+         H   : constant D7.D := Input (Marginal_Height.Value, 4);
+         Uu  : constant D7.D := Input (Marginal_Slope.Value, 5);
+         Hb  : constant D7.D := Input (Chief_Height.Value, 6);
+         Ub  : constant D7.D := Input (Chief_Slope.Value, 7);
+         A   : constant D7.D := N * (H * C + Uu);
+         Ab  : constant D7.D := N * (Hb * C + Ub);
+         NN  : constant D7.D := N * N2;
+         Dn  : constant D7.D := (N - N2) / NN;
+         Dn2 : constant D7.D := (N - N2) * (N + N2) / (NN * NN);
+         Du  : constant D7.D := A * Dn2 - H * C * Dn;
+         Lag : constant D7.D := Ab * H - A * Hb;
+         Hab : constant D7.D := H * Ab;
+         S1  : constant D7.D := -(A * A * H * Du);
+         S2  : constant D7.D := -(A * Ab * H * Du);
+         S3  : constant D7.D := -(Ab * Ab * H * Du);
+         S4  : constant D7.D := -(Lag * Lag * C * Dn);
+         S5  : constant D7.D :=
            Ab * Hb * C * (Hab + Hab - Hb * A) * Dn - Ab * Ab * Ab * H * Dn2;
       begin
          return
@@ -399,7 +397,8 @@ is
 
    function Stop_Shift_Seidel
      (Spherical, Coma, Astigmatism, Petzval, Distortion, E : U.Measured;
-      Corr : U.Correlation := U.No_Correlation) return Seidel_Output
+      Corr                                                 : U.Correlation :=
+        U.No_Correlation) return Seidel_Output
    is
       use D6;
       In_6  : constant U.Measured_Array :=
@@ -409,7 +408,7 @@ is
    begin
       U.Check_Inputs (In_6, Names, Corr);
       declare
-         R   : constant Seidel_Sums :=
+         R       : constant Seidel_Sums :=
            Plain_Sums
              (Stop_Shift_Seidel
                 ((Spherical.Value,
@@ -418,18 +417,18 @@ is
                   Petzval.Value,
                   Distortion.Value),
                  E.Value));
-         S0  : constant D6.D := Input (Spherical.Value, 1);
-         S1  : constant D6.D := Input (Coma.Value, 2);
-         S2  : constant D6.D := Input (Astigmatism.Value, 3);
-         S3  : constant D6.D := Input (Petzval.Value, 4);
-         S4  : constant D6.D := Input (Distortion.Value, 5);
-         Ee  : constant D6.D := Input (E.Value, 6);
+         S0      : constant D6.D := Input (Spherical.Value, 1);
+         S1      : constant D6.D := Input (Coma.Value, 2);
+         S2      : constant D6.D := Input (Astigmatism.Value, 3);
+         S3      : constant D6.D := Input (Petzval.Value, 4);
+         S4      : constant D6.D := Input (Distortion.Value, 5);
+         Ee      : constant D6.D := Input (E.Value, 6);
          Two_D   : constant D6.D := Constant_Of (Two);
          Three_D : constant D6.D := Constant_Of (3.0);
-         E2  : constant D6.D := Ee * Ee;
-         O2  : constant D6.D := S1 + Ee * S0;
-         O3  : constant D6.D := S2 + Two_D * Ee * S1 + E2 * S0;
-         O5  : constant D6.D :=
+         E2      : constant D6.D := Ee * Ee;
+         O2      : constant D6.D := S1 + Ee * S0;
+         O3      : constant D6.D := S2 + Two_D * Ee * S1 + E2 * S0;
+         O5      : constant D6.D :=
            S4 + Ee * (Three_D * S2 + S3) + Three_D * E2 * S1 + E2 * Ee * S0;
       begin
          return
@@ -448,7 +447,8 @@ is
 
    function Thin_Lens_Seidel
      (Power, Lens_Index, Shape, Position, Height, Lagrange : U.Measured;
-      Corr : U.Correlation := U.No_Correlation) return Seidel_Output
+      Corr                                                 : U.Correlation :=
+        U.No_Correlation) return Seidel_Output
    is
       use D6;
       In_6    : constant U.Measured_Array :=
@@ -465,7 +465,7 @@ is
    begin
       U.Check_Inputs (In_6, Names, Corr);
       declare
-         R     : constant Seidel_Sums :=
+         R       : constant Seidel_Sums :=
            Plain_Sums
              (Thin_Lens_Seidel
                 (Power.Value,
@@ -474,31 +474,30 @@ is
                  Position.Value,
                  Height.Value,
                  Lagrange.Value));
-         P     : constant D6.D := Input (Power.Value, 1);
-         N     : constant D6.D := Input (Lens_Index.Value, 2);
-         Sh    : constant D6.D := Input (Shape.Value, 3);
-         Pos   : constant D6.D := Input (Position.Value, 4);
-         Ht    : constant D6.D := Input (Height.Value, 5);
-         Lag   : constant D6.D := Input (Lagrange.Value, 6);
-         One_D : constant D6.D := Constant_Of (One);
-         Two_D : constant D6.D := Constant_Of (Two);
+         P       : constant D6.D := Input (Power.Value, 1);
+         N       : constant D6.D := Input (Lens_Index.Value, 2);
+         Sh      : constant D6.D := Input (Shape.Value, 3);
+         Pos     : constant D6.D := Input (Position.Value, 4);
+         Ht      : constant D6.D := Input (Height.Value, 5);
+         Lag     : constant D6.D := Input (Lagrange.Value, 6);
+         One_D   : constant D6.D := Constant_Of (One);
+         Two_D   : constant D6.D := Constant_Of (Two);
          Three_D : constant D6.D := Constant_Of (3.0);
          Four_D  : constant D6.D := Constant_Of (4.0);
-         Dd    : constant D6.D := N - One_D;
-         Ratio : constant D6.D := N / Dd;
-         HP    : constant D6.D := Ht * Ht * P;
-         T1    : constant D6.D := Ratio * Ratio;
-         T2    : constant D6.D := (N + Two_D) / (N * Dd * Dd) * Sh * Sh;
-         T3    : constant D6.D := Four_D * (N + One_D) / (N * Dd) * Sh * Pos;
-         T4    : constant D6.D := (Three_D * N + Two_D) / N * Pos * Pos;
-         Brk   : constant D6.D := T1 + T2 + T3 + T4;
+         Dd      : constant D6.D := N - One_D;
+         Ratio   : constant D6.D := N / Dd;
+         HP      : constant D6.D := Ht * Ht * P;
+         T1      : constant D6.D := Ratio * Ratio;
+         T2      : constant D6.D := (N + Two_D) / (N * Dd * Dd) * Sh * Sh;
+         T3      : constant D6.D := Four_D * (N + One_D) / (N * Dd) * Sh * Pos;
+         T4      : constant D6.D := (Three_D * N + Two_D) / N * Pos * Pos;
+         Brk     : constant D6.D := T1 + T2 + T3 + T4;
          Coma_In : constant D6.D :=
-           (N + One_D) / (N * Dd) * Sh
-           + (Two_D * N + One_D) / N * Pos;
-         O1    : constant D6.D := HP * HP * P * (Brk / Four_D);
-         O2    : constant D6.D := 0.5 * (HP * P * Lag) * Coma_In;
-         O3    : constant D6.D := Lag * Lag * P;
-         O4    : constant D6.D := Lag * Lag * P / N;
+           (N + One_D) / (N * Dd) * Sh + (Two_D * N + One_D) / N * Pos;
+         O1      : constant D6.D := HP * HP * P * (Brk / Four_D);
+         O2      : constant D6.D := 0.5 * (HP * P * Lag) * Coma_In;
+         O3      : constant D6.D := Lag * Lag * P;
+         O4      : constant D6.D := Lag * Lag * P / N;
       begin
          return
            Five
