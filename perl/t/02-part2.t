@@ -73,6 +73,12 @@ sub replay {
                     { map { $_ => shift @values }
                         @{ $Math::RiceMath::Paraxial::FFI::FIELDS{$kind} } };
             }
+            elsif ( $kind eq 'i' ) {
+
+                # The transport reads a signed order as a magnitude; one beyond int32 reads as 0.
+                my $order = shift @values;
+                push @args, abs $order > 2_147_483_647 ? 0 : $order;
+            }
             else { push @args, shift @values; }
         }
         my $function = Math::RiceMath::Paraxial->can($name);

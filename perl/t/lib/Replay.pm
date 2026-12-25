@@ -118,6 +118,9 @@ sub arguments {
             croak 'Missing scalar' if !@values;
             my $value = shift @values;
             $value = int $value if $kind eq 'u' || $kind eq 'j';
+
+            # The transport reads a signed order as a magnitude; one beyond int32 reads as 0.
+            $value = 0 if $kind eq 'j' && abs $value > 2_147_483_647;
             push @args, $value;
         }
     }
