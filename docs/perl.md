@@ -1847,7 +1847,7 @@ Printed result:
 
 ### `rayleigh_range_m2`
 
-**In plain words:** Gives the Rayleigh range of a real laser beam that is not perfect. Use it when you know the M squared value of the beam.
+**In plain words:** Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
 
 **Call:** `rayleigh_range_m2($waist_radius, $wavelength, $index, $m2)`. It is in `Math::RiceMath::Paraxial`. Single precision: `rayleigh_range_m2_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
 
@@ -1885,7 +1885,7 @@ Printed result:
 
 ### `divergence_half_angle_m2`
 
-**In plain words:** Tells you how fast a real laser beam that is not perfect spreads out far from its waist. Use it when you know the M squared value of the beam.
+**In plain words:** Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
 
 **Call:** `divergence_half_angle_m2($waist_radius, $wavelength, $index, $m2)`. It is in `Math::RiceMath::Paraxial`. Single precision: `divergence_half_angle_m2_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
 
@@ -1923,7 +1923,7 @@ Printed result:
 
 ### `gouy_phase_hermite_gauss`
 
-**In plain words:** Gives the Gouy phase of a Hermite-Gauss mode at a distance z from the waist. Use it to add modes with the right phase.
+**In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
 
 **Call:** `gouy_phase_hermite_gauss($rayleigh_range, $z, $m, $n)`. It is in `Math::RiceMath::Paraxial`. Single precision: `gouy_phase_hermite_gauss_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
 
@@ -1961,7 +1961,7 @@ Printed result:
 
 ### `gouy_phase_laguerre_gauss`
 
-**In plain words:** Gives the Gouy phase of a Laguerre-Gauss mode at a distance z from the waist. Use it to add modes with the right phase.
+**In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
 
 **Call:** `gouy_phase_laguerre_gauss($rayleigh_range, $z, $p, $l)`. It is in `Math::RiceMath::Paraxial`. Single precision: `gouy_phase_laguerre_gauss_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
 

@@ -689,7 +689,7 @@ d: 0.921060994003
 
 ### `rayleigh_range_m2`
 
-**In plain words:** Gives the Rayleigh range of a real laser beam that is not perfect. Use it when you know the M squared value of the beam.
+**In plain words:** Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
 
 - **Call:** `ricemath.paraxial.rayleigh_range_m2(waist_radius, wavelength, index, m2)`. With two outputs, `[result, err] = ricemath.paraxial.rayleigh_range_m2(waist_radius, wavelength, index, m2)`.
 - **Inputs:**
@@ -719,7 +719,7 @@ rayleigh_range_m2: 1.57079632679
 
 ### `divergence_half_angle_m2`
 
-**In plain words:** Tells you how fast a real laser beam that is not perfect spreads out far from its waist. Use it when you know the M squared value of the beam.
+**In plain words:** Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
 
 - **Call:** `ricemath.paraxial.divergence_half_angle_m2(waist_radius, wavelength, index, m2)`. With two outputs, `[result, err] = ricemath.paraxial.divergence_half_angle_m2(waist_radius, wavelength, index, m2)`.
 - **Inputs:**
@@ -749,7 +749,7 @@ divergence_half_angle_m2: 0.00127323954474
 
 ### `gouy_phase_hermite_gauss`
 
-**In plain words:** Gives the Gouy phase of a Hermite-Gauss mode at a distance z from the waist. Use it to add modes with the right phase.
+**In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
 
 - **Call:** `ricemath.paraxial.gouy_phase_hermite_gauss(rayleigh_range, z, m, n)`. With two outputs, `[result, err] = ricemath.paraxial.gouy_phase_hermite_gauss(rayleigh_range, z, m, n)`.
 - **Inputs:**
@@ -779,7 +779,7 @@ gouy_phase_hermite_gauss: 4.42859487118
 
 ### `gouy_phase_laguerre_gauss`
 
-**In plain words:** Gives the Gouy phase of a Laguerre-Gauss mode at a distance z from the waist. Use it to add modes with the right phase.
+**In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
 
 - **Call:** `ricemath.paraxial.gouy_phase_laguerre_gauss(rayleigh_range, z, p, l)`. With two outputs, `[result, err] = ricemath.paraxial.gouy_phase_laguerre_gauss(rayleigh_range, z, p, l)`.
 - **Inputs:**
@@ -809,7 +809,7 @@ gouy_phase_laguerre_gauss: 5.53574358897
 
 ### `mode_overlap`
 
-**In plain words:** Tells you how much power of one beam couples into another beam. Use it to judge a mode match.
+**In plain words:** Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
 
 - **Call:** `ricemath.paraxial.mode_overlap(q1, q2)`. With two outputs, `[result, err] = ricemath.paraxial.mode_overlap(q1, q2)`.
 - **Inputs:**
@@ -837,7 +837,7 @@ mode_overlap: 0.99173553719
 
 ### `system_image`
 
-**In plain words:** Finds where an optical system makes an image of an object. Use it with the matrix of a system.
+**In plain words:** Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
 
 - **Call:** `ricemath.paraxial.system_image(m, object_distance)`. With two outputs, `[result, err] = ricemath.paraxial.system_image(m, object_distance)`.
 - **Inputs:**
@@ -869,7 +869,7 @@ system_image magnification: -0.25
 
 ### `matrix_from_cardinal`
 
-**In plain words:** Builds the ray matrix of a system from its power and its principal points. Use it to replace a lens system by one matrix.
+**In plain words:** Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
 
 - **Call:** `ricemath.paraxial.matrix_from_cardinal(power, front_principal_point, back_principal_point, index_in, index_out)`. With two outputs, `[result, err] = ricemath.paraxial.matrix_from_cardinal(power, front_principal_point, back_principal_point, index_in, index_out)`.
 - **Inputs:**
@@ -906,7 +906,7 @@ matrix_from_cardinal d: 0.9
 
 ### `matrix_power`
 
-**In plain words:** Gives the ray matrix of n equal systems in a row. Use it for a periodic system.
+**In plain words:** Repeats the same system many times. Use it when light goes through the same part again and again, for example in a ring.
 
 - **Call:** `ricemath.paraxial.matrix_power(m, n)`. With two outputs, `[result, err] = ricemath.paraxial.matrix_power(m, n)`.
 - **Inputs:**
@@ -940,7 +940,7 @@ matrix_power d: 0.449
 
 ### `round_trip_stability`
 
-**In plain words:** Tells you if a cavity is stable from the matrix of one round trip. Use it to check a resonator.
+**In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
 
 - **Call:** `ricemath.paraxial.round_trip_stability(m)`. With two outputs, `[result, err] = ricemath.paraxial.round_trip_stability(m)`.
 - **Inputs:**
@@ -967,7 +967,7 @@ round_trip_stability: 0.5
 
 ### `round_trip_q`
 
-**In plain words:** Gives the beam parameter that repeats after one round trip. Use it to find the mode of a cavity.
+**In plain words:** Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
 
 - **Call:** `ricemath.paraxial.round_trip_q(m)`. With two outputs, `[result, err] = ricemath.paraxial.round_trip_q(m)`.
 - **Inputs:**
@@ -998,7 +998,7 @@ round_trip_q im: 1.15470053838
 
 ### `round_trip_gouy`
 
-**In plain words:** Gives the Gouy phase of one round trip in a cavity. Use it to find the frequencies of the transverse modes.
+**In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
 
 - **Call:** `ricemath.paraxial.round_trip_gouy(m)`. With two outputs, `[result, err] = ricemath.paraxial.round_trip_gouy(m)`.
 - **Inputs:**
@@ -1025,7 +1025,7 @@ round_trip_gouy: 1.0471975512
 
 ### `mode_matching_distances`
 
-**In plain words:** Gives the two distances of a lens that match one beam waist to another. Use it to couple two cavities or fibers.
+**In plain words:** Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
 
 - **Call:** `ricemath.paraxial.mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index)`. With two outputs, `[result, err] = ricemath.paraxial.mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index)`.
 - **Inputs:**
@@ -1060,7 +1060,7 @@ mode_matching_distances out_distance_out: 14.4937029445
 
 ### `achromat_powers`
 
-**In plain words:** Gives the two powers of a thin lens pair that has no colour error. Use it to design an achromat.
+**In plain words:** Splits the power of a lens pair so that two colours focus at the same point. Use it to design a doublet.
 
 - **Call:** `ricemath.paraxial.achromat_powers(power, abbe_1, abbe_2)`. With two outputs, `[result, err] = ricemath.paraxial.achromat_powers(power, abbe_1, abbe_2)`.
 - **Inputs:**
@@ -1093,7 +1093,7 @@ achromat_powers out_power_2: -10
 
 ### `system_seidel`
 
-**In plain words:** Adds the five Seidel sums of all surfaces of an optical system. Use it to see the image errors of a whole system.
+**In plain words:** Tells you the five main image errors of a whole system of surfaces. Use it to judge a lens design.
 
 - **Call:** `ricemath.paraxial.system_seidel(curvatures, indices, gaps, marginal, chief)`. With two outputs, `[result, err] = ricemath.paraxial.system_seidel(curvatures, indices, gaps, marginal, chief)`.
 - **Inputs:**
