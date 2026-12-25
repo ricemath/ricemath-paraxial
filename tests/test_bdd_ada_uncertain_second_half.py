@@ -33,10 +33,13 @@ bdd.scenarios("features/ada_uncertain_second_half.feature")
 @given("a correlated case, a seam case and a near-limit case for second-half functions")
 @given("the same input values")
 def step_given() -> None:
-    """Note that the data is in capi/include/, tests/data/uncertain_reference.tsv and uncertain_check.adb."""
+    """Note that the data is in capi/include/, the reference tsv and uncertain_check.adb."""
 
 
-@when("tools/ada_uncertain_coverage.py runs with no --half option", target_fixture="coverage")
+@when(
+    "tools/ada_uncertain_coverage.py runs with no --half option",
+    target_fixture="coverage",
+)
 def step_when_coverage() -> subprocess.CompletedProcess[str]:
     """Run the coverage tool with no option."""
     return run_child([sys.executable, "tools/ada_uncertain_coverage.py"])
@@ -68,7 +71,8 @@ def step_then_coverage(coverage: subprocess.CompletedProcess[str]) -> None:
 )
 def step_then_reasons() -> None:
     """Check each exception of the tool against the C list and its reason."""
-    spec = importlib.util.spec_from_file_location("coverage_tool", ROOT / "tools" / "ada_uncertain_coverage.py")
+    path = ROOT / "tools" / "ada_uncertain_coverage.py"
+    spec = importlib.util.spec_from_file_location("coverage_tool", path)
     assert spec is not None
     assert spec.loader is not None
     tool = importlib.util.module_from_spec(spec)
@@ -76,7 +80,8 @@ def step_then_reasons() -> None:
     names = tool.c_functions(ROOT / "capi" / "include")
     for name, reason in tool.NO_ADA_FORM.items():
         assert name in names, name
-        assert reason.strip() and "not written yet" not in reason.lower(), name
+        assert reason.strip(), name
+        assert "not written yet" not in reason.lower(), name
 
 
 @then("the value, the standard deviation and the gradient agree with the reference")
@@ -89,6 +94,13 @@ def step_then(request: pytest.FixtureRequest) -> None:
     assert "UNCERTAIN CHECK OK" in result.stdout
 
 
-
 # Steps are registered by their decorators; this tuple is the use of each name.
-STEPS = (step_given, step_when_coverage, step_when_read, step_when, step_then_coverage, step_then_reasons, step_then)
+STEPS = (
+    step_given,
+    step_when_coverage,
+    step_when_read,
+    step_when,
+    step_then_coverage,
+    step_then_reasons,
+    step_then,
+)
