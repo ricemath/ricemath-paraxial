@@ -201,6 +201,33 @@ is
       return (N, Nominal, Math.Sqrt (Maximum (Variance, Zero)), Grad, Note);
    end Make;
 
+   function Field
+     (Nominal : Real;
+      Grad    : Real_Array;
+      Inputs  : Measured_Array;
+      Corr    : Correlation;
+      Note    : Note_Value) return Output is
+   begin
+      for I in Grad'Range loop
+         if Inputs (Inputs'First + I - Grad'First).Std_Dev > Zero
+           and then not Is_Finite (Grad (I))
+         then
+            return
+              Unavailable_Output
+                (Grad'Length, "the derivative is not finite");
+         end if;
+      end loop;
+      return Make (Nominal, Grad, Inputs, Corr, Note);
+   end Field;
+
+   procedure Check_Any (All_Unavailable : Boolean; Last : Output) is
+   begin
+      if All_Unavailable then
+         raise Uncertain_Error
+           with "no value: " & Last.Note.Text (1 .. Last.Note.Length);
+      end if;
+   end Check_Any;
+
    function Make_Matrix
      (M      : Ray_Matrix;
       GA     : Real_Array;
