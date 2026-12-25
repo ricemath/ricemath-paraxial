@@ -1,0 +1,82 @@
+package paraxial
+
+import (
+	"errors"
+	"math"
+	"strings"
+	"testing"
+
+	"ricemath.com/paraxial/internal/fixture"
+)
+
+// The reference file is read in place from tests/data, as the Rust test does.
+func TestModesReplay(t *testing.T) {
+	table := must(fixture.Read("../tests/data/modes.tsv"))
+	rows := 0
+	for _, row := range append([][]string{table.Columns}, table.Rows...) {
+		a := must(fixture.Floats(row[1], ";"))
+		var re, im float64
+		var err error
+		ou, oi := uint32(a[0]), int32(a[1])
+		switch row[0] {
+		case "hermite_gauss_amplitude":
+			var c Complex[float64]
+			c, err = HermiteGaussAmplitude(ou, uint32(a[1]), a[2], a[3], a[4], a[5], a[6], a[7])
+			re, im = c.Re, c.Im
+		case "laguerre_gauss_amplitude":
+			var c Complex[float64]
+			c, err = LaguerreGaussAmplitude(ou, oi, a[2], a[3], a[4], a[5], a[6], a[7])
+			re, im = c.Re, c.Im
+		case "hermite_gauss_intensity":
+			re, err = HermiteGaussIntensity(ou, uint32(a[1]), a[2], a[3], a[4], a[5], a[6], a[7])
+		case "laguerre_gauss_intensity":
+			re, err = LaguerreGaussIntensity(ou, oi, a[2], a[3], a[4], a[5], a[6], a[7])
+		case "elliptical_gauss_amplitude":
+			var c Complex[float64]
+			c, err = EllipticalGaussAmplitude(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8])
+			re, im = c.Re, c.Im
+		default:
+			t.Fatalf("unknown function %s", row[0])
+		}
+		if err != nil {
+			t.Fatalf("%v: %v", row, err)
+		}
+		wr, wi, scale := num(row[2]), num(row[3]), num(row[6])
+		e := math.Max(math.Abs(re-wr), math.Abs(im-wi)) / (eps[float64]() * scale)
+		if e > 256 {
+			t.Errorf("%s %s: %g eps*scale", row[0], row[1], e)
+		}
+		rows++
+	}
+	if rows != 164+160 {
+		t.Fatalf("rows %d", rows)
+	}
+}
+
+func TestModesInvalidInput(t *testing.T) {
+	_, err := HermiteGaussAmplitude(MaxOrder+1, 0, 0.0, 0, 0, 1e-3, 1e-6, 1)
+	var in *InvalidInputError
+	if !errors.As(err, &in) || in.Name != "l" || !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("order: %v", err)
+	}
+	_, err = LaguerreGaussIntensity(0, 0, -1.0, 0, 0, 1e-3, 1e-6, 1)
+	if !errors.As(err, &in) || in.Name != "r" {
+		t.Fatalf("r: %v", err)
+	}
+	_, err = EllipticalGaussAmplitude(0.0, 0, 0, 0, 1e-3, 0, 0, 1e-6, 1)
+	if !errors.As(err, &in) || in.Name != "waist_x" {
+		t.Fatalf("waist: %v", err)
+	}
+	_, err = HermiteGaussAmplitude(0, 0, float32(0), 0, 0, 1e-3, 1e-6, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(in.Error(), "waist_x") {
+		t.Fatal("message")
+	}
+}
+
+func ExampleHermiteGaussAmplitude() {
+	c, _ := HermiteGaussAmplitude(0, 0, 0.0, 0, 0, 1e-3, 1e-6, 1)
+	println(c.Re > 0, c.Im)
+}
