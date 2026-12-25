@@ -1,11 +1,11 @@
 # Copyright (c) 2026 Kevin J. Rice
 """The Go coverage test (tests/features/go_uncertain_coverage.feature)."""
 
+import contextlib
 import importlib.util
+import io
 import pathlib
 import shutil
-import subprocess
-import sys
 import types
 
 import pytest
@@ -18,11 +18,21 @@ given, then, when = bdd.given, bdd.then, bdd.when
 bdd.scenarios("features/go_uncertain_coverage.feature")
 
 
-def run(*args: str) -> subprocess.CompletedProcess[str]:
-    """Run the tool with this interpreter in isolated mode."""
-    return subprocess.run(  # noqa: S603 - fixed interpreter and tool path.
-        [sys.executable, "-I", str(TOOL), *args], capture_output=True, text=True, check=False
-    )
+class Result:
+    """Exit code and output of one in-process tool run."""
+
+    def __init__(self, returncode: int, stdout: str) -> None:
+        """Store the exit code and output."""
+        self.returncode = returncode
+        self.stdout = stdout
+
+
+def run(*args: str) -> Result:
+    """Run the tool main function in this process and capture its output."""
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        code = load().main(list(args))
+    return Result(code, buf.getvalue())
 
 
 def load() -> types.ModuleType:
@@ -124,4 +134,3 @@ def then_gate(ctx: dict) -> None:
     assert "tools/go_uncertain_coverage.py" in ctx["gate"]
     assert "GATE GREEN" in ctx["gate"].strip().splitlines()[-1]
     assert "Go uncertainty coverage" in ctx["log"]
-
