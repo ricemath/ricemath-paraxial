@@ -439,6 +439,9 @@ python3 -I tools/csharp/gen_uncertain.py --check
 step "C#: pack for this platform into target/, replay against the package only (csharp/check.sh)"
 bash csharp/check.sh
 
+step "Go: every C uncertainty form has a U and a Propagate form (coverage test)"
+python3 -I tools/go_uncertain_coverage.py
+
 step "Ada: optional toolchain and AUnit checks"
 bash ada/check.sh
 
@@ -591,6 +594,14 @@ git diff --exit-code --quiet -- cobol/copybooks cobol/tests/replay_dispatch.cob 
   cobol/tests/uncertain_dispatch.cob cobol/tests/uncertain_functions.tsv cobol/tests/uncertain_inputs.tsv docs/uncertainty-scope.md \
   || fail "cobol/tools/gen_dispatch.py output differs from the committed files"
 bash cobol/check.sh
+
+step "COBOL: every uncertainty form of the C header has a -U entry (coverage test)"
+python3 -I tools/cobol_uncertain_coverage.py
+python3 -m pytest -q -p no:cacheprovider tests/test_cobol_uncertain_coverage.py
+# The feature file needs pytest-bdd: pytest exit 5 means it was skipped, which is allowed here.
+bdd_rc=0
+python3 -m pytest -q -p no:cacheprovider tests/test_bdd_cobol_uncertain_coverage.py || bdd_rc=$?
+[ "$bdd_rc" -eq 0 ] || [ "$bdd_rc" -eq 5 ] || fail "tests/test_bdd_cobol_uncertain_coverage.py failed"
 
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS

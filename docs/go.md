@@ -89,6 +89,8 @@ The plain calls do not change: their signatures and results stay the same.
 The nominal `Value` of the `U` call has the same bits as the plain result.
 `StdDev` holds the standard deviation, and `Gradient` holds the partial derivatives.
 The `Propagate` functions take slices and an optional correlation matrix.
+Each of the 47 functions of the C header with an uncertain form has a `U` form and a `Propagate` form in `go/`.
+The test `tools/go_uncertain_coverage.py` runs in the gate and checks this.
 
 ```go
 plain, err := paraxial.RayleighRange(1e-3, 633e-9, 1.5)
