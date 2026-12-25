@@ -72,7 +72,7 @@ static void docs_compare(const char *doc, const DocsLines *lines) {
     if (strncmp(at, "```", 3) != 0) { (void)fprintf(stderr, "docs: block has more lines than the harness prints\n"); check(0); }
 }
 #define EX_MARKER "<!-- xll-example -->"
-#define EX_SLOTS 6
+#define EX_SLOTS 9
 #define EX_CELLS 256
 typedef struct { double d; XLOPER12 *p; } ExSlot;
 static XLOPER12 ex_ranges[EX_SLOTS];
@@ -91,6 +91,8 @@ static XLOPER12 *ex_dispatch(void (*fn)(void), const char *pat, const ExSlot *s)
     EX_CASE("BBBQ", (double, double, double, XLOPER12 *), s[0].d, s[1].d, s[2].d, s[3].p)
     EX_CASE("BBBBB", (double, double, double, double, double), s[0].d, s[1].d, s[2].d, s[3].d, s[4].d)
     EX_CASE("BBBBBB", (double, double, double, double, double, double), s[0].d, s[1].d, s[2].d, s[3].d, s[4].d, s[5].d)
+    EX_CASE("BBBBBBBB", (double, double, double, double, double, double, double, double), s[0].d, s[1].d, s[2].d, s[3].d, s[4].d, s[5].d, s[6].d, s[7].d)
+    EX_CASE("BBBBBBBBB", (double, double, double, double, double, double, double, double, double), s[0].d, s[1].d, s[2].d, s[3].d, s[4].d, s[5].d, s[6].d, s[7].d, s[8].d)
     EX_CASE("QQQQQ", (XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *), s[0].p, s[1].p, s[2].p, s[3].p, s[4].p)
     EX_CASE("QQBBB", (XLOPER12 *, XLOPER12 *, double, double, double), s[0].p, s[1].p, s[2].d, s[3].d, s[4].d)
     EX_CASE("BBBQQ", (double, double, double, XLOPER12 *, XLOPER12 *), s[0].d, s[1].d, s[2].d, s[3].p, s[4].p)
