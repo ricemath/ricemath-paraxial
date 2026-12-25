@@ -6,6 +6,7 @@ with Interfaces;
 with Fixture_Tables;        use Fixture_Tables;
 with Ricemath_Paraxial;     use Ricemath_Paraxial;
 with Ricemath_Paraxial.Gaussian;
+with Ricemath_Paraxial.Beam;
 with Ricemath_Paraxial.Cavity;
 with Ricemath_Paraxial.Lens;
 with Ricemath_Paraxial.Matrix;
@@ -42,6 +43,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       package LE is new Ricemath_Paraxial.Lens (Real, T);
       package CV is new Ricemath_Paraxial.Cavity (Real, T);
       package SE is new Ricemath_Paraxial.Seidel (Real, T);
+      package BE is new Ricemath_Paraxial.Beam (Real, T);
       Tolerance : constant Real := 1000.0 * Epsilon;
 
       function Close (A, B : Real) return Boolean
@@ -101,6 +103,64 @@ procedure Uncertain_Check with SPARK_Mode => Off is
             and CU.D.Std_Dev = 0.0,
             "compose");
       end Plain_Literals;
+
+      --  Scenario 'Forms a to m match reference': the gradient of the new
+      --  forms for names a to m. The std_dev is tiny, so no output is
+      --  unavailable. Gives False for a name that is not one of them.
+      function Forms_A_To_M
+        (F, O : String; X : Number_Array; Got : in out U.Real_Array)
+         return Boolean;
+      function Forms_A_To_M
+        (F, O : String; X : Number_Array; Got : in out U.Real_Array)
+         return Boolean
+      is
+         Mm : U.Measured_Array (1 .. X'Length);
+         procedure Put (G : U.Real_Array);
+         procedure Put (G : U.Real_Array) is
+         begin
+            for I in G'Range loop
+               Got (I) := G (I);
+            end loop;
+         end Put;
+      begin
+         for I in Mm'Range loop
+            Mm (I) := (Real (X (I)), 1.0E-9);
+         end loop;
+         if F = "cavity_waist" then
+            declare
+               R : constant CV.Waist_Outputs :=
+                 CV.Cavity_Waist (Mm (1), Mm (2), Mm (3), Mm (4));
+            begin
+               Put (if O = "radius" then R.Radius.Gradient
+                    else R.Position.Gradient);
+            end;
+         elsif F = "mirror_spot_radii" then
+            declare
+               R : constant CV.Spot_Outputs :=
+                 CV.Mirror_Spot_Radii (Mm (1), Mm (2), Mm (3), Mm (4));
+            begin
+               Put (if O = "spot_1" then R.Mirror_1.Gradient
+                    else R.Mirror_2.Gradient);
+            end;
+         elsif F = "gouy_phase_one_pass" then
+            Put
+              (CV.Gouy_Phase_One_Pass (Mm (1), Mm (2), Mm (3)).Gradient);
+         elsif F = "mode_matching_distances" then
+            declare
+               R : constant BE.Distance_Outputs :=
+                 BE.Mode_Matching_Distances
+                   (Mm (1), Mm (2), Mm (3), Mm (4), Mm (5));
+            begin
+               Put (if O = "distance_in" then R.Distance_In.Gradient
+                    else R.Distance_Out.Gradient);
+            end;
+         elsif F = "mode_overlap" then
+            Put (BE.Mode_Overlap (Mm (1), Mm (2), Mm (3), Mm (4)).Gradient);
+         else
+            return False;
+         end if;
+         return True;
+      end Forms_A_To_M;
 
       --  Scenario 'Ada agrees with the reference table'.
       procedure Reference;
@@ -207,7 +267,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                      end loop;
                   end;
                else
-                  Seen := False;
+                  Seen := Forms_A_To_M (F, O, X, Got);
                end if;
                if Seen then
                   Count := Count + 1;
@@ -220,7 +280,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                end if;
             end;
          end loop;
-         Expect (Count = 18, "reference rows replayed:" & Count'Image);
+         Expect (Count = 34, "reference rows replayed:" & Count'Image);
       end Reference;
 
       --  Scenario 'Value bits equal the plain call' and the gradient of the
