@@ -2,6 +2,7 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
 
 use std::process::Command;
 
@@ -84,6 +85,9 @@ print(f'{len(funcs)} function descriptions and {len(images)} accessible drawings
 }
 
 fn check(program: &str) {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "-c", program])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
