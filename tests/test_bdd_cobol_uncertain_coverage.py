@@ -18,7 +18,8 @@ bdd.scenarios("features/cobol_uncertain_coverage.feature")
 def _tool() -> ModuleType:
     """Load the coverage tool by path."""
     spec = importlib.util.spec_from_file_location("cobol_uncertain_coverage", TOOL)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -58,11 +59,12 @@ def _then_passes(ctx: dict) -> None:
     assert total
     assert not lacking, lacking
     for name, reason in _tool().NO_COBOL_FORM.items():
-        assert reason.strip() and "not written yet" not in reason.lower(), name
+        assert reason.strip(), name
+        assert "not written yet" not in reason.lower(), name
 
 
 @then("it fails and names the function")
 def _then_fails(ctx: dict) -> None:
-    """The removed function is named, and only it."""
+    """Check that the removed function is named, and only it."""
     _, lacking = ctx["result"]
     assert lacking == ["rayleigh_range"], lacking
