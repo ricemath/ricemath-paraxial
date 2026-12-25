@@ -71,11 +71,6 @@ def shape(name: str) -> dict:
     return {"nin": nin, "ints": ints, "nout": nout, "scalar_out": scalar_out}
 
 
-def cname(s: str) -> str:
-    """Return the COBOL name of a C name."""
-    return s.upper().replace("_", "-")
-
-
 def book(name: str) -> str:
     """Return the copybook name of a function."""
     return "RMPU" + name.upper().replace("_", "")
