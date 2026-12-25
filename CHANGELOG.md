@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Tests: `cargo test` passes with only Rust installed; a test that needs `cc`, `c++`, `python3` or `bash` prints `SKIP:` when the program is missing, and fails when `RICEMATH_REPO_TESTS=1` (the gate sets it).
 - Go, Ada, WebAssembly and JavaScript, and the Excel add-in: add the five mode functions (`hermite_gauss_amplitude`, `hermite_gauss_intensity`, `laguerre_gauss_amplitude`, `laguerre_gauss_intensity` and `elliptical_gauss_amplitude`), with replay tests against `tests/data/modes.tsv` and checked examples on each language page.
 - MATLAB and Octave, R, Fortran, COBOL and the Excel add-in: add the five mode functions (`hermite_gauss_amplitude`, `hermite_gauss_intensity`, `laguerre_gauss_amplitude`, `laguerre_gauss_intensity` and `elliptical_gauss_amplitude`). An amplitude gives the real and the imaginary part. Each language has a test that replays rows of `tests/data/modes.tsv`, and its user page lists the functions.
 - Ada: `tools/ada_uncertain_coverage.py` runs in the gate on the full list and fails when a C function with a `_u` or `_propagate` form has no Ada form (the `--half` option is gone); `docs/ada.md` names all 47 functions with an uncertainty form and has a plain example and an example with an uncertainty, both compiled and run by a test.

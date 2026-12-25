@@ -2,11 +2,19 @@
 
 #[cfg(test)]
 mod common;
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 use std::process::Command;
 
+#[cfg(unix)]
 #[test]
 fn public_function_docs_require_sections() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given source snippets; when checked, then each diagnostic names only missing sections.
     let program = r####"
 import runpy
@@ -39,8 +47,12 @@ assert check(docs + 'pub async fn ok() {}\npub fn missing() {}', 'sample.rs') ==
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn crate_public_function_docs_pass() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given the crate; when the CLI runs, then all public functions have the required sections.
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])

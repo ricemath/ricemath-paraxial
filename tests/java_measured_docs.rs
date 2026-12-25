@@ -3,6 +3,9 @@
 //! run the Java tests. The README examples are compiled and run by `ReadmeExampleTest` (Java),
 //! which `tools/gate.sh` starts through `AllTests`.
 
+#[cfg(unix)]
+mod tool_present;
+
 const README: &str = include_str!("../java/README.md");
 const FUNCTIONS: &str = include_str!("../docs/pages/functions.md");
 const PARAXIAL: &str = include_str!("../java/src/main/java/com/ricemath/paraxial/Paraxial.java");
@@ -98,11 +101,15 @@ fn the_functions_page_covers_the_scope() {
     assert!(seen >= 40, "only {seen} propagate entries found");
 }
 
+#[cfg(unix)]
 #[test]
 fn pages_keep_the_standard() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/check_pages.py");
     if !path.exists() {
         eprintln!("SKIPPED: tools/check_pages.py does not exist");
+        return;
+    }
+    if !tool_present::tool_present("python3", "--version") {
         return;
     }
     let out = std::process::Command::new("python3")
