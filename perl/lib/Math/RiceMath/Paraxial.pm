@@ -100,8 +100,7 @@ for my $row (@Math::RiceMath::Paraxial::FFI::TABLE) {
 
         # Double precision accepts measured records; a list of matrices and binary32 stay plain.
         $plain = Math::RiceMath::Paraxial::Uncertain::wrap( $row->[0], $row, $plain )
-            if !$suffix
-            && $row->[0] ne 'system_matrix'
+            if !$suffix && $row->[0] ne 'system_matrix'
             && !$Math::RiceMath::Paraxial::FFI::NO_MEASURED{ $row->[0] };
         *{ qualify_to_ref( $name, __PACKAGE__ ) } = $plain;
         push @EXPORT_OK, $name;
