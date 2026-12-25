@@ -1,3 +1,4 @@
+with Ricemath_Paraxial.Dual;
 --  IEEE floating arithmetic is outside SPARK.
 
 package body Ricemath_Paraxial.Gaussian
@@ -280,4 +281,51 @@ is
            Corr,
            U.Limit_Note (Shifted, Names, "pppp"));
    end Rayleigh_Range_M2;
+
+   package D4 is new Ricemath_Paraxial.Dual (Real, Types, 4);
+
+   function Waist_From_Beam
+     (W, C, Lambda, N : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return Waist_Output
+   is
+      use D4;
+      In_4  : constant U.Measured_Array := [W, C, Lambda, N];
+      Names : constant String := "beam_radius,curvature,wavelength,index";
+   begin
+      U.Check_Inputs (In_4, Names, Corr);
+      declare
+         R   : constant Waist_Results.Result :=
+           Waist_From_Beam (W.Value, C.Value, Lambda.Value, N.Value);
+         Wd  : constant D4.D := Input (W.Value, 1);
+         Cd  : constant D4.D := Input (C.Value, 2);
+         Ld  : constant D4.D := Input (Lambda.Value, 3);
+         Nd  : constant D4.D := Input (N.Value, 4);
+         K   : constant D4.D := Ld / (Constant_Of (Pi) * Nd);
+         B   : constant D4.D := K / (Wd * Wd);
+         H2  : constant D4.D := Cd * Cd + B * B;
+         ZR  : constant D4.D := B / H2;
+         Rad : constant D4.D := Sqrt (K * ZR);
+         Pos : constant D4.D := -(Cd / H2);
+         Note : constant U.Note_Value := U.Limit_Note (In_4, Names, "pnpp");
+      begin
+         if not R.Success then
+            U.Raise_Error (R.Failure);
+         end if;
+         declare
+            RO : constant U.Output :=
+              U.Field
+                (R.Value.Radius, U.Real_Array (Rad.G), In_4, Corr, Note);
+            PO : constant U.Output :=
+              U.Field
+                (R.Value.Position, U.Real_Array (Pos.G), In_4, Corr, Note);
+            use type U.Note_Kind;
+         begin
+            U.Check_Any
+              (RO.Note.Kind = U.Unavailable
+               and then PO.Note.Kind = U.Unavailable,
+               PO);
+            return (4, RO, PO);
+         end;
+      end;
+   end Waist_From_Beam;
 end Ricemath_Paraxial.Gaussian;
