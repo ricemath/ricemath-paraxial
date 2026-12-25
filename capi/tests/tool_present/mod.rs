@@ -16,7 +16,7 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     starts
 }
 
-#[expect(clippy::print_stderr, reason = "the SKIP line is the test report")]
 fn skip_note(program: &str) {
-    eprintln!("SKIP: {program} is not installed");
+    use std::io::Write;
+    let _ = writeln!(std::io::stderr(), "SKIP: {program} is not installed");
 }
