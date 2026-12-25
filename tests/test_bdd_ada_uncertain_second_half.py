@@ -92,15 +92,3 @@ def step_then(request: pytest.FixtureRequest) -> None:
     result = request.getfixturevalue("ada_run")
     assert result.returncode == 0, result.stdout
     assert "UNCERTAIN CHECK OK" in result.stdout
-
-
-# Steps are registered by their decorators; this tuple is the use of each name.
-STEPS = (
-    step_given,
-    step_when_coverage,
-    step_when_read,
-    step_when,
-    step_then_coverage,
-    step_then_reasons,
-    step_then,
-)
