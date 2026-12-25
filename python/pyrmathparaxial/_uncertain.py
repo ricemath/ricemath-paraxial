@@ -27,10 +27,9 @@ RESULT_TYPES = {
 }
 
 
-class MeasuredTuple(tuple):
+# A tuple subclass cannot have non-empty __slots__, and `unavailable` is set per instance.
+class MeasuredTuple(tuple):  # noqa: SLOT001
     """Results of a function with several outputs; ``unavailable`` maps an index to its reason."""
-
-    __slots__ = ("__dict__",)  # keeps the per-instance dict that holds `unavailable`
 
     unavailable: dict[int, str]
 
