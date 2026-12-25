@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Python: `wheels.yml` builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t as `extra-` artifacts; the pyo3 crate has the features `abi3` (default) and `free-threaded`.
 - Add the module `modes`: `hermite_gauss_amplitude`, `hermite_gauss_intensity`, `laguerre_gauss_amplitude`, `laguerre_gauss_intensity` and `elliptical_gauss_amplitude` (complex field and intensity of laser modes, total power 1; Rust only for now).
 - C library and WebAssembly module: export the five mode functions as `rm_paraxial_hermite_gauss_amplitude`, `rm_paraxial_hermite_gauss_intensity`, `rm_paraxial_laguerre_gauss_amplitude`, `rm_paraxial_laguerre_gauss_intensity` and `rm_paraxial_elliptical_gauss_amplitude`, each in f64 and `_f32` form. An amplitude returns `re` and `im` in an `RmParaxialComplex`. The WebAssembly function numbers are 49 to 53. The language folders do not bind them yet.
 - Excel add-in: add the 14 worksheet functions `ACHROMAT_POWERS`, `DIVERGENCE_HALF_ANGLE_M2`, `GOUY_PHASE_HERMITE_GAUSS`, `GOUY_PHASE_LAGUERRE_GAUSS`, `MATRIX_FROM_CARDINAL`, `MATRIX_POWER`, `MODE_MATCHING_DISTANCES`, `MODE_OVERLAP`, `RAYLEIGH_RANGE_M2`, `ROUND_TRIP_GOUY`, `ROUND_TRIP_Q`, `ROUND_TRIP_STABILITY`, `SYSTEM_IMAGE` and `SYSTEM_SEIDEL`, each with an example in `docs/excel-xll.md`, checked against the C library. `SYSTEM_SEIDEL` has no `_U` twin (the C library has no uncertain form for it).
