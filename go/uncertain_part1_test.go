@@ -1,0 +1,167 @@
+package paraxial
+
+import (
+	"errors"
+	"math"
+	"os"
+	"strings"
+	"testing"
+)
+
+// part1Rows runs one function of the first part and returns its outputs by name.
+func part1Rows(name string, x, sd []float64, corr [][]float64) (map[string]Result[float64], error) {
+	switch name {
+	case "g_parameter":
+		r, err := GParameterPropagate(x, sd, corr)
+		return map[string]Result[float64]{"value": r}, err
+	case "gouy_phase_one_pass":
+		r, err := GouyPhaseOnePassPropagate(x, sd, corr)
+		return map[string]Result[float64]{"value": r}, err
+	case "cavity_waist":
+		r, err := CavityWaistPropagate(x, sd, corr)
+		return map[string]Result[float64]{"radius": r.Radius, "position": r.Position}, err
+	case "mirror_spot_radii":
+		r, err := MirrorSpotRadiiPropagate(x, sd, corr)
+		return map[string]Result[float64]{"spot_1": r.Spot1, "spot_2": r.Spot2}, err
+	}
+	return nil, nil
+}
+
+// TestReplayPart1UncertainReference replays the rows of the shared table for part 1.
+func TestReplayPart1UncertainReference(t *testing.T) {
+	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		f := strings.Split(line, "\t")
+		x, want := tsvNumbers(t, f[2]), tsvNumbers(t, f[3])
+		out, err := part1Rows(f[0], x, make([]float64, len(x)), nil)
+		if out == nil {
+			continue
+		}
+		if err != nil {
+			t.Fatal(f[0], err)
+		}
+		r := out[f[1]]
+		if math.Abs(r.Value-want[0]) > 1e-9*math.Abs(want[0]) {
+			t.Fatalf("%s %s value %v against %v", f[0], f[1], r.Value, want[0])
+		}
+		scale := 0.0
+		for _, w := range want[1:] {
+			scale = math.Max(scale, math.Abs(w))
+		}
+		for i, w := range want[1:] {
+			if math.Abs(r.Gradient[i]-w) > 1e-9*math.Max(math.Abs(w), 1e-3*scale) {
+				t.Fatalf("%s %s input %d: %v against %v", f[0], f[1], i, r.Gradient[i], w)
+			}
+		}
+		count++
+	}
+	if count != 14 {
+		t.Fatalf("replayed %d rows", count)
+	}
+}
+
+func TestPart1BitsAndLens(t *testing.T) {
+	m := Measured[float64]{Value: 1.5168, StdDev: 1e-4}
+	r, err := AbbeNumberU(m, Exact(1.5224), Exact(1.5143))
+	want, _ := AbbeNumber(1.5168, 1.5224, 1.5143)
+	if err != nil || math.Float64bits(r.Value) != math.Float64bits(want) || r.StdDev <= 0 {
+		t.Fatalf("%v %v", r, err)
+	}
+	if math.Abs(r.StdDev-1e-4/(1.5224-1.5143)) > 1e-9 {
+		t.Fatal(r.StdDev)
+	}
+	// correlated pair: perfectly correlated F and C indices shrink the pole variance.
+	corr := [][]float64{{1, 0, 0}, {0, 1, 0.5}, {0, 0.5, 1}}
+	c, err := AbbeNumberPropagate([]float64{1.5168, 1.5224, 1.5143}, []float64{0, 1e-4, 1e-4}, corr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := c.Gradient
+	v := g[1]*g[1]*1e-8 + g[2]*g[2]*1e-8 + 2*g[1]*g[2]*0.5*1e-8
+	if math.Abs(c.StdDev*c.StdDev-v) > 1e-12*v {
+		t.Fatalf("correlated variance %v against %v", c.StdDev*c.StdDev, v)
+	}
+	// pole: index_f - index_c within 2 standard deviations of 0.
+	var ue *UnavailableError
+	if _, err = AbbeNumberU(Exact(1.5), Measured[float64]{1.52, 0.01}, Exact(1.519)); !errors.As(err, &ue) {
+		t.Fatalf("pole: %v", err)
+	}
+	if _, err = AxialColourU(Exact(0.1), Measured[float64]{0.5, 1}); !errors.As(err, &ue) {
+		t.Fatalf("pole: %v", err)
+	}
+	a, err := AchromatPowersU(Measured[float64]{10, 0.1}, Exact(64.0), Exact(36.0))
+	p1, p2, _ := AchromatPowers(10.0, 64.0, 36.0)
+	if err != nil || a.Power1.Value != p1 || a.Power2.Value != p2 || a.Power1.StdDev <= 0 {
+		t.Fatalf("%v %v", a, err)
+	}
+	if _, err = AchromatPowersU(Exact(10.0), Measured[float64]{64, 5}, Measured[float64]{60, 5}); !errors.As(err, &ue) {
+		t.Fatalf("pole: %v", err)
+	}
+	pd, err := PartialDispersionU(Measured[float64]{1.519, 1e-4}, Exact(1.5168), Exact(1.5224), Exact(1.5143))
+	if err != nil || pd.StdDev <= 0 {
+		t.Fatal(pd, err)
+	}
+	// near_limit: index within 2 standard deviations of 0.
+	nl, err := AbbeNumberU(Measured[float64]{1.5, 0.8}, Exact(1.5224), Exact(1.5143))
+	if err != nil || nl.Warning == nil || nl.Warning.Input != "index_d" {
+		t.Fatalf("%v %v", nl, err)
+	}
+	bf, err := BestFormShapeU(Measured[float64]{1.5, 0.01}, Exact(0.5))
+	bw, _ := BestFormShape(1.5, 0.5)
+	if err != nil || bf.Value != bw || math.Abs(bf.Gradient[0]-(-2*0.5*(2.5/3.5+0.5/12.25))) > 1e-12 {
+		t.Fatalf("%v %v", bf, err)
+	}
+	f32, err := AxialColourU(Exact(float32(0.1)), Exact(float32(64)))
+	w32, _ := AxialColour(float32(0.1), float32(64))
+	if err != nil || f32.Value != w32 {
+		t.Fatal("float32 bits")
+	}
+}
+
+func TestPart1CavitySeamAndLimit(t *testing.T) {
+	// the confocal point is a seam: the slope depends on the direction.
+	var ue *UnavailableError
+	if _, err := GouyPhaseOnePassU(Exact(1.0), Measured[float64]{1, 0.01}, Exact(1.0)); !errors.As(err, &ue) {
+		t.Fatalf("seam: %v", err)
+	}
+	w, err := CavityWaistU(Exact(1.0), Measured[float64]{1, 0.01}, Exact(1.0), Exact(1e-6))
+	if err != nil || !errors.As(w.Radius.Err, &ue) || !errors.As(w.Position.Err, &ue) {
+		t.Fatalf("seam: %v %v", w, err)
+	}
+	// exact inputs at the confocal point stay available with the plain bits.
+	gp, err := GouyPhaseOnePassU(Exact(1.0), Exact(1.0), Exact(1.0))
+	pw, _ := GouyPhaseOnePass(1.0, 1.0, 1.0)
+	if err != nil || gp.Value != pw {
+		t.Fatalf("%v %v", gp, err)
+	}
+	// near the edge of stability: warning on length, bits kept.
+	s, err := MirrorSpotRadiiU(Measured[float64]{1, 0.02}, Exact(0.3), Exact(0.6), Exact(1e-6))
+	a, b, _ := MirrorSpotRadii(1.0, 0.3, 0.6, 1e-6)
+	if err != nil || s.Spot1.Value != a || s.Spot2.Value != b || s.Spot1.StdDev <= 0 {
+		t.Fatalf("%v %v", s, err)
+	}
+	n, err := MirrorSpotRadiiU(Measured[float64]{1, 0.02}, Exact(0.99), Exact(0.99), Exact(1e-6))
+	if err != nil || n.Spot1.Warning == nil || n.Spot1.Warning.Input != "length" {
+		t.Fatalf("near_limit: %v %v", n, err)
+	}
+	// correlated length and curvature: variance uses the full gradient and matrix.
+	corr := [][]float64{{1, 0.7, 0}, {0.7, 1, 0}, {0, 0, 1}}
+	sd := []float64{0.01, 0.01, 0}
+	c, err := GouyPhaseOnePassPropagate([]float64{1, 0.3, 0.6}, sd, corr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := c.Gradient
+	v := 1e-4 * (g[0]*g[0] + g[1]*g[1] + 2*0.7*g[0]*g[1])
+	if math.Abs(c.StdDev*c.StdDev-v) > 1e-10*v {
+		t.Fatalf("variance %v against %v", c.StdDev*c.StdDev, v)
+	}
+	gq, err := GParameterU(Measured[float64]{0.5, 0.01}, Exact(1.0))
+	if err != nil || math.Abs(gq.StdDev-0.01) > 1e-15 {
+		t.Fatalf("%v %v", gq, err)
+	}
+}
