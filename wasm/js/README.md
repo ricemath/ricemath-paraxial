@@ -1816,7 +1816,7 @@ console.log(JSON.stringify(m.f64.hermiteGaussAmplitude(1, 0, 0.0005, 0, 0, 1e-3,
 
 #### `hermite_gauss_intensity`
 
-**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point.
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
 
 **Call:** `m.f64.hermiteGaussIntensity(l, m, x, y, z, waist_radius, wavelength, index)` returns `number`. Single precision: `m.f32.hermiteGaussIntensity(...)` takes the same arguments, rounds them to f32, computes in f32 and widens the result to JavaScript numbers. Also: `m.f64.call('hermite_gauss_intensity', [...])`. This function has no measured version: pass plain numbers.
 
@@ -1851,7 +1851,7 @@ console.log(JSON.stringify(m.f64.hermiteGaussIntensity(0, 0, 0, 0, 0, 1e-3, 1e-6
 
 #### `laguerre_gauss_amplitude`
 
-**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode at one point. Use it for beams with rings and a twist.
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
 
 **Call:** `m.f64.laguerreGaussAmplitude(p, l, r, phi, z, waist_radius, wavelength, index)` returns `Complex`. Single precision: `m.f32.laguerreGaussAmplitude(...)` takes the same arguments, rounds them to f32, computes in f32 and widens the result to JavaScript numbers. Also: `m.f64.call('laguerre_gauss_amplitude', [...])`. This function has no measured version: pass plain numbers.
 
@@ -1921,7 +1921,7 @@ console.log(JSON.stringify(m.f64.laguerreGaussIntensity(1, 2, 0.0005, 0.3, 0.2, 
 
 #### `elliptical_gauss_amplitude`
 
-**In plain words:** Tells you the complex light field of a beam that has a different waist and focus on each axis.
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
 
 **Call:** `m.f64.ellipticalGaussAmplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)` returns `Complex`. Single precision: `m.f32.ellipticalGaussAmplitude(...)` takes the same arguments, rounds them to f32, computes in f32 and widens the result to JavaScript numbers. Also: `m.f64.call('elliptical_gauss_amplitude', [...])`. This function has no measured version: pass plain numbers.
 

@@ -1030,7 +1030,7 @@ fmt.Printf("%.6g %.6g\n", a.Re, a.Im)
 
 ### `HermiteGaussIntensity`
 
-**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point.
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
 
 **Call:** `func HermiteGaussIntensity[T Float](l, m uint32, x, y, z, waistRadius, wavelength, index T) (T, error)`
 
@@ -1068,7 +1068,7 @@ fmt.Printf("%.6g\n", i)
 
 ### `LaguerreGaussAmplitude`
 
-**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode at one point. Use it for beams with rings and a twist.
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
 
 **Call:** `func LaguerreGaussAmplitude[T Float](p uint32, l int32, r, phi, z, waistRadius, wavelength, index T) (Complex[T], error)`
 
@@ -1146,7 +1146,7 @@ fmt.Printf("%.6g\n", j)
 
 ### `EllipticalGaussAmplitude`
 
-**In plain words:** Tells you the complex light field of a beam that has a different waist and focus on each axis. Use it for a diode laser or a beam after a cylindrical lens.
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
 
 **Call:** `func EllipticalGaussAmplitude[T Float](x, y, z, waistX, waistY, z0X, z0Y, wavelength, index T) (Complex[T], error)`
 

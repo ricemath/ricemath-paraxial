@@ -951,7 +951,7 @@ The package `Ricemath_Paraxial.Modes` has the five functions below. Each is a ge
 
 ### Hermite_Gauss_Amplitude
 
-**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point.
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
 
 **Ada call:** `function Hermite_Gauss_Amplitude (L, M : Interfaces.Unsigned_32; X, Y, Z, Waist_Radius, Wavelength, Index : Real) return Complex_Results.Result;`
 
@@ -959,7 +959,7 @@ The package `Ricemath_Paraxial.Modes` has the five functions below. Each is a ge
 
 ### Hermite_Gauss_Intensity
 
-**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Same inputs as `Hermite_Gauss_Amplitude`.
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
 
 **Ada call:** `function Hermite_Gauss_Intensity (L, M : Interfaces.Unsigned_32; X, Y, Z, Waist_Radius, Wavelength, Index : Real) return Scalar_Results.Result;`
 
@@ -967,7 +967,7 @@ The package `Ricemath_Paraxial.Modes` has the five functions below. Each is a ge
 
 ### Laguerre_Gauss_Amplitude
 
-**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode at one point. `R` is 0 or more; `Phi` is in radians.
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
 
 **Ada call:** `function Laguerre_Gauss_Amplitude (P : Interfaces.Unsigned_32; L : Interfaces.Integer_32; R, Phi, Z, Waist_Radius, Wavelength, Index : Real) return Complex_Results.Result;`
 
@@ -975,7 +975,7 @@ The package `Ricemath_Paraxial.Modes` has the five functions below. Each is a ge
 
 ### Laguerre_Gauss_Intensity
 
-**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point. Same inputs as `Laguerre_Gauss_Amplitude`.
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
 
 **Ada call:** `function Laguerre_Gauss_Intensity (P : Interfaces.Unsigned_32; L : Interfaces.Integer_32; R, Phi, Z, Waist_Radius, Wavelength, Index : Real) return Scalar_Results.Result;`
 
@@ -983,7 +983,7 @@ The package `Ricemath_Paraxial.Modes` has the five functions below. Each is a ge
 
 ### Elliptical_Gauss_Amplitude
 
-**In plain words:** Tells you the complex light field of a beam that has its own waist and focus on each axis.
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
 
 **Ada call:** `function Elliptical_Gauss_Amplitude (X, Y, Z, Waist_X, Waist_Y, Z0_X, Z0_Y, Wavelength, Index : Real) return Complex_Results.Result;`
 
