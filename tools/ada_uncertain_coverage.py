@@ -2,8 +2,7 @@
 
 The list is computed at run time from capi/include/*.h and ada/src/*.ads; it is
 never stored. A function counts once; its _f32 form counts with its f64 form.
---half first|second takes the first ceil(N/2) names of the sorted full C list
-(or the rest). The split uses the full list, so adding Ada code does not move it.
+The gate runs it on the full list (tools/gate.sh).
 Exit code 0: nothing missing. Exit code 1: a function is missing.
 """
 
@@ -42,21 +41,10 @@ def ada_functions(ada_dir: Path) -> set[str]:
     return found
 
 
-def split_half(names: list[str], half: str | None) -> list[str]:
-    """Return the first half, the second half or all of the sorted names."""
-    cut = (len(names) + 1) // 2
-    if half == "first":
-        return names[:cut]
-    if half == "second":
-        return names[cut:]
-    return names
-
-
 def main(argv: list[str]) -> int:
     """Run the tool; return the exit code."""
     root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--half", choices=["first", "second"])
     parser.add_argument("--include", type=Path, default=root / "capi" / "include")
     parser.add_argument("--ada", type=Path, default=root / "ada" / "src")
     args = parser.parse_args(argv)
@@ -65,7 +53,7 @@ def main(argv: list[str]) -> int:
         print("no uncertainty forms found in", args.include, file=sys.stderr)
         return 2
     have = ada_functions(args.ada)
-    chosen = split_half(full, args.half)
+    chosen = full
     missing = [n for n in chosen if n not in have and n not in NO_ADA_FORM]
     print(
         f"C functions: {len(full)}; checked: {len(chosen)}; missing in Ada: {len(missing)}"
