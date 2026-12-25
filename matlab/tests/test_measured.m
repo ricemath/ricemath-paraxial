@@ -106,7 +106,13 @@ end
 %!         continue
 %!     end
 %!     if ~isempty(layout.outputs)
-%!         result = result.(cells{2});
+%!         if isfield(result, cells{2})
+%!             result = result.(cells{2});
+%!         else
+%!             % The reference names an output by number; the wrapper keeps the C name.
+%!             names = fieldnames(result);
+%!             result = result.(names{str2double(regexp(cells{2}, '\d+$', 'match', 'once'))});
+%!         end
 %!     end
 %!     want = cellfun(@str2double, strsplit(cells{4}, ';'));
 %!     assert(result.gradient, want, 1e-9 * max(abs(want)) + 1e-12);
