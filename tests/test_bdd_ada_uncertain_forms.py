@@ -74,7 +74,7 @@ def ada_run() -> subprocess.CompletedProcess[str]:
 @given("each new Ada form for a name n to z")
 @given("the plain Ada call of each function that got a new form")
 @given("the exception list of tools/ada_uncertain_coverage.py")
-def _step_given() -> None:
+def step_given() -> None:
     """Use the repository files as inputs."""
 
 
@@ -82,12 +82,12 @@ def _step_given() -> None:
 @when("the Ada check runs it on the rows of tests/data/uncertain_reference.tsv")
 @when("the Ada check calls it with the reference inputs")
 @when("the test reads it")
-def _step_when() -> None:
+def step_when() -> None:
     """Leave the run to the fixture of the Then step."""
 
 
 @then("it prints no missing name whose first letter is a to m")
-def _step_then_names(tool_output: subprocess.CompletedProcess[str]) -> None:
+def step_then_names(tool_output: subprocess.CompletedProcess[str]) -> None:
     """Check that no printed missing name starts with a letter from a to m."""
     missing = [
         line.split(":", 1)[1].strip()
@@ -99,21 +99,21 @@ def _step_then_names(tool_output: subprocess.CompletedProcess[str]) -> None:
 
 @then("the value and the uncertainty agree with the reference")
 @then("the signature, the result bits and the errors are the same as before the change")
-def _step_then_ada(ada_run: subprocess.CompletedProcess[str]) -> None:
+def step_then_ada(ada_run: subprocess.CompletedProcess[str]) -> None:
     """Check that the Ada check ends with its success line."""
     assert ada_run.returncode == 0, ada_run.stdout
     assert "UNCERTAIN CHECK OK" in ada_run.stdout
 
 
 @then("it prints no missing name and exits 0")
-def _step_then_all_present(tool_output: subprocess.CompletedProcess[str]) -> None:
+def step_then_all_present(tool_output: subprocess.CompletedProcess[str]) -> None:
     """Check that the coverage tool exits 0 and prints no missing line."""
     assert tool_output.returncode == 0, tool_output.stdout
     assert "missing:" not in tool_output.stdout
 
 
 @then('each entry has a reason and no reason is "not written yet"')
-def _step_then_reasons() -> None:
+def step_then_reasons() -> None:
     """Check that each exception entry has a non-empty reason that is not 'not written yet'."""
     table = _tool().NO_ADA_FORM
     for name, reason in table.items():
