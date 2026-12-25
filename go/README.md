@@ -142,6 +142,11 @@ Each name in the table links to its section.
 | [`DivergenceHalfAngleM2`](#divergencehalfanglem2) | Works like `divergence_half_angle` for a real laser beam that is not perfect. |
 | [`GouyPhaseHermiteGauss`](#gouyphasehermitegauss) | Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. |
 | [`GouyPhaseLaguerreGauss`](#gouyphaselaguerregauss) | Tells you the Gouy phase of a beam that has a pattern of bright rings. |
+| [`HermiteGaussAmplitude`](#hermitegaussamplitude) | Tells you the complex light field of a Hermite-Gauss laser mode at one point. |
+| [`HermiteGaussIntensity`](#hermitegaussintensity) | Tells you how bright a Hermite-Gauss laser mode is at one point. |
+| [`LaguerreGaussAmplitude`](#laguerregaussamplitude) | Tells you the complex light field of a Laguerre-Gauss laser mode at one point. |
+| [`LaguerreGaussIntensity`](#laguerregaussintensity) | Tells you how bright a Laguerre-Gauss laser mode is at one point. |
+| [`EllipticalGaussAmplitude`](#ellipticalgaussamplitude) | Tells you the complex light field of a beam that has a different waist and focus on each axis. |
 | [`RayleighRangeU`](#rayleighrangeu) | Gives the Rayleigh range of `RayleighRange` with the uncertainty of each input. |
 | [`RayleighRangePropagate`](#rayleighrangepropagate) | Gives the Rayleigh range of `RayleighRange` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 | [`BeamRadiusU`](#beamradiusu) | Gives the beam radius of `BeamRadius` with the uncertainty of each input. |
@@ -1058,6 +1063,197 @@ fmt.Printf("%.6g\n", g)
 ```
 
 **Method:** The Gouy phase of the basic beam times two times `p` plus the size of `l` plus 1.
+
+### `HermiteGaussAmplitude`
+
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
+
+**Call:** `func HermiteGaussAmplitude[T Float](l, m uint32, x, y, z, waistRadius, wavelength, index T) (Complex[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | `uint32` | none | mode order across | 0 to 10,000. |
+| `m` | `uint32` | none | mode order up and down | 0 to 10,000. |
+| `x, y` | `T` (`float32` or `float64`) | length | transverse offsets | Finite. |
+| `z` | `T` (`float32` or `float64`) | length | distance from the waist | Finite. |
+| `waistRadius` | `T` (`float32` or `float64`) | length | the 1/e^2 intensity radius of the waist | Finite and above 0. |
+| `wavelength` | `T` (`float32` or `float64`) | length | the vacuum wavelength | Finite and above 0. |
+| `index` | `T` (`float32` or `float64`) | none | the refractive index | Finite and above 0. |
+
+**Result:** Type: `Complex[T]`, then an `error`. The real and imaginary part of the field, in 1 per length unit. The total power over a plane is 1.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when an order is above 10,000, `x`, `y` or `z` is not finite, or `waistRadius`, `wavelength` or `index` is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when the result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
+
+```go
+a, err := paraxial.HermiteGaussAmplitude(1, 0, 0.0005, 0.0, 0.0, 1e-3, 1e-6, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", a.Re, a.Im)
+```
+
+```text
+621.393 0
+```
+
+**Method:** A recurrence on scaled Hermite polynomials. The time factor is exp(-i k z) with the plane wave left out, so the Gouy phase is plus.
+
+### `HermiteGaussIntensity`
+
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
+
+**Call:** `func HermiteGaussIntensity[T Float](l, m uint32, x, y, z, waistRadius, wavelength, index T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | `uint32` | none | mode order across | 0 to 10,000. |
+| `m` | `uint32` | none | mode order up and down | 0 to 10,000. |
+| `x, y` | `T` (`float32` or `float64`) | length | transverse offsets | Finite. |
+| `z` | `T` (`float32` or `float64`) | length | distance from the waist | Finite. |
+| `waistRadius` | `T` (`float32` or `float64`) | length | the 1/e^2 intensity radius of the waist | Finite and above 0. |
+| `wavelength` | `T` (`float32` or `float64`) | length | the vacuum wavelength | Finite and above 0. |
+| `index` | `T` (`float32` or `float64`) | none | the refractive index | Finite and above 0. |
+
+**Result:** Type: `T`, then an `error`. The intensity, in 1 per length unit squared.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when an order is above 10,000, `x`, `y` or `z` is not finite, or `waistRadius`, `wavelength` or `index` is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when the result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
+
+```go
+i, err := paraxial.HermiteGaussIntensity(0, 0, 0.0, 0.0, 0.0, 1e-3, 1e-6, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", i)
+```
+
+```text
+636620
+```
+
+**Method:** The square of the size of the field of `HermiteGaussAmplitude`.
+
+### `LaguerreGaussAmplitude`
+
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
+
+**Call:** `func LaguerreGaussAmplitude[T Float](p uint32, l int32, r, phi, z, waistRadius, wavelength, index T) (Complex[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `uint32` | none | radial order | 0 to 10,000. |
+| `l` | `int32` | none | signed azimuthal order | -10,000 to 10,000. |
+| `r` | `T` (`float32` or `float64`) | length | radius | Finite and 0 or more. |
+| `phi` | `T` (`float32` or `float64`) | radian | angle | Finite. |
+| `z` | `T` (`float32` or `float64`) | length | distance from the waist | Finite. |
+| `waistRadius` | `T` (`float32` or `float64`) | length | the 1/e^2 intensity radius of the waist | Finite and above 0. |
+| `wavelength` | `T` (`float32` or `float64`) | length | the vacuum wavelength | Finite and above 0. |
+| `index` | `T` (`float32` or `float64`) | none | the refractive index | Finite and above 0. |
+
+**Result:** Type: `Complex[T]`, then an `error`. The real and imaginary part of the field, in 1 per length unit. The total power over a plane is 1.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when an order is above 10,000, `r` is not finite or is below 0, `phi` or `z` is not finite, or `waistRadius`, `wavelength` or `index` is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when the result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
+
+```go
+b, err := paraxial.LaguerreGaussAmplitude(1, 2, 0.0005, 0.3, 0.2, 1e-3, 1e-6, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", b.Re, b.Im)
+```
+
+```text
+301.844 -92.7005
+```
+
+**Method:** A recurrence on scaled Laguerre polynomials. Same sign rule as `HermiteGaussAmplitude`; the Gouy phase is plus (2 p + |l| + 1) times atan(z / zR).
+
+### `LaguerreGaussIntensity`
+
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
+
+**Call:** `func LaguerreGaussIntensity[T Float](p uint32, l int32, r, phi, z, waistRadius, wavelength, index T) (T, error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `uint32` | none | radial order | 0 to 10,000. |
+| `l` | `int32` | none | signed azimuthal order | -10,000 to 10,000. |
+| `r` | `T` (`float32` or `float64`) | length | radius | Finite and 0 or more. |
+| `phi` | `T` (`float32` or `float64`) | radian | angle | Finite. |
+| `z` | `T` (`float32` or `float64`) | length | distance from the waist | Finite. |
+| `waistRadius` | `T` (`float32` or `float64`) | length | the 1/e^2 intensity radius of the waist | Finite and above 0. |
+| `wavelength` | `T` (`float32` or `float64`) | length | the vacuum wavelength | Finite and above 0. |
+| `index` | `T` (`float32` or `float64`) | none | the refractive index | Finite and above 0. |
+
+**Result:** Type: `T`, then an `error`. The intensity, in 1 per length unit squared.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when an order is above 10,000, `r` is not finite or is below 0, `phi` or `z` is not finite, or `waistRadius`, `wavelength` or `index` is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when the result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
+
+```go
+j, err := paraxial.LaguerreGaussIntensity(1, 2, 0.0005, 0.3, 0.2, 1e-3, 1e-6, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g\n", j)
+```
+
+```text
+99703.3
+```
+
+**Method:** The square of the size of the field of `LaguerreGaussAmplitude`.
+
+### `EllipticalGaussAmplitude`
+
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
+
+**Call:** `func EllipticalGaussAmplitude[T Float](x, y, z, waistX, waistY, z0X, z0Y, wavelength, index T) (Complex[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x, y` | `T` (`float32` or `float64`) | length | transverse offsets | Finite. |
+| `z` | `T` (`float32` or `float64`) | length | distance from the waist | Finite. |
+| `waistX, waistY` | `T` (`float32` or `float64`) | length | 1/e^2 intensity radius on each axis | Finite and above 0. |
+| `z0X, z0Y` | `T` (`float32` or `float64`) | length | focus position on each axis | Finite. |
+| `wavelength` | `T` (`float32` or `float64`) | length | the vacuum wavelength | Finite and above 0. |
+| `index` | `T` (`float32` or `float64`) | none | the refractive index | Finite and above 0. |
+
+**Result:** Type: `Complex[T]`, then an `error`. The real and imaginary part of the field, in 1 per length unit. The total power over a plane is 1.
+
+**Errors:** `ErrInvalidInput` (`*paraxial.InvalidInputError`) when `x`, `y`, `z`, `z0X` or `z0Y` is not finite, or a waist, `wavelength` or `index` is not finite or is at most 0. Correct the named input to meet the limits above. `ErrNoValue` (`*paraxial.NoValueError`) when the result is not finite. Use less extreme inputs or use `float64`.
+
+**Example:**
+
+```go
+c, err := paraxial.EllipticalGaussAmplitude(0.0005, 0.0, 0.2, 1e-3, 2e-3, 0.0, 0.0, 1e-6, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", c.Re, c.Im)
+```
+
+```text
+439.237 10.4971
+```
+
+**Method:** The product of two one-dimensional Gaussian factors, each with half of the Gouy phase.
 
 ### `RayleighRangeU`
 

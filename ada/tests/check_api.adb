@@ -4,6 +4,7 @@ with Matrix_Tests;
 with Seidel_Tests;
 with Doc_Tests;
 with Gaussian_Tests;
+with Modes_Tests;
 with Cavity_Tests;
 with Beam_Cardinal_Tests;
 with Ricemath_Paraxial.Beam;
@@ -63,6 +64,16 @@ procedure Check_API with SPARK_Mode => Off is
       Single;
       Double;
    end Check_Gaussian;
+   --  Given mode amplitudes, when replayed and misused, then both widths pass.
+   procedure Check_Modes (Test : in out Fixture);
+   procedure Check_Modes (Test : in out Fixture) is
+      pragma Unreferenced (Test);
+      procedure Single is new Modes_Tests (Float);
+      procedure Double is new Modes_Tests (Long_Float);
+   begin
+      Single;
+      Double;
+   end Check_Modes;
    --  Given lens fixtures, when replayed, then both widths pass.
    procedure Check_Lens (Test : in out Fixture);
    procedure Check_Lens (Test : in out Fixture) is
@@ -384,6 +395,7 @@ procedure Check_API with SPARK_Mode => Off is
       Tests.Add_Test (Caller.Create ("Optics", Check_Beam_Cardinal'Access));
       Tests.Add_Test (Caller.Create ("Widths", Check_Widths'Access));
       Tests.Add_Test (Caller.Create ("Gaussian", Check_Gaussian'Access));
+      Tests.Add_Test (Caller.Create ("Modes", Check_Modes'Access));
       Tests.Add_Test (Caller.Create ("Cavity", Check_Cavity'Access));
       Tests.Add_Test (Caller.Create ("Lens", Check_Lens'Access));
       Tests.Add_Test (Caller.Create ("Matrix", Check_Matrix'Access));
