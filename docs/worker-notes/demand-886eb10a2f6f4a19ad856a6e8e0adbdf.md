@@ -17,3 +17,4 @@ go gosec G115 fixed in modes.go; rerun gate
 - 2026-12-25T03:25:55Z launcher: no commit for 60 s; 1028 s elapsed. Files changed so far: docs/ada.md, docs/worker-notes/demand-886eb10a2f6f4a19ad856a6e8e0adbdf.md, go/README.md, go/modes.go, wasm/examples/fixture_results.rs, wasm/js/README.md.
 - 2026-12-25T03:26:55Z launcher: no commit for 60 s; 1089 s elapsed. Files changed so far: docs/ada.md, docs/worker-notes/demand-886eb10a2f6f4a19ad856a6e8e0adbdf.md, go/README.md, go/modes.go, wasm/examples/fixture_results.rs, wasm/js/README.md.
 - 2026-12-25T03:27:57Z launcher: no commit for 60 s; 1151 s elapsed. Files changed so far: docs/ada.md, docs/worker-notes/demand-886eb10a2f6f4a19ad856a6e8e0adbdf.md, go/README.md, go/modes.go, wasm/examples/fixture_results.rs, wasm/js/README.md.
+go mode test reads checked copy go/testdata/data/modes.tsv (module-alone step); rerun gate
