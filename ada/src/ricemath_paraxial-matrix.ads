@@ -59,6 +59,11 @@ package Ricemath_Paraxial.Matrix with SPARK_Mode => Off is
    --  A*D-B*C; unitless. Invalid_Input: m. No_Value: nonfinite result.
    function Determinant (M : Types.Ray_Matrix) return Scalar_Results.Result;
 
+   --  The two outputs of a ray call, each with its uncertainty.
+   type Ray_Output (Count : Natural) is record
+      Height, Slope : U.Output (Count);
+   end record;
+
    --  Uncertain calls: same names. One U.Measured per input, in the order of
    --  the plain function. Corr is the correlation matrix (none: independent).
    --  A failure of the plain call or a bad std_dev raises U.Uncertain_Error.
@@ -93,4 +98,20 @@ package Ricemath_Paraxial.Matrix with SPARK_Mode => Off is
    function Grin_Medium
      (Length, Gradient : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Matrix_Output;
+   --  Inputs: distance, height, slope. No seam, no limit.
+   function Real_Transfer
+     (Distance, Height, Slope : U.Measured;
+      Corr                    : U.Correlation := U.No_Correlation)
+      return Ray_Output;
+   --  Inputs: curvature, index_before, index_after, height, slope. Near_limit
+   --  names an index within 2 std_dev of 0.
+   function Real_Refract
+     (Curvature, Index_Before, Index_After, Height, Slope : U.Measured;
+      Corr : U.Correlation := U.No_Correlation) return Ray_Output;
+   --  Inputs: m.a, m.b, m.c, m.d, ray.height, ray.slope.
+   function Trace_Ray
+     (M     : U.Measured_Matrix;
+      Ray_H : U.Measured;
+      Ray_S : U.Measured;
+      Corr  : U.Correlation := U.No_Correlation) return Ray_Output;
 end Ricemath_Paraxial.Matrix;
