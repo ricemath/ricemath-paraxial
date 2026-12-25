@@ -19,3 +19,4 @@ Start: check state of branch vs base, find what remains for C exports of mode fu
 - 2026-12-25T07:25:38Z launcher: no commit for 60 s; 1124 s elapsed. Files changed so far: docs/worker-notes/demand-82a0a58c71f9413caa9dab1ecfa03b76.md.
 - 2026-12-25T07:26:39Z launcher: no commit for 60 s; 1184 s elapsed. Files changed so far: docs/worker-notes/demand-82a0a58c71f9413caa9dab1ecfa03b76.md.
 python SKIPPED gets 5 mode names; rerun python tests
+python fixed; rerunning gate
