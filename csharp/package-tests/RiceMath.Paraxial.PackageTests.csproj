@@ -11,6 +11,8 @@
   <ItemGroup>
     <!-- The same console tests as csharp/tests, run against the package and not the project. -->
     <Compile Include="../tests/Program.cs" Link="Program.cs" />
+    <Compile Include="../tests/UncertainTests.cs" Link="UncertainTests.cs" />
+    <Compile Include="../tests/UncertainCalls.cs" Link="UncertainCalls.cs" />
     <PackageReference Include="RiceMath.Paraxial" Version="$(PackageUnderTestVersion)" />
   </ItemGroup>
 </Project>

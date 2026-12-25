@@ -287,7 +287,7 @@ export function gouy_phase_hermite_gauss(
  * @param rayleigh_range Finite positive Rayleigh range, common length unit.
  * @param z Finite distance from waist along propagation, same length unit.
  * @param p Whole radial order, dimensionless, 0 to 4294967295.
- * @param l Whole azimuthal order, dimensionless, -2147483648 to 2147483647.
+ * @param l Whole azimuthal order, dimensionless, 0 to 4294967295.
  * @returns Mode Gouy phase, radians. */
 export function gouy_phase_laguerre_gauss(
   rayleigh_range: number,
@@ -582,4 +582,175 @@ export function thin_lens_seidel(
  * @returns Dimensionless stationary shape. */
 export function best_form_shape(lens_index: number, position: number): number {
   return call(() => engine().f64.bestFormShape(lens_index, position));
+}
+/** Compute the Hermite-Gauss complex field amplitude. @customfunction HERMITE_GAUSS_AMPLITUDE
+ * @param l Whole mode order in x, dimensionless, 0 to 4294967295.
+ * @param m Whole mode order in y, dimensionless, 0 to 4294967295.
+ * @param x Finite transverse x position, common length unit.
+ * @param y Finite transverse y position, common length unit.
+ * @param z Finite distance from waist along propagation, same length unit.
+ * @param waist_radius Finite positive waist radius, same length unit.
+ * @param wavelength Finite positive vacuum wavelength, same length unit.
+ * @param index Finite refractive index, dimensionless.
+ * @returns Amplitude [re,im] as one row. */
+export function hermite_gauss_amplitude(
+  l: number,
+  m: number,
+  x: number,
+  y: number,
+  z: number,
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+): number[][] {
+  return call((): number[][] => {
+    const out = engine().f64.hermiteGaussAmplitude(
+      integer(l),
+      integer(m),
+      x,
+      y,
+      z,
+      waist_radius,
+      wavelength,
+      index,
+    );
+    return [[out.re, out.im]];
+  });
+}
+/** Compute the Hermite-Gauss intensity. @customfunction HERMITE_GAUSS_INTENSITY
+ * @param l Whole mode order in x, dimensionless, 0 to 4294967295.
+ * @param m Whole mode order in y, dimensionless, 0 to 4294967295.
+ * @param x Finite transverse x position, common length unit.
+ * @param y Finite transverse y position, common length unit.
+ * @param z Finite distance from waist along propagation, same length unit.
+ * @param waist_radius Finite positive waist radius, same length unit.
+ * @param wavelength Finite positive vacuum wavelength, same length unit.
+ * @param index Finite refractive index, dimensionless.
+ * @returns Intensity, dimensionless. */
+export function hermite_gauss_intensity(
+  l: number,
+  m: number,
+  x: number,
+  y: number,
+  z: number,
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+): number {
+  return call(() =>
+    engine().f64.hermiteGaussIntensity(
+      integer(l),
+      integer(m),
+      x,
+      y,
+      z,
+      waist_radius,
+      wavelength,
+      index,
+    ),
+  );
+}
+/** Compute the Laguerre-Gauss complex field amplitude. @customfunction LAGUERRE_GAUSS_AMPLITUDE
+ * @param p Whole radial order, dimensionless, 0 to 4294967295.
+ * @param l Whole azimuthal order, dimensionless, -2147483648 to 2147483647.
+ * @param r Finite non-negative radius, common length unit.
+ * @param phi Finite azimuth angle, radians.
+ * @param z Finite distance from waist along propagation, same length unit.
+ * @param waist_radius Finite positive waist radius, same length unit.
+ * @param wavelength Finite positive vacuum wavelength, same length unit.
+ * @param index Finite refractive index, dimensionless.
+ * @returns Amplitude [re,im] as one row. */
+export function laguerre_gauss_amplitude(
+  p: number,
+  l: number,
+  r: number,
+  phi: number,
+  z: number,
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+): number[][] {
+  return call((): number[][] => {
+    const out = engine().f64.laguerreGaussAmplitude(
+      integer(p),
+      integer(l, -2147483648, 2147483647),
+      r,
+      phi,
+      z,
+      waist_radius,
+      wavelength,
+      index,
+    );
+    return [[out.re, out.im]];
+  });
+}
+/** Compute the Laguerre-Gauss intensity. @customfunction LAGUERRE_GAUSS_INTENSITY
+ * @param p Whole radial order, dimensionless, 0 to 4294967295.
+ * @param l Whole azimuthal order, dimensionless, -2147483648 to 2147483647.
+ * @param r Finite non-negative radius, common length unit.
+ * @param phi Finite azimuth angle, radians.
+ * @param z Finite distance from waist along propagation, same length unit.
+ * @param waist_radius Finite positive waist radius, same length unit.
+ * @param wavelength Finite positive vacuum wavelength, same length unit.
+ * @param index Finite refractive index, dimensionless.
+ * @returns Intensity, dimensionless. */
+export function laguerre_gauss_intensity(
+  p: number,
+  l: number,
+  r: number,
+  phi: number,
+  z: number,
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+): number {
+  return call(() =>
+    engine().f64.laguerreGaussIntensity(
+      integer(p),
+      integer(l, -2147483648, 2147483647),
+      r,
+      phi,
+      z,
+      waist_radius,
+      wavelength,
+      index,
+    ),
+  );
+}
+/** Compute the elliptical Gaussian complex field amplitude. @customfunction ELLIPTICAL_GAUSS_AMPLITUDE
+ * @param x Finite transverse x position, common length unit.
+ * @param y Finite transverse y position, common length unit.
+ * @param z Finite distance along propagation, same length unit.
+ * @param waist_x Finite positive x waist radius, same length unit.
+ * @param waist_y Finite positive y waist radius, same length unit.
+ * @param z0_x Finite x waist position, same length unit.
+ * @param z0_y Finite y waist position, same length unit.
+ * @param wavelength Finite positive vacuum wavelength, same length unit.
+ * @param index Finite refractive index, dimensionless.
+ * @returns Amplitude [re,im] as one row. */
+export function elliptical_gauss_amplitude(
+  x: number,
+  y: number,
+  z: number,
+  waist_x: number,
+  waist_y: number,
+  z0_x: number,
+  z0_y: number,
+  wavelength: number,
+  index: number,
+): number[][] {
+  return call((): number[][] => {
+    const out = engine().f64.ellipticalGaussAmplitude(
+      x,
+      y,
+      z,
+      waist_x,
+      waist_y,
+      z0_x,
+      z0_y,
+      wavelength,
+      index,
+    );
+    return [[out.re, out.im]];
+  });
 }
