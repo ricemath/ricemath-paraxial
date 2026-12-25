@@ -133,6 +133,9 @@ fn hg_parts<T: Float>(
     Ok((mag, phase))
 }
 
+/// Finds the light field of a Hermite-Gauss laser mode at one point, with phase.
+/// Use it to compute overlaps, profiles and interference of a mode with a known order.
+///
 /// Finds the complex field of a Hermite-Gauss mode `(l, m)` at a point, with total power 1.
 ///
 /// Returns `(re, im)` of `u = N_l N_m / w H_l(sqrt(2) x / w) H_m(sqrt(2) y / w)
@@ -177,6 +180,9 @@ pub fn hermite_gauss_amplitude<T: Float>(
     to_pair(mag, phase)
 }
 
+/// Finds how bright a Hermite-Gauss laser mode is at one point.
+/// Use it to plot or integrate a profile when the phase does not matter.
+///
 /// Finds the intensity `|u|^2` of a Hermite-Gauss mode at a point (no phase), total power 1.
 ///
 /// # Usage
@@ -247,6 +253,9 @@ fn lg_parts<T: Float>(
     Ok((mag, phase))
 }
 
+/// Finds the light field of a Laguerre-Gauss laser mode at one point, with phase.
+/// Use it for beams with rings and a twist, for example a vortex beam.
+///
 /// Finds the complex field of a Laguerre-Gauss mode `(p, l)` at a point, with total power 1.
 ///
 /// Returns `(re, im)` of `u = C / w (r sqrt(2) / w)^|l| exp(-r^2 / w^2) L_p^|l|(2 r^2 / w^2)
@@ -290,6 +299,9 @@ pub fn laguerre_gauss_amplitude<T: Float>(
     to_pair(mag, phase)
 }
 
+/// Finds how bright a Laguerre-Gauss laser mode is at one point.
+/// Use it to plot or integrate a ring profile when the phase does not matter.
+///
 /// Finds the intensity `|u|^2` of a Laguerre-Gauss mode at a point (no phase), total power 1.
 ///
 /// # Usage
@@ -329,6 +341,9 @@ pub fn laguerre_gauss_intensity<T: Float>(
     }
 }
 
+/// Finds the light field of a beam with a different waist and focus on each axis.
+/// Use it for the output of a diode laser or a beam after a cylindrical lens.
+///
 /// Finds the complex field of an elliptical Gaussian beam with its own waist and focus per axis.
 ///
 /// Returns `(re, im)` of the product of two one-dimensional factors, for `q` in `x`, `y`:
