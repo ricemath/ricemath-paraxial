@@ -481,7 +481,6 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       procedure Forms_A_To_M_Edges;
       procedure Forms_A_To_M_Edges is
          use type CV.U.Note_Kind;
-         use type M.U.Note_Kind;
          Grin   : constant M.U.Matrix_Output :=
            M.Grin_Medium (M.U.Measured'(0.1, 0.001), M.U.Measured'(2.0, 0.01));
          Seam   : constant M.U.Matrix_Output :=
