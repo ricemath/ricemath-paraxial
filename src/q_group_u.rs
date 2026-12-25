@@ -263,7 +263,7 @@ fn matrix_pair<T: Float>(m: RayMatrix<Measured<T>>) -> [Measured<T>; 4] {
 ///
 /// # References
 /// Same method and sources as `transform_q`.
-/// Source not complete yet: same as transform_q, which is in this list.
+/// Source not complete yet: same as `transform_q`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -298,7 +298,7 @@ pub fn transform_q_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `transform_q`.
-/// Source not complete yet: same as transform_q, which is in this list.
+/// Source not complete yet: same as `transform_q`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -340,7 +340,7 @@ pub fn transform_q_propagate<T: Float>(
 ///
 /// # References
 /// Same method and sources as `mode_overlap`.
-/// Source not complete yet: same as mode_overlap, which is in this list.
+/// Source not complete yet: same as `mode_overlap`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -373,7 +373,7 @@ pub fn mode_overlap_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `mode_overlap`.
-/// Source not complete yet: same as mode_overlap, which is in this list.
+/// Source not complete yet: same as `mode_overlap`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -488,7 +488,7 @@ pub fn round_trip_q_propagate<T: Float>(
 ///
 /// # References
 /// Same method and sources as `round_trip_gouy`.
-/// Source not complete yet: same as round_trip_gouy, which is in this list.
+/// Source not complete yet: same as `round_trip_gouy`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -520,7 +520,7 @@ pub fn round_trip_gouy_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `round_trip_gouy`.
-/// Source not complete yet: same as round_trip_gouy, which is in this list.
+/// Source not complete yet: same as `round_trip_gouy`, which is in this list.
 ///
 /// # Further reading
 ///

@@ -188,7 +188,7 @@ fn beam_radius_core<T: Float>(
 ///
 /// # References
 /// Same method and sources as `beam_radius`.
-/// Source not complete yet: same as beam_radius, which is in this list.
+/// Source not complete yet: same as `beam_radius`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -223,7 +223,7 @@ pub fn beam_radius_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `beam_radius`.
-/// Source not complete yet: same as beam_radius, which is in this list.
+/// Source not complete yet: same as `beam_radius`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -372,7 +372,7 @@ fn gouy_phase_core<T: Float>(
 ///
 /// # References
 /// Same method and sources as `gouy_phase`.
-/// Source not complete yet: same as gouy_phase, which is in this list.
+/// Source not complete yet: same as `gouy_phase`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -406,7 +406,7 @@ pub fn gouy_phase_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `gouy_phase`.
-/// Source not complete yet: same as gouy_phase, which is in this list.
+/// Source not complete yet: same as `gouy_phase`, which is in this list.
 ///
 /// # Further reading
 ///

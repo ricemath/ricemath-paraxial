@@ -706,7 +706,7 @@ pub fn real_transfer_propagate<T: Float>(
 ///
 /// # References
 /// Same method and sources as `real_refract`.
-/// Source not complete yet: same as real_refract, which is in this list.
+/// Source not complete yet: same as `real_refract`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -746,7 +746,7 @@ pub fn real_refract_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `real_refract`.
-/// Source not complete yet: same as real_refract, which is in this list.
+/// Source not complete yet: same as `real_refract`, which is in this list.
 ///
 /// # Further reading
 ///

@@ -393,7 +393,7 @@ fn cardinal_points_core<T: Float>(
 ///
 /// # References
 /// Same method and sources as `cardinal_points`.
-/// Source not complete yet: same as cardinal_points, which is in this list.
+/// Source not complete yet: same as `cardinal_points`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -438,7 +438,7 @@ pub fn cardinal_points_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `cardinal_points`.
-/// Source not complete yet: same as cardinal_points, which is in this list.
+/// Source not complete yet: same as `cardinal_points`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -519,7 +519,7 @@ fn matrix_from_cardinal_core<T: Float>(
 ///
 /// # References
 /// Same method and sources as `matrix_from_cardinal`.
-/// Source not complete yet: same as matrix_from_cardinal, which is in this list.
+/// Source not complete yet: same as `matrix_from_cardinal`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -569,7 +569,7 @@ pub fn matrix_from_cardinal_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `matrix_from_cardinal`.
-/// Source not complete yet: same as matrix_from_cardinal, which is in this list.
+/// Source not complete yet: same as `matrix_from_cardinal`, which is in this list.
 ///
 /// # Further reading
 ///

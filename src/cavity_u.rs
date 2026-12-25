@@ -259,7 +259,7 @@ fn map_spots<T: Float>(r: SpotFields<PropagatedField<T, 4>>) -> SpotFields<Field
 ///
 /// # References
 /// Same method and sources as `gouy_phase_one_pass`.
-/// Source not complete yet: same as gouy_phase_one_pass, which is in this list.
+/// Source not complete yet: same as `gouy_phase_one_pass`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -295,7 +295,7 @@ pub fn gouy_phase_one_pass_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `gouy_phase_one_pass`.
-/// Source not complete yet: same as gouy_phase_one_pass, which is in this list.
+/// Source not complete yet: same as `gouy_phase_one_pass`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -335,7 +335,7 @@ pub fn gouy_phase_one_pass_propagate<T: Float>(
 ///
 /// # References
 /// Same method and sources as `cavity_waist`.
-/// Source not complete yet: same as cavity_waist, which is in this list.
+/// Source not complete yet: same as `cavity_waist`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -372,7 +372,7 @@ pub fn cavity_waist_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `cavity_waist`.
-/// Source not complete yet: same as cavity_waist, which is in this list.
+/// Source not complete yet: same as `cavity_waist`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -412,7 +412,7 @@ pub fn cavity_waist_propagate<T: Float>(
 ///
 /// # References
 /// Same method and sources as `mirror_spot_radii`.
-/// Source not complete yet: same as mirror_spot_radii, which is in this list.
+/// Source not complete yet: same as `mirror_spot_radii`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -449,7 +449,7 @@ pub fn mirror_spot_radii_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `mirror_spot_radii`.
-/// Source not complete yet: same as mirror_spot_radii, which is in this list.
+/// Source not complete yet: same as `mirror_spot_radii`, which is in this list.
 ///
 /// # Further reading
 ///

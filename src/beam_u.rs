@@ -191,7 +191,7 @@ fn match_core<T: Float>(
 ///
 /// # References
 /// Same method and sources as `waist_after_system`.
-/// Source not complete yet: same as waist_after_system, which is in this list.
+/// Source not complete yet: same as `waist_after_system`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -245,7 +245,7 @@ pub fn waist_after_system_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `waist_after_system`.
-/// Source not complete yet: same as waist_after_system, which is in this list.
+/// Source not complete yet: same as `waist_after_system`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -287,7 +287,7 @@ pub fn waist_after_system_propagate<T: Float>(
 ///
 /// # References
 /// Same method and sources as `mode_matching_distances`.
-/// Source not complete yet: same as mode_matching_distances, which is in this list.
+/// Source not complete yet: same as `mode_matching_distances`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -330,7 +330,7 @@ pub fn mode_matching_distances_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `mode_matching_distances`.
-/// Source not complete yet: same as mode_matching_distances, which is in this list.
+/// Source not complete yet: same as `mode_matching_distances`, which is in this list.
 ///
 /// # Further reading
 ///

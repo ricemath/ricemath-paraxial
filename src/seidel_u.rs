@@ -246,7 +246,7 @@ fn best_form_shape_core<T: Float>(
 ///
 /// # References
 /// Same method and sources as `surface_seidel`.
-/// Source not complete yet: same as surface_seidel, which is in this list.
+/// Source not complete yet: same as `surface_seidel`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -296,7 +296,7 @@ pub fn surface_seidel_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `surface_seidel`.
-/// Source not complete yet: same as surface_seidel, which is in this list.
+/// Source not complete yet: same as `surface_seidel`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -334,7 +334,7 @@ pub fn surface_seidel_propagate<T: Float>(
 ///
 /// # References
 /// Same method and sources as `stop_shift_seidel`.
-/// Source not complete yet: same as stop_shift_seidel, which is in this list.
+/// Source not complete yet: same as `stop_shift_seidel`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -375,7 +375,7 @@ pub fn stop_shift_seidel_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `stop_shift_seidel`.
-/// Source not complete yet: same as stop_shift_seidel, which is in this list.
+/// Source not complete yet: same as `stop_shift_seidel`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -413,7 +413,7 @@ pub fn stop_shift_seidel_propagate<T: Float>(
 ///
 /// # References
 /// Same method and sources as `thin_lens_seidel`.
-/// Source not complete yet: same as thin_lens_seidel, which is in this list.
+/// Source not complete yet: same as `thin_lens_seidel`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -454,7 +454,7 @@ pub fn thin_lens_seidel_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `thin_lens_seidel`.
-/// Source not complete yet: same as thin_lens_seidel, which is in this list.
+/// Source not complete yet: same as `thin_lens_seidel`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -492,7 +492,7 @@ pub fn thin_lens_seidel_propagate<T: Float>(
 ///
 /// # References
 /// Same method and sources as `best_form_shape`.
-/// Source not complete yet: same as best_form_shape, which is in this list.
+/// Source not complete yet: same as `best_form_shape`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -531,7 +531,7 @@ pub fn best_form_shape_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `best_form_shape`.
-/// Source not complete yet: same as best_form_shape, which is in this list.
+/// Source not complete yet: same as `best_form_shape`, which is in this list.
 ///
 /// # Further reading
 ///
