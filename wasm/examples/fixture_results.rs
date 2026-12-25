@@ -58,14 +58,12 @@ fn replay<T: Float>(name: &str, text: &str, writer: &mut impl Write) -> Result<u
                 .position(|n| n.to_bytes() == function_name.as_bytes())
                 .ok_or_else(|| format!("unknown function {function_name}"))?,
         )?;
-        let column = if name.contains("system_image")
-            || name.contains("grin_power")
-            || name == "modes"
-        {
-            1
-        } else {
-            2
-        };
+        let column =
+            if name.contains("system_image") || name.contains("grin_power") || name == "modes" {
+                1
+            } else {
+                2
+            };
         let args = arguments(function, &cells, column)?;
         let error_column = if name.contains("system_image") { 2 } else { 3 };
         // The mode file has no error column: every row is a valid call.
