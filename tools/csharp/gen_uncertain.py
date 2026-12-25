@@ -205,7 +205,8 @@ def readme(rows: list[Row]) -> str:
     out.append(END)
     block = "\n".join(out) + "\n\n"
     old = re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n\n"
-    return re.sub(old, "", text, flags=re.DOTALL).replace("## Release notes", block + "## Release notes", 1)
+    cleaned = re.sub(old, "", text, flags=re.DOTALL)
+    return cleaned.replace("## Release notes", block + "## Release notes", 1)
 
 
 def main() -> int:
