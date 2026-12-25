@@ -61,6 +61,34 @@ result$field
 
 An input of the wrong length or type gives a plain R error.
 
+## Uncertainty: the same calls with measured numbers
+
+A measured number is an object of a class that has the methods `nominal` and `std_dev`.
+You can take it from any uncertainty package; this package imports none.
+Pass it to the function of the same name, in the same input order, in place of a number.
+The next example shows the plain call and the measured call side by side.
+The name `meas` stands for the constructor of your uncertainty package.
+
+```r
+library(ricemath.paraxial)
+plain <- thin_lens(0.1)
+measured <- thin_lens(meas(0.1, 0.001))
+identical(unname(plain["c"]), nominal(measured$c))
+round(std_dev(measured$c), 1)
+```
+
+Output:
+
+```
+[1] TRUE
+[1] 0.1
+```
+
+Plain calls do not change: a call with plain numbers gives the same type and the same result bits as before.
+The measured result is a list with one measured number for each value of the plain result.
+Use one measured object in two calls and the results stay linked, so their difference has the deviation of the combined derivative.
+A failure stops with the error class `paraxial_error` and the input name. An input within two deviations of a limit gives the result and a warning.
+
 ## Values in and out
 
 Lengths use one length unit of your choice. Use the same unit for all lengths in one call.

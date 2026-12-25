@@ -35,6 +35,22 @@ static int mode_row(HMODULE dll, char **f, unsigned id) {
     if (id == 0 || id == 2 || id == 4) { ok = ok && mode_part(out, 1, strtod(f[3], NULL), bound); }
     return ok;
 }
+/* Checks one data line and updates the counters. */
+static void mode_line(HMODULE dll, char *line, unsigned *seen, unsigned *rows, unsigned *diffs) {
+    char *f[7];
+    if (!mode_split(line, f)) { ++*diffs; return; }
+    unsigned id = mode_id(f[0]);
+    char saved[96]; (void)snprintf(saved, sizeof(saved), "%s", f[0]);
+    int ok = mode_row(dll, f, id);
+    if (ok < 0) { ++*diffs; return; }
+    ++*rows; ++seen[id];
+    if (ok == 0) { if (*diffs < 10) { (void)fprintf(stderr, "Modes difference: %s\n", saved); } ++*diffs; }
+}
+static unsigned mode_missing(const unsigned *seen) {
+    unsigned missing = 0;
+    for (unsigned k = 0; k < 5; ++k) { missing += (seen[k] == 0); }
+    return missing;
+}
 static unsigned modes_replay(HMODULE dll, const char *folder) {
     char path[1024]; (void)snprintf(path, sizeof(path), "%s/../data/modes.tsv", folder);
     FILE *stream = fopen(path, "r"); if (stream == NULL) { (void)fprintf(stderr, "Missing modes file: %s\n", path); return 1; }
@@ -42,16 +58,9 @@ static unsigned modes_replay(HMODULE dll, const char *folder) {
     while (fgets(line, sizeof(line), stream) != NULL) {
         if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') { continue; }
         line[strcspn(line, "\r\n")] = 0;
-        char *f[7];
-        if (!mode_split(line, f)) { ++diffs; continue; }
-        unsigned id = mode_id(f[0]);
-        char saved[96]; (void)snprintf(saved, sizeof(saved), "%s", f[0]);
-        int ok = mode_row(dll, f, id);
-        if (ok < 0) { ++diffs; continue; }
-        ++rows; ++seen[id];
-        if (ok == 0) { if (diffs < 10) { (void)fprintf(stderr, "Modes difference: %s\n", saved); } ++diffs; }
+        mode_line(dll, line, seen, &rows, &diffs);
     }
     (void)fclose(stream);
-    for (unsigned k = 0; k < 5; ++k) { if (seen[k] == 0) { (void)fprintf(stderr, "No modes row for mode %u\n", k); ++diffs; } }
+    diffs += mode_missing(seen);
     (void)printf("XLL modes replay: %u rows, %u differences\n", rows, diffs); return diffs;
 }
