@@ -26,7 +26,8 @@ def _tool() -> object:
     spec = importlib.util.spec_from_file_location(
         "ada_uncertain_coverage", ROOT / "tools" / "ada_uncertain_coverage.py"
     )
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -35,7 +36,7 @@ def _tool() -> object:
 @pytest.fixture(scope="module")
 def tool_output() -> subprocess.CompletedProcess[str]:
     """Run the coverage tool with no --half option."""
-    return subprocess.run(  # Run a fixed repository script with no user input.
+    return subprocess.run(  # noqa: S603 - a fixed repository script, no user input
         [sys.executable, "-I", str(ROOT / "tools" / "ada_uncertain_coverage.py")],
         capture_output=True,
         text=True,
@@ -47,16 +48,34 @@ def tool_output() -> subprocess.CompletedProcess[str]:
 @pytest.fixture(scope="module")
 def ada_run() -> subprocess.CompletedProcess[str]:
     """Build and run uncertain_check once; skip without gnatmake."""
-    if shutil.which("gnatmake") is None:
+    gnatmake = shutil.which("gnatmake")
+    if gnatmake is None:
         pytest.skip("gnatmake is not installed")
     with tempfile.TemporaryDirectory() as tmp:
-        build = subprocess.run(  # Build the fixed Ada check program.
-            ["gnatmake", "-q", "-gnat2022", "-gnata", "-ffp-contract=off", "-O1", "-D", tmp,
-             "-aIada/src", "-aIada/tests", "-o", f"{tmp}/uc", "ada/tests/uncertain_check.adb"],
-            cwd=ROOT, capture_output=True, text=True, check=False, timeout=100,
+        build = subprocess.run(  # noqa: S603 - fixed Ada build command
+            [
+                gnatmake,
+                "-q",
+                "-gnat2022",
+                "-gnata",
+                "-ffp-contract=off",
+                "-O1",
+                "-D",
+                tmp,
+                "-aIada/src",
+                "-aIada/tests",
+                "-o",
+                f"{tmp}/uc",
+                "ada/tests/uncertain_check.adb",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=100,
         )
         assert build.returncode == 0, build.stdout + build.stderr
-        return subprocess.run(  # Run the program that was just built.
+        return subprocess.run(  # noqa: S603 - the program that was just built
             [f"{tmp}/uc"], cwd=ROOT, capture_output=True, text=True, check=False, timeout=50
         )
 
@@ -91,12 +110,12 @@ def step_then_names(tool_output: subprocess.CompletedProcess[str]) -> None:
 @then("the value and the uncertainty agree with the reference")
 @then("the signature, the result bits and the errors are the same as before the change")
 def step_then_ada(ada_run: subprocess.CompletedProcess[str]) -> None:
-    """The Ada check ends with its success line."""
+    """Check that the Ada check ends with its success line."""
     assert ada_run.returncode == 0, ada_run.stdout
     assert "UNCERTAIN CHECK OK" in ada_run.stdout
 
 
-@then("each entry has a reason and no reason is \"not written yet\"")
+@then('each entry has a reason and no reason is "not written yet"')
 def step_then_reasons() -> None:
     """Each exception entry has a non-empty reason that is not 'not written yet'."""
     table = _tool().NO_ADA_FORM  # type: ignore[attr-defined]
