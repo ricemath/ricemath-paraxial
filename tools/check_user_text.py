@@ -18,10 +18,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Work notes in docs/*.md that no page links to. Each entry: file name and the reason.
-WORK_NOTES = {
-    "uncertainty-scope.md": "scope note for the maintainers; no page links to it",
-    "release-checklist-0.1.md": "release checklist for the maintainers; no page links to it",
-}
+# Empty: the scan of the user text finds no problem without an exemption.
+WORK_NOTES: dict[str, str] = {}
 
 CITATION_KEYS = ("source", "via", "read", "locator", "note")
 

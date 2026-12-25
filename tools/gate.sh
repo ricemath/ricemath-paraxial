@@ -70,6 +70,10 @@ step "npm workflow: a tag publishes from environment npm, a manual run is a dry 
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "user text: no plan row, no task name, no Row/task before a task name in pages, README, spec citations, src doc comments (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "retired macOS runners (macos-13, macos-14) are not named in workflows"
 # GitHub retired these runners; a workflow that names them never gets a runner.
 retired=$(grep -n -E 'macos-1[34]' .github/workflows/*.yml 2>/dev/null || true)
