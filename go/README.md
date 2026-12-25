@@ -252,6 +252,8 @@ Each name in the table links to its section.
 | [`ModeMatchingDistancesPropagate`](#modematchingdistancespropagate) | Gives the lens distances for mode matching of `ModeMatchingDistances` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 | [`PartialDispersionU`](#partialdispersionu) | Gives the partial dispersion of `PartialDispersion` with the uncertainty of each input. |
 | [`PartialDispersionPropagate`](#partialdispersionpropagate) | Gives the partial dispersion of `PartialDispersion` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`RealRefractU`](#realrefractu) | Gives the refracted real ray of `RealRefract` with the uncertainty of each input. |
+| [`RealRefractPropagate`](#realrefractpropagate) | Gives the refracted real ray of `RealRefract` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 | [`WaistAfterSystemU`](#waistaftersystemu) | Gives the output waist of `WaistAfterSystem` with the uncertainty of each input. |
 | [`WaistAfterSystemPropagate`](#waistaftersystempropagate) | Gives the output waist of `WaistAfterSystem` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 | [`TransformQU`](#transformqu) | Gives the new q of `TransformQ` with the uncertainty of each input. |
@@ -5344,6 +5346,72 @@ fmt.Printf("%.6g %.6g\n", r.Radius.Value, r.Radius.StdDev)
 
 ```text
 0.333781 0.00248783
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `RealRefractU`
+
+**In plain words:** The uncertain form of [`real_refract`](#real_refract); it gives the refracted real ray and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func RealRefractU[T Float](curvature, indexBefore, indexAfter Measured[T], ray MeasuredRay[T]) (RayResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| curvature | `Measured`-type | as `RealRefract` | a measured curvature, two indices and a ray, each part with a standard deviation | As `RealRefract`. |
+
+**Result:** `RayResult[T]`, then an `error`. Each value is the result of `RealRefract`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `RealRefract` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite, or when the matrix B or the denominator of the q law is within 2 standard deviations of 0. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.RealRefractU(paraxial.Measured[float64]{Value: 0.5, StdDev: 0.01}, paraxial.Measured[float64]{Value: 1, StdDev: 0}, paraxial.Measured[float64]{Value: 1.5, StdDev: 0}, paraxial.MeasuredRay[float64]{Height: paraxial.Measured[float64]{Value: 0.3, StdDev: 0}, Slope: paraxial.Measured[float64]{Value: 0.1, StdDev: 0}})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Slope.Value, r.Slope.StdDev)
+```
+
+```text
+0.0148799 0.00106421
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `RealRefractPropagate`
+
+**In plain words:** The uncertain form of [`real_refract`](#real_refract); it gives the refracted real ray with the full gradient and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func RealRefractPropagate[T Float](values, stdDevs []T, corr [][]T) (RayResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `RealRefract` | the nominal inputs, in plain-call order (curvature, index before, index after, height, slope) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `RayResult[T]`, then an `error`. Each value is the result of `RealRefract`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `RealRefract` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite, or when the matrix B or the denominator of the q law is within 2 standard deviations of 0. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.RealRefractPropagate([]float64{0.5, 1, 1.5, 0.3, 0.1}, []float64{0.01, 0, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Slope.Value, r.Slope.StdDev)
+```
+
+```text
+0.0148799 0.00106421
 ```
 
 **Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.

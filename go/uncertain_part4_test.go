@@ -154,3 +154,45 @@ func TestPart4WaistAfterSystem(t *testing.T) {
 		t.Fatalf("plain error: %v", err)
 	}
 }
+
+func TestPart4RealRefract(t *testing.T) {
+	x := []float64{0.5, 1, 1.5, 0.3, 0.1}
+	r, err := RealRefractPropagate(x, make([]float64, 5), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkOutputs(t, "real_refract", x, []Result[float64]{r.Height, r.Slope}, func(v []float64) []float64 {
+		o, _ := RealRefract(v[0], v[1], v[2], Ray[float64]{Height: v[3], Slope: v[4]})
+		return []float64{o.Height, o.Slope}
+	})
+	// correlated: both indices linked.
+	sd := []float64{0, 0.01, 0.01, 0, 0}
+	corr := [][]float64{{1, 0, 0, 0, 0}, {0, 1, 0.6, 0, 0}, {0, 0.6, 1, 0, 0}, {0, 0, 0, 1, 0}, {0, 0, 0, 0, 1}}
+	c, err := RealRefractPropagate(x, sd, corr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := c.Slope.Gradient
+	v := g[1]*g[1]*sd[1]*sd[1] + g[2]*g[2]*sd[2]*sd[2] + 2*0.6*g[1]*g[2]*sd[1]*sd[2]
+	if math.Abs(c.Slope.StdDev*c.Slope.StdDev-v) > 1e-9*v {
+		t.Fatalf("variance %v against %v", c.Slope.StdDev*c.Slope.StdDev, v)
+	}
+	// near limit: index within 2 sigma of 0.
+	w, err := RealRefractPropagate(x, []float64{0, 0.6, 0, 0, 0}, nil)
+	if err != nil || w.Slope.Warning == nil || w.Slope.Warning.Kind != NearLimit {
+		t.Fatalf("no near_limit: %+v %v", w.Slope.Warning, err)
+	}
+	// the plain error is kept: total internal reflection.
+	var nv *NoValueError
+	if _, err := RealRefractPropagate([]float64{0, 1.5, 1, 0, 1}, make([]float64, 5), nil); !errors.As(err, &nv) {
+		t.Fatalf("plain error: %v", err)
+	}
+	// U form has the same bits as the plain call.
+	u, err := RealRefractU(Measured[float64]{Value: 0.5}, Measured[float64]{Value: 1}, Measured[float64]{Value: 1.5}, MeasuredRay[float64]{Height: Measured[float64]{Value: 0.3}, Slope: Measured[float64]{Value: 0.1}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Float64bits(u.Slope.Value) != math.Float64bits(r.Slope.Value) {
+		t.Fatal("U bits differ")
+	}
+}

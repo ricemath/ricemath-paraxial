@@ -262,3 +262,47 @@ func WaistAfterSystemU[T Float](m MeasuredMatrix[T], waistRadius, waistPosition,
 func WaistAfterSystemPropagate[T Float](values, stdDevs []T, corr [][]T) (WaistResult[T], error) {
 	return waistAfterSystemCore(values, stdDevs, corr, true)
 }
+
+var specRealRefract = spec{
+	names:    []string{"curvature", "index_before", "index_after", "height", "slope"},
+	positive: []bool{false, true, true, false, false}, edge: make([]float64, 5),
+}
+
+func realRefractCore[T Float](x, s []T, r [][]T, full bool) (RayResult[T], error) {
+	return rayOut(runMany(specRealRefract, x, s, r, full,
+		func() ([]T, error) {
+			return plainRay(RealRefract(x[0], x[1], x[2], Ray[T]{Height: x[3], Slope: x[4]}))
+		},
+		func(v, _ []float64) [][]float64 {
+			i := dualInputs(v)
+			c, n1, n2, y, t := i[0], i[1], i[2], i[3], i[4]
+			one := dualConst(1, 5)
+			m := one.div(one.add(t.mul(t)).sqrt())
+			l := t.mul(m)
+			cy := c.mul(y)
+			b := m.sub(cy.mul(l))
+			disc := b.mul(b).sub(cy.mul(cy))
+			sp := cy.mul(y).div(b.add(disc.sqrt()))
+			py, pz := y.add(sp.mul(l)), sp.mul(m)
+			ny, nz := dualConst(0, 5).sub(c.mul(py)), one.sub(c.mul(pz))
+			cosI := l.mul(ny).add(m.mul(nz))
+			sinI := l.mul(nz).sub(m.mul(ny))
+			mu := n1.div(n2)
+			k := one.sub(mu.mul(mu).mul(sinI.mul(sinI)))
+			g := n2.sub(n1).mul(n2.add(n1)).div(n2.mul(n2)).div(k.sqrt().add(mu.mul(cosI)))
+			dy, dz := mu.mul(l).add(g.mul(ny)), mu.mul(m).add(g.mul(nz))
+			slope := dy.div(dz)
+			return [][]float64{py.sub(pz.mul(slope)).g, slope.g}
+		}))
+}
+
+// RealRefractU is RealRefract with measured inputs (curvature, index before, index after, ray height, ray slope).
+func RealRefractU[T Float](curvature, indexBefore, indexAfter Measured[T], ray MeasuredRay[T]) (RayResult[T], error) {
+	x, s := splitMeasured(curvature, indexBefore, indexAfter, ray.Height, ray.Slope)
+	return realRefractCore(x, s, nil, false)
+}
+
+// RealRefractPropagate is RealRefract with slices (curvature, index before, index after, height, slope) and a correlation matrix.
+func RealRefractPropagate[T Float](values, stdDevs []T, corr [][]T) (RayResult[T], error) {
+	return realRefractCore(values, stdDevs, corr, true)
+}
