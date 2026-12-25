@@ -10,6 +10,7 @@ import argparse
 import importlib.util
 import sys
 from pathlib import Path
+from types import ModuleType
 
 # Functions that cannot have a COBOL -U form: name -> reason (see docs/uncertainty-scope.md).
 # "Not written yet" is not a reason. Empty: every C form has a COBOL -U form, and the
@@ -17,8 +18,7 @@ from pathlib import Path
 NO_COBOL_FORM: dict[str, str] = {}
 
 
-
-def _ada_tool():
+def _ada_tool() -> ModuleType:
     """Load tools/ada_uncertain_coverage.py (the shared C header reader)."""
     path = Path(__file__).resolve().parent / "ada_uncertain_coverage.py"
     spec = importlib.util.spec_from_file_location("ada_uncertain_coverage", path)

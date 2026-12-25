@@ -4,6 +4,7 @@
 import importlib.util
 import pathlib
 import shutil
+from types import ModuleType
 
 import pytest
 
@@ -14,7 +15,7 @@ given, then, when = bdd.given, bdd.then, bdd.when
 
 bdd.scenarios("features/cobol_uncertain_coverage.feature")
 
-def _tool():
+def _tool() -> ModuleType:
     """Load the coverage tool by path."""
     spec = importlib.util.spec_from_file_location("cobol_uncertain_coverage", TOOL)
     assert spec is not None and spec.loader is not None
@@ -25,7 +26,7 @@ def _tool():
 
 @pytest.fixture
 def ctx() -> dict:
-    """Shared state of one scenario."""
+    """Return the shared state of one scenario."""
     return {}
 
 
@@ -54,7 +55,8 @@ def _when_runs(ctx: dict) -> None:
 def _then_passes(ctx: dict) -> None:
     """Nothing is missing and every reason in the exempt list is real."""
     total, lacking = ctx["result"]
-    assert total and not lacking, lacking
+    assert total
+    assert not lacking, lacking
     for name, reason in _tool().NO_COBOL_FORM.items():
         assert reason.strip() and "not written yet" not in reason.lower(), name
 
