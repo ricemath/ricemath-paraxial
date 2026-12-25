@@ -10,9 +10,9 @@ import (
 	"ricemath.com/paraxial/internal/fixture"
 )
 
-// The reference file is read in place from tests/data, as the Rust test does.
+// The reference file is a copy of tests/data/modes.tsv (the gate checks the copy).
 func TestModesReplay(t *testing.T) {
-	table := must(fixture.Read("../tests/data/modes.tsv"))
+	table := must(fixture.Read("testdata/data/modes.tsv"))
 	rows := 0
 	for _, row := range append([][]string{table.Columns}, table.Rows...) {
 		a := must(fixture.Floats(row[1], ";"))
