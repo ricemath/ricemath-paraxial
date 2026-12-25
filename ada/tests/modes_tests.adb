@@ -10,7 +10,6 @@ procedure Modes_Tests with SPARK_Mode => Off is
    package T is new Real_Types (Real);
    use T;
    package M is new Ricemath_Paraxial.Modes (Real, T);
-   use type M.Scalar_Results.Result;
 
    --  Given the oracle file of the Rust test, when each row is evaluated
    --  in Long_Float, then the error is at most 256 eps times the scale.
