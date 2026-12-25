@@ -198,6 +198,36 @@ Each name in the table links to its section.
 | [`NewRay`](#newray) | Make a ray. |
 | [`NewComplex`](#newcomplex) | Make a complex number. |
 | [`NewWaist`](#newwaist) | Make a beam waist. |
+| [`AbbeNumberU`](#abbenumberu) | Gives the Abbe number of `AbbeNumber` with the uncertainty of each input. |
+| [`AbbeNumberPropagate`](#abbenumberpropagate) | Gives the Abbe number of `AbbeNumber` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`AchromatPowersU`](#achromatpowersu) | Gives the two powers of an achromatic pair of `AchromatPowers` with the uncertainty of each input. |
+| [`AchromatPowersPropagate`](#achromatpowerspropagate) | Gives the two powers of an achromatic pair of `AchromatPowers` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`AxialColourU`](#axialcolouru) | Gives the axial colour shift of `AxialColour` with the uncertainty of each input. |
+| [`AxialColourPropagate`](#axialcolourpropagate) | Gives the axial colour shift of `AxialColour` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`BestFormShapeU`](#bestformshapeu) | Gives the best form shape of a lens of `BestFormShape` with the uncertainty of each input. |
+| [`BestFormShapePropagate`](#bestformshapepropagate) | Gives the best form shape of a lens of `BestFormShape` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`CavityWaistU`](#cavitywaistu) | Gives the waist radius and position of a cavity of `CavityWaist` with the uncertainty of each input. |
+| [`CavityWaistPropagate`](#cavitywaistpropagate) | Gives the waist radius and position of a cavity of `CavityWaist` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`CurvedInterfaceU`](#curvedinterfaceu) | Gives the ray matrix of a curved interface of `CurvedInterface` with the uncertainty of each input. |
+| [`CurvedInterfacePropagate`](#curvedinterfacepropagate) | Gives the ray matrix of a curved interface of `CurvedInterface` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`CurvedMirrorU`](#curvedmirroru) | Gives the ray matrix of a curved mirror of `CurvedMirror` with the uncertainty of each input. |
+| [`CurvedMirrorPropagate`](#curvedmirrorpropagate) | Gives the ray matrix of a curved mirror of `CurvedMirror` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`GParameterU`](#gparameteru) | Gives the g parameter of a mirror of `GParameter` with the uncertainty of each input. |
+| [`GParameterPropagate`](#gparameterpropagate) | Gives the g parameter of a mirror of `GParameter` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`GouyPhaseOnePassU`](#gouyphaseonepassu) | Gives the Gouy phase of one pass of `GouyPhaseOnePass` with the uncertainty of each input. |
+| [`GouyPhaseOnePassPropagate`](#gouyphaseonepasspropagate) | Gives the Gouy phase of one pass of `GouyPhaseOnePass` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`GrinMediumU`](#grinmediumu) | Gives the ray matrix of a graded index medium of `GrinMedium` with the uncertainty of each input. |
+| [`GrinMediumPropagate`](#grinmediumpropagate) | Gives the ray matrix of a graded index medium of `GrinMedium` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`ComposeU`](#composeu) | Gives the product of two ray matrices of `Compose` with the uncertainty of each input. |
+| [`ComposePropagate`](#composepropagate) | Gives the product of two ray matrices of `Compose` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`DeterminantU`](#determinantu) | Gives the determinant of a ray matrix of `Determinant` with the uncertainty of each input. |
+| [`DeterminantPropagate`](#determinantpropagate) | Gives the determinant of a ray matrix of `Determinant` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`MirrorSpotRadiiU`](#mirrorspotradiiu) | Gives the spot radii on the two mirrors of `MirrorSpotRadii` with the uncertainty of each input. |
+| [`MirrorSpotRadiiPropagate`](#mirrorspotradiipropagate) | Gives the spot radii on the two mirrors of `MirrorSpotRadii` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`ModeMatchingDistancesU`](#modematchingdistancesu) | Gives the lens distances for mode matching of `ModeMatchingDistances` with the uncertainty of each input. |
+| [`ModeMatchingDistancesPropagate`](#modematchingdistancespropagate) | Gives the lens distances for mode matching of `ModeMatchingDistances` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`PartialDispersionU`](#partialdispersionu) | Gives the partial dispersion of `PartialDispersion` with the uncertainty of each input. |
+| [`PartialDispersionPropagate`](#partialdispersionpropagate) | Gives the partial dispersion of `PartialDispersion` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 
 Words to know:
 
@@ -2923,6 +2953,1086 @@ fmt.Println(r[0])
 ```
 
 **Method:** The function takes the largest standard deviation of the side combinations and adds the step.
+
+### `AbbeNumberU`
+
+**In plain words:** The uncertain form of `AbbeNumber`; it gives the Abbe number and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func AbbeNumberU[T Float](indexD, indexF, indexC Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `indexD` | `Measured[T]` | none | index at the d line | Same as `AbbeNumber`. |
+| `indexF` | `Measured[T]` | none | index at the F line | Same as `AbbeNumber`. |
+| `indexC` | `Measured[T]` | none | index at the C line | Same as `AbbeNumber`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `AbbeNumber`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `AbbeNumber` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.AbbeNumberU(paraxial.Measured[float64]{Value: 1.5168, StdDev: 0.0001}, paraxial.Measured[float64]{Value: 1.5224, StdDev: 0}, paraxial.Measured[float64]{Value: 1.5143, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+63.8025 0.0123457
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `AbbeNumberPropagate`
+
+**In plain words:** The uncertain form of `AbbeNumber`; it gives the Abbe number, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func AbbeNumberPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `AbbeNumber` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `AbbeNumber`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `AbbeNumber` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.AbbeNumberPropagate([]float64{1.5168, 1.5224, 1.5143}, []float64{0.0001, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+63.8025 0.0123457
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `AchromatPowersU`
+
+**In plain words:** The uncertain form of `AchromatPowers`; it gives the two powers of an achromatic pair and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func AchromatPowersU[T Float](power, abbe1, abbe2 Measured[T]) (AchromatResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `power` | `Measured[T]` | none | total power | Same as `AchromatPowers`. |
+| `abbe1` | `Measured[T]` | none | Abbe number of lens 1 | Same as `AchromatPowers`. |
+| `abbe2` | `Measured[T]` | none | Abbe number of lens 2 | Same as `AchromatPowers`. |
+
+**Result:** `AchromatResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `AchromatPowers`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `AchromatPowers` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.AchromatPowersU(paraxial.Measured[float64]{Value: 10.0, StdDev: 0.1}, paraxial.Measured[float64]{Value: 64.0, StdDev: 0}, paraxial.Measured[float64]{Value: 36.0, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("Power1 %.6g %.6g\n", r.Power1.Value, r.Power1.StdDev)
+fmt.Printf("Power2 %.6g %.6g\n", r.Power2.Value, r.Power2.StdDev)
+```
+
+```text
+Power1 22.8571 0.228571
+Power2 -12.8571 0.128571
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `AchromatPowersPropagate`
+
+**In plain words:** The uncertain form of `AchromatPowers`; it gives the two powers of an achromatic pair, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func AchromatPowersPropagate[T Float](values, stdDevs []T, corr [][]T) (AchromatResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `AchromatPowers` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `AchromatResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `AchromatPowers`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `AchromatPowers` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.AchromatPowersPropagate([]float64{10.0, 64.0, 36.0}, []float64{0.1, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("Power1 %.6g %.6g\n", r.Power1.Value, r.Power1.StdDev)
+fmt.Printf("Power2 %.6g %.6g\n", r.Power2.Value, r.Power2.StdDev)
+```
+
+```text
+Power1 22.8571 0.228571
+Power2 -12.8571 0.128571
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `AxialColourU`
+
+**In plain words:** The uncertain form of `AxialColour`; it gives the axial colour shift and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func AxialColourU[T Float](focalLength, abbe Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `focalLength` | `Measured[T]` | none | focal length | Same as `AxialColour`. |
+| `abbe` | `Measured[T]` | none | Abbe number | Same as `AxialColour`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `AxialColour`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `AxialColour` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.AxialColourU(paraxial.Measured[float64]{Value: 0.1, StdDev: 0.001}, paraxial.Measured[float64]{Value: 64.0, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.0015625 1.5625e-05
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `AxialColourPropagate`
+
+**In plain words:** The uncertain form of `AxialColour`; it gives the axial colour shift, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func AxialColourPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `AxialColour` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `AxialColour`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `AxialColour` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.AxialColourPropagate([]float64{0.1, 64.0}, []float64{0.001, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.0015625 1.5625e-05
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `BestFormShapeU`
+
+**In plain words:** The uncertain form of `BestFormShape`; it gives the best form shape of a lens and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func BestFormShapeU[T Float](lensIndex, position Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lensIndex` | `Measured[T]` | none | lens index | Same as `BestFormShape`. |
+| `position` | `Measured[T]` | none | position factor | Same as `BestFormShape`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `BestFormShape`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `BestFormShape` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.BestFormShapeU(paraxial.Measured[float64]{Value: 1.5, StdDev: 0.01}, paraxial.Measured[float64]{Value: 0.0, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+-0 0
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `BestFormShapePropagate`
+
+**In plain words:** The uncertain form of `BestFormShape`; it gives the best form shape of a lens, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func BestFormShapePropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `BestFormShape` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `BestFormShape`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `BestFormShape` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.BestFormShapePropagate([]float64{1.5, 0.0}, []float64{0.01, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+-0 0
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `CavityWaistU`
+
+**In plain words:** The uncertain form of `CavityWaist`; it gives the waist radius and position of a cavity and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func CavityWaistU[T Float](length, curvature1, curvature2, wavelength Measured[T]) (CavityWaistResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `Measured[T]` | none | cavity length | Same as `CavityWaist`. |
+| `curvature1` | `Measured[T]` | none | curvature of mirror 1 | Same as `CavityWaist`. |
+| `curvature2` | `Measured[T]` | none | curvature of mirror 2 | Same as `CavityWaist`. |
+| `wavelength` | `Measured[T]` | none | vacuum wavelength | Same as `CavityWaist`. |
+
+**Result:** `CavityWaistResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `CavityWaist`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `CavityWaist` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.CavityWaistU(paraxial.Measured[float64]{Value: 0.5, StdDev: 0.001}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0}, paraxial.Measured[float64]{Value: 1.064e-06, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("Radius %.6g %.6g\n", r.Radius.Value, r.Radius.StdDev)
+fmt.Printf("Position %.6g %.6g\n", r.Position.Value, r.Position.StdDev)
+```
+
+```text
+Radius 0.000382954 1.27651e-07
+Position 0.25 0.0005
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `CavityWaistPropagate`
+
+**In plain words:** The uncertain form of `CavityWaist`; it gives the waist radius and position of a cavity, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func CavityWaistPropagate[T Float](values, stdDevs []T, corr [][]T) (CavityWaistResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `CavityWaist` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `CavityWaistResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `CavityWaist`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `CavityWaist` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.CavityWaistPropagate([]float64{0.5, 1.0, 1.0, 1.064e-06}, []float64{0.001, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("Radius %.6g %.6g\n", r.Radius.Value, r.Radius.StdDev)
+fmt.Printf("Position %.6g %.6g\n", r.Position.Value, r.Position.StdDev)
+```
+
+```text
+Radius 0.000382954 1.27651e-07
+Position 0.25 0.0005
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `CurvedInterfaceU`
+
+**In plain words:** The uncertain form of `CurvedInterface`; it gives the ray matrix of a curved interface and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func CurvedInterfaceU[T Float](curvature, indexBefore, indexAfter Measured[T]) (MatrixResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `curvature` | `Measured[T]` | none | surface curvature | Same as `CurvedInterface`. |
+| `indexBefore` | `Measured[T]` | none | index before | Same as `CurvedInterface`. |
+| `indexAfter` | `Measured[T]` | none | index after | Same as `CurvedInterface`. |
+
+**Result:** `MatrixResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `CurvedInterface`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `CurvedInterface` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.CurvedInterfaceU(paraxial.Measured[float64]{Value: 0.1, StdDev: 0.001}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0}, paraxial.Measured[float64]{Value: 1.5, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("A %.6g %.6g\n", r.A.Value, r.A.StdDev)
+fmt.Printf("B %.6g %.6g\n", r.B.Value, r.B.StdDev)
+fmt.Printf("C %.6g %.6g\n", r.C.Value, r.C.StdDev)
+fmt.Printf("D %.6g %.6g\n", r.D.Value, r.D.StdDev)
+```
+
+```text
+A 1 0
+B 0 0
+C -0.0333333 0.000333333
+D 0.666667 0
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `CurvedInterfacePropagate`
+
+**In plain words:** The uncertain form of `CurvedInterface`; it gives the ray matrix of a curved interface, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func CurvedInterfacePropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `CurvedInterface` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `MatrixResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `CurvedInterface`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `CurvedInterface` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.CurvedInterfacePropagate([]float64{0.1, 1.0, 1.5}, []float64{0.001, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("A %.6g %.6g\n", r.A.Value, r.A.StdDev)
+fmt.Printf("B %.6g %.6g\n", r.B.Value, r.B.StdDev)
+fmt.Printf("C %.6g %.6g\n", r.C.Value, r.C.StdDev)
+fmt.Printf("D %.6g %.6g\n", r.D.Value, r.D.StdDev)
+```
+
+```text
+A 1 0
+B 0 0
+C -0.0333333 0.000333333
+D 0.666667 0
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `CurvedMirrorU`
+
+**In plain words:** The uncertain form of `CurvedMirror`; it gives the ray matrix of a curved mirror and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func CurvedMirrorU[T Float](curvature Measured[T]) (MatrixResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `curvature` | `Measured[T]` | none | mirror curvature | Same as `CurvedMirror`. |
+
+**Result:** `MatrixResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `CurvedMirror`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `CurvedMirror` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.CurvedMirrorU(paraxial.Measured[float64]{Value: 0.5, StdDev: 0.01})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("A %.6g %.6g\n", r.A.Value, r.A.StdDev)
+fmt.Printf("B %.6g %.6g\n", r.B.Value, r.B.StdDev)
+fmt.Printf("C %.6g %.6g\n", r.C.Value, r.C.StdDev)
+fmt.Printf("D %.6g %.6g\n", r.D.Value, r.D.StdDev)
+```
+
+```text
+A 1 0
+B 0 0
+C -1 0.02
+D 1 0
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `CurvedMirrorPropagate`
+
+**In plain words:** The uncertain form of `CurvedMirror`; it gives the ray matrix of a curved mirror, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func CurvedMirrorPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `CurvedMirror` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `MatrixResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `CurvedMirror`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `CurvedMirror` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.CurvedMirrorPropagate([]float64{0.5}, []float64{0.01}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("A %.6g %.6g\n", r.A.Value, r.A.StdDev)
+fmt.Printf("B %.6g %.6g\n", r.B.Value, r.B.StdDev)
+fmt.Printf("C %.6g %.6g\n", r.C.Value, r.C.StdDev)
+fmt.Printf("D %.6g %.6g\n", r.D.Value, r.D.StdDev)
+```
+
+```text
+A 1 0
+B 0 0
+C -1 0.02
+D 1 0
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `GParameterU`
+
+**In plain words:** The uncertain form of `GParameter`; it gives the g parameter of a mirror and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func GParameterU[T Float](length, curvature Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `Measured[T]` | none | cavity length | Same as `GParameter`. |
+| `curvature` | `Measured[T]` | none | mirror curvature | Same as `GParameter`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `GParameter`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `GParameter` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.GParameterU(paraxial.Measured[float64]{Value: 0.5, StdDev: 0.001}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.5 0.001
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `GParameterPropagate`
+
+**In plain words:** The uncertain form of `GParameter`; it gives the g parameter of a mirror, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func GParameterPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `GParameter` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `GParameter`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `GParameter` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.GParameterPropagate([]float64{0.5, 1.0}, []float64{0.001, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.5 0.001
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `GouyPhaseOnePassU`
+
+**In plain words:** The uncertain form of `GouyPhaseOnePass`; it gives the Gouy phase of one pass and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func GouyPhaseOnePassU[T Float](length, curvature1, curvature2 Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `Measured[T]` | none | cavity length | Same as `GouyPhaseOnePass`. |
+| `curvature1` | `Measured[T]` | none | curvature of mirror 1 | Same as `GouyPhaseOnePass`. |
+| `curvature2` | `Measured[T]` | none | curvature of mirror 2 | Same as `GouyPhaseOnePass`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `GouyPhaseOnePass`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `GouyPhaseOnePass` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.GouyPhaseOnePassU(paraxial.Measured[float64]{Value: 0.5, StdDev: 0.001}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+1.0472 0.0011547
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `GouyPhaseOnePassPropagate`
+
+**In plain words:** The uncertain form of `GouyPhaseOnePass`; it gives the Gouy phase of one pass, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func GouyPhaseOnePassPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `GouyPhaseOnePass` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `GouyPhaseOnePass`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `GouyPhaseOnePass` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.GouyPhaseOnePassPropagate([]float64{0.5, 1.0, 1.0}, []float64{0.001, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+1.0472 0.0011547
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `GrinMediumU`
+
+**In plain words:** The uncertain form of `GrinMedium`; it gives the ray matrix of a graded index medium and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func GrinMediumU[T Float](length, gradient Measured[T]) (MatrixResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `Measured[T]` | none | medium length | Same as `GrinMedium`. |
+| `gradient` | `Measured[T]` | none | gradient constant | Same as `GrinMedium`. |
+
+**Result:** `MatrixResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `GrinMedium`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `GrinMedium` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.GrinMediumU(paraxial.Measured[float64]{Value: 0.1, StdDev: 0.001}, paraxial.Measured[float64]{Value: 10.0, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("A %.6g %.6g\n", r.A.Value, r.A.StdDev)
+fmt.Printf("B %.6g %.6g\n", r.B.Value, r.B.StdDev)
+fmt.Printf("C %.6g %.6g\n", r.C.Value, r.C.StdDev)
+fmt.Printf("D %.6g %.6g\n", r.D.Value, r.D.StdDev)
+```
+
+```text
+A 0.540302 0.00841471
+B 0.0841471 0.000540302
+C -8.41471 0.0540302
+D 0.540302 0.00841471
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `GrinMediumPropagate`
+
+**In plain words:** The uncertain form of `GrinMedium`; it gives the ray matrix of a graded index medium, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func GrinMediumPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `GrinMedium` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `MatrixResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `GrinMedium`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `GrinMedium` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.GrinMediumPropagate([]float64{0.1, 10.0}, []float64{0.001, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("A %.6g %.6g\n", r.A.Value, r.A.StdDev)
+fmt.Printf("B %.6g %.6g\n", r.B.Value, r.B.StdDev)
+fmt.Printf("C %.6g %.6g\n", r.C.Value, r.C.StdDev)
+fmt.Printf("D %.6g %.6g\n", r.D.Value, r.D.StdDev)
+```
+
+```text
+A 0.540302 0.00841471
+B 0.0841471 0.000540302
+C -8.41471 0.0540302
+D 0.540302 0.00841471
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `ComposeU`
+
+**In plain words:** The uncertain form of `Compose`; it gives the product of two ray matrices and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func ComposeU[T Float](second, first MeasuredMatrix[T]) (MatrixResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `second` | `MeasuredMatrix[T]` | none | the second ray matrix; each entry has a value and a standard deviation | Same as `Compose`. |
+| `first` | `MeasuredMatrix[T]` | none | the first ray matrix; each entry has a value and a standard deviation | Same as `Compose`. |
+
+**Result:** `MatrixResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `Compose`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `Compose` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.ComposeU(paraxial.MeasuredMatrix[float64]{A: paraxial.Measured[float64]{Value: 1.0, StdDev: 0.01}, B: paraxial.Measured[float64]{Value: 0.5, StdDev: 0.0}, C: paraxial.Measured[float64]{Value: -0.2, StdDev: 0.0}, D: paraxial.Measured[float64]{Value: 1.1, StdDev: 0.0}}, paraxial.MeasuredMatrix[float64]{A: paraxial.Measured[float64]{Value: 1.0, StdDev: 0.01}, B: paraxial.Measured[float64]{Value: 0.5, StdDev: 0.0}, C: paraxial.Measured[float64]{Value: -0.2, StdDev: 0.0}, D: paraxial.Measured[float64]{Value: 1.1, StdDev: 0.0}})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("A %.6g %.6g\n", r.A.Value, r.A.StdDev)
+fmt.Printf("B %.6g %.6g\n", r.B.Value, r.B.StdDev)
+fmt.Printf("C %.6g %.6g\n", r.C.Value, r.C.StdDev)
+fmt.Printf("D %.6g %.6g\n", r.D.Value, r.D.StdDev)
+```
+
+```text
+A 0.9 0.0141421
+B 1.05 0.005
+C -0.42 0.002
+D 1.11 0
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `ComposePropagate`
+
+**In plain words:** The uncertain form of `Compose`; it gives the product of two ray matrices, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func ComposePropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `Compose` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `MatrixResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `Compose`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `Compose` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.ComposePropagate([]float64{1.0, 0.5, -0.2, 1.1, 1.0, 0.5, -0.2, 1.1}, []float64{0.01, 0, 0, 0, 0.01, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("A %.6g %.6g\n", r.A.Value, r.A.StdDev)
+fmt.Printf("B %.6g %.6g\n", r.B.Value, r.B.StdDev)
+fmt.Printf("C %.6g %.6g\n", r.C.Value, r.C.StdDev)
+fmt.Printf("D %.6g %.6g\n", r.D.Value, r.D.StdDev)
+```
+
+```text
+A 0.9 0.0141421
+B 1.05 0.005
+C -0.42 0.002
+D 1.11 0
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `DeterminantU`
+
+**In plain words:** The uncertain form of `Determinant`; it gives the determinant of a ray matrix and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func DeterminantU[T Float](m MeasuredMatrix[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `MeasuredMatrix[T]` | none | the ray matrix (fields A, B, C, D); each entry has a value and a standard deviation | Same as `Determinant`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `Determinant`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `Determinant` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.DeterminantU(paraxial.MeasuredMatrix[float64]{A: paraxial.Measured[float64]{Value: 1.0, StdDev: 0.01}, B: paraxial.Measured[float64]{Value: 0.5, StdDev: 0.0}, C: paraxial.Measured[float64]{Value: -0.2, StdDev: 0.0}, D: paraxial.Measured[float64]{Value: 1.1, StdDev: 0.0}})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+1.2 0.011
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `DeterminantPropagate`
+
+**In plain words:** The uncertain form of `Determinant`; it gives the determinant of a ray matrix, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func DeterminantPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `Determinant` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `Determinant`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `Determinant` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.DeterminantPropagate([]float64{1.0, 0.5, -0.2, 1.1}, []float64{0.01, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+1.2 0.011
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `MirrorSpotRadiiU`
+
+**In plain words:** The uncertain form of `MirrorSpotRadii`; it gives the spot radii on the two mirrors and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func MirrorSpotRadiiU[T Float](length, curvature1, curvature2, wavelength Measured[T]) (SpotRadiiResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `Measured[T]` | none | cavity length | Same as `MirrorSpotRadii`. |
+| `curvature1` | `Measured[T]` | none | curvature of mirror 1 | Same as `MirrorSpotRadii`. |
+| `curvature2` | `Measured[T]` | none | curvature of mirror 2 | Same as `MirrorSpotRadii`. |
+| `wavelength` | `Measured[T]` | none | vacuum wavelength | Same as `MirrorSpotRadii`. |
+
+**Result:** `SpotRadiiResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `MirrorSpotRadii`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `MirrorSpotRadii` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.MirrorSpotRadiiU(paraxial.Measured[float64]{Value: 0.5, StdDev: 0.001}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0}, paraxial.Measured[float64]{Value: 1.064e-06, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("Spot1 %.6g %.6g\n", r.Spot1.Value, r.Spot1.StdDev)
+fmt.Printf("Spot2 %.6g %.6g\n", r.Spot2.Value, r.Spot2.StdDev)
+```
+
+```text
+Spot1 0.000442197 2.94798e-07
+Spot2 0.000442197 2.94798e-07
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `MirrorSpotRadiiPropagate`
+
+**In plain words:** The uncertain form of `MirrorSpotRadii`; it gives the spot radii on the two mirrors, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func MirrorSpotRadiiPropagate[T Float](values, stdDevs []T, corr [][]T) (SpotRadiiResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `MirrorSpotRadii` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `SpotRadiiResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `MirrorSpotRadii`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `MirrorSpotRadii` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.MirrorSpotRadiiPropagate([]float64{0.5, 1.0, 1.0, 1.064e-06}, []float64{0.001, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("Spot1 %.6g %.6g\n", r.Spot1.Value, r.Spot1.StdDev)
+fmt.Printf("Spot2 %.6g %.6g\n", r.Spot2.Value, r.Spot2.StdDev)
+```
+
+```text
+Spot1 0.000442197 2.94798e-07
+Spot2 0.000442197 2.94798e-07
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `ModeMatchingDistancesU`
+
+**In plain words:** The uncertain form of `ModeMatchingDistances`; it gives the lens distances for mode matching and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func ModeMatchingDistancesU[T Float](waistIn, waistOut, focalLength, wavelength, index Measured[T]) (DistanceResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waistIn` | `Measured[T]` | none | input waist | Same as `ModeMatchingDistances`. |
+| `waistOut` | `Measured[T]` | none | output waist | Same as `ModeMatchingDistances`. |
+| `focalLength` | `Measured[T]` | none | focal length | Same as `ModeMatchingDistances`. |
+| `wavelength` | `Measured[T]` | none | vacuum wavelength | Same as `ModeMatchingDistances`. |
+| `index` | `Measured[T]` | none | index | Same as `ModeMatchingDistances`. |
+
+**Result:** `DistanceResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `ModeMatchingDistances`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `ModeMatchingDistances` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.ModeMatchingDistancesU(paraxial.Measured[float64]{Value: 0.001, StdDev: 1e-05}, paraxial.Measured[float64]{Value: 0.002, StdDev: 0}, paraxial.Measured[float64]{Value: 10.0, StdDev: 0}, paraxial.Measured[float64]{Value: 1.064e-06, StdDev: 0}, paraxial.Measured[float64]{Value: 1.0, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("DistanceIn %.6g %.6g\n", r.DistanceIn.Value, r.DistanceIn.StdDev)
+fmt.Printf("DistanceOut %.6g %.6g\n", r.DistanceOut.Value, r.DistanceOut.StdDev)
+```
+
+```text
+DistanceIn 14.0351 0.0187456
+DistanceOut 26.1404 0.247826
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `ModeMatchingDistancesPropagate`
+
+**In plain words:** The uncertain form of `ModeMatchingDistances`; it gives the lens distances for mode matching, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func ModeMatchingDistancesPropagate[T Float](values, stdDevs []T, corr [][]T) (DistanceResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `ModeMatchingDistances` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `DistanceResult[T]`, then an `error`. Each field is a `Result[T]`; its value is the result of `ModeMatchingDistances`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `ModeMatchingDistances` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.ModeMatchingDistancesPropagate([]float64{0.001, 0.002, 10.0, 1.064e-06, 1.0}, []float64{1e-05, 0, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("DistanceIn %.6g %.6g\n", r.DistanceIn.Value, r.DistanceIn.StdDev)
+fmt.Printf("DistanceOut %.6g %.6g\n", r.DistanceOut.Value, r.DistanceOut.StdDev)
+```
+
+```text
+DistanceIn 14.0351 0.0187456
+DistanceOut 26.1404 0.247826
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `PartialDispersionU`
+
+**In plain words:** The uncertain form of `PartialDispersion`; it gives the partial dispersion and its standard deviation. Use it when the inputs are measured.
+
+**Call:** `func PartialDispersionU[T Float](indexShort, indexLong, indexF, indexC Measured[T]) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `indexShort` | `Measured[T]` | none | index at the short line | Same as `PartialDispersion`. |
+| `indexLong` | `Measured[T]` | none | index at the long line | Same as `PartialDispersion`. |
+| `indexF` | `Measured[T]` | none | index at the F line | Same as `PartialDispersion`. |
+| `indexC` | `Measured[T]` | none | index at the C line | Same as `PartialDispersion`. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `PartialDispersion`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `PartialDispersion` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.PartialDispersionU(paraxial.Measured[float64]{Value: 1.5224, StdDev: 0.0001}, paraxial.Measured[float64]{Value: 1.5168, StdDev: 0}, paraxial.Measured[float64]{Value: 1.5224, StdDev: 0}, paraxial.Measured[float64]{Value: 1.5143, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.691358 0.0123457
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `PartialDispersionPropagate`
+
+**In plain words:** The uncertain form of `PartialDispersion`; it gives the partial dispersion, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func PartialDispersionPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `PartialDispersion` | the nominal inputs, in plain-call order (a matrix is a, b, c, d) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `Result[T]`, then an `error`. The value is the result of `PartialDispersion`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `PartialDispersion` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.PartialDispersionPropagate([]float64{1.5224, 1.5168, 1.5224, 1.5143}, []float64{0.0001, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
+```
+
+```text
+0.691358 0.0123457
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
 
 ## Errors
 
