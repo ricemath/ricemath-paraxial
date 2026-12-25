@@ -96,8 +96,7 @@ package Ricemath_Paraxial.Gaussian with SPARK_Mode => Off is
      (W, Lambda, N : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Output;
    function Divergence_Half_Angle_M2
-     (W, Lambda, N, M2 : U.Measured;
-      Corr             : U.Correlation := U.No_Correlation)
+     (W, Lambda, N, M2 : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Output;
    function Gouy_Phase_Hermite_Gauss
      (ZR, Z : U.Measured;

@@ -163,11 +163,13 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                           GA.Beam_Radius
                             (GA.U.Measured'(Mm (1).Value, Mm (1).Std_Dev),
                              GA.U.Measured'(Mm (2).Value, Mm (2).Std_Dev),
-                             GA.U.Measured'(Mm (3).Value, Mm (3).Std_Dev)).Gradient
+                             GA.U.Measured'(Mm (3).Value, Mm (3).Std_Dev))
+                            .Gradient
                         else
                           GA.Gouy_Phase
                             (GA.U.Measured'(Mm (1).Value, Mm (1).Std_Dev),
-                             GA.U.Measured'(Mm (2).Value, Mm (2).Std_Dev)).Gradient);
+                             GA.U.Measured'(Mm (2).Value, Mm (2).Std_Dev))
+                            .Gradient);
                   begin
                      for I in Tmp'Range loop
                         Got (I) := Tmp (I);
@@ -232,7 +234,6 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          Expect (U.Image (Q.C.Note) = "", "no note away from the limit");
       end Near_Limit;
 
-
       --  Scenarios 'Value bits equal the plain call' and 'Correlated, seam
       --  and near-limit cases' for the Gaussian forms (first half).
       procedure Gaussian_Forms;
@@ -243,37 +244,58 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          Z    : constant Real := 1.5;
          BR   : constant GA.Scalar_Results.Result := GA.Beam_Radius (W, ZR, Z);
          BU   : constant GA.U.Output :=
-           GA.Beam_Radius (GA.U.Measured'(W, 0.0), GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0));
+           GA.Beam_Radius
+             (GA.U.Measured'(W, 0.0),
+              GA.U.Measured'(ZR, 0.0),
+              GA.U.Measured'(Z, 0.0));
          GP   : constant GA.Scalar_Results.Result := GA.Gouy_Phase (ZR, Z);
-         GU   : constant GA.U.Output := GA.Gouy_Phase (GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0));
+         GU   : constant GA.U.Output :=
+           GA.Gouy_Phase (GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0));
          DP   : constant GA.Scalar_Results.Result :=
            GA.Divergence_Half_Angle (W, 6.33E-7, 1.5);
          DU   : constant GA.U.Output :=
-           GA.Divergence_Half_Angle (GA.U.Measured'(W, 0.0), GA.U.Measured'(6.33E-7, 0.0), GA.U.Measured'(1.5, 0.0));
+           GA.Divergence_Half_Angle
+             (GA.U.Measured'(W, 0.0),
+              GA.U.Measured'(6.33E-7, 0.0),
+              GA.U.Measured'(1.5, 0.0));
          MP   : constant GA.Scalar_Results.Result :=
            GA.Divergence_Half_Angle_M2 (W, 6.33E-7, 1.5, 2.0);
          MU   : constant GA.U.Output :=
            GA.Divergence_Half_Angle_M2
-             (GA.U.Measured'(W, 0.0), GA.U.Measured'(6.33E-7, 0.0), GA.U.Measured'(1.5, 0.0), GA.U.Measured'(2.0, 0.0));
+             (GA.U.Measured'(W, 0.0),
+              GA.U.Measured'(6.33E-7, 0.0),
+              GA.U.Measured'(1.5, 0.0),
+              GA.U.Measured'(2.0, 0.0));
          HP   : constant GA.Scalar_Results.Result :=
            GA.Gouy_Phase_Hermite_Gauss (ZR, Z, 2, 3);
          HU   : constant GA.U.Output :=
-           GA.Gouy_Phase_Hermite_Gauss (GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0), 2, 3);
+           GA.Gouy_Phase_Hermite_Gauss
+             (GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0), 2, 3);
          LP   : constant GA.Scalar_Results.Result :=
            GA.Gouy_Phase_Laguerre_Gauss (ZR, Z, 1, -2);
          LU   : constant GA.U.Output :=
-           GA.Gouy_Phase_Laguerre_Gauss (GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0), 1, -2);
+           GA.Gouy_Phase_Laguerre_Gauss
+             (GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0), 1, -2);
          Ind  : constant GA.U.Output :=
            GA.Gouy_Phase (GA.U.Measured'(ZR, 0.3), GA.U.Measured'(Z, 0.2));
          R    : GA.U.Correlation (1 .. 2, 1 .. 2) := [[1.0, 0.0], [0.0, 1.0]];
          Near : constant GA.U.Output :=
            GA.Divergence_Half_Angle_M2
-             (GA.U.Measured'(W, 0.0), GA.U.Measured'(6.33E-7, 0.0), GA.U.Measured'(1.5, 0.0), GA.U.Measured'(1.2, 0.2));
+             (GA.U.Measured'(W, 0.0),
+              GA.U.Measured'(6.33E-7, 0.0),
+              GA.U.Measured'(1.5, 0.0),
+              GA.U.Measured'(1.2, 0.2));
          Far  : constant GA.U.Output :=
            GA.Divergence_Half_Angle_M2
-             (GA.U.Measured'(W, 0.0), GA.U.Measured'(6.33E-7, 0.0), GA.U.Measured'(1.5, 0.0), GA.U.Measured'(2.0, 0.2));
+             (GA.U.Measured'(W, 0.0),
+              GA.U.Measured'(6.33E-7, 0.0),
+              GA.U.Measured'(1.5, 0.0),
+              GA.U.Measured'(2.0, 0.2));
          Beam : constant GA.U.Output :=
-           GA.Beam_Radius (GA.U.Measured'(W, 0.0006), GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0));
+           GA.Beam_Radius
+             (GA.U.Measured'(W, 0.0006),
+              GA.U.Measured'(ZR, 0.0),
+              GA.U.Measured'(Z, 0.0));
       begin
          Expect (BR.Value = BU.Nominal and BU.Std_Dev = 0.0, "beam_radius");
          Expect (GP.Value = GU.Nominal, "gouy_phase");
@@ -285,13 +307,15 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          R (2, 1) := 1.0;
          declare
             Cor : constant GA.U.Output :=
-              GA.Gouy_Phase (GA.U.Measured'(ZR, 0.3), GA.U.Measured'(Z, 0.2), R);
+              GA.Gouy_Phase
+                (GA.U.Measured'(ZR, 0.3), GA.U.Measured'(Z, 0.2), R);
             Gz  : constant Real := Ind.Gradient (1);
             Gw  : constant Real := Ind.Gradient (2);
             V_I : constant Real := Gz * Gz * 0.09 + Gw * Gw * 0.04;
             V_C : constant Real := V_I + 2.0 * Gz * Gw * 0.3 * 0.2;
          begin
-            Expect (Close (Ind.Std_Dev * Ind.Std_Dev, V_I), "gouy independent");
+            Expect
+              (Close (Ind.Std_Dev * Ind.Std_Dev, V_I), "gouy independent");
             Expect
               (Close (Cor.Std_Dev * Cor.Std_Dev, V_C),
                "gouy variance includes the correlation");
@@ -299,7 +323,10 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          --  Seam: z = 0 is smooth for the beam radius (zero z slope).
          declare
             S : constant GA.U.Output :=
-              GA.Beam_Radius (GA.U.Measured'(W, 0.0), GA.U.Measured'(ZR, 0.0), GA.U.Measured'(0.0, 0.1));
+              GA.Beam_Radius
+                (GA.U.Measured'(W, 0.0),
+                 GA.U.Measured'(ZR, 0.0),
+                 GA.U.Measured'(0.0, 0.1));
          begin
             Expect (S.Gradient (3) = 0.0 and S.Std_Dev = 0.0, "z=0 seam");
          end;

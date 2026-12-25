@@ -111,11 +111,8 @@ is
       end;
    end Beam_Radius;
 
-   function Gouy_Gradient
-     (ZR, Z, K : Real) return U.Real_Array;
-   function Gouy_Gradient
-     (ZR, Z, K : Real) return U.Real_Array
-   is
+   function Gouy_Gradient (ZR, Z, K : Real) return U.Real_Array;
+   function Gouy_Gradient (ZR, Z, K : Real) return U.Real_Array is
       H2 : constant Real := Z * Z + ZR * ZR;
    begin
       return [-K * Z / H2, K * ZR / H2];
@@ -198,8 +195,7 @@ is
    end Divergence_Half_Angle;
 
    function Divergence_Half_Angle_M2
-     (W, Lambda, N, M2 : U.Measured;
-      Corr             : U.Correlation := U.No_Correlation)
+     (W, Lambda, N, M2 : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Output
    is
       In_4    : constant U.Measured_Array := [W, Lambda, N, M2];
