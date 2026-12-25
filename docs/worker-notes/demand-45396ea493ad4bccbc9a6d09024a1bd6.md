@@ -8,3 +8,4 @@ Continuing: C/wasm exports exist; running gate to verify.
 - 2026-12-25T06:23:38Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-45396ea493ad4bccbc9a6d09024a1bd6.md.
 - 2026-12-25T06:24:39Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/worker-notes/demand-45396ea493ad4bccbc9a6d09024a1bd6.md.
 - 2026-12-25T06:25:40Z launcher: no commit for 60 s; 576 s elapsed. Files changed so far: docs/worker-notes/demand-45396ea493ad4bccbc9a6d09024a1bd6.md.
+Added modes.tsv rows to wasm/examples/fixture_results.rs so replay sees fns 49-53; replay passes; full gate running.
