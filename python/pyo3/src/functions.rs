@@ -295,7 +295,7 @@ mod modes {
         modes::laguerre_gauss_amplitude(p, l, r, phi, z, w, wl, n).map(|(re, im)| Complex { re, im })
     }
     /// `elliptical_gauss_amplitude` with a `Complex` result.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments, reason = "the function takes the nine numbers of the beam")]
     pub(super) fn elliptical_gauss_amplitude<T: Float>(x: T, y: T, z: T, wx: T, wy: T, zx: T, zy: T, wl: T, n: T) -> Result<Complex<T>, Error> {
         modes::elliptical_gauss_amplitude(x, y, z, wx, wy, zx, zy, wl, n).map(|(re, im)| Complex { re, im })
     }
@@ -303,10 +303,10 @@ mod modes {
 
 /// The f64 and f32 mode functions: `name, name_f32, local_function, (arguments)`.
 macro_rules! mode_functions {
-    ($($f64:ident, $f32:ident, $core:ident, ($($arg:ident),*);)*) => {
+    ($($(#[$attr:meta])* $f64:ident, $f32:ident, $core:ident, ($($arg:ident),*);)*) => {
         $(
-            mode_functions!(@one $f64, f64, $core, ($($arg),*));
-            mode_functions!(@one $f32, f32, $core, ($($arg),*));
+            mode_functions!(@one [$(#[$attr])*] $f64, f64, $core, ($($arg),*));
+            mode_functions!(@one [$(#[$attr])*] $f32, f32, $core, ($($arg),*));
         )*
         /// Add the mode functions to the module.
         fn add_modes(module: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -317,15 +317,17 @@ macro_rules! mode_functions {
             Ok(())
         }
     };
-    (@one $name:ident, $t:ty, $core:ident, ($($arg:ident),*)) => {
+    (@one [$(#[$attr:meta])*] $name:ident, $t:ty, $core:ident, ($first:ident $(, $arg:ident)*)) => {
         #[doc = concat!("Call ", stringify!($name), "; lengths share units; angles are radians.")]
         #[pyfunction]
-        #[pyo3(signature = ($($arg),*))]
-        #[allow(clippy::too_many_arguments)]
-        fn $name(py: Python<'_>, $($arg: &Bound<'_, PyAny>),*) -> PyResult<Py<PyAny>> {
+        #[pyo3(signature = ($first $(, $arg)*))]
+        $(#[$attr])*
+        fn $name($first: &Bound<'_, PyAny> $(, $arg: &Bound<'_, PyAny>)*) -> PyResult<Py<PyAny>> {
+            let py = $first.py();
+            let $first = Input::input($first)?;
             $(let $arg = Input::input($arg)?;)*
-            let result = run(py, move || modes::$core::<$t>($($arg),*));
-            finish(py, result, &[$(stringify!($arg),)* "out"])
+            let result = run(py, move || modes::$core::<$t>($first $(, $arg)*));
+            finish(py, result, &[stringify!($first), $(stringify!($arg),)* "out"])
         }
     };
 }
@@ -335,6 +337,7 @@ mode_functions! {
     hermite_gauss_intensity, hermite_gauss_intensity_f32, hermite_gauss_intensity, (l, m, x, y, z, waist_radius, wavelength, index);
     laguerre_gauss_amplitude, laguerre_gauss_amplitude_f32, laguerre_gauss_amplitude, (p, l, r, phi, z, waist_radius, wavelength, index);
     laguerre_gauss_intensity, laguerre_gauss_intensity_f32, laguerre_gauss_intensity, (p, l, r, phi, z, waist_radius, wavelength, index);
+    #[expect(clippy::too_many_arguments, reason = "the C export takes the nine numbers of the beam")]
     elliptical_gauss_amplitude, elliptical_gauss_amplitude_f32, elliptical_gauss_amplitude, (x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index);
 }
 
