@@ -10,7 +10,7 @@ Feature: The Ada uncertainty coverage tool
     When the tool runs
     Then it prints the name of that function and its exit code is not 0
 
-  Scenario: First half is complete
+  Scenario: Full list is complete
     Given the real capi/include/ and ada/
-    When the tool runs with --half first
-    Then its exit code is 0 and each function of the first half has an Ada form or a reason
+    When the tool runs on the full list
+    Then its exit code is 0 and each function has an Ada form or a reason
