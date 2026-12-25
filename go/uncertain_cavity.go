@@ -34,10 +34,12 @@ func (a dual) div(b dual) dual {
 	q := a.v / b.v
 	return a.lin(b, 1/b.v, -q/b.v, q)
 }
+
 func (a dual) sqrt() dual {
 	r := math.Sqrt(a.v)
 	return a.lin(a, 0.5/r, 0, r)
 }
+
 func (a dual) abs() dual {
 	if a.v < 0 {
 		return a.lin(a, -1, 0, -a.v)
