@@ -15,8 +15,6 @@ LATER = {
     "round_trip_q", "round_trip_gouy", "mode_matching_distances",
     "rayleigh_range_m2", "divergence_half_angle_m2", "gouy_phase_hermite_gauss",
     "gouy_phase_laguerre_gauss", "achromat_powers", "matrix_power", "system_seidel",
-    "hermite_gauss_amplitude", "hermite_gauss_intensity", "laguerre_gauss_amplitude",
-    "laguerre_gauss_intensity", "elliptical_gauss_amplitude",
 }
 
 SYSTEM_MATRIX = """function [result, err] = system_matrix(elements)
