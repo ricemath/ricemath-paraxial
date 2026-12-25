@@ -1,6 +1,7 @@
 """Generate the COBOL copybooks, cobol/tests/replay_dispatch.cob and cobol/tests/smoke.tsv
 from capi/include/ricemath_paraxial.h. Run: python3 -I cobol/tools/gen_dispatch.py (from the repository root).
-The header is the only input; the smoke inputs below are call arguments, not expected values."""
+The header is the only input; the smoke inputs below are call arguments, not expected values.
+"""
 import re
 import sys
 from pathlib import Path
@@ -189,7 +190,7 @@ for name, params in FUNCS:
 out = []
 w = out.append
 w(HDR)
-w("*> Subprogram: CALL \"RMDISPATCH\" USING name variant args count result status detail-field found.")
+w('*> Subprogram: CALL "RMDISPATCH" USING name variant args count result status detail-field found.')
 w("*> found: 1 called, 2 f32 function with a float passed by value (GnuCOBOL passes it as a double),")
 w("*> 0 unknown function, 3 unknown variant.")
 w("       IDENTIFICATION DIVISION.")
@@ -246,7 +247,7 @@ for name, f32, L, cargs, outs in calls:
     w("                 BY REFERENCE DET RETURNING LK-STATUS")
     w("              IF LK-STATUS NOT = 0")
     w("                 MOVE DET-FIELD TO LK-DETAIL-FIELD")
-    w("                 INSPECT LK-DETAIL-FIELD REPLACING ALL X\"00\" BY SPACE")
+    w('                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE')
     w("              ELSE")
     w("                 EVALUATE LK-VARIANT")
     w('                    WHEN "-"')
