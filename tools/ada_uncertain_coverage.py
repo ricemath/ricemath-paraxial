@@ -6,6 +6,7 @@ never stored. A function counts once; its _f32 form counts with its f64 form.
 (or the rest). The split uses the full list, so adding Ada code does not move it.
 Exit code 0: nothing missing. Exit code 1: a function is missing.
 """
+
 import argparse
 import re
 import sys
@@ -16,7 +17,9 @@ from pathlib import Path
 NO_ADA_FORM: dict[str, str] = {}
 
 C_FORM = re.compile(r"\brm_paraxial_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)\s*\(")
-ADA_DECL = re.compile(r"\b(?:function|procedure)\s+([A-Za-z0-9_]+)([^;]*?)(?:;|\bis\b)", re.DOTALL)
+ADA_DECL = re.compile(
+    r"\b(?:function|procedure)\s+([A-Za-z0-9_]+)([^;]*?)(?:;|\bis\b)", re.DOTALL
+)
 
 
 def c_functions(include_dir: Path) -> list[str]:
@@ -64,7 +67,9 @@ def main(argv: list[str]) -> int:
     have = ada_functions(args.ada)
     chosen = split_half(full, args.half)
     missing = [n for n in chosen if n not in have and n not in NO_ADA_FORM]
-    print(f"C functions: {len(full)}; checked: {len(chosen)}; missing in Ada: {len(missing)}")
+    print(
+        f"C functions: {len(full)}; checked: {len(chosen)}; missing in Ada: {len(missing)}"
+    )
     for name in missing:
         print("missing:", name)
     return 1 if missing else 0
