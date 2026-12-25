@@ -11,21 +11,14 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ada_uncertain_coverage import c_functions  # noqa: E402  same header scan as the Ada tool
+
 # Functions that cannot have a Go uncertain form: name -> reason.
 # "Not written yet" is not a reason. Empty: every C form has a Go form.
 NO_GO_FORM: dict[str, str] = {}
 
-C_FORM = re.compile(r"\brm_paraxial_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)\s*\(")
 BAD_REASONS = {"", "not written yet"}
-
-
-def c_functions(include_dir: Path) -> list[str]:
-    """Return the sorted names of the C functions with a _u or _propagate form."""
-    names: set[str] = set()
-    for header in sorted(include_dir.glob("*.h")):
-        text = header.read_text(encoding="utf-8")
-        names.update(match.group(1) for match in C_FORM.finditer(text))
-    return sorted(names)
 
 
 def camel(name: str) -> str:

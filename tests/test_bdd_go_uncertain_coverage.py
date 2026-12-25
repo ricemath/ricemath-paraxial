@@ -27,6 +27,7 @@ def run(*args: str) -> subprocess.CompletedProcess[str]:
 def load():
     """Import the tool module by path."""
     spec = importlib.util.spec_from_file_location("go_uncertain_coverage", TOOL)
+    assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -121,3 +122,8 @@ def then_gate(ctx: dict) -> None:
     assert "tools/go_uncertain_coverage.py" in ctx["gate"]
     assert "GATE GREEN" in ctx["gate"].strip().splitlines()[-1]
     assert "Go uncertainty coverage" in ctx["log"]
+
+
+# Step functions are used by pytest-bdd through the decorators above.
+STEPS = (given_real, when_runs, then_ok, given_copy, when_runs_copy, then_named, given_reasons,
+         when_checked, then_bad, given_files, when_read, then_gate)
