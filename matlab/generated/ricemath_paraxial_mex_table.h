@@ -1285,8 +1285,8 @@ static int32_t measured_best_form_shape(const double *values, const double *std_
     return status;
 }
 static int32_t call_hermite_gauss_amplitude(const double *input, double *output, rm_paraxial_error_detail *detail) {
-    const uint32_t l = {input[0]};
-    const uint32_t m = {input[1]};
+    const uint32_t l = (uint32_t)input[0];
+    const uint32_t m = (uint32_t)input[1];
     const double x = input[2];
     const double y = input[3];
     const double z = input[4];
@@ -1294,7 +1294,7 @@ static int32_t call_hermite_gauss_amplitude(const double *input, double *output,
     const double wavelength = input[6];
     const double index = input[7];
     rm_paraxial_complex out;
-    const int32_t status = rm_paraxial_hermite_gauss_amplitude(&l, &m, x, y, z, waist_radius, wavelength, index, &out, detail);
+    const int32_t status = rm_paraxial_hermite_gauss_amplitude(l, m, x, y, z, waist_radius, wavelength, index, &out, detail);
     if (status == 0) {
         output[0] = out.re;
         output[1] = out.im;
@@ -1302,8 +1302,8 @@ static int32_t call_hermite_gauss_amplitude(const double *input, double *output,
     return status;
 }
 static int32_t call_hermite_gauss_amplitude_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
-    const uint32_t_f32 l = {(float)input[0]};
-    const uint32_t_f32 m = {(float)input[1]};
+    const uint32_t l = (uint32_t)input[0];
+    const uint32_t m = (uint32_t)input[1];
     const float x = (float)input[2];
     const float y = (float)input[3];
     const float z = (float)input[4];
@@ -1311,7 +1311,7 @@ static int32_t call_hermite_gauss_amplitude_f32(const double *input, double *out
     const float wavelength = (float)input[6];
     const float index = (float)input[7];
     rm_paraxial_complex_f32 out;
-    const int32_t status = rm_paraxial_hermite_gauss_amplitude_f32(&l, &m, x, y, z, waist_radius, wavelength, index, &out, detail);
+    const int32_t status = rm_paraxial_hermite_gauss_amplitude_f32(l, m, x, y, z, waist_radius, wavelength, index, &out, detail);
     if (status == 0) {
         output[0] = (double)out.re;
         output[1] = (double)out.im;
@@ -1319,8 +1319,8 @@ static int32_t call_hermite_gauss_amplitude_f32(const double *input, double *out
     return status;
 }
 static int32_t call_hermite_gauss_intensity(const double *input, double *output, rm_paraxial_error_detail *detail) {
-    const uint32_t l = {input[0]};
-    const uint32_t m = {input[1]};
+    const uint32_t l = (uint32_t)input[0];
+    const uint32_t m = (uint32_t)input[1];
     const double x = input[2];
     const double y = input[3];
     const double z = input[4];
@@ -1328,15 +1328,15 @@ static int32_t call_hermite_gauss_intensity(const double *input, double *output,
     const double wavelength = input[6];
     const double index = input[7];
     double out;
-    const int32_t status = rm_paraxial_hermite_gauss_intensity(&l, &m, x, y, z, waist_radius, wavelength, index, &out, detail);
+    const int32_t status = rm_paraxial_hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index, &out, detail);
     if (status == 0) {
         output[0] = out;
     }
     return status;
 }
 static int32_t call_hermite_gauss_intensity_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
-    const uint32_t_f32 l = {(float)input[0]};
-    const uint32_t_f32 m = {(float)input[1]};
+    const uint32_t l = (uint32_t)input[0];
+    const uint32_t m = (uint32_t)input[1];
     const float x = (float)input[2];
     const float y = (float)input[3];
     const float z = (float)input[4];
@@ -1344,15 +1344,15 @@ static int32_t call_hermite_gauss_intensity_f32(const double *input, double *out
     const float wavelength = (float)input[6];
     const float index = (float)input[7];
     float out;
-    const int32_t status = rm_paraxial_hermite_gauss_intensity_f32(&l, &m, x, y, z, waist_radius, wavelength, index, &out, detail);
+    const int32_t status = rm_paraxial_hermite_gauss_intensity_f32(l, m, x, y, z, waist_radius, wavelength, index, &out, detail);
     if (status == 0) {
         output[0] = (double)out;
     }
     return status;
 }
 static int32_t call_laguerre_gauss_amplitude(const double *input, double *output, rm_paraxial_error_detail *detail) {
-    const uint32_t p = {input[0]};
-    const int32_t l = {input[1]};
+    const uint32_t p = (uint32_t)input[0];
+    const int32_t l = (int32_t)input[1];
     const double r = input[2];
     const double phi = input[3];
     const double z = input[4];
@@ -1360,7 +1360,7 @@ static int32_t call_laguerre_gauss_amplitude(const double *input, double *output
     const double wavelength = input[6];
     const double index = input[7];
     rm_paraxial_complex out;
-    const int32_t status = rm_paraxial_laguerre_gauss_amplitude(&p, &l, r, phi, z, waist_radius, wavelength, index, &out, detail);
+    const int32_t status = rm_paraxial_laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index, &out, detail);
     if (status == 0) {
         output[0] = out.re;
         output[1] = out.im;
@@ -1368,8 +1368,8 @@ static int32_t call_laguerre_gauss_amplitude(const double *input, double *output
     return status;
 }
 static int32_t call_laguerre_gauss_amplitude_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
-    const uint32_t_f32 p = {(float)input[0]};
-    const int32_t_f32 l = {(float)input[1]};
+    const uint32_t p = (uint32_t)input[0];
+    const int32_t l = (int32_t)input[1];
     const float r = (float)input[2];
     const float phi = (float)input[3];
     const float z = (float)input[4];
@@ -1377,7 +1377,7 @@ static int32_t call_laguerre_gauss_amplitude_f32(const double *input, double *ou
     const float wavelength = (float)input[6];
     const float index = (float)input[7];
     rm_paraxial_complex_f32 out;
-    const int32_t status = rm_paraxial_laguerre_gauss_amplitude_f32(&p, &l, r, phi, z, waist_radius, wavelength, index, &out, detail);
+    const int32_t status = rm_paraxial_laguerre_gauss_amplitude_f32(p, l, r, phi, z, waist_radius, wavelength, index, &out, detail);
     if (status == 0) {
         output[0] = (double)out.re;
         output[1] = (double)out.im;
@@ -1385,8 +1385,8 @@ static int32_t call_laguerre_gauss_amplitude_f32(const double *input, double *ou
     return status;
 }
 static int32_t call_laguerre_gauss_intensity(const double *input, double *output, rm_paraxial_error_detail *detail) {
-    const uint32_t p = {input[0]};
-    const int32_t l = {input[1]};
+    const uint32_t p = (uint32_t)input[0];
+    const int32_t l = (int32_t)input[1];
     const double r = input[2];
     const double phi = input[3];
     const double z = input[4];
@@ -1394,15 +1394,15 @@ static int32_t call_laguerre_gauss_intensity(const double *input, double *output
     const double wavelength = input[6];
     const double index = input[7];
     double out;
-    const int32_t status = rm_paraxial_laguerre_gauss_intensity(&p, &l, r, phi, z, waist_radius, wavelength, index, &out, detail);
+    const int32_t status = rm_paraxial_laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index, &out, detail);
     if (status == 0) {
         output[0] = out;
     }
     return status;
 }
 static int32_t call_laguerre_gauss_intensity_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
-    const uint32_t_f32 p = {(float)input[0]};
-    const int32_t_f32 l = {(float)input[1]};
+    const uint32_t p = (uint32_t)input[0];
+    const int32_t l = (int32_t)input[1];
     const float r = (float)input[2];
     const float phi = (float)input[3];
     const float z = (float)input[4];
@@ -1410,7 +1410,7 @@ static int32_t call_laguerre_gauss_intensity_f32(const double *input, double *ou
     const float wavelength = (float)input[6];
     const float index = (float)input[7];
     float out;
-    const int32_t status = rm_paraxial_laguerre_gauss_intensity_f32(&p, &l, r, phi, z, waist_radius, wavelength, index, &out, detail);
+    const int32_t status = rm_paraxial_laguerre_gauss_intensity_f32(p, l, r, phi, z, waist_radius, wavelength, index, &out, detail);
     if (status == 0) {
         output[0] = (double)out;
     }

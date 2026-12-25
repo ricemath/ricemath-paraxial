@@ -90,10 +90,14 @@ def adapter(
         base = t.removeprefix("const ")
         size = len(fields(t)) or 1
         values = [f"{'(float)' if suffix else ''}input[{offset + j}]" for j in range(size)]
-        ctype = scalar if base == "double" else base + suffix
-        value = values[0] if base == "double" else "{" + ", ".join(values) + "}"
+        whole = base in ("uint32_t", "int32_t")
+        ctype = base if whole else scalar if base == "double" else base + suffix
+        if whole:
+            value = f"({base})input[{offset}]"
+        else:
+            value = values[0] if base == "double" else "{" + ", ".join(values) + "}"
         lines.append(f"    const {ctype} {n} = {value};")
-        calls.append(n if base == "double" else "&" + n)
+        calls.append(n if base == "double" or whole else "&" + n)
         offset += size
     for t, n in outputs:
         lines.append(f"    {scalar if t == 'double' else t + suffix} {n};")
