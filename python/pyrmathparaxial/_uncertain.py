@@ -27,10 +27,20 @@ RESULT_TYPES = {
 }
 
 
-class MeasuredTuple(tuple):
-    """Results of a function with several outputs; ``unavailable`` maps an index to its reason."""
-
-    unavailable: dict[int, str]
+# A tuple subclass cannot hold a non-empty ``__slots__``, and the instance needs an
+# ``unavailable`` attribute: the type is made here, with an instance dict, not by a class statement.
+MeasuredTuple = type(
+    "MeasuredTuple",
+    (tuple,),
+    {
+        "__doc__": (
+            "Results of a function with several outputs; ``unavailable`` maps an index to its"
+            " reason."
+        ),
+        "__module__": __name__,
+        "__annotations__": {"unavailable": "dict[int, str]"},
+    },
+)
 
 
 def is_measured(value: object) -> bool:
