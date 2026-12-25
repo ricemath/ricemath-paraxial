@@ -139,7 +139,7 @@ function args = make_args(name, values)
             groups = {matrix, matrix};
         case 'trace_ray'
             groups = {matrix, ray};
-        case {'determinant', 'cardinal_points'}
+        case {'determinant', 'cardinal_points', 'matrix_power'}
             groups = {matrix};
         case 'transform_q'
             groups = {matrix, {'re', 'im'}};
