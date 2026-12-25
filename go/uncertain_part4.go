@@ -31,7 +31,7 @@ var (
 		positive: []bool{false, true, false, true}, edge: make([]float64, 4),
 	}
 	specRoundTrip = spec{
-		names:    []string{"m.a", "m.b", "m.c", "m.d"},
+		names:    []string{"a", "b", "c", "d"},
 		positive: make([]bool, 4), edge: make([]float64, 4),
 		pole: func(v []float64) (float64, []float64) { return v[1], []float64{0, 1, 0, 0} },
 	}
@@ -112,7 +112,7 @@ func warnStabilityEdge[T Float](res []Result[T], x, s []T, corr [][]T) {
 	if sig > 0 && math.Abs(t)+2*sig >= 1 {
 		for k := range res {
 			if res[k].Warning == nil {
-				res[k].Warning = &Warning{Kind: NearLimit, Input: "m.a"}
+				res[k].Warning = &Warning{Kind: NearLimit, Input: "a"}
 			}
 		}
 	}

@@ -80,7 +80,7 @@ func TestPart4CorrelatedSeamNearLimitAndErrors(t *testing.T) {
 		t.Fatalf("seam: %v", err)
 	}
 	// transform_q pole: Cq+D within 2 sigma of 0.
-	if _, err := TransformQPropagate([]float64{1, 0, 1, 0.1, 0, 1}, []float64{0, 0, 0.5, 0, 0, 0}, nil); !errors.As(err, &un) {
+	if _, err := TransformQPropagate([]float64{1, 0, 1, 0.1, 0, 0.3}, []float64{0, 0, 0.5, 0, 0, 0}, nil); !errors.As(err, &un) {
 		t.Fatalf("pole: %v", err)
 	}
 	// near limit: |t| + 2 sigma >= 1 warns; imaginary part within 2 sigma of 0 warns.
