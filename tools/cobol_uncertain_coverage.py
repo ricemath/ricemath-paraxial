@@ -35,7 +35,7 @@ c_functions = _ada_tool().c_functions
 def cobol_books(cobol_dir: Path) -> set[str]:
     """Return the upper-case names of the RMPU copybooks (without RMPU and .cpy)."""
     books = (cobol_dir / "copybooks").glob("RMPU*.cpy")
-    return {p.stem[len("RMPU"):].upper() for p in books}
+    return {p.stem[len("RMPU") :].upper() for p in books}
 
 
 def missing(include_dir: Path, cobol_dir: Path) -> tuple[int, list[str]]:
@@ -43,7 +43,8 @@ def missing(include_dir: Path, cobol_dir: Path) -> tuple[int, list[str]]:
     full = c_functions(include_dir)
     have = cobol_books(cobol_dir)
     lacking = [
-        n for n in full
+        n
+        for n in full
         if n.replace("_", "").upper() not in have and n not in NO_COBOL_FORM
     ]
     return len(full), lacking

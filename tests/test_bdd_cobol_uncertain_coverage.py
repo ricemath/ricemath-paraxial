@@ -15,6 +15,7 @@ given, then, when = bdd.given, bdd.then, bdd.when
 
 bdd.scenarios("features/cobol_uncertain_coverage.feature")
 
+
 def _tool() -> ModuleType:
     """Load the coverage tool by path."""
     spec = importlib.util.spec_from_file_location("cobol_uncertain_coverage", TOOL)
