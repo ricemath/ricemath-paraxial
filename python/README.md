@@ -27,6 +27,12 @@ pip install pyrmathparaxial
 - The package has no dependency. It uses only the Python standard library.
 - The current release is 0.1.2 (2026-12-14) on PyPI.
 
+| Platform | Package | State |
+|---|---|---|
+| Linux, macOS and Windows with CPython 3.11 and later | wheel (abi3) | on PyPI |
+| Any other system with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | wheel for free-threaded Python | built by the workflow, not on PyPI yet |
+
 Then put this line at the top of your program:
 
 ```python
