@@ -66,6 +66,8 @@ package Ricemath_Paraxial.Uncertain with SPARK_Mode => Off is
    function Difference
      (Inputs : Measured_Array; Corr : Correlation; I, J : Positive)
       return Measured;
+   --  The note "near_limit: <Name>".
+   function Near_Limit_Note (Name : String) return Note_Value;
    --  An output with no value (Note Unavailable, Reason), zero gradient.
    function Unavailable_Output
      (Count : Natural; Reason : String) return Output;

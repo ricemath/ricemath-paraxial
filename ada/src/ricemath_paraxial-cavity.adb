@@ -1,7 +1,10 @@
+with Ricemath_Paraxial.Dual;
 package body Ricemath_Paraxial.Cavity
   with SPARK_Mode => Off
 is
    use Types;
+   use type U.Note_Kind;
+   package Dl is new Ricemath_Paraxial.Dual (Real, Types, 4);
    use Math;
    type Terms is record
       U1, G1, G2, P, Q, Den : Real;
@@ -216,4 +219,206 @@ is
            Corr,
            U.Limit_Note (In_2, Names, "pn"));
    end G_Parameter;
+
+   Direction : constant String :=
+     "the slope depends on the direction at the confocal point";
+
+   --  The shared terms of a cavity as derivative numbers (4 inputs).
+   type Geo is record
+      L, G1, G2, P, Q, Den, U1 : Dl.D;
+      Confocal, Trap           : Boolean;
+      Std                      : Dl.Grad;
+   end record;
+
+   function Make_Geo (X : U.Measured_Array) return Geo;
+   function Make_Geo (X : U.Measured_Array) return Geo is
+      use Dl;
+      Std : Dl.Grad := [others => 0.0];
+      One : constant Dl.D := Constant_Of (Types.One);
+      F   : constant Natural := X'First - 1;
+      L   : constant Dl.D := Input (X (F + 1).Value, 1);
+      C1  : constant Dl.D := Input (X (F + 2).Value, 2);
+      C2  : constant Dl.D := Input (X (F + 3).Value, 3);
+      U1  : constant Dl.D := L * C1;
+      U2  : constant Dl.D := L * C2;
+      G1  : constant Dl.D := One - U1;
+      G2  : constant Dl.D := One - U2;
+      S   : constant Dl.D := U1 + U2;
+      M   : constant Dl.D := U1 * U2;
+      Conf : constant Boolean := G1.V = Zero and then G2.V = Zero;
+      S1, S2 : Real;
+      Trap   : Boolean;
+   begin
+      for I in X'Range loop
+         Std (I - F) := X (I).Std_Dev;
+      end loop;
+      S1 := Sigma (G1, Std);
+      S2 := Sigma (G2, Std);
+      Trap :=
+        (if Conf
+         then S1 > Zero or else S2 > Zero
+         else
+           S1 > Zero
+           and then S2 > Zero
+           and then abs G1.V <= Two * S1
+           and then abs G2.V <= Two * S2);
+      return
+        (L, G1, G2, G1 * G2, S - M, S - (M + M), U1, Conf, Trap, Std);
+   end Make_Geo;
+
+   --  The near_limit note: a positive input, else the stability edge.
+   function Cavity_Note
+     (X : U.Measured_Array; G : Geo; Mask : String) return U.Note_Value;
+   function Cavity_Note
+     (X : U.Measured_Array; G : Geo; Mask : String) return U.Note_Value
+   is
+      Names : constant String := "length,curvature_1,curvature_2,wavelength";
+      Base  : constant U.Note_Value := U.Limit_Note (X, Names, Mask);
+      SP    : constant Real := Dl.Sigma (G.P, G.Std);
+      SQ    : constant Real := Dl.Sigma (G.Q, G.Std);
+   begin
+      if Base.Kind = U.Clear
+        and then not G.Confocal
+        and then (G.P.V - Two * SP <= Zero or else G.Q.V - Two * SQ <= Zero)
+      then
+         return U.Near_Limit_Note ("length");
+      end if;
+      return Base;
+   end Cavity_Note;
+
+   function Gouy_Phase_One_Pass
+     (Length, Curvature_1, Curvature_2 : U.Measured;
+      Corr                             : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      In_3  : constant U.Measured_Array :=
+        [Length, Curvature_1, Curvature_2];
+      Names : constant String := "length,curvature_1,curvature_2";
+      In_4  : constant U.Measured_Array :=
+        [Length, Curvature_1, Curvature_2, (One, Zero)];
+   begin
+      U.Check_Inputs (In_3, Names, Corr);
+      declare
+         V : constant Real :=
+           Plain
+             (Gouy_Phase_One_Pass
+                (Length.Value, Curvature_1.Value, Curvature_2.Value));
+         G : constant Geo := Make_Geo (In_4);
+         Root   : constant Dl.D := Dl.Sqrt (G.P);
+         Signed : constant Dl.D :=
+           (if G.G1.V < Zero then Dl."-" (Root) else Root);
+         Theta  : constant Dl.D :=
+           (if G.Confocal
+            then Dl.Constant_Of (Half * Pi)
+            else Dl.Atan2 (Dl.Sqrt (G.Q), Signed));
+      begin
+         if G.Trap then
+            U.Raise_Error (None (Direction));
+         end if;
+         return
+           U.Make
+             (V,
+              U.Real_Array (Theta.G (1 .. 3)),
+              In_3,
+              Corr,
+              Cavity_Note (In_4, G, "pnnn"));
+      end;
+   end Gouy_Phase_One_Pass;
+
+   --  One output of a cavity form: unavailable near the confocal point.
+   function Field
+     (V    : Real;
+      D    : Dl.D;
+      G    : Geo;
+      X    : U.Measured_Array;
+      Corr : U.Correlation) return U.Output;
+   function Field
+     (V    : Real;
+      D    : Dl.D;
+      G    : Geo;
+      X    : U.Measured_Array;
+      Corr : U.Correlation) return U.Output is
+   begin
+      if G.Trap then
+         return U.Unavailable_Output (4, Direction);
+      end if;
+      return
+        U.Make (V, U.Real_Array (D.G), X, Corr, Cavity_Note (X, G, "pnnp"));
+   end Field;
+
+   Names_4 : constant String := "length,curvature_1,curvature_2,wavelength";
+
+   function Cavity_Waist
+     (Length, Curvature_1, Curvature_2, Wavelength : U.Measured;
+      Corr                                         : U.Correlation :=
+        U.No_Correlation) return Waist_Outputs
+   is
+      In_4 : constant U.Measured_Array :=
+        [Length, Curvature_1, Curvature_2, Wavelength];
+   begin
+      U.Check_Inputs (In_4, Names_4, Corr);
+      declare
+         use Dl;
+         W : constant Waist_Results.Result :=
+           Cavity_Waist
+             (Length.Value, Curvature_1.Value, Curvature_2.Value,
+              Wavelength.Value);
+         G : constant Geo := Make_Geo (In_4);
+         K : constant Dl.D :=
+           (Input (Wavelength.Value, 4) * G.L) / Constant_Of (Pi);
+         R : constant Dl.D :=
+           (if G.Confocal
+            then Sqrt (Half * K)
+            else Sqrt (K * ((Sqrt (G.P) * Sqrt (G.Q)) / Abs_Of (G.Den))));
+         P : constant Dl.D :=
+           (if G.Confocal
+            then Half * G.L
+            else (G.L * (G.G2 * G.U1)) / G.Den);
+      begin
+         if not W.Success then
+            U.Raise_Error (W.Failure);
+         end if;
+         return
+           (4,
+            Field (W.Value.Radius, R, G, In_4, Corr),
+            Field (W.Value.Position, P, G, In_4, Corr));
+      end;
+   end Cavity_Waist;
+
+   function Mirror_Spot_Radii
+     (Length, Curvature_1, Curvature_2, Wavelength : U.Measured;
+      Corr                                         : U.Correlation :=
+        U.No_Correlation) return Spot_Outputs
+   is
+      In_4 : constant U.Measured_Array :=
+        [Length, Curvature_1, Curvature_2, Wavelength];
+   begin
+      U.Check_Inputs (In_4, Names_4, Corr);
+      declare
+         use Dl;
+         W : constant Spot_Results.Result :=
+           Mirror_Spot_Radii
+             (Length.Value, Curvature_1.Value, Curvature_2.Value,
+              Wavelength.Value);
+         G : constant Geo := Make_Geo (In_4);
+         K : constant Dl.D :=
+           (Input (Wavelength.Value, 4) * G.L) / Constant_Of (Pi);
+         S1 : constant Dl.D :=
+           (if G.Confocal
+            then Sqrt (K)
+            else Sqrt (K * Sqrt (G.G2 / (G.G1 * G.Q))));
+         S2 : constant Dl.D :=
+           (if G.Confocal
+            then Sqrt (K)
+            else Sqrt (K * Sqrt (G.G1 / (G.G2 * G.Q))));
+      begin
+         if not W.Success then
+            U.Raise_Error (W.Failure);
+         end if;
+         return
+           (4,
+            Field (W.Value.Mirror_1, S1, G, In_4, Corr),
+            Field (W.Value.Mirror_2, S2, G, In_4, Corr));
+      end;
+   end Mirror_Spot_Radii;
 end Ricemath_Paraxial.Cavity;
