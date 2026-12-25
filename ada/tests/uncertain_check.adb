@@ -229,15 +229,22 @@ procedure Uncertain_Check with SPARK_Mode => Off is
             declare
                R : constant M.Ray_Output :=
                  M.Trace_Ray
-                   (M.U.Measured_Matrix'(Mt (1), Mt (2), Mt (3), Mt (4)), Mt (5), Mt (6));
+                   (M.U.Measured_Matrix'(Mt (1), Mt (2), Mt (3), Mt (4)),
+                    Mt (5),
+                    Mt (6));
             begin
-               Put (if O = "height" then R.Height.Gradient else R.Slope.Gradient);
+               Put
+                 (if O = "height"
+                  then R.Height.Gradient
+                  else R.Slope.Gradient);
             end;
          elsif F = "transform_q" then
             declare
                R : constant BE.Complex_Output :=
                  BE.Transform_Q
-                   (BE.U.Measured_Matrix'(Bm (1), Bm (2), Bm (3), Bm (4)), Bm (5), Bm (6));
+                   (BE.U.Measured_Matrix'(Bm (1), Bm (2), Bm (3), Bm (4)),
+                    Bm (5),
+                    Bm (6));
             begin
                Put_B (if O = "re" then R.Re.Gradient else R.Im.Gradient);
             end;
@@ -246,7 +253,11 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                R : constant BE.Waist_Outputs :=
                  BE.Waist_After_System
                    (BE.U.Measured_Matrix'(Bm (1), Bm (2), Bm (3), Bm (4)),
-                    Bm (5), Bm (6), Bm (7), Bm (8), Bm (9));
+                    Bm (5),
+                    Bm (6),
+                    Bm (7),
+                    Bm (8),
+                    Bm (9));
             begin
                Put_B
                  (if O = "radius"
@@ -257,7 +268,8 @@ procedure Uncertain_Check with SPARK_Mode => Off is
             declare
                R : constant CA.Image_Output :=
                  CA.System_Image
-                   (CA.U.Measured_Matrix'(Am (1), Am (2), Am (3), Am (4)), Am (5));
+                   (CA.U.Measured_Matrix'(Am (1), Am (2), Am (3), Am (4)),
+                    Am (5));
             begin
                Put_A
                  (if O = "distance"
@@ -267,17 +279,21 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          elsif F = "round_trip_q" then
             declare
                R : constant CV.Complex_Output :=
-                 CV.Round_Trip_Q (CV.U.Measured_Matrix'(Cm (1), Cm (2), Cm (3), Cm (4)));
+                 CV.Round_Trip_Q
+                   (CV.U.Measured_Matrix'(Cm (1), Cm (2), Cm (3), Cm (4)));
             begin
                Put_C (if O = "re" then R.Re.Gradient else R.Im.Gradient);
             end;
          elsif F = "round_trip_gouy" then
             Put_C
-              (CV.Round_Trip_Gouy (CV.U.Measured_Matrix'(Cm (1), Cm (2), Cm (3), Cm (4))).Gradient);
+              (CV.Round_Trip_Gouy
+                 (CV.U.Measured_Matrix'(Cm (1), Cm (2), Cm (3), Cm (4)))
+                 .Gradient);
          elsif F = "round_trip_stability" then
             Put_C
               (CV.Round_Trip_Stability
-                 (CV.U.Measured_Matrix'(Cm (1), Cm (2), Cm (3), Cm (4))).Gradient);
+                 (CV.U.Measured_Matrix'(Cm (1), Cm (2), Cm (3), Cm (4)))
+                 .Gradient);
          else
             return False;
          end if;
@@ -473,7 +489,8 @@ procedure Uncertain_Check with SPARK_Mode => Off is
             end;
          end loop;
          Expect
-           (Count = 34 + 8 + 8 + 14 + 24, "reference rows replayed:" & Count'Image);
+           (Count = 34 + 8 + 8 + 14 + 24,
+            "reference rows replayed:" & Count'Image);
       end Reference;
 
       --  Scenario 'Value bits equal the plain call' and the gradient of the
@@ -689,12 +706,16 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          --  Seidel forms: bits of every sum; correlated variance differs.
          declare
             Plain : constant SE.Seidel_Results.Result :=
-              SE.Surface_Seidel
-                (0.5, 1.0, 1.5, (1.0, 0.1), (0.2, 0.3));
+              SE.Surface_Seidel (0.5, 1.0, 1.5, (1.0, 0.1), (0.2, 0.3));
             Out_S : constant SE.Seidel_Output :=
               SE.Surface_Seidel
-                (Sm (0.5), Sm (1.0), Sm (1.5), Sm (1.0), Sm (0.1),
-                 Sm (0.2), Sm (0.3));
+                (Sm (0.5),
+                 Sm (1.0),
+                 Sm (1.5),
+                 Sm (1.0),
+                 Sm (0.1),
+                 Sm (0.2),
+                 Sm (0.3));
             Shift : constant SE.Seidel_Output :=
               SE.Stop_Shift_Seidel
                 (Sm (1.0), Sm (0.5), Sm (0.2), Sm (0.1), Sm (0.3), Sm (0.4));
@@ -706,8 +727,10 @@ procedure Uncertain_Check with SPARK_Mode => Off is
             Ps    : constant SE.Seidel_Results.Result :=
               SE.Stop_Shift_Seidel ((1.0, 0.5, 0.2, 0.1, 0.3), 0.4);
          begin
-            Expect (Out_S.Spherical.Nominal = Plain.Value.Spherical, "ss bits");
-            Expect (Out_S.Distortion.Nominal = Plain.Value.Distortion, "sd bits");
+            Expect
+              (Out_S.Spherical.Nominal = Plain.Value.Spherical, "ss bits");
+            Expect
+              (Out_S.Distortion.Nominal = Plain.Value.Distortion, "sd bits");
             Expect (Shift.Coma.Nominal = Ps.Value.Coma, "shift bits");
             Expect (Thin.Spherical.Nominal = Pt.Value.Spherical, "thin bits");
             Expect (Thin.Distortion.Std_Dev = 0.0, "thin distortion exact");

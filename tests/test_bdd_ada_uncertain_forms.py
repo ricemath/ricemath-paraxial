@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from typing import Any
 
 import pytest
 from test_bdd_ada_uncertain_first_half import run_child
@@ -23,7 +24,7 @@ given, then, when = bdd.given, bdd.then, bdd.when
 bdd.scenarios("features/ada_uncertain_forms.feature")
 
 
-def _tool() -> object:
+def _tool() -> Any:
     """Load tools/ada_uncertain_coverage.py as a module."""
     spec = importlib.util.spec_from_file_location(
         "ada_uncertain_coverage", ROOT / "tools" / "ada_uncertain_coverage.py"
@@ -114,7 +115,7 @@ def _step_then_all_present(tool_output: subprocess.CompletedProcess[str]) -> Non
 @then('each entry has a reason and no reason is "not written yet"')
 def _step_then_reasons() -> None:
     """Check that each exception entry has a non-empty reason that is not 'not written yet'."""
-    table = _tool().NO_ADA_FORM  # type: ignore[attr-defined]
+    table = _tool().NO_ADA_FORM
     for name, reason in table.items():
         assert reason.strip(), name
         assert "not written yet" not in reason.lower(), name
