@@ -21,8 +21,6 @@ assert _nl
 not_line = _nl.group(0)
 sys.path.insert(0, str(ROOT / "cobol/tools"))
 GU = importlib.import_module("gen_uncertain")
-for _n in GU.FIRST:  # the _propagate form of these functions has a -U entry
-    not_line = not_line.replace(f", {_n}_propagate", "")
 example = (ROOT / "cobol/examples/example.cob").read_text()
 output = (ROOT / "cobol/examples/example.out").read_text()
 
@@ -207,7 +205,8 @@ w("## What COBOL cannot call\n")
 w(
     "These Rust functions are not in the C library, so a COBOL program cannot call them: the "
     "batch functions and the functions with an uncertainty (`_u` and `_propagate`). Use the "
-    "Rust library or another language page for them.\n"
+    "Rust library or another language page for them. Exception: the `_propagate` form of the "
+    "functions in the section \"Numbers with an uncertainty\" has a -U entry and is callable.\n"
 )
 w(not_line + "\n")
 w(
