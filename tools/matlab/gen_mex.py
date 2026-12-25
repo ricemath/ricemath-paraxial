@@ -9,13 +9,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
-# Exports added after the packet's b1a9f3048171 scope belong to later rows.
-LATER = {
-    "mode_overlap", "system_image", "matrix_from_cardinal", "round_trip_stability",
-    "round_trip_q", "round_trip_gouy", "mode_matching_distances",
-    "rayleigh_range_m2", "divergence_half_angle_m2", "gouy_phase_hermite_gauss",
-    "gouy_phase_laguerre_gauss", "achromat_powers", "matrix_power", "system_seidel",
-}
 
 SYSTEM_MATRIX = """function [result, err] = system_matrix(elements)
 % SYSTEM_MATRIX Multiply ray matrices in the order that the light meets them.
@@ -199,7 +192,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
     files = {"miss_hit.cfg": "enable: false\n"}
     adapters, entries, skipped = [], [], []
     for name, signature in re.findall(r"int32_t rm_paraxial_(\w+)\(([^;]+)\);", header):
-        if name.endswith("_f32") or name in LATER or name == "error_kind":
+        if name.endswith("_f32") or name == "error_kind":
             continue
         if name == "system_matrix":
             files["+ricemath/+paraxial/system_matrix.m"] = SYSTEM_MATRIX
