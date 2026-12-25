@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Check four threads against one thread, and that the import keeps the GIL off when it is off."""
 
@@ -34,7 +33,10 @@ def test_import_keeps_gil_off() -> None:
     if not hasattr(sys, "_is_gil_enabled"):
         return
     probe = subprocess.run(  # noqa: S603  (fixed argument list, no shell)
-        [sys.executable, "-c", GIL_PROBE], capture_output=True, text=True, check=True
+        [sys.executable, "-c", GIL_PROBE],
+        capture_output=True,
+        text=True,
+        check=True,
     )
     before, after = (int(value) for value in probe.stdout.split())
     require(before == 1 or after == 0, "the import turned the GIL on")
