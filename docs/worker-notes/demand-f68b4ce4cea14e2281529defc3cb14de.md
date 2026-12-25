@@ -1,1 +1,2 @@
 start: resolve CHANGELOG conflict, fix gen_modes.py lint (ANN401, pyright)
+- 2026-12-25T02:09:02Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-f68b4ce4cea14e2281529defc3cb14de.md, java/src/test/java/com/ricemath/paraxial/PackagingTest.java, tests/c-archives/cpu.rs, tools/oracle/gen_modes.py.
