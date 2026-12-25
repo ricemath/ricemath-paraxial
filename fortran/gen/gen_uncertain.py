@@ -135,7 +135,7 @@ def sig(f):
 
 
 def emit_cbind(w, f):
-    d, o = sig(f)
+    _, o = sig(f)
     cn = f"c_{f['name']}_propagate"
     dargs = ["values", "std_dev", "corr"] + f["ints"] + o + ["out_grad", "detail"]
     w(wrap(f"    function {cn}(", dargs, ") &", indent="        "))
