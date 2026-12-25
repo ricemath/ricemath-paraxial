@@ -6,7 +6,7 @@ Not in this language: rayleigh_range_u, rayleigh_range_propagate, beam_radius_u,
 
 Fortran: `rayleigh_range`, `beam_radius`, `wavefront_curvature` and `gouy_phase` accept `measured` values under the same generic name (module `ricemath_paraxial_uncertain`, see `fortran/README.md`). The other functions are not yet done in Fortran.
 
-COBOL: the `_propagate` form of the first half of the functions has a `-U` entry (copybook `RMPU<NAME>` and a call of the C function; see `cobol/README.md`). COBOL cannot pass a struct by value, so the `_u` form is not called. The rest is listed in the section "COBOL -U forms: functions still missing".
+COBOL: the `_propagate` form of all 47 functions has a `-U` entry (copybook `RMPU<NAME>` and a call of the C function; see `cobol/README.md`). COBOL cannot pass a struct by value, so the `_u` form is not called. The section "COBOL -U forms: functions still missing" lists the two halves; none is missing now.
 
 Plain calls keep their existing signatures and result bits. This page describes which functions can accept uncertain real inputs in a future release.
 

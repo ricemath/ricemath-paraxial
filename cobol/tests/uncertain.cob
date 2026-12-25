@@ -1,5 +1,5 @@
 >>SOURCE FORMAT IS FREE
-*> Test of the -U entries (the _propagate calls of the first half of the functions that cobol/ lacked).
+*> Test of the -U entries (the _propagate calls of all 47 functions that have a _u form).
 *> 1. Each function of cobol/tests/uncertain_functions.tsv runs with the inputs of cobol/tests/smoke.tsv, with the
 *>    identity and with a correlation matrix. The value has the bits of the plain result. The standard deviation
 *>    equals sqrt(g C g) of the full gradient g, with the correlation matrix C.
