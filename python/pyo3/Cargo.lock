@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-paraxial",
+ "ricemath-paraxial-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-paraxial"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-paraxial-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-paraxial",
 ]
 
 [[package]]

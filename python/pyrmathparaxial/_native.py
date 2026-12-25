@@ -2,6 +2,7 @@
 """C layouts and explicit prototypes in native export order."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from dataclasses import make_dataclass
@@ -164,6 +165,16 @@ PROTOTYPES.update(
 )
 
 
+def _module_file() -> Path | None:
+    """Find the file of the pyo3 module without an import; it holds the C functions."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    origin = getattr(spec, "origin", None)
+    return Path(origin) if origin else None
+
+
 def load() -> ct.CDLL:
     """Load the explicit override, the library of an installed wheel, or the repository build.
 
@@ -177,14 +188,22 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / filename
     default = here.parents[1] / "target/release" / filename
     selected = os.environ.get("RICEMATH_PARAXIAL_LIB")
-    wheel_or_default = bundled if bundled.is_file() else default
-    candidate = Path(selected).resolve() if selected else wheel_or_default
+    module_file = _module_file()
+    if selected:
+        candidate = Path(selected).resolve()
+    elif bundled.is_file():
+        candidate = bundled
+    elif default.is_file() or module_file is None:
+        candidate = default
+    else:
+        candidate = module_file
     try:
         library = ct.CDLL(str(candidate))
     except OSError as error:
         msg = (
             f"Cannot load RICEMATH_PARAXIAL_LIB={selected!r}; "
-            f"wheel location: {bundled}; default location: {default}"
+            f"wheel location: {bundled}; default location: {default}; "
+            f"pyo3 module file: {module_file}"
         )
         raise LibraryNotFoundError(msg) from error
     for name, (result, arguments) in PROTOTYPES.items():
