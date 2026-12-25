@@ -125,6 +125,47 @@ End Module
 
 Both print `distance 0.15, magnification -0.5` (up to the last digit).
 
+## Numbers with an uncertainty
+
+Use this section when your inputs are measured numbers with a standard deviation. Plain calls do not change: `Paraxial.ThinLensImage(0.1, 0.2)` has the same signature, the same result bits and the same errors as before.
+Each of the 47 functions that accept uncertain inputs has a second method with the same name. It takes one `Measured` (a value and a standard deviation) for each real input, in the order of the plain method, and gives a `Propagated`.
+
+| Plain call | Call with uncertainty |
+| --- | --- |
+| `Paraxial.ThinLensImage(a, b)` | `Paraxial.ThinLensImage(new Measured(a, ua), new Measured(b, ub))` |
+
+`Measured.Exact(x)` is an input with no uncertainty. A standard deviation that is negative, infinite or NaN throws a `ParaxialException` with the kind `InvalidStdDev` and the field `std_dev`.
+`Propagated.Warnings` lists the `near_limit` warnings (the nominal value plus or minus 2 standard deviations of an input leaves its range) and the unavailable outputs, and `ToString()` shows them. The result is still complete.
+`Propagated.IsAvailable()` is `true` when the output has a value. To read an output that is unavailable throws a `ParaxialException` with the kind `UnavailableOutput` and the reason.
+`Propagated.Gradient` has one row for each output and one column for each input.
+To give a correlation matrix, call the `Propagate` method of `ParaxialUncertain` with the values, the standard deviations and the matrix (`null` for the identity). The methods of `ParaxialUncertain` take `ReadOnlySpan<double>` for the values and the standard deviations.
+
+```csharp
+using RiceMath.Paraxial;
+
+Image plain = Paraxial.ThinLensImage(0.1, 0.2);
+Propagated r = Paraxial.ThinLensImage(new Measured(0.1, 0.001), new Measured(0.2, 0.002));
+Console.WriteLine($"plain distance: {plain.Distance:G6}");
+Console.WriteLine($"uncertain distance: {r.ValueOf("distance"):G6} +- {r.StdDevOf("distance"):G3}");
+Console.WriteLine($"same bits: {BitConverter.DoubleToInt64Bits(plain.Distance) == BitConverter.DoubleToInt64Bits(r.ValueOf("distance"))}");
+Propagated e = Paraxial.ThinLensImage(Measured.Exact(0.1), new Measured(0.2, 0.002));
+Console.WriteLine($"exact focal length: {e.StdDevOf("distance"):G3}");
+double[,] correlation = { { 1.0, 0.5 }, { 0.5, 1.0 } };
+Propagated c = ParaxialUncertain.ThinLensImagePropagate([0.1, 0.2], [0.001, 0.002], correlation);
+Console.WriteLine($"correlated: {c.StdDevOf("distance"):G3}");
+Propagated n = Paraxial.RayleighRange(Measured.Exact(1e-3), Measured.Exact(1e-6), new Measured(1.0, 0.6));
+Console.WriteLine($"warnings: [{string.Join("; ", n.Warnings)}], available: {n.IsAvailable()}");
+```
+
+```text
+plain distance: 0.2
+uncertain distance: 0.2 +- 0.00447
+same bits: True
+exact focal length: 0.002
+correlated: 0.00346
+warnings: [near_limit: input index], available: True
+```
+
 ## Functions
 
 Each function has two forms.
@@ -140,7 +181,7 @@ Not callable from C#: `rm_paraxial_error_kind` (the package reads the error kind
 
 
 The batch functions are in the Rust library only.
-Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate, divergence_half_angle_u, divergence_half_angle_propagate, waist_from_beam_u, waist_from_beam_propagate, rayleigh_range_m2_u, rayleigh_range_m2_propagate, divergence_half_angle_m2_u, divergence_half_angle_m2_propagate, gouy_phase_hermite_gauss_u, gouy_phase_hermite_gauss_propagate, gouy_phase_laguerre_gauss_u, gouy_phase_laguerre_gauss_propagate, thick_lens_matrix_u, thick_lens_matrix_propagate, thick_lens_focal_length_u, thick_lens_focal_length_propagate, thin_lens_image_u, thin_lens_image_propagate, abbe_number_u, abbe_number_propagate, partial_dispersion_u, partial_dispersion_propagate, axial_colour_u, axial_colour_propagate, achromat_powers_u, achromat_powers_propagate, waist_after_system_u, waist_after_system_propagate, mode_matching_distances_u, mode_matching_distances_propagate, system_image_u, system_image_propagate, cardinal_points_u, cardinal_points_propagate, matrix_from_cardinal_u, matrix_from_cardinal_propagate, g_parameter_u, g_parameter_propagate, gouy_phase_one_pass_u, gouy_phase_one_pass_propagate, cavity_waist_u, cavity_waist_propagate, mirror_spot_radii_u, mirror_spot_radii_propagate, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_transfer_u, real_transfer_propagate, real_refract_u, real_refract_propagate, compose_u, compose_propagate, determinant_u, determinant_propagate, matrix_power_u, matrix_power_propagate, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, mode_overlap_propagate, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, propagation_u, thin_lens_u, curved_mirror_u, curved_interface_u, grin_medium_u, real_transfer_u, real_refract_u, rayleigh_range_u, beam_radius_u, wavefront_curvature_u, gouy_phase_u, divergence_half_angle_u, waist_from_beam_u, rayleigh_range_m2_u, divergence_half_angle_m2_u, gouy_phase_hermite_gauss_u, gouy_phase_laguerre_gauss_u, waist_after_system_u, mode_matching_distances_u, system_image_u, cardinal_points_u, matrix_from_cardinal_u, g_parameter_u, gouy_phase_one_pass_u, cavity_waist_u, mirror_spot_radii_u, thick_lens_matrix_u, thick_lens_focal_length_u, thin_lens_image_u, abbe_number_u, partial_dispersion_u, axial_colour_u, achromat_powers_u, secondary_spectrum_u, surface_seidel_u, stop_shift_seidel_u, thin_lens_seidel_u, best_form_shape_u, compose_u, trace_ray_u, determinant_u, matrix_power_u, transform_q_u, mode_overlap_u, round_trip_q_u, round_trip_gouy_u, round_trip_stability_u
 
 Each name in the table links to its section.
 
@@ -1011,6 +1052,392 @@ ComplexF32 EllipticalGaussAmplitude(float x, float y, float z, float waistX, flo
 
 **It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
 
+<!-- propagate sections begin (tools/csharp/gen_uncertain.py) -->
+
+## Functions with uncertain inputs
+
+Each method of `ParaxialUncertain` takes the values and the standard deviations as spans,
+and a correlation matrix (`null` for the identity). It gives a `Propagated` with the
+values, the standard deviations, the gradient and the warnings.
+The overloads of `Paraxial` that take `Measured` call these methods.
+
+### `PropagationPropagate`
+
+**In plain words:** The uncertain form of [`propagation`](#propagation); it gives the ray matrix of free space and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated PropagationPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `ThinLensPropagate`
+
+**In plain words:** The uncertain form of [`thin_lens`](#thin_lens); it gives the ray matrix of a thin lens and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated ThinLensPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `CurvedMirrorPropagate`
+
+**In plain words:** The uncertain form of [`curved_mirror`](#curved_mirror); it gives the ray matrix of a curved mirror and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated CurvedMirrorPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `CurvedInterfacePropagate`
+
+**In plain words:** The uncertain form of [`curved_interface`](#curved_interface); it gives the ray matrix of a curved interface and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated CurvedInterfacePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `GrinMediumPropagate`
+
+**In plain words:** The uncertain form of [`grin_medium`](#grin_medium); it gives the ray matrix of a gradient-index medium and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated GrinMediumPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `RealTransferPropagate`
+
+**In plain words:** The uncertain form of [`real_transfer`](#real_transfer); it gives the ray after a straight step through free space and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated RealTransferPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `RealRefractPropagate`
+
+**In plain words:** The uncertain form of [`real_refract`](#real_refract); it gives the refracted ray at a curved surface and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated RealRefractPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `RayleighRangePropagate`
+
+**In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated RayleighRangePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `BeamRadiusPropagate`
+
+**In plain words:** The uncertain form of [`beam_radius`](#beam_radius); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated BeamRadiusPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `WavefrontCurvaturePropagate`
+
+**In plain words:** The uncertain form of [`wavefront_curvature`](#wavefront_curvature); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated WavefrontCurvaturePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `GouyPhasePropagate`
+
+**In plain words:** The uncertain form of [`gouy_phase`](#gouy_phase); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated GouyPhasePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `DivergenceHalfAnglePropagate`
+
+**In plain words:** The uncertain form of [`divergence_half_angle`](#divergence_half_angle); it gives the half angle of the beam spread and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated DivergenceHalfAnglePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `WaistFromBeamPropagate`
+
+**In plain words:** The uncertain form of [`waist_from_beam`](#waist_from_beam); it gives the waist radius and its position, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated WaistFromBeamPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `RayleighRangeM2Propagate`
+
+**In plain words:** The uncertain form of [`rayleigh_range_m2`](#rayleigh_range_m2); it gives the Rayleigh range of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated RayleighRangeM2Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `DivergenceHalfAngleM2Propagate`
+
+**In plain words:** The uncertain form of [`divergence_half_angle_m2`](#divergence_half_angle_m2); it gives the half angle of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated DivergenceHalfAngleM2Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `GouyPhaseHermiteGaussPropagate`
+
+**In plain words:** The uncertain form of [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss); it gives the Gouy phase of a Hermite-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated GouyPhaseHermiteGaussPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation, uint m, uint n)
+```
+
+### `GouyPhaseLaguerreGaussPropagate`
+
+**In plain words:** The uncertain form of [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss); it gives the Gouy phase of a Laguerre-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated GouyPhaseLaguerreGaussPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation, uint p, int l)
+```
+
+### `WaistAfterSystemPropagate`
+
+**In plain words:** The uncertain form of [`waist_after_system`](#waist_after_system); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated WaistAfterSystemPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `ModeMatchingDistancesPropagate`
+
+**In plain words:** The uncertain form of [`mode_matching_distances`](#mode_matching_distances); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated ModeMatchingDistancesPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `SystemImagePropagate`
+
+**In plain words:** The uncertain form of [`system_image`](#system_image); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated SystemImagePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `CardinalPointsPropagate`
+
+**In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated CardinalPointsPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `MatrixFromCardinalPropagate`
+
+**In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated MatrixFromCardinalPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `GParameterPropagate`
+
+**In plain words:** The uncertain form of [`g_parameter`](#g_parameter); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated GParameterPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `GouyPhaseOnePassPropagate`
+
+**In plain words:** The uncertain form of [`gouy_phase_one_pass`](#gouy_phase_one_pass); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated GouyPhaseOnePassPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `CavityWaistPropagate`
+
+**In plain words:** The uncertain form of [`cavity_waist`](#cavity_waist); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated CavityWaistPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `MirrorSpotRadiiPropagate`
+
+**In plain words:** The uncertain form of [`mirror_spot_radii`](#mirror_spot_radii); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated MirrorSpotRadiiPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `ThickLensMatrixPropagate`
+
+**In plain words:** The uncertain form of [`thick_lens_matrix`](#thick_lens_matrix); it gives the four matrix elements, as four outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated ThickLensMatrixPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `ThickLensFocalLengthPropagate`
+
+**In plain words:** The uncertain form of [`thick_lens_focal_length`](#thick_lens_focal_length); it gives the focal length of a thick lens and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated ThickLensFocalLengthPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `ThinLensImagePropagate`
+
+**In plain words:** The uncertain form of [`thin_lens_image`](#thin_lens_image); it gives the image distance and the magnification, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated ThinLensImagePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `AbbeNumberPropagate`
+
+**In plain words:** The uncertain form of [`abbe_number`](#abbe_number); it gives the Abbe number and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated AbbeNumberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `PartialDispersionPropagate`
+
+**In plain words:** The uncertain form of [`partial_dispersion`](#partial_dispersion); it gives the partial dispersion and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated PartialDispersionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `AxialColourPropagate`
+
+**In plain words:** The uncertain form of [`axial_colour`](#axial_colour); it gives the axial colour and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated AxialColourPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `AchromatPowersPropagate`
+
+**In plain words:** The uncertain form of [`achromat_powers`](#achromat_powers); it gives the two powers of the pair, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated AchromatPowersPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `SecondarySpectrumPropagate`
+
+**In plain words:** The uncertain form of [`secondary_spectrum`](#secondary_spectrum); it gives the secondary spectrum of a lens pair and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated SecondarySpectrumPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `SurfaceSeidelPropagate`
+
+**In plain words:** The uncertain form of [`surface_seidel`](#surface_seidel); it gives the Seidel sums of one surface and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated SurfaceSeidelPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `StopShiftSeidelPropagate`
+
+**In plain words:** The uncertain form of [`stop_shift_seidel`](#stop_shift_seidel); it gives the Seidel sums after a shift of the stop and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated StopShiftSeidelPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `ThinLensSeidelPropagate`
+
+**In plain words:** The uncertain form of [`thin_lens_seidel`](#thin_lens_seidel); it gives the Seidel sums of a thin lens and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated ThinLensSeidelPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `BestFormShapePropagate`
+
+**In plain words:** The uncertain form of [`best_form_shape`](#best_form_shape); it gives the lens shape of least spherical aberration and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated BestFormShapePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `ComposePropagate`
+
+**In plain words:** The uncertain form of [`compose`](#compose); it gives the product of two ray matrices and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated ComposePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `TraceRayPropagate`
+
+**In plain words:** The uncertain form of [`trace_ray`](#trace_ray); it gives the ray after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated TraceRayPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `DeterminantPropagate`
+
+**In plain words:** The uncertain form of [`determinant`](#determinant); it gives the determinant of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated DeterminantPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `MatrixPowerPropagate`
+
+**In plain words:** The uncertain form of [`matrix_power`](#matrix_power); it gives the n-th power of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated MatrixPowerPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation, uint n)
+```
+
+### `TransformQPropagate`
+
+**In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new complex beam parameter after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated TransformQPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `ModeOverlapPropagate`
+
+**In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power overlap of two beams and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated ModeOverlapPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `RoundTripQPropagate`
+
+**In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the complex beam parameter of the cavity mode and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated RoundTripQPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `RoundTripGouyPropagate`
+
+**In plain words:** The uncertain form of [`round_trip_gouy`](#round_trip_gouy); it gives the round-trip Gouy phase and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated RoundTripGouyPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+### `RoundTripStabilityPropagate`
+
+**In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the round-trip stability parameter and its standard deviation and the full gradient. Use it when the inputs are measured.
+
+```csharp
+Propagated RoundTripStabilityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
+```
+
+<!-- propagate sections end -->
 
 ## Release notes
 

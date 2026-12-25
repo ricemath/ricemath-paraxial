@@ -56,6 +56,7 @@ internal static class Program
         Replay("tests/fixtures/values_f32.tsv", true);
         ModesReplay();
         Slices();
+        UncertainTests.Run(Check);
         Errors();
         Threads();
         Loader();
