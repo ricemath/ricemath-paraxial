@@ -68,26 +68,26 @@ def ada_run() -> subprocess.CompletedProcess[str]:
         return run_child([f"{tmp}/uc"])
 
 
-@given("the real capi/include/ and ada/")  # noqa
-@given("each new Ada form for a name a to m")  # noqa
-@given("each new Ada form for a name n to z")  # noqa
-@given("the plain Ada call of each function that got a new form")  # noqa
-@given("the exception list of tools/ada_uncertain_coverage.py")  # noqa
-def _step_given() -> None:
-    """Note that the inputs are the repository files."""
+@given("the real capi/include/ and ada/")
+@given("each new Ada form for a name a to m")
+@given("each new Ada form for a name n to z")
+@given("the plain Ada call of each function that got a new form")
+@given("the exception list of tools/ada_uncertain_coverage.py")
+def step_given() -> None:
+    """Use the repository files as inputs."""
 
 
-@when("tools/ada_uncertain_coverage.py runs with no --half option")  # noqa
-@when("the Ada check runs it on the rows of tests/data/uncertain_reference.tsv")  # noqa
-@when("the Ada check calls it with the reference inputs")  # noqa
-@when("the test reads it")  # noqa
-def _step_when() -> None:
-    """Note that the run is done by the fixture of the Then step."""
+@when("tools/ada_uncertain_coverage.py runs with no --half option")
+@when("the Ada check runs it on the rows of tests/data/uncertain_reference.tsv")
+@when("the Ada check calls it with the reference inputs")
+@when("the test reads it")
+def step_when() -> None:
+    """Leave the run to the fixture of the Then step."""
 
 
-@then("it prints no missing name whose first letter is a to m")  # noqa
-def _step_then_names(tool_output: subprocess.CompletedProcess[str]) -> None:
-    """No printed missing name starts with a letter from a to m."""
+@then("it prints no missing name whose first letter is a to m")
+def step_then_names(tool_output: subprocess.CompletedProcess[str]) -> None:
+    """Check that no printed missing name starts with a letter from a to m."""
     missing = [
         line.split(":", 1)[1].strip()
         for line in tool_output.stdout.splitlines()
@@ -96,25 +96,36 @@ def _step_then_names(tool_output: subprocess.CompletedProcess[str]) -> None:
     assert [n for n in missing if "a" <= n[0] <= "m"] == []
 
 
-@then("the value and the uncertainty agree with the reference")  # noqa
-@then("the signature, the result bits and the errors are the same as before the change")  # noqa
-def _step_then_ada(ada_run: subprocess.CompletedProcess[str]) -> None:
+@then("the value and the uncertainty agree with the reference")
+@then("the signature, the result bits and the errors are the same as before the change")
+def step_then_ada(ada_run: subprocess.CompletedProcess[str]) -> None:
     """Check that the Ada check ends with its success line."""
     assert ada_run.returncode == 0, ada_run.stdout
     assert "UNCERTAIN CHECK OK" in ada_run.stdout
 
 
-@then("it prints no missing name and exits 0")  # noqa
-def _step_then_all_present(tool_output: subprocess.CompletedProcess[str]) -> None:
-    """The coverage tool exits 0 and prints no missing line."""
+@then("it prints no missing name and exits 0")
+def step_then_all_present(tool_output: subprocess.CompletedProcess[str]) -> None:
+    """Check that the coverage tool exits 0 and prints no missing line."""
     assert tool_output.returncode == 0, tool_output.stdout
     assert "missing:" not in tool_output.stdout
 
 
-@then('each entry has a reason and no reason is "not written yet"')  # noqa
-def _step_then_reasons() -> None:
-    """Each exception entry has a non-empty reason that is not 'not written yet'."""
+@then('each entry has a reason and no reason is "not written yet"')
+def step_then_reasons() -> None:
+    """Check that each exception entry has a non-empty reason that is not 'not written yet'."""
     table = _tool().NO_ADA_FORM  # type: ignore[attr-defined]
     for name, reason in table.items():
         assert reason.strip(), name
         assert "not written yet" not in reason.lower(), name
+
+
+# Steps are registered by their decorators; this tuple is the use of each name.
+STEPS = (
+    step_given,
+    step_when,
+    step_then_names,
+    step_then_ada,
+    step_then_all_present,
+    step_then_reasons,
+)
