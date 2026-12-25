@@ -287,7 +287,7 @@ export function gouy_phase_hermite_gauss(
  * @param rayleigh_range Finite positive Rayleigh range, common length unit.
  * @param z Finite distance from waist along propagation, same length unit.
  * @param p Whole radial order, dimensionless, 0 to 4294967295.
- * @param l Whole azimuthal order, dimensionless, -2147483648 to 2147483647.
+ * @param l Whole azimuthal order, dimensionless, 0 to 4294967295.
  * @returns Mode Gouy phase, radians. */
 export function gouy_phase_laguerre_gauss(
   rayleigh_range: number,
@@ -652,7 +652,7 @@ export function hermite_gauss_intensity(
 }
 /** Compute the Laguerre-Gauss complex field amplitude. @customfunction LAGUERRE_GAUSS_AMPLITUDE
  * @param p Whole radial order, dimensionless, 0 to 4294967295.
- * @param l Whole azimuthal order, dimensionless, 0 to 4294967295.
+ * @param l Whole azimuthal order, dimensionless, -2147483648 to 2147483647.
  * @param r Finite non-negative radius, common length unit.
  * @param phi Finite azimuth angle, radians.
  * @param z Finite distance from waist along propagation, same length unit.
@@ -673,7 +673,7 @@ export function laguerre_gauss_amplitude(
   return call((): number[][] => {
     const out = engine().f64.laguerreGaussAmplitude(
       integer(p),
-      integer(l),
+      integer(l, -2147483648, 2147483647),
       r,
       phi,
       z,
@@ -686,7 +686,7 @@ export function laguerre_gauss_amplitude(
 }
 /** Compute the Laguerre-Gauss intensity. @customfunction LAGUERRE_GAUSS_INTENSITY
  * @param p Whole radial order, dimensionless, 0 to 4294967295.
- * @param l Whole azimuthal order, dimensionless, 0 to 4294967295.
+ * @param l Whole azimuthal order, dimensionless, -2147483648 to 2147483647.
  * @param r Finite non-negative radius, common length unit.
  * @param phi Finite azimuth angle, radians.
  * @param z Finite distance from waist along propagation, same length unit.
@@ -707,7 +707,7 @@ export function laguerre_gauss_intensity(
   return call(() =>
     engine().f64.laguerreGaussIntensity(
       integer(p),
-      integer(l),
+      integer(l, -2147483648, 2147483647),
       r,
       phi,
       z,
