@@ -16,10 +16,9 @@ refraction at surface 1 `R1 = curved_interface(c1, n0, n) = [[1, 0], [(n0 - n) c
 `T = [[1, t], [0, 1]]`, refraction at surface 2 `R2 = [[1, 0], [(n - n0) c2 / n0, n / n0]]`, and the matrix
 of the whole lens `M = R2 T R1`. First `T R1 = [[1 + t C1, t D1], [C1, D1]]` with `C1 = -p1 / n`,
 `D1 = n0 / n`. Then `M = [[1 + t C1, t D1], [C2 (1 + t C1) + D2 C1, C2 t D1 + D2 D1]]` with
-`C2 = -p2 / n0`... written in `p1, p2`: `A = 1 - t p1 / n`, `B = t n0 / n`, `D = C2 t D1 + (n / n0)(n0 / n)
-= 1 - t p2 / n`, and `C = C2 + C1 D2 + t C1 C2 = -(p1 + p2 - t p1 p2 / n) / n0`.
-(`C2 = (n - n0) c2 / n0 = -p2 / n0` and `D2 = n / n0`, so `C1 D2 = -p1 / n0` and
-`t C1 C2 = t p1 p2 / (n n0)`.)
+`C2 = (n - n0) c2 / n0 = -p2 / n0` and `D2 = n / n0`. Then `A = 1 + t C1 = 1 - t p1 / n`, `B = t D1 = t n0 / n`,
+`D = C2 t D1 + D2 D1 = -t p2 / n + 1`, and `C = C2 + t C1 C2 + D2 C1`, where `C1 = -p1 / n`,
+`D2 C1 = -p1 / n0` and `t C1 C2 = t p1 p2 / (n n0)`. So `C = -(p1 + p2 - t p1 p2 / n) / n0 = -P / n0`.
 
 ## thick_lens_focal_length
 

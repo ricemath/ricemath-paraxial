@@ -22,10 +22,12 @@ height `y` leaves with slope `-y / f`.
 
 Builds `[[1, 0], [-2 c, 1]]` for a mirror of curvature `c = 1 / R` (unfolded path).
 
-**Derivation.** Start from the law of reflection for a ray at height `y` on a mirror of radius `R`: the
-normal has the slope `y / R = c y`, so the angle of incidence is `u - c y`. The reflected ray has the
-same angle on the other side of the normal, and the unfolded slope is `u' = u - 2 c y`; the height does
-not change. This is `[[1, 0], [-2 c, 1]]`.
+**Derivation.** Start from the refraction law of `curved_interface` and treat reflection as refraction into a
+medium of index `n2 = -n1` (the usual unfolding). With the surface curvature `c_s` this gives
+`u' = ((n1 - n2) c_s / n2) y + (n1 / n2) u = -2 c_s y - u` and `y' = y`. Unfolding the path turns the reversed
+direction back, `u_unf = -u'`, so `u_unf = u + 2 c_s y`. The crate gives a concave mirror (it focuses)
+a positive curvature `c`, which is the opposite sign of `c_s` (the centre of curvature of a concave
+mirror lies before the surface). With `c_s = -c`, `u_unf = u - 2 c y`, which is `[[1, 0], [-2 c, 1]]`.
 
 ## curved_interface
 
