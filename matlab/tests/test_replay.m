@@ -144,6 +144,26 @@ function values = decode(text)
     end
 end
 
+function args = seidel_args(values)
+    % Seidel_args Rebuild the lists and rays of system_seidel.
+    % The transport holds the surface count, then three lists and two rays.
+    % A first value of -1 means that three explicit list lengths follow.
+    if values(1) == -1
+        sizes = values(2:4);
+        head = 4;
+    else
+        count = values(1);
+        sizes = [count, count + 1, max(count - 1, 0)];
+        head = 1;
+    end
+    stops = cumsum(sizes);
+    lists = {values(head + (1:sizes(1))), values(head + stops(1) + (1:sizes(2))), ...
+             values(head + stops(2) + (1:sizes(3)))};
+    rays = values(head + stops(3) + (1:4));
+    args = [lists, {struct('height', rays(1), 'slope', rays(2)), ...
+                    struct('height', rays(3), 'slope', rays(4))}];
+end
+
 function args = make_args(name, values)
     % Make_args Reassemble C structs from the flattened transport arguments.
     matrix = {'a', 'b', 'c', 'd'};
@@ -172,22 +192,7 @@ function args = make_args(name, values)
         case 'stop_shift_seidel'
             groups = {{'spherical', 'coma', 'astigmatism', 'petzval', 'distortion'}};
         case 'system_seidel'
-            % The transport holds the surface count, then three lists and two rays.
-            % A first value of -1 means that three explicit list lengths follow.
-            if values(1) == -1
-                sizes = values(2:4);
-                head = 4;
-            else
-                count = values(1);
-                sizes = [count, count + 1, max(count - 1, 0)];
-                head = 1;
-            end
-            stops = cumsum(sizes);
-            lists = {values(head + (1:sizes(1))), values(head + stops(1) + (1:sizes(2))), ...
-                     values(head + stops(2) + (1:sizes(3)))};
-            rays = values(head + stops(3) + (1:4));
-            args = [lists, {struct('height', rays(1), 'slope', rays(2)), ...
-                            struct('height', rays(3), 'slope', rays(4))}];
+            args = seidel_args(values);
             return
         case 'system_matrix'
             data = reshape(values, 4, []);
