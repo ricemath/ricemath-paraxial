@@ -44,7 +44,10 @@ fn the_header_lists_the_functions_with_an_uncertain_form() {
 #[test]
 fn each_c_function_with_an_uncertain_form_is_in_fortran() {
     let gone = missing(HEADER, &MODULES);
-    assert!(gone.is_empty(), "Fortran has no uncertain form of: {gone:?}");
+    assert!(
+        gone.is_empty(),
+        "Fortran has no uncertain form of: {gone:?}"
+    );
 }
 
 #[test]
@@ -60,6 +63,9 @@ fn a_folder_without_one_function_fails_and_names_it() {
 #[test]
 fn each_exception_has_a_reason() {
     for (name, reason) in EXCEPTIONS {
-        assert!(reason.len() > 20 && !reason.contains("not written yet"), "{name}");
+        assert!(
+            reason.len() > 20 && !reason.contains("not written yet"),
+            "{name}"
+        );
     }
 }
