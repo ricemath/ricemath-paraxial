@@ -150,13 +150,15 @@ func laguerreParts[T Float](p uint32, l int32, r, phi, z, waist, wavelength, ind
 	if err = checkOrder("p", p); err != nil {
 		return
 	}
-	a := uint32(l)
-	if l < 0 {
-		a = -uint32(l)
+	abs := int64(l)
+	if abs < 0 {
+		abs = -abs
 	}
-	if err = checkOrder("l", a); err != nil {
+	if abs > MaxOrder {
+		err = &InvalidInputError{Name: "l", Reason: "must not be greater than MAX_ORDER (10000) in size"}
 		return
 	}
+	a := uint32(abs & 0xFFFF)
 	if err = checkFinite("r", r); err != nil {
 		return
 	}
