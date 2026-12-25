@@ -273,6 +273,9 @@ fn real_refract_core<T: Float>(
 /// # See also
 /// [`propagation`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `propagation`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -302,6 +305,9 @@ pub fn propagation_u<T: Float>(distance: Measured<T>) -> Result<[Field<T>; 4], U
 ///
 /// # See also
 /// [`propagation`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `propagation`.
 ///
 /// # Further reading
 ///
@@ -337,6 +343,9 @@ pub fn propagation_propagate<T: Float>(
 /// # See also
 /// [`thin_lens`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `thin_lens`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -366,6 +375,9 @@ pub fn thin_lens_u<T: Float>(focal_length: Measured<T>) -> Result<[Field<T>; 4],
 ///
 /// # See also
 /// [`thin_lens`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `thin_lens`.
 ///
 /// # Further reading
 ///
@@ -401,6 +413,9 @@ pub fn thin_lens_propagate<T: Float>(
 /// # See also
 /// [`curved_mirror`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `curved_mirror`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -430,6 +445,9 @@ pub fn curved_mirror_u<T: Float>(curvature: Measured<T>) -> Result<[Field<T>; 4]
 ///
 /// # See also
 /// [`curved_mirror`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `curved_mirror`.
 ///
 /// # Further reading
 ///
@@ -465,6 +483,9 @@ pub fn curved_mirror_propagate<T: Float>(
 /// # See also
 /// [`curved_interface`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `curved_interface`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -498,6 +519,9 @@ pub fn curved_interface_u<T: Float>(
 ///
 /// # See also
 /// [`curved_interface`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `curved_interface`.
 ///
 /// # Further reading
 ///
@@ -533,6 +557,9 @@ pub fn curved_interface_propagate<T: Float>(
 /// # See also
 /// [`grin_medium`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `grin_medium`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -565,6 +592,9 @@ pub fn grin_medium_u<T: Float>(
 ///
 /// # See also
 /// [`grin_medium`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `grin_medium`.
 ///
 /// # Further reading
 ///
@@ -600,6 +630,9 @@ pub fn grin_medium_propagate<T: Float>(
 /// # See also
 /// [`real_transfer`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `real_transfer`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -634,6 +667,9 @@ pub fn real_transfer_u<T: Float>(
 /// # See also
 /// [`real_transfer`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `real_transfer`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -667,6 +703,10 @@ pub fn real_transfer_propagate<T: Float>(
 ///
 /// # See also
 /// [`real_refract`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `real_refract`.
+/// Source not complete yet: same as `real_refract`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -703,6 +743,10 @@ pub fn real_refract_u<T: Float>(
 ///
 /// # See also
 /// [`real_refract`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `real_refract`.
+/// Source not complete yet: same as `real_refract`, which is in this list.
 ///
 /// # Further reading
 ///

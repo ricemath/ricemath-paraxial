@@ -307,3 +307,384 @@ refs = []
 kind = "definition"
 method = "docs/methods/types.md#constructors"
 refs = []
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured"
+refs = []
+
+["abbe_number_propagate"]
+kind = "same-as"
+of = "abbe_number"
+
+["abbe_number_u"]
+kind = "same-as"
+of = "abbe_number"
+
+["achromat_powers_propagate"]
+kind = "same-as"
+of = "achromat_powers"
+
+["achromat_powers_u"]
+kind = "same-as"
+of = "achromat_powers"
+
+["axial_colour_propagate"]
+kind = "same-as"
+of = "axial_colour"
+
+["axial_colour_u"]
+kind = "same-as"
+of = "axial_colour"
+
+["beam_radius_propagate"]
+kind = "same-as"
+of = "beam_radius"
+
+["beam_radius_u"]
+kind = "same-as"
+of = "beam_radius"
+
+["best_form_shape_propagate"]
+kind = "same-as"
+of = "best_form_shape"
+
+["best_form_shape_u"]
+kind = "same-as"
+of = "best_form_shape"
+
+["cardinal_points_propagate"]
+kind = "same-as"
+of = "cardinal_points"
+
+["cardinal_points_u"]
+kind = "same-as"
+of = "cardinal_points"
+
+["cavity_waist_propagate"]
+kind = "same-as"
+of = "cavity_waist"
+
+["cavity_waist_u"]
+kind = "same-as"
+of = "cavity_waist"
+
+["compose_propagate"]
+kind = "same-as"
+of = "compose"
+
+["compose_u"]
+kind = "same-as"
+of = "compose"
+
+["curved_interface_propagate"]
+kind = "same-as"
+of = "curved_interface"
+
+["curved_interface_u"]
+kind = "same-as"
+of = "curved_interface"
+
+["curved_mirror_propagate"]
+kind = "same-as"
+of = "curved_mirror"
+
+["curved_mirror_u"]
+kind = "same-as"
+of = "curved_mirror"
+
+["determinant_propagate"]
+kind = "same-as"
+of = "determinant"
+
+["determinant_u"]
+kind = "same-as"
+of = "determinant"
+
+["divergence_half_angle_m2_propagate"]
+kind = "same-as"
+of = "divergence_half_angle_m2"
+
+["divergence_half_angle_m2_u"]
+kind = "same-as"
+of = "divergence_half_angle_m2"
+
+["divergence_half_angle_propagate"]
+kind = "same-as"
+of = "divergence_half_angle"
+
+["divergence_half_angle_u"]
+kind = "same-as"
+of = "divergence_half_angle"
+
+["g_parameter_propagate"]
+kind = "same-as"
+of = "g_parameter"
+
+["g_parameter_u"]
+kind = "same-as"
+of = "g_parameter"
+
+["gouy_phase_hermite_gauss_propagate"]
+kind = "same-as"
+of = "gouy_phase_hermite_gauss"
+
+["gouy_phase_hermite_gauss_u"]
+kind = "same-as"
+of = "gouy_phase_hermite_gauss"
+
+["gouy_phase_laguerre_gauss_propagate"]
+kind = "same-as"
+of = "gouy_phase_laguerre_gauss"
+
+["gouy_phase_laguerre_gauss_u"]
+kind = "same-as"
+of = "gouy_phase_laguerre_gauss"
+
+["gouy_phase_one_pass_propagate"]
+kind = "same-as"
+of = "gouy_phase_one_pass"
+
+["gouy_phase_one_pass_u"]
+kind = "same-as"
+of = "gouy_phase_one_pass"
+
+["gouy_phase_propagate"]
+kind = "same-as"
+of = "gouy_phase"
+
+["gouy_phase_u"]
+kind = "same-as"
+of = "gouy_phase"
+
+["grin_medium_propagate"]
+kind = "same-as"
+of = "grin_medium"
+
+["grin_medium_u"]
+kind = "same-as"
+of = "grin_medium"
+
+["matrix_from_cardinal_propagate"]
+kind = "same-as"
+of = "matrix_from_cardinal"
+
+["matrix_from_cardinal_u"]
+kind = "same-as"
+of = "matrix_from_cardinal"
+
+["matrix_power_propagate"]
+kind = "same-as"
+of = "matrix_power"
+
+["matrix_power_u"]
+kind = "same-as"
+of = "matrix_power"
+
+["mirror_spot_radii_propagate"]
+kind = "same-as"
+of = "mirror_spot_radii"
+
+["mirror_spot_radii_u"]
+kind = "same-as"
+of = "mirror_spot_radii"
+
+["mode_matching_distances_propagate"]
+kind = "same-as"
+of = "mode_matching_distances"
+
+["mode_matching_distances_u"]
+kind = "same-as"
+of = "mode_matching_distances"
+
+["mode_overlap_propagate"]
+kind = "same-as"
+of = "mode_overlap"
+
+["mode_overlap_u"]
+kind = "same-as"
+of = "mode_overlap"
+
+["partial_dispersion_propagate"]
+kind = "same-as"
+of = "partial_dispersion"
+
+["partial_dispersion_u"]
+kind = "same-as"
+of = "partial_dispersion"
+
+["propagation_propagate"]
+kind = "same-as"
+of = "propagation"
+
+["propagation_u"]
+kind = "same-as"
+of = "propagation"
+
+["rayleigh_range_m2_propagate"]
+kind = "same-as"
+of = "rayleigh_range_m2"
+
+["rayleigh_range_m2_u"]
+kind = "same-as"
+of = "rayleigh_range_m2"
+
+["rayleigh_range_propagate"]
+kind = "same-as"
+of = "rayleigh_range"
+
+["rayleigh_range_u"]
+kind = "same-as"
+of = "rayleigh_range"
+
+["real_refract_propagate"]
+kind = "same-as"
+of = "real_refract"
+
+["real_refract_u"]
+kind = "same-as"
+of = "real_refract"
+
+["real_transfer_propagate"]
+kind = "same-as"
+of = "real_transfer"
+
+["real_transfer_u"]
+kind = "same-as"
+of = "real_transfer"
+
+["round_trip_gouy_propagate"]
+kind = "same-as"
+of = "round_trip_gouy"
+
+["round_trip_gouy_u"]
+kind = "same-as"
+of = "round_trip_gouy"
+
+["round_trip_q_propagate"]
+kind = "same-as"
+of = "round_trip_q"
+
+["round_trip_q_u"]
+kind = "same-as"
+of = "round_trip_q"
+
+["round_trip_stability_propagate"]
+kind = "same-as"
+of = "round_trip_stability"
+
+["round_trip_stability_u"]
+kind = "same-as"
+of = "round_trip_stability"
+
+["secondary_spectrum_propagate"]
+kind = "same-as"
+of = "secondary_spectrum"
+
+["secondary_spectrum_u"]
+kind = "same-as"
+of = "secondary_spectrum"
+
+["stop_shift_seidel_propagate"]
+kind = "same-as"
+of = "stop_shift_seidel"
+
+["stop_shift_seidel_u"]
+kind = "same-as"
+of = "stop_shift_seidel"
+
+["surface_seidel_propagate"]
+kind = "same-as"
+of = "surface_seidel"
+
+["surface_seidel_u"]
+kind = "same-as"
+of = "surface_seidel"
+
+["system_image_propagate"]
+kind = "same-as"
+of = "system_image"
+
+["system_image_u"]
+kind = "same-as"
+of = "system_image"
+
+["thick_lens_focal_length_propagate"]
+kind = "same-as"
+of = "thick_lens_focal_length"
+
+["thick_lens_focal_length_u"]
+kind = "same-as"
+of = "thick_lens_focal_length"
+
+["thick_lens_matrix_propagate"]
+kind = "same-as"
+of = "thick_lens_matrix"
+
+["thick_lens_matrix_u"]
+kind = "same-as"
+of = "thick_lens_matrix"
+
+["thin_lens_image_propagate"]
+kind = "same-as"
+of = "thin_lens_image"
+
+["thin_lens_image_u"]
+kind = "same-as"
+of = "thin_lens_image"
+
+["thin_lens_propagate"]
+kind = "same-as"
+of = "thin_lens"
+
+["thin_lens_seidel_propagate"]
+kind = "same-as"
+of = "thin_lens_seidel"
+
+["thin_lens_seidel_u"]
+kind = "same-as"
+of = "thin_lens_seidel"
+
+["thin_lens_u"]
+kind = "same-as"
+of = "thin_lens"
+
+["trace_ray_propagate"]
+kind = "same-as"
+of = "trace_ray"
+
+["trace_ray_u"]
+kind = "same-as"
+of = "trace_ray"
+
+["transform_q_propagate"]
+kind = "same-as"
+of = "transform_q"
+
+["transform_q_u"]
+kind = "same-as"
+of = "transform_q"
+
+["waist_after_system_propagate"]
+kind = "same-as"
+of = "waist_after_system"
+
+["waist_after_system_u"]
+kind = "same-as"
+of = "waist_after_system"
+
+["waist_from_beam_propagate"]
+kind = "same-as"
+of = "waist_from_beam"
+
+["waist_from_beam_u"]
+kind = "same-as"
+of = "waist_from_beam"
+
+["wavefront_curvature_propagate"]
+kind = "same-as"
+of = "wavefront_curvature"
+
+["wavefront_curvature_u"]
+kind = "same-as"
+of = "wavefront_curvature"

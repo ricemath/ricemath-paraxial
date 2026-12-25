@@ -212,6 +212,9 @@ fn join8<T: Float>(a: ([T; 4], [T; 4]), b: ([T; 4], [T; 4])) -> ([T; 8], [T; 8])
 /// # See also
 /// [`compose`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `compose`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -242,6 +245,9 @@ pub fn compose_u<T: Float>(
 ///
 /// # See also
 /// [`compose`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `compose`.
 ///
 /// # Further reading
 ///
@@ -280,6 +286,9 @@ pub fn compose_propagate<T: Float>(
 /// # See also
 /// [`determinant`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `determinant`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -305,6 +314,9 @@ pub fn determinant_u<T: Float>(m: RayMatrix<Measured<T>>) -> Result<Uncertain<T>
 ///
 /// # See also
 /// [`determinant`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `determinant`.
 ///
 /// # Further reading
 ///
@@ -344,6 +356,9 @@ pub fn determinant_propagate<T: Float>(
 /// # See also
 /// [`trace_ray`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `trace_ray`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -372,6 +387,9 @@ pub fn trace_ray_u<T: Float>(
 ///
 /// # See also
 /// [`trace_ray`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `trace_ray`.
 ///
 /// # Further reading
 ///
@@ -410,6 +428,9 @@ pub fn trace_ray_propagate<T: Float>(
 /// # See also
 /// [`matrix_power`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `matrix_power`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -438,6 +459,9 @@ pub fn matrix_power_u<T: Float>(
 ///
 /// # See also
 /// [`matrix_power`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `matrix_power`.
 ///
 /// # Further reading
 ///

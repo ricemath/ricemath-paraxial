@@ -120,6 +120,9 @@ fn thick_lens_matrix_core<T: Float>(
 /// # See also
 /// [`thick_lens_matrix`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `thick_lens_matrix`.
+///
 /// # Further reading
 ///
 /// [Ray transfer matrix analysis](https://en.wikipedia.org/wiki/Ray_transfer_matrix_analysis) on English Wikipedia.
@@ -161,6 +164,9 @@ pub fn thick_lens_matrix_u<T: Float>(
 ///
 /// # See also
 /// [`thick_lens_matrix`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `thick_lens_matrix`.
 ///
 /// # Further reading
 ///
@@ -245,6 +251,9 @@ fn thick_lens_focal_length_core<T: Float>(
 /// # See also
 /// [`thick_lens_focal_length`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `thick_lens_focal_length`.
+///
 /// # Further reading
 ///
 /// [Focal length](https://en.wikipedia.org/wiki/Focal_length) on English Wikipedia.
@@ -289,6 +298,9 @@ pub fn thick_lens_focal_length_u<T: Float>(
 ///
 /// # See also
 /// [`thick_lens_focal_length`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `thick_lens_focal_length`.
 ///
 /// # Further reading
 ///
@@ -352,6 +364,9 @@ fn thin_lens_image_core<T: Float>(
 /// # See also
 /// [`thin_lens_image`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `thin_lens_image`.
+///
 /// # Further reading
 ///
 /// [Thin lens](https://en.wikipedia.org/wiki/Thin_lens) on English Wikipedia.
@@ -384,6 +399,9 @@ pub fn thin_lens_image_u<T: Float>(
 ///
 /// # See also
 /// [`thin_lens_image`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `thin_lens_image`.
 ///
 /// # Further reading
 ///
@@ -446,6 +464,9 @@ fn abbe_number_core<T: Float>(
 /// # See also
 /// [`abbe_number`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `abbe_number`.
+///
 /// # Further reading
 ///
 /// [Abbe number](https://en.wikipedia.org/wiki/Abbe_number) on English Wikipedia.
@@ -481,6 +502,9 @@ pub fn abbe_number_u<T: Float>(
 ///
 /// # See also
 /// [`abbe_number`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `abbe_number`.
 ///
 /// # Further reading
 ///
@@ -549,6 +573,9 @@ fn partial_dispersion_core<T: Float>(
 /// # See also
 /// [`partial_dispersion`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `partial_dispersion`.
+///
 /// # Further reading
 ///
 /// [Dispersion (optics)](https://en.wikipedia.org/wiki/Dispersion_(optics)) on English Wikipedia.
@@ -586,6 +613,9 @@ pub fn partial_dispersion_u<T: Float>(
 ///
 /// # See also
 /// [`partial_dispersion`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `partial_dispersion`.
 ///
 /// # Further reading
 ///
@@ -645,6 +675,9 @@ fn axial_colour_core<T: Float>(
 /// # See also
 /// [`axial_colour`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `axial_colour`.
+///
 /// # Further reading
 ///
 /// [Chromatic aberration](https://en.wikipedia.org/wiki/Chromatic_aberration) on English Wikipedia.
@@ -679,6 +712,9 @@ pub fn axial_colour_u<T: Float>(
 ///
 /// # See also
 /// [`axial_colour`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `axial_colour`.
 ///
 /// # Further reading
 ///
@@ -745,6 +781,9 @@ fn achromat_powers_core<T: Float>(
 /// # See also
 /// [`achromat_powers`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `achromat_powers`.
+///
 /// # Further reading
 ///
 /// [Achromatic lens](https://en.wikipedia.org/wiki/Achromatic_lens) on English Wikipedia.
@@ -778,6 +817,9 @@ pub fn achromat_powers_u<T: Float>(
 ///
 /// # See also
 /// [`achromat_powers`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `achromat_powers`.
 ///
 /// # Further reading
 ///
@@ -840,6 +882,9 @@ fn secondary_spectrum_core<T: Float>(
 /// # See also
 /// [`secondary_spectrum`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `secondary_spectrum`.
+///
 /// # Further reading
 ///
 /// [Dispersion (optics)](https://en.wikipedia.org/wiki/Dispersion_(optics)) on English Wikipedia.
@@ -877,6 +922,9 @@ pub fn secondary_spectrum_u<T: Float>(
 ///
 /// # See also
 /// [`secondary_spectrum`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `secondary_spectrum`.
 ///
 /// # Further reading
 ///

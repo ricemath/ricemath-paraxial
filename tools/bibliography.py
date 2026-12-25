@@ -330,7 +330,8 @@ def refs_block(data: Data, name: str) -> list[str] | None:
     else:
         lines.append(f"Method: `{e.get('method')}` (kind: {e['kind']}).")
     if name in data["gaps"]:
-        lines.append(f"Source not complete yet: {data['gaps'][name]}.")
+        gap_text = re.sub(r"\b([a-z0-9]+(?:_[a-z0-9]+)+)\b", r"`\1`", data["gaps"][name])
+        lines.append(f"Source not complete yet: {gap_text}.")
     for r in e.get("refs", []):
         w = data["works"].get(r.get("work"), {})
         lines.append(f"- {work_text(w)} Locator: {r.get('locator')}; {read_words(r)}.")

@@ -257,6 +257,10 @@ fn map_spots<T: Float>(r: SpotFields<PropagatedField<T, 4>>) -> SpotFields<Field
 /// # See also
 /// [`gouy_phase_one_pass`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `gouy_phase_one_pass`.
+/// Source not complete yet: same as `gouy_phase_one_pass`, which is in this list.
+///
 /// # Further reading
 ///
 /// [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) on English Wikipedia.
@@ -288,6 +292,10 @@ pub fn gouy_phase_one_pass_u<T: Float>(
 ///
 /// # See also
 /// [`gouy_phase_one_pass`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `gouy_phase_one_pass`.
+/// Source not complete yet: same as `gouy_phase_one_pass`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -325,6 +333,10 @@ pub fn gouy_phase_one_pass_propagate<T: Float>(
 /// # See also
 /// [`cavity_waist`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `cavity_waist`.
+/// Source not complete yet: same as `cavity_waist`, which is in this list.
+///
 /// # Further reading
 ///
 /// [Optical cavity](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
@@ -357,6 +369,10 @@ pub fn cavity_waist_u<T: Float>(
 ///
 /// # See also
 /// [`cavity_waist`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `cavity_waist`.
+/// Source not complete yet: same as `cavity_waist`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -394,6 +410,10 @@ pub fn cavity_waist_propagate<T: Float>(
 /// # See also
 /// [`mirror_spot_radii`] is the plain call, with no uncertainty.
 ///
+/// # References
+/// Same method and sources as `mirror_spot_radii`.
+/// Source not complete yet: same as `mirror_spot_radii`, which is in this list.
+///
 /// # Further reading
 ///
 /// [Optical cavity](https://en.wikipedia.org/wiki/Optical_cavity) on English Wikipedia.
@@ -426,6 +446,10 @@ pub fn mirror_spot_radii_u<T: Float>(
 ///
 /// # See also
 /// [`mirror_spot_radii`] is the plain call, with no uncertainty.
+///
+/// # References
+/// Same method and sources as `mirror_spot_radii`.
+/// Source not complete yet: same as `mirror_spot_radii`, which is in this list.
 ///
 /// # Further reading
 ///
