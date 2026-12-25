@@ -9,7 +9,6 @@ is
    use Math;
    package F renames Ada.Numerics.Long_Elementary_Functions;
    use type Interfaces.Unsigned_32;
-   use type Interfaces.Integer_32;
    subtype LF is Long_Float;
    Pi_L : constant LF := 3.141592653589793;
 
@@ -69,7 +68,7 @@ is
    function Hermite_Normalised
      (Order : Interfaces.Unsigned_32; S : LF) return LF
    is
-      F0 : LF := (2.0 / Pi_L)**0.25 * F.Exp (-0.5 * S * S);
+      F0 : LF := F."**" (2.0 / Pi_L, 0.25) * F.Exp (-0.5 * S * S);
       F1 : LF;
       Nx : LF;
       JF : LF;
@@ -156,37 +155,35 @@ is
        or Check ("index", N));
 
    --  Magnitude and phase of the Hermite-Gauss field, or an error.
-   procedure HG_Parts
+   function HG_Parts
      (L, M                                     : Interfaces.Unsigned_32;
       X, Y, Z, Waist_Radius, Wavelength, Index : Real;
-      Mag, Phase                               : out LF;
-      E                                        : out Error);
-   procedure HG_Parts
+      Mag, Phase                               : out LF) return Error;
+   function HG_Parts
      (L, M                                     : Interfaces.Unsigned_32;
       X, Y, Z, Waist_Radius, Wavelength, Index : Real;
-      Mag, Phase                               : out LF;
-      E                                        : out Error)
+      Mag, Phase                               : out LF) return Error
    is
-      B      : Beam;
-      S      : LF;
-      XF, YF : LF;
-   begin
-      Mag := 0.0;
-      Phase := 0.0;
-      E :=
+      E      : Error :=
         Check_Order ("l", L)
         or Check_Order ("m", M)
         or Check ("x", X, False)
         or Check ("y", Y, False)
         or Check ("z", Z, False)
         or Check_Beam (Waist_Radius, Wavelength, Index);
+      B      : Beam;
+      S      : LF;
+      XF, YF : LF;
+   begin
+      Mag := 0.0;
+      Phase := 0.0;
       if E.Reason_Length > 0 then
-         return;
+         return E;
       end if;
       E :=
         Make_Beam (LF (Waist_Radius), LF (Wavelength), LF (Index), LF (Z), B);
       if E.Reason_Length > 0 then
-         return;
+         return E;
       end if;
       XF := LF (X);
       YF := LF (Y);
@@ -196,6 +193,7 @@ is
       Phase :=
         -0.5 * B.K * (XF * XF + YF * YF) * B.Curv
         + (LF (L) + LF (M) + 1.0) * B.Psi;
+      return None ("");
    end HG_Parts;
 
    function Hermite_Gauss_Amplitude
@@ -204,9 +202,9 @@ is
       return Complex_Results.Result
    is
       Mag, Phase : LF;
-      E          : Error;
+      E          : constant Error :=
+        HG_Parts (L, M, X, Y, Z, Waist_Radius, Wavelength, Index, Mag, Phase);
    begin
-      HG_Parts (L, M, X, Y, Z, Waist_Radius, Wavelength, Index, Mag, Phase, E);
       if E.Reason_Length > 0 then
          return Complex_Results.Fail (E);
       end if;
@@ -219,37 +217,32 @@ is
       return Scalar_Results.Result
    is
       Mag, Phase : LF;
-      E          : Error;
+      E          : constant Error :=
+        HG_Parts (L, M, X, Y, Z, Waist_Radius, Wavelength, Index, Mag, Phase);
    begin
-      HG_Parts (L, M, X, Y, Z, Waist_Radius, Wavelength, Index, Mag, Phase, E);
       if E.Reason_Length > 0 then
          return Scalar_Results.Fail (E);
       end if;
       return To_Square (Mag);
    end Hermite_Gauss_Intensity;
 
-   procedure LG_Parts
+   function LG_Parts
      (P                                          : Interfaces.Unsigned_32;
       L                                          : Interfaces.Integer_32;
       R, Phi, Z, Waist_Radius, Wavelength, Index : Real;
-      Mag, Phase                                 : out LF;
-      E                                          : out Error);
-   procedure LG_Parts
+      Mag, Phase                                 : out LF) return Error;
+   function LG_Parts
      (P                                          : Interfaces.Unsigned_32;
       L                                          : Interfaces.Integer_32;
       R, Phi, Z, Waist_Radius, Wavelength, Index : Real;
-      Mag, Phase                                 : out LF;
-      E                                          : out Error)
+      Mag, Phase                                 : out LF) return Error
    is
       A  : constant Interfaces.Unsigned_32 :=
         Interfaces.Unsigned_32 (abs Long_Long_Integer (L));
       B  : Beam;
       RF : LF;
       T  : LF;
-   begin
-      Mag := 0.0;
-      Phase := 0.0;
-      E :=
+      E  : Error :=
         Check_Order ("p", P)
         or Check_Order ("l", A)
         or Check ("r", R, False)
@@ -259,13 +252,16 @@ is
         or Check ("phi", Phi, False)
         or Check ("z", Z, False)
         or Check_Beam (Waist_Radius, Wavelength, Index);
+   begin
+      Mag := 0.0;
+      Phase := 0.0;
       if E.Reason_Length > 0 then
-         return;
+         return E;
       end if;
       E :=
         Make_Beam (LF (Waist_Radius), LF (Wavelength), LF (Index), LF (Z), B);
       if E.Reason_Length > 0 then
-         return;
+         return E;
       end if;
       RF := LF (R);
       T := 2.0 * (RF / B.W) * (RF / B.W);
@@ -274,6 +270,7 @@ is
         -0.5 * B.K * RF * RF * B.Curv
         - LF (L) * LF (Phi)
         + (2.0 * LF (P) + LF (A) + 1.0) * B.Psi;
+      return None ("");
    end LG_Parts;
 
    function Laguerre_Gauss_Amplitude
@@ -283,10 +280,10 @@ is
       return Complex_Results.Result
    is
       Mag, Phase : LF;
-      E          : Error;
+      E          : constant Error :=
+        LG_Parts
+          (P, L, R, Phi, Z, Waist_Radius, Wavelength, Index, Mag, Phase);
    begin
-      LG_Parts
-        (P, L, R, Phi, Z, Waist_Radius, Wavelength, Index, Mag, Phase, E);
       if E.Reason_Length > 0 then
          return Complex_Results.Fail (E);
       end if;
@@ -300,10 +297,10 @@ is
       return Scalar_Results.Result
    is
       Mag, Phase : LF;
-      E          : Error;
+      E          : constant Error :=
+        LG_Parts
+          (P, L, R, Phi, Z, Waist_Radius, Wavelength, Index, Mag, Phase);
    begin
-      LG_Parts
-        (P, L, R, Phi, Z, Waist_Radius, Wavelength, Index, Mag, Phase, E);
       if E.Reason_Length > 0 then
          return Scalar_Results.Fail (E);
       end if;
