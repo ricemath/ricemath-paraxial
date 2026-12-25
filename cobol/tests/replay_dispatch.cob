@@ -183,6 +183,16 @@
               MOVE 2 TO LK-FOUND
            WHEN "gouy_phase_laguerre_gauss_f32"
               MOVE 2 TO LK-FOUND
+           WHEN "hermite_gauss_amplitude_f32"
+              MOVE 2 TO LK-FOUND
+           WHEN "hermite_gauss_intensity_f32"
+              MOVE 2 TO LK-FOUND
+           WHEN "laguerre_gauss_amplitude_f32"
+              MOVE 2 TO LK-FOUND
+           WHEN "laguerre_gauss_intensity_f32"
+              MOVE 2 TO LK-FOUND
+           WHEN "elliptical_gauss_amplitude_f32"
+              MOVE 2 TO LK-FOUND
            WHEN "mirror_spot_radii_f32"
               MOVE 2 TO LK-FOUND
            WHEN "mode_matching_distances_f32"
@@ -1524,6 +1534,175 @@
                        MOVE RAY-MATRIX-F32-O-C TO LK-RESULT
                     WHEN "d"
                        MOVE RAY-MATRIX-F32-O-D TO LK-RESULT
+                    WHEN OTHER
+                       MOVE 3 TO LK-FOUND
+                 END-EVALUATE
+              END-IF
+           WHEN "hermite_gauss_amplitude"
+              MOVE LK-ARG(1) TO IN-U1
+              MOVE LK-ARG(2) TO IN-U2
+              MOVE LK-ARG(3) TO IN-S1
+              MOVE LK-ARG(4) TO IN-S2
+              MOVE LK-ARG(5) TO IN-S3
+              MOVE LK-ARG(6) TO IN-S4
+              MOVE LK-ARG(7) TO IN-S5
+              MOVE LK-ARG(8) TO IN-S6
+              CALL "rm_paraxial_hermite_gauss_amplitude" USING
+                 BY VALUE IN-U1
+                 BY VALUE IN-U2
+                 BY VALUE IN-S1
+                 BY VALUE IN-S2
+                 BY VALUE IN-S3
+                 BY VALUE IN-S4
+                 BY VALUE IN-S5
+                 BY VALUE IN-S6
+                 BY REFERENCE COMPLEX-O
+                 BY REFERENCE DET RETURNING LK-STATUS
+              IF LK-STATUS NOT = 0
+                 MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
+              ELSE
+                 EVALUATE LK-VARIANT
+                    WHEN "-"
+                       MOVE COMPLEX-O-RE TO LK-RESULT
+                    WHEN "re"
+                       MOVE COMPLEX-O-RE TO LK-RESULT
+                    WHEN "im"
+                       MOVE COMPLEX-O-IM TO LK-RESULT
+                    WHEN OTHER
+                       MOVE 3 TO LK-FOUND
+                 END-EVALUATE
+              END-IF
+           WHEN "hermite_gauss_intensity"
+              MOVE LK-ARG(1) TO IN-U1
+              MOVE LK-ARG(2) TO IN-U2
+              MOVE LK-ARG(3) TO IN-S1
+              MOVE LK-ARG(4) TO IN-S2
+              MOVE LK-ARG(5) TO IN-S3
+              MOVE LK-ARG(6) TO IN-S4
+              MOVE LK-ARG(7) TO IN-S5
+              MOVE LK-ARG(8) TO IN-S6
+              CALL "rm_paraxial_hermite_gauss_intensity" USING
+                 BY VALUE IN-U1
+                 BY VALUE IN-U2
+                 BY VALUE IN-S1
+                 BY VALUE IN-S2
+                 BY VALUE IN-S3
+                 BY VALUE IN-S4
+                 BY VALUE IN-S5
+                 BY VALUE IN-S6
+                 BY REFERENCE OUT-D1
+                 BY REFERENCE DET RETURNING LK-STATUS
+              IF LK-STATUS NOT = 0
+                 MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
+              ELSE
+                 EVALUATE LK-VARIANT
+                    WHEN "-"
+                       MOVE OUT-D1 TO LK-RESULT
+                    WHEN OTHER
+                       MOVE 3 TO LK-FOUND
+                 END-EVALUATE
+              END-IF
+           WHEN "laguerre_gauss_amplitude"
+              MOVE LK-ARG(1) TO IN-U1
+              MOVE LK-ARG(2) TO IN-I1
+              MOVE LK-ARG(3) TO IN-S1
+              MOVE LK-ARG(4) TO IN-S2
+              MOVE LK-ARG(5) TO IN-S3
+              MOVE LK-ARG(6) TO IN-S4
+              MOVE LK-ARG(7) TO IN-S5
+              MOVE LK-ARG(8) TO IN-S6
+              CALL "rm_paraxial_laguerre_gauss_amplitude" USING
+                 BY VALUE IN-U1
+                 BY VALUE IN-I1
+                 BY VALUE IN-S1
+                 BY VALUE IN-S2
+                 BY VALUE IN-S3
+                 BY VALUE IN-S4
+                 BY VALUE IN-S5
+                 BY VALUE IN-S6
+                 BY REFERENCE COMPLEX-O
+                 BY REFERENCE DET RETURNING LK-STATUS
+              IF LK-STATUS NOT = 0
+                 MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
+              ELSE
+                 EVALUATE LK-VARIANT
+                    WHEN "-"
+                       MOVE COMPLEX-O-RE TO LK-RESULT
+                    WHEN "re"
+                       MOVE COMPLEX-O-RE TO LK-RESULT
+                    WHEN "im"
+                       MOVE COMPLEX-O-IM TO LK-RESULT
+                    WHEN OTHER
+                       MOVE 3 TO LK-FOUND
+                 END-EVALUATE
+              END-IF
+           WHEN "laguerre_gauss_intensity"
+              MOVE LK-ARG(1) TO IN-U1
+              MOVE LK-ARG(2) TO IN-I1
+              MOVE LK-ARG(3) TO IN-S1
+              MOVE LK-ARG(4) TO IN-S2
+              MOVE LK-ARG(5) TO IN-S3
+              MOVE LK-ARG(6) TO IN-S4
+              MOVE LK-ARG(7) TO IN-S5
+              MOVE LK-ARG(8) TO IN-S6
+              CALL "rm_paraxial_laguerre_gauss_intensity" USING
+                 BY VALUE IN-U1
+                 BY VALUE IN-I1
+                 BY VALUE IN-S1
+                 BY VALUE IN-S2
+                 BY VALUE IN-S3
+                 BY VALUE IN-S4
+                 BY VALUE IN-S5
+                 BY VALUE IN-S6
+                 BY REFERENCE OUT-D1
+                 BY REFERENCE DET RETURNING LK-STATUS
+              IF LK-STATUS NOT = 0
+                 MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
+              ELSE
+                 EVALUATE LK-VARIANT
+                    WHEN "-"
+                       MOVE OUT-D1 TO LK-RESULT
+                    WHEN OTHER
+                       MOVE 3 TO LK-FOUND
+                 END-EVALUATE
+              END-IF
+           WHEN "elliptical_gauss_amplitude"
+              MOVE LK-ARG(1) TO IN-S1
+              MOVE LK-ARG(2) TO IN-S2
+              MOVE LK-ARG(3) TO IN-S3
+              MOVE LK-ARG(4) TO IN-S4
+              MOVE LK-ARG(5) TO IN-S5
+              MOVE LK-ARG(6) TO IN-S6
+              MOVE LK-ARG(7) TO IN-S7
+              MOVE LK-ARG(8) TO IN-S8
+              MOVE LK-ARG(9) TO IN-S9
+              CALL "rm_paraxial_elliptical_gauss_amplitude" USING
+                 BY VALUE IN-S1
+                 BY VALUE IN-S2
+                 BY VALUE IN-S3
+                 BY VALUE IN-S4
+                 BY VALUE IN-S5
+                 BY VALUE IN-S6
+                 BY VALUE IN-S7
+                 BY VALUE IN-S8
+                 BY VALUE IN-S9
+                 BY REFERENCE COMPLEX-O
+                 BY REFERENCE DET RETURNING LK-STATUS
+              IF LK-STATUS NOT = 0
+                 MOVE DET-FIELD TO LK-DETAIL-FIELD
+                 INSPECT LK-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
+              ELSE
+                 EVALUATE LK-VARIANT
+                    WHEN "-"
+                       MOVE COMPLEX-O-RE TO LK-RESULT
+                    WHEN "re"
+                       MOVE COMPLEX-O-RE TO LK-RESULT
+                    WHEN "im"
+                       MOVE COMPLEX-O-IM TO LK-RESULT
                     WHEN OTHER
                        MOVE 3 TO LK-FOUND
                  END-EVALUATE
