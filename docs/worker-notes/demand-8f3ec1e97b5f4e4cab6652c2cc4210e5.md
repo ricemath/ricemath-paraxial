@@ -30,3 +30,4 @@ ruff format applied; lint ok; running gate
 - 2026-12-25T10:26:02Z launcher: no commit for 60 s; 1728 s elapsed. Files changed so far: docs/worker-notes/demand-8f3ec1e97b5f4e4cab6652c2cc4210e5.md, tests/test_bdd_cobol_uncertain_coverage.py, tools/cobol_uncertain_coverage.py.
 - 2026-12-25T10:27:02Z launcher: no commit for 60 s; 1788 s elapsed. Files changed so far: docs/worker-notes/demand-8f3ec1e97b5f4e4cab6652c2cc4210e5.md, tests/test_bdd_cobol_uncertain_coverage.py, tools/cobol_uncertain_coverage.py.
 - 2026-12-25T10:28:03Z launcher: no commit for 60 s; 1849 s elapsed. Files changed so far: docs/worker-notes/demand-8f3ec1e97b5f4e4cab6652c2cc4210e5.md, tests/test_bdd_cobol_uncertain_coverage.py, tools/cobol_uncertain_coverage.py.
+- 2026-12-25T10:29:04Z launcher: no commit for 60 s; 1910 s elapsed. Files changed so far: docs/worker-notes/demand-8f3ec1e97b5f4e4cab6652c2cc4210e5.md, tests/test_bdd_cobol_uncertain_coverage.py, tools/cobol_uncertain_coverage.py.
