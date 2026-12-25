@@ -544,6 +544,150 @@ R : constant Gauss.Scalar_Results.Result := Gauss.Gouy_Phase_Laguerre_Gauss
   (3.14, 1.0, 1, -2);
 ```
 
+## Cavities and round trips
+
+These functions are in the generic package `Ricemath_Paraxial.Cavity`. Ada has no forms with an uncertainty for them yet; the other Ada functions follow in a later change. The C names `g_parameter`, `cavity_waist`, `mirror_spot_radii`, `gouy_phase_one_pass`, `round_trip_stability`, `round_trip_q` and `round_trip_gouy` are the same names in Ada with capital letters and an underscore between the words.
+
+### G_Parameter
+
+**In plain words:** Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
+
+**Ada call:** `function G_Parameter (Length, Curvature : Real) return Scalar_Results.Result;` in the package `Ricemath_Paraxial.Cavity`.
+
+**Inputs and units:** `length`: mirror distance, in your length unit. Finite and above 0. `curvature`: inverse of the mirror radius, per length unit. Finite.
+
+**Result:** The number 1 - length * curvature, without unit.
+
+**Errors:** `Invalid_Input` or `No_Value`. It fails when `length` is not above 0 or `curvature` is not finite.
+
+**Example:**
+
+```ada
+R : constant Cav.Scalar_Results.Result := Cav.G_Parameter (1.0, 0.5);
+--  R.Value = 5.00000000000000E-01
+```
+
+### Cavity_Waist
+
+**In plain words:** Tells you the narrowest point of the beam in a two-mirror cavity and how wide it is. Use it to design a laser.
+
+**Ada call:** `function Cavity_Waist (Length, Curvature_1, Curvature_2, Wavelength : Real) return Waist_Results.Result;` in the package `Ricemath_Paraxial.Cavity`.
+
+**Inputs and units:** `length`, `wavelength`: your length unit, above 0. `curvature_1`, `curvature_2`: inverse mirror radii, finite.
+
+**Result:** A record `Radius`, `Position` (the place is measured from mirror 1), in your length unit.
+
+**Errors:** `Invalid_Input` or `No_Value`. `No_Value` means the cavity is not stable. It fails with `Invalid_Input` when an input is out of range.
+
+**Example:**
+
+```ada
+R : constant Cav.Waist_Results.Result := Cav.Cavity_Waist
+  (1.0, 0.0, 0.5, 1.064e-06);
+--  R.Value.Radius = 5.81963674896942E-04, R.Value.Position = 0.0
+```
+
+### Mirror_Spot_Radii
+
+**In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
+
+**Ada call:** `function Mirror_Spot_Radii (Length, Curvature_1, Curvature_2, Wavelength : Real) return Spot_Results.Result;` in the package `Ricemath_Paraxial.Cavity`.
+
+**Inputs and units:** Same as `Cavity_Waist`.
+
+**Result:** A record `Mirror_1`, `Mirror_2`, in your length unit.
+
+**Errors:** `Invalid_Input` or `No_Value`. `No_Value` means the cavity is not stable.
+
+**Example:**
+
+```ada
+R : constant Cav.Spot_Results.Result := Cav.Mirror_Spot_Radii
+  (1.0, 0.0, 0.5, 1.064e-06);
+--  R.Value.Mirror_1 = 5.81963674896942E-04
+--  R.Value.Mirror_2 = 8.23020921847742E-04
+```
+
+### Gouy_Phase_One_Pass
+
+**In plain words:** Tells you the extra phase of the beam on one trip from one mirror to the other. Use it to find the colours that the cavity holds.
+
+**Ada call:** `function Gouy_Phase_One_Pass (Length, Curvature_1, Curvature_2 : Real) return Scalar_Results.Result;` in the package `Ricemath_Paraxial.Cavity`.
+
+**Inputs and units:** `length`: above 0. `curvature_1`, `curvature_2`: finite.
+
+**Result:** The phase in radians.
+
+**Errors:** `Invalid_Input` or `No_Value`. `No_Value` means the cavity is not stable.
+
+**Example:**
+
+```ada
+R : constant Cav.Scalar_Results.Result := Cav.Gouy_Phase_One_Pass
+  (1.0, 0.0, 0.5);
+--  R.Value = 7.85398163397448E-01
+```
+
+### Round_Trip_Stability
+
+**In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
+
+**Ada call:** `function Round_Trip_Stability (M : Types.Ray_Matrix) return Scalar_Results.Result;` in the package `Ricemath_Paraxial.Cavity`.
+
+**Inputs and units:** `m`: a ray matrix with finite elements.
+
+**Result:** (A + D) / 2, without unit.
+
+**Errors:** `Invalid_Input` or `No_Value`. `No_Value` when the size is 1 or more or `B` is 0.
+
+**Example:**
+
+```ada
+R : constant Cav.Scalar_Results.Result := Cav.Round_Trip_Stability
+  ((0.0, 1.0, -1.0, -1.0));
+--  R.Value = -5.00000000000000E-01
+```
+
+### Round_Trip_Q
+
+**In plain words:** Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
+
+**Ada call:** `function Round_Trip_Q (M : Types.Ray_Matrix) return Complex_Results.Result;` in the package `Ricemath_Paraxial.Cavity`.
+
+**Inputs and units:** `m`: as for `Round_Trip_Stability`.
+
+**Result:** A record `Re`, `Im` in your length unit; `Im` is above 0.
+
+**Errors:** `Invalid_Input` or `No_Value`. As `Round_Trip_Stability`; also `No_Value` when `Im` is not representable.
+
+**Example:**
+
+```ada
+R : constant Cav.Complex_Results.Result := Cav.Round_Trip_Q
+  ((0.0, 1.0, -1.0, -1.0));
+--  R.Value.Re = -5.00000000000000E-01, R.Value.Im = 8.66025403784439E-01
+```
+
+### Round_Trip_Gouy
+
+**In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
+
+**Ada call:** `function Round_Trip_Gouy (M : Types.Ray_Matrix) return Scalar_Results.Result;` in the package `Ricemath_Paraxial.Cavity`.
+
+**Inputs and units:** `m`: as for `Round_Trip_Stability`.
+
+**Result:** The phase in radians, between 0 and 2 pi.
+
+**Errors:** `Invalid_Input` or `No_Value`. As `Round_Trip_Stability`.
+
+**Example:**
+
+```ada
+R : constant Cav.Scalar_Results.Result := Cav.Round_Trip_Gouy
+  ((0.0, 1.0, -1.0, -1.0));
+--  R.Value = 2.09439510239320E+00
+```
+
 ## Beams through systems
 
 ### Transform_Q
