@@ -2545,6 +2545,21 @@ These targets are supported:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
+
+There are 10 archives in all. Use the normal archive unless you know the processor level of your machine.
+
+| Archive | Name ends in | Use |
+|---|---|---|
+| Normal (recommended) | `-<target>` | Runs on every processor of its target. |
+| x86-64-v3, Linux and Windows x86-64 | `-<target>-x86-64-v3` | Needs AVX2, BMI1, BMI2, F16C, FMA, LZCNT and MOVBE. |
+| x86-64-v4, Linux and Windows x86-64 | `-<target>-x86-64-v4` | Also needs AVX-512 F, BW, CD, DQ and VL. |
+
+The level archives are named `ricemath-paraxial-capi-<version>-<target>-<level>`. They are built with `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add changes a result bit. Each one gives the same bits as the normal archive on the reference replay. If the build machine had no AVX-512, the release text says `<target> <level>: built and not run` for the v4 archive.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows `x86-64-v3 (supported, searched)` for each level that the processor has.
+
+A program stops on a processor below the level of its archive (illegal instruction). Use the normal archive there.
 
 Each archive has `include/ricemath_paraxial.h`, the shared library and the static library in `lib/`, and the licence files.
 

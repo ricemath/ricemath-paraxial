@@ -66,13 +66,22 @@ public final class PackagingTest {
         }
         String c = Support.read(".github/workflows/c-release.yml");
         var targets = Pattern.compile("target: ([\\w-]+)\\s+os: ([\\w.-]+)").matcher(c);
-        int count = 0;
+        java.util.Set<String> pairs = new java.util.LinkedHashSet<>();
         while (targets.find()) {
-            t.check(workflow.contains("target: " + targets.group(1) + "\n            os: " + targets.group(2)),
-                    "same real runner for " + targets.group(1));
+            pairs.add(targets.group(1) + " " + targets.group(2));
+        }
+        int count = 0;
+        for (String pair : pairs) {
+            String[] p = pair.split(" ");
+            if (p[0].equals("aarch64-pc-windows-msvc")) {
+                continue; // the C archives have Windows on ARM64; the jar has no native library for it
+            }
+            t.check(workflow.contains("target: " + p[0] + "\n            os: " + p[1]),
+                    "same real runner for " + p[0]);
             count++;
         }
-        t.check(count == 5, "C matrix has five platforms");
+        t.check(pairs.size() == 6, "C matrix has six distinct platforms");
+        t.check(count == 5, "jar matrix covers the five jar platforms");
         System.exit(t.finish());
     }
 }
