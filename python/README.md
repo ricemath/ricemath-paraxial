@@ -1755,8 +1755,8 @@ The sections above describe each field where the type is first used.
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json) covers 25 functions of the Rust core.
-It has 1,335 f64 rows (199 error rows) and 1,324 f32 rows (204 error rows).
+The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json) has an entry for each function of the Rust core that has reference data.
+For the 25 functions of release 0.1.0 it has 1,335 f64 rows (199 error rows) and 1,324 f32 rows (204 error rows).
 The tests compare successful results with mpmath at 60 digits.
 numpy float64 gives a second check for 938 f64 rows and 934 f32 rows.
 The bound is |y − o| ≤ 16 eps scale, where y is the result and o is the reference.

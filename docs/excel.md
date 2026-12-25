@@ -1722,7 +1722,7 @@ To handle an error in a worksheet, use `IFERROR`. A failed call gives no partial
 
 ## Accuracy
 
-The add-in does no arithmetic of its own. The Rust library gives each result. The results of the add-in have the same bits as the results of the Rust library. The library uses `libm` for sine, square root and the other functions of this kind. The reference values come from an independent high-precision calculation. The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json) has the bounds.
+The add-in does no arithmetic of its own. The Rust library gives each result. The results of the add-in have the same bits as the results of the Rust library. The library uses `libm` for sine, square root and the other functions of this kind. The reference values come from an independent high-precision calculation. The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json) has an entry, with the bounds, for each function that has reference data.
 
 ## Release notes
 
