@@ -102,7 +102,7 @@ def over(rows: list[Row]) -> str:
         devs = ", ".join(f"{param(i)}.StdDev" for i in ins)
         tail = "".join(f", {lower(e)}" for e in extra)
         out += [
-            f"    /// <summary>Calls <see cref=\"{pascal(name)}Propagate\"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref=\"Measured.Exact\"/> for an exact input.</summary>",
+            f"    /// <summary>Calls <c>ParaxialUncertain.{pascal(name)}Propagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref=\"Measured.Exact\"/> for an exact input.</summary>",
             "    /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>",
             "    /// <exception cref=\"ParaxialException\">The library rejects the input.</exception>",
             f"    public static Propagated {pascal(name)}({args})",

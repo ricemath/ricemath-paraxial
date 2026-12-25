@@ -2,7 +2,7 @@ namespace RiceMath.Paraxial;
 
 public static partial class Paraxial
 {
-    /// <summary>Calls <see cref="PropagationPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.PropagationPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated Propagation(Measured distance)
@@ -10,7 +10,7 @@ public static partial class Paraxial
         return ParaxialUncertain.PropagationPropagate([distance.Value], [distance.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="ThinLensPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.ThinLensPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated ThinLens(Measured focalLength)
@@ -18,7 +18,7 @@ public static partial class Paraxial
         return ParaxialUncertain.ThinLensPropagate([focalLength.Value], [focalLength.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="CurvedMirrorPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.CurvedMirrorPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated CurvedMirror(Measured curvature)
@@ -26,7 +26,7 @@ public static partial class Paraxial
         return ParaxialUncertain.CurvedMirrorPropagate([curvature.Value], [curvature.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="CurvedInterfacePropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.CurvedInterfacePropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated CurvedInterface(Measured curvature, Measured indexBefore, Measured indexAfter)
@@ -34,7 +34,7 @@ public static partial class Paraxial
         return ParaxialUncertain.CurvedInterfacePropagate([curvature.Value, indexBefore.Value, indexAfter.Value], [curvature.StdDev, indexBefore.StdDev, indexAfter.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="GrinMediumPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.GrinMediumPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated GrinMedium(Measured length, Measured gradient)
@@ -42,7 +42,7 @@ public static partial class Paraxial
         return ParaxialUncertain.GrinMediumPropagate([length.Value, gradient.Value], [length.StdDev, gradient.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="RealTransferPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.RealTransferPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated RealTransfer(Measured distance, Measured rayHeight, Measured raySlope)
@@ -50,7 +50,7 @@ public static partial class Paraxial
         return ParaxialUncertain.RealTransferPropagate([distance.Value, rayHeight.Value, raySlope.Value], [distance.StdDev, rayHeight.StdDev, raySlope.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="RealRefractPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.RealRefractPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated RealRefract(Measured curvature, Measured indexBefore, Measured indexAfter, Measured rayHeight, Measured raySlope)
@@ -58,7 +58,7 @@ public static partial class Paraxial
         return ParaxialUncertain.RealRefractPropagate([curvature.Value, indexBefore.Value, indexAfter.Value, rayHeight.Value, raySlope.Value], [curvature.StdDev, indexBefore.StdDev, indexAfter.StdDev, rayHeight.StdDev, raySlope.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="RayleighRangePropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.RayleighRangePropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated RayleighRange(Measured waistRadius, Measured wavelength, Measured index)
@@ -66,7 +66,7 @@ public static partial class Paraxial
         return ParaxialUncertain.RayleighRangePropagate([waistRadius.Value, wavelength.Value, index.Value], [waistRadius.StdDev, wavelength.StdDev, index.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="BeamRadiusPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.BeamRadiusPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated BeamRadius(Measured waistRadius, Measured rayleighRange, Measured z)
@@ -74,7 +74,7 @@ public static partial class Paraxial
         return ParaxialUncertain.BeamRadiusPropagate([waistRadius.Value, rayleighRange.Value, z.Value], [waistRadius.StdDev, rayleighRange.StdDev, z.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="WavefrontCurvaturePropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.WavefrontCurvaturePropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated WavefrontCurvature(Measured rayleighRange, Measured z)
@@ -82,7 +82,7 @@ public static partial class Paraxial
         return ParaxialUncertain.WavefrontCurvaturePropagate([rayleighRange.Value, z.Value], [rayleighRange.StdDev, z.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="GouyPhasePropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.GouyPhasePropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated GouyPhase(Measured rayleighRange, Measured z)
@@ -90,7 +90,7 @@ public static partial class Paraxial
         return ParaxialUncertain.GouyPhasePropagate([rayleighRange.Value, z.Value], [rayleighRange.StdDev, z.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="DivergenceHalfAnglePropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.DivergenceHalfAnglePropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated DivergenceHalfAngle(Measured waistRadius, Measured wavelength, Measured index)
@@ -98,7 +98,7 @@ public static partial class Paraxial
         return ParaxialUncertain.DivergenceHalfAnglePropagate([waistRadius.Value, wavelength.Value, index.Value], [waistRadius.StdDev, wavelength.StdDev, index.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="WaistFromBeamPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.WaistFromBeamPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated WaistFromBeam(Measured beamRadius, Measured curvature, Measured wavelength, Measured index)
@@ -106,7 +106,7 @@ public static partial class Paraxial
         return ParaxialUncertain.WaistFromBeamPropagate([beamRadius.Value, curvature.Value, wavelength.Value, index.Value], [beamRadius.StdDev, curvature.StdDev, wavelength.StdDev, index.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="RayleighRangeM2Propagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.RayleighRangeM2Propagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated RayleighRangeM2(Measured waistRadius, Measured wavelength, Measured index, Measured m2)
@@ -114,7 +114,7 @@ public static partial class Paraxial
         return ParaxialUncertain.RayleighRangeM2Propagate([waistRadius.Value, wavelength.Value, index.Value, m2.Value], [waistRadius.StdDev, wavelength.StdDev, index.StdDev, m2.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="DivergenceHalfAngleM2Propagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.DivergenceHalfAngleM2Propagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated DivergenceHalfAngleM2(Measured waistRadius, Measured wavelength, Measured index, Measured m2)
@@ -122,7 +122,7 @@ public static partial class Paraxial
         return ParaxialUncertain.DivergenceHalfAngleM2Propagate([waistRadius.Value, wavelength.Value, index.Value, m2.Value], [waistRadius.StdDev, wavelength.StdDev, index.StdDev, m2.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="GouyPhaseHermiteGaussPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.GouyPhaseHermiteGaussPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated GouyPhaseHermiteGauss(Measured rayleighRange, Measured z, uint m, uint n)
@@ -130,7 +130,7 @@ public static partial class Paraxial
         return ParaxialUncertain.GouyPhaseHermiteGaussPropagate([rayleighRange.Value, z.Value], [rayleighRange.StdDev, z.StdDev], null, m, n);
     }
 
-    /// <summary>Calls <see cref="GouyPhaseLaguerreGaussPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.GouyPhaseLaguerreGaussPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated GouyPhaseLaguerreGauss(Measured rayleighRange, Measured z, uint p, int l)
@@ -138,7 +138,7 @@ public static partial class Paraxial
         return ParaxialUncertain.GouyPhaseLaguerreGaussPropagate([rayleighRange.Value, z.Value], [rayleighRange.StdDev, z.StdDev], null, p, l);
     }
 
-    /// <summary>Calls <see cref="WaistAfterSystemPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.WaistAfterSystemPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated WaistAfterSystem(Measured mA, Measured mB, Measured mC, Measured mD, Measured waistRadius, Measured waistPosition, Measured wavelength, Measured indexIn, Measured indexOut)
@@ -146,7 +146,7 @@ public static partial class Paraxial
         return ParaxialUncertain.WaistAfterSystemPropagate([mA.Value, mB.Value, mC.Value, mD.Value, waistRadius.Value, waistPosition.Value, wavelength.Value, indexIn.Value, indexOut.Value], [mA.StdDev, mB.StdDev, mC.StdDev, mD.StdDev, waistRadius.StdDev, waistPosition.StdDev, wavelength.StdDev, indexIn.StdDev, indexOut.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="ModeMatchingDistancesPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.ModeMatchingDistancesPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated ModeMatchingDistances(Measured waistIn, Measured waistOut, Measured focalLength, Measured wavelength, Measured index)
@@ -154,7 +154,7 @@ public static partial class Paraxial
         return ParaxialUncertain.ModeMatchingDistancesPropagate([waistIn.Value, waistOut.Value, focalLength.Value, wavelength.Value, index.Value], [waistIn.StdDev, waistOut.StdDev, focalLength.StdDev, wavelength.StdDev, index.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="SystemImagePropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.SystemImagePropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated SystemImage(Measured mA, Measured mB, Measured mC, Measured mD, Measured objectDistance)
@@ -162,7 +162,7 @@ public static partial class Paraxial
         return ParaxialUncertain.SystemImagePropagate([mA.Value, mB.Value, mC.Value, mD.Value, objectDistance.Value], [mA.StdDev, mB.StdDev, mC.StdDev, mD.StdDev, objectDistance.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="CardinalPointsPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.CardinalPointsPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated CardinalPoints(Measured mA, Measured mB, Measured mC, Measured mD, Measured indexIn, Measured indexOut)
@@ -170,7 +170,7 @@ public static partial class Paraxial
         return ParaxialUncertain.CardinalPointsPropagate([mA.Value, mB.Value, mC.Value, mD.Value, indexIn.Value, indexOut.Value], [mA.StdDev, mB.StdDev, mC.StdDev, mD.StdDev, indexIn.StdDev, indexOut.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="MatrixFromCardinalPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.MatrixFromCardinalPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated MatrixFromCardinal(Measured power, Measured frontPrincipalPoint, Measured backPrincipalPoint, Measured indexIn, Measured indexOut)
@@ -178,7 +178,7 @@ public static partial class Paraxial
         return ParaxialUncertain.MatrixFromCardinalPropagate([power.Value, frontPrincipalPoint.Value, backPrincipalPoint.Value, indexIn.Value, indexOut.Value], [power.StdDev, frontPrincipalPoint.StdDev, backPrincipalPoint.StdDev, indexIn.StdDev, indexOut.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="GParameterPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.GParameterPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated GParameter(Measured length, Measured curvature)
@@ -186,7 +186,7 @@ public static partial class Paraxial
         return ParaxialUncertain.GParameterPropagate([length.Value, curvature.Value], [length.StdDev, curvature.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="GouyPhaseOnePassPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.GouyPhaseOnePassPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated GouyPhaseOnePass(Measured length, Measured curvature1, Measured curvature2)
@@ -194,7 +194,7 @@ public static partial class Paraxial
         return ParaxialUncertain.GouyPhaseOnePassPropagate([length.Value, curvature1.Value, curvature2.Value], [length.StdDev, curvature1.StdDev, curvature2.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="CavityWaistPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.CavityWaistPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated CavityWaist(Measured length, Measured curvature1, Measured curvature2, Measured wavelength)
@@ -202,7 +202,7 @@ public static partial class Paraxial
         return ParaxialUncertain.CavityWaistPropagate([length.Value, curvature1.Value, curvature2.Value, wavelength.Value], [length.StdDev, curvature1.StdDev, curvature2.StdDev, wavelength.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="MirrorSpotRadiiPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.MirrorSpotRadiiPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated MirrorSpotRadii(Measured length, Measured curvature1, Measured curvature2, Measured wavelength)
@@ -210,7 +210,7 @@ public static partial class Paraxial
         return ParaxialUncertain.MirrorSpotRadiiPropagate([length.Value, curvature1.Value, curvature2.Value, wavelength.Value], [length.StdDev, curvature1.StdDev, curvature2.StdDev, wavelength.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="ThickLensMatrixPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.ThickLensMatrixPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated ThickLensMatrix(Measured curvature1, Measured curvature2, Measured thickness, Measured lensIndex, Measured mediumIndex)
@@ -218,7 +218,7 @@ public static partial class Paraxial
         return ParaxialUncertain.ThickLensMatrixPropagate([curvature1.Value, curvature2.Value, thickness.Value, lensIndex.Value, mediumIndex.Value], [curvature1.StdDev, curvature2.StdDev, thickness.StdDev, lensIndex.StdDev, mediumIndex.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="ThickLensFocalLengthPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.ThickLensFocalLengthPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated ThickLensFocalLength(Measured curvature1, Measured curvature2, Measured thickness, Measured lensIndex, Measured mediumIndex)
@@ -226,7 +226,7 @@ public static partial class Paraxial
         return ParaxialUncertain.ThickLensFocalLengthPropagate([curvature1.Value, curvature2.Value, thickness.Value, lensIndex.Value, mediumIndex.Value], [curvature1.StdDev, curvature2.StdDev, thickness.StdDev, lensIndex.StdDev, mediumIndex.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="ThinLensImagePropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.ThinLensImagePropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated ThinLensImage(Measured focalLength, Measured objectDistance)
@@ -234,7 +234,7 @@ public static partial class Paraxial
         return ParaxialUncertain.ThinLensImagePropagate([focalLength.Value, objectDistance.Value], [focalLength.StdDev, objectDistance.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="AbbeNumberPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.AbbeNumberPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated AbbeNumber(Measured indexD, Measured indexF, Measured indexC)
@@ -242,7 +242,7 @@ public static partial class Paraxial
         return ParaxialUncertain.AbbeNumberPropagate([indexD.Value, indexF.Value, indexC.Value], [indexD.StdDev, indexF.StdDev, indexC.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="PartialDispersionPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.PartialDispersionPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated PartialDispersion(Measured indexShort, Measured indexLong, Measured indexF, Measured indexC)
@@ -250,7 +250,7 @@ public static partial class Paraxial
         return ParaxialUncertain.PartialDispersionPropagate([indexShort.Value, indexLong.Value, indexF.Value, indexC.Value], [indexShort.StdDev, indexLong.StdDev, indexF.StdDev, indexC.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="AxialColourPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.AxialColourPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated AxialColour(Measured focalLength, Measured abbe)
@@ -258,7 +258,7 @@ public static partial class Paraxial
         return ParaxialUncertain.AxialColourPropagate([focalLength.Value, abbe.Value], [focalLength.StdDev, abbe.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="AchromatPowersPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.AchromatPowersPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated AchromatPowers(Measured power, Measured abbe1, Measured abbe2)
@@ -266,7 +266,7 @@ public static partial class Paraxial
         return ParaxialUncertain.AchromatPowersPropagate([power.Value, abbe1.Value, abbe2.Value], [power.StdDev, abbe1.StdDev, abbe2.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="SecondarySpectrumPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.SecondarySpectrumPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated SecondarySpectrum(Measured focalLength, Measured partial1, Measured abbe1, Measured partial2, Measured abbe2)
@@ -274,7 +274,7 @@ public static partial class Paraxial
         return ParaxialUncertain.SecondarySpectrumPropagate([focalLength.Value, partial1.Value, abbe1.Value, partial2.Value, abbe2.Value], [focalLength.StdDev, partial1.StdDev, abbe1.StdDev, partial2.StdDev, abbe2.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="SurfaceSeidelPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.SurfaceSeidelPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated SurfaceSeidel(Measured curvature, Measured indexBefore, Measured indexAfter, Measured marginalHeight, Measured marginalSlope, Measured chiefHeight, Measured chiefSlope)
@@ -282,7 +282,7 @@ public static partial class Paraxial
         return ParaxialUncertain.SurfaceSeidelPropagate([curvature.Value, indexBefore.Value, indexAfter.Value, marginalHeight.Value, marginalSlope.Value, chiefHeight.Value, chiefSlope.Value], [curvature.StdDev, indexBefore.StdDev, indexAfter.StdDev, marginalHeight.StdDev, marginalSlope.StdDev, chiefHeight.StdDev, chiefSlope.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="StopShiftSeidelPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.StopShiftSeidelPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated StopShiftSeidel(Measured sumsSpherical, Measured sumsComa, Measured sumsAstigmatism, Measured sumsPetzval, Measured sumsDistortion, Measured e)
@@ -290,7 +290,7 @@ public static partial class Paraxial
         return ParaxialUncertain.StopShiftSeidelPropagate([sumsSpherical.Value, sumsComa.Value, sumsAstigmatism.Value, sumsPetzval.Value, sumsDistortion.Value, e.Value], [sumsSpherical.StdDev, sumsComa.StdDev, sumsAstigmatism.StdDev, sumsPetzval.StdDev, sumsDistortion.StdDev, e.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="ThinLensSeidelPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.ThinLensSeidelPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated ThinLensSeidel(Measured power, Measured lensIndex, Measured shape, Measured position, Measured height, Measured lagrange)
@@ -298,7 +298,7 @@ public static partial class Paraxial
         return ParaxialUncertain.ThinLensSeidelPropagate([power.Value, lensIndex.Value, shape.Value, position.Value, height.Value, lagrange.Value], [power.StdDev, lensIndex.StdDev, shape.StdDev, position.StdDev, height.StdDev, lagrange.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="BestFormShapePropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.BestFormShapePropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated BestFormShape(Measured lensIndex, Measured position)
@@ -306,7 +306,7 @@ public static partial class Paraxial
         return ParaxialUncertain.BestFormShapePropagate([lensIndex.Value, position.Value], [lensIndex.StdDev, position.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="ComposePropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.ComposePropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated Compose(Measured secondA, Measured secondB, Measured secondC, Measured secondD, Measured firstA, Measured firstB, Measured firstC, Measured firstD)
@@ -314,7 +314,7 @@ public static partial class Paraxial
         return ParaxialUncertain.ComposePropagate([secondA.Value, secondB.Value, secondC.Value, secondD.Value, firstA.Value, firstB.Value, firstC.Value, firstD.Value], [secondA.StdDev, secondB.StdDev, secondC.StdDev, secondD.StdDev, firstA.StdDev, firstB.StdDev, firstC.StdDev, firstD.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="TraceRayPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.TraceRayPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated TraceRay(Measured mA, Measured mB, Measured mC, Measured mD, Measured rayHeight, Measured raySlope)
@@ -322,7 +322,7 @@ public static partial class Paraxial
         return ParaxialUncertain.TraceRayPropagate([mA.Value, mB.Value, mC.Value, mD.Value, rayHeight.Value, raySlope.Value], [mA.StdDev, mB.StdDev, mC.StdDev, mD.StdDev, rayHeight.StdDev, raySlope.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="DeterminantPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.DeterminantPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated Determinant(Measured mA, Measured mB, Measured mC, Measured mD)
@@ -330,7 +330,7 @@ public static partial class Paraxial
         return ParaxialUncertain.DeterminantPropagate([mA.Value, mB.Value, mC.Value, mD.Value], [mA.StdDev, mB.StdDev, mC.StdDev, mD.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="MatrixPowerPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.MatrixPowerPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated MatrixPower(Measured mA, Measured mB, Measured mC, Measured mD, uint n)
@@ -338,7 +338,7 @@ public static partial class Paraxial
         return ParaxialUncertain.MatrixPowerPropagate([mA.Value, mB.Value, mC.Value, mD.Value], [mA.StdDev, mB.StdDev, mC.StdDev, mD.StdDev], null, n);
     }
 
-    /// <summary>Calls <see cref="TransformQPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.TransformQPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated TransformQ(Measured mA, Measured mB, Measured mC, Measured mD, Measured qRe, Measured qIm)
@@ -346,7 +346,7 @@ public static partial class Paraxial
         return ParaxialUncertain.TransformQPropagate([mA.Value, mB.Value, mC.Value, mD.Value, qRe.Value, qIm.Value], [mA.StdDev, mB.StdDev, mC.StdDev, mD.StdDev, qRe.StdDev, qIm.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="ModeOverlapPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.ModeOverlapPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated ModeOverlap(Measured q1Re, Measured q1Im, Measured q2Re, Measured q2Im)
@@ -354,7 +354,7 @@ public static partial class Paraxial
         return ParaxialUncertain.ModeOverlapPropagate([q1Re.Value, q1Im.Value, q2Re.Value, q2Im.Value], [q1Re.StdDev, q1Im.StdDev, q2Re.StdDev, q2Im.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="RoundTripQPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.RoundTripQPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated RoundTripQ(Measured mA, Measured mB, Measured mC, Measured mD)
@@ -362,7 +362,7 @@ public static partial class Paraxial
         return ParaxialUncertain.RoundTripQPropagate([mA.Value, mB.Value, mC.Value, mD.Value], [mA.StdDev, mB.StdDev, mC.StdDev, mD.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="RoundTripGouyPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.RoundTripGouyPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated RoundTripGouy(Measured mA, Measured mB, Measured mC, Measured mD)
@@ -370,7 +370,7 @@ public static partial class Paraxial
         return ParaxialUncertain.RoundTripGouyPropagate([mA.Value, mB.Value, mC.Value, mD.Value], [mA.StdDev, mB.StdDev, mC.StdDev, mD.StdDev], null);
     }
 
-    /// <summary>Calls <see cref="RoundTripStabilityPropagate"/> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
+    /// <summary>Calls <c>ParaxialUncertain.RoundTripStabilityPropagate</c> through the plain name, with numbers that have an uncertainty, in the order of the plain method. Use <see cref="Measured.Exact"/> for an exact input.</summary>
     /// <returns>The outputs with standard deviations, the gradient and the warnings.</returns>
     /// <exception cref="ParaxialException">The library rejects the input.</exception>
     public static Propagated RoundTripStability(Measured mA, Measured mB, Measured mC, Measured mD)

@@ -17,9 +17,6 @@ internal static class UncertainTests
         return dir ?? throw new InvalidOperationException("The repository root is not found.");
     }
 
-    private static string Pascal(string s) =>
-        string.Concat(s.Split('_').Select(p => p.Length == 0 ? p : char.ToUpperInvariant(p[0]) + p[1..]));
-
     private static ParaxialException? Throws(Action a)
     {
         try
