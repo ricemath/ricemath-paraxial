@@ -30,7 +30,7 @@ RESULT_TYPES = {
 class MeasuredTuple(tuple):
     """Results of a function with several outputs; ``unavailable`` maps an index to its reason."""
 
-    __slots__ = ("unavailable",)
+    __slots__ = ("__dict__",)  # keeps the per-instance dict that holds `unavailable`
 
     unavailable: dict[int, str]
 
