@@ -32,7 +32,7 @@ def test_import_keeps_gil_off() -> None:
     """Given the GIL is off before the import, when the package loads, then it is still off."""
     if not hasattr(sys, "_is_gil_enabled"):
         return
-    probe = subprocess.run(  # noqa: S603  (fixed argument list, no shell)
+    probe = subprocess.run(
         [sys.executable, "-c", GIL_PROBE],
         capture_output=True,
         text=True,
