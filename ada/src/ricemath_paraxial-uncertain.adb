@@ -148,6 +148,14 @@ is
       return (A.Value - B.Value, Math.Sqrt (Maximum (V, Zero)));
    end Difference;
 
+   function Unavailable_Output
+     (Count : Natural; Reason : String) return Output is
+   begin
+      return
+        (Count, Zero, Zero, [1 .. Count => Zero],
+         Make_Note (Unavailable, Reason));
+   end Unavailable_Output;
+
    function Make
      (Nominal : Real;
       Grad    : Real_Array;

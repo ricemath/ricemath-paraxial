@@ -66,6 +66,9 @@ package Ricemath_Paraxial.Uncertain with SPARK_Mode => Off is
    function Difference
      (Inputs : Measured_Array; Corr : Correlation; I, J : Positive)
       return Measured;
+   --  An output with no value (Note Unavailable, Reason), zero gradient.
+   function Unavailable_Output
+     (Count : Natural; Reason : String) return Output;
    function Make
      (Nominal : Real;
       Grad    : Real_Array;
