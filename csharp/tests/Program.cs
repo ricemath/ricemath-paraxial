@@ -13,7 +13,8 @@ internal static class Program
     private static int checks;
 
     // The C functions that have no C# method, with the reason (also in csharp/README.md).
-    private static readonly string[] NotCallable = ["rm_paraxial_error_kind", "rm_paraxial_error_kind_name"];
+    private static readonly string[] NotCallable = ["rm_paraxial_error_kind", "rm_paraxial_error_kind_name",
+        "rm_paraxial_hermite_gauss_amplitude", "rm_paraxial_hermite_gauss_amplitude_f32", "rm_paraxial_hermite_gauss_intensity", "rm_paraxial_hermite_gauss_intensity_f32", "rm_paraxial_laguerre_gauss_amplitude", "rm_paraxial_laguerre_gauss_amplitude_f32", "rm_paraxial_laguerre_gauss_intensity", "rm_paraxial_laguerre_gauss_intensity_f32", "rm_paraxial_elliptical_gauss_amplitude", "rm_paraxial_elliptical_gauss_amplitude_f32"];
 
     private static void Check(bool ok, string what)
     {
