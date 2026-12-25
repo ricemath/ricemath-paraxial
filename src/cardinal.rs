@@ -75,9 +75,9 @@ use crate::types::{CardinalPoints, Image, RayMatrix};
 /// [`crate::system_matrix`] combines elements; [`crate::trace_ray`] traces a ray.
 ///
 /// # References
-/// Method: docs/methods/cardinal.md#cardinal_points (kind: textbook).
-/// - Born, M.; Wolf, E. (1959). Principles of Optics. Locator: missing; not read.
+/// Method: `docs/methods/cardinal.md#cardinal_points` (kind: textbook).
 /// Source not complete yet: textbook relation; no source was read, locator missing.
+/// - Born, M.; Wolf, E. (1959). Principles of Optics. Locator: missing; not read.
 ///
 /// # Further reading
 ///
@@ -133,7 +133,7 @@ pub fn cardinal_points<T: Float>(
 /// [`crate::thin_lens_image`], [`matrix_from_cardinal`].
 ///
 /// # References
-/// Method: docs/methods/cardinal.md#system_image (kind: derived).
+/// Method: `docs/methods/cardinal.md#system_image` (kind: derived).
 /// - Born, M.; Wolf, E. (1959). Principles of Optics. Locator: missing; not read.
 ///
 /// # Further reading
@@ -172,9 +172,9 @@ pub fn system_image<T: Float>(m: RayMatrix<T>, object_distance: T) -> Result<Ima
 /// [`cardinal_points`], [`system_image`].
 ///
 /// # References
-/// Method: docs/methods/cardinal.md#matrix_from_cardinal (kind: textbook).
-/// - Born, M.; Wolf, E. (1959). Principles of Optics. Locator: missing; not read.
+/// Method: `docs/methods/cardinal.md#matrix_from_cardinal` (kind: textbook).
 /// Source not complete yet: textbook relation; no source was read, locator missing.
+/// - Born, M.; Wolf, E. (1959). Principles of Optics. Locator: missing; not read.
 ///
 /// # Further reading
 ///

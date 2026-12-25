@@ -104,11 +104,11 @@ fn q_law<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T>, Error> 
 /// [`crate::waist_after_system`] returns a waist; [`crate::system_matrix`] builds a system.
 ///
 /// # References
-/// Method: docs/methods/beam.md#transform_q (kind: published).
+/// Method: `docs/methods/beam.md#transform_q` (kind: published).
+/// Source not complete yet: published formula; no source was read, locator missing.
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
-/// Source not complete yet: published formula; no source was read, locator missing.
 ///
 /// # Further reading
 ///
@@ -156,11 +156,11 @@ pub fn transform_q<T: Float>(m: RayMatrix<T>, q: Complex<T>) -> Result<Complex<T
 /// [`transform_q`] propagates q; [`crate::waist_from_beam`] recovers a waist at one plane.
 ///
 /// # References
-/// Method: docs/methods/beam.md#waist_after_system (kind: algorithm).
+/// Method: `docs/methods/beam.md#waist_after_system` (kind: algorithm).
+/// Source not complete yet: no source was read and no full derivation yet.
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
-/// Source not complete yet: no source was read and no full derivation yet.
 ///
 /// # Further reading
 ///
@@ -215,11 +215,11 @@ pub fn waist_after_system<T: Float>(
 /// [`transform_q`], [`mode_matching_distances`].
 ///
 /// # References
-/// Method: docs/methods/beam.md#mode_overlap (kind: published).
+/// Method: `docs/methods/beam.md#mode_overlap` (kind: published).
+/// Source not complete yet: published formula; no source was read, locator missing.
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
-/// Source not complete yet: published formula; no source was read, locator missing.
 ///
 /// # Further reading
 ///
@@ -267,11 +267,11 @@ pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error
 /// [`waist_after_system`], [`mode_overlap`].
 ///
 /// # References
-/// Method: docs/methods/beam.md#mode_matching_distances (kind: algorithm).
+/// Method: `docs/methods/beam.md#mode_matching_distances` (kind: algorithm).
+/// Source not complete yet: no source was read and no full derivation yet.
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
-/// Source not complete yet: no source was read and no full derivation yet.
 ///
 /// # Further reading
 ///

@@ -87,7 +87,7 @@ impl<T: Float> RayMatrix<T> {
     /// - [`compose`](crate::compose): the product of two matrices.
     ///
     /// # References
-    /// Method: docs/methods/types.md#raymatrixidentity (kind: definition).
+    /// Method: `docs/methods/types.md#raymatrixidentity` (kind: definition).
     ///
     /// # Further reading
     ///

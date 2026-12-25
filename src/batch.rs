@@ -111,7 +111,7 @@ pub fn divergence_half_angle_batch<T: Float>(
 /// [`rayleigh_range_batch`], [`divergence_half_angle_batch`].
 ///
 /// # References
-/// Method: docs/methods/batch.md#batch_kernel (kind: definition).
+/// Method: `docs/methods/batch.md#batch_kernel` (kind: definition).
 ///
 /// # Further reading
 ///

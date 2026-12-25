@@ -87,7 +87,7 @@ Data checked: no.
 
 ## wikipedia2026gaussianbeam
 
-Wikipedia contributors (2026). Gaussian beam. https://en.wikipedia.org/wiki/Gaussian_beam
+Wikipedia contributors (2026). Gaussian beam. <https://en.wikipedia.org/wiki/Gaussian_beam>
 
 Data checked: no.
 

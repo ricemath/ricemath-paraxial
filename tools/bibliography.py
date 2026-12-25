@@ -244,7 +244,7 @@ def work_text(w: Data) -> str:
     if w.get("doi"):
         parts.append("doi:" + w["doi"])
     elif w.get("url"):
-        parts.append(w["url"])
+        parts.append("<" + w["url"] + ">")
     return " ".join(parts)
 
 
@@ -320,12 +320,12 @@ def refs_block(data: Data, name: str) -> list[str] | None:
     if e["kind"] == "same-as":
         lines.append(f"Same method and sources as `{e.get('of')}`.")
     else:
-        lines.append(f"Method: {e.get('method')} (kind: {e['kind']}).")
-        for r in e.get("refs", []):
-            w = data["works"].get(r.get("work"), {})
-            lines.append(f"- {work_text(w)} Locator: {r.get('locator')}; {read_words(r)}.")
+        lines.append(f"Method: `{e.get('method')}` (kind: {e['kind']}).")
     if name in data["gaps"]:
         lines.append(f"Source not complete yet: {data['gaps'][name]}.")
+    for r in e.get("refs", []):
+        w = data["works"].get(r.get("work"), {})
+        lines.append(f"- {work_text(w)} Locator: {r.get('locator')}; {read_words(r)}.")
     out: list[str] = []
     for text in lines:
         out += textwrap.wrap(
@@ -361,7 +361,10 @@ def set_references(doc: list[str], block: list[str] | None, indent: str) -> list
         k = heads[0] + 1
         while k < len(doc) and not re.match(r"\s*/// # ", doc[k]):
             k += 1
+        at_end = k == len(doc)
         del doc[heads[0] : k]
+        while at_end and doc[-1].strip() == "///":
+            doc.pop()
     if block:
         new = [f"{indent}/// {t}" for t in block] + [f"{indent}///"]
         further = [j for j, t in enumerate(doc) if t.strip() == "/// # Further reading"]

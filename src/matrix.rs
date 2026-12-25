@@ -93,7 +93,7 @@ pub(crate) fn product<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Ra
 /// - [`trace_ray`]: applies the matrix to a ray.
 ///
 /// # References
-/// Method: docs/methods/matrix.md#propagation (kind: definition).
+/// Method: `docs/methods/matrix.md#propagation` (kind: definition).
 ///
 /// # Further reading
 ///
@@ -140,7 +140,7 @@ pub fn propagation<T: Float>(distance: T) -> Result<RayMatrix<T>, Error> {
 /// - [`thin_lens_image`](crate::thin_lens_image): the image distance and magnification.
 ///
 /// # References
-/// Method: docs/methods/matrix.md#thin_lens (kind: definition).
+/// Method: `docs/methods/matrix.md#thin_lens` (kind: definition).
 ///
 /// # Further reading
 ///
@@ -192,7 +192,7 @@ pub fn thin_lens<T: Float>(focal_length: T) -> Result<RayMatrix<T>, Error> {
 /// - [`g_parameter`](crate::g_parameter): the stability parameter of a mirror in a cavity.
 ///
 /// # References
-/// Method: docs/methods/matrix.md#curved_mirror (kind: derived).
+/// Method: `docs/methods/matrix.md#curved_mirror` (kind: derived).
 ///
 /// # Further reading
 ///
@@ -249,7 +249,7 @@ pub fn curved_mirror<T: Float>(curvature: T) -> Result<RayMatrix<T>, Error> {
 /// - [`surface_seidel`](crate::surface_seidel): the third-order aberrations of this surface.
 ///
 /// # References
-/// Method: docs/methods/matrix.md#curved_interface (kind: derived).
+/// Method: `docs/methods/matrix.md#curved_interface` (kind: derived).
 ///
 /// # Further reading
 ///
@@ -306,7 +306,7 @@ pub fn curved_interface<T: Float>(
 /// - [`determinant`]: a check of the product.
 ///
 /// # References
-/// Method: docs/methods/matrix.md#compose (kind: definition).
+/// Method: `docs/methods/matrix.md#compose` (kind: definition).
 ///
 /// # Further reading
 ///
@@ -340,7 +340,7 @@ pub fn compose<T: Float>(second: RayMatrix<T>, first: RayMatrix<T>) -> Result<Ra
 /// [`propagation`], [`matrix_power`].
 ///
 /// # References
-/// Method: docs/methods/matrix.md#grin_medium (kind: derived).
+/// Method: `docs/methods/matrix.md#grin_medium` (kind: derived).
 ///
 /// # Further reading
 ///
@@ -387,7 +387,7 @@ pub fn grin_medium<T: Float>(length: T, gradient: T) -> Result<RayMatrix<T>, Err
 /// [`compose`], [`system_matrix`].
 ///
 /// # References
-/// Method: docs/methods/matrix.md#matrix_power (kind: derived).
+/// Method: `docs/methods/matrix.md#matrix_power` (kind: derived).
 ///
 /// # Further reading
 ///
@@ -449,7 +449,7 @@ pub fn matrix_power<T: Float>(m: RayMatrix<T>, n: u32) -> Result<RayMatrix<T>, E
 /// - [`waist_after_system`](crate::waist_after_system): a Gaussian beam through the system.
 ///
 /// # References
-/// Method: docs/methods/matrix.md#system_matrix (kind: definition).
+/// Method: `docs/methods/matrix.md#system_matrix` (kind: definition).
 ///
 /// # Further reading
 ///
@@ -503,7 +503,7 @@ pub fn system_matrix<T: Float>(elements: &[RayMatrix<T>]) -> Result<RayMatrix<T>
 /// - [`surface_seidel`](crate::surface_seidel): takes the marginal and chief rays at a surface.
 ///
 /// # References
-/// Method: docs/methods/matrix.md#trace_ray (kind: definition).
+/// Method: `docs/methods/matrix.md#trace_ray` (kind: definition).
 ///
 /// # Further reading
 ///
@@ -565,7 +565,7 @@ pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error
 /// - [`real_transfer`]: the straight path between two surfaces.
 ///
 /// # References
-/// Method: docs/methods/matrix.md#real_refract (kind: algorithm).
+/// Method: `docs/methods/matrix.md#real_refract` (kind: algorithm).
 /// Source not complete yet: no source was read and no full derivation yet.
 ///
 /// # Further reading
@@ -648,7 +648,7 @@ pub fn real_refract<T: Float>(
 /// - [`real_refract`]: the exact refraction.
 ///
 /// # References
-/// Method: docs/methods/matrix.md#real_transfer (kind: definition).
+/// Method: `docs/methods/matrix.md#real_transfer` (kind: definition).
 ///
 /// # Further reading
 ///
@@ -698,7 +698,7 @@ pub fn real_transfer<T: Float>(distance: T, ray: Ray<T>) -> Result<Ray<T>, Error
 /// - [`system_matrix`]: the matrix of a whole system to check.
 ///
 /// # References
-/// Method: docs/methods/matrix.md#determinant (kind: definition).
+/// Method: `docs/methods/matrix.md#determinant` (kind: definition).
 ///
 /// # Further reading
 ///

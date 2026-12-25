@@ -100,7 +100,10 @@ fn new_public_function_without_entry_fails() {
         return;
     }
     let s = Sample::new("noentry");
-    s.put("src/demo.rs", &format!("{SRC}\n/// Gamma.\npub fn gamma() {{}}\n"));
+    s.put(
+        "src/demo.rs",
+        &format!("{SRC}\n/// Gamma.\npub fn gamma() {{}}\n"),
+    );
     s.fails_with(&["gamma: no entry"]);
 }
 
@@ -147,7 +150,10 @@ fn entry_with_unknown_name_fails() {
     }
     let s = Sample::new("unknown");
     let extra = "\n[\"nothing\"]\nkind = \"same-as\"\nof = \"alpha\"\n";
-    s.put("docs/bibliography/functions.toml", &format!("{FUNCS}{extra}"));
+    s.put(
+        "docs/bibliography/functions.toml",
+        &format!("{FUNCS}{extra}"),
+    );
     s.fails_with(&["nothing: name does not exist in src/"]);
 }
 
@@ -157,7 +163,10 @@ fn ref_to_unknown_work_fails() {
         return;
     }
     let s = Sample::new("nowork");
-    s.put("docs/bibliography/functions.toml", &FUNCS.replace("w1", "w2"));
+    s.put(
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace("w1", "w2"),
+    );
     s.fails_with(&["beta: ref names no work: w2"]);
 }
 
@@ -169,7 +178,10 @@ fn via_and_locator_faults_fail() {
     let s = Sample::new("via");
     let via = FUNCS.replace("read = \"none\"", "read = \"via\"");
     s.put("docs/bibliography/functions.toml", &via);
-    s.fails_with(&["beta: read via needs `via`", "beta: a direct or via ref needs a locator"]);
+    s.fails_with(&[
+        "beta: read via needs `via`",
+        "beta: a direct or via ref needs a locator",
+    ]);
     let direct = FUNCS.replace("read = \"none\"", "read = \"direct\"");
     s.put("docs/bibliography/functions.toml", &direct);
     s.fails_with(&["beta: a direct or via ref needs a locator"]);
@@ -181,7 +193,10 @@ fn missing_heading_fails() {
         return;
     }
     let s = Sample::new("heading");
-    s.put("docs/methods/demo.md", "# Methods\n\n## alpha\n\n**Definition.** Alpha.\n");
+    s.put(
+        "docs/methods/demo.md",
+        "# Methods\n\n## alpha\n\n**Definition.** Alpha.\n",
+    );
     s.fails_with(&["beta: method heading is missing"]);
 }
 

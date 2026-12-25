@@ -125,5 +125,13 @@ def then_full_ok(ctx: dict) -> None:
 
 
 # Steps are registered by their decorators; this tuple is the use of each name.
-STEPS = (given_header, when_reads, then_lists_once, given_ada_tree, then_missing,
-         given_real, when_full, then_full_ok)
+STEPS = (
+    given_header,
+    when_reads,
+    then_lists_once,
+    given_ada_tree,
+    then_missing,
+    given_real,
+    when_full,
+    then_full_ok,
+)
