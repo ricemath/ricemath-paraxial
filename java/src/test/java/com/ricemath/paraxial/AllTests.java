@@ -12,7 +12,7 @@ public final class AllTests {
     public static void main(String[] args) throws Exception {
         int bad = 0;
         String exe = java.nio.file.Path.of(System.getProperty("java.home"), "bin", "java").toString();
-        for (String test : new String[] {"CoverageTest", "UncertainTest", "MeasuredOverloadTest", "ReplayTest", "ErrorTest", "ThreadTest", "ReadmeExampleTest"}) {
+        for (String test : new String[] {"CoverageTest", "ModesReplayTest", "UncertainTest", "MeasuredOverloadTest", "ReplayTest", "ErrorTest", "ThreadTest", "ReadmeExampleTest"}) {
             Process p = new ProcessBuilder(exe, "--enable-native-access=ALL-UNNAMED",
                     "-Dricemath.paraxial.lib=" + System.getProperty("ricemath.paraxial.lib", ""),
                     "-Dricemath.root=" + System.getProperty("ricemath.root", "."), "-cp",

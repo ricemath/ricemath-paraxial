@@ -135,7 +135,6 @@ The method `Paraxial.version()` gives the version of the C library.
 
 Not callable from Java: `rm_paraxial_error_kind` (the package reads the error kind itself and gives it as `ParaxialException.kind()`, so a status code never reaches you), `rm_paraxial_error_kind_name` (the name of the kind is the text of the enum constant).
 
-Not callable from Java: `rm_paraxial_hermite_gauss_amplitude`, `rm_paraxial_hermite_gauss_amplitude_f32`, `rm_paraxial_hermite_gauss_intensity`, `rm_paraxial_hermite_gauss_intensity_f32`, `rm_paraxial_laguerre_gauss_amplitude`, `rm_paraxial_laguerre_gauss_amplitude_f32`, `rm_paraxial_laguerre_gauss_intensity`, `rm_paraxial_laguerre_gauss_intensity_f32`, `rm_paraxial_elliptical_gauss_amplitude`, `rm_paraxial_elliptical_gauss_amplitude_f32` (the five mode functions are not yet bound; a later task binds them and removes these entries).
 
 The batch functions are in the Rust library only.
 Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, beam_radius_u, wavefront_curvature_u, gouy_phase_u, divergence_half_angle_u, waist_from_beam_u, rayleigh_range_m2_u, divergence_half_angle_m2_u, gouy_phase_hermite_gauss_u, gouy_phase_laguerre_gauss_u, thick_lens_matrix_u, thick_lens_focal_length_u, thin_lens_image_u, abbe_number_u, partial_dispersion_u, axial_colour_u, achromat_powers_u, waist_after_system_u, mode_matching_distances_u, system_image_u, cardinal_points_u, matrix_from_cardinal_u, g_parameter_u, gouy_phase_one_pass_u, cavity_waist_u, mirror_spot_radii_u, secondary_spectrum_u, propagation_u, thin_lens_u, curved_mirror_u, curved_interface_u, grin_medium_u, real_refract_u, compose_u, determinant_u, matrix_power_u, trace_ray_u, transform_q_u, mode_overlap_u, round_trip_q_u, round_trip_gouy_u, round_trip_stability_u, real_transfer_u, surface_seidel_u, stop_shift_seidel_u, thin_lens_seidel_u, best_form_shape_u
@@ -193,6 +192,11 @@ Each name in the table links to its section.
 | [`achromatPowers`](#achromatpowers) | Splits the power of a lens pair so that two colours focus at the same point. |
 | [`systemSeidel`](#systemseidel) | Tells you the five main image errors of a whole system of surfaces. |
 | [`systemMatrix`](#systemmatrix) | Joins a list of parts into one matrix. |
+| [`hermiteGaussAmplitude`](#hermitegaussamplitude) | Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. |
+| [`hermiteGaussIntensity`](#hermitegaussintensity) | Gives the intensity of a Hermite-Gauss beam at one point. |
+| [`laguerreGaussAmplitude`](#laguerregaussamplitude) | Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. |
+| [`laguerreGaussIntensity`](#laguerregaussintensity) | Gives the intensity of a Laguerre-Gauss beam at one point. |
+| [`ellipticalGaussAmplitude`](#ellipticalgaussamplitude) | Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. |
 
 ### `propagation`
 
@@ -1026,6 +1030,92 @@ public static RayMatrixF32 systemMatrix(RayMatrixF32[] elements)
 **Result:** A ray matrix.
 
 **It fails when:** an element is not finite, or a product is too large for the number type.
+
+### `hermiteGaussAmplitude`
+
+**In plain words:** Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. Use it to add modes or to compare a mode with a measured beam.
+
+**Java:**
+
+```java
+public static Complex hermiteGaussAmplitude(int l, int m, double x, double y, double z, double waistRadius, double wavelength, double index)
+public static ComplexF32 hermiteGaussAmplitude(int l, int m, float x, float y, float z, float waistRadius, float wavelength, float index)
+```
+
+**Inputs:** `l`: the order along x (the azimuthal order for Laguerre-Gauss), a whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000). `m`: the order along y, a whole number from 0 to 10000. `x`: position along x. `y`: position along y. `z`: position along the axis. `waistRadius`: radius of the waist, finite and above 0. `wavelength`: vacuum wavelength, finite and above 0. `index`: refractive index, finite and above 0. Lengths share one unit. Positions are finite.
+
+**Result:** The field as a complex number: `re` is the real part and `im` is the imaginary part. The total power is 1, so the unit is 1/length.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
+### `hermiteGaussIntensity`
+
+**In plain words:** Gives the intensity of a Hermite-Gauss beam at one point. Use it to plot the pattern of a mode.
+
+**Java:**
+
+```java
+public static double hermiteGaussIntensity(int l, int m, double x, double y, double z, double waistRadius, double wavelength, double index)
+public static float hermiteGaussIntensity(int l, int m, float x, float y, float z, float waistRadius, float wavelength, float index)
+```
+
+**Inputs:** `l`: the order along x (the azimuthal order for Laguerre-Gauss), a whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000). `m`: the order along y, a whole number from 0 to 10000. `x`: position along x. `y`: position along y. `z`: position along the axis. `waistRadius`: radius of the waist, finite and above 0. `wavelength`: vacuum wavelength, finite and above 0. `index`: refractive index, finite and above 0. Lengths share one unit. Positions are finite.
+
+**Result:** The intensity, in 1/length squared.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
+### `laguerreGaussAmplitude`
+
+**In plain words:** Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. Use it for beams with a ring pattern or a twisting phase.
+
+**Java:**
+
+```java
+public static Complex laguerreGaussAmplitude(int p, int l, double r, double phi, double z, double waistRadius, double wavelength, double index)
+public static ComplexF32 laguerreGaussAmplitude(int p, int l, float r, float phi, float z, float waistRadius, float wavelength, float index)
+```
+
+**Inputs:** `p`: the radial order, a whole number from 0 to 10000. `l`: the order along x (the azimuthal order for Laguerre-Gauss), a whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000). `r`: distance from the axis, not below 0. `phi`: angle around the axis, in radians. `z`: position along the axis. `waistRadius`: radius of the waist, finite and above 0. `wavelength`: vacuum wavelength, finite and above 0. `index`: refractive index, finite and above 0. Lengths share one unit. Positions are finite.
+
+**Result:** The field as a complex number: `re` is the real part and `im` is the imaginary part. The total power is 1, so the unit is 1/length.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
+### `laguerreGaussIntensity`
+
+**In plain words:** Gives the intensity of a Laguerre-Gauss beam at one point. Use it to plot the rings of a mode.
+
+**Java:**
+
+```java
+public static double laguerreGaussIntensity(int p, int l, double r, double phi, double z, double waistRadius, double wavelength, double index)
+public static float laguerreGaussIntensity(int p, int l, float r, float phi, float z, float waistRadius, float wavelength, float index)
+```
+
+**Inputs:** `p`: the radial order, a whole number from 0 to 10000. `l`: the order along x (the azimuthal order for Laguerre-Gauss), a whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000). `r`: distance from the axis, not below 0. `phi`: angle around the axis, in radians. `z`: position along the axis. `waistRadius`: radius of the waist, finite and above 0. `wavelength`: vacuum wavelength, finite and above 0. `index`: refractive index, finite and above 0. Lengths share one unit. Positions are finite.
+
+**Result:** The intensity, in 1/length squared.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
+### `ellipticalGaussAmplitude`
+
+**In plain words:** Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. Use it when the two axes have different waists or waist positions.
+
+**Java:**
+
+```java
+public static Complex ellipticalGaussAmplitude(double x, double y, double z, double waistX, double waistY, double z0X, double z0Y, double wavelength, double index)
+public static ComplexF32 ellipticalGaussAmplitude(float x, float y, float z, float waistX, float waistY, float z0X, float z0Y, float wavelength, float index)
+```
+
+**Inputs:** `x`: position along x. `y`: position along y. `z`: position along the axis. `waistX`: waist radius along x, finite and above 0. `waistY`: waist radius along y, finite and above 0. `z0X`: position of the waist along x. `z0Y`: position of the waist along y. `wavelength`: vacuum wavelength, finite and above 0. `index`: refractive index, finite and above 0. Lengths share one unit. Positions are finite.
+
+**Result:** The field as a complex number: `re` is the real part and `im` is the imaginary part. The total power is 1, so the unit is 1/length.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
 
 ## Numbers with an uncertainty
 
