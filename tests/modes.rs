@@ -41,15 +41,7 @@ fn replay_oracle_rows() {
                 a[6],
                 a[7],
             ),
-            _ => elliptical_gauss_amplitude(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]),
-        }
-        .unwrap();
-        let err = (yr - re).abs().max((yi - im).abs()) / (f64::EPSILON * scale);
-        worst = worst.max(err);
-        assert!(err <= 256.0, "{line}: {err}");
-        // the intensity is the square of the size
-        if c[0] == "hermite_gauss_amplitude" {
-            let i = hermite_gauss_intensity(
+            "hermite_gauss_intensity" => hermite_gauss_intensity(
                 a[0] as u32,
                 a[1] as u32,
                 a[2],
@@ -59,15 +51,27 @@ fn replay_oracle_rows() {
                 a[6],
                 a[7],
             )
-            .unwrap();
-            assert!(
-                (i - (re * re + im * im)).abs()
-                    <= 1e-12 * i + 1e-300 + 1e-9 * scale * scale * f64::EPSILON
-            );
+            .map(|v| (v, 0.0)),
+            "laguerre_gauss_intensity" => laguerre_gauss_intensity(
+                a[0] as u32,
+                a[1] as i32,
+                a[2],
+                a[3],
+                a[4],
+                a[5],
+                a[6],
+                a[7],
+            )
+            .map(|v| (v, 0.0)),
+            _ => elliptical_gauss_amplitude(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]),
         }
+        .unwrap();
+        let err = (yr - re).abs().max((yi - im).abs()) / (f64::EPSILON * scale);
+        worst = worst.max(err);
+        assert!(err <= 256.0, "{line}: {err}");
         rows += 1;
     }
-    assert_eq!(rows, 164);
+    assert_eq!(rows, 164 + 160);
     eprintln!("worst error in eps*scale: {worst}");
 }
 

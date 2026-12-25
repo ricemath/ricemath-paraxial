@@ -96,6 +96,12 @@ def generate(date):
         check_routes()
         out = []
         for name, a, v, scale in rows():
+            if name != "elliptical_gauss_amplitude":
+                iname = name.replace("amplitude", "intensity")
+                iargs = ";".join(str(int(t)) if i < 2 else repr(float(t)) for i, t in enumerate(a))
+                iv = abs(v) ** 2
+                out.append("\t".join([iname, iargs, repr(float(iv)), "0.0", mp.nstr(iv, 40), "0",
+                                      repr(float(scale**2))]))
             args = ";".join(str(int(t)) if i < 2 and name != "elliptical_gauss_amplitude" else repr(float(t))
                             for i, t in enumerate(a))
             out.append("\t".join([name, args, repr(float(v.real)), repr(float(v.imag)),

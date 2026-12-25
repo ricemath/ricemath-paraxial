@@ -59,7 +59,7 @@ Adjustments to the plan row WAVE-5 (2026-12-01):
    downloaded).
 
 Later, not in 0.1: real (exact) ray tracing, M^2
-beams, astigmatic and elliptical beams, ring cavities, system Seidel sums over a slice, thin-lens Seidel
+beams, astigmatic beams (the elliptical field is in `modes`), ring cavities, system Seidel sums over a slice, thin-lens Seidel
 closed forms, chromatic aberration, glass dispersion (crate `ricemath-materials-optical`), unit types,
 the Python package (its own repository), calculator pages, other languages, the platform
 matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
