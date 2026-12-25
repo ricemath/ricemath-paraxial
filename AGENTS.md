@@ -7,8 +7,14 @@
 1. Read only the sources in `PROVENANCE.md` (today: mpmath and numpy as value sources for the oracle; no
    text source was read for the formulas). To add a source: check its licence, then add a row to
    `PROVENANCE.md` first. Glass catalogs and other data tables are caller inputs in 0.1.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open
+   source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM
+   and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0.
+   Trace each formula and number to a source that was read; a number from memory is not a source. A free
+   paper gives us the formula, not the right to copy its text, tables or figures.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports, standards and books may be read.
+   text), GSL and any other GPL or LGPL code. Papers and books may be read under the owner decision above;
+   a paid standard may not.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The Python package `rayoptics` (BSD-3-Clause) and the Rust crate `prakash` were not read, run or
    copied, and a row does not write their code from memory. No other ricemath crate is a dependency.
@@ -81,6 +87,10 @@
    goes through `libm` (through the `Float` trait), so results are bit-identical on every platform.
 3. Every public function has a spec in `spec/` with the routes O, X and P, all three tested through
    `tests/common/` and the test file of the spec.
+   A new public function also comes with its entry in `docs/bibliography/functions.toml` and its method
+   section in `docs/methods/<module>.md` (or a line in `docs/missing-citations.txt`, never a new name in
+   `docs/bibliography/first-gaps.txt`). `python3 -I tools/bibliography.py --check` (in the gate) checks
+   it; `--write` makes the generated files. Form: `docs/bibliography/README.md`.
 4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
    --locked` and needs only cargo and python3 (standard library); ruff, gcc and node run when installed.
 5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's

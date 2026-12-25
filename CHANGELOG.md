@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Sources: a register in `docs/bibliography/` and method pages in `docs/methods/` show the source and the method of the public functions of the modules batch, beam, cardinal, cavity, gaussian, lens, matrix, modes, seidel and types; `tools/bibliography.py --check` runs in the gate. Gaps stay listed in `docs/missing-citations.txt`. No result changes.
 - MATLAB and Octave: add `achromat_powers`, `divergence_half_angle_m2`, `gouy_phase_hermite_gauss`, `gouy_phase_laguerre_gauss`, `matrix_from_cardinal`, `matrix_power`, `mode_matching_distances`, `mode_overlap`, `rayleigh_range_m2`, `round_trip_gouy`, `round_trip_q`, `round_trip_stability`, `system_image` and `system_seidel`; the test of the folder fails when a C function has no wrapper.
 - Perl: add `rayleigh_range_m2`, `divergence_half_angle_m2`, `gouy_phase_hermite_gauss` and `gouy_phase_laguerre_gauss` with their `_f32` twins; each accepts measured inputs and keeps the mode orders exact.
 - Tests: `cargo test` passes with only Rust installed; a test that needs `cc`, `c++`, `python3` or `bash` prints `SKIP:` when the program is missing, and fails when `RICEMATH_REPO_TESTS=1` (the gate sets it).
