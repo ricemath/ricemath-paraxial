@@ -8,9 +8,9 @@ the plain call rejected an argument, so plain calls never look up these attribut
 
 import ctypes as ct
 import warnings
-from typing import Any
 from dataclasses import field, make_dataclass
 from itertools import chain
+from typing import Any
 
 from ._errors import NearLimitWarning, NoValueError, check
 from ._native import FIELDS, LIB, MEASURED_OUT, PUBLIC_TYPES, Detail
