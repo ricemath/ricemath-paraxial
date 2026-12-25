@@ -269,20 +269,473 @@ fn replay<T: Float>(name: &str) -> Result<BTreeMap<String, Report>, Failure> {
     Ok(reports)
 }
 
+/// Splits a `;` list of numbers (`-` is none).
+fn nums(s: &str) -> Result<Vec<f64>, Failure> {
+    if s == "-" {
+        return Ok(Vec::new());
+    }
+    Ok(s.split(';').map(str::parse).collect::<Result<_, _>>()?)
+}
+
+fn typed<T: Float>(s: &str) -> Result<Vec<T>, Failure> {
+    Ok(nums(s)?.into_iter().map(T::from_f64).collect())
+}
+
+fn pick(v: &[f64], i: usize) -> Result<f64, Failure> {
+    v.get(i)
+        .or_else(|| v.first())
+        .copied()
+        .ok_or_else(|| "missing value".into())
+}
+
+fn data(name: &str) -> Result<String, Failure> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(name);
+    Ok(fs::read_to_string(path)?)
+}
+
+type Rows<'a> = Vec<Vec<&'a str>>;
+
+fn split(text: &str) -> Rows<'_> {
+    text.lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| l.split('\t').collect())
+        .collect()
+}
+
+fn cell<'a>(c: &[&'a str], i: usize) -> Result<&'a str, Failure> {
+    c.get(i).copied().ok_or_else(|| "missing column".into())
+}
+
+impl Report {
+    /// One row of a data file of `tests/data/`: the bound is `k * eps * scale` of each element.
+    /// The key `k` of the entry is the largest `k` of its rows.
+    fn row<T: Float>(
+        &mut self,
+        error: &str,
+        got: Result<Vec<T>, Error>,
+        (o, scale, k, x): (&[f64], &[f64], &[f64], &[f64]),
+    ) -> Result<(), Failure> {
+        self.rows += 1;
+        if error != "-" {
+            self.error_rows += 1;
+            let matches = match &got {
+                Err(Error::InvalidInput { name, .. }) => {
+                    error.strip_prefix("InvalidInput:").unwrap_or(error) == *name
+                }
+                Err(Error::NoValue { .. }) => error == "NoValue",
+                _ => false,
+            };
+            return if matches {
+                Ok(())
+            } else {
+                Err(format!("expected {error}, got {got:?}").into())
+            };
+        }
+        let y = got?;
+        if y.len() != o.len() {
+            return Err("result and oracle differ in length".into());
+        }
+        for (i, (y, o)) in y.iter().zip(o).enumerate() {
+            let (y, scale, k) = (y.to_f64(), pick(scale, i)?, pick(k, i)?);
+            let unit = T::EPSILON.to_f64() * scale;
+            let bound = k * unit;
+            let delta = (y - o).abs();
+            if !(k >= 16.0 && scale.is_finite() && scale >= 0.0 && y.is_finite()) || delta > bound {
+                return Err(
+                    format!("got {y:e}, oracle {o:e}, error {delta:e}, bound {bound:e}").into(),
+                );
+            }
+            self.k = self.k.max(k);
+            if unit > 0.0 {
+                self.worst = self.worst.max(delta / unit);
+            }
+            if !x.is_empty() {
+                let x = pick(x, i)?;
+                if !x.is_finite() || (y - x).abs() > bound + (x - o).abs() {
+                    return Err(format!("route X: got {y:e}, x {x:e}").into());
+                }
+            }
+        }
+        if !x.is_empty() {
+            self.x_rows += 1;
+        }
+        Ok(())
+    }
+}
+
+fn entry<'a>(m: &'a mut BTreeMap<String, Report>, f: &str) -> &'a mut Report {
+    m.entry(f.to_owned()).or_default()
+}
+
+fn note<T>(r: Result<T, Failure>, file: &str, line: &[&str]) -> Result<T, Failure> {
+    r.map_err(|e| format!("{file}: {}\n{e}", line.join("\t")).into())
+}
+
+/// The nine-column files `function variant args error o o_dec scale k x`.
+fn nine<T: Float>(
+    file: &str,
+    out: &mut BTreeMap<String, Report>,
+    call: &dyn Fn(&str, &str, &str, &[T]) -> Result<Vec<T>, Error>,
+) -> Result<(), Failure> {
+    let text = data(file)?;
+    for c in split(&text) {
+        let one = |i| -> Result<Vec<f64>, Failure> { nums(cell(&c, i)?) };
+        let step = || -> Result<(), Failure> {
+            let (f, v, args) = (cell(&c, 0)?, cell(&c, 1)?, cell(&c, 2)?);
+            let got = call(f, v, args, &typed::<T>(args)?);
+            entry(out, f).row(cell(&c, 3)?, got, (&one(4)?, &one(6)?, &one(7)?, &one(8)?))
+        };
+        note(step(), file, &c)?;
+    }
+    Ok(())
+}
+
+fn field_of<T: Float>(v: &str, f: &[(&str, T)]) -> Result<Vec<T>, Error> {
+    f.iter()
+        .find(|(n, _)| *n == v)
+        .map(|(_, x)| vec![*x])
+        .ok_or(Error::NoValue { name: "variant" })
+}
+
+fn bad<T>() -> Result<T, Error> {
+    Err(Error::NoValue { name: "arguments" })
+}
+
+fn sums<T: Copy>(a: &[T]) -> Option<ricemath_paraxial::SeidelSums<T>> {
+    match a {
+        [spherical, coma, astigmatism, petzval, distortion] => {
+            Some(ricemath_paraxial::SeidelSums {
+                spherical: *spherical,
+                coma: *coma,
+                astigmatism: *astigmatism,
+                petzval: *petzval,
+                distortion: *distortion,
+            })
+        }
+        _ => None,
+    }
+}
+
+fn seidel_fields<T: Float>(v: &str, s: ricemath_paraxial::SeidelSums<T>) -> Result<Vec<T>, Error> {
+    field_of(
+        v,
+        &[
+            ("spherical", s.spherical),
+            ("coma", s.coma),
+            ("astigmatism", s.astigmatism),
+            ("petzval", s.petzval),
+            ("distortion", s.distortion),
+        ],
+    )
+}
+
+fn groups<T: Float>(args: &str) -> Result<Vec<Vec<T>>, Failure> {
+    args.split(';')
+        .map(|g| {
+            g.split(',')
+                .filter(|x| !x.is_empty())
+                .map(|x| Ok(T::from_f64(x.parse()?)))
+                .collect()
+        })
+        .collect()
+}
+
+/// The functions whose reference rows are in `tests/data/`.
+fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
+    use ricemath_paraxial::{beam, cardinal, cavity, gaussian, lens, matrix as mx, seidel};
+    let mut out = BTreeMap::new();
+    let file = |stem: &str| format!("{stem}{suffix}.tsv");
+    let one = |r: Result<T, Error>| r.map(|v| vec![v]);
+    let m4 = |a: &[T]| RayMatrix::new(a[0], a[1], a[2], a[3]);
+    let order = |s: &str| -> Result<(u32, i32), Failure> {
+        let a: Vec<&str> = s.split(';').collect();
+        Ok((a.get(2).ok_or("c")?.parse()?, a.get(3).ok_or("d")?.parse()?))
+    };
+
+    // mode_matching: `function variant args error oracle scale k x`
+    let text = data(&file("mode_matching"))?;
+    for c in split(&text) {
+        let step = || -> Result<(), Failure> {
+            let (f, a) = (cell(&c, 0)?, typed::<T>(cell(&c, 2)?)?);
+            let (mut o, mut s) = (nums(cell(&c, 4)?)?, nums(cell(&c, 5)?)?);
+            let mut x = nums(cell(&c, 7)?)?;
+            let got = match (f, a.as_slice()) {
+                ("mode_overlap", [r, i, s2, j]) => {
+                    o.truncate(1);
+                    s.truncate(1);
+                    x.truncate(1);
+                    one(beam::mode_overlap(
+                        ricemath_paraxial::Complex::new(*r, *i),
+                        ricemath_paraxial::Complex::new(*s2, *j),
+                    ))
+                }
+                ("mode_matching_distances", [a, b, c, d, e]) => {
+                    x.clear();
+                    beam::mode_matching_distances(*a, *b, *c, *d, *e).map(|(p, q)| vec![p, q])
+                }
+                _ => return Err("unknown mode_matching row".into()),
+            };
+            entry(&mut out, f).row(cell(&c, 3)?, got, (&o, &s, &nums(cell(&c, 6)?)?, &x))
+        };
+        note(step(), "mode_matching", &c)?;
+    }
+
+    // system_image: `function args error o scale k x`
+    let text = data(&file("system_image"))?;
+    for c in split(&text) {
+        let step = || -> Result<(), Failure> {
+            let (f, a) = (cell(&c, 0)?, typed::<T>(cell(&c, 1)?)?);
+            let got = match (f, a.as_slice()) {
+                ("system_image", [a, b, c, d, s]) => {
+                    cardinal::system_image(RayMatrix::new(*a, *b, *c, *d), *s)
+                        .map(|v| vec![v.distance, v.magnification])
+                }
+                ("matrix_from_cardinal", [p, h, k, n, q]) => {
+                    cardinal::matrix_from_cardinal(*p, *h, *k, *n, *q)
+                        .map(|v| vec![v.a, v.b, v.c, v.d])
+                }
+                _ => return Err("unknown system_image row".into()),
+            };
+            entry(&mut out, f).row(
+                cell(&c, 2)?,
+                got,
+                (
+                    &nums(cell(&c, 3)?)?,
+                    &nums(cell(&c, 4)?)?,
+                    &nums(cell(&c, 5)?)?,
+                    &nums(cell(&c, 6)?)?,
+                ),
+            )
+        };
+        note(step(), "system_image", &c)?;
+    }
+
+    // grin_power: `function args exponent error oracle scale k cross`
+    let text = data(&file("grin_power"))?;
+    for c in split(&text) {
+        let step = || -> Result<(), Failure> {
+            let (f, a) = (cell(&c, 0)?, typed::<T>(cell(&c, 1)?)?);
+            let got = match (f, a.as_slice()) {
+                ("grin_medium", [l, g]) => {
+                    mx::grin_medium(*l, *g).map(|m| vec![m.a, m.b, m.c, m.d])
+                }
+                ("matrix_power", [_, _, _, _]) => mx::matrix_power(m4(&a), cell(&c, 2)?.parse()?)
+                    .map(|m| vec![m.a, m.b, m.c, m.d]),
+                _ => return Err("unknown grin_power row".into()),
+            };
+            entry(&mut out, f).row(
+                cell(&c, 3)?,
+                got,
+                (
+                    &nums(cell(&c, 4)?)?,
+                    &nums(cell(&c, 5)?)?,
+                    &nums(cell(&c, 6)?)?,
+                    &nums(cell(&c, 7)?)?,
+                ),
+            )
+        };
+        note(step(), "grin_power", &c)?;
+    }
+
+    nine::<T>(&file("round_trip"), &mut out, &|f, v, _, a| match (f, a) {
+        ("round_trip_q", [..]) if a.len() == 4 => cavity::round_trip_q(m4(a)).map(|q| {
+            vec![if v.rsplit('.').next() == Some("re") {
+                q.re
+            } else {
+                q.im
+            }]
+        }),
+        ("round_trip_gouy", [..]) if a.len() == 4 => one(cavity::round_trip_gouy(m4(a))),
+        ("round_trip_stability", [..]) if a.len() == 4 => one(cavity::round_trip_stability(m4(a))),
+        _ => bad(),
+    })?;
+
+    nine::<T>(&file("m2_beam"), &mut out, &|f, _, raw, a| {
+        let Ok((c, d)) = order(raw) else { return bad() };
+        match (f, a) {
+            ("rayleigh_range_m2", [a, b, c, d]) => one(gaussian::rayleigh_range_m2(*a, *b, *c, *d)),
+            ("divergence_half_angle_m2", [a, b, c, d]) => {
+                one(gaussian::divergence_half_angle_m2(*a, *b, *c, *d))
+            }
+            ("gouy_phase_hermite_gauss", [a, b, ..]) => {
+                let Ok(d) = u32::try_from(d) else {
+                    return bad();
+                };
+                one(gaussian::gouy_phase_hermite_gauss(*a, *b, c, d))
+            }
+            ("gouy_phase_laguerre_gauss", [a, b, ..]) => {
+                one(gaussian::gouy_phase_laguerre_gauss(*a, *b, c, d))
+            }
+            _ => bad(),
+        }
+    })?;
+
+    nine::<T>(&file("chromatic"), &mut out, &|f, v, _, a| match (f, a) {
+        ("abbe_number", [d, f, c]) => one(lens::abbe_number(*d, *f, *c)),
+        ("partial_dispersion", [s, l, f, c]) => one(lens::partial_dispersion(*s, *l, *f, *c)),
+        ("axial_colour", [f, v]) => one(lens::axial_colour(*f, *v)),
+        ("achromat_powers", [p, v2, w]) => {
+            lens::achromat_powers(*p, *v2, *w).map(|(a, b)| vec![if v == "1" { a } else { b }])
+        }
+        ("secondary_spectrum", [f, p, v, q, w]) => {
+            one(lens::secondary_spectrum(*f, *p, *v, *q, *w))
+        }
+        _ => bad(),
+    })?;
+
+    nine::<T>(&file("real_ray"), &mut out, &|f, v, _, a| match (f, a) {
+        ("real_transfer", [d, y, t]) => {
+            mx::real_transfer(*d, Ray::new(*y, *t)).map(|r| vec![r.height])
+        }
+        ("real_refract", [c, n1, n2, y, t]) => mx::real_refract(*c, *n1, *n2, Ray::new(*y, *t))
+            .map(|r| {
+                vec![if v.ends_with(".height") {
+                    r.height
+                } else {
+                    r.slope
+                }]
+            }),
+        _ => bad(),
+    })?;
+
+    nine::<T>(
+        &file("thin_lens_seidel"),
+        &mut out,
+        &|f, v, _, a| match (f, a) {
+            ("best_form_shape", [n, y]) => one(seidel::best_form_shape(*n, *y)),
+            ("thin_lens_seidel", [p, n, x, y, h, l]) => {
+                seidel::thin_lens_seidel(*p, *n, *x, *y, *h, *l).and_then(|s| seidel_fields(v, s))
+            }
+            _ => bad(),
+        },
+    )?;
+
+    // system_seidel and stop_shift_seidel: the arguments are groups
+    let name = file("system_seidel");
+    let text = data(&name)?;
+    for c in split(&text) {
+        let step = || -> Result<(), Failure> {
+            let (f, v) = (cell(&c, 0)?, cell(&c, 1)?);
+            let a = groups::<T>(cell(&c, 2)?)?;
+            let got = match (f, a.as_slice()) {
+                ("system_seidel", [cv, n, t, [h, u], [hc, uc]]) => {
+                    seidel::system_seidel(cv, n, t, Ray::new(*h, *u), Ray::new(*hc, *uc))
+                        .and_then(|s| seidel_fields(v, s))
+                }
+                ("stop_shift_seidel", [s, [e]]) => match sums(s) {
+                    Some(s) => seidel::stop_shift_seidel(s, *e).and_then(|s| seidel_fields(v, s)),
+                    None => bad(),
+                },
+                _ => return Err("unknown system_seidel row".into()),
+            };
+            entry(&mut out, f).row(
+                cell(&c, 3)?,
+                got,
+                (
+                    &nums(cell(&c, 4)?)?,
+                    &nums(cell(&c, 6)?)?,
+                    &nums(cell(&c, 7)?)?,
+                    &nums(cell(&c, 8)?)?,
+                ),
+            )
+        };
+        note(step(), &name, &c)?;
+    }
+    Ok(out)
+}
+
+/// The mode amplitudes: one `f64` file, `function args re im re_dec im_dec scale`, the bound
+/// is 256 eps scale for each part (the bound of `tests/modes.rs`).
+fn modes() -> Result<BTreeMap<String, Report>, Failure> {
+    use ricemath_paraxial::modes as md;
+    let text = data("modes.tsv")?;
+    let mut out = BTreeMap::<String, Report>::new();
+    for c in split(&text) {
+        let step = || -> Result<(), Failure> {
+            let (f, a) = (cell(&c, 0)?, nums(cell(&c, 1)?)?);
+            let ord = |i: usize| -> Result<(u32, i32), Failure> {
+                let v = pick(&a, i)?;
+                Ok((format!("{v}").parse()?, format!("{v}").parse()?))
+            };
+            let (l, lag) = (ord(0)?, ord(0)?);
+            let (m, ml) = (ord(1)?, ord(1)?);
+            let g = |i: usize| a.get(i).copied().ok_or("missing argument");
+            let got = match f {
+                "hermite_gauss_amplitude" => {
+                    md::hermite_gauss_amplitude(l.0, m.0, g(2)?, g(3)?, g(4)?, g(5)?, g(6)?, g(7)?)
+                }
+                "laguerre_gauss_amplitude" => md::laguerre_gauss_amplitude(
+                    lag.0,
+                    ml.1,
+                    g(2)?,
+                    g(3)?,
+                    g(4)?,
+                    g(5)?,
+                    g(6)?,
+                    g(7)?,
+                ),
+                "hermite_gauss_intensity" => {
+                    md::hermite_gauss_intensity(l.0, m.0, g(2)?, g(3)?, g(4)?, g(5)?, g(6)?, g(7)?)
+                        .map(|v| (v, 0.0))
+                }
+                "laguerre_gauss_intensity" => md::laguerre_gauss_intensity(
+                    lag.0,
+                    ml.1,
+                    g(2)?,
+                    g(3)?,
+                    g(4)?,
+                    g(5)?,
+                    g(6)?,
+                    g(7)?,
+                )
+                .map(|v| (v, 0.0)),
+                "elliptical_gauss_amplitude" => md::elliptical_gauss_amplitude(
+                    g(0)?,
+                    g(1)?,
+                    g(2)?,
+                    g(3)?,
+                    g(4)?,
+                    g(5)?,
+                    g(6)?,
+                    g(7)?,
+                    g(8)?,
+                ),
+                _ => return Err("unknown modes row".into()),
+            }?;
+            let o = [cell(&c, 2)?.parse::<f64>()?, cell(&c, 3)?.parse::<f64>()?];
+            let scale = cell(&c, 6)?.parse::<f64>()?;
+            entry(&mut out, f).row::<f64>(
+                "-",
+                Ok(vec![got.0, got.1]),
+                (&o, &[scale], &[256.0], &[]),
+            )
+        };
+        note(step(), "modes.tsv", &c)?;
+    }
+    Ok(out)
+}
+
 fn run() -> Result<(), Failure> {
-    let single = replay::<f32>("values_f32.tsv")?;
-    let double = replay::<f64>("values.tsv")?;
+    let mut single = replay::<f32>("values_f32.tsv")?;
+    let mut double = replay::<f64>("values.tsv")?;
+    single.extend(more::<f32>("_f32")?);
+    double.extend(more::<f64>("")?);
+    double.extend(modes()?);
     let mut out = io::BufWriter::new(io::stdout().lock());
     writeln!(out, "{{")?;
-    for (index, (function, f32)) in single.iter().enumerate() {
-        let f64 = double.get(function).ok_or("function sets differ")?;
-        let comma = if index + 1 == single.len() { "" } else { "," };
-        writeln!(
-            out,
-            "  \"{function}\": {{\"f32\": {}, \"f64\": {}}}{comma}",
-            f32.json(),
-            f64.json()
-        )?;
+    for (index, (function, f64)) in double.iter().enumerate() {
+        let comma = if index + 1 == double.len() { "" } else { "," };
+        match single.get(function) {
+            Some(f32) => writeln!(
+                out,
+                "  \"{function}\": {{\"f32\": {}, \"f64\": {}}}{comma}",
+                f32.json(),
+                f64.json()
+            )?,
+            None => writeln!(out, "  \"{function}\": {{\"f64\": {}}}{comma}", f64.json())?,
+        }
     }
     writeln!(out, "}}")?;
     out.flush()?;
