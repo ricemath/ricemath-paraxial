@@ -3,7 +3,7 @@
 #[rustfmt::skip]
 mod imp {
 use core::{cell::RefCell, ffi::CStr, marker::PhantomData};
-use ricemath_paraxial::{Complex, Error, Float, Ray, RayMatrix, SeidelSums, Waist, beam, cardinal, cavity, gaussian, lens, matrix, seidel};
+use ricemath_paraxial::{Complex, Error, Float, Ray, RayMatrix, SeidelSums, Waist, beam, cardinal, cavity, gaussian, lens, matrix, modes, seidel};
 use ricemath_paraxial_capi::{Fault as CoreFault, RmParaxialErrorDetail, fault_of};
 
 /// Status of a call that the module refused before it called the core.
@@ -13,7 +13,7 @@ pub const MAX_VALUES: usize = 16_777_216;
 
 /// Names of the functions. The index is the function number: the 25 functions of the C library
 /// in the order of its export lines, then the other public functions in module order.
-pub const FUNCTION_NAMES: [&CStr; 49] = [
+pub const FUNCTION_NAMES: [&CStr; 54] = [
     c"propagation", c"thin_lens", c"curved_mirror", c"curved_interface", c"compose", c"trace_ray",
     c"determinant", c"rayleigh_range", c"beam_radius", c"wavefront_curvature", c"gouy_phase",
     c"divergence_half_angle", c"waist_from_beam", c"transform_q", c"waist_after_system",
@@ -26,6 +26,8 @@ pub const FUNCTION_NAMES: [&CStr; 49] = [
     c"partial_dispersion", c"axial_colour", c"achromat_powers", c"secondary_spectrum",
     c"grin_medium", c"matrix_power", c"real_refract", c"real_transfer", c"system_seidel",
     c"stop_shift_seidel", c"thin_lens_seidel", c"best_form_shape",
+    c"hermite_gauss_amplitude", c"hermite_gauss_intensity", c"laguerre_gauss_amplitude",
+    c"laguerre_gauss_intensity", c"elliptical_gauss_amplitude",
 ];
 
 /// Why a call failed.
@@ -191,6 +193,11 @@ fn dispatch<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         46 => ["spherical", "coma", "astigmatism", "petzval", "distortion", "e"] |r| seidel::stop_shift_seidel(r.sums(), r.t()).map(|s| [s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion]);
         47 => ["power", "lens_index", "shape", "position", "height", "lagrange"] |r| seidel::thin_lens_seidel(r.t(), r.t(), r.t(), r.t(), r.t(), r.t()).map(|s| [s.spherical, s.coma, s.astigmatism, s.petzval, s.distortion]);
         48 => ["lens_index", "position"] |r| seidel::best_form_shape(r.t(), r.t()).map(|v| [v]);
+        49 => ["l", "m", "x", "y", "z", "waist_radius", "wavelength", "index"] |r| modes::hermite_gauss_amplitude(r.unsigned(), r.unsigned(), r.t(), r.t(), r.t(), r.t(), r.t(), r.t()).map(|c| [c.0, c.1]);
+        50 => ["l", "m", "x", "y", "z", "waist_radius", "wavelength", "index"] |r| modes::hermite_gauss_intensity(r.unsigned(), r.unsigned(), r.t(), r.t(), r.t(), r.t(), r.t(), r.t()).map(|v| [v]);
+        51 => ["p", "l", "r", "phi", "z", "waist_radius", "wavelength", "index"] |r| modes::laguerre_gauss_amplitude(r.unsigned(), r.signed(), r.t(), r.t(), r.t(), r.t(), r.t(), r.t()).map(|c| [c.0, c.1]);
+        52 => ["p", "l", "r", "phi", "z", "waist_radius", "wavelength", "index"] |r| modes::laguerre_gauss_intensity(r.unsigned(), r.signed(), r.t(), r.t(), r.t(), r.t(), r.t(), r.t()).map(|v| [v]);
+        53 => ["x", "y", "z", "waist_x", "waist_y", "z0_x", "z0_y", "wavelength", "index"] |r| modes::elliptical_gauss_amplitude(r.t(), r.t(), r.t(), r.t(), r.t(), r.t(), r.t(), r.t(), r.t()).map(|c| [c.0, c.1]);
         7 => ["waist_radius", "wavelength", "index"] |r| gaussian::rayleigh_range(r.t(), r.t(), r.t()).map(|v| [v]);
         8 => ["waist_radius", "rayleigh_range", "z"] |r| gaussian::beam_radius(r.t(), r.t(), r.t()).map(|v| [v]);
         9 => ["rayleigh_range", "z"] |r| gaussian::wavefront_curvature(r.t(), r.t()).map(|v| [v]);
@@ -415,6 +422,11 @@ mod tests {
             46 [1.0, 0.5, 0.25, 0.125, 0.0625, 2.0] |a, b, c, d, e, f| seidel::stop_shift_seidel(SeidelSums { spherical: a, coma: b, astigmatism: c, petzval: d, distortion: e }, f).map(|x| [x.spherical, x.coma, x.astigmatism, x.petzval, x.distortion]);
             47 [2.0, 1.5, 0.5, 0.0, 1.0, 0.1] |a, b, c, d, e, f| seidel::thin_lens_seidel(a, b, c, d, e, f).map(|x| [x.spherical, x.coma, x.astigmatism, x.petzval, x.distortion]);
             48 [1.5, 0.0] |a, b| seidel::best_form_shape(a, b).map(|v| [v]);
+            49 [1.0, 2.0, 1e-4, -2e-4, 0.5, 1e-3, 5e-7, 1.0] |_l, _m, x, y, z, w, k, n| modes::hermite_gauss_amplitude(1, 2, x, y, z, w, k, n).map(|c| [c.0, c.1]);
+            50 [1.0, 2.0, 1e-4, -2e-4, 0.5, 1e-3, 5e-7, 1.0] |_l, _m, x, y, z, w, k, n| modes::hermite_gauss_intensity(1, 2, x, y, z, w, k, n).map(|v| [v]);
+            51 [1.0, -2.0, 1e-4, 0.3, 0.5, 1e-3, 5e-7, 1.0] |_p, _l, r, f, z, w, k, n| modes::laguerre_gauss_amplitude(1, -2, r, f, z, w, k, n).map(|c| [c.0, c.1]);
+            52 [1.0, -2.0, 1e-4, 0.3, 0.5, 1e-3, 5e-7, 1.0] |_p, _l, r, f, z, w, k, n| modes::laguerre_gauss_intensity(1, -2, r, f, z, w, k, n).map(|v| [v]);
+            53 [1e-4, -2e-4, 0.5, 1e-3, 2e-3, 0.1, -0.1, 5e-7, 1.0] |x, y, z, a, b, c, d, k, n| modes::elliptical_gauss_amplitude(x, y, z, a, b, c, d, k, n).map(|c| [c.0, c.1]);
         }
     }
 
@@ -467,7 +479,7 @@ mod tests {
 
     #[test]
     fn a_wrong_call_gives_100_and_no_result() {
-        for (function, args) in [(7_u32, vec![1.0]), (999, vec![1.0, 2.0, 3.0]), (49, vec![]), (36, vec![]), (0, vec![1.0, 2.0]), (24, vec![1.0; 5]), (45, vec![2.0, 1.0]), (42, vec![1.0, 0.0, 0.0, 1.0, -1.0]), (34, vec![1.0, 1.0, -1.0, 0.0])] {
+        for (function, args) in [(7_u32, vec![1.0]), (999, vec![1.0, 2.0, 3.0]), (54, vec![]), (36, vec![]), (0, vec![1.0, 2.0]), (24, vec![1.0; 5]), (45, vec![2.0, 1.0]), (42, vec![1.0, 0.0, 0.0, 1.0, -1.0]), (34, vec![1.0, 1.0, -1.0, 0.0])] {
             set_args(&args);
             assert_eq!(rm_paraxial_wasm_call(function), RM_PARAXIAL_WASM_BAD_CALL);
             assert_eq!(rm_paraxial_wasm_call_f32(function), RM_PARAXIAL_WASM_BAD_CALL);
@@ -480,11 +492,11 @@ mod tests {
         let source = include_str!("../../capi/src/lib.rs");
         let names: Vec<&str> = source.lines().filter_map(|l| l.strip_prefix("export!(\"")).filter_map(|r| r.split("\", ").nth(1)).filter_map(|r| r.split(", ").nth(2)).filter_map(|p| p.split("::").nth(1)).collect();
         // The first 23 lines give the numbers 0 to 22; later lines add functions after them.
-        assert_eq!(names.len(), 44);
+        assert_eq!(names.len(), 49);
         for (k, name) in names.iter().take(23).enumerate() {
             assert_eq!(FUNCTION_NAMES.get(k).map(|n| n.to_bytes()), Some(name.as_bytes()), "export line {k}");
         }
-        assert_eq!(rm_paraxial_wasm_function_count(), 49);
+        assert_eq!(rm_paraxial_wasm_function_count(), 54);
     }
 }
 }

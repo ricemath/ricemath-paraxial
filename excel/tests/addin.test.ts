@@ -32,13 +32,13 @@ function edit(root: string, file: string, from: string, to: string): void {
   writeFileSync(path, text.replace(from, to));
 }
 
-await test("functions.json matches the JSDoc and holds 49 plain and 47 _U functions", () => {
+await test("functions.json matches the JSDoc and holds 54 plain and 47 _U functions", () => {
   const run = addin(excel, "functions-json", "--check");
   assert.equal(run.status, 0, run.text);
   const metadata = JSON.parse(
     readFileSync(join(excel, "generated/functions.json"), "utf8"),
   ) as Metadata;
-  assert.equal(metadata.functions.length, 96);
+  assert.equal(metadata.functions.length, 101);
 });
 
 await test("one changed @param makes --check fail and name the function", () => {

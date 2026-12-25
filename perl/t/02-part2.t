@@ -23,10 +23,10 @@ sub text {
 my $root    = "$Bin/../..";
 my $header  = text("$root/capi/include/ricemath_paraxial.h");
 my @header_names = $header =~ /int32_t\s+rm_paraxial_(\w+)\(/gxms;
-my @deferred = qw(rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss achromat_powers matrix_power system_seidel);
+my @deferred = qw(rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss achromat_powers matrix_power system_seidel hermite_gauss_amplitude hermite_gauss_intensity laguerre_gauss_amplitude laguerre_gauss_intensity elliptical_gauss_amplitude);
 my %deferred = map { ($_ => 1, "${_}_f32" => 1) } @deferred;
 my @exports = grep { $_ ne 'error_kind' && !$deferred{$_} } @header_names;
-is( [ sort @Math::RiceMath::Paraxial::EXPORT_OK ], [ sort @exports ], 'Bound C computations exclude seven deferred exports' );
+is( [ sort @Math::RiceMath::Paraxial::EXPORT_OK ], [ sort @exports ], 'Bound C computations exclude twelve deferred exports' );
 my $source  = text("$root/wasm/src/lib.rs");
 my ($names) = $source =~ /FUNCTION_NAMES.*?=\s*\[(.*?)\];/xms;
 my @names   = $names =~ /c"(\w+)"/gxms;
