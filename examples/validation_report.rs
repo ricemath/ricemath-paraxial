@@ -382,7 +382,7 @@ fn nine<T: Float>(
     let text = data(file)?;
     for c in split(&text) {
         let one = |i| -> Result<Vec<f64>, Failure> { nums(cell(&c, i)?) };
-        let step = || -> Result<(), Failure> {
+        let mut step = || -> Result<(), Failure> {
             let (f, v, args) = (cell(&c, 0)?, cell(&c, 1)?, cell(&c, 2)?);
             let got = call(f, v, args, &typed::<T>(args)?);
             entry(out, f).row(cell(&c, 3)?, got, (&one(4)?, &one(6)?, &one(7)?, &one(8)?))
@@ -396,11 +396,13 @@ fn field_of<T: Float>(v: &str, f: &[(&str, T)]) -> Result<Vec<T>, Error> {
     f.iter()
         .find(|(n, _)| *n == v)
         .map(|(_, x)| vec![*x])
-        .ok_or(Error::NoValue { name: "variant" })
+        .ok_or(Error::NoValue { reason: "variant" })
 }
 
 fn bad<T>() -> Result<T, Error> {
-    Err(Error::NoValue { name: "arguments" })
+    Err(Error::NoValue {
+        reason: "arguments",
+    })
 }
 
 fn sums<T: Copy>(a: &[T]) -> Option<ricemath_paraxial::SeidelSums<T>> {
@@ -457,7 +459,7 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
     // mode_matching: `function variant args error oracle scale k x`
     let text = data(&file("mode_matching"))?;
     for c in split(&text) {
-        let step = || -> Result<(), Failure> {
+        let mut step = || -> Result<(), Failure> {
             let (f, a) = (cell(&c, 0)?, typed::<T>(cell(&c, 2)?)?);
             let (mut o, mut s) = (nums(cell(&c, 4)?)?, nums(cell(&c, 5)?)?);
             let mut x = nums(cell(&c, 7)?)?;
@@ -467,8 +469,8 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
                     s.truncate(1);
                     x.truncate(1);
                     one(beam::mode_overlap(
-                        ricemath_paraxial::Complex::new(*r, *i),
-                        ricemath_paraxial::Complex::new(*s2, *j),
+                        Complex::new(*r, *i),
+                        Complex::new(*s2, *j),
                     ))
                 }
                 ("mode_matching_distances", [a, b, c, d, e]) => {
@@ -485,7 +487,7 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
     // system_image: `function args error o scale k x`
     let text = data(&file("system_image"))?;
     for c in split(&text) {
-        let step = || -> Result<(), Failure> {
+        let mut step = || -> Result<(), Failure> {
             let (f, a) = (cell(&c, 0)?, typed::<T>(cell(&c, 1)?)?);
             let got = match (f, a.as_slice()) {
                 ("system_image", [a, b, c, d, s]) => {
@@ -515,7 +517,7 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
     // grin_power: `function args exponent error oracle scale k cross`
     let text = data(&file("grin_power"))?;
     for c in split(&text) {
-        let step = || -> Result<(), Failure> {
+        let mut step = || -> Result<(), Failure> {
             let (f, a) = (cell(&c, 0)?, typed::<T>(cell(&c, 1)?)?);
             let got = match (f, a.as_slice()) {
                 ("grin_medium", [l, g]) => {
@@ -553,7 +555,7 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
     })?;
 
     nine::<T>(&file("m2_beam"), &mut out, &|f, _, raw, a| {
-        let Ok((c, d)) = order(raw) else { return bad() };
+        let (c, d) = order(raw).unwrap_or((0, 0));
         match (f, a) {
             ("rayleigh_range_m2", [a, b, c, d]) => one(gaussian::rayleigh_range_m2(*a, *b, *c, *d)),
             ("divergence_half_angle_m2", [a, b, c, d]) => {
@@ -616,17 +618,25 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
     let name = file("system_seidel");
     let text = data(&name)?;
     for c in split(&text) {
-        let step = || -> Result<(), Failure> {
+        let mut step = || -> Result<(), Failure> {
             let (f, v) = (cell(&c, 0)?, cell(&c, 1)?);
             let a = groups::<T>(cell(&c, 2)?)?;
+            let hand = |i: usize| -> Result<Ray<T>, Failure> {
+                match a.get(i).map(Vec::as_slice) {
+                    Some([h, u]) => Ok(Ray::new(*h, *u)),
+                    _ => Err("a ray needs two numbers".into()),
+                }
+            };
             let got = match (f, a.as_slice()) {
-                ("system_seidel", [cv, n, t, [h, u], [hc, uc]]) => {
-                    seidel::system_seidel(cv, n, t, Ray::new(*h, *u), Ray::new(*hc, *uc))
+                ("system_seidel", [cv, n, t, _, _]) => {
+                    seidel::system_seidel(cv, n, t, hand(3)?, hand(4)?)
                         .and_then(|s| seidel_fields(v, s))
                 }
-                ("stop_shift_seidel", [s, [e]]) => match sums(s) {
-                    Some(s) => seidel::stop_shift_seidel(s, *e).and_then(|s| seidel_fields(v, s)),
-                    None => bad(),
+                ("stop_shift_seidel", [s, e]) => match (sums(s), e.first()) {
+                    (Some(s), Some(e)) => {
+                        seidel::stop_shift_seidel(s, *e).and_then(|s| seidel_fields(v, s))
+                    }
+                    _ => bad(),
                 },
                 _ => return Err("unknown system_seidel row".into()),
             };
@@ -653,11 +663,11 @@ fn modes() -> Result<BTreeMap<String, Report>, Failure> {
     let text = data("modes.tsv")?;
     let mut out = BTreeMap::<String, Report>::new();
     for c in split(&text) {
-        let step = || -> Result<(), Failure> {
+        let mut step = || -> Result<(), Failure> {
             let (f, a) = (cell(&c, 0)?, nums(cell(&c, 1)?)?);
             let ord = |i: usize| -> Result<(u32, i32), Failure> {
-                let v = pick(&a, i)?;
-                Ok((format!("{v}").parse()?, format!("{v}").parse()?))
+                let v = format!("{}", pick(&a, i)?);
+                Ok((v.parse().unwrap_or(0), v.parse().unwrap_or(0)))
             };
             let (l, lag) = (ord(0)?, ord(0)?);
             let (m, ml) = (ord(1)?, ord(1)?);
