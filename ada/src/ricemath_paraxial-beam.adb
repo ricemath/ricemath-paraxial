@@ -1,3 +1,4 @@
+with Ricemath_Paraxial.Dual;
 with Ricemath_Paraxial.Real_Math;
 
 package body Ricemath_Paraxial.Beam
@@ -152,5 +153,115 @@ is
          return Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, (D1, D2));
+   end Mode_Matching_Distances;
+
+   package D5 is new Ricemath_Paraxial.Dual (Real, Types, 5);
+
+   function Mode_Overlap
+     (Q1_Re, Q1_Im, Q2_Re, Q2_Im : U.Measured;
+      Corr                       : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      In_4  : constant U.Measured_Array := [Q1_Re, Q1_Im, Q2_Re, Q2_Im];
+      Names : constant String := "q1.re,q1.im,q2.re,q2.im";
+   begin
+      U.Check_Inputs (In_4, Names, Corr);
+      declare
+         R  : constant Scalar_Results.Result :=
+           Mode_Overlap
+             ((Q1_Re.Value, Q1_Im.Value), (Q2_Re.Value, Q2_Im.Value));
+         DX : constant Real := Q1_Re.Value - Q2_Re.Value;
+         SM : constant Real := Q1_Im.Value + Q2_Im.Value;
+         Dn : constant Real := DX * DX + SM * SM;
+         W  : constant Real := 4.0 * Q1_Im.Value * Q2_Im.Value / Dn;
+         K  : constant Real := Two * W / Dn;
+      begin
+         if not R.Success then
+            U.Raise_Error (R.Failure);
+         end if;
+         return
+           U.Make
+             (R.Value,
+              [-K * DX,
+               4.0 * Q2_Im.Value / Dn - K * SM,
+               K * DX,
+               4.0 * Q1_Im.Value / Dn - K * SM],
+              In_4,
+              Corr,
+              U.Limit_Note (In_4, Names, "npnp"));
+      end;
+   end Mode_Overlap;
+
+   --  One distance: unavailable when a slope is not finite for an input with
+   --  a positive std_dev; near_limit when focal_length - f0 is near 0.
+   function Distance_Field
+     (V     : Real;
+      D     : D5.D;
+      Gap   : D5.D;
+      X     : U.Measured_Array;
+      Corr  : U.Correlation) return U.Output;
+   function Distance_Field
+     (V     : Real;
+      D     : D5.D;
+      Gap   : D5.D;
+      X     : U.Measured_Array;
+      Corr  : U.Correlation) return U.Output
+   is
+      Std  : D5.Grad;
+      Note : U.Note_Value;
+   begin
+      for I in Std'Range loop
+         Std (I) := X (X'First + I - 1).Std_Dev;
+         if Std (I) > Zero and then not Is_Finite (D.G (I)) then
+            return U.Unavailable_Output (5, "the derivative is not finite");
+         end if;
+      end loop;
+      Note := U.Limit_Note (X, "waist_in,waist_out,focal_length,wavelength,index", "ppppp");
+      if Note.Kind = U.Clear
+        and then Gap.V - Two * D5.Sigma (Gap, Std) <= Zero
+      then
+         Note := U.Near_Limit_Note ("focal_length");
+      end if;
+      return U.Make (V, U.Real_Array (D.G), X, Corr, Note);
+   end Distance_Field;
+
+   function Mode_Matching_Distances
+     (Waist_In, Waist_Out, Focal_Length, Wavelength, Index : U.Measured;
+      Corr                                                 : U.Correlation :=
+        U.No_Correlation) return Distance_Outputs
+   is
+      In_5  : constant U.Measured_Array :=
+        [Waist_In, Waist_Out, Focal_Length, Wavelength, Index];
+      Names : constant String :=
+        "waist_in,waist_out,focal_length,wavelength,index";
+   begin
+      U.Check_Inputs (In_5, Names, Corr);
+      declare
+         use D5;
+         R   : constant Distance_Results.Result :=
+           Mode_Matching_Distances
+             (Waist_In.Value, Waist_Out.Value, Focal_Length.Value,
+              Wavelength.Value, Index.Value);
+         W1  : constant D5.D := Input (Waist_In.Value, 1);
+         W2  : constant D5.D := Input (Waist_Out.Value, 2);
+         F   : constant D5.D := Input (Focal_Length.Value, 3);
+         Lam : constant D5.D := Input (Wavelength.Value, 4);
+         N   : constant D5.D := Input (Index.Value, 5);
+         F0  : constant D5.D :=
+           ((Constant_Of (Pi) * N) * W1) * (W2 / Lam);
+         Gap : constant D5.D := F - F0;
+         XX  : constant D5.D :=
+           Sqrt (Gap) * Sqrt (F) * Sqrt (Constant_Of (One) + F0 / F);
+         D1  : constant D5.D := F + (W1 / W2) * XX;
+         D2  : constant D5.D := F + (W2 / W1) * XX;
+      begin
+         if not R.Success then
+            U.Raise_Error (R.Failure);
+         end if;
+         return
+           (5,
+            Distance_Field (R.Value.First, D1, Gap, In_5, Corr),
+            Distance_Field (R.Value.Second, D2, Gap, In_5, Corr));
+      end;
    end Mode_Matching_Distances;
 end Ricemath_Paraxial.Beam;
