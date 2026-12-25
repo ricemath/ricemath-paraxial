@@ -107,7 +107,7 @@ Run a program with `perl -I perl/lib program.pl`.
 
 Each function has a single precision twin with the suffix `_f32`.
 
-Not in this language: `matrix_power`, `rayleigh_range_m2`, `divergence_half_angle_m2`, `gouy_phase_hermite_gauss`, `gouy_phase_laguerre_gauss`, `achromat_powers`, `system_seidel`
+Not in this language: `matrix_power`, `achromat_powers`, `system_seidel`
 
 | Function | Group | Result |
 |---|---|---|
@@ -153,6 +153,10 @@ Not in this language: `matrix_power`, `rayleigh_range_m2`, `divergence_half_angl
 | [`stop_shift_seidel`](#stop_shift_seidel) | Seidel aberrations | Seidel sums |
 | [`thin_lens_seidel`](#thin_lens_seidel) | Seidel aberrations | Seidel sums |
 | [`best_form_shape`](#best_form_shape) | Seidel aberrations | number |
+| [`rayleigh_range_m2`](#rayleigh_range_m2) | Gaussian beams | number |
+| [`divergence_half_angle_m2`](#divergence_half_angle_m2) | Gaussian beams | number |
+| [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss) | Transverse modes | number |
+| [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss) | Transverse modes | number |
 | [`hermite_gauss_amplitude`](#hermite_gauss_amplitude) | Transverse modes | Complex |
 | [`hermite_gauss_intensity`](#hermite_gauss_intensity) | Transverse modes | number |
 | [`laguerre_gauss_amplitude`](#laguerre_gauss_amplitude) | Transverse modes | Complex |
@@ -1841,6 +1845,158 @@ Printed result:
 
 **Method:** The shape that sets the spherical sum to its smallest value.
 
+### `rayleigh_range_m2`
+
+**In plain words:** Gives the Rayleigh range of a real laser beam that is not perfect. Use it when you know the M squared value of the beam.
+
+**Call:** `rayleigh_range_m2($waist_radius, $wavelength, $index, $m2)`. It is in `Math::RiceMath::Paraxial`. Single precision: `rayleigh_range_m2_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waist_radius` | number | length | radius of the waist, in your length unit. | Finite and above 0. |
+| `wavelength` | number | length | vacuum wavelength, in the same unit. | Finite and above 0. |
+| `index` | number | none | refractive index. | Finite and above 0. |
+| `m2` | number | none | the M squared value of the beam. | Finite and at least 1. |
+
+**Result:** A number. The Rayleigh range, in your length unit.
+
+**Errors:**
+
+- `InvalidInput`: it fails when `waist_radius`, `wavelength` or `index` is not finite or not above 0, or `m2` is below 1. Read `field` to see which input to correct.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Paraxial qw(rayleigh_range_m2);
+
+my $result = rayleigh_range_m2(0.001, 1e-06, 1, 2);
+printf "%.17g\n", $result;
+```
+
+Printed result:
+
+```text
+1.5707963267948968
+```
+
+**Method:** The ideal Rayleigh range divided by `m2`.
+
+### `divergence_half_angle_m2`
+
+**In plain words:** Tells you how fast a real laser beam that is not perfect spreads out far from its waist. Use it when you know the M squared value of the beam.
+
+**Call:** `divergence_half_angle_m2($waist_radius, $wavelength, $index, $m2)`. It is in `Math::RiceMath::Paraxial`. Single precision: `divergence_half_angle_m2_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waist_radius` | number | length | radius of the waist, in your length unit. | Finite and above 0. |
+| `wavelength` | number | length | vacuum wavelength, in the same unit. | Finite and above 0. |
+| `index` | number | none | refractive index. | Finite and above 0. |
+| `m2` | number | none | the M squared value of the beam. | Finite and at least 1. |
+
+**Result:** A number. The half angle, in radians.
+
+**Errors:**
+
+- `InvalidInput`: it fails when `waist_radius`, `wavelength` or `index` is not finite or not above 0, or `m2` is below 1. Read `field` to see which input to correct.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Paraxial qw(divergence_half_angle_m2);
+
+my $result = divergence_half_angle_m2(0.0005, 1e-06, 1, 2);
+printf "%.17g\n", $result;
+```
+
+Printed result:
+
+```text
+0.0012732395447351626
+```
+
+**Method:** The ideal half angle multiplied by `m2`.
+
+### `gouy_phase_hermite_gauss`
+
+**In plain words:** Gives the Gouy phase of a Hermite-Gauss mode at a distance z from the waist. Use it to add modes with the right phase.
+
+**Call:** `gouy_phase_hermite_gauss($rayleigh_range, $z, $m, $n)`. It is in `Math::RiceMath::Paraxial`. Single precision: `gouy_phase_hermite_gauss_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rayleigh_range` | number | length | the Rayleigh range, in your length unit. | Finite and above 0. |
+| `z` | number | length | distance from the waist, in the same unit. | Finite. |
+| `m` | number | count | the order of the mode in x. | A whole number from 0 up. |
+| `n` | number | count | the order of the mode in y. | A whole number from 0 up. |
+
+**Result:** A number. The Gouy phase, in radians.
+
+**Errors:**
+
+- `InvalidInput`: it fails when `rayleigh_range` is not finite or not above 0, or `z` is not finite. Read `field` to see which input to correct.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Paraxial qw(gouy_phase_hermite_gauss);
+
+my $result = gouy_phase_hermite_gauss(0.5, 1.0, 2, 1);
+printf "%.17g\n", $result;
+```
+
+Printed result:
+
+```text
+4.4285948711763616
+```
+
+**Method:** The sum of the two orders plus 1, multiplied by the arc tangent of z divided by the Rayleigh range.
+
+### `gouy_phase_laguerre_gauss`
+
+**In plain words:** Gives the Gouy phase of a Laguerre-Gauss mode at a distance z from the waist. Use it to add modes with the right phase.
+
+**Call:** `gouy_phase_laguerre_gauss($rayleigh_range, $z, $p, $l)`. It is in `Math::RiceMath::Paraxial`. Single precision: `gouy_phase_laguerre_gauss_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rayleigh_range` | number | length | the Rayleigh range, in your length unit. | Finite and above 0. |
+| `z` | number | length | distance from the waist, in the same unit. | Finite. |
+| `p` | number | count | the radial order of the mode. | A whole number from 0 up. |
+| `l` | number | count | the azimuthal order of the mode. | A whole number; it can be negative. |
+
+**Result:** A number. The Gouy phase, in radians.
+
+**Errors:**
+
+- `InvalidInput`: it fails when `rayleigh_range` is not finite or not above 0, or `z` is not finite. Read `field` to see which input to correct.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Paraxial qw(gouy_phase_laguerre_gauss);
+
+my $result = gouy_phase_laguerre_gauss(0.5, 1.0, 1, 2);
+printf "%.17g\n", $result;
+```
+
+Printed result:
+
+```text
+5.535743588970452
+```
+
+**Method:** Twice `p` plus the absolute value of `l` plus 1, multiplied by the arc tangent of z divided by the Rayleigh range.
+
 ### `hermite_gauss_amplitude`
 
 **In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
@@ -2179,7 +2335,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 FFI::Platypus calls the shared C library without a separate Perl extension. The Rust core computes the optics. Perl converts the inputs and copies the results and the error details. See the [C API](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) for the ABI and the build modes.
 
-The core functions `rayleigh_range_m2`, `divergence_half_angle_m2`, `gouy_phase_hermite_gauss`, `gouy_phase_laguerre_gauss`, `achromat_powers`, `matrix_power` and `system_seidel` have no C export and no Perl binding. The same is true of their `_f32` twins.
+The functions `achromat_powers`, `matrix_power` and `system_seidel` have no Perl binding. The same is true of their `_f32` twins.
 
 ## Lint and tests
 
