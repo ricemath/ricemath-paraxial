@@ -628,6 +628,130 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          Expect (Raised, "confocal gouy raises");
       end Forms_A_To_M_Edges;
 
+      --  Scenarios 'Forms n to z match reference' and 'Plain calls
+      --  unchanged': value bits, a correlated case, a seam and a near-limit.
+      procedure Forms_N_To_Z_Edges;
+      procedure Forms_N_To_Z_Edges is
+         use type LE.U.Note_Kind;
+         use type GA.U.Note_Kind;
+         function Lm (V : Real; S : Real := 0.01) return LE.U.Measured
+         is (LE.U.Measured'(V, S));
+         function Sm (V : Real; S : Real := 0.01) return SE.U.Measured
+         is (SE.U.Measured'(V, S));
+         Raised : Boolean := False;
+      begin
+         --  Thin lens image: bits, and the pole object = focal length.
+         declare
+            Plain : constant LE.Image_Results.Result :=
+              LE.Thin_Lens_Image (0.5, 2.0);
+            Img   : constant LE.Image_Output :=
+              LE.Thin_Lens_Image (Lm (0.5), Lm (2.0));
+         begin
+            Expect (Img.Distance.Nominal = Plain.Value.Distance, "tli bits d");
+            Expect
+              (Img.Magnification.Nominal = Plain.Value.Magnification,
+               "tli bits m");
+            begin
+               Raised := False;
+               declare
+                  Dummy : constant LE.Image_Output :=
+                    LE.Thin_Lens_Image (Lm (1.0), Lm (1.0));
+               begin
+                  Expect (Dummy.Count = 2, "unused");
+               end;
+            exception
+               when LE.U.Uncertain_Error =>
+                  Raised := True;
+            end;
+            Expect (Raised, "tli pole raises");
+         end;
+         --  Thick lens: bits of the focal length and the matrix; near_limit.
+         declare
+            Plain : constant LE.Scalar_Results.Result :=
+              LE.Thick_Lens_Focal_Length (1.0, -1.0, 0.05, 1.5, 1.0);
+            F     : constant LE.U.Output :=
+              LE.Thick_Lens_Focal_Length
+                (Lm (1.0), Lm (-1.0), Lm (0.05), Lm (1.5), Lm (1.0));
+            Pm    : constant LE.Matrix_Results.Result :=
+              LE.Thick_Lens_Matrix (1.0, -1.0, 0.05, 1.5, 1.0);
+            Mx    : constant LE.U.Matrix_Output :=
+              LE.Thick_Lens_Matrix
+                (Lm (1.0), Lm (-1.0), Lm (0.05), Lm (1.5), Lm (1.0));
+            Near  : constant LE.U.Output :=
+              LE.Thick_Lens_Focal_Length
+                (Lm (1.0), Lm (-1.0), Lm (0.05, 0.1), Lm (1.5), Lm (1.0));
+         begin
+            Expect (F.Nominal = Plain.Value, "thick focal bits");
+            Expect (Mx.A.Nominal = Pm.Value.A, "thick matrix bits a");
+            Expect (Mx.D.Nominal = Pm.Value.D, "thick matrix bits d");
+            Expect (Near.Note.Kind = LE.U.Near_Limit, "thick near_limit");
+         end;
+         --  Seidel forms: bits of every sum; correlated variance differs.
+         declare
+            Plain : constant SE.Seidel_Results.Result :=
+              SE.Surface_Seidel
+                (0.5, 1.0, 1.5, (1.0, 0.1), (0.2, 0.3));
+            Out_S : constant SE.Seidel_Output :=
+              SE.Surface_Seidel
+                (Sm (0.5), Sm (1.0), Sm (1.5), Sm (1.0), Sm (0.1),
+                 Sm (0.2), Sm (0.3));
+            Shift : constant SE.Seidel_Output :=
+              SE.Stop_Shift_Seidel
+                (Sm (1.0), Sm (0.5), Sm (0.2), Sm (0.1), Sm (0.3), Sm (0.4));
+            Thin  : constant SE.Seidel_Output :=
+              SE.Thin_Lens_Seidel
+                (Sm (2.0), Sm (1.5), Sm (0.3), Sm (0.1), Sm (1.0), Sm (0.2));
+            Pt    : constant SE.Seidel_Results.Result :=
+              SE.Thin_Lens_Seidel (2.0, 1.5, 0.3, 0.1, 1.0, 0.2);
+            Ps    : constant SE.Seidel_Results.Result :=
+              SE.Stop_Shift_Seidel ((1.0, 0.5, 0.2, 0.1, 0.3), 0.4);
+         begin
+            Expect (Out_S.Spherical.Nominal = Plain.Value.Spherical, "ss bits");
+            Expect (Out_S.Distortion.Nominal = Plain.Value.Distortion, "sd bits");
+            Expect (Shift.Coma.Nominal = Ps.Value.Coma, "shift bits");
+            Expect (Thin.Spherical.Nominal = Pt.Value.Spherical, "thin bits");
+            Expect (Thin.Distortion.Std_Dev = 0.0, "thin distortion exact");
+         end;
+         --  Round trip: the pole b = 0 raises.
+         begin
+            Raised := False;
+            declare
+               Dummy : constant CV.U.Output :=
+                 CV.Round_Trip_Stability
+                   (CV.U.Measured_Matrix'
+                      ((0.5, 0.01), (0.01, 0.1), (0.0, 0.0), (0.4, 0.01)));
+            begin
+               Expect (Dummy.Count = 4, "unused");
+            end;
+         exception
+            when CV.U.Uncertain_Error =>
+               Raised := True;
+         end;
+         Expect (Raised, "round trip pole raises");
+         --  Waist from beam: bits and a near_limit note.
+         declare
+            Plain : constant GA.Waist_Results.Result :=
+              GA.Waist_From_Beam (0.001, 0.5, 1.0E-6, 1.0);
+            Out_W : constant GA.Waist_Output :=
+              GA.Waist_From_Beam
+                (GA.U.Measured'(0.001, 1.0E-6),
+                 GA.U.Measured'(0.5, 0.01),
+                 GA.U.Measured'(1.0E-6, 1.0E-9),
+                 GA.U.Measured'(1.0, 0.0));
+            Near  : constant GA.Waist_Output :=
+              GA.Waist_From_Beam
+                (GA.U.Measured'(0.001, 0.001),
+                 GA.U.Measured'(0.5, 0.01),
+                 GA.U.Measured'(1.0E-6, 1.0E-9),
+                 GA.U.Measured'(1.0, 0.0));
+         begin
+            Expect (Out_W.Radius.Nominal = Plain.Value.Radius, "wfb bits r");
+            Expect
+              (Out_W.Position.Nominal = Plain.Value.Position, "wfb bits p");
+            Expect (Near.Radius.Note.Kind = GA.U.Near_Limit, "wfb near_limit");
+         end;
+      end Forms_N_To_Z_Edges;
+
       --  Scenario 'Exact and correlated inputs'.
       procedure Exact_And_Correlated;
       procedure Exact_And_Correlated is
@@ -839,6 +963,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       end Errors;
    begin
       Plain_Literals;
+      Forms_N_To_Z_Edges;
       Reference;
       Lens_Forms;
       Cavity_Seidel_Forms;
