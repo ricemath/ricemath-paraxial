@@ -76,6 +76,11 @@ TABLE = (
     ("stop_shift_seidel", "Sf", ()),
     ("thin_lens_seidel", "ffffff", ()),
     ("best_form_shape", "ff", ()),
+    ("hermite_gauss_amplitude", "ffffffff", (0, 1)),
+    ("hermite_gauss_intensity", "ffffffff", (0, 1)),
+    ("laguerre_gauss_amplitude", "ffffffff", (0, 1)),
+    ("laguerre_gauss_intensity", "ffffffff", (0, 1)),
+    ("elliptical_gauss_amplitude", "fffffffff", ()),
 )
 MISSING_C_EXPORTS = (
     "rayleigh_range_m2",
