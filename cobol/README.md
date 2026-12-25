@@ -135,7 +135,7 @@ The ray leaves with height 0 and slope -0.05: it crosses the axis at the focus, 
 
 These Rust functions are not in the C library, so a COBOL program cannot call them: the batch functions and the functions with an uncertainty (`_u` and `_propagate`). Use the Rust library or another language page for them.
 
-Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate, divergence_half_angle_u, divergence_half_angle_propagate, waist_from_beam_u, waist_from_beam_propagate, rayleigh_range_m2_u, rayleigh_range_m2_propagate, divergence_half_angle_m2_u, divergence_half_angle_m2_propagate, gouy_phase_hermite_gauss_u, gouy_phase_hermite_gauss_propagate, gouy_phase_laguerre_gauss_u, gouy_phase_laguerre_gauss_propagate, thick_lens_matrix_u, thick_lens_matrix_propagate, thick_lens_focal_length_u, thick_lens_focal_length_propagate, thin_lens_image_u, thin_lens_image_propagate, abbe_number_u, abbe_number_propagate, partial_dispersion_u, partial_dispersion_propagate, axial_colour_u, axial_colour_propagate, achromat_powers_u, achromat_powers_propagate, waist_after_system_u, waist_after_system_propagate, mode_matching_distances_u, mode_matching_distances_propagate, system_image_u, system_image_propagate, cardinal_points_u, cardinal_points_propagate, matrix_from_cardinal_u, matrix_from_cardinal_propagate, g_parameter_u, g_parameter_propagate, gouy_phase_one_pass_u, gouy_phase_one_pass_propagate, cavity_waist_u, cavity_waist_propagate, mirror_spot_radii_u, mirror_spot_radii_propagate, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_refract_u, real_refract_propagate, compose_u, compose_propagate, determinant_u, determinant_propagate, matrix_power_u, matrix_power_propagate, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, mode_overlap_propagate, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
+Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, divergence_half_angle_u, waist_from_beam_u, waist_from_beam_propagate, rayleigh_range_m2_u, rayleigh_range_m2_propagate, divergence_half_angle_m2_u, gouy_phase_hermite_gauss_u, gouy_phase_laguerre_gauss_u, thick_lens_matrix_u, thick_lens_matrix_propagate, thick_lens_focal_length_u, thick_lens_focal_length_propagate, thin_lens_image_u, thin_lens_image_propagate, abbe_number_u, partial_dispersion_u, partial_dispersion_propagate, axial_colour_u, achromat_powers_u, waist_after_system_u, waist_after_system_propagate, mode_matching_distances_u, system_image_u, system_image_propagate, cardinal_points_u, matrix_from_cardinal_u, g_parameter_u, gouy_phase_one_pass_u, cavity_waist_u, mirror_spot_radii_u, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_interface_u, grin_medium_u, real_refract_u, real_refract_propagate, compose_u, determinant_u, matrix_power_u, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u
 
 The `double` functions below are all callable. The `_f32` functions with a `float` argument are not callable, as the section "How to call the functions" says.
 
@@ -731,6 +731,18 @@ Each section shows the COBOL call, then what the function does, its inputs with 
 
 **It fails when:** an element is not finite, or a product is too large for the number type.
 
+## Numbers with an uncertainty (-U entries)
+
+A -U entry is a copybook `RMPU<NAME>` and a call of the C function `rm_paraxial_<name>_propagate`. COBOL cannot pass a struct by value, so the `_u` form is not called. Set `XPFX-VALUE` and `XPFX-STD-DEV` in the order of the plain call, and the integer arguments after them. Pass the address of `XPFX-VALUE(1)`, `XPFX-STD-DEV(1)`, a correlation matrix (row-major, or a null pointer for the identity), `XPFX-OUT(1)`, `XPFX-GRAD(1)` and a detail struct or a null pointer.
+
+Notes: the plain call does not change. `XPFX-OUT-VALUE` has the same bits as the plain result. The variance uses the full gradient and the correlation matrix. A caller must read `XPFX-OUT-NOTE` after each call: 0 none, 1 near_limit, 2 unavailable; the note is kind + 256 * (zero-based input position + 1). A note is not an error.
+
+Functions with a -U entry: `abbe_number`, `achromat_powers`, `axial_colour`, `beam_radius`, `best_form_shape`, `cardinal_points`, `cavity_waist`, `compose`, `curved_interface`, `curved_mirror`, `determinant`, `divergence_half_angle`, `divergence_half_angle_m2`, `g_parameter`, `gouy_phase`, `gouy_phase_hermite_gauss`, `gouy_phase_laguerre_gauss`, `gouy_phase_one_pass`, `grin_medium`, `matrix_from_cardinal`, `matrix_power`, `mirror_spot_radii`, `mode_matching_distances`, `mode_overlap`.
+
+```cobol
+       COPY RMPUGPARAMETER REPLACING LEADING ==XPFX== BY ==GP==.
+```
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).
@@ -739,7 +751,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 ## Technical notes
 
-Run `cobol/check.sh` after `cargo build --release -p ricemath-paraxial-capi`. It builds and runs `tests/replay.cob` (every function against the stored test values, and one call of each function that has no stored values), `tests/errors.cob` and `examples/example.cob`. A missing `cobc` is an error. `cobol/tools/gen_dispatch.py` writes the copybooks and `tests/replay_dispatch.cob` from the header.
+Run `cobol/check.sh` after `cargo build --release -p ricemath-paraxial-capi`. It builds and runs `tests/replay.cob` (every function against the stored test values, and one call of each function that has no stored values), `tests/uncertain.cob` (the -U entries), `tests/errors.cob` and `examples/example.cob`. A missing `cobc` is an error. `cobol/tools/gen_dispatch.py` writes the copybooks and `tests/replay_dispatch.cob` from the header.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

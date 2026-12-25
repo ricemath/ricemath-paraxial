@@ -19,6 +19,10 @@ capi = (ROOT / "docs/c-api.md").read_text()
 _nl = re.search(r"^Not in this language:.*$", capi, re.MULTILINE)
 assert _nl
 not_line = _nl.group(0)
+sys.path.insert(0, str(ROOT / "cobol/tools"))
+GU = importlib.import_module("gen_uncertain")
+for _n in GU.FIRST:  # the _propagate form of these functions has a -U entry
+    not_line = not_line.replace(f", {_n}_propagate", "")
 example = (ROOT / "cobol/examples/example.cob").read_text()
 output = (ROOT / "cobol/examples/example.out").read_text()
 
@@ -228,6 +232,7 @@ for name, params in funcs:
         f = field(body, lab)
         if f:
             w(f + "\n")
+w(GU.readme_section())
 w("## Release notes\n")
 w("Newest first. The full list is in [CHANGELOG.md](" + check_pages.BASE + "CHANGELOG.md).\n")
 w("- **Unreleased:** the COBOL binding with copybooks, tests, an example and this page.\n")
@@ -235,7 +240,8 @@ w("## Technical notes\n")
 w(
     "Run `cobol/check.sh` after `cargo build --release -p ricemath-paraxial-capi`. It builds "
     "and runs `tests/replay.cob` (every function against the stored test values, and one "
-    "call of each function that has no stored values), `tests/errors.cob` and "
+    "call of each function that has no stored values), `tests/uncertain.cob` (the -U entries), "
+    "`tests/errors.cob` and "
     "`examples/example.cob`. A missing `cobc` is an error. `cobol/tools/gen_dispatch.py` "
     "writes the copybooks and `tests/replay_dispatch.cob` from the header.\n"
 )
