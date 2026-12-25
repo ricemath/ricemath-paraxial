@@ -10,8 +10,10 @@ import argparse
 import pathlib
 import platform
 from collections.abc import Iterator
+from importlib import import_module
 
-import mpmath as mp
+# Oracle-only dependency, provided by the isolated generator environment.
+mp = import_module("mpmath")
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 W0, LAM = mp.mpf("1e-3"), mp.mpf("1e-6")
@@ -29,19 +31,19 @@ ELLIPTICAL_CASES = [
 ]
 
 
-def beam(waist: mp.mpf, index: mp.mpf, z: mp.mpf) -> tuple:
+def beam(waist: float, index: float, z: float) -> tuple:
     """Return the radius, 1/R, the Rayleigh range and k at z."""
     zr = mp.pi * index * waist**2 / LAM
     return waist * mp.sqrt(1 + (z / zr) ** 2), z / (z**2 + zr**2), zr, 2 * mp.pi * index / LAM
 
 
-def hg(orders: tuple, pos: tuple, index: mp.mpf) -> mp.mpc:
+def hg(orders: tuple, pos: tuple, index: float) -> complex:
     """Hermite-Gauss field at pos = (x, y, z)."""
     order_x, order_y = orders
     x, y, z = pos
     w, curv, zr, k = beam(W0, index, z)
 
-    def norm(j: int) -> mp.mpc:
+    def norm(j: int) -> complex:
         return (2 / mp.pi) ** QUARTER / mp.sqrt(2**j * mp.factorial(j))
 
     mag = (
@@ -56,7 +58,7 @@ def hg(orders: tuple, pos: tuple, index: mp.mpf) -> mp.mpc:
     return mag * mp.exp(1j * phase)
 
 
-def lg(orders: tuple, pos: tuple, index: mp.mpf) -> mp.mpc:
+def lg(orders: tuple, pos: tuple, index: float) -> complex:
     """Laguerre-Gauss field at pos = (r, phi, z)."""
     p, twist = orders
     r, phi, z = pos
@@ -74,7 +76,7 @@ def lg(orders: tuple, pos: tuple, index: mp.mpf) -> mp.mpc:
     return mag * mp.exp(1j * phase)
 
 
-def ell(pos: tuple, waists: tuple, foci: tuple, index: mp.mpf) -> mp.mpc:
+def ell(pos: tuple, waists: tuple, foci: tuple, index: float) -> complex:
     """Elliptical field: pos = (x, y, z), waists = (wx, wy), foci = (z0x, z0y)."""
     x, y, z = pos
     out = mp.mpf(1)
@@ -138,10 +140,10 @@ def check_routes() -> None:
     n = mp.mpf(1)
     k = 2 * mp.pi * n / LAM
 
-    def hermite_field(x: mp.mpf, y: mp.mpf, z: mp.mpf) -> mp.mpc:
+    def hermite_field(x: float, y: float, z: float) -> complex:
         return hg((2, 1), (x, y, z), n)
 
-    def laguerre_field(x: mp.mpf, y: mp.mpf, z: mp.mpf) -> mp.mpc:
+    def laguerre_field(x: float, y: float, z: float) -> complex:
         return lg((1, 2), (mp.sqrt(x**2 + y**2), mp.atan2(y, x), z), n)
 
     for f in (hermite_field, laguerre_field):
