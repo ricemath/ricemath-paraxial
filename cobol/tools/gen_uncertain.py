@@ -27,7 +27,12 @@ DONE_BEFORE: set = set()
 
 # Call arguments for the functions that smoke.tsv and the reference file do not have.
 EXTRA_INPUTS = {"curved_mirror": "0.02", "curved_interface": "0.02;1.0;1.5",
-                "divergence_half_angle": "0.001;6.33e-07;1.0"}
+                "divergence_half_angle": "0.001;6.33e-07;1.0",
+                "propagation": "0.1", "thin_lens": "0.1", "thin_lens_image": "0.1;0.3",
+                "thick_lens_matrix": "0.02;-0.02;0.005;1.5;1.0",
+                "thick_lens_focal_length": "0.02;-0.02;0.005;1.5;1.0",
+                "waist_from_beam": "0.001;0.5;6.33e-07;1.0",
+                "surface_seidel": "0.02;1.0;1.5;0.01;0.0;0.005;0.1"}
 
 
 def split(params: str) -> list:
