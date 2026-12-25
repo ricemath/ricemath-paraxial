@@ -225,7 +225,7 @@ for st in STRUCTS:
     for inst in ("I1", "I2", "O"):
         w(f"       COPY {copybook_name(st)} REPLACING LEADING ==XPFX== BY =={short(st)}-{inst}==.")
     w(f"       COPY {copybook_name(st)}T REPLACING LEADING ==XPFX== BY =={short(st)}-T==.")
-for k in range(1, 9):
+for k in range(1, 10):
     w(f"       01 IN-S{k} COMP-2.")
 for k in range(1, 3):
     w(f"       01 IN-U{k} BINARY-LONG UNSIGNED.")
