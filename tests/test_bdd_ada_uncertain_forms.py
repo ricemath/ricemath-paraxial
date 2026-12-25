@@ -13,9 +13,9 @@ import sys
 import tempfile
 
 import pytest
+from test_bdd_ada_uncertain_first_half import run_child
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-from test_bdd_ada_uncertain_first_half import run_child
 
 bdd = pytest.importorskip("pytest_bdd")
 given, then, when = bdd.given, bdd.then, bdd.when
