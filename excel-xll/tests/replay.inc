@@ -171,7 +171,7 @@ static XLOPER12 *replay_matrix_power(ReplayInput *r) {
     r->c_status=rm_paraxial_matrix_power(&m,(uint32_t)r->a[4],&value,NULL); return replay_done(r,&value,4,fn == NULL ? NULL : fn(&r->q[0],r->a[4]));
 }
 typedef struct { const char *name; XLOPER12 *(*call)(ReplayInput *); } ReplayCase;
-static const ReplayCase replay_cases[49] = {
+static const ReplayCase replay_cases[54] = {
     [0]={"propagation",replay_propagation},     [1]={"thin_lens",replay_thin_lens},     [2]={"curved_mirror",replay_curved_mirror},     [3]={"curved_interface",replay_curved_interface},
     [4]={"compose",replay_compose},     [5]={"trace_ray",replay_trace_ray},     [6]={"determinant",replay_determinant},     [7]={"rayleigh_range",replay_rayleigh_range},
     [8]={"beam_radius",replay_beam_radius},     [9]={"wavefront_curvature",replay_wavefront_curvature},     [10]={"gouy_phase",replay_gouy_phase},     [11]={"divergence_half_angle",replay_divergence_half_angle},
@@ -204,7 +204,7 @@ static uint64_t decode_bits(char *s, double *values, uint64_t capacity) {
         memcpy(&values[n],&bits,sizeof(bits)); ++n; token=strtok(NULL,";");
     } return n;
 }
-typedef struct { ReplayInput input; unsigned rows; unsigned total; unsigned skipped; unsigned diffs; unsigned seen[49]; unsigned end_count; int ended; } ReplayState;
+typedef struct { ReplayInput input; unsigned rows; unsigned total; unsigned skipped; unsigned diffs; unsigned seen[54]; unsigned end_count; int ended; } ReplayState;
 static int replay_parity(const XLOPER12 *out, const double *expected, uint64_t count) {
     if (out == NULL || count == 0) { return 0; }
     if (count == 1) { return out->xltype == xltypeNum && same_bits(out->val.num,*expected); }
@@ -228,7 +228,7 @@ static int replay_line(ReplayState *s, char *line) {
     ++s->total; if (s->ended) { return 0; } char *f[8]; char *cursor=line; uint64_t fields=0;
     while (fields<8) { f[fields++]=cursor; char *tab=strchr(cursor,'\t'); if (tab == NULL) { break; } *tab=0; cursor=tab+1; }
     if (fields != 8 || strcmp(f[0],"R") != 0) { return 0; } unsigned id=decimal(f[2]); unsigned status=decimal(f[6]);
-    if (id>=49 || status>INT32_MAX) { return 0; }
+    if (id>=54 || status>INT32_MAX) { return 0; }
     if (strcmp(f[1],"f32") == 0) { return 1; } if (strcmp(f[1],"f64") != 0) { return 0; }
     if (replay_cases[id].call == NULL) { ++s->skipped; return 1; }
     return replay_result(s,f,id,status);
@@ -238,7 +238,7 @@ static unsigned replay(HMODULE dll, const char *path) {
     ReplayState state={.input={.dll=dll}}; char line[65536];
     while (fgets(line,sizeof(line),stream) != NULL) { if (!replay_line(&state,line)) { if (state.diffs<10) { (void)fprintf(stderr,"Replay difference at R line %u\n",state.total); } ++state.diffs; } }
     if (ferror(stream) || !state.ended || state.end_count != state.total) { ++state.diffs; } (void)fclose(stream);
-    for (unsigned id=0; id<49; ++id) {
+    for (unsigned id=0; id<54; ++id) {
         if (replay_cases[id].call == NULL) { continue; }
         if (!listed_udf(replay_cases[id].name) || state.seen[id] == 0) { (void)fprintf(stderr,"Missing UDF or valid replay: rm_paraxial_%s\n",replay_cases[id].name); ++state.diffs; }
     }

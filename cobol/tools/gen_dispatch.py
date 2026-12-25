@@ -225,7 +225,7 @@ for st in STRUCTS:
     for inst in ("I1", "I2", "O"):
         w(f"       COPY {copybook_name(st)} REPLACING LEADING ==XPFX== BY =={short(st)}-{inst}==.")
     w(f"       COPY {copybook_name(st)}T REPLACING LEADING ==XPFX== BY =={short(st)}-T==.")
-for k in range(1, 9):
+for k in range(1, 10):
     w(f"       01 IN-S{k} COMP-2.")
 for k in range(1, 3):
     w(f"       01 IN-U{k} BINARY-LONG UNSIGNED.")
@@ -317,6 +317,11 @@ SMOKE = {
     "mode_matching_distances": "0.001;0.002;10.0;1e-6;1.0",
     "achromat_powers": "0.01;64.0;36.0",
     "system_seidel": "2;3;1;1.0;0.0;0.0;1.0;0.02;-0.02;1.0;1.5;1.0;5.0",
+    "hermite_gauss_amplitude": "1;2;0.0005;0.0003;0.1;0.001;1e-6;1.0",
+    "hermite_gauss_intensity": "1;2;0.0005;0.0003;0.1;0.001;1e-6;1.0",
+    "laguerre_gauss_amplitude": "1;2;0.0005;0.3;0.1;0.001;1e-6;1.0",
+    "laguerre_gauss_intensity": "1;2;0.0005;0.3;0.1;0.001;1e-6;1.0",
+    "elliptical_gauss_amplitude": "0.0005;0.0003;0.1;0.001;0.002;0.0;0.05;1e-6;1.0",
 }
 fixtures = set()
 for line in (ROOT / "tests/fixtures/values.tsv").read_text().splitlines():

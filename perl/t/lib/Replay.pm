@@ -71,10 +71,16 @@ system_seidel special s
 stop_shift_seidel sf s
 thin_lens_seidel ffffff s
 best_form_shape ff f
+hermite_gauss_amplitude ffffffff pair
+hermite_gauss_intensity ffffffff f
+laguerre_gauss_amplitude ffffffff pair
+laguerre_gauss_intensity ffffffff f
+elliptical_gauss_amplitude fffffffff pair
 TABLE
 my %missing = map { $_ => 1 } qw(achromat_powers divergence_half_angle_m2
     gouy_phase_hermite_gauss gouy_phase_laguerre_gauss matrix_power rayleigh_range_m2
-    system_seidel);
+    system_seidel hermite_gauss_amplitude hermite_gauss_intensity
+    laguerre_gauss_amplitude laguerre_gauss_intensity elliptical_gauss_amplitude);
 
 sub decode {
     my ($hex) = @_;

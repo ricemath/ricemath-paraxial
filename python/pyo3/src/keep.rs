@@ -5,7 +5,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// The exported C functions; the linker keeps them in the module file.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 290] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 300] = [
     AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_abbe_number as *mut ()),
     AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_abbe_number_f32 as *mut ()),
     AtomicPtr::new(ricemath_paraxial_capi::uncertain_f32::rm_paraxial_abbe_number_f32_propagate as *mut ()),
@@ -84,6 +84,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 290] = [
     AtomicPtr::new(ricemath_paraxial_capi::uncertain_f64::rm_paraxial_divergence_half_angle_m2_u as *mut ()),
     AtomicPtr::new(ricemath_paraxial_capi::uncertain_f64::rm_paraxial_divergence_half_angle_propagate as *mut ()),
     AtomicPtr::new(ricemath_paraxial_capi::uncertain_f64::rm_paraxial_divergence_half_angle_u as *mut ()),
+    AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_elliptical_gauss_amplitude as *mut ()),
+    AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_elliptical_gauss_amplitude_f32 as *mut ()),
     AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_error_kind as *mut ()),
     AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_error_kind_name as *mut ()),
     AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_g_parameter as *mut ()),
@@ -122,6 +124,14 @@ pub(crate) static KEEP: [AtomicPtr<()>; 290] = [
     AtomicPtr::new(ricemath_paraxial_capi::uncertain_f32::rm_paraxial_grin_medium_f32_u as *mut ()),
     AtomicPtr::new(ricemath_paraxial_capi::uncertain_f64::rm_paraxial_grin_medium_propagate as *mut ()),
     AtomicPtr::new(ricemath_paraxial_capi::uncertain_f64::rm_paraxial_grin_medium_u as *mut ()),
+    AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_hermite_gauss_amplitude as *mut ()),
+    AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_hermite_gauss_amplitude_f32 as *mut ()),
+    AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_hermite_gauss_intensity as *mut ()),
+    AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_hermite_gauss_intensity_f32 as *mut ()),
+    AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_laguerre_gauss_amplitude as *mut ()),
+    AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_laguerre_gauss_amplitude_f32 as *mut ()),
+    AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_laguerre_gauss_intensity as *mut ()),
+    AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_laguerre_gauss_intensity_f32 as *mut ()),
     AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_matrix_from_cardinal as *mut ()),
     AtomicPtr::new(ricemath_paraxial_capi::rm_paraxial_matrix_from_cardinal_f32 as *mut ()),
     AtomicPtr::new(ricemath_paraxial_capi::uncertain_f32::rm_paraxial_matrix_from_cardinal_f32_propagate as *mut ()),

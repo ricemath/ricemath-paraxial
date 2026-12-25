@@ -20,6 +20,11 @@ SKIPPED = [
     "achromat_powers",
     "matrix_power",
     "system_seidel",
+    "hermite_gauss_amplitude",
+    "hermite_gauss_intensity",
+    "laguerre_gauss_amplitude",
+    "laguerre_gauss_intensity",
+    "elliptical_gauss_amplitude",
 ]
 
 
