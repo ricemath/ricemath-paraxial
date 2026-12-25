@@ -1,0 +1,3 @@
+check_lints: python/pyo3/src/functions.rs: holds an allow lint attribute
+check_lints: python/pyo3/src/functions.rs: holds an allow lint attribute
+check_lints: python/pyo3/src/functions.rs: holds an allow lint attribute
