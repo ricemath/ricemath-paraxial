@@ -10,7 +10,6 @@ import argparse
 import pathlib
 import platform
 from collections.abc import Iterator
-from typing import Any
 
 import mpmath as mp
 
@@ -30,19 +29,19 @@ ELLIPTICAL_CASES = [
 ]
 
 
-def beam(waist: Any, index: Any, z: Any) -> tuple:
+def beam(waist: mp.mpf, index: mp.mpf, z: mp.mpf) -> tuple:
     """Return the radius, 1/R, the Rayleigh range and k at z."""
     zr = mp.pi * index * waist**2 / LAM
     return waist * mp.sqrt(1 + (z / zr) ** 2), z / (z**2 + zr**2), zr, 2 * mp.pi * index / LAM
 
 
-def hg(orders: tuple, pos: tuple, index: Any) -> Any:
+def hg(orders: tuple, pos: tuple, index: mp.mpf) -> mp.mpc:
     """Hermite-Gauss field at pos = (x, y, z)."""
     order_x, order_y = orders
     x, y, z = pos
     w, curv, zr, k = beam(W0, index, z)
 
-    def norm(j: int) -> Any:
+    def norm(j: int) -> mp.mpc:
         return (2 / mp.pi) ** QUARTER / mp.sqrt(2**j * mp.factorial(j))
 
     mag = (
@@ -57,7 +56,7 @@ def hg(orders: tuple, pos: tuple, index: Any) -> Any:
     return mag * mp.exp(1j * phase)
 
 
-def lg(orders: tuple, pos: tuple, index: Any) -> Any:
+def lg(orders: tuple, pos: tuple, index: mp.mpf) -> mp.mpc:
     """Laguerre-Gauss field at pos = (r, phi, z)."""
     p, twist = orders
     r, phi, z = pos
@@ -75,7 +74,7 @@ def lg(orders: tuple, pos: tuple, index: Any) -> Any:
     return mag * mp.exp(1j * phase)
 
 
-def ell(pos: tuple, waists: tuple, foci: tuple, index: Any) -> Any:
+def ell(pos: tuple, waists: tuple, foci: tuple, index: mp.mpf) -> mp.mpc:
     """Elliptical field: pos = (x, y, z), waists = (wx, wy), foci = (z0x, z0y)."""
     x, y, z = pos
     out = mp.mpf(1)
@@ -139,10 +138,10 @@ def check_routes() -> None:
     n = mp.mpf(1)
     k = 2 * mp.pi * n / LAM
 
-    def hermite_field(x: Any, y: Any, z: Any) -> Any:
+    def hermite_field(x: mp.mpf, y: mp.mpf, z: mp.mpf) -> mp.mpc:
         return hg((2, 1), (x, y, z), n)
 
-    def laguerre_field(x: Any, y: Any, z: Any) -> Any:
+    def laguerre_field(x: mp.mpf, y: mp.mpf, z: mp.mpf) -> mp.mpc:
         return lg((1, 2), (mp.sqrt(x**2 + y**2), mp.atan2(y, x), z), n)
 
     for f in (hermite_field, laguerre_field):
@@ -152,7 +151,7 @@ def check_routes() -> None:
         if abs(res) >= mp.mpf("1e-20") * abs(xx):
             msg = f"paraxial equation fails: {res}"
             raise ValueError(msg)
-    tot: Any = mp.quad(
+    tot = mp.quad(
         lambda r: abs(lg((1, 2), (r, 0, mp.mpf("0.7")), n)) ** 2 * 2 * mp.pi * r,
         [0, W0, 4 * W0, 10 * W0],
     )
