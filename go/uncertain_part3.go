@@ -45,7 +45,7 @@ func SystemImagePropagate[T Float](values, stdDevs []T, corr [][]T) (ImageResult
 func cardinalPointsCore[T Float](x, s []T, r [][]T, full bool) (CardinalPointsResult[T], error) {
 	res, err := runMany(specCardinal, x, s, r, full,
 		func() ([]T, error) {
-			c, e := CardinalPoints(matrixOf(x, 0), x[4], x[5])
+			c, e := NewCardinalPoints(matrixOf(x, 0), x[4], x[5])
 			return []T{c.Power, c.FrontFocalPoint, c.BackFocalPoint, c.FrontPrincipalPoint, c.BackPrincipalPoint, c.FrontNodalPoint, c.BackNodalPoint}, e
 		},
 		func(v, _ []float64) [][]float64 {
