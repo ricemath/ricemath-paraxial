@@ -7,6 +7,7 @@ with Fixture_Tables;        use Fixture_Tables;
 with Ricemath_Paraxial;     use Ricemath_Paraxial;
 with Ricemath_Paraxial.Gaussian;
 with Ricemath_Paraxial.Beam;
+with Ricemath_Paraxial.Cardinal;
 with Ricemath_Paraxial.Cavity;
 with Ricemath_Paraxial.Lens;
 with Ricemath_Paraxial.Matrix;
@@ -44,6 +45,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       package CV is new Ricemath_Paraxial.Cavity (Real, T);
       package SE is new Ricemath_Paraxial.Seidel (Real, T);
       package BE is new Ricemath_Paraxial.Beam (Real, T);
+      package CA is new Ricemath_Paraxial.Cardinal (Real, T);
       Tolerance : constant Real := 1000.0 * Epsilon;
 
       function Close (A, B : Real) return Boolean
@@ -279,6 +281,65 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                         Got (I) := Tmp (I);
                      end loop;
                   end;
+               elsif F = "matrix_power" then
+                  declare
+                     R : constant U.Matrix_Output :=
+                       M.Matrix_Power ((Mm (1), Mm (2), Mm (3), Mm (4)), 3);
+                  begin
+                     Got :=
+                       (if O = "a"
+                        then R.A.Gradient
+                        elsif O = "b"
+                        then R.B.Gradient
+                        elsif O = "c"
+                        then R.C.Gradient
+                        else R.D.Gradient);
+                  end;
+               elsif F = "matrix_from_cardinal" then
+                  declare
+                     R : constant CA.U.Matrix_Output :=
+                       CA.Matrix_From_Cardinal
+                         (CA.U.Measured'(Mm (1).Value, 0.01),
+                          CA.U.Measured'(Mm (2).Value, 0.01),
+                          CA.U.Measured'(Mm (3).Value, 0.01),
+                          CA.U.Measured'(Mm (4).Value, 0.01),
+                          CA.U.Measured'(Mm (5).Value, 0.01));
+                  begin
+                     Got :=
+                       (if O = "a"
+                        then R.A.Gradient
+                        elsif O = "b"
+                        then R.B.Gradient
+                        elsif O = "c"
+                        then R.C.Gradient
+                        else R.D.Gradient);
+                  end;
+               elsif F = "cardinal_points" then
+                  declare
+                     R : constant CA.Cardinal_Output :=
+                       CA.Cardinal_Points
+                         (((Mm (1).Value, 0.01),
+                           (Mm (2).Value, 0.01),
+                           (Mm (3).Value, 0.01),
+                           (Mm (4).Value, 0.01)),
+                          CA.U.Measured'(Mm (5).Value, 0.01),
+                          CA.U.Measured'(Mm (6).Value, 0.01));
+                  begin
+                     Got :=
+                       (if O = "power"
+                        then R.Power.Gradient
+                        elsif O = "front_focal_point"
+                        then R.Front_Focal_Point.Gradient
+                        elsif O = "back_focal_point"
+                        then R.Back_Focal_Point.Gradient
+                        elsif O = "front_principal_point"
+                        then R.Front_Principal_Point.Gradient
+                        elsif O = "back_principal_point"
+                        then R.Back_Principal_Point.Gradient
+                        elsif O = "front_nodal_point"
+                        then R.Front_Nodal_Point.Gradient
+                        else R.Back_Nodal_Point.Gradient);
+                  end;
                else
                   Seen := Forms_A_To_M (F, O, X, Got);
                end if;
@@ -293,7 +354,8 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                end if;
             end;
          end loop;
-         Expect (Count = 34, "reference rows replayed:" & Count'Image);
+         Expect
+           (Count = 34 + 8 + 8 + 14, "reference rows replayed:" & Count'Image);
       end Reference;
 
       --  Scenario 'Value bits equal the plain call' and the gradient of the
