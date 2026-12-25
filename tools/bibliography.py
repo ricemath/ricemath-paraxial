@@ -101,7 +101,7 @@ def entry_of(funcs: Data, name: str) -> Data | None:
 
 def good_ref(ref: Data, works: Data) -> bool:
     """Tell if a ref is a read source with a locator, from a work that counts."""
-    work = works.get(ref.get("work"), {})
+    work = works.get(str(ref.get("work")), {})
     loc = str(ref.get("locator", "")).strip()
     return (
         ref.get("read") in ("direct", "via")
@@ -272,8 +272,12 @@ def bib_text(works: Data) -> str:
     )
     out = []
     for key, w in sorted(works.items()):
-        out.append(f"@{kinds.get(w.get('kind'), 'misc')}{{{key},")
-        out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
+        out.extend(
+            (
+                f"@{kinds.get(w.get('kind'), 'misc')}{{{key},",
+                "  author = {" + " and ".join(w.get("authors", [])) + "},",
+            )
+        )
         out.append("  title = {" + str(w.get("title")) + "},")
         out.append(f"  year = {{{w.get('year')}}},")
         out += [f"  {b} = {{{w[f]}}}," for f, b in fields if w.get(f)]
