@@ -201,6 +201,16 @@ module ricemath_paraxial
   public :: gouy_phase_laguerre_gauss_f32
   public :: matrix_power
   public :: matrix_power_f32
+  public :: hermite_gauss_amplitude
+  public :: hermite_gauss_amplitude_f32
+  public :: hermite_gauss_intensity
+  public :: hermite_gauss_intensity_f32
+  public :: laguerre_gauss_amplitude
+  public :: laguerre_gauss_amplitude_f32
+  public :: laguerre_gauss_intensity
+  public :: laguerre_gauss_intensity_f32
+  public :: elliptical_gauss_amplitude
+  public :: elliptical_gauss_amplitude_f32
   public :: mirror_spot_radii
   public :: mirror_spot_radii_f32
   public :: mode_matching_distances
@@ -1103,6 +1113,168 @@ module ricemath_paraxial
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_matrix_power_f32
+    function c_hermite_gauss_amplitude(l, m, x, y, z, waist_radius, wavelength, index, out, &
+        detail) &
+        bind(c, name='rm_paraxial_hermite_gauss_amplitude') result(r)
+      import
+      integer(c_int32_t), value :: l
+      integer(c_int32_t), value :: m
+      real(c_double), value :: x
+      real(c_double), value :: y
+      real(c_double), value :: z
+      real(c_double), value :: waist_radius
+      real(c_double), value :: wavelength
+      real(c_double), value :: index
+      type(rm_paraxial_complex), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_hermite_gauss_amplitude
+    function c_hermite_gauss_amplitude_f32(l, m, x, y, z, waist_radius, wavelength, index, out, &
+        detail) &
+        bind(c, name='rm_paraxial_hermite_gauss_amplitude_f32') result(r)
+      import
+      integer(c_int32_t), value :: l
+      integer(c_int32_t), value :: m
+      real(c_float), value :: x
+      real(c_float), value :: y
+      real(c_float), value :: z
+      real(c_float), value :: waist_radius
+      real(c_float), value :: wavelength
+      real(c_float), value :: index
+      type(rm_paraxial_complex_f32), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_hermite_gauss_amplitude_f32
+    function c_hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index, out, &
+        detail) &
+        bind(c, name='rm_paraxial_hermite_gauss_intensity') result(r)
+      import
+      integer(c_int32_t), value :: l
+      integer(c_int32_t), value :: m
+      real(c_double), value :: x
+      real(c_double), value :: y
+      real(c_double), value :: z
+      real(c_double), value :: waist_radius
+      real(c_double), value :: wavelength
+      real(c_double), value :: index
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_hermite_gauss_intensity
+    function c_hermite_gauss_intensity_f32(l, m, x, y, z, waist_radius, wavelength, index, out, &
+        detail) &
+        bind(c, name='rm_paraxial_hermite_gauss_intensity_f32') result(r)
+      import
+      integer(c_int32_t), value :: l
+      integer(c_int32_t), value :: m
+      real(c_float), value :: x
+      real(c_float), value :: y
+      real(c_float), value :: z
+      real(c_float), value :: waist_radius
+      real(c_float), value :: wavelength
+      real(c_float), value :: index
+      real(c_float), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_hermite_gauss_intensity_f32
+    function c_laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index, out, &
+        detail) &
+        bind(c, name='rm_paraxial_laguerre_gauss_amplitude') result(r)
+      import
+      integer(c_int32_t), value :: p
+      integer(c_int32_t), value :: l
+      real(c_double), value :: r
+      real(c_double), value :: phi
+      real(c_double), value :: z
+      real(c_double), value :: waist_radius
+      real(c_double), value :: wavelength
+      real(c_double), value :: index
+      type(rm_paraxial_complex), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_laguerre_gauss_amplitude
+    function c_laguerre_gauss_amplitude_f32(p, l, r, phi, z, waist_radius, wavelength, index, &
+        out, detail) &
+        bind(c, name='rm_paraxial_laguerre_gauss_amplitude_f32') result(r)
+      import
+      integer(c_int32_t), value :: p
+      integer(c_int32_t), value :: l
+      real(c_float), value :: r
+      real(c_float), value :: phi
+      real(c_float), value :: z
+      real(c_float), value :: waist_radius
+      real(c_float), value :: wavelength
+      real(c_float), value :: index
+      type(rm_paraxial_complex_f32), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_laguerre_gauss_amplitude_f32
+    function c_laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index, out, &
+        detail) &
+        bind(c, name='rm_paraxial_laguerre_gauss_intensity') result(r)
+      import
+      integer(c_int32_t), value :: p
+      integer(c_int32_t), value :: l
+      real(c_double), value :: r
+      real(c_double), value :: phi
+      real(c_double), value :: z
+      real(c_double), value :: waist_radius
+      real(c_double), value :: wavelength
+      real(c_double), value :: index
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_laguerre_gauss_intensity
+    function c_laguerre_gauss_intensity_f32(p, l, r, phi, z, waist_radius, wavelength, index, &
+        out, detail) &
+        bind(c, name='rm_paraxial_laguerre_gauss_intensity_f32') result(r)
+      import
+      integer(c_int32_t), value :: p
+      integer(c_int32_t), value :: l
+      real(c_float), value :: r
+      real(c_float), value :: phi
+      real(c_float), value :: z
+      real(c_float), value :: waist_radius
+      real(c_float), value :: wavelength
+      real(c_float), value :: index
+      real(c_float), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_laguerre_gauss_intensity_f32
+    function c_elliptical_gauss_amplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, &
+        index, out, detail) &
+        bind(c, name='rm_paraxial_elliptical_gauss_amplitude') result(r)
+      import
+      real(c_double), value :: x
+      real(c_double), value :: y
+      real(c_double), value :: z
+      real(c_double), value :: waist_x
+      real(c_double), value :: waist_y
+      real(c_double), value :: z0_x
+      real(c_double), value :: z0_y
+      real(c_double), value :: wavelength
+      real(c_double), value :: index
+      type(rm_paraxial_complex), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_elliptical_gauss_amplitude
+    function c_elliptical_gauss_amplitude_f32(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, &
+        index, out, detail) &
+        bind(c, name='rm_paraxial_elliptical_gauss_amplitude_f32') result(r)
+      import
+      real(c_float), value :: x
+      real(c_float), value :: y
+      real(c_float), value :: z
+      real(c_float), value :: waist_x
+      real(c_float), value :: waist_y
+      real(c_float), value :: z0_x
+      real(c_float), value :: z0_y
+      real(c_float), value :: wavelength
+      real(c_float), value :: index
+      type(rm_paraxial_complex_f32), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_elliptical_gauss_amplitude_f32
     function c_mirror_spot_radii(length, curvature_1, curvature_2, wavelength, out_mirror_1, &
         out_mirror_2, detail) &
         bind(c, name='rm_paraxial_mirror_spot_radii') result(r)
@@ -2345,6 +2517,192 @@ contains
     if (present(detail)) dp = c_loc(detail)
     status = c_matrix_power_f32(m, n, out, dp)
   end subroutine matrix_power_f32
+  subroutine hermite_gauss_amplitude(l, m, x, y, z, waist_radius, wavelength, index, out, status, &
+      detail)
+    integer(c_int32_t), intent(in) :: l
+    integer(c_int32_t), intent(in) :: m
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: y
+    real(c_double), intent(in) :: z
+    real(c_double), intent(in) :: waist_radius
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: index
+    type(rm_paraxial_complex), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_hermite_gauss_amplitude(l, m, x, y, z, waist_radius, wavelength, index, out, dp)
+  end subroutine hermite_gauss_amplitude
+  subroutine hermite_gauss_amplitude_f32(l, m, x, y, z, waist_radius, wavelength, index, out, &
+      status, detail)
+    integer(c_int32_t), intent(in) :: l
+    integer(c_int32_t), intent(in) :: m
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: y
+    real(c_float), intent(in) :: z
+    real(c_float), intent(in) :: waist_radius
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: index
+    type(rm_paraxial_complex_f32), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_hermite_gauss_amplitude_f32(l, m, x, y, z, waist_radius, wavelength, index, out, dp)
+  end subroutine hermite_gauss_amplitude_f32
+  subroutine hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index, out, status, &
+      detail)
+    integer(c_int32_t), intent(in) :: l
+    integer(c_int32_t), intent(in) :: m
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: y
+    real(c_double), intent(in) :: z
+    real(c_double), intent(in) :: waist_radius
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: index
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index, out, dp)
+  end subroutine hermite_gauss_intensity
+  subroutine hermite_gauss_intensity_f32(l, m, x, y, z, waist_radius, wavelength, index, out, &
+      status, detail)
+    integer(c_int32_t), intent(in) :: l
+    integer(c_int32_t), intent(in) :: m
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: y
+    real(c_float), intent(in) :: z
+    real(c_float), intent(in) :: waist_radius
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: index
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_hermite_gauss_intensity_f32(l, m, x, y, z, waist_radius, wavelength, index, out, dp)
+  end subroutine hermite_gauss_intensity_f32
+  subroutine laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index, out, &
+      status, detail)
+    integer(c_int32_t), intent(in) :: p
+    integer(c_int32_t), intent(in) :: l
+    real(c_double), intent(in) :: r
+    real(c_double), intent(in) :: phi
+    real(c_double), intent(in) :: z
+    real(c_double), intent(in) :: waist_radius
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: index
+    type(rm_paraxial_complex), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index, out, dp)
+  end subroutine laguerre_gauss_amplitude
+  subroutine laguerre_gauss_amplitude_f32(p, l, r, phi, z, waist_radius, wavelength, index, out, &
+      status, detail)
+    integer(c_int32_t), intent(in) :: p
+    integer(c_int32_t), intent(in) :: l
+    real(c_float), intent(in) :: r
+    real(c_float), intent(in) :: phi
+    real(c_float), intent(in) :: z
+    real(c_float), intent(in) :: waist_radius
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: index
+    type(rm_paraxial_complex_f32), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_laguerre_gauss_amplitude_f32(p, l, r, phi, z, waist_radius, wavelength, index, &
+        out, dp)
+  end subroutine laguerre_gauss_amplitude_f32
+  subroutine laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index, out, &
+      status, detail)
+    integer(c_int32_t), intent(in) :: p
+    integer(c_int32_t), intent(in) :: l
+    real(c_double), intent(in) :: r
+    real(c_double), intent(in) :: phi
+    real(c_double), intent(in) :: z
+    real(c_double), intent(in) :: waist_radius
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: index
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index, out, dp)
+  end subroutine laguerre_gauss_intensity
+  subroutine laguerre_gauss_intensity_f32(p, l, r, phi, z, waist_radius, wavelength, index, out, &
+      status, detail)
+    integer(c_int32_t), intent(in) :: p
+    integer(c_int32_t), intent(in) :: l
+    real(c_float), intent(in) :: r
+    real(c_float), intent(in) :: phi
+    real(c_float), intent(in) :: z
+    real(c_float), intent(in) :: waist_radius
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: index
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_laguerre_gauss_intensity_f32(p, l, r, phi, z, waist_radius, wavelength, index, &
+        out, dp)
+  end subroutine laguerre_gauss_intensity_f32
+  subroutine elliptical_gauss_amplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index, &
+      out, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: y
+    real(c_double), intent(in) :: z
+    real(c_double), intent(in) :: waist_x
+    real(c_double), intent(in) :: waist_y
+    real(c_double), intent(in) :: z0_x
+    real(c_double), intent(in) :: z0_y
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: index
+    type(rm_paraxial_complex), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_elliptical_gauss_amplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, &
+        index, out, dp)
+  end subroutine elliptical_gauss_amplitude
+  subroutine elliptical_gauss_amplitude_f32(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, &
+      index, out, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: y
+    real(c_float), intent(in) :: z
+    real(c_float), intent(in) :: waist_x
+    real(c_float), intent(in) :: waist_y
+    real(c_float), intent(in) :: z0_x
+    real(c_float), intent(in) :: z0_y
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: index
+    type(rm_paraxial_complex_f32), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_elliptical_gauss_amplitude_f32(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, &
+        index, out, dp)
+  end subroutine elliptical_gauss_amplitude_f32
   subroutine mirror_spot_radii(length, curvature_1, curvature_2, wavelength, out_mirror_1, &
       out_mirror_2, status, detail)
     real(c_double), intent(in) :: length
