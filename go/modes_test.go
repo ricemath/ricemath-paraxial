@@ -2,6 +2,7 @@ package paraxial
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -76,7 +77,8 @@ func TestModesInvalidInput(t *testing.T) {
 	}
 }
 
-func ExampleHermiteGaussAmplitude() {
-	c, _ := HermiteGaussAmplitude(0, 0, 0.0, 0, 0, 1e-3, 1e-6, 1)
-	println(c.Re > 0, c.Im)
+func ExampleHermiteGaussIntensity() {
+	i, _ := HermiteGaussIntensity(0, 0, 0.0, 0, 0, 1e-3, 1e-6, 1)
+	fmt.Printf("%.6g\n", i)
+	// Output: 636620
 }
