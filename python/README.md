@@ -133,6 +133,7 @@ Not in this language: matrix_power, rayleigh_range_m2, divergence_half_angle_m2,
 | Lenses and images | [`thick_lens_focal_length`](#thick_lens_focal_length), [`thin_lens_image`](#thin_lens_image), [`system_image`](#system_image), [`cardinal_points`](#cardinal_points) |
 | Seidel aberrations | [`surface_seidel`](#surface_seidel), [`stop_shift_seidel`](#stop_shift_seidel), [`thin_lens_seidel`](#thin_lens_seidel), [`best_form_shape`](#best_form_shape) |
 | Glass and colour | [`abbe_number`](#abbe_number), [`partial_dispersion`](#partial_dispersion), [`axial_colour`](#axial_colour), [`secondary_spectrum`](#secondary_spectrum) |
+| Transverse modes | [`hermite_gauss_amplitude`](#hermite_gauss_amplitude), [`hermite_gauss_intensity`](#hermite_gauss_intensity), [`laguerre_gauss_amplitude`](#laguerre_gauss_amplitude), [`laguerre_gauss_intensity`](#laguerre_gauss_intensity), [`elliptical_gauss_amplitude`](#elliptical_gauss_amplitude) |
 
 ### Ray matrices
 
@@ -1524,6 +1525,187 @@ Not in this language: matrix_power, rayleigh_range_m2, divergence_half_angle_m2,
   ```
 
 - **Method:** The focal length times the difference of the partial dispersions divided by the difference of the Abbe numbers.
+
+### Transverse modes
+
+#### `hermite_gauss_amplitude`
+
+**In plain words:** Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. Use it to add modes or to compare a mode with a measured beam.
+
+- **Call:** `rp.hermite_gauss_amplitude(l: int, m: int, x: float, y: float, z: float, waist_radius: float, wavelength: float, index: float) -> Complex`. The `_f32` form is `rp.hermite_gauss_amplitude_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `l` | `int` | none | the order of the mode along x | From 0 to 10000 |
+  | `m` | `int` | none | the order of the mode along y | From 0 to 10000 |
+  | `x` | `float` | length | the position along x | Finite |
+  | `y` | `float` | length | the position along y | Finite |
+  | `z` | `float` | length | the position along the axis | Finite |
+  | `waist_radius` | `float` | length | the radius of the waist | Finite and greater than 0 |
+  | `wavelength` | `float` | length | the wavelength in vacuum | Finite and greater than 0 |
+  | `index` | `float` | none | the refractive index of the medium | Finite and greater than 0 |
+
+- **Result:** `Complex`. The field: `re` is the real part and `im` is the imaginary part. The total power is 1, so the unit is 1/length.
+  - `Complex` is described at its first use above.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an order is more than 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Fix: give numbers inside the limits of the inputs table.
+- **Example:**
+
+  ```python
+  import pyrmathparaxial as rp
+
+  print(rp.hermite_gauss_amplitude(0, 0, 0.0, 0.0, 0.0, 0.001, 1e-6, 1.0))
+  ```
+
+  ```text
+  Complex(re=797.8845608028653, im=0.0)
+  ```
+
+- **Method:** A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+#### `hermite_gauss_intensity`
+
+**In plain words:** Gives the intensity of a Hermite-Gauss beam at one point. Use it to plot the pattern of a mode.
+
+- **Call:** `rp.hermite_gauss_intensity(l: int, m: int, x: float, y: float, z: float, waist_radius: float, wavelength: float, index: float) -> float`. The `_f32` form is `rp.hermite_gauss_intensity_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `l` | `int` | none | the order of the mode along x | From 0 to 10000 |
+  | `m` | `int` | none | the order of the mode along y | From 0 to 10000 |
+  | `x` | `float` | length | the position along x | Finite |
+  | `y` | `float` | length | the position along y | Finite |
+  | `z` | `float` | length | the position along the axis | Finite |
+  | `waist_radius` | `float` | length | the radius of the waist | Finite and greater than 0 |
+  | `wavelength` | `float` | length | the wavelength in vacuum | Finite and greater than 0 |
+  | `index` | `float` | none | the refractive index of the medium | Finite and greater than 0 |
+
+- **Result:** `float`. The intensity, the square of the size of the field. The unit is 1/length squared.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an order is more than 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Fix: give numbers inside the limits of the inputs table.
+- **Example:**
+
+  ```python
+  import pyrmathparaxial as rp
+
+  print(rp.hermite_gauss_intensity(0, 0, 0.0, 0.0, 0.0, 0.001, 1e-6, 1.0))
+  ```
+
+  ```text
+  636619.7723675813
+  ```
+
+- **Method:** A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+#### `laguerre_gauss_amplitude`
+
+**In plain words:** Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. Use it for beams with a ring pattern or a twisting phase.
+
+- **Call:** `rp.laguerre_gauss_amplitude(p: int, l: int, r: float, phi: float, z: float, waist_radius: float, wavelength: float, index: float) -> Complex`. The `_f32` form is `rp.laguerre_gauss_amplitude_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p` | `int` | none | the radial order of the mode | From 0 to 10000 |
+  | `l` | `int` | none | the order of the mode along x | From 0 to 10000 |
+  | `r` | `float` | length | the distance from the axis | Finite and not less than 0 |
+  | `phi` | `float` | radian | the angle around the axis | Finite |
+  | `z` | `float` | length | the position along the axis | Finite |
+  | `waist_radius` | `float` | length | the radius of the waist | Finite and greater than 0 |
+  | `wavelength` | `float` | length | the wavelength in vacuum | Finite and greater than 0 |
+  | `index` | `float` | none | the refractive index of the medium | Finite and greater than 0 |
+
+- **Result:** `Complex`. The field: `re` is the real part and `im` is the imaginary part. The total power is 1, so the unit is 1/length.
+  - `Complex` is described at its first use above.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an order is more than 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Fix: give numbers inside the limits of the inputs table.
+- **Example:**
+
+  ```python
+  import pyrmathparaxial as rp
+
+  print(rp.laguerre_gauss_amplitude(0, 0, 0.0, 0.0, 0.0, 0.001, 1e-6, 1.0))
+  ```
+
+  ```text
+  Complex(re=797.8845608028654, im=0.0)
+  ```
+
+- **Method:** A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+#### `laguerre_gauss_intensity`
+
+**In plain words:** Gives the intensity of a Laguerre-Gauss beam at one point. Use it to plot the rings of a mode.
+
+- **Call:** `rp.laguerre_gauss_intensity(p: int, l: int, r: float, phi: float, z: float, waist_radius: float, wavelength: float, index: float) -> float`. The `_f32` form is `rp.laguerre_gauss_intensity_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p` | `int` | none | the radial order of the mode | From 0 to 10000 |
+  | `l` | `int` | none | the order of the mode along x | From 0 to 10000 |
+  | `r` | `float` | length | the distance from the axis | Finite and not less than 0 |
+  | `phi` | `float` | radian | the angle around the axis | Finite |
+  | `z` | `float` | length | the position along the axis | Finite |
+  | `waist_radius` | `float` | length | the radius of the waist | Finite and greater than 0 |
+  | `wavelength` | `float` | length | the wavelength in vacuum | Finite and greater than 0 |
+  | `index` | `float` | none | the refractive index of the medium | Finite and greater than 0 |
+
+- **Result:** `float`. The intensity, the square of the size of the field. The unit is 1/length squared.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an order is more than 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Fix: give numbers inside the limits of the inputs table.
+- **Example:**
+
+  ```python
+  import pyrmathparaxial as rp
+
+  print(rp.laguerre_gauss_intensity(0, 0, 0.0, 0.0, 0.0, 0.001, 1e-6, 1.0))
+  ```
+
+  ```text
+  636619.7723675814
+  ```
+
+- **Method:** A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+#### `elliptical_gauss_amplitude`
+
+**In plain words:** Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. Use it when the two axes have different waists or waist positions.
+
+- **Call:** `rp.elliptical_gauss_amplitude(x: float, y: float, z: float, waist_x: float, waist_y: float, z0_x: float, z0_y: float, wavelength: float, index: float) -> Complex`. The `_f32` form is `rp.elliptical_gauss_amplitude_f32` with the same arguments.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | length | the position along x | Finite |
+  | `y` | `float` | length | the position along y | Finite |
+  | `z` | `float` | length | the position along the axis | Finite |
+  | `waist_x` | `float` | length | the waist radius along x | Finite and greater than 0 |
+  | `waist_y` | `float` | length | the waist radius along y | Finite and greater than 0 |
+  | `z0_x` | `float` | length | the position of the waist along x | Finite |
+  | `z0_y` | `float` | length | the position of the waist along y | Finite |
+  | `wavelength` | `float` | length | the wavelength in vacuum | Finite and greater than 0 |
+  | `index` | `float` | none | the refractive index of the medium | Finite and greater than 0 |
+
+- **Result:** `Complex`. The field: `re` is the real part and `im` is the imaginary part. The total power is 1, so the unit is 1/length.
+  - `Complex` is described at its first use above.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an order is more than 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Fix: give numbers inside the limits of the inputs table.
+- **Example:**
+
+  ```python
+  import pyrmathparaxial as rp
+
+  print(rp.elliptical_gauss_amplitude(0.001, 0.001, 1.0, 0.001, 0.002, 0.0, 0.0, 1e-6, 1.0))
+  ```
+
+  ```text
+  Complex(re=171.85132076718781, im=-19.851367815714212)
+  ```
+
+- **Method:** A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
 
 ## Errors
 
