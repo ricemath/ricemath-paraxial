@@ -3838,7 +3838,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `PropagationU`
 
-**In plain words:** The uncertain form of [`Propagation`](#propagation); it gives the free propagation matrix and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`propagation`](#propagation); it gives the ray matrix of free space and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func PropagationU[T Float](distance Measured[T]) (MatrixResult[T], error)`
 
@@ -3870,7 +3870,7 @@ fmt.Printf("%.6g %.6g\n", r.B.Value, r.B.StdDev)
 
 ### `PropagationPropagate`
 
-**In plain words:** The uncertain form of [`Propagation`](#propagation); it gives the free propagation matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`propagation`](#propagation); it gives the ray matrix of free space and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func PropagationPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
 
@@ -3904,7 +3904,7 @@ fmt.Printf("%.6g %.6g\n", r.B.Value, r.B.StdDev)
 
 ### `ThinLensU`
 
-**In plain words:** The uncertain form of [`ThinLens`](#thinlens); it gives the thin lens matrix and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`thin_lens`](#thin_lens); it gives the ray matrix of a thin lens and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func ThinLensU[T Float](focalLength Measured[T]) (MatrixResult[T], error)`
 
@@ -3936,7 +3936,7 @@ fmt.Printf("%.6g %.6g\n", r.C.Value, r.C.StdDev)
 
 ### `ThinLensPropagate`
 
-**In plain words:** The uncertain form of [`ThinLens`](#thinlens); it gives the thin lens matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`thin_lens`](#thin_lens); it gives the ray matrix of a thin lens and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func ThinLensPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
 
@@ -3970,7 +3970,7 @@ fmt.Printf("%.6g %.6g\n", r.C.Value, r.C.StdDev)
 
 ### `RealTransferU`
 
-**In plain words:** The uncertain form of [`RealTransfer`](#realtransfer); it gives the real ray after a transfer and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`real_transfer`](#real_transfer); it gives the ray after a straight step through free space and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func RealTransferU[T Float](distance Measured[T], ray MeasuredRay[T]) (RayResult[T], error)`
 
@@ -4003,7 +4003,7 @@ fmt.Printf("%.6g %.6g\n", r.Height.Value, r.Height.StdDev)
 
 ### `RealTransferPropagate`
 
-**In plain words:** The uncertain form of [`RealTransfer`](#realtransfer); it gives the real ray after a transfer and its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`real_transfer`](#real_transfer); it gives the ray after a straight step through free space and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func RealTransferPropagate[T Float](values, stdDevs []T, corr [][]T) (RayResult[T], error)`
 
@@ -4037,7 +4037,7 @@ fmt.Printf("%.6g %.6g\n", r.Height.Value, r.Height.StdDev)
 
 ### `TraceRayU`
 
-**In plain words:** The uncertain form of [`TraceRay`](#traceray); it gives the ray after a ray matrix and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`trace_ray`](#trace_ray); it gives the ray after a ray matrix and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func TraceRayU[T Float](m MeasuredMatrix[T], ray MeasuredRay[T]) (RayResult[T], error)`
 
@@ -4070,7 +4070,7 @@ fmt.Printf("%.6g %.6g\n", r.Height.Value, r.Height.StdDev)
 
 ### `TraceRayPropagate`
 
-**In plain words:** The uncertain form of [`TraceRay`](#traceray); it gives the ray after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`trace_ray`](#trace_ray); it gives the ray after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func TraceRayPropagate[T Float](values, stdDevs []T, corr [][]T) (RayResult[T], error)`
 
@@ -4104,7 +4104,7 @@ fmt.Printf("%.6g %.6g\n", r.Height.Value, r.Height.StdDev)
 
 ### `MatrixPowerU`
 
-**In plain words:** The uncertain form of [`MatrixPower`](#matrixpower); it gives a power of a ray matrix and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`matrix_power`](#matrix_power); it gives the n-th power of a ray matrix and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func MatrixPowerU[T Float](m MeasuredMatrix[T], n uint32) (MatrixResult[T], error)`
 
@@ -4137,7 +4137,7 @@ fmt.Printf("%.6g %.6g\n", r.A.Value, r.A.StdDev)
 
 ### `MatrixPowerPropagate`
 
-**In plain words:** The uncertain form of [`MatrixPower`](#matrixpower); it gives a power of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`matrix_power`](#matrix_power); it gives the n-th power of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func MatrixPowerPropagate[T Float](values, stdDevs []T, corr [][]T, n uint32) (MatrixResult[T], error)`
 
@@ -4172,7 +4172,7 @@ fmt.Printf("%.6g %.6g\n", r.A.Value, r.A.StdDev)
 
 ### `ThickLensMatrixU`
 
-**In plain words:** The uncertain form of [`ThickLensMatrix`](#thicklensmatrix); it gives the ray matrix of a thick lens and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`thick_lens_matrix`](#thick_lens_matrix); it gives the four matrix elements, as four outputs and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func ThickLensMatrixU[T Float](curvature1, curvature2, thickness, lensIndex, mediumIndex Measured[T]) (MatrixResult[T], error)`
 
@@ -4206,7 +4206,7 @@ fmt.Printf("%.6g %.6g\n", r.C.Value, r.C.StdDev)
 
 ### `ThickLensMatrixPropagate`
 
-**In plain words:** The uncertain form of [`ThickLensMatrix`](#thicklensmatrix); it gives the ray matrix of a thick lens and its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`thick_lens_matrix`](#thick_lens_matrix); it gives the four matrix elements, as four outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func ThickLensMatrixPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
 
@@ -4240,7 +4240,7 @@ fmt.Printf("%.6g %.6g\n", r.C.Value, r.C.StdDev)
 
 ### `ThickLensFocalLengthU`
 
-**In plain words:** The uncertain form of [`ThickLensFocalLength`](#thicklensfocallength); it gives the focal length of a thick lens and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`thick_lens_focal_length`](#thick_lens_focal_length); it gives the focal length of a thick lens and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func ThickLensFocalLengthU[T Float](curvature1, curvature2, thickness, lensIndex, mediumIndex Measured[T]) (Result[T], error)`
 
@@ -4274,7 +4274,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `ThickLensFocalLengthPropagate`
 
-**In plain words:** The uncertain form of [`ThickLensFocalLength`](#thicklensfocallength); it gives the focal length of a thick lens and its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`thick_lens_focal_length`](#thick_lens_focal_length); it gives the focal length of a thick lens and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func ThickLensFocalLengthPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -4308,7 +4308,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `ThinLensImageU`
 
-**In plain words:** The uncertain form of [`ThinLensImage`](#thinlensimage); it gives the image of a thin lens and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`thin_lens_image`](#thin_lens_image); it gives the image distance and the magnification, as two outputs and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func ThinLensImageU[T Float](focalLength, objectDistance Measured[T]) (ImageResult[T], error)`
 
@@ -4341,7 +4341,7 @@ fmt.Printf("%.6g %.6g\n", r.Distance.Value, r.Distance.StdDev)
 
 ### `ThinLensImagePropagate`
 
-**In plain words:** The uncertain form of [`ThinLensImage`](#thinlensimage); it gives the image of a thin lens and its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`thin_lens_image`](#thin_lens_image); it gives the image distance and the magnification, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func ThinLensImagePropagate[T Float](values, stdDevs []T, corr [][]T) (ImageResult[T], error)`
 
@@ -4375,7 +4375,7 @@ fmt.Printf("%.6g %.6g\n", r.Distance.Value, r.Distance.StdDev)
 
 ### `SecondarySpectrumU`
 
-**In plain words:** The uncertain form of [`SecondarySpectrum`](#secondaryspectrum); it gives the secondary spectrum and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`secondary_spectrum`](#secondary_spectrum); it gives the secondary spectrum of a lens pair and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func SecondarySpectrumU[T Float](focalLength, partial1, abbe1, partial2, abbe2 Measured[T]) (Result[T], error)`
 
@@ -4409,7 +4409,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `SecondarySpectrumPropagate`
 
-**In plain words:** The uncertain form of [`SecondarySpectrum`](#secondaryspectrum); it gives the secondary spectrum and its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`secondary_spectrum`](#secondary_spectrum); it gives the secondary spectrum of a lens pair and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func SecondarySpectrumPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
