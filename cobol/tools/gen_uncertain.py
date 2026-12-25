@@ -149,7 +149,7 @@ def dispatch() -> str:
     t += "01 LK-CORR.\n   05 LK-C COMP-2 OCCURS 256.\n01 LK-INT.\n   05 LK-N BINARY-LONG OCCURS 2.\n"
     t += "01 LK-OUT.\n   05 LK-O OCCURS 8.\n      10 LK-OV COMP-2.\n      10 LK-OS COMP-2.\n"
     t += "      10 LK-ON BINARY-LONG.\n      10 FILLER BINARY-LONG.\n"
-    t += "01 LK-GRAD.\n   05 LK-G COMP-2 OCCURS 128.\n01 LK-PLAIN.\n   05 LK-P COMP-2 OCCURS 8.\n"
+    t += "01 LK-GRAD.\n   05 LK-G COMP-2 OCCURS 128.\n01 LK-GRAD-BITS REDEFINES LK-GRAD.\n   05 LK-GB BINARY-DOUBLE UNSIGNED OCCURS 128.\n01 LK-PLAIN.\n   05 LK-P COMP-2 OCCURS 8.\n"
     t += "01 LK-STATUS BINARY-LONG.\n01 LK-PSTATUS BINARY-LONG.\n01 LK-FOUND BINARY-LONG.\n"
     t += ("PROCEDURE DIVISION USING LK-NAME LK-MODE LK-VAL LK-STD LK-CORR LK-INT LK-OUT LK-GRAD LK-PLAIN\n"
           "    LK-STATUS LK-PSTATUS LK-FOUND.\nMAIN-PARA.\n    MOVE 1 TO LK-FOUND\n    EVALUATE FUNCTION TRIM(LK-NAME)\n")
@@ -176,7 +176,9 @@ def dispatch() -> str:
         t += f"                MOVE {f}-OUT-NOTE(WS-I) TO LK-ON(WS-I)\n                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)\n"
         t += "            END-PERFORM\n"
         t += f"            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > {s['nout'] * s['nin']}\n"
-        t += f"                MOVE {f}-GRAD(WS-I) TO LK-G(WS-I)\n            END-PERFORM\n"
+        t += f"                MOVE {f}-GRAD(WS-I) TO LK-G(WS-I)\n"
+        t += "                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.\n"
+        t += "                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF\n            END-PERFORM\n"
     t += "        WHEN OTHER\n            MOVE 0 TO LK-FOUND\n    END-EVALUATE\n    GOBACK.\n"
     return t
 

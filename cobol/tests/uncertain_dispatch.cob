@@ -55,6 +55,8 @@ LINKAGE SECTION.
       10 FILLER BINARY-LONG.
 01 LK-GRAD.
    05 LK-G COMP-2 OCCURS 128.
+01 LK-GRAD-BITS REDEFINES LK-GRAD.
+   05 LK-GB BINARY-DOUBLE UNSIGNED OCCURS 128.
 01 LK-PLAIN.
    05 LK-P COMP-2 OCCURS 8.
 01 LK-STATUS BINARY-LONG.
@@ -87,6 +89,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
                 MOVE F1-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "achromat_powers"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
@@ -110,6 +114,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 6
                 MOVE F2-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "axial_colour"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
@@ -133,6 +139,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
                 MOVE F3-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "beam_radius"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
@@ -156,6 +164,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
                 MOVE F4-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "best_form_shape"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
@@ -179,6 +189,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
                 MOVE F5-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "cardinal_points"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 6
@@ -202,6 +214,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 42
                 MOVE F6-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "cavity_waist"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
@@ -225,6 +239,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
                 MOVE F7-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "compose"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
@@ -248,6 +264,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 32
                 MOVE F8-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "curved_interface"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
@@ -271,6 +289,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 12
                 MOVE F9-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "curved_mirror"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
@@ -294,6 +314,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
                 MOVE F10-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "determinant"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
@@ -317,6 +339,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
                 MOVE F11-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "divergence_half_angle"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
@@ -340,6 +364,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
                 MOVE F12-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "divergence_half_angle_m2"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
@@ -363,6 +389,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
                 MOVE F13-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "g_parameter"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
@@ -386,6 +414,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
                 MOVE F14-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "gouy_phase"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
@@ -409,6 +439,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
                 MOVE F15-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "gouy_phase_hermite_gauss"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
@@ -434,6 +466,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
                 MOVE F16-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "gouy_phase_laguerre_gauss"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
@@ -459,6 +493,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
                 MOVE F17-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "gouy_phase_one_pass"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
@@ -482,6 +518,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
                 MOVE F18-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "grin_medium"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
@@ -505,6 +543,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
                 MOVE F19-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "matrix_from_cardinal"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
@@ -528,6 +568,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 20
                 MOVE F20-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "matrix_power"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
@@ -552,6 +594,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 16
                 MOVE F21-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "mirror_spot_radii"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
@@ -575,6 +619,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
                 MOVE F22-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "mode_matching_distances"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
@@ -598,6 +644,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 10
                 MOVE F23-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN "mode_overlap"
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
@@ -621,6 +669,8 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
                 MOVE F24-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM
         WHEN OTHER
             MOVE 0 TO LK-FOUND
