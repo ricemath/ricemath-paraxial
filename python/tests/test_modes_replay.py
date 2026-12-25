@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given rows of tests/data/modes.tsv, when replayed through Python, then match the oracle."""
 
