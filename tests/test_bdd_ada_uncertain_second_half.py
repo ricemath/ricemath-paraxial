@@ -19,7 +19,10 @@ if shutil.which("gnatmake") is None:
 bdd = pytest.importorskip("pytest_bdd")
 given, then, when = bdd.given, bdd.then, bdd.when
 
-from test_bdd_ada_uncertain_first_half import ada_run, run_child  # noqa: E402,F401  reuse
+import test_bdd_ada_uncertain_first_half as first  # noqa: E402  reuse run_child and ada_run
+
+ada_run = first.ada_run
+run_child = first.run_child
 
 bdd.scenarios("features/ada_uncertain_second_half.feature")
 
@@ -47,8 +50,9 @@ def step_when_read() -> None:
 @when("the Ada tests run each new form of the second half")
 @when("the Ada tests run them")
 @when("the plain call and the new uncertain form of each second-half function run")
-def step_when(ada_run: subprocess.CompletedProcess[str]) -> None:
-    """Note that the program ran in the fixture."""
+def step_when(request: pytest.FixtureRequest) -> None:
+    """Run the Ada program through the fixture."""
+    request.getfixturevalue("ada_run")
 
 
 @then("its exit code is 0 and it prints no missing function")
@@ -76,8 +80,13 @@ def step_then_reasons() -> None:
 @then("the value, the standard deviation and the gradient agree with the reference")
 @then("the variance includes the correlation and the notes are the same as those of the Rust core")
 @then("the two values have the same bits")
-def step_then(ada_run: subprocess.CompletedProcess[str]) -> None:
+def step_then(request: pytest.FixtureRequest) -> None:
     """Check the exit code and the final line of the Ada program."""
-    assert ada_run.returncode == 0, ada_run.stdout
-    assert "UNCERTAIN CHECK OK" in ada_run.stdout
+    result = request.getfixturevalue("ada_run")
+    assert result.returncode == 0, result.stdout
+    assert "UNCERTAIN CHECK OK" in result.stdout
 
+
+
+# Steps are registered by their decorators; this tuple is the use of each name.
+STEPS = (step_given, step_when_coverage, step_when_read, step_when, step_then_coverage, step_then_reasons, step_then)
