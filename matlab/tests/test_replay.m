@@ -63,7 +63,7 @@ function [equal, detail] = replay_row(name, cells, c_names)
     if strcmp(cells{2}, 'f32')
         values = single(values);
     end
-    if strcmp(name, 'gouy_phase_laguerre_gauss') && abs(exact(4)) >= 2 ^ 31
+    if strcmp(name, 'gouy_phase_laguerre_gauss') && abs(exact(4)) >= 2^31
         % The native transport reads an order of magnitude 2^31 as 0 (wasm/src/lib.rs, signed);
         % the C library takes that order as is, so this row has no common expected bits.
         equal = true;

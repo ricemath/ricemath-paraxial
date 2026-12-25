@@ -15,7 +15,8 @@ function test_page_examples(doc)
         example_want = pairs{example_number}{2};
         example_got = evalc(example_code);
         assert(strcmp(example_got, example_want), ...
-               'Example %d differs. Expected: %s Got: %s', example_number, example_want, example_got);
+               'Example %d differs. Expected: %s Got: %s', example_number, ...
+               example_want, example_got);
     end
 end
 
