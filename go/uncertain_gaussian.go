@@ -11,7 +11,7 @@ var (
 )
 
 func rayleighRangeCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specBeam3, x, s, r, full, func() (T, error) { return RayleighRange(x[0], x[1], x[2]) },
+	return runOne(&specBeam3, x, s, r, full, func() (T, error) { return RayleighRange(x[0], x[1], x[2]) },
 		func(v []float64, zr float64) []float64 { return []float64{2 * zr / v[0], -zr / v[1], zr / v[2]} })
 }
 
@@ -28,7 +28,7 @@ func RayleighRangePropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T]
 }
 
 func beamRadiusCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specBeamZ, x, s, r, full, func() (T, error) { return BeamRadius(x[0], x[1], x[2]) },
+	return runOne(&specBeamZ, x, s, r, full, func() (T, error) { return BeamRadius(x[0], x[1], x[2]) },
 		func(v []float64, w float64) []float64 {
 			t := v[2] / v[1]
 			q := math.Sqrt(1 + t*t)
@@ -48,7 +48,7 @@ func BeamRadiusPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], e
 }
 
 func wavefrontCurvatureCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specZ, x, s, r, full, func() (T, error) { return WavefrontCurvature(x[0], x[1]) },
+	return runOne(&specZ, x, s, r, full, func() (T, error) { return WavefrontCurvature(x[0], x[1]) },
 		func(v []float64, _ float64) []float64 {
 			zr, z := v[0], v[1]
 			h2 := z*z + zr*zr
@@ -73,7 +73,7 @@ func gouyGradient(v []float64, k float64) []float64 {
 }
 
 func gouyPhaseCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specZ, x, s, r, full, func() (T, error) { return GouyPhase(x[0], x[1]) },
+	return runOne(&specZ, x, s, r, full, func() (T, error) { return GouyPhase(x[0], x[1]) },
 		func(v []float64, _ float64) []float64 { return gouyGradient(v, 1) })
 }
 
@@ -89,7 +89,7 @@ func GouyPhasePropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], er
 }
 
 func divergenceCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specBeam3, x, s, r, full, func() (T, error) { return DivergenceHalfAngle(x[0], x[1], x[2]) },
+	return runOne(&specBeam3, x, s, r, full, func() (T, error) { return DivergenceHalfAngle(x[0], x[1], x[2]) },
 		func(v []float64, o float64) []float64 { return []float64{-o / v[0], o / v[1], -o / v[2]} })
 }
 
@@ -105,7 +105,7 @@ func DivergenceHalfAnglePropagate[T Float](values, stdDevs []T, corr [][]T) (Res
 }
 
 func rayleighM2Core[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specM2, x, s, r, full, func() (T, error) { return RayleighRangeM2(x[0], x[1], x[2], x[3]) },
+	return runOne(&specM2, x, s, r, full, func() (T, error) { return RayleighRangeM2(x[0], x[1], x[2], x[3]) },
 		func(v []float64, o float64) []float64 { return []float64{2 * o / v[0], -o / v[1], o / v[2], -o / v[3]} })
 }
 
@@ -121,7 +121,7 @@ func RayleighRangeM2Propagate[T Float](values, stdDevs []T, corr [][]T) (Result[
 }
 
 func divergenceM2Core[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specM2, x, s, r, full, func() (T, error) { return DivergenceHalfAngleM2(x[0], x[1], x[2], x[3]) },
+	return runOne(&specM2, x, s, r, full, func() (T, error) { return DivergenceHalfAngleM2(x[0], x[1], x[2], x[3]) },
 		func(v []float64, o float64) []float64 { return []float64{-o / v[0], o / v[1], -o / v[2], o / v[3]} })
 }
 
@@ -138,7 +138,7 @@ func DivergenceHalfAngleM2Propagate[T Float](values, stdDevs []T, corr [][]T) (R
 
 func hermiteCore[T Float](x, s []T, r [][]T, full bool, m, n uint32) (Result[T], error) {
 	k := float64(m) + float64(n) + 1
-	return runOne(specZ, x, s, r, full, func() (T, error) { return GouyPhaseHermiteGauss(x[0], x[1], m, n) },
+	return runOne(&specZ, x, s, r, full, func() (T, error) { return GouyPhaseHermiteGauss(x[0], x[1], m, n) },
 		func(v []float64, _ float64) []float64 { return gouyGradient(v, k) })
 }
 
@@ -155,7 +155,7 @@ func GouyPhaseHermiteGaussPropagate[T Float](values, stdDevs []T, corr [][]T, m,
 
 func laguerreCore[T Float](x, s []T, r [][]T, full bool, p uint32, l int32) (Result[T], error) {
 	k := 2*float64(p) + math.Abs(float64(l)) + 1
-	return runOne(specZ, x, s, r, full, func() (T, error) { return GouyPhaseLaguerreGauss(x[0], x[1], p, l) },
+	return runOne(&specZ, x, s, r, full, func() (T, error) { return GouyPhaseLaguerreGauss(x[0], x[1], p, l) },
 		func(v []float64, _ float64) []float64 { return gouyGradient(v, k) })
 }
 
@@ -176,7 +176,7 @@ type WaistResult[T Float] struct {
 }
 
 func waistCore[T Float](x, s []T, r [][]T, full bool) (WaistResult[T], error) {
-	res, err := runMany(specWaist, x, s, r, full,
+	res, err := runMany(&specWaist, x, s, r, full,
 		func() ([]T, error) {
 			w, e := WaistFromBeam(x[0], x[1], x[2], x[3])
 			return []T{w.Radius, w.Position}, e

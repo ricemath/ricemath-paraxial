@@ -12,7 +12,7 @@ type spec struct {
 	pole func(v []float64) (float64, []float64)
 }
 
-func (s spec) inputs(x, sd []float64) []Input[float64] {
+func (s *spec) inputs(x, sd []float64) []Input[float64] {
 	in := make([]Input[float64], len(s.names))
 	for i := range in {
 		in[i] = Input[float64]{Name: s.names[i], Positive: s.positive[i]}
@@ -36,7 +36,7 @@ func splitMeasured[T Float](m ...Measured[T]) (x, s []T) {
 // row per output from the widened inputs and outputs. Outputs without a
 // correct standard deviation have NaN and Err; the call fails when none is
 // available.
-func runMany[T Float](sp spec, x, sd []T, corr [][]T, full bool, plain func() ([]T, error), grad func(v, o []float64) [][]float64) ([]Result[T], error) {
+func runMany[T Float](sp *spec, x, sd []T, corr [][]T, full bool, plain func() ([]T, error), grad func(v, o []float64) [][]float64) ([]Result[T], error) {
 	n := len(sp.names)
 	if len(x) != n || len(sd) != n {
 		return nil, &InvalidInputError{Name: "inputs", Reason: "wrong number of inputs"}
@@ -89,7 +89,7 @@ func runMany[T Float](sp spec, x, sd []T, corr [][]T, full bool, plain func() ([
 }
 
 // runOne is runMany for one output; an unavailable output is an error.
-func runOne[T Float](sp spec, x, sd []T, corr [][]T, full bool, plain func() (T, error), grad func(v []float64, o float64) []float64) (Result[T], error) {
+func runOne[T Float](sp *spec, x, sd []T, corr [][]T, full bool, plain func() (T, error), grad func(v []float64, o float64) []float64) (Result[T], error) {
 	res, err := runMany(sp, x, sd, corr, full,
 		func() ([]T, error) {
 			p, e := plain()
