@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Any
+from types import ModuleType
 
 import pytest
 from test_bdd_ada_uncertain_first_half import run_child
@@ -24,7 +24,7 @@ given, then, when = bdd.given, bdd.then, bdd.when
 bdd.scenarios("features/ada_uncertain_forms.feature")
 
 
-def _tool() -> Any:
+def _tool() -> ModuleType:
     """Load tools/ada_uncertain_coverage.py as a module."""
     spec = importlib.util.spec_from_file_location(
         "ada_uncertain_coverage", ROOT / "tools" / "ada_uncertain_coverage.py"
