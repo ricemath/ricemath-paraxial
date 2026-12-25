@@ -6,8 +6,10 @@ with Interfaces;
 with Fixture_Tables;        use Fixture_Tables;
 with Ricemath_Paraxial;     use Ricemath_Paraxial;
 with Ricemath_Paraxial.Gaussian;
+with Ricemath_Paraxial.Cavity;
 with Ricemath_Paraxial.Lens;
 with Ricemath_Paraxial.Matrix;
+with Ricemath_Paraxial.Seidel;
 
 --  Standalone checks of the uncertain Ada calls (no AUnit needed).
 --  Given/When/Then scenarios: tests/features/ada_uncertain.feature.
@@ -38,6 +40,8 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       use U;
       package GA is new Ricemath_Paraxial.Gaussian (Real, T);
       package LE is new Ricemath_Paraxial.Lens (Real, T);
+      package CV is new Ricemath_Paraxial.Cavity (Real, T);
+      package SE is new Ricemath_Paraxial.Seidel (Real, T);
       Tolerance : constant Real := 1000.0 * Epsilon;
 
       function Close (A, B : Real) return Boolean
@@ -292,6 +296,42 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          Expect (Cor.Std_Dev /= Ind.Std_Dev, "correlation changes variance");
       end Lens_Forms;
 
+      --  Scenarios 'Value bits equal the plain call' and 'Correlated, seam
+      --  and near-limit cases' for g_parameter and best_form_shape.
+      procedure Cavity_Seidel_Forms;
+      procedure Cavity_Seidel_Forms is
+         use type CV.U.Note_Kind;
+         use type SE.U.Note_Kind;
+         G    : constant CV.U.Output :=
+           CV.G_Parameter
+             (CV.U.Measured'(0.5, 0.01), CV.U.Measured'(1.0, 0.02));
+         Near : constant CV.U.Output :=
+           CV.G_Parameter
+             (CV.U.Measured'(0.5, 0.3), CV.U.Measured'(1.0, 0.02));
+         B    : constant SE.U.Output :=
+           SE.Best_Form_Shape
+             (SE.U.Measured'(1.5, 0.01), SE.U.Measured'(0.2, 0.01));
+         Seam : constant SE.U.Output :=
+           SE.Best_Form_Shape
+             (SE.U.Measured'(1.01, 0.01), SE.U.Measured'(0.2, 0.01));
+         H    : constant Real := 1.0E-4;
+         D    : constant Real :=
+           (SE.Best_Form_Shape (1.5 + H, 0.2).Value
+            - SE.Best_Form_Shape (1.5 - H, 0.2).Value)
+           / (2.0 * H);
+      begin
+         Expect (G.Nominal = CV.G_Parameter (0.5, 1.0).Value, "g bits");
+         Expect (G.Gradient (1) = -1.0 and G.Gradient (2) = -0.5, "g grad");
+         Expect (Near.Note.Kind = CV.U.Near_Limit, "g near_limit");
+         Expect (G.Note.Kind = CV.U.Clear, "g clear");
+         Expect
+           (B.Nominal = SE.Best_Form_Shape (1.5, 0.2).Value, "best form bits");
+         Expect
+           (abs (B.Gradient (1) - D) <= 1.0E-3 * abs D, "best form gradient");
+         Expect (Seam.Note.Kind = SE.U.Near_Limit, "best form near_limit");
+         Expect (B.Note.Kind = SE.U.Clear, "best form clear");
+      end Cavity_Seidel_Forms;
+
       --  Scenario 'Exact and correlated inputs'.
       procedure Exact_And_Correlated;
       procedure Exact_And_Correlated is
@@ -505,6 +545,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       Plain_Literals;
       Reference;
       Lens_Forms;
+      Cavity_Seidel_Forms;
       Exact_And_Correlated;
       Near_Limit;
       Errors;

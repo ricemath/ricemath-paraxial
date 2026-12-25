@@ -199,8 +199,7 @@ is
    end Plain;
 
    function G_Parameter
-     (Length, Curvature : U.Measured;
-      Corr              : U.Correlation := U.No_Correlation)
+     (Length, Curvature : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Output
    is
       In_2  : constant U.Measured_Array := [Length, Curvature];

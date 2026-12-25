@@ -258,8 +258,7 @@ is
 
    function Best_Form_Shape
      (Lens_Index, Position : U.Measured;
-      Corr                 : U.Correlation := U.No_Correlation)
-      return U.Output
+      Corr                 : U.Correlation := U.No_Correlation) return U.Output
    is
       In_2    : constant U.Measured_Array := [Lens_Index, Position];
       Names   : constant String := "lens_index,position";

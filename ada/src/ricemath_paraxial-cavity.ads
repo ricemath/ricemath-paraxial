@@ -46,7 +46,6 @@ package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
    --  independent. The value is the plain result, bit for bit. Near_limit
    --  names a length within 2 std_dev of 0.
    function G_Parameter
-     (Length, Curvature : U.Measured;
-      Corr              : U.Correlation := U.No_Correlation)
+     (Length, Curvature : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Output;
 end Ricemath_Paraxial.Cavity;
