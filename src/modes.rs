@@ -35,7 +35,9 @@ struct Beam {
 fn beam(w0: f64, wavelength: f64, index: f64, z: f64) -> Result<Beam, Error> {
     let zr = core::f64::consts::PI * index * w0 * (w0 / wavelength);
     if !zr.is_finite() || zr <= 0.0 {
-        return Err(no_value("the Rayleigh range is not a finite positive value"));
+        return Err(no_value(
+            "the Rayleigh range is not a finite positive value",
+        ));
     }
     let h = libm::hypot(z, zr);
     Ok(Beam {
@@ -105,16 +107,10 @@ fn to_pair<T: Float>(magnitude: f64, phase: f64) -> Result<(T, T), Error> {
     Ok((re, im))
 }
 
-#[allow(clippy::too_many_arguments)]
 fn hg_parts<T: Float>(
-    l: u32,
-    m: u32,
-    x: T,
-    y: T,
-    z: T,
-    waist_radius: T,
-    wavelength: T,
-    index: T,
+    (l, m): (u32, u32),
+    (x, y, z): (T, T, T),
+    (waist_radius, wavelength, index): (T, T, T),
 ) -> Result<(f64, f64), Error> {
     check_order("l", l)?;
     check_order("m", m)?;
@@ -125,7 +121,12 @@ fn hg_parts<T: Float>(
     check_positive("wavelength", wavelength)?;
     check_positive("index", index)?;
     let (x, y) = (x.to_f64(), y.to_f64());
-    let b = beam(waist_radius.to_f64(), wavelength.to_f64(), index.to_f64(), z.to_f64())?;
+    let b = beam(
+        waist_radius.to_f64(),
+        wavelength.to_f64(),
+        index.to_f64(),
+        z.to_f64(),
+    )?;
     let s = core::f64::consts::SQRT_2 / b.w;
     let mag = hermite_normalised(l, s * x) * hermite_normalised(m, s * y) / b.w;
     let phase = -0.5 * b.k * (x * x + y * y) * b.curv + f64::from(l + m + 1) * b.psi;
@@ -162,7 +163,6 @@ fn hg_parts<T: Float>(
 ///
 /// # Further reading
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
-#[allow(clippy::too_many_arguments)]
 pub fn hermite_gauss_amplitude<T: Float>(
     l: u32,
     m: u32,
@@ -173,7 +173,7 @@ pub fn hermite_gauss_amplitude<T: Float>(
     wavelength: T,
     index: T,
 ) -> Result<(T, T), Error> {
-    let (mag, phase) = hg_parts(l, m, x, y, z, waist_radius, wavelength, index)?;
+    let (mag, phase) = hg_parts((l, m), (x, y, z), (waist_radius, wavelength, index))?;
     to_pair(mag, phase)
 }
 
@@ -197,7 +197,6 @@ pub fn hermite_gauss_amplitude<T: Float>(
 ///
 /// # Further reading
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
-#[allow(clippy::too_many_arguments)]
 pub fn hermite_gauss_intensity<T: Float>(
     l: u32,
     m: u32,
@@ -208,21 +207,19 @@ pub fn hermite_gauss_intensity<T: Float>(
     wavelength: T,
     index: T,
 ) -> Result<T, Error> {
-    let (mag, _) = hg_parts(l, m, x, y, z, waist_radius, wavelength, index)?;
+    let (mag, _) = hg_parts((l, m), (x, y, z), (waist_radius, wavelength, index))?;
     let v = T::from_f64(mag * mag);
-    if v.is_finite() { Ok(v) } else { Err(no_value("the result is not a finite value of the type")) }
+    if v.is_finite() {
+        Ok(v)
+    } else {
+        Err(no_value("the result is not a finite value of the type"))
+    }
 }
 
-#[allow(clippy::too_many_arguments)]
 fn lg_parts<T: Float>(
-    p: u32,
-    l: i32,
-    r: T,
-    phi: T,
-    z: T,
-    waist_radius: T,
-    wavelength: T,
-    index: T,
+    (p, l): (u32, i32),
+    (r, phi, z): (T, T, T),
+    (waist_radius, wavelength, index): (T, T, T),
 ) -> Result<(f64, f64), Error> {
     check_order("p", p)?;
     let a = l.unsigned_abs();
@@ -237,7 +234,12 @@ fn lg_parts<T: Float>(
     check_positive("wavelength", wavelength)?;
     check_positive("index", index)?;
     let (r, phi) = (r.to_f64(), phi.to_f64());
-    let b = beam(waist_radius.to_f64(), wavelength.to_f64(), index.to_f64(), z.to_f64())?;
+    let b = beam(
+        waist_radius.to_f64(),
+        wavelength.to_f64(),
+        index.to_f64(),
+        z.to_f64(),
+    )?;
     let t = 2.0 * (r / b.w) * (r / b.w);
     let mag = libm::sqrt(2.0 / core::f64::consts::PI) / b.w * laguerre_normalised(p, a, t);
     let phase = -0.5 * b.k * r * r * b.curv - f64::from(l) * phi
@@ -274,7 +276,6 @@ fn lg_parts<T: Float>(
 ///
 /// # Further reading
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
-#[allow(clippy::too_many_arguments)]
 pub fn laguerre_gauss_amplitude<T: Float>(
     p: u32,
     l: i32,
@@ -285,7 +286,7 @@ pub fn laguerre_gauss_amplitude<T: Float>(
     wavelength: T,
     index: T,
 ) -> Result<(T, T), Error> {
-    let (mag, phase) = lg_parts(p, l, r, phi, z, waist_radius, wavelength, index)?;
+    let (mag, phase) = lg_parts((p, l), (r, phi, z), (waist_radius, wavelength, index))?;
     to_pair(mag, phase)
 }
 
@@ -309,7 +310,6 @@ pub fn laguerre_gauss_amplitude<T: Float>(
 ///
 /// # Further reading
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
-#[allow(clippy::too_many_arguments)]
 pub fn laguerre_gauss_intensity<T: Float>(
     p: u32,
     l: i32,
@@ -320,9 +320,13 @@ pub fn laguerre_gauss_intensity<T: Float>(
     wavelength: T,
     index: T,
 ) -> Result<T, Error> {
-    let (mag, _) = lg_parts(p, l, r, phi, z, waist_radius, wavelength, index)?;
+    let (mag, _) = lg_parts((p, l), (r, phi, z), (waist_radius, wavelength, index))?;
     let v = T::from_f64(mag * mag);
-    if v.is_finite() { Ok(v) } else { Err(no_value("the result is not a finite value of the type")) }
+    if v.is_finite() {
+        Ok(v)
+    } else {
+        Err(no_value("the result is not a finite value of the type"))
+    }
 }
 
 /// Finds the complex field of an elliptical Gaussian beam with its own waist and focus per axis.
@@ -355,7 +359,7 @@ pub fn laguerre_gauss_intensity<T: Float>(
 ///
 /// # Further reading
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "the signature of the task row")]
 pub fn elliptical_gauss_amplitude<T: Float>(
     x: T,
     y: T,
@@ -382,7 +386,7 @@ pub fn elliptical_gauss_amplitude<T: Float>(
     let (x, y) = (x.to_f64(), y.to_f64());
     let mag = libm::sqrt(2.0 / core::f64::consts::PI) / libm::sqrt(bx.w * by.w)
         * libm::exp(-(x / bx.w) * (x / bx.w) - (y / by.w) * (y / by.w));
-    let phase =
-        -0.5 * bx.k * x * x * bx.curv - 0.5 * by.k * y * y * by.curv + 0.5 * (bx.psi + by.psi);
+    let phase = -0.5 * bx.k * x * x * bx.curv - 0.5 * by.k * y * y * by.curv
+        + f64::midpoint(bx.psi, by.psi);
     to_pair(mag, phase)
 }
