@@ -117,3 +117,10 @@ def _then_gate(ctx: dict) -> None:
     r = ctx["result"]
     assert r.returncode != 0
     assert "GATE GREEN" not in r.stdout
+
+
+# Steps are registered by their decorators; this tuple is the use of each name.
+assert all(callable(step) for step in (
+    _given_real, _when_real, _then_real, _given_copy, _when_copy,
+    _then_copy, _given_gate, _when_gate, _then_gate,
+))

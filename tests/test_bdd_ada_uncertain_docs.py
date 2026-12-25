@@ -110,3 +110,10 @@ def _then_pages(ctx: dict) -> None:
     """Exit code 0."""
     r = ctx["result"]
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+# Steps are registered by their decorators; this tuple is the use of each name.
+assert all(callable(step) for step in (
+    _given_page, _when_compare, _then_names, _given_examples, _when_run,
+    _then_run, _given_pages, _when_pages, _then_pages,
+))
