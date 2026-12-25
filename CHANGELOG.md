@@ -4,7 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
-- Go: add the `U` and `Propagate` forms of `AbbeNumber`, `AchromatPowers`, `AxialColour`, `BestFormShape`, `CavityWaist`, `CurvedInterface`, `CurvedMirror`, `GParameter`, `GouyPhaseOnePass`, `GrinMedium`, `MirrorSpotRadii`, `ModeMatchingDistances` and `PartialDispersion`. Not yet: `CardinalPoints`, `Compose`, `Determinant`, `MatrixFromCardinal`, `MatrixPower`, `ModeOverlap`.
+- Go: add the `U` and `Propagate` forms of `AbbeNumber`, `AchromatPowers`, `AxialColour`, `BestFormShape`, `CavityWaist`, `CurvedInterface`, `CurvedMirror`, `GParameter`, `GouyPhaseOnePass`, `GrinMedium`, `Compose`, `Determinant`, `MirrorSpotRadii`, `ModeMatchingDistances` and `PartialDispersion`. Not yet: `CardinalPoints`, `MatrixFromCardinal`, `MatrixPower`, `ModeOverlap`.
 
 - Add the module `modes`: `hermite_gauss_amplitude`, `hermite_gauss_intensity`, `laguerre_gauss_amplitude`, `laguerre_gauss_intensity` and `elliptical_gauss_amplitude` (complex field and intensity of laser modes, total power 1; Rust only for now).
 - Excel add-in: add the 14 worksheet functions `ACHROMAT_POWERS`, `DIVERGENCE_HALF_ANGLE_M2`, `GOUY_PHASE_HERMITE_GAUSS`, `GOUY_PHASE_LAGUERRE_GAUSS`, `MATRIX_FROM_CARDINAL`, `MATRIX_POWER`, `MODE_MATCHING_DISTANCES`, `MODE_OVERLAP`, `RAYLEIGH_RANGE_M2`, `ROUND_TRIP_GOUY`, `ROUND_TRIP_Q`, `ROUND_TRIP_STABILITY`, `SYSTEM_IMAGE` and `SYSTEM_SEIDEL`, each with an example in `docs/excel-xll.md`, checked against the C library. `SYSTEM_SEIDEL` has no `_U` twin (the C library has no uncertain form for it).
