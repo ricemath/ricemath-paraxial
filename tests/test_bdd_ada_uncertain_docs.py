@@ -6,8 +6,8 @@ import pathlib
 import re
 import shutil
 import sys
-import types
 import tempfile
+import types
 
 import pytest
 from test_bdd_ada_uncertain_first_half import run_child
