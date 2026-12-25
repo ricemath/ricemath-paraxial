@@ -324,7 +324,20 @@ export function hermite_gauss_amplitude(
   wavelength: number,
   index: number,
 ): number[][] {
-  return call((): number[][] => row(engine().f64.hermiteGaussAmplitude(integer(l), integer(m), x, y, z, waist_radius, wavelength, index)));
+  return call((): number[][] =>
+    row(
+      engine().f64.hermiteGaussAmplitude(
+        integer(l),
+        integer(m),
+        x,
+        y,
+        z,
+        waist_radius,
+        wavelength,
+        index,
+      ),
+    ),
+  );
 }
 /** Compute the intensity of a Hermite-Gauss mode. @customfunction HERMITE_GAUSS_INTENSITY
  * @param l Whole order along x, dimensionless, 0 to 10000.
@@ -346,7 +359,18 @@ export function hermite_gauss_intensity(
   wavelength: number,
   index: number,
 ): number {
-  return call((): number => engine().f64.hermiteGaussIntensity(integer(l), integer(m), x, y, z, waist_radius, wavelength, index));
+  return call((): number =>
+    engine().f64.hermiteGaussIntensity(
+      integer(l),
+      integer(m),
+      x,
+      y,
+      z,
+      waist_radius,
+      wavelength,
+      index,
+    ),
+  );
 }
 /** Compute the complex field of a Laguerre-Gauss mode. @customfunction LAGUERRE_GAUSS_AMPLITUDE
  * @param p Whole radial order, dimensionless, 0 to 10000.
@@ -368,7 +392,20 @@ export function laguerre_gauss_amplitude(
   wavelength: number,
   index: number,
 ): number[][] {
-  return call((): number[][] => row(engine().f64.laguerreGaussAmplitude(integer(p), integer(l, -2147483648, 2147483647), r, phi, z, waist_radius, wavelength, index)));
+  return call((): number[][] =>
+    row(
+      engine().f64.laguerreGaussAmplitude(
+        integer(p),
+        integer(l, -2147483648, 2147483647),
+        r,
+        phi,
+        z,
+        waist_radius,
+        wavelength,
+        index,
+      ),
+    ),
+  );
 }
 /** Compute the intensity of a Laguerre-Gauss mode. @customfunction LAGUERRE_GAUSS_INTENSITY
  * @param p Whole radial order, dimensionless, 0 to 10000.
@@ -390,7 +427,18 @@ export function laguerre_gauss_intensity(
   wavelength: number,
   index: number,
 ): number {
-  return call((): number => engine().f64.laguerreGaussIntensity(integer(p), integer(l, -2147483648, 2147483647), r, phi, z, waist_radius, wavelength, index));
+  return call((): number =>
+    engine().f64.laguerreGaussIntensity(
+      integer(p),
+      integer(l, -2147483648, 2147483647),
+      r,
+      phi,
+      z,
+      waist_radius,
+      wavelength,
+      index,
+    ),
+  );
 }
 /** Compute the complex field of an elliptical Gaussian beam. @customfunction ELLIPTICAL_GAUSS_AMPLITUDE
  * @param x Finite x, common length unit.
@@ -415,7 +463,19 @@ export function elliptical_gauss_amplitude(
   index: number,
 ): number[][] {
   return call((): number[][] =>
-    row(engine().f64.ellipticalGaussAmplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)),
+    row(
+      engine().f64.ellipticalGaussAmplitude(
+        x,
+        y,
+        z,
+        waist_x,
+        waist_y,
+        z0_x,
+        z0_y,
+        wavelength,
+        index,
+      ),
+    ),
   );
 }
 /** Build a thick-lens vertex matrix; curvature is positive for centres after surfaces. @customfunction THICK_LENS_MATRIX
