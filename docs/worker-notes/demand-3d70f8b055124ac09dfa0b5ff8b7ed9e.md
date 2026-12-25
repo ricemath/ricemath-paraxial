@@ -4,3 +4,4 @@ plan: src/modes.rs (f64 core via libm, tuple (re,im)); tools/oracle/gen_modes.py
 modes.rs, gen_modes.py, tests/modes.rs done & passing; next docs/spec/changelog/plan, then other tests
 docs/spec/readme done; running full cargo test + lint checks
 - 2026-12-25T01:23:45Z launcher: no commit for 61 s; 482 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, PROVENANCE.md, README.md, docs/expansion/mode-amplitudes.md, docs/pages/functions.md, docs/worker-notes/demand-3d70f8b055124ac09dfa0b5ff8b7ed9e.md, spec/modes.yaml, src/lib.rs, src/modes.rs, tests/data/modes.tsv, tests/modes.rs.
+- 2026-12-25T01:24:50Z launcher: no commit for 61 s; 548 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, PROVENANCE.md, README.md, docs/expansion/mode-amplitudes.md, docs/pages/functions.md, docs/worker-notes/demand-3d70f8b055124ac09dfa0b5ff8b7ed9e.md, spec/modes.yaml, src/lib.rs, src/modes.rs, tests/data/modes.tsv, tests/modes.rs.
