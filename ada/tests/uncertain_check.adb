@@ -35,7 +35,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       package M is new Ricemath_Paraxial.Matrix (Real, T);
       package U renames M.U;
       use U;
-      package G is new Ricemath_Paraxial.Gaussian (Real, T);
+      package GA is new Ricemath_Paraxial.Gaussian (Real, T);
       Tolerance : constant Real := 1000.0 * Epsilon;
 
       function Close (A, B : Real) return Boolean
@@ -155,16 +155,24 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                         then R.C.Gradient
                         else R.D.Gradient);
                   end;
-               elsif F = "beam_radius" then
-                  Got :=
-                    G.Beam_Radius
-                      ((Mm (1).Value, Mm (1).Std_Dev),
-                       (Mm (2).Value, Mm (2).Std_Dev),
-                       (Mm (3).Value, Mm (3).Std_Dev)).Gradient;
-               elsif F = "gouy_phase" then
-                  Got :=
-                    G.Gouy_Phase
-                      ((Mm (1).Value, Mm (1).Std_Dev), (Mm (2).Value, Mm (2).Std_Dev)).Gradient;
+               elsif F = "beam_radius" or else F = "gouy_phase" then
+                  declare
+                     Tmp : constant GA.U.Real_Array :=
+                       (if F = "beam_radius"
+                        then
+                          GA.Beam_Radius
+                            (GA.U.Measured'(Mm (1).Value, Mm (1).Std_Dev),
+                             GA.U.Measured'(Mm (2).Value, Mm (2).Std_Dev),
+                             GA.U.Measured'(Mm (3).Value, Mm (3).Std_Dev)).Gradient
+                        else
+                          GA.Gouy_Phase
+                            (GA.U.Measured'(Mm (1).Value, Mm (1).Std_Dev),
+                             GA.U.Measured'(Mm (2).Value, Mm (2).Std_Dev)).Gradient);
+                  begin
+                     for I in Tmp'Range loop
+                        Got (I) := Tmp (I);
+                     end loop;
+                  end;
                else
                   Seen := False;
                end if;
@@ -229,44 +237,44 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       --  and near-limit cases' for the Gaussian forms (first half).
       procedure Gaussian_Forms;
       procedure Gaussian_Forms is
-         use type G.U.Note_Kind;
+         use type GA.U.Note_Kind;
          use type Interfaces.Integer_32;
          W    : constant Real := 0.001;
          ZR   : constant Real := 3.0;
          Z    : constant Real := 1.5;
-         BR   : constant G.Scalar_Results.Result := G.Beam_Radius (W, ZR, Z);
-         BU   : constant G.U.Output :=
-           G.Beam_Radius ((W, 0.0), (ZR, 0.0), (Z, 0.0));
-         GP   : constant G.Scalar_Results.Result := G.Gouy_Phase (ZR, Z);
-         GU   : constant G.U.Output := G.Gouy_Phase ((ZR, 0.0), (Z, 0.0));
-         DP   : constant G.Scalar_Results.Result :=
-           G.Divergence_Half_Angle (W, 6.33E-7, 1.5);
-         DU   : constant G.U.Output :=
-           G.Divergence_Half_Angle ((W, 0.0), (6.33E-7, 0.0), (1.5, 0.0));
-         MP   : constant G.Scalar_Results.Result :=
-           G.Divergence_Half_Angle_M2 (W, 6.33E-7, 1.5, 2.0);
-         MU   : constant G.U.Output :=
-           G.Divergence_Half_Angle_M2
-             ((W, 0.0), (6.33E-7, 0.0), (1.5, 0.0), (2.0, 0.0));
-         HP   : constant G.Scalar_Results.Result :=
-           G.Gouy_Phase_Hermite_Gauss (ZR, Z, 2, 3);
-         HU   : constant G.U.Output :=
-           G.Gouy_Phase_Hermite_Gauss ((ZR, 0.0), (Z, 0.0), 2, 3);
-         LP   : constant G.Scalar_Results.Result :=
-           G.Gouy_Phase_Laguerre_Gauss (ZR, Z, 1, -2);
-         LU   : constant G.U.Output :=
-           G.Gouy_Phase_Laguerre_Gauss ((ZR, 0.0), (Z, 0.0), 1, -2);
-         Ind  : constant G.U.Output :=
-           G.Gouy_Phase ((ZR, 0.3), (Z, 0.2));
-         R    : G.U.Correlation (1 .. 2, 1 .. 2) := [[1.0, 0.0], [0.0, 1.0]];
-         Near : constant G.U.Output :=
-           G.Divergence_Half_Angle_M2
-             ((W, 0.0), (6.33E-7, 0.0), (1.5, 0.0), (1.2, 0.2));
-         Far  : constant G.U.Output :=
-           G.Divergence_Half_Angle_M2
-             ((W, 0.0), (6.33E-7, 0.0), (1.5, 0.0), (2.0, 0.2));
-         Beam : constant G.U.Output :=
-           G.Beam_Radius ((W, 0.0006), (ZR, 0.0), (Z, 0.0));
+         BR   : constant GA.Scalar_Results.Result := GA.Beam_Radius (W, ZR, Z);
+         BU   : constant GA.U.Output :=
+           GA.Beam_Radius (GA.U.Measured'(W, 0.0), GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0));
+         GP   : constant GA.Scalar_Results.Result := GA.Gouy_Phase (ZR, Z);
+         GU   : constant GA.U.Output := GA.Gouy_Phase (GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0));
+         DP   : constant GA.Scalar_Results.Result :=
+           GA.Divergence_Half_Angle (W, 6.33E-7, 1.5);
+         DU   : constant GA.U.Output :=
+           GA.Divergence_Half_Angle (GA.U.Measured'(W, 0.0), GA.U.Measured'(6.33E-7, 0.0), GA.U.Measured'(1.5, 0.0));
+         MP   : constant GA.Scalar_Results.Result :=
+           GA.Divergence_Half_Angle_M2 (W, 6.33E-7, 1.5, 2.0);
+         MU   : constant GA.U.Output :=
+           GA.Divergence_Half_Angle_M2
+             (GA.U.Measured'(W, 0.0), GA.U.Measured'(6.33E-7, 0.0), GA.U.Measured'(1.5, 0.0), GA.U.Measured'(2.0, 0.0));
+         HP   : constant GA.Scalar_Results.Result :=
+           GA.Gouy_Phase_Hermite_Gauss (ZR, Z, 2, 3);
+         HU   : constant GA.U.Output :=
+           GA.Gouy_Phase_Hermite_Gauss (GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0), 2, 3);
+         LP   : constant GA.Scalar_Results.Result :=
+           GA.Gouy_Phase_Laguerre_Gauss (ZR, Z, 1, -2);
+         LU   : constant GA.U.Output :=
+           GA.Gouy_Phase_Laguerre_Gauss (GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0), 1, -2);
+         Ind  : constant GA.U.Output :=
+           GA.Gouy_Phase (GA.U.Measured'(ZR, 0.3), GA.U.Measured'(Z, 0.2));
+         R    : GA.U.Correlation (1 .. 2, 1 .. 2) := [[1.0, 0.0], [0.0, 1.0]];
+         Near : constant GA.U.Output :=
+           GA.Divergence_Half_Angle_M2
+             (GA.U.Measured'(W, 0.0), GA.U.Measured'(6.33E-7, 0.0), GA.U.Measured'(1.5, 0.0), GA.U.Measured'(1.2, 0.2));
+         Far  : constant GA.U.Output :=
+           GA.Divergence_Half_Angle_M2
+             (GA.U.Measured'(W, 0.0), GA.U.Measured'(6.33E-7, 0.0), GA.U.Measured'(1.5, 0.0), GA.U.Measured'(2.0, 0.2));
+         Beam : constant GA.U.Output :=
+           GA.Beam_Radius (GA.U.Measured'(W, 0.0006), GA.U.Measured'(ZR, 0.0), GA.U.Measured'(Z, 0.0));
       begin
          Expect (BR.Value = BU.Nominal and BU.Std_Dev = 0.0, "beam_radius");
          Expect (GP.Value = GU.Nominal, "gouy_phase");
@@ -277,8 +285,8 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          R (1, 2) := 1.0;
          R (2, 1) := 1.0;
          declare
-            Cor : constant G.U.Output :=
-              G.Gouy_Phase ((ZR, 0.3), (Z, 0.2), R);
+            Cor : constant GA.U.Output :=
+              GA.Gouy_Phase (GA.U.Measured'(ZR, 0.3), GA.U.Measured'(Z, 0.2), R);
             Gz  : constant Real := Ind.Gradient (1);
             Gw  : constant Real := Ind.Gradient (2);
             V_I : constant Real := Gz * Gz * 0.09 + Gw * Gw * 0.04;
@@ -291,17 +299,17 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          end;
          --  Seam: z = 0 is smooth for the beam radius (zero z slope).
          declare
-            S : constant G.U.Output :=
-              G.Beam_Radius ((W, 0.0), (ZR, 0.0), (0.0, 0.1));
+            S : constant GA.U.Output :=
+              GA.Beam_Radius (GA.U.Measured'(W, 0.0), GA.U.Measured'(ZR, 0.0), GA.U.Measured'(0.0, 0.1));
          begin
             Expect (S.Gradient (3) = 0.0 and S.Std_Dev = 0.0, "z=0 seam");
          end;
          Expect
-           (G.U.Image (Near.Note) = "near_limit: m2",
-            "m2 near limit: " & G.U.Image (Near.Note));
-         Expect (G.U.Image (Far.Note) = "", "m2 far from limit");
+           (GA.U.Image (Near.Note) = "near_limit: m2",
+            "m2 near limit: " & GA.U.Image (Near.Note));
+         Expect (GA.U.Image (Far.Note) = "", "m2 far from limit");
          Expect
-           (G.U.Image (Beam.Note) = "near_limit: waist_radius",
+           (GA.U.Image (Beam.Note) = "near_limit: waist_radius",
             "waist near limit");
       end Gaussian_Forms;
 
