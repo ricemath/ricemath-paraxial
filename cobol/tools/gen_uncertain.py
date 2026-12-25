@@ -27,7 +27,12 @@ DONE_BEFORE: set = set()
 
 # Call arguments for the functions that smoke.tsv and the reference file do not have.
 EXTRA_INPUTS = {"curved_mirror": "0.02", "curved_interface": "0.02;1.0;1.5",
-                "divergence_half_angle": "0.001;6.33e-07;1.0"}
+                "divergence_half_angle": "0.001;6.33e-07;1.0",
+                "propagation": "0.1", "thin_lens": "0.1", "thin_lens_image": "0.1;0.3",
+                "thick_lens_matrix": "0.02;-0.02;0.005;1.5;1.0",
+                "thick_lens_focal_length": "0.02;-0.02;0.005;1.5;1.0",
+                "waist_from_beam": "0.001;0.5;6.33e-07;1.0",
+                "surface_seidel": "0.02;1.0;1.5;0.01;0.0;0.005;0.1"}
 
 
 def split(params: str) -> list:
@@ -48,8 +53,8 @@ UN = protos(UNC)
 NAMES = sorted(n[:-2] for n in UN if n.endswith("_u") and not n.endswith("_f32_u")
                and n[:-2] + "_propagate" in UN)
 MISSING = [n for n in NAMES if n not in DONE_BEFORE]
-HALF = (len(MISSING) + 1) // 2
-FIRST, REST = MISSING[:HALF], MISSING[HALF:]
+FIRST_DONE = MISSING[:(len(MISSING) + 1) // 2]  # task COBOL-1
+FIRST = MISSING.copy()  # task COBOL-2: every function has a -U entry now
 
 
 def shape(name: str) -> dict:
@@ -111,7 +116,8 @@ def plain_args(name: str, pre: str) -> str:
             parts.append("BY VALUE WS-NULL")
         elif m := re.match(r"const (rm_paraxial_\w+) \*\w+$", p):
             parts.append(f"BY REFERENCE {pre}-VALUE({off})")
-            off += {"ray_matrix": 4, "complex": 2}[m.group(1)[len("rm_paraxial_"):]]
+            off += {"ray_matrix": 4, "complex": 2, "ray": 2, "waist": 2,
+                    "seidel_sums": 5}[m.group(1)[len("rm_paraxial_"):]]
         elif re.match(r"(uint32_t|int32_t) \w+$", p):
             k += 1
             parts.append(f"BY VALUE {pre}-INT{k}")
@@ -192,9 +198,11 @@ def scope_section() -> str:
     t += ("The C header `capi/include/ricemath_paraxial_uncertain.h` has a `_u` and a `_propagate` form for "
           f"{len(NAMES)} functions (the `_f32` form is counted with its f64 form). `cobol/` had none of them. "
           "The list of the missing functions, sorted by name, is split in two: the first half (rounded up) "
-          f"is done (task COBOL-1: {len(FIRST)} functions), the rest is for the next task (COBOL-2).\n\n")
-    t += f"First half, done in `cobol/copybooks/RMPU*.cpy` ({len(FIRST)}): " + ", ".join(f"`{n}`" for n in FIRST) + ".\n\n"
-    t += f"Second half, still missing ({len(REST)}): " + ", ".join(f"`{n}`" for n in REST) + ".\n"
+          f"was done in task COBOL-1 ({len(FIRST_DONE)} functions); the rest is done in task COBOL-2.\n\n")
+    t += f"First half, done in `cobol/copybooks/RMPU*.cpy` ({len(FIRST_DONE)}): " + ", ".join(f"`{n}`" for n in FIRST_DONE) + ".\n\n"
+    second = [n for n in FIRST if n not in FIRST_DONE]
+    t += f"Second half, done in task COBOL-2 ({len(second)}): " + ", ".join(f"`{n}`" for n in second) + ".\n\n"
+    t += "Still missing: none. Every function with a `_u` and a `_propagate` form in the C header has a -U entry in `cobol/`; no function is left out, so no reason for a missing form is needed.\n"
     return t
 
 

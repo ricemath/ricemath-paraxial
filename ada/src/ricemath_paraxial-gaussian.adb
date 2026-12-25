@@ -218,4 +218,66 @@ is
            Corr,
            U.Limit_Note (Shifted, Names, "pppp"));
    end Divergence_Half_Angle_M2;
+
+   function Rayleigh_Range
+     (W, Lambda, N : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      In_3  : constant U.Measured_Array := [W, Lambda, N];
+      Names : constant String := "waist_radius,wavelength,index";
+      V     : Real;
+   begin
+      U.Check_Inputs (In_3, Names, Corr);
+      V := Plain (Rayleigh_Range (W.Value, Lambda.Value, N.Value));
+      return
+        U.Make
+          (V,
+           [Two * V / W.Value, -V / Lambda.Value, V / N.Value],
+           In_3,
+           Corr,
+           U.Limit_Note (In_3, Names, "ppp"));
+   end Rayleigh_Range;
+
+   function Wavefront_Curvature
+     (ZR, Z : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      In_2  : constant U.Measured_Array := [ZR, Z];
+      Names : constant String := "rayleigh_range,z";
+      V     : Real;
+      H2    : constant Real := Z.Value * Z.Value + ZR.Value * ZR.Value;
+   begin
+      U.Check_Inputs (In_2, Names, Corr);
+      V := Plain (Wavefront_Curvature (ZR.Value, Z.Value));
+      return
+        U.Make
+          (V,
+           [-Two * Z.Value * ZR.Value / (H2 * H2),
+            (ZR.Value * ZR.Value - Z.Value * Z.Value) / (H2 * H2)],
+           In_2,
+           Corr,
+           U.Limit_Note (In_2, Names, "pn"));
+   end Wavefront_Curvature;
+
+   function Rayleigh_Range_M2
+     (W, Lambda, N, M2 : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      In_4    : constant U.Measured_Array := [W, Lambda, N, M2];
+      Names   : constant String := "waist_radius,wavelength,index,m2";
+      Shifted : constant U.Measured_Array :=
+        [W, Lambda, N, (M2.Value - One, M2.Std_Dev)];
+      V       : Real;
+   begin
+      U.Check_Inputs (In_4, Names, Corr);
+      V :=
+        Plain (Rayleigh_Range_M2 (W.Value, Lambda.Value, N.Value, M2.Value));
+      return
+        U.Make
+          (V,
+           [Two * V / W.Value, -V / Lambda.Value, V / N.Value, -V / M2.Value],
+           In_4,
+           Corr,
+           U.Limit_Note (Shifted, Names, "pppp"));
+   end Rayleigh_Range_M2;
 end Ricemath_Paraxial.Gaussian;

@@ -1,5 +1,5 @@
 //! Scenario 'COBOL -U entries are listed and have a copybook': the section of `docs/uncertainty-scope.md` holds
-//! the sorted list of the functions that `cobol/` lacked, the first half has a copybook and a call of the C
+//! the sorted list of the functions that `cobol/` lacked, both halves have a copybook and a call of the C
 //! `_propagate` function, and the COBOL tests run in `cobol/check.sh` (the gate runs it).
 use std::fs;
 
@@ -21,7 +21,7 @@ fn section_names(scope: &str, label: &str) -> Vec<String> {
 fn cobol_missing_list_is_sorted_and_split_in_two() {
     let scope = include_str!("../docs/uncertainty-scope.md");
     let first = section_names(scope, "First half, done in");
-    let rest = section_names(scope, "Second half, still missing");
+    let rest = section_names(scope, "Second half, done in");
     let all: Vec<String> = first.iter().chain(rest.iter()).cloned().collect();
     let mut sorted = all.clone();
     sorted.sort();
@@ -42,7 +42,10 @@ fn cobol_missing_list_is_sorted_and_split_in_two() {
 fn cobol_first_half_has_copybook_and_call() {
     let scope = include_str!("../docs/uncertainty-scope.md");
     let dispatch = include_str!("../cobol/tests/uncertain_dispatch.cob");
-    for name in section_names(scope, "First half, done in") {
+    let mut names = section_names(scope, "First half, done in");
+    names.extend(section_names(scope, "Second half, done in"));
+    assert_eq!(names.len(), 47, "every function has a -U entry");
+    for name in names {
         let book = format!(
             "cobol/copybooks/RMPU{}.cpy",
             name.replace('_', "").to_uppercase()
