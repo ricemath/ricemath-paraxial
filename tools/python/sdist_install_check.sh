@@ -35,9 +35,10 @@ cd "$work/run"
 "$py" - <<'PY'
 from pathlib import Path
 
-import pyrmathparaxial  # noqa: F401
+import pyrmathparaxial as _package
 from pyrmathparaxial import _native
 
+del _package
 library = Path(_native.LIB._name).resolve()
 module = Path(_native._module_file()).resolve()
 if library != module:

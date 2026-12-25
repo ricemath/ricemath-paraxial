@@ -32,11 +32,13 @@ def test_import_keeps_gil_off() -> None:
     """Given the GIL is off before the import, when the package loads, then it is still off."""
     if not hasattr(sys, "_is_gil_enabled"):
         return
-    probe = subprocess.run(
-        [sys.executable, "-c", GIL_PROBE],
+    probe = subprocess.run(  # Run only the fixed probe with this interpreter.
+        [sys.executable, "-"],
+        input=GIL_PROBE,
         capture_output=True,
-        text=True,
         check=True,
+        text=True,
+        timeout=20,
     )
     before, after = (int(value) for value in probe.stdout.split())
     require(before == 1 or after == 0, "the import turned the GIL on")
