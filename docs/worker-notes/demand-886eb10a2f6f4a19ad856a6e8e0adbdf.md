@@ -26,3 +26,4 @@ go mode test reads checked copy go/testdata/data/modes.tsv (module-alone step); 
 excel lacks 5 mode fns; python gate failure is from capi (other task). adding excel fns
 excel fns added+json regenerated; fixing excel docs/replay tests
 excel docs sections added; updating availability, changelog, note; then tests
+excel pass 50/50; committing; final gate to see where it stops (python needs capi task)
