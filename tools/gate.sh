@@ -536,7 +536,7 @@ need = ["Cargo.toml", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "capi/
 missing = [n for n in need if n not in names]
 if missing:
     sys.exit(f"the source package lacks {missing}")
-if any(n.startswith("pyrmathparaxial/_lib") or "/_lib/" in n for n in names):
+if any(n.startswith("pyrmathparaxial/_lib/") or "/_lib/" in n for n in names):
     sys.exit("the source package holds _lib/")
 PY_SDIST
 bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
