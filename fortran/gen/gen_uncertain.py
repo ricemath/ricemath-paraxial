@@ -226,7 +226,7 @@ def emit_module(funcs):
             for j in range(k):
                 tgt = f"{on}({j + 1})" if k > 1 else on
                 src = f"co_{on}({j + 1})" if k > 1 else f"co_{on}"
-                w(f"    call finish({src}, grad({row * n + 1}:{row * n + n}), nm, {tgt})" if True else (wrap("", ["nm"], "", ""))
+                w(f"    call finish({src}, grad({row * n + 1}:{row * n + n}), nm, {tgt})")
                 row += 1
         w(f"  end subroutine {f['name']}_u")
     w("end module ricemath_paraxial_uncertain_forms")
@@ -256,6 +256,7 @@ def emit_dispatch(funcs):
     w("    logical, intent(out) :: known")
     w("    logical, intent(in) :: bad_std")
     w("    real(c_double) :: s(40), sd")
+    w("    type(measured) :: e(40)")
     w("    integer :: i")
     w("    known = .true.")
     w("    y = 0")
@@ -268,6 +269,11 @@ def emit_dispatch(funcs):
     w("    end do")
     w("    sd = 0")
     w("    if (bad_std) sd = -1")
+    w("    e = measured(0, 0)")
+    w("    do i = 1, 40")
+    w("      e(i) = measured(s(i), 0.0_c_double)")
+    w("    end do")
+    w("    e(1) = measured(s(1), sd)")
     w("    select case (fname)")
     for f in funcs:
         w(f"    case ('{f['name']}')")
@@ -279,13 +285,13 @@ def emit_dispatch(funcs):
         for an, kind, fields in f["args"]:
             sd = "sd" if pos == 1 else "0.0_c_double"
             if kind == "scalar":
-                actual.append(f"measured(s({pos}), {sd})")
+                actual.append(f"e({pos})")
                 pos += 1
             else:
                 parts = []
                 for fl in fields:
                     sdx = "sd" if pos == 1 else "0.0_c_double"
-                    parts.append(f"measured(s({pos}), {sdx})")
+                    parts.append(f"e({pos})")
                     pos += 1
                 actual.append(f"measured_{kind}(" + ", ".join(parts) + ")")
         for i in f["ints"]:

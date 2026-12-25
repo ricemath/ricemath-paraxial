@@ -18,6 +18,7 @@ contains
     logical, intent(out) :: known
     logical, intent(in) :: bad_std
     real(c_double) :: s(40), sd
+    type(measured) :: e(40)
     integer :: i
     known = .true.
     y = 0
@@ -30,11 +31,16 @@ contains
     end do
     sd = 0
     if (bad_std) sd = -1
+    e = measured(0, 0)
+    do i = 1, 40
+      e(i) = measured(s(i), 0.0_c_double)
+    end do
+    e(1) = measured(s(1), sd)
     select case (fname)
     case ('propagation')
       block
         type(measured_result) :: out(4)
-        call propagation(measured(s(1), sd), out, status)
+        call propagation(e(1), out, status)
         y(1) = out(1)%value
         names(1) = 'a'
         y(2) = out(2)%value
@@ -48,7 +54,7 @@ contains
     case ('thin_lens')
       block
         type(measured_result) :: out(4)
-        call thin_lens(measured(s(1), sd), out, status)
+        call thin_lens(e(1), out, status)
         y(1) = out(1)%value
         names(1) = 'a'
         y(2) = out(2)%value
@@ -62,7 +68,7 @@ contains
     case ('curved_mirror')
       block
         type(measured_result) :: out(4)
-        call curved_mirror(measured(s(1), sd), out, status)
+        call curved_mirror(e(1), out, status)
         y(1) = out(1)%value
         names(1) = 'a'
         y(2) = out(2)%value
@@ -76,8 +82,7 @@ contains
     case ('curved_interface')
       block
         type(measured_result) :: out(4)
-        call curved_interface(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), out, status)
+        call curved_interface(e(1), e(2), e(3), out, status)
         y(1) = out(1)%value
         names(1) = 'a'
         y(2) = out(2)%value
@@ -91,7 +96,7 @@ contains
     case ('grin_medium')
       block
         type(measured_result) :: out(4)
-        call grin_medium(measured(s(1), sd), measured(s(2), 0.0_c_double), out, status)
+        call grin_medium(e(1), e(2), out, status)
         y(1) = out(1)%value
         names(1) = 'a'
         y(2) = out(2)%value
@@ -105,9 +110,7 @@ contains
     case ('real_transfer')
       block
         type(measured_result) :: out(2)
-        call real_transfer(measured(s(1), sd), &
-                measured_ray(measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double)), out, &
-                status)
+        call real_transfer(e(1), measured_ray(e(2), e(3)), out, status)
         y(1) = out(1)%value
         names(1) = 'height'
         y(2) = out(2)%value
@@ -117,10 +120,7 @@ contains
     case ('real_refract')
       block
         type(measured_result) :: out(2)
-        call real_refract(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), &
-                measured_ray(measured(s(4), 0.0_c_double), measured(s(5), 0.0_c_double)), out, &
-                status)
+        call real_refract(e(1), e(2), e(3), measured_ray(e(4), e(5)), out, status)
         y(1) = out(1)%value
         names(1) = 'height'
         y(2) = out(2)%value
@@ -130,8 +130,7 @@ contains
     case ('divergence_half_angle')
       block
         type(measured_result) :: out
-        call divergence_half_angle(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), out, status)
+        call divergence_half_angle(e(1), e(2), e(3), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -139,8 +138,7 @@ contains
     case ('waist_from_beam')
       block
         type(measured_result) :: out(2)
-        call waist_from_beam(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), out, status)
+        call waist_from_beam(e(1), e(2), e(3), e(4), out, status)
         y(1) = out(1)%value
         names(1) = 'radius'
         y(2) = out(2)%value
@@ -150,8 +148,7 @@ contains
     case ('rayleigh_range_m2')
       block
         type(measured_result) :: out
-        call rayleigh_range_m2(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), out, status)
+        call rayleigh_range_m2(e(1), e(2), e(3), e(4), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -159,8 +156,7 @@ contains
     case ('divergence_half_angle_m2')
       block
         type(measured_result) :: out
-        call divergence_half_angle_m2(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), out, status)
+        call divergence_half_angle_m2(e(1), e(2), e(3), e(4), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -168,8 +164,8 @@ contains
     case ('gouy_phase_hermite_gauss')
       block
         type(measured_result) :: out
-        call gouy_phase_hermite_gauss(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                int(s(3), c_int32_t), int(s(4), c_int32_t), out, status)
+        call gouy_phase_hermite_gauss(e(1), e(2), int(s(3), c_int32_t), int(s(4), c_int32_t), &
+                out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -177,8 +173,8 @@ contains
     case ('gouy_phase_laguerre_gauss')
       block
         type(measured_result) :: out
-        call gouy_phase_laguerre_gauss(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                int(s(3), c_int32_t), int(s(4), c_int32_t), out, status)
+        call gouy_phase_laguerre_gauss(e(1), e(2), int(s(3), c_int32_t), int(s(4), c_int32_t), &
+                out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -186,10 +182,8 @@ contains
     case ('waist_after_system')
       block
         type(measured_result) :: out(2)
-        call waist_after_system(measured_matrix(measured(s(1), sd), measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double)), &
-                measured_waist(measured(s(5), 0.0_c_double), measured(s(6), 0.0_c_double)), &
-                measured(s(7), 0.0_c_double), measured(s(8), 0.0_c_double), &
-                measured(s(9), 0.0_c_double), out, status)
+        call waist_after_system(measured_matrix(e(1), e(2), e(3), e(4)), &
+                measured_waist(e(5), e(6)), e(7), e(8), e(9), out, status)
         y(1) = out(1)%value
         names(1) = 'radius'
         y(2) = out(2)%value
@@ -199,9 +193,8 @@ contains
     case ('mode_matching_distances')
       block
         type(measured_result) :: out_distance_in, out_distance_out
-        call mode_matching_distances(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), &
-                measured(s(5), 0.0_c_double), out_distance_in, out_distance_out, status)
+        call mode_matching_distances(e(1), e(2), e(3), e(4), e(5), out_distance_in, &
+                out_distance_out, status)
         y(1) = out_distance_in%value
         names(1) = 'distance_in'
         y(2) = out_distance_out%value
@@ -211,8 +204,7 @@ contains
     case ('system_image')
       block
         type(measured_result) :: out(2)
-        call system_image(measured_matrix(measured(s(1), sd), measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double)), &
-                measured(s(5), 0.0_c_double), out, status)
+        call system_image(measured_matrix(e(1), e(2), e(3), e(4)), e(5), out, status)
         y(1) = out(1)%value
         names(1) = 'distance'
         y(2) = out(2)%value
@@ -222,8 +214,7 @@ contains
     case ('cardinal_points')
       block
         type(measured_result) :: out(7)
-        call cardinal_points(measured_matrix(measured(s(1), sd), measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double)), &
-                measured(s(5), 0.0_c_double), measured(s(6), 0.0_c_double), out, status)
+        call cardinal_points(measured_matrix(e(1), e(2), e(3), e(4)), e(5), e(6), out, status)
         y(1) = out(1)%value
         names(1) = 'power'
         y(2) = out(2)%value
@@ -243,9 +234,7 @@ contains
     case ('matrix_from_cardinal')
       block
         type(measured_result) :: out(4)
-        call matrix_from_cardinal(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), &
-                measured(s(5), 0.0_c_double), out, status)
+        call matrix_from_cardinal(e(1), e(2), e(3), e(4), e(5), out, status)
         y(1) = out(1)%value
         names(1) = 'a'
         y(2) = out(2)%value
@@ -259,7 +248,7 @@ contains
     case ('g_parameter')
       block
         type(measured_result) :: out
-        call g_parameter(measured(s(1), sd), measured(s(2), 0.0_c_double), out, status)
+        call g_parameter(e(1), e(2), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -267,8 +256,7 @@ contains
     case ('gouy_phase_one_pass')
       block
         type(measured_result) :: out
-        call gouy_phase_one_pass(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), out, status)
+        call gouy_phase_one_pass(e(1), e(2), e(3), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -276,8 +264,7 @@ contains
     case ('cavity_waist')
       block
         type(measured_result) :: out(2)
-        call cavity_waist(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), out, status)
+        call cavity_waist(e(1), e(2), e(3), e(4), out, status)
         y(1) = out(1)%value
         names(1) = 'radius'
         y(2) = out(2)%value
@@ -287,9 +274,7 @@ contains
     case ('mirror_spot_radii')
       block
         type(measured_result) :: out_mirror_1, out_mirror_2
-        call mirror_spot_radii(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), out_mirror_1, &
-                out_mirror_2, status)
+        call mirror_spot_radii(e(1), e(2), e(3), e(4), out_mirror_1, out_mirror_2, status)
         y(1) = out_mirror_1%value
         names(1) = 'mirror_1'
         y(2) = out_mirror_2%value
@@ -299,9 +284,7 @@ contains
     case ('thick_lens_matrix')
       block
         type(measured_result) :: out(4)
-        call thick_lens_matrix(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), &
-                measured(s(5), 0.0_c_double), out, status)
+        call thick_lens_matrix(e(1), e(2), e(3), e(4), e(5), out, status)
         y(1) = out(1)%value
         names(1) = 'a'
         y(2) = out(2)%value
@@ -315,9 +298,7 @@ contains
     case ('thick_lens_focal_length')
       block
         type(measured_result) :: out
-        call thick_lens_focal_length(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), &
-                measured(s(5), 0.0_c_double), out, status)
+        call thick_lens_focal_length(e(1), e(2), e(3), e(4), e(5), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -325,7 +306,7 @@ contains
     case ('thin_lens_image')
       block
         type(measured_result) :: out(2)
-        call thin_lens_image(measured(s(1), sd), measured(s(2), 0.0_c_double), out, status)
+        call thin_lens_image(e(1), e(2), out, status)
         y(1) = out(1)%value
         names(1) = 'distance'
         y(2) = out(2)%value
@@ -335,8 +316,7 @@ contains
     case ('abbe_number')
       block
         type(measured_result) :: out
-        call abbe_number(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), out, status)
+        call abbe_number(e(1), e(2), e(3), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -344,8 +324,7 @@ contains
     case ('partial_dispersion')
       block
         type(measured_result) :: out
-        call partial_dispersion(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), out, status)
+        call partial_dispersion(e(1), e(2), e(3), e(4), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -353,7 +332,7 @@ contains
     case ('axial_colour')
       block
         type(measured_result) :: out
-        call axial_colour(measured(s(1), sd), measured(s(2), 0.0_c_double), out, status)
+        call axial_colour(e(1), e(2), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -361,8 +340,7 @@ contains
     case ('achromat_powers')
       block
         type(measured_result) :: out_power_1, out_power_2
-        call achromat_powers(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), out_power_1, out_power_2, status)
+        call achromat_powers(e(1), e(2), e(3), out_power_1, out_power_2, status)
         y(1) = out_power_1%value
         names(1) = 'power_1'
         y(2) = out_power_2%value
@@ -372,9 +350,7 @@ contains
     case ('secondary_spectrum')
       block
         type(measured_result) :: out
-        call secondary_spectrum(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), &
-                measured(s(5), 0.0_c_double), out, status)
+        call secondary_spectrum(e(1), e(2), e(3), e(4), e(5), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -382,11 +358,8 @@ contains
     case ('surface_seidel')
       block
         type(measured_result) :: out(5)
-        call surface_seidel(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), &
-                measured_ray(measured(s(4), 0.0_c_double), measured(s(5), 0.0_c_double)), &
-                measured_ray(measured(s(6), 0.0_c_double), measured(s(7), 0.0_c_double)), out, &
-                status)
+        call surface_seidel(e(1), e(2), e(3), measured_ray(e(4), e(5)), &
+                measured_ray(e(6), e(7)), out, status)
         y(1) = out(1)%value
         names(1) = 'spherical'
         y(2) = out(2)%value
@@ -402,8 +375,7 @@ contains
     case ('stop_shift_seidel')
       block
         type(measured_result) :: out(5)
-        call stop_shift_seidel(measured_sums(measured(s(1), sd), measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), measured(s(5), 0.0_c_double)), &
-                measured(s(6), 0.0_c_double), out, status)
+        call stop_shift_seidel(measured_sums(e(1), e(2), e(3), e(4), e(5)), e(6), out, status)
         y(1) = out(1)%value
         names(1) = 'spherical'
         y(2) = out(2)%value
@@ -419,9 +391,7 @@ contains
     case ('thin_lens_seidel')
       block
         type(measured_result) :: out(5)
-        call thin_lens_seidel(measured(s(1), sd), measured(s(2), 0.0_c_double), &
-                measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double), &
-                measured(s(5), 0.0_c_double), measured(s(6), 0.0_c_double), out, status)
+        call thin_lens_seidel(e(1), e(2), e(3), e(4), e(5), e(6), out, status)
         y(1) = out(1)%value
         names(1) = 'spherical'
         y(2) = out(2)%value
@@ -437,7 +407,7 @@ contains
     case ('best_form_shape')
       block
         type(measured_result) :: out
-        call best_form_shape(measured(s(1), sd), measured(s(2), 0.0_c_double), out, status)
+        call best_form_shape(e(1), e(2), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -445,9 +415,8 @@ contains
     case ('compose')
       block
         type(measured_result) :: out(4)
-        call compose(measured_matrix(measured(s(1), sd), measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double)), &
-                measured_matrix(measured(s(5), 0.0_c_double), measured(s(6), 0.0_c_double), measured(s(7), 0.0_c_double), measured(s(8), 0.0_c_double)), &
-                out, status)
+        call compose(measured_matrix(e(1), e(2), e(3), e(4)), &
+                measured_matrix(e(5), e(6), e(7), e(8)), out, status)
         y(1) = out(1)%value
         names(1) = 'a'
         y(2) = out(2)%value
@@ -461,8 +430,7 @@ contains
     case ('trace_ray')
       block
         type(measured_result) :: out(2)
-        call trace_ray(measured_matrix(measured(s(1), sd), measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double)), &
-                measured_ray(measured(s(5), 0.0_c_double), measured(s(6), 0.0_c_double)), out, &
+        call trace_ray(measured_matrix(e(1), e(2), e(3), e(4)), measured_ray(e(5), e(6)), out, &
                 status)
         y(1) = out(1)%value
         names(1) = 'height'
@@ -473,8 +441,7 @@ contains
     case ('determinant')
       block
         type(measured_result) :: out
-        call determinant(measured_matrix(measured(s(1), sd), measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double)), &
-                out, status)
+        call determinant(measured_matrix(e(1), e(2), e(3), e(4)), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -482,8 +449,8 @@ contains
     case ('matrix_power')
       block
         type(measured_result) :: out(4)
-        call matrix_power(measured_matrix(measured(s(1), sd), measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double)), &
-                int(s(5), c_int32_t), out, status)
+        call matrix_power(measured_matrix(e(1), e(2), e(3), e(4)), int(s(5), c_int32_t), out, &
+                status)
         y(1) = out(1)%value
         names(1) = 'a'
         y(2) = out(2)%value
@@ -497,8 +464,7 @@ contains
     case ('transform_q')
       block
         type(measured_result) :: out(2)
-        call transform_q(measured_matrix(measured(s(1), sd), measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double)), &
-                measured_complex(measured(s(5), 0.0_c_double), measured(s(6), 0.0_c_double)), &
+        call transform_q(measured_matrix(e(1), e(2), e(3), e(4)), measured_complex(e(5), e(6)), &
                 out, status)
         y(1) = out(1)%value
         names(1) = 're'
@@ -509,9 +475,8 @@ contains
     case ('mode_overlap')
       block
         type(measured_result) :: out
-        call mode_overlap(measured_complex(measured(s(1), sd), measured(s(2), 0.0_c_double)), &
-                measured_complex(measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double)), &
-                out, status)
+        call mode_overlap(measured_complex(e(1), e(2)), measured_complex(e(3), e(4)), out, &
+                status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -519,8 +484,7 @@ contains
     case ('round_trip_q')
       block
         type(measured_result) :: out(2)
-        call round_trip_q(measured_matrix(measured(s(1), sd), measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double)), &
-                out, status)
+        call round_trip_q(measured_matrix(e(1), e(2), e(3), e(4)), out, status)
         y(1) = out(1)%value
         names(1) = 're'
         y(2) = out(2)%value
@@ -530,8 +494,7 @@ contains
     case ('round_trip_gouy')
       block
         type(measured_result) :: out
-        call round_trip_gouy(measured_matrix(measured(s(1), sd), measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double)), &
-                out, status)
+        call round_trip_gouy(measured_matrix(e(1), e(2), e(3), e(4)), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1
@@ -539,8 +502,7 @@ contains
     case ('round_trip_stability')
       block
         type(measured_result) :: out
-        call round_trip_stability(measured_matrix(measured(s(1), sd), measured(s(2), 0.0_c_double), measured(s(3), 0.0_c_double), measured(s(4), 0.0_c_double)), &
-                out, status)
+        call round_trip_stability(measured_matrix(e(1), e(2), e(3), e(4)), out, status)
         y(1) = out%value
         names(1) = 'value'
         ny = 1

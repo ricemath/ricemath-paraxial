@@ -682,7 +682,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(4)
-    real(c_double) :: grad(4)
+    real(c_double) :: grad(4), xv(1), xs(1)
+    character(len=8) :: nm(1)
     real(c_double), target :: flat(1)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -693,12 +694,15 @@ contains
       status = 1
       return
     end if
-    status = c_propagation_propagate([distance%value], [distance%std_dev], cp, co_out, grad, dp)
+    xv = [distance%value]
+    xs = [distance%std_dev]
+    nm = [character(len=8) :: 'distance']
+    status = c_propagation_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:1),['distance'], out(1))
-    call finish(co_out(2), grad(2:2),['distance'], out(2))
-    call finish(co_out(3), grad(3:3),['distance'], out(3))
-    call finish(co_out(4), grad(4:4),['distance'], out(4))
+    call finish(co_out(1), grad(1:1), nm, out(1))
+    call finish(co_out(2), grad(2:2), nm, out(2))
+    call finish(co_out(3), grad(3:3), nm, out(3))
+    call finish(co_out(4), grad(4:4), nm, out(4))
   end subroutine propagation_u
 
   subroutine thin_lens_u(focal_length, out, status, detail, corr)
@@ -708,7 +712,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(4)
-    real(c_double) :: grad(4)
+    real(c_double) :: grad(4), xv(1), xs(1)
+    character(len=12) :: nm(1)
     real(c_double), target :: flat(1)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -719,13 +724,15 @@ contains
       status = 1
       return
     end if
-    status = c_thin_lens_propagate([focal_length%value], [focal_length%std_dev], cp, co_out, &
-            grad, dp)
+    xv = [focal_length%value]
+    xs = [focal_length%std_dev]
+    nm = [character(len=12) :: 'focal_length']
+    status = c_thin_lens_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:1),['focal_length'], out(1))
-    call finish(co_out(2), grad(2:2),['focal_length'], out(2))
-    call finish(co_out(3), grad(3:3),['focal_length'], out(3))
-    call finish(co_out(4), grad(4:4),['focal_length'], out(4))
+    call finish(co_out(1), grad(1:1), nm, out(1))
+    call finish(co_out(2), grad(2:2), nm, out(2))
+    call finish(co_out(3), grad(3:3), nm, out(3))
+    call finish(co_out(4), grad(4:4), nm, out(4))
   end subroutine thin_lens_u
 
   subroutine curved_mirror_u(curvature, out, status, detail, corr)
@@ -735,7 +742,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(4)
-    real(c_double) :: grad(4)
+    real(c_double) :: grad(4), xv(1), xs(1)
+    character(len=9) :: nm(1)
     real(c_double), target :: flat(1)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -746,13 +754,15 @@ contains
       status = 1
       return
     end if
-    status = c_curved_mirror_propagate([curvature%value], [curvature%std_dev], cp, co_out, &
-            grad, dp)
+    xv = [curvature%value]
+    xs = [curvature%std_dev]
+    nm = [character(len=9) :: 'curvature']
+    status = c_curved_mirror_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:1),['curvature'], out(1))
-    call finish(co_out(2), grad(2:2),['curvature'], out(2))
-    call finish(co_out(3), grad(3:3),['curvature'], out(3))
-    call finish(co_out(4), grad(4:4),['curvature'], out(4))
+    call finish(co_out(1), grad(1:1), nm, out(1))
+    call finish(co_out(2), grad(2:2), nm, out(2))
+    call finish(co_out(3), grad(3:3), nm, out(3))
+    call finish(co_out(4), grad(4:4), nm, out(4))
   end subroutine curved_mirror_u
 
   subroutine curved_interface_u(curvature, index_before, index_after, out, status, detail, corr)
@@ -764,7 +774,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(4)
-    real(c_double) :: grad(12)
+    real(c_double) :: grad(12), xv(3), xs(3)
+    character(len=12) :: nm(3)
     real(c_double), target :: flat(9)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -775,14 +786,15 @@ contains
       status = 1
       return
     end if
-    status = c_curved_interface_propagate([curvature%value, index_before%value, index_after%value], &
-            [curvature%std_dev, index_before%std_dev, index_after%std_dev], cp, co_out, grad, &
-            dp)
+    xv = [curvature%value, index_before%value, index_after%value]
+    xs = [curvature%std_dev, index_before%std_dev, index_after%std_dev]
+    nm = [character(len=12) :: 'curvature', 'index_before', 'index_after']
+    status = c_curved_interface_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:3),['curvature   ', 'index_before', 'index_after '], out(1))
-    call finish(co_out(2), grad(4:6),['curvature   ', 'index_before', 'index_after '], out(2))
-    call finish(co_out(3), grad(7:9),['curvature   ', 'index_before', 'index_after '], out(3))
-    call finish(co_out(4), grad(10:12),['curvature   ', 'index_before', 'index_after '], out(4))
+    call finish(co_out(1), grad(1:3), nm, out(1))
+    call finish(co_out(2), grad(4:6), nm, out(2))
+    call finish(co_out(3), grad(7:9), nm, out(3))
+    call finish(co_out(4), grad(10:12), nm, out(4))
   end subroutine curved_interface_u
 
   subroutine grin_medium_u(length, gradient, out, status, detail, corr)
@@ -793,7 +805,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(4)
-    real(c_double) :: grad(8)
+    real(c_double) :: grad(8), xv(2), xs(2)
+    character(len=8) :: nm(2)
     real(c_double), target :: flat(4)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -804,13 +817,15 @@ contains
       status = 1
       return
     end if
-    status = c_grin_medium_propagate([length%value, gradient%value], &
-            [length%std_dev, gradient%std_dev], cp, co_out, grad, dp)
+    xv = [length%value, gradient%value]
+    xs = [length%std_dev, gradient%std_dev]
+    nm = [character(len=8) :: 'length', 'gradient']
+    status = c_grin_medium_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:2),['length  ', 'gradient'], out(1))
-    call finish(co_out(2), grad(3:4),['length  ', 'gradient'], out(2))
-    call finish(co_out(3), grad(5:6),['length  ', 'gradient'], out(3))
-    call finish(co_out(4), grad(7:8),['length  ', 'gradient'], out(4))
+    call finish(co_out(1), grad(1:2), nm, out(1))
+    call finish(co_out(2), grad(3:4), nm, out(2))
+    call finish(co_out(3), grad(5:6), nm, out(3))
+    call finish(co_out(4), grad(7:8), nm, out(4))
   end subroutine grin_medium_u
 
   subroutine real_transfer_u(distance, ray, out, status, detail, corr)
@@ -821,7 +836,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(2)
-    real(c_double) :: grad(6)
+    real(c_double) :: grad(6), xv(3), xs(3)
+    character(len=8) :: nm(3)
     real(c_double), target :: flat(9)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -832,11 +848,13 @@ contains
       status = 1
       return
     end if
-    status = c_real_transfer_propagate([distance%value, ray%height%value, ray%slope%value], &
-            [distance%std_dev, ray%height%std_dev, ray%slope%std_dev], cp, co_out, grad, dp)
+    xv = [distance%value, ray%height%value, ray%slope%value]
+    xs = [distance%std_dev, ray%height%std_dev, ray%slope%std_dev]
+    nm = [character(len=8) :: 'distance', 'height', 'slope']
+    status = c_real_transfer_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:3),['distance', 'height  ', 'slope   '], out(1))
-    call finish(co_out(2), grad(4:6),['distance', 'height  ', 'slope   '], out(2))
+    call finish(co_out(1), grad(1:3), nm, out(1))
+    call finish(co_out(2), grad(4:6), nm, out(2))
   end subroutine real_transfer_u
 
   subroutine real_refract_u(curvature, index_before, index_after, ray, out, status, detail, &
@@ -850,7 +868,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(2)
-    real(c_double) :: grad(10)
+    real(c_double) :: grad(10), xv(5), xs(5)
+    character(len=12) :: nm(5)
     real(c_double), target :: flat(25)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -861,12 +880,15 @@ contains
       status = 1
       return
     end if
-    status = c_real_refract_propagate([curvature%value, index_before%value, index_after%value, ray%height%value, ray%slope%value], &
-            [curvature%std_dev, index_before%std_dev, index_after%std_dev, ray%height%std_dev, ray%slope%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [curvature%value, index_before%value, index_after%value, ray%height%value, &
+            ray%slope%value]
+    xs = [curvature%std_dev, index_before%std_dev, index_after%std_dev, ray%height%std_dev, &
+            ray%slope%std_dev]
+    nm = [character(len=12) :: 'curvature', 'index_before', 'index_after', 'height', 'slope']
+    status = c_real_refract_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:5),['curvature   ', 'index_before', 'index_after ', 'height      ', 'slope       '], out(1))
-    call finish(co_out(2), grad(6:10),['curvature   ', 'index_before', 'index_after ', 'height      ', 'slope       '], out(2))
+    call finish(co_out(1), grad(1:5), nm, out(1))
+    call finish(co_out(2), grad(6:10), nm, out(2))
   end subroutine real_refract_u
 
   subroutine divergence_half_angle_u(waist_radius, wavelength, index, out, status, detail, corr)
@@ -878,7 +900,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(3)
+    real(c_double) :: grad(3), xv(3), xs(3)
+    character(len=12) :: nm(3)
     real(c_double), target :: flat(9)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -889,10 +912,12 @@ contains
       status = 1
       return
     end if
-    status = c_divergence_half_angle_propagate([waist_radius%value, wavelength%value, index%value], &
-            [waist_radius%std_dev, wavelength%std_dev, index%std_dev], cp, co_out, grad, dp)
+    xv = [waist_radius%value, wavelength%value, index%value]
+    xs = [waist_radius%std_dev, wavelength%std_dev, index%std_dev]
+    nm = [character(len=12) :: 'waist_radius', 'wavelength', 'index']
+    status = c_divergence_half_angle_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:3),['waist_radius', 'wavelength  ', 'index       '], out)
+    call finish(co_out, grad(1:3), nm, out)
   end subroutine divergence_half_angle_u
 
   subroutine waist_from_beam_u(beam_radius, curvature, wavelength, index, out, status, detail, &
@@ -906,7 +931,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(2)
-    real(c_double) :: grad(8)
+    real(c_double) :: grad(8), xv(4), xs(4)
+    character(len=11) :: nm(4)
     real(c_double), target :: flat(16)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -917,12 +943,13 @@ contains
       status = 1
       return
     end if
-    status = c_waist_from_beam_propagate([beam_radius%value, curvature%value, wavelength%value, index%value], &
-            [beam_radius%std_dev, curvature%std_dev, wavelength%std_dev, index%std_dev], cp, &
-            co_out, grad, dp)
+    xv = [beam_radius%value, curvature%value, wavelength%value, index%value]
+    xs = [beam_radius%std_dev, curvature%std_dev, wavelength%std_dev, index%std_dev]
+    nm = [character(len=11) :: 'beam_radius', 'curvature', 'wavelength', 'index']
+    status = c_waist_from_beam_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:4),['beam_radius', 'curvature  ', 'wavelength ', 'index      '], out(1))
-    call finish(co_out(2), grad(5:8),['beam_radius', 'curvature  ', 'wavelength ', 'index      '], out(2))
+    call finish(co_out(1), grad(1:4), nm, out(1))
+    call finish(co_out(2), grad(5:8), nm, out(2))
   end subroutine waist_from_beam_u
 
   subroutine rayleigh_range_m2_u(waist_radius, wavelength, index, m2, out, status, detail, corr)
@@ -935,7 +962,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(4)
+    real(c_double) :: grad(4), xv(4), xs(4)
+    character(len=12) :: nm(4)
     real(c_double), target :: flat(16)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -946,11 +974,12 @@ contains
       status = 1
       return
     end if
-    status = c_rayleigh_range_m2_propagate([waist_radius%value, wavelength%value, index%value, m2%value], &
-            [waist_radius%std_dev, wavelength%std_dev, index%std_dev, m2%std_dev], cp, co_out, &
-            grad, dp)
+    xv = [waist_radius%value, wavelength%value, index%value, m2%value]
+    xs = [waist_radius%std_dev, wavelength%std_dev, index%std_dev, m2%std_dev]
+    nm = [character(len=12) :: 'waist_radius', 'wavelength', 'index', 'm2']
+    status = c_rayleigh_range_m2_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:4),['waist_radius', 'wavelength  ', 'index       ', 'm2          '], out)
+    call finish(co_out, grad(1:4), nm, out)
   end subroutine rayleigh_range_m2_u
 
   subroutine divergence_half_angle_m2_u(waist_radius, wavelength, index, m2, out, status, &
@@ -964,7 +993,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(4)
+    real(c_double) :: grad(4), xv(4), xs(4)
+    character(len=12) :: nm(4)
     real(c_double), target :: flat(16)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -975,11 +1005,12 @@ contains
       status = 1
       return
     end if
-    status = c_divergence_half_angle_m2_propagate([waist_radius%value, wavelength%value, index%value, m2%value], &
-            [waist_radius%std_dev, wavelength%std_dev, index%std_dev, m2%std_dev], cp, co_out, &
-            grad, dp)
+    xv = [waist_radius%value, wavelength%value, index%value, m2%value]
+    xs = [waist_radius%std_dev, wavelength%std_dev, index%std_dev, m2%std_dev]
+    nm = [character(len=12) :: 'waist_radius', 'wavelength', 'index', 'm2']
+    status = c_divergence_half_angle_m2_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:4),['waist_radius', 'wavelength  ', 'index       ', 'm2          '], out)
+    call finish(co_out, grad(1:4), nm, out)
   end subroutine divergence_half_angle_m2_u
 
   subroutine gouy_phase_hermite_gauss_u(rayleigh_range, z, m, n, out, status, detail, corr)
@@ -992,7 +1023,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(2)
+    real(c_double) :: grad(2), xv(2), xs(2)
+    character(len=14) :: nm(2)
     real(c_double), target :: flat(4)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1003,10 +1035,12 @@ contains
       status = 1
       return
     end if
-    status = c_gouy_phase_hermite_gauss_propagate([rayleigh_range%value, z%value], &
-            [rayleigh_range%std_dev, z%std_dev], cp, m, n, co_out, grad, dp)
+    xv = [rayleigh_range%value, z%value]
+    xs = [rayleigh_range%std_dev, z%std_dev]
+    nm = [character(len=14) :: 'rayleigh_range', 'z']
+    status = c_gouy_phase_hermite_gauss_propagate(xv, xs, cp, m, n, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:2),['rayleigh_range', 'z             '], out)
+    call finish(co_out, grad(1:2), nm, out)
   end subroutine gouy_phase_hermite_gauss_u
 
   subroutine gouy_phase_laguerre_gauss_u(rayleigh_range, z, p, l, out, status, detail, corr)
@@ -1019,7 +1053,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(2)
+    real(c_double) :: grad(2), xv(2), xs(2)
+    character(len=14) :: nm(2)
     real(c_double), target :: flat(4)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1030,10 +1065,12 @@ contains
       status = 1
       return
     end if
-    status = c_gouy_phase_laguerre_gauss_propagate([rayleigh_range%value, z%value], &
-            [rayleigh_range%std_dev, z%std_dev], cp, p, l, co_out, grad, dp)
+    xv = [rayleigh_range%value, z%value]
+    xs = [rayleigh_range%std_dev, z%std_dev]
+    nm = [character(len=14) :: 'rayleigh_range', 'z']
+    status = c_gouy_phase_laguerre_gauss_propagate(xv, xs, cp, p, l, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:2),['rayleigh_range', 'z             '], out)
+    call finish(co_out, grad(1:2), nm, out)
   end subroutine gouy_phase_laguerre_gauss_u
 
   subroutine waist_after_system_u(m, waist, wavelength, index_in, index_out, out, status, &
@@ -1048,7 +1085,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(2)
-    real(c_double) :: grad(18)
+    real(c_double) :: grad(18), xv(9), xs(9)
+    character(len=14) :: nm(9)
     real(c_double), target :: flat(81)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1059,12 +1097,16 @@ contains
       status = 1
       return
     end if
-    status = c_waist_after_system_propagate([m%a%value, m%b%value, m%c%value, m%d%value, waist%radius%value, waist%position%value, wavelength%value, index_in%value, index_out%value], &
-            [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev, waist%radius%std_dev, waist%position%std_dev, wavelength%std_dev, index_in%std_dev, index_out%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [m%a%value, m%b%value, m%c%value, m%d%value, waist%radius%value, waist%position%value, &
+            wavelength%value, index_in%value, index_out%value]
+    xs = [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev, waist%radius%std_dev, &
+            waist%position%std_dev, wavelength%std_dev, index_in%std_dev, index_out%std_dev]
+    nm = [character(len=14) :: 'm.a', 'm.b', 'm.c', 'm.d', 'waist_radius', 'waist_position', &
+            'wavelength', 'index_in', 'index_out']
+    status = c_waist_after_system_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:9),['m.a           ', 'm.b           ', 'm.c           ', 'm.d           ', 'waist_radius  ', 'waist_position', 'wavelength    ', 'index_in      ', 'index_out     '], out(1))
-    call finish(co_out(2), grad(10:18),['m.a           ', 'm.b           ', 'm.c           ', 'm.d           ', 'waist_radius  ', 'waist_position', 'wavelength    ', 'index_in      ', 'index_out     '], out(2))
+    call finish(co_out(1), grad(1:9), nm, out(1))
+    call finish(co_out(2), grad(10:18), nm, out(2))
   end subroutine waist_after_system_u
 
   subroutine mode_matching_distances_u(waist_in, waist_out, focal_length, wavelength, index, &
@@ -1080,7 +1122,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out_distance_in, co_out_distance_out
-    real(c_double) :: grad(10)
+    real(c_double) :: grad(10), xv(5), xs(5)
+    character(len=12) :: nm(5)
     real(c_double), target :: flat(25)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1091,12 +1134,15 @@ contains
       status = 1
       return
     end if
-    status = c_mode_matching_distances_propagate([waist_in%value, waist_out%value, focal_length%value, wavelength%value, index%value], &
-            [waist_in%std_dev, waist_out%std_dev, focal_length%std_dev, wavelength%std_dev, index%std_dev], &
-            cp, co_out_distance_in, co_out_distance_out, grad, dp)
+    xv = [waist_in%value, waist_out%value, focal_length%value, wavelength%value, index%value]
+    xs = [waist_in%std_dev, waist_out%std_dev, focal_length%std_dev, wavelength%std_dev, &
+            index%std_dev]
+    nm = [character(len=12) :: 'waist_in', 'waist_out', 'focal_length', 'wavelength', 'index']
+    status = c_mode_matching_distances_propagate(xv, xs, cp, co_out_distance_in, &
+            co_out_distance_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out_distance_in, grad(1:5),['waist_in    ', 'waist_out   ', 'focal_length', 'wavelength  ', 'index       '], out_distance_in)
-    call finish(co_out_distance_out, grad(6:10),['waist_in    ', 'waist_out   ', 'focal_length', 'wavelength  ', 'index       '], out_distance_out)
+    call finish(co_out_distance_in, grad(1:5), nm, out_distance_in)
+    call finish(co_out_distance_out, grad(6:10), nm, out_distance_out)
   end subroutine mode_matching_distances_u
 
   subroutine system_image_u(m, object_distance, out, status, detail, corr)
@@ -1107,7 +1153,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(2)
-    real(c_double) :: grad(10)
+    real(c_double) :: grad(10), xv(5), xs(5)
+    character(len=15) :: nm(5)
     real(c_double), target :: flat(25)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1118,12 +1165,13 @@ contains
       status = 1
       return
     end if
-    status = c_system_image_propagate([m%a%value, m%b%value, m%c%value, m%d%value, object_distance%value], &
-            [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev, object_distance%std_dev], cp, &
-            co_out, grad, dp)
+    xv = [m%a%value, m%b%value, m%c%value, m%d%value, object_distance%value]
+    xs = [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev, object_distance%std_dev]
+    nm = [character(len=15) :: 'm.a', 'm.b', 'm.c', 'm.d', 'object_distance']
+    status = c_system_image_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:5),['m.a            ', 'm.b            ', 'm.c            ', 'm.d            ', 'object_distance'], out(1))
-    call finish(co_out(2), grad(6:10),['m.a            ', 'm.b            ', 'm.c            ', 'm.d            ', 'object_distance'], out(2))
+    call finish(co_out(1), grad(1:5), nm, out(1))
+    call finish(co_out(2), grad(6:10), nm, out(2))
   end subroutine system_image_u
 
   subroutine cardinal_points_u(m, index_in, index_out, out, status, detail, corr)
@@ -1135,7 +1183,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(7)
-    real(c_double) :: grad(42)
+    real(c_double) :: grad(42), xv(6), xs(6)
+    character(len=9) :: nm(6)
     real(c_double), target :: flat(36)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1146,17 +1195,19 @@ contains
       status = 1
       return
     end if
-    status = c_cardinal_points_propagate([m%a%value, m%b%value, m%c%value, m%d%value, index_in%value, index_out%value], &
-            [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev, index_in%std_dev, index_out%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [m%a%value, m%b%value, m%c%value, m%d%value, index_in%value, index_out%value]
+    xs = [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev, index_in%std_dev, &
+            index_out%std_dev]
+    nm = [character(len=9) :: 'm.a', 'm.b', 'm.c', 'm.d', 'index_in', 'index_out']
+    status = c_cardinal_points_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:6),['m.a      ', 'm.b      ', 'm.c      ', 'm.d      ', 'index_in ', 'index_out'], out(1))
-    call finish(co_out(2), grad(7:12),['m.a      ', 'm.b      ', 'm.c      ', 'm.d      ', 'index_in ', 'index_out'], out(2))
-    call finish(co_out(3), grad(13:18),['m.a      ', 'm.b      ', 'm.c      ', 'm.d      ', 'index_in ', 'index_out'], out(3))
-    call finish(co_out(4), grad(19:24),['m.a      ', 'm.b      ', 'm.c      ', 'm.d      ', 'index_in ', 'index_out'], out(4))
-    call finish(co_out(5), grad(25:30),['m.a      ', 'm.b      ', 'm.c      ', 'm.d      ', 'index_in ', 'index_out'], out(5))
-    call finish(co_out(6), grad(31:36),['m.a      ', 'm.b      ', 'm.c      ', 'm.d      ', 'index_in ', 'index_out'], out(6))
-    call finish(co_out(7), grad(37:42),['m.a      ', 'm.b      ', 'm.c      ', 'm.d      ', 'index_in ', 'index_out'], out(7))
+    call finish(co_out(1), grad(1:6), nm, out(1))
+    call finish(co_out(2), grad(7:12), nm, out(2))
+    call finish(co_out(3), grad(13:18), nm, out(3))
+    call finish(co_out(4), grad(19:24), nm, out(4))
+    call finish(co_out(5), grad(25:30), nm, out(5))
+    call finish(co_out(6), grad(31:36), nm, out(6))
+    call finish(co_out(7), grad(37:42), nm, out(7))
   end subroutine cardinal_points_u
 
   subroutine matrix_from_cardinal_u(power, front_principal_point, back_principal_point, &
@@ -1171,7 +1222,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(4)
-    real(c_double) :: grad(20)
+    real(c_double) :: grad(20), xv(5), xs(5)
+    character(len=21) :: nm(5)
     real(c_double), target :: flat(25)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1182,14 +1234,18 @@ contains
       status = 1
       return
     end if
-    status = c_matrix_from_cardinal_propagate([power%value, front_principal_point%value, back_principal_point%value, index_in%value, index_out%value], &
-            [power%std_dev, front_principal_point%std_dev, back_principal_point%std_dev, index_in%std_dev, index_out%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [power%value, front_principal_point%value, back_principal_point%value, index_in%value, &
+            index_out%value]
+    xs = [power%std_dev, front_principal_point%std_dev, back_principal_point%std_dev, &
+            index_in%std_dev, index_out%std_dev]
+    nm = [character(len=21) :: 'power', 'front_principal_point', 'back_principal_point', &
+            'index_in', 'index_out']
+    status = c_matrix_from_cardinal_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:5),['power                ', 'front_principal_point', 'back_principal_point ', 'index_in             ', 'index_out            '], out(1))
-    call finish(co_out(2), grad(6:10),['power                ', 'front_principal_point', 'back_principal_point ', 'index_in             ', 'index_out            '], out(2))
-    call finish(co_out(3), grad(11:15),['power                ', 'front_principal_point', 'back_principal_point ', 'index_in             ', 'index_out            '], out(3))
-    call finish(co_out(4), grad(16:20),['power                ', 'front_principal_point', 'back_principal_point ', 'index_in             ', 'index_out            '], out(4))
+    call finish(co_out(1), grad(1:5), nm, out(1))
+    call finish(co_out(2), grad(6:10), nm, out(2))
+    call finish(co_out(3), grad(11:15), nm, out(3))
+    call finish(co_out(4), grad(16:20), nm, out(4))
   end subroutine matrix_from_cardinal_u
 
   subroutine g_parameter_u(length, curvature, out, status, detail, corr)
@@ -1200,7 +1256,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(2)
+    real(c_double) :: grad(2), xv(2), xs(2)
+    character(len=9) :: nm(2)
     real(c_double), target :: flat(4)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1211,10 +1268,12 @@ contains
       status = 1
       return
     end if
-    status = c_g_parameter_propagate([length%value, curvature%value], &
-            [length%std_dev, curvature%std_dev], cp, co_out, grad, dp)
+    xv = [length%value, curvature%value]
+    xs = [length%std_dev, curvature%std_dev]
+    nm = [character(len=9) :: 'length', 'curvature']
+    status = c_g_parameter_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:2),['length   ', 'curvature'], out)
+    call finish(co_out, grad(1:2), nm, out)
   end subroutine g_parameter_u
 
   subroutine gouy_phase_one_pass_u(length, curvature_1, curvature_2, out, status, detail, corr)
@@ -1226,7 +1285,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(3)
+    real(c_double) :: grad(3), xv(3), xs(3)
+    character(len=11) :: nm(3)
     real(c_double), target :: flat(9)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1237,10 +1297,12 @@ contains
       status = 1
       return
     end if
-    status = c_gouy_phase_one_pass_propagate([length%value, curvature_1%value, curvature_2%value], &
-            [length%std_dev, curvature_1%std_dev, curvature_2%std_dev], cp, co_out, grad, dp)
+    xv = [length%value, curvature_1%value, curvature_2%value]
+    xs = [length%std_dev, curvature_1%std_dev, curvature_2%std_dev]
+    nm = [character(len=11) :: 'length', 'curvature_1', 'curvature_2']
+    status = c_gouy_phase_one_pass_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:3),['length     ', 'curvature_1', 'curvature_2'], out)
+    call finish(co_out, grad(1:3), nm, out)
   end subroutine gouy_phase_one_pass_u
 
   subroutine cavity_waist_u(length, curvature_1, curvature_2, wavelength, out, status, detail, &
@@ -1254,7 +1316,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(2)
-    real(c_double) :: grad(8)
+    real(c_double) :: grad(8), xv(4), xs(4)
+    character(len=11) :: nm(4)
     real(c_double), target :: flat(16)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1265,12 +1328,13 @@ contains
       status = 1
       return
     end if
-    status = c_cavity_waist_propagate([length%value, curvature_1%value, curvature_2%value, wavelength%value], &
-            [length%std_dev, curvature_1%std_dev, curvature_2%std_dev, wavelength%std_dev], cp, &
-            co_out, grad, dp)
+    xv = [length%value, curvature_1%value, curvature_2%value, wavelength%value]
+    xs = [length%std_dev, curvature_1%std_dev, curvature_2%std_dev, wavelength%std_dev]
+    nm = [character(len=11) :: 'length', 'curvature_1', 'curvature_2', 'wavelength']
+    status = c_cavity_waist_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:4),['length     ', 'curvature_1', 'curvature_2', 'wavelength '], out(1))
-    call finish(co_out(2), grad(5:8),['length     ', 'curvature_1', 'curvature_2', 'wavelength '], out(2))
+    call finish(co_out(1), grad(1:4), nm, out(1))
+    call finish(co_out(2), grad(5:8), nm, out(2))
   end subroutine cavity_waist_u
 
   subroutine mirror_spot_radii_u(length, curvature_1, curvature_2, wavelength, out_mirror_1, &
@@ -1285,7 +1349,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out_mirror_1, co_out_mirror_2
-    real(c_double) :: grad(8)
+    real(c_double) :: grad(8), xv(4), xs(4)
+    character(len=11) :: nm(4)
     real(c_double), target :: flat(16)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1296,12 +1361,14 @@ contains
       status = 1
       return
     end if
-    status = c_mirror_spot_radii_propagate([length%value, curvature_1%value, curvature_2%value, wavelength%value], &
-            [length%std_dev, curvature_1%std_dev, curvature_2%std_dev, wavelength%std_dev], cp, &
-            co_out_mirror_1, co_out_mirror_2, grad, dp)
+    xv = [length%value, curvature_1%value, curvature_2%value, wavelength%value]
+    xs = [length%std_dev, curvature_1%std_dev, curvature_2%std_dev, wavelength%std_dev]
+    nm = [character(len=11) :: 'length', 'curvature_1', 'curvature_2', 'wavelength']
+    status = c_mirror_spot_radii_propagate(xv, xs, cp, co_out_mirror_1, co_out_mirror_2, grad, &
+            dp)
     if (status /= 0) return
-    call finish(co_out_mirror_1, grad(1:4),['length     ', 'curvature_1', 'curvature_2', 'wavelength '], out_mirror_1)
-    call finish(co_out_mirror_2, grad(5:8),['length     ', 'curvature_1', 'curvature_2', 'wavelength '], out_mirror_2)
+    call finish(co_out_mirror_1, grad(1:4), nm, out_mirror_1)
+    call finish(co_out_mirror_2, grad(5:8), nm, out_mirror_2)
   end subroutine mirror_spot_radii_u
 
   subroutine thick_lens_matrix_u(curvature_1, curvature_2, thickness, lens_index, medium_index, &
@@ -1316,7 +1383,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(4)
-    real(c_double) :: grad(20)
+    real(c_double) :: grad(20), xv(5), xs(5)
+    character(len=12) :: nm(5)
     real(c_double), target :: flat(25)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1327,14 +1395,18 @@ contains
       status = 1
       return
     end if
-    status = c_thick_lens_matrix_propagate([curvature_1%value, curvature_2%value, thickness%value, lens_index%value, medium_index%value], &
-            [curvature_1%std_dev, curvature_2%std_dev, thickness%std_dev, lens_index%std_dev, medium_index%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [curvature_1%value, curvature_2%value, thickness%value, lens_index%value, &
+            medium_index%value]
+    xs = [curvature_1%std_dev, curvature_2%std_dev, thickness%std_dev, lens_index%std_dev, &
+            medium_index%std_dev]
+    nm = [character(len=12) :: 'curvature_1', 'curvature_2', 'thickness', 'lens_index', &
+            'medium_index']
+    status = c_thick_lens_matrix_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:5),['curvature_1 ', 'curvature_2 ', 'thickness   ', 'lens_index  ', 'medium_index'], out(1))
-    call finish(co_out(2), grad(6:10),['curvature_1 ', 'curvature_2 ', 'thickness   ', 'lens_index  ', 'medium_index'], out(2))
-    call finish(co_out(3), grad(11:15),['curvature_1 ', 'curvature_2 ', 'thickness   ', 'lens_index  ', 'medium_index'], out(3))
-    call finish(co_out(4), grad(16:20),['curvature_1 ', 'curvature_2 ', 'thickness   ', 'lens_index  ', 'medium_index'], out(4))
+    call finish(co_out(1), grad(1:5), nm, out(1))
+    call finish(co_out(2), grad(6:10), nm, out(2))
+    call finish(co_out(3), grad(11:15), nm, out(3))
+    call finish(co_out(4), grad(16:20), nm, out(4))
   end subroutine thick_lens_matrix_u
 
   subroutine thick_lens_focal_length_u(curvature_1, curvature_2, thickness, lens_index, &
@@ -1349,7 +1421,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(5)
+    real(c_double) :: grad(5), xv(5), xs(5)
+    character(len=12) :: nm(5)
     real(c_double), target :: flat(25)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1360,11 +1433,15 @@ contains
       status = 1
       return
     end if
-    status = c_thick_lens_focal_length_propagate([curvature_1%value, curvature_2%value, thickness%value, lens_index%value, medium_index%value], &
-            [curvature_1%std_dev, curvature_2%std_dev, thickness%std_dev, lens_index%std_dev, medium_index%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [curvature_1%value, curvature_2%value, thickness%value, lens_index%value, &
+            medium_index%value]
+    xs = [curvature_1%std_dev, curvature_2%std_dev, thickness%std_dev, lens_index%std_dev, &
+            medium_index%std_dev]
+    nm = [character(len=12) :: 'curvature_1', 'curvature_2', 'thickness', 'lens_index', &
+            'medium_index']
+    status = c_thick_lens_focal_length_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:5),['curvature_1 ', 'curvature_2 ', 'thickness   ', 'lens_index  ', 'medium_index'], out)
+    call finish(co_out, grad(1:5), nm, out)
   end subroutine thick_lens_focal_length_u
 
   subroutine thin_lens_image_u(focal_length, object_distance, out, status, detail, corr)
@@ -1375,7 +1452,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(2)
-    real(c_double) :: grad(4)
+    real(c_double) :: grad(4), xv(2), xs(2)
+    character(len=15) :: nm(2)
     real(c_double), target :: flat(4)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1386,11 +1464,13 @@ contains
       status = 1
       return
     end if
-    status = c_thin_lens_image_propagate([focal_length%value, object_distance%value], &
-            [focal_length%std_dev, object_distance%std_dev], cp, co_out, grad, dp)
+    xv = [focal_length%value, object_distance%value]
+    xs = [focal_length%std_dev, object_distance%std_dev]
+    nm = [character(len=15) :: 'focal_length', 'object_distance']
+    status = c_thin_lens_image_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:2),['focal_length   ', 'object_distance'], out(1))
-    call finish(co_out(2), grad(3:4),['focal_length   ', 'object_distance'], out(2))
+    call finish(co_out(1), grad(1:2), nm, out(1))
+    call finish(co_out(2), grad(3:4), nm, out(2))
   end subroutine thin_lens_image_u
 
   subroutine abbe_number_u(index_d, index_f, index_c, out, status, detail, corr)
@@ -1402,7 +1482,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(3)
+    real(c_double) :: grad(3), xv(3), xs(3)
+    character(len=7) :: nm(3)
     real(c_double), target :: flat(9)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1413,10 +1494,12 @@ contains
       status = 1
       return
     end if
-    status = c_abbe_number_propagate([index_d%value, index_f%value, index_c%value], &
-            [index_d%std_dev, index_f%std_dev, index_c%std_dev], cp, co_out, grad, dp)
+    xv = [index_d%value, index_f%value, index_c%value]
+    xs = [index_d%std_dev, index_f%std_dev, index_c%std_dev]
+    nm = [character(len=7) :: 'index_d', 'index_f', 'index_c']
+    status = c_abbe_number_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:3),['index_d', 'index_f', 'index_c'], out)
+    call finish(co_out, grad(1:3), nm, out)
   end subroutine abbe_number_u
 
   subroutine partial_dispersion_u(index_short, index_long, index_f, index_c, out, status, &
@@ -1430,7 +1513,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(4)
+    real(c_double) :: grad(4), xv(4), xs(4)
+    character(len=11) :: nm(4)
     real(c_double), target :: flat(16)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1441,11 +1525,12 @@ contains
       status = 1
       return
     end if
-    status = c_partial_dispersion_propagate([index_short%value, index_long%value, index_f%value, index_c%value], &
-            [index_short%std_dev, index_long%std_dev, index_f%std_dev, index_c%std_dev], cp, &
-            co_out, grad, dp)
+    xv = [index_short%value, index_long%value, index_f%value, index_c%value]
+    xs = [index_short%std_dev, index_long%std_dev, index_f%std_dev, index_c%std_dev]
+    nm = [character(len=11) :: 'index_short', 'index_long', 'index_f', 'index_c']
+    status = c_partial_dispersion_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:4),['index_short', 'index_long ', 'index_f    ', 'index_c    '], out)
+    call finish(co_out, grad(1:4), nm, out)
   end subroutine partial_dispersion_u
 
   subroutine axial_colour_u(focal_length, abbe, out, status, detail, corr)
@@ -1456,7 +1541,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(2)
+    real(c_double) :: grad(2), xv(2), xs(2)
+    character(len=12) :: nm(2)
     real(c_double), target :: flat(4)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1467,10 +1553,12 @@ contains
       status = 1
       return
     end if
-    status = c_axial_colour_propagate([focal_length%value, abbe%value], &
-            [focal_length%std_dev, abbe%std_dev], cp, co_out, grad, dp)
+    xv = [focal_length%value, abbe%value]
+    xs = [focal_length%std_dev, abbe%std_dev]
+    nm = [character(len=12) :: 'focal_length', 'abbe']
+    status = c_axial_colour_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:2),['focal_length', 'abbe        '], out)
+    call finish(co_out, grad(1:2), nm, out)
   end subroutine axial_colour_u
 
   subroutine achromat_powers_u(power, abbe_1, abbe_2, out_power_1, out_power_2, status, detail, &
@@ -1484,7 +1572,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out_power_1, co_out_power_2
-    real(c_double) :: grad(6)
+    real(c_double) :: grad(6), xv(3), xs(3)
+    character(len=6) :: nm(3)
     real(c_double), target :: flat(9)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1495,12 +1584,13 @@ contains
       status = 1
       return
     end if
-    status = c_achromat_powers_propagate([power%value, abbe_1%value, abbe_2%value], &
-            [power%std_dev, abbe_1%std_dev, abbe_2%std_dev], cp, co_out_power_1, &
-            co_out_power_2, grad, dp)
+    xv = [power%value, abbe_1%value, abbe_2%value]
+    xs = [power%std_dev, abbe_1%std_dev, abbe_2%std_dev]
+    nm = [character(len=6) :: 'power', 'abbe_1', 'abbe_2']
+    status = c_achromat_powers_propagate(xv, xs, cp, co_out_power_1, co_out_power_2, grad, dp)
     if (status /= 0) return
-    call finish(co_out_power_1, grad(1:3),['power ', 'abbe_1', 'abbe_2'], out_power_1)
-    call finish(co_out_power_2, grad(4:6),['power ', 'abbe_1', 'abbe_2'], out_power_2)
+    call finish(co_out_power_1, grad(1:3), nm, out_power_1)
+    call finish(co_out_power_2, grad(4:6), nm, out_power_2)
   end subroutine achromat_powers_u
 
   subroutine secondary_spectrum_u(focal_length, partial_1, abbe_1, partial_2, abbe_2, out, &
@@ -1515,7 +1605,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(5)
+    real(c_double) :: grad(5), xv(5), xs(5)
+    character(len=12) :: nm(5)
     real(c_double), target :: flat(25)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1526,11 +1617,13 @@ contains
       status = 1
       return
     end if
-    status = c_secondary_spectrum_propagate([focal_length%value, partial_1%value, abbe_1%value, partial_2%value, abbe_2%value], &
-            [focal_length%std_dev, partial_1%std_dev, abbe_1%std_dev, partial_2%std_dev, abbe_2%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [focal_length%value, partial_1%value, abbe_1%value, partial_2%value, abbe_2%value]
+    xs = [focal_length%std_dev, partial_1%std_dev, abbe_1%std_dev, partial_2%std_dev, &
+            abbe_2%std_dev]
+    nm = [character(len=12) :: 'focal_length', 'partial_1', 'abbe_1', 'partial_2', 'abbe_2']
+    status = c_secondary_spectrum_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:5),['focal_length', 'partial_1   ', 'abbe_1      ', 'partial_2   ', 'abbe_2      '], out)
+    call finish(co_out, grad(1:5), nm, out)
   end subroutine secondary_spectrum_u
 
   subroutine surface_seidel_u(curvature, index_before, index_after, marginal, chief, out, &
@@ -1545,7 +1638,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(5)
-    real(c_double) :: grad(35)
+    real(c_double) :: grad(35), xv(7), xs(7)
+    character(len=15) :: nm(7)
     real(c_double), target :: flat(49)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1556,15 +1650,20 @@ contains
       status = 1
       return
     end if
-    status = c_surface_seidel_propagate([curvature%value, index_before%value, index_after%value, marginal%height%value, marginal%slope%value, chief%height%value, chief%slope%value], &
-            [curvature%std_dev, index_before%std_dev, index_after%std_dev, marginal%height%std_dev, marginal%slope%std_dev, chief%height%std_dev, chief%slope%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [curvature%value, index_before%value, index_after%value, marginal%height%value, &
+            marginal%slope%value, chief%height%value, chief%slope%value]
+    xs = [curvature%std_dev, index_before%std_dev, index_after%std_dev, &
+            marginal%height%std_dev, marginal%slope%std_dev, chief%height%std_dev, &
+            chief%slope%std_dev]
+    nm = [character(len=15) :: 'curvature', 'index_before', 'index_after', 'marginal_height', &
+            'marginal_slope', 'chief_height', 'chief_slope']
+    status = c_surface_seidel_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:7),['curvature      ', 'index_before   ', 'index_after    ', 'marginal_height', 'marginal_slope ', 'chief_height   ', 'chief_slope    '], out(1))
-    call finish(co_out(2), grad(8:14),['curvature      ', 'index_before   ', 'index_after    ', 'marginal_height', 'marginal_slope ', 'chief_height   ', 'chief_slope    '], out(2))
-    call finish(co_out(3), grad(15:21),['curvature      ', 'index_before   ', 'index_after    ', 'marginal_height', 'marginal_slope ', 'chief_height   ', 'chief_slope    '], out(3))
-    call finish(co_out(4), grad(22:28),['curvature      ', 'index_before   ', 'index_after    ', 'marginal_height', 'marginal_slope ', 'chief_height   ', 'chief_slope    '], out(4))
-    call finish(co_out(5), grad(29:35),['curvature      ', 'index_before   ', 'index_after    ', 'marginal_height', 'marginal_slope ', 'chief_height   ', 'chief_slope    '], out(5))
+    call finish(co_out(1), grad(1:7), nm, out(1))
+    call finish(co_out(2), grad(8:14), nm, out(2))
+    call finish(co_out(3), grad(15:21), nm, out(3))
+    call finish(co_out(4), grad(22:28), nm, out(4))
+    call finish(co_out(5), grad(29:35), nm, out(5))
   end subroutine surface_seidel_u
 
   subroutine stop_shift_seidel_u(sums, e, out, status, detail, corr)
@@ -1575,7 +1674,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(5)
-    real(c_double) :: grad(30)
+    real(c_double) :: grad(30), xv(6), xs(6)
+    character(len=11) :: nm(6)
     real(c_double), target :: flat(36)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1586,15 +1686,18 @@ contains
       status = 1
       return
     end if
-    status = c_stop_shift_seidel_propagate([sums%spherical%value, sums%coma%value, sums%astigmatism%value, sums%petzval%value, sums%distortion%value, e%value], &
-            [sums%spherical%std_dev, sums%coma%std_dev, sums%astigmatism%std_dev, sums%petzval%std_dev, sums%distortion%std_dev, e%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [sums%spherical%value, sums%coma%value, sums%astigmatism%value, sums%petzval%value, &
+            sums%distortion%value, e%value]
+    xs = [sums%spherical%std_dev, sums%coma%std_dev, sums%astigmatism%std_dev, &
+            sums%petzval%std_dev, sums%distortion%std_dev, e%std_dev]
+    nm = [character(len=11) :: 'spherical', 'coma', 'astigmatism', 'petzval', 'distortion', 'e']
+    status = c_stop_shift_seidel_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:6),['spherical  ', 'coma       ', 'astigmatism', 'petzval    ', 'distortion ', 'e          '], out(1))
-    call finish(co_out(2), grad(7:12),['spherical  ', 'coma       ', 'astigmatism', 'petzval    ', 'distortion ', 'e          '], out(2))
-    call finish(co_out(3), grad(13:18),['spherical  ', 'coma       ', 'astigmatism', 'petzval    ', 'distortion ', 'e          '], out(3))
-    call finish(co_out(4), grad(19:24),['spherical  ', 'coma       ', 'astigmatism', 'petzval    ', 'distortion ', 'e          '], out(4))
-    call finish(co_out(5), grad(25:30),['spherical  ', 'coma       ', 'astigmatism', 'petzval    ', 'distortion ', 'e          '], out(5))
+    call finish(co_out(1), grad(1:6), nm, out(1))
+    call finish(co_out(2), grad(7:12), nm, out(2))
+    call finish(co_out(3), grad(13:18), nm, out(3))
+    call finish(co_out(4), grad(19:24), nm, out(4))
+    call finish(co_out(5), grad(25:30), nm, out(5))
   end subroutine stop_shift_seidel_u
 
   subroutine thin_lens_seidel_u(power, lens_index, shape, position, height, lagrange, out, &
@@ -1610,7 +1713,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(5)
-    real(c_double) :: grad(30)
+    real(c_double) :: grad(30), xv(6), xs(6)
+    character(len=10) :: nm(6)
     real(c_double), target :: flat(36)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1621,15 +1725,18 @@ contains
       status = 1
       return
     end if
-    status = c_thin_lens_seidel_propagate([power%value, lens_index%value, shape%value, position%value, height%value, lagrange%value], &
-            [power%std_dev, lens_index%std_dev, shape%std_dev, position%std_dev, height%std_dev, lagrange%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [power%value, lens_index%value, shape%value, position%value, height%value, &
+            lagrange%value]
+    xs = [power%std_dev, lens_index%std_dev, shape%std_dev, position%std_dev, height%std_dev, &
+            lagrange%std_dev]
+    nm = [character(len=10) :: 'power', 'lens_index', 'shape', 'position', 'height', 'lagrange']
+    status = c_thin_lens_seidel_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:6),['power     ', 'lens_index', 'shape     ', 'position  ', 'height    ', 'lagrange  '], out(1))
-    call finish(co_out(2), grad(7:12),['power     ', 'lens_index', 'shape     ', 'position  ', 'height    ', 'lagrange  '], out(2))
-    call finish(co_out(3), grad(13:18),['power     ', 'lens_index', 'shape     ', 'position  ', 'height    ', 'lagrange  '], out(3))
-    call finish(co_out(4), grad(19:24),['power     ', 'lens_index', 'shape     ', 'position  ', 'height    ', 'lagrange  '], out(4))
-    call finish(co_out(5), grad(25:30),['power     ', 'lens_index', 'shape     ', 'position  ', 'height    ', 'lagrange  '], out(5))
+    call finish(co_out(1), grad(1:6), nm, out(1))
+    call finish(co_out(2), grad(7:12), nm, out(2))
+    call finish(co_out(3), grad(13:18), nm, out(3))
+    call finish(co_out(4), grad(19:24), nm, out(4))
+    call finish(co_out(5), grad(25:30), nm, out(5))
   end subroutine thin_lens_seidel_u
 
   subroutine best_form_shape_u(lens_index, position, out, status, detail, corr)
@@ -1640,7 +1747,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(2)
+    real(c_double) :: grad(2), xv(2), xs(2)
+    character(len=10) :: nm(2)
     real(c_double), target :: flat(4)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1651,10 +1759,12 @@ contains
       status = 1
       return
     end if
-    status = c_best_form_shape_propagate([lens_index%value, position%value], &
-            [lens_index%std_dev, position%std_dev], cp, co_out, grad, dp)
+    xv = [lens_index%value, position%value]
+    xs = [lens_index%std_dev, position%std_dev]
+    nm = [character(len=10) :: 'lens_index', 'position']
+    status = c_best_form_shape_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:2),['lens_index', 'position  '], out)
+    call finish(co_out, grad(1:2), nm, out)
   end subroutine best_form_shape_u
 
   subroutine compose_u(second, first, out, status, detail, corr)
@@ -1665,7 +1775,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(4)
-    real(c_double) :: grad(32)
+    real(c_double) :: grad(32), xv(8), xs(8)
+    character(len=8) :: nm(8)
     real(c_double), target :: flat(64)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1676,14 +1787,18 @@ contains
       status = 1
       return
     end if
-    status = c_compose_propagate([second%a%value, second%b%value, second%c%value, second%d%value, first%a%value, first%b%value, first%c%value, first%d%value], &
-            [second%a%std_dev, second%b%std_dev, second%c%std_dev, second%d%std_dev, first%a%std_dev, first%b%std_dev, first%c%std_dev, first%d%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [second%a%value, second%b%value, second%c%value, second%d%value, first%a%value, &
+            first%b%value, first%c%value, first%d%value]
+    xs = [second%a%std_dev, second%b%std_dev, second%c%std_dev, second%d%std_dev, &
+            first%a%std_dev, first%b%std_dev, first%c%std_dev, first%d%std_dev]
+    nm = [character(len=8) :: 'second.a', 'second.b', 'second.c', 'second.d', 'first.a', &
+            'first.b', 'first.c', 'first.d']
+    status = c_compose_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:8),['second.a', 'second.b', 'second.c', 'second.d', 'first.a ', 'first.b ', 'first.c ', 'first.d '], out(1))
-    call finish(co_out(2), grad(9:16),['second.a', 'second.b', 'second.c', 'second.d', 'first.a ', 'first.b ', 'first.c ', 'first.d '], out(2))
-    call finish(co_out(3), grad(17:24),['second.a', 'second.b', 'second.c', 'second.d', 'first.a ', 'first.b ', 'first.c ', 'first.d '], out(3))
-    call finish(co_out(4), grad(25:32),['second.a', 'second.b', 'second.c', 'second.d', 'first.a ', 'first.b ', 'first.c ', 'first.d '], out(4))
+    call finish(co_out(1), grad(1:8), nm, out(1))
+    call finish(co_out(2), grad(9:16), nm, out(2))
+    call finish(co_out(3), grad(17:24), nm, out(3))
+    call finish(co_out(4), grad(25:32), nm, out(4))
   end subroutine compose_u
 
   subroutine trace_ray_u(m, ray, out, status, detail, corr)
@@ -1694,7 +1809,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(2)
-    real(c_double) :: grad(12)
+    real(c_double) :: grad(12), xv(6), xs(6)
+    character(len=10) :: nm(6)
     real(c_double), target :: flat(36)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1705,12 +1821,14 @@ contains
       status = 1
       return
     end if
-    status = c_trace_ray_propagate([m%a%value, m%b%value, m%c%value, m%d%value, ray%height%value, ray%slope%value], &
-            [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev, ray%height%std_dev, ray%slope%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [m%a%value, m%b%value, m%c%value, m%d%value, ray%height%value, ray%slope%value]
+    xs = [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev, ray%height%std_dev, &
+            ray%slope%std_dev]
+    nm = [character(len=10) :: 'm.a', 'm.b', 'm.c', 'm.d', 'ray.height', 'ray.slope']
+    status = c_trace_ray_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:6),['m.a       ', 'm.b       ', 'm.c       ', 'm.d       ', 'ray.height', 'ray.slope '], out(1))
-    call finish(co_out(2), grad(7:12),['m.a       ', 'm.b       ', 'm.c       ', 'm.d       ', 'ray.height', 'ray.slope '], out(2))
+    call finish(co_out(1), grad(1:6), nm, out(1))
+    call finish(co_out(2), grad(7:12), nm, out(2))
   end subroutine trace_ray_u
 
   subroutine determinant_u(m, out, status, detail, corr)
@@ -1720,7 +1838,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(4)
+    real(c_double) :: grad(4), xv(4), xs(4)
+    character(len=3) :: nm(4)
     real(c_double), target :: flat(16)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1731,10 +1850,12 @@ contains
       status = 1
       return
     end if
-    status = c_determinant_propagate([m%a%value, m%b%value, m%c%value, m%d%value], &
-            [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev], cp, co_out, grad, dp)
+    xv = [m%a%value, m%b%value, m%c%value, m%d%value]
+    xs = [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev]
+    nm = [character(len=3) :: 'm.a', 'm.b', 'm.c', 'm.d']
+    status = c_determinant_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:4),['m.a', 'm.b', 'm.c', 'm.d'], out)
+    call finish(co_out, grad(1:4), nm, out)
   end subroutine determinant_u
 
   subroutine matrix_power_u(m, n, out, status, detail, corr)
@@ -1745,7 +1866,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(4)
-    real(c_double) :: grad(16)
+    real(c_double) :: grad(16), xv(4), xs(4)
+    character(len=3) :: nm(4)
     real(c_double), target :: flat(16)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1756,13 +1878,15 @@ contains
       status = 1
       return
     end if
-    status = c_matrix_power_propagate([m%a%value, m%b%value, m%c%value, m%d%value], &
-            [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev], cp, n, co_out, grad, dp)
+    xv = [m%a%value, m%b%value, m%c%value, m%d%value]
+    xs = [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev]
+    nm = [character(len=3) :: 'm.a', 'm.b', 'm.c', 'm.d']
+    status = c_matrix_power_propagate(xv, xs, cp, n, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:4),['m.a', 'm.b', 'm.c', 'm.d'], out(1))
-    call finish(co_out(2), grad(5:8),['m.a', 'm.b', 'm.c', 'm.d'], out(2))
-    call finish(co_out(3), grad(9:12),['m.a', 'm.b', 'm.c', 'm.d'], out(3))
-    call finish(co_out(4), grad(13:16),['m.a', 'm.b', 'm.c', 'm.d'], out(4))
+    call finish(co_out(1), grad(1:4), nm, out(1))
+    call finish(co_out(2), grad(5:8), nm, out(2))
+    call finish(co_out(3), grad(9:12), nm, out(3))
+    call finish(co_out(4), grad(13:16), nm, out(4))
   end subroutine matrix_power_u
 
   subroutine transform_q_u(m, q, out, status, detail, corr)
@@ -1773,7 +1897,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(2)
-    real(c_double) :: grad(12)
+    real(c_double) :: grad(12), xv(6), xs(6)
+    character(len=4) :: nm(6)
     real(c_double), target :: flat(36)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1784,12 +1909,13 @@ contains
       status = 1
       return
     end if
-    status = c_transform_q_propagate([m%a%value, m%b%value, m%c%value, m%d%value, q%re%value, q%im%value], &
-            [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev, q%re%std_dev, q%im%std_dev], &
-            cp, co_out, grad, dp)
+    xv = [m%a%value, m%b%value, m%c%value, m%d%value, q%re%value, q%im%value]
+    xs = [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev, q%re%std_dev, q%im%std_dev]
+    nm = [character(len=4) :: 'm.a', 'm.b', 'm.c', 'm.d', 'q.re', 'q.im']
+    status = c_transform_q_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:6),['m.a ', 'm.b ', 'm.c ', 'm.d ', 'q.re', 'q.im'], out(1))
-    call finish(co_out(2), grad(7:12),['m.a ', 'm.b ', 'm.c ', 'm.d ', 'q.re', 'q.im'], out(2))
+    call finish(co_out(1), grad(1:6), nm, out(1))
+    call finish(co_out(2), grad(7:12), nm, out(2))
   end subroutine transform_q_u
 
   subroutine mode_overlap_u(q1, q2, out, status, detail, corr)
@@ -1800,7 +1926,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(4)
+    real(c_double) :: grad(4), xv(4), xs(4)
+    character(len=5) :: nm(4)
     real(c_double), target :: flat(16)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1811,10 +1938,12 @@ contains
       status = 1
       return
     end if
-    status = c_mode_overlap_propagate([q1%re%value, q1%im%value, q2%re%value, q2%im%value], &
-            [q1%re%std_dev, q1%im%std_dev, q2%re%std_dev, q2%im%std_dev], cp, co_out, grad, dp)
+    xv = [q1%re%value, q1%im%value, q2%re%value, q2%im%value]
+    xs = [q1%re%std_dev, q1%im%std_dev, q2%re%std_dev, q2%im%std_dev]
+    nm = [character(len=5) :: 'q1.re', 'q1.im', 'q2.re', 'q2.im']
+    status = c_mode_overlap_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:4),['q1.re', 'q1.im', 'q2.re', 'q2.im'], out)
+    call finish(co_out, grad(1:4), nm, out)
   end subroutine mode_overlap_u
 
   subroutine round_trip_q_u(m, out, status, detail, corr)
@@ -1824,7 +1953,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out(2)
-    real(c_double) :: grad(8)
+    real(c_double) :: grad(8), xv(4), xs(4)
+    character(len=3) :: nm(4)
     real(c_double), target :: flat(16)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1835,11 +1965,13 @@ contains
       status = 1
       return
     end if
-    status = c_round_trip_q_propagate([m%a%value, m%b%value, m%c%value, m%d%value], &
-            [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev], cp, co_out, grad, dp)
+    xv = [m%a%value, m%b%value, m%c%value, m%d%value]
+    xs = [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev]
+    nm = [character(len=3) :: 'm.a', 'm.b', 'm.c', 'm.d']
+    status = c_round_trip_q_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out(1), grad(1:4),['m.a', 'm.b', 'm.c', 'm.d'], out(1))
-    call finish(co_out(2), grad(5:8),['m.a', 'm.b', 'm.c', 'm.d'], out(2))
+    call finish(co_out(1), grad(1:4), nm, out(1))
+    call finish(co_out(2), grad(5:8), nm, out(2))
   end subroutine round_trip_q_u
 
   subroutine round_trip_gouy_u(m, out, status, detail, corr)
@@ -1849,7 +1981,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(4)
+    real(c_double) :: grad(4), xv(4), xs(4)
+    character(len=3) :: nm(4)
     real(c_double), target :: flat(16)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1860,10 +1993,12 @@ contains
       status = 1
       return
     end if
-    status = c_round_trip_gouy_propagate([m%a%value, m%b%value, m%c%value, m%d%value], &
-            [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev], cp, co_out, grad, dp)
+    xv = [m%a%value, m%b%value, m%c%value, m%d%value]
+    xs = [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev]
+    nm = [character(len=3) :: 'm.a', 'm.b', 'm.c', 'm.d']
+    status = c_round_trip_gouy_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:4),['m.a', 'm.b', 'm.c', 'm.d'], out)
+    call finish(co_out, grad(1:4), nm, out)
   end subroutine round_trip_gouy_u
 
   subroutine round_trip_stability_u(m, out, status, detail, corr)
@@ -1873,7 +2008,8 @@ contains
     type(rm_paraxial_error_detail), intent(out), target, optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     type(c_out) :: co_out
-    real(c_double) :: grad(4)
+    real(c_double) :: grad(4), xv(4), xs(4)
+    character(len=3) :: nm(4)
     real(c_double), target :: flat(16)
     type(c_ptr) :: dp, cp
     logical :: bad
@@ -1884,9 +2020,11 @@ contains
       status = 1
       return
     end if
-    status = c_round_trip_stability_propagate([m%a%value, m%b%value, m%c%value, m%d%value], &
-            [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev], cp, co_out, grad, dp)
+    xv = [m%a%value, m%b%value, m%c%value, m%d%value]
+    xs = [m%a%std_dev, m%b%std_dev, m%c%std_dev, m%d%std_dev]
+    nm = [character(len=3) :: 'm.a', 'm.b', 'm.c', 'm.d']
+    status = c_round_trip_stability_propagate(xv, xs, cp, co_out, grad, dp)
     if (status /= 0) return
-    call finish(co_out, grad(1:4),['m.a', 'm.b', 'm.c', 'm.d'], out)
+    call finish(co_out, grad(1:4), nm, out)
   end subroutine round_trip_stability_u
 end module ricemath_paraxial_uncertain_forms
