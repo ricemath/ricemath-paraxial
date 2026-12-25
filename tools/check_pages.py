@@ -179,7 +179,8 @@ def run() -> int:
         paths += sorted(str(p.relative_to(ROOT)) for p in ROOT.glob(pattern))
     faults: list[str] = []
     for rel in FUNCTION_PAGES:
-        faults += check_function_page(rel, (ROOT / rel).read_text(encoding="utf-8"), funcs, reference)
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        faults += check_function_page(rel, text, funcs, reference)
     for rel in paths:
         if (ROOT / rel).is_file():
             text = (ROOT / rel).read_text(encoding="utf-8")
@@ -228,7 +229,9 @@ def self_test() -> int:
                       funcs, rust_ref), "Rust-only APIs must be on the Rust page"
     assert not check_function_page("f.md", "## RafterLength\n\n" + PLAIN + " Tells you how long.\n",
                                    funcs, ref), "a function page needs no footer"
-    assert check_function_page("f.md", "# T\n", funcs, ref), "a function page must name each function"
+    assert check_function_page("f.md", "# T\n", funcs, ref), (
+        "a function page must name each function"
+    )
     assert not check_function_page("f.md", "Not in this language: rafter_length\n", funcs, ref)
     assert "fortran/README.md" in FUNCTION_PAGES, "the Fortran page is checked"
     print("check_pages: self-test passed")
