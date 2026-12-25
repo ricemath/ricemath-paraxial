@@ -11,9 +11,12 @@ my %LIST_NAMES = (
     mode_matching_distances => [qw(distance_in distance_out)],
     mirror_spot_radii       => [qw(spot_1 spot_2)],
 );
+
+# Mode orders are exact integers: C takes them after the three arrays, with no deviation.
+my %INTEGER_KIND     = ( u => 'uint32', i => 'sint32' );
 my $NOTE_NEAR_LIMIT  = 1;
 my $NOTE_UNAVAILABLE = 2;
-my $OUT_BYTES        = 24;    # value, std_dev, note, padding
+my $OUT_BYTES        = 24;                                 # value, std_dev, note, padding
 my $UNCERTAIN_TEXT
     = 'a RiceMath Uncertain object loses the correlation between inputs; pass { value => ..., std_dev => ... } records, or use the gradient of the result to propagate correlated inputs';
 
@@ -82,6 +85,7 @@ sub layout {
     my @inputs;
     for my $param (@params) {
         my ( $pname, $kind ) = @{$param};
+        next if $INTEGER_KIND{$kind};
         push @inputs, $kind eq 'f' ? $pname : map {"$pname.$_"}
             @{ $Math::RiceMath::Paraxial::FFI::FIELDS{$kind} };
     }
@@ -111,9 +115,17 @@ sub shape {
 sub run {
     my ( $name, $layout, $native, @args ) = @_;
     croak "Wrong argument count for $name" if @args != @{ $layout->{params} };
-    my ( @values, @devs );
+    my ( @values, @devs, @integers );
     for my $i ( 0 .. $#args ) {
         my ( $pname, $kind ) = @{ $layout->{params}[$i] };
+        if ( $INTEGER_KIND{$kind} ) {
+
+            # A mode order is exact: it goes to C as an integer and has no deviation.
+            fail( $pname, 'must be an integer' )
+                if !defined $args[$i] || ref $args[$i] || !looks_like_number( $args[$i] );
+            push @integers, int $args[$i];
+            next;
+        }
         if ( $kind eq 'f' ) {
             my ( $v, $s ) = measured_pair( $args[$i], $pname );
             push @values, $v;
@@ -137,7 +149,7 @@ sub run {
         $devs;
     my $null = 0;
     my $status
-        = $native->call( @pointers, $null,
+        = $native->call( @pointers, $null, @integers,
         ( map { ( Math::RiceMath::Paraxial::FFI::scalar_to_buffer($_) )[0] } @out, $grad ),
         $detail );
     Math::RiceMath::Paraxial::Error->from_detail( $status, $detail ) if $status;
@@ -181,7 +193,9 @@ sub wrap {
         goto &{$plain} if !needs_uncertainty( $kinds, @_ );
         $native //= Math::RiceMath::Paraxial::FFI::library()->function(
             "rm_paraxial_${name}_propagate",
-            [   ('opaque') x ( 3 + ( $layout->{list} ? scalar @{ $layout->{names} } : 1 ) + 1 ),
+            [   ('opaque') x 3,
+                ( map { $INTEGER_KIND{$_} } grep { $INTEGER_KIND{$_} } @{$kinds} ),
+                ('opaque') x ( ( $layout->{list} ? scalar @{ $layout->{names} } : 1 ) + 1 ),
                 'record(Math::RiceMath::Paraxial::FFI::Detail)*'
             ],
             'sint32'

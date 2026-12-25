@@ -1284,6 +1284,353 @@ static int32_t measured_best_form_shape(const double *values, const double *std_
     }
     return status;
 }
+static int32_t call_mode_overlap(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const rm_paraxial_complex q1 = {input[0], input[1]};
+    const rm_paraxial_complex q2 = {input[2], input[3]};
+    double out;
+    const int32_t status = rm_paraxial_mode_overlap(&q1, &q2, &out, detail);
+    if (status == 0) {
+        output[0] = out;
+    }
+    return status;
+}
+static int32_t call_mode_overlap_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const rm_paraxial_complex_f32 q1 = {(float)input[0], (float)input[1]};
+    const rm_paraxial_complex_f32 q2 = {(float)input[2], (float)input[3]};
+    float out;
+    const int32_t status = rm_paraxial_mode_overlap_f32(&q1, &q2, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_mode_overlap(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_mode_overlap_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
+    }
+    return status;
+}
+static int32_t call_system_image(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const rm_paraxial_ray_matrix m = {input[0], input[1], input[2], input[3]};
+    const double object_distance = input[4];
+    rm_paraxial_image out;
+    const int32_t status = rm_paraxial_system_image(&m, object_distance, &out, detail);
+    if (status == 0) {
+        output[0] = out.distance;
+        output[1] = out.magnification;
+    }
+    return status;
+}
+static int32_t call_system_image_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const rm_paraxial_ray_matrix_f32 m = {(float)input[0], (float)input[1], (float)input[2], (float)input[3]};
+    const float object_distance = (float)input[4];
+    rm_paraxial_image_f32 out;
+    const int32_t status = rm_paraxial_system_image_f32(&m, object_distance, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out.distance;
+        output[1] = (double)out.magnification;
+    }
+    return status;
+}
+static int32_t measured_system_image(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_image result;
+    const int32_t status = rm_paraxial_system_image_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.distance.value;
+        output[1] = result.distance.std_dev;
+        output[2] = (double)result.distance.note;
+        output[3] = result.magnification.value;
+        output[4] = result.magnification.std_dev;
+        output[5] = (double)result.magnification.note;
+    }
+    return status;
+}
+static int32_t call_matrix_from_cardinal(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const double power = input[0];
+    const double front_principal_point = input[1];
+    const double back_principal_point = input[2];
+    const double index_in = input[3];
+    const double index_out = input[4];
+    rm_paraxial_ray_matrix out;
+    const int32_t status = rm_paraxial_matrix_from_cardinal(power, front_principal_point, back_principal_point, index_in, index_out, &out, detail);
+    if (status == 0) {
+        output[0] = out.a;
+        output[1] = out.b;
+        output[2] = out.c;
+        output[3] = out.d;
+    }
+    return status;
+}
+static int32_t call_matrix_from_cardinal_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const float power = (float)input[0];
+    const float front_principal_point = (float)input[1];
+    const float back_principal_point = (float)input[2];
+    const float index_in = (float)input[3];
+    const float index_out = (float)input[4];
+    rm_paraxial_ray_matrix_f32 out;
+    const int32_t status = rm_paraxial_matrix_from_cardinal_f32(power, front_principal_point, back_principal_point, index_in, index_out, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out.a;
+        output[1] = (double)out.b;
+        output[2] = (double)out.c;
+        output[3] = (double)out.d;
+    }
+    return status;
+}
+static int32_t measured_matrix_from_cardinal(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_ray_matrix result;
+    const int32_t status = rm_paraxial_matrix_from_cardinal_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.a.value;
+        output[1] = result.a.std_dev;
+        output[2] = (double)result.a.note;
+        output[3] = result.b.value;
+        output[4] = result.b.std_dev;
+        output[5] = (double)result.b.note;
+        output[6] = result.c.value;
+        output[7] = result.c.std_dev;
+        output[8] = (double)result.c.note;
+        output[9] = result.d.value;
+        output[10] = result.d.std_dev;
+        output[11] = (double)result.d.note;
+    }
+    return status;
+}
+static int32_t call_round_trip_stability(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const rm_paraxial_ray_matrix m = {input[0], input[1], input[2], input[3]};
+    double out;
+    const int32_t status = rm_paraxial_round_trip_stability(&m, &out, detail);
+    if (status == 0) {
+        output[0] = out;
+    }
+    return status;
+}
+static int32_t call_round_trip_stability_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const rm_paraxial_ray_matrix_f32 m = {(float)input[0], (float)input[1], (float)input[2], (float)input[3]};
+    float out;
+    const int32_t status = rm_paraxial_round_trip_stability_f32(&m, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_round_trip_stability(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_round_trip_stability_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
+    }
+    return status;
+}
+static int32_t call_round_trip_q(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const rm_paraxial_ray_matrix m = {input[0], input[1], input[2], input[3]};
+    rm_paraxial_complex out;
+    const int32_t status = rm_paraxial_round_trip_q(&m, &out, detail);
+    if (status == 0) {
+        output[0] = out.re;
+        output[1] = out.im;
+    }
+    return status;
+}
+static int32_t call_round_trip_q_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const rm_paraxial_ray_matrix_f32 m = {(float)input[0], (float)input[1], (float)input[2], (float)input[3]};
+    rm_paraxial_complex_f32 out;
+    const int32_t status = rm_paraxial_round_trip_q_f32(&m, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out.re;
+        output[1] = (double)out.im;
+    }
+    return status;
+}
+static int32_t measured_round_trip_q(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_paraxial_measured_out_complex result;
+    const int32_t status = rm_paraxial_round_trip_q_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.re.value;
+        output[1] = result.re.std_dev;
+        output[2] = (double)result.re.note;
+        output[3] = result.im.value;
+        output[4] = result.im.std_dev;
+        output[5] = (double)result.im.note;
+    }
+    return status;
+}
+static int32_t call_round_trip_gouy(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const rm_paraxial_ray_matrix m = {input[0], input[1], input[2], input[3]};
+    double out;
+    const int32_t status = rm_paraxial_round_trip_gouy(&m, &out, detail);
+    if (status == 0) {
+        output[0] = out;
+    }
+    return status;
+}
+static int32_t call_round_trip_gouy_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const rm_paraxial_ray_matrix_f32 m = {(float)input[0], (float)input[1], (float)input[2], (float)input[3]};
+    float out;
+    const int32_t status = rm_paraxial_round_trip_gouy_f32(&m, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_round_trip_gouy(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_round_trip_gouy_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
+    }
+    return status;
+}
+static int32_t call_rayleigh_range_m2(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const double waist_radius = input[0];
+    const double wavelength = input[1];
+    const double index = input[2];
+    const double m2 = input[3];
+    double out;
+    const int32_t status = rm_paraxial_rayleigh_range_m2(waist_radius, wavelength, index, m2, &out, detail);
+    if (status == 0) {
+        output[0] = out;
+    }
+    return status;
+}
+static int32_t call_rayleigh_range_m2_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const float waist_radius = (float)input[0];
+    const float wavelength = (float)input[1];
+    const float index = (float)input[2];
+    const float m2 = (float)input[3];
+    float out;
+    const int32_t status = rm_paraxial_rayleigh_range_m2_f32(waist_radius, wavelength, index, m2, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_rayleigh_range_m2(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_rayleigh_range_m2_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
+    }
+    return status;
+}
+static int32_t call_divergence_half_angle_m2(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const double waist_radius = input[0];
+    const double wavelength = input[1];
+    const double index = input[2];
+    const double m2 = input[3];
+    double out;
+    const int32_t status = rm_paraxial_divergence_half_angle_m2(waist_radius, wavelength, index, m2, &out, detail);
+    if (status == 0) {
+        output[0] = out;
+    }
+    return status;
+}
+static int32_t call_divergence_half_angle_m2_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const float waist_radius = (float)input[0];
+    const float wavelength = (float)input[1];
+    const float index = (float)input[2];
+    const float m2 = (float)input[3];
+    float out;
+    const int32_t status = rm_paraxial_divergence_half_angle_m2_f32(waist_radius, wavelength, index, m2, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t measured_divergence_half_angle_m2(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out result;
+    const int32_t status = rm_paraxial_divergence_half_angle_m2_propagate(values, std_dev, NULL, &result, gradient, detail);
+    if (status == 0) {
+        output[0] = result.value;
+        output[1] = result.std_dev;
+        output[2] = (double)result.note;
+    }
+    return status;
+}
+static int32_t call_gouy_phase_hermite_gauss(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const double rayleigh_range = input[0];
+    const double z = input[1];
+    const uint32_t m = (uint32_t)input[2];
+    const uint32_t n = (uint32_t)input[3];
+    double out;
+    const int32_t status = rm_paraxial_gouy_phase_hermite_gauss(rayleigh_range, z, m, n, &out, detail);
+    if (status == 0) {
+        output[0] = out;
+    }
+    return status;
+}
+static int32_t call_gouy_phase_hermite_gauss_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const float rayleigh_range = (float)input[0];
+    const float z = (float)input[1];
+    const uint32_t m = (uint32_t)input[2];
+    const uint32_t n = (uint32_t)input[3];
+    float out;
+    const int32_t status = rm_paraxial_gouy_phase_hermite_gauss_f32(rayleigh_range, z, m, n, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t call_gouy_phase_laguerre_gauss(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const double rayleigh_range = input[0];
+    const double z = input[1];
+    const uint32_t p = (uint32_t)input[2];
+    const int32_t l = (int32_t)input[3];
+    double out;
+    const int32_t status = rm_paraxial_gouy_phase_laguerre_gauss(rayleigh_range, z, p, l, &out, detail);
+    if (status == 0) {
+        output[0] = out;
+    }
+    return status;
+}
+static int32_t call_gouy_phase_laguerre_gauss_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const float rayleigh_range = (float)input[0];
+    const float z = (float)input[1];
+    const uint32_t p = (uint32_t)input[2];
+    const int32_t l = (int32_t)input[3];
+    float out;
+    const int32_t status = rm_paraxial_gouy_phase_laguerre_gauss_f32(rayleigh_range, z, p, l, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t call_matrix_power(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const rm_paraxial_ray_matrix m = {input[0], input[1], input[2], input[3]};
+    const uint32_t n = (uint32_t)input[4];
+    rm_paraxial_ray_matrix out;
+    const int32_t status = rm_paraxial_matrix_power(&m, n, &out, detail);
+    if (status == 0) {
+        output[0] = out.a;
+        output[1] = out.b;
+        output[2] = out.c;
+        output[3] = out.d;
+    }
+    return status;
+}
+static int32_t call_matrix_power_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const rm_paraxial_ray_matrix_f32 m = {(float)input[0], (float)input[1], (float)input[2], (float)input[3]};
+    const uint32_t n = (uint32_t)input[4];
+    rm_paraxial_ray_matrix_f32 out;
+    const int32_t status = rm_paraxial_matrix_power_f32(&m, n, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out.a;
+        output[1] = (double)out.b;
+        output[2] = (double)out.c;
+        output[3] = (double)out.d;
+    }
+    return status;
+}
 static int32_t call_hermite_gauss_amplitude(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const uint32_t l = (uint32_t)input[0];
     const uint32_t m = (uint32_t)input[1];
@@ -1480,6 +1827,104 @@ static int32_t call_mirror_spot_radii_f32(const double *input, double *output, r
     }
     return status;
 }
+static int32_t measured_mirror_spot_radii(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out out_mirror_1;
+    rm_measured_out out_mirror_2;
+    const int32_t status = rm_paraxial_mirror_spot_radii_propagate(values, std_dev, NULL, &out_mirror_1, &out_mirror_2, gradient, detail);
+    if (status == 0) {
+        output[0] = out_mirror_1.value;
+        output[1] = out_mirror_1.std_dev;
+        output[2] = (double)out_mirror_1.note;
+        output[3] = out_mirror_2.value;
+        output[4] = out_mirror_2.std_dev;
+        output[5] = (double)out_mirror_2.note;
+    }
+    return status;
+}
+static int32_t call_mode_matching_distances(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const double waist_in = input[0];
+    const double waist_out = input[1];
+    const double focal_length = input[2];
+    const double wavelength = input[3];
+    const double index = input[4];
+    double out_distance_in;
+    double out_distance_out;
+    const int32_t status = rm_paraxial_mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index, &out_distance_in, &out_distance_out, detail);
+    if (status == 0) {
+        output[0] = out_distance_in;
+        output[1] = out_distance_out;
+    }
+    return status;
+}
+static int32_t call_mode_matching_distances_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const float waist_in = (float)input[0];
+    const float waist_out = (float)input[1];
+    const float focal_length = (float)input[2];
+    const float wavelength = (float)input[3];
+    const float index = (float)input[4];
+    float out_distance_in;
+    float out_distance_out;
+    const int32_t status = rm_paraxial_mode_matching_distances_f32(waist_in, waist_out, focal_length, wavelength, index, &out_distance_in, &out_distance_out, detail);
+    if (status == 0) {
+        output[0] = (double)out_distance_in;
+        output[1] = (double)out_distance_out;
+    }
+    return status;
+}
+static int32_t measured_mode_matching_distances(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out out_distance_in;
+    rm_measured_out out_distance_out;
+    const int32_t status = rm_paraxial_mode_matching_distances_propagate(values, std_dev, NULL, &out_distance_in, &out_distance_out, gradient, detail);
+    if (status == 0) {
+        output[0] = out_distance_in.value;
+        output[1] = out_distance_in.std_dev;
+        output[2] = (double)out_distance_in.note;
+        output[3] = out_distance_out.value;
+        output[4] = out_distance_out.std_dev;
+        output[5] = (double)out_distance_out.note;
+    }
+    return status;
+}
+static int32_t call_achromat_powers(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const double power = input[0];
+    const double abbe_1 = input[1];
+    const double abbe_2 = input[2];
+    double out_power_1;
+    double out_power_2;
+    const int32_t status = rm_paraxial_achromat_powers(power, abbe_1, abbe_2, &out_power_1, &out_power_2, detail);
+    if (status == 0) {
+        output[0] = out_power_1;
+        output[1] = out_power_2;
+    }
+    return status;
+}
+static int32_t call_achromat_powers_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const float power = (float)input[0];
+    const float abbe_1 = (float)input[1];
+    const float abbe_2 = (float)input[2];
+    float out_power_1;
+    float out_power_2;
+    const int32_t status = rm_paraxial_achromat_powers_f32(power, abbe_1, abbe_2, &out_power_1, &out_power_2, detail);
+    if (status == 0) {
+        output[0] = (double)out_power_1;
+        output[1] = (double)out_power_2;
+    }
+    return status;
+}
+static int32_t measured_achromat_powers(const double *values, const double *std_dev, double *output, double *gradient, rm_paraxial_error_detail *detail) {
+    rm_measured_out out_power_1;
+    rm_measured_out out_power_2;
+    const int32_t status = rm_paraxial_achromat_powers_propagate(values, std_dev, NULL, &out_power_1, &out_power_2, gradient, detail);
+    if (status == 0) {
+        output[0] = out_power_1.value;
+        output[1] = out_power_1.std_dev;
+        output[2] = (double)out_power_1.note;
+        output[3] = out_power_2.value;
+        output[4] = out_power_2.std_dev;
+        output[5] = (double)out_power_2.note;
+    }
+    return status;
+}
 static const binding bindings[] = {
     {"propagation", 1, 4, call_propagation, call_propagation_f32, measured_propagation},
     {"thin_lens", 1, 4, call_thin_lens, call_thin_lens_f32, measured_thin_lens},
@@ -1514,10 +1959,23 @@ static const binding bindings[] = {
     {"stop_shift_seidel", 6, 5, call_stop_shift_seidel, call_stop_shift_seidel_f32, measured_stop_shift_seidel},
     {"thin_lens_seidel", 6, 5, call_thin_lens_seidel, call_thin_lens_seidel_f32, measured_thin_lens_seidel},
     {"best_form_shape", 2, 1, call_best_form_shape, call_best_form_shape_f32, measured_best_form_shape},
+    {"mode_overlap", 4, 1, call_mode_overlap, call_mode_overlap_f32, measured_mode_overlap},
+    {"system_image", 5, 2, call_system_image, call_system_image_f32, measured_system_image},
+    {"matrix_from_cardinal", 5, 4, call_matrix_from_cardinal, call_matrix_from_cardinal_f32, measured_matrix_from_cardinal},
+    {"round_trip_stability", 4, 1, call_round_trip_stability, call_round_trip_stability_f32, measured_round_trip_stability},
+    {"round_trip_q", 4, 2, call_round_trip_q, call_round_trip_q_f32, measured_round_trip_q},
+    {"round_trip_gouy", 4, 1, call_round_trip_gouy, call_round_trip_gouy_f32, measured_round_trip_gouy},
+    {"rayleigh_range_m2", 4, 1, call_rayleigh_range_m2, call_rayleigh_range_m2_f32, measured_rayleigh_range_m2},
+    {"divergence_half_angle_m2", 4, 1, call_divergence_half_angle_m2, call_divergence_half_angle_m2_f32, measured_divergence_half_angle_m2},
+    {"gouy_phase_hermite_gauss", 4, 1, call_gouy_phase_hermite_gauss, call_gouy_phase_hermite_gauss_f32, NULL},
+    {"gouy_phase_laguerre_gauss", 4, 1, call_gouy_phase_laguerre_gauss, call_gouy_phase_laguerre_gauss_f32, NULL},
+    {"matrix_power", 5, 4, call_matrix_power, call_matrix_power_f32, NULL},
     {"hermite_gauss_amplitude", 8, 2, call_hermite_gauss_amplitude, call_hermite_gauss_amplitude_f32, NULL},
     {"hermite_gauss_intensity", 8, 1, call_hermite_gauss_intensity, call_hermite_gauss_intensity_f32, NULL},
     {"laguerre_gauss_amplitude", 8, 2, call_laguerre_gauss_amplitude, call_laguerre_gauss_amplitude_f32, NULL},
     {"laguerre_gauss_intensity", 8, 1, call_laguerre_gauss_intensity, call_laguerre_gauss_intensity_f32, NULL},
     {"elliptical_gauss_amplitude", 9, 2, call_elliptical_gauss_amplitude, call_elliptical_gauss_amplitude_f32, NULL},
-    {"mirror_spot_radii", 4, 2, call_mirror_spot_radii, call_mirror_spot_radii_f32, NULL}
+    {"mirror_spot_radii", 4, 2, call_mirror_spot_radii, call_mirror_spot_radii_f32, measured_mirror_spot_radii},
+    {"mode_matching_distances", 5, 2, call_mode_matching_distances, call_mode_matching_distances_f32, measured_mode_matching_distances},
+    {"achromat_powers", 3, 2, call_achromat_powers, call_achromat_powers_f32, measured_achromat_powers}
 };

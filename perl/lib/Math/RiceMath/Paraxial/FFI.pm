@@ -72,6 +72,10 @@ secondary_spectrum focal_length:f,partial_1:f,abbe_1:f,partial_2:f,abbe_2:f f
 stop_shift_seidel sums:seidel_sums,e:f seidel_sums
 thin_lens_seidel power:f,lens_index:f,shape:f,position:f,height:f,lagrange:f seidel_sums
 best_form_shape lens_index:f,position:f f
+rayleigh_range_m2 waist_radius:f,wavelength:f,index:f,m2:f f
+divergence_half_angle_m2 waist_radius:f,wavelength:f,index:f,m2:f f
+gouy_phase_hermite_gauss rayleigh_range:f,z:f,m:u,n:u f
+gouy_phase_laguerre_gauss rayleigh_range:f,z:f,p:u,l:i f
 mode_overlap q1:complex,q2:complex f
 system_image m:ray_matrix,object_distance:f image
 matrix_from_cardinal power:f,front_principal_point:f,back_principal_point:f,index_in:f,index_out:f ray_matrix

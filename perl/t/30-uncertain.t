@@ -7,7 +7,9 @@ use FindBin qw($Bin);
 use lib "$Bin/../lib";
 use Test2::V0;
 require Math::RiceMath::Paraxial;
-Math::RiceMath::Paraxial->import(qw(thin_lens thin_lens_image rayleigh_range));
+Math::RiceMath::Paraxial->import(
+    qw(thin_lens thin_lens_image rayleigh_range rayleigh_range_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss)
+);
 my $U     = 'Math::RiceMath::Paraxial::Uncertain';
 my $input = 'Math::RiceMath::Paraxial::Error::InvalidInput';
 
@@ -81,5 +83,29 @@ for my $line (@rows) {
 my $img = thin_lens_image( { value => 0.1, std_dev => 0.001 }, { value => 0.2, std_dev => 0.001 } );
 my @g   = @{ $img->{gradient}[0] };
 ok( abs( abs( $g[0] * 0.001 + $g[1] * 0.001 ) - 0.003 ) < 1e-9, 'correlated deviation' );
+
+# Given a measured input and exact mode orders, when called, then the value has the plain bits and orders stay exact.
+my $hg = gouy_phase_hermite_gauss( 0.5, { value => 1, std_dev => 0.01 }, 2, 1 );
+is( $hg->{value},
+    gouy_phase_hermite_gauss( 0.5, 1, 2, 1 ),
+    'hermite_gauss measured value equals plain'
+);
+ok( abs( $hg->{std_dev} - 0.016 ) < 1e-12, 'hermite_gauss measured std_dev' );
+my $lg = gouy_phase_laguerre_gauss( { value => 0.5, std_dev => 0.01 }, 1, 1, -2 );
+is( $lg->{value},
+    gouy_phase_laguerre_gauss( 0.5, 1, 1, -2 ),
+    'laguerre_gauss measured value equals plain'
+);
+my $m2 = rayleigh_range_m2( { value => 0.001, std_dev => 1e-5 }, 1e-6, 1, 2 );
+is( $m2->{value}, rayleigh_range_m2( 0.001, 1e-6, 1, 2 ), 'm2 measured value equals plain' );
+
+# Given an invalid input, when a new function is called, then it throws InvalidInput naming the field.
+my $low = dies { rayleigh_range_m2( 0.001, 1e-6, 1, 0.5 ) };
+ok( ref $low && $low->isa($input) && $low->field eq 'm2', 'm2 below 1 names m2' );
+$low = dies { gouy_phase_hermite_gauss( -1, 1, 2, 1 ) };
+ok( ref $low && $low->isa($input) && $low->field eq 'rayleigh_range',
+    'negative range names rayleigh_range' );
+$low = dies { gouy_phase_laguerre_gauss( { value => -1, std_dev => 0.1 }, 1, 1, 2 ) };
+ok( ref $low && $low->isa($input), 'measured invalid range throws InvalidInput' );
 done_testing;
 1;

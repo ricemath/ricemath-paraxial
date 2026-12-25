@@ -9,13 +9,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
-# Exports added after the packet's b1a9f3048171 scope belong to later rows.
-LATER = {
-    "mode_overlap", "system_image", "matrix_from_cardinal", "round_trip_stability",
-    "round_trip_q", "round_trip_gouy", "mode_matching_distances",
-    "rayleigh_range_m2", "divergence_half_angle_m2", "gouy_phase_hermite_gauss",
-    "gouy_phase_laguerre_gauss", "achromat_powers", "matrix_power", "system_seidel",
-}
 
 SYSTEM_MATRIX = """function [result, err] = system_matrix(elements)
 % SYSTEM_MATRIX Multiply ray matrices in the order that the light meets them.
@@ -55,6 +48,63 @@ SYSTEM_MATRIX = """function [result, err] = system_matrix(elements)
         result.(names{k}) = data(k);
         if narrow
             result.(names{k}) = single(data(k));
+        end
+    end
+end
+"""
+
+
+SYSTEM_SEIDEL = """function [result, err] = system_seidel(curvatures, indices, gaps, ...
+                                 marginal, chief)
+% SYSTEM_SEIDEL Add the five Seidel sums of all surfaces of a system.
+% Usage: result = ricemath.paraxial.system_seidel(curvatures, indices, gaps, marginal, chief)
+% Inputs: real vectors curvatures, indices and gaps (one number per entry, any length);
+% marginal and chief are structs with scalar height and slope.
+% Outputs: struct with scalar spherical, coma, astigmatism, petzval, distortion;
+% single when an input is single.
+% Errors: ricemath:paraxial:<kind>, with the C field and reason.
+""" + COPYRIGHT + """    lists = {curvatures, indices, gaps};
+    names = {'curvatures', 'indices', 'gaps'};
+    narrow = false;
+    flat = cell(1, 3);
+    for k = 1:3
+        value = lists{k};
+        assert((isa(value, 'double') || isa(value, 'single')) && ...
+               isreal(value) && ~issparse(value) && (isvector(value) || isempty(value)), ...
+               'ricemath:paraxial:invalid_input', 'Expected a real vector: %s', names{k});
+        narrow = narrow || isa(value, 'single');
+        flat{k} = double(value(:)).';
+    end
+    rays = zeros(1, 4);
+    given = {marginal, chief};
+    for k = 1:2
+        ray = given{k};
+        assert(isstruct(ray) && isscalar(ray) && isfield(ray, 'height') ...
+               && isfield(ray, 'slope'), ...
+               'ricemath:paraxial:invalid_input', 'Expected a struct with height and slope');
+        assert((isa(ray.height, 'double') || isa(ray.height, 'single')) && ...
+               (isa(ray.slope, 'double') || isa(ray.slope, 'single')) && ...
+               isreal(ray.height) && isreal(ray.slope) && isscalar(ray.height) && ...
+               isscalar(ray.slope), ...
+               'ricemath:paraxial:invalid_input', 'Expected real scalar height and slope');
+        narrow = narrow || isa(ray.height, 'single') || isa(ray.slope, 'single');
+        rays(2 * k - 1:2 * k) = double([ray.height, ray.slope]);
+    end
+    row = [cellfun(@numel, flat), flat{:}, rays];
+    [data, err] = ricemath_paraxial_mex('system_seidel', row, narrow);
+    if ~isempty(err)
+        result = [];
+        if nargout < 2
+            error(['ricemath:paraxial:' err.kind_name], '%s', err.message);
+        end
+        return
+    end
+    fields = {'spherical', 'coma', 'astigmatism', 'petzval', 'distortion'};
+    result = struct();
+    for k = 1:5
+        result.(fields{k}) = data(k);
+        if narrow
+            result.(fields{k}) = single(data(k));
         end
     end
 end
@@ -129,6 +179,25 @@ def propagate_adapter(name: str, signature: str, outs: dict[str, list[str]]) -> 
     """Return the C adapter of the measured call, or None when it is not bound."""
     if re.search(r"int32_t \w+,", signature.partition("rm_paraxial_error_detail")[0]):
         return None
+    pointers = re.findall(
+        r"(rm_paraxial_measured_out_\w+|rm_measured_out) \*(out\w*),", signature)
+    if not pointers:
+        return None
+    if len(pointers) > 1:
+        # Several plain outputs: one measured result each, in the order of the C arguments.
+        reads = []
+        for j, (_, member) in enumerate(pointers):
+            reads += [f"        output[{3 * j}] = {member}.value;",
+                      f"        output[{3 * j + 1}] = {member}.std_dev;",
+                      f"        output[{3 * j + 2}] = (double){member}.note;"]
+        declarations = "".join(f"    rm_measured_out {m};\n" for _, m in pointers)
+        call = ", ".join("&" + m for _, m in pointers)
+        return (f"static int32_t measured_{name}(const double *values, const double *std_dev, "
+                "double *output, double *gradient, rm_paraxial_error_detail *detail) {\n"
+                + declarations
+                + f"    const int32_t status = rm_paraxial_{name}_propagate(values, std_dev, "
+                f"NULL, {call}, gradient, detail);\n    if (status == 0) {{\n"
+                + "\n".join(reads) + "\n    }\n    return status;\n}")
     kind = re.search(r"(rm_paraxial_measured_out_\w+|rm_measured_out) \*out,", signature)
     if kind is None:
         return None
@@ -199,10 +268,12 @@ def generate() -> tuple[dict[str, str], list[str]]:
     files = {"miss_hit.cfg": "enable: false\n"}
     adapters, entries, skipped = [], [], []
     for name, signature in re.findall(r"int32_t rm_paraxial_(\w+)\(([^;]+)\);", header):
-        if name.endswith("_f32") or name in LATER or name == "error_kind":
+        if name.endswith("_f32") or name == "error_kind":
             continue
         if name == "system_matrix":
             files["+ricemath/+paraxial/system_matrix.m"] = SYSTEM_MATRIX
+        elif name == "system_seidel":
+            files["+ricemath/+paraxial/system_seidel.m"] = SYSTEM_SEIDEL
         elif "size_t" in signature or "callback" in signature:
             skipped.append(name)
         else:

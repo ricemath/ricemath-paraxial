@@ -2488,6 +2488,214 @@ Example:
 
 See L</best_form_shape> for the full input table.
 
+=head2 rayleigh_range_m2
+
+Gives the Rayleigh range of a real laser beam that is not perfect. Use it when you know the M squared value of the beam.
+
+Call: C<< rayleigh_range_m2($waist_radius, $wavelength, $index, $m2) >>. Single precision: C<rayleigh_range_m2_f32> with the same arguments.
+
+Inputs:
+
+C<waist_radius>: Type: number. Unit: length. radius of the waist, in your length unit. Limits: Finite and above 0.
+
+C<wavelength>: Type: number. Unit: length. vacuum wavelength, in the same unit. Limits: Finite and above 0.
+
+C<index>: Type: number. Unit: none. refractive index. Limits: Finite and above 0.
+
+C<m2>: Type: number. Unit: none. the M squared value of the beam. Limits: Finite and at least 1.
+
+Result: A number. The Rayleigh range, in your length unit.
+
+Errors:
+
+C<InvalidInput>: it fails when waist_radius, wavelength or index is not finite or not above 0, or m2 is below 1. Read field to see which input to correct.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(rayleigh_range_m2);
+
+    my $result = rayleigh_range_m2(0.001, 1e-06, 1, 2);
+    printf "%.17g\n", $result;
+
+Printed result:
+
+    1.5707963267948968
+
+Method: The ideal Rayleigh range divided by m2.
+
+=head2 rayleigh_range_m2_f32
+
+This is the single precision twin of C<rayleigh_range_m2>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<rayleigh_range_m2>.
+
+Call: C<< rayleigh_range_m2_f32($waist_radius, $wavelength, $index, $m2) >>.
+
+Result: A number. The Rayleigh range, in your length unit.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(rayleigh_range_m2_f32);
+
+    my $result = rayleigh_range_m2_f32(0.001, 1e-06, 1, 2);
+    printf "%.17g\n", $result;
+
+See L</rayleigh_range_m2> for the full input table.
+
+=head2 divergence_half_angle_m2
+
+Tells you how fast a real laser beam that is not perfect spreads out far from its waist. Use it when you know the M squared value of the beam.
+
+Call: C<< divergence_half_angle_m2($waist_radius, $wavelength, $index, $m2) >>. Single precision: C<divergence_half_angle_m2_f32> with the same arguments.
+
+Inputs:
+
+C<waist_radius>: Type: number. Unit: length. radius of the waist, in your length unit. Limits: Finite and above 0.
+
+C<wavelength>: Type: number. Unit: length. vacuum wavelength, in the same unit. Limits: Finite and above 0.
+
+C<index>: Type: number. Unit: none. refractive index. Limits: Finite and above 0.
+
+C<m2>: Type: number. Unit: none. the M squared value of the beam. Limits: Finite and at least 1.
+
+Result: A number. The half angle, in radians.
+
+Errors:
+
+C<InvalidInput>: it fails when waist_radius, wavelength or index is not finite or not above 0, or m2 is below 1. Read field to see which input to correct.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(divergence_half_angle_m2);
+
+    my $result = divergence_half_angle_m2(0.0005, 1e-06, 1, 2);
+    printf "%.17g\n", $result;
+
+Printed result:
+
+    0.0012732395447351626
+
+Method: The ideal half angle multiplied by m2.
+
+=head2 divergence_half_angle_m2_f32
+
+This is the single precision twin of C<divergence_half_angle_m2>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<divergence_half_angle_m2>.
+
+Call: C<< divergence_half_angle_m2_f32($waist_radius, $wavelength, $index, $m2) >>.
+
+Result: A number. The half angle, in radians.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(divergence_half_angle_m2_f32);
+
+    my $result = divergence_half_angle_m2_f32(0.0005, 1e-06, 1, 2);
+    printf "%.17g\n", $result;
+
+See L</divergence_half_angle_m2> for the full input table.
+
+=head2 gouy_phase_hermite_gauss
+
+Gives the Gouy phase of a Hermite-Gauss mode at a distance z from the waist. Use it to add modes with the right phase.
+
+Call: C<< gouy_phase_hermite_gauss($rayleigh_range, $z, $m, $n) >>. Single precision: C<gouy_phase_hermite_gauss_f32> with the same arguments.
+
+Inputs:
+
+C<rayleigh_range>: Type: number. Unit: length. the Rayleigh range, in your length unit. Limits: Finite and above 0.
+
+C<z>: Type: number. Unit: length. distance from the waist, in the same unit. Limits: Finite.
+
+C<m>: Type: number. Unit: count. the order of the mode in x. Limits: A whole number from 0 up.
+
+C<n>: Type: number. Unit: count. the order of the mode in y. Limits: A whole number from 0 up.
+
+Result: A number. The Gouy phase, in radians.
+
+Errors:
+
+C<InvalidInput>: it fails when rayleigh_range is not finite or not above 0, or z is not finite. Read field to see which input to correct.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(gouy_phase_hermite_gauss);
+
+    my $result = gouy_phase_hermite_gauss(0.5, 1.0, 2, 1);
+    printf "%.17g\n", $result;
+
+Printed result:
+
+    4.4285948711763616
+
+Method: The sum of the two orders plus 1, multiplied by the arc tangent of z divided by the Rayleigh range.
+
+=head2 gouy_phase_hermite_gauss_f32
+
+This is the single precision twin of C<gouy_phase_hermite_gauss>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<gouy_phase_hermite_gauss>.
+
+Call: C<< gouy_phase_hermite_gauss_f32($rayleigh_range, $z, $m, $n) >>.
+
+Result: A number. The Gouy phase, in radians.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(gouy_phase_hermite_gauss_f32);
+
+    my $result = gouy_phase_hermite_gauss_f32(0.5, 1.0, 2, 1);
+    printf "%.17g\n", $result;
+
+See L</gouy_phase_hermite_gauss> for the full input table.
+
+=head2 gouy_phase_laguerre_gauss
+
+Gives the Gouy phase of a Laguerre-Gauss mode at a distance z from the waist. Use it to add modes with the right phase.
+
+Call: C<< gouy_phase_laguerre_gauss($rayleigh_range, $z, $p, $l) >>. Single precision: C<gouy_phase_laguerre_gauss_f32> with the same arguments.
+
+Inputs:
+
+C<rayleigh_range>: Type: number. Unit: length. the Rayleigh range, in your length unit. Limits: Finite and above 0.
+
+C<z>: Type: number. Unit: length. distance from the waist, in the same unit. Limits: Finite.
+
+C<p>: Type: number. Unit: count. the radial order of the mode. Limits: A whole number from 0 up.
+
+C<l>: Type: number. Unit: count. the azimuthal order of the mode. Limits: A whole number; it can be negative.
+
+Result: A number. The Gouy phase, in radians.
+
+Errors:
+
+C<InvalidInput>: it fails when rayleigh_range is not finite or not above 0, or z is not finite. Read field to see which input to correct.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(gouy_phase_laguerre_gauss);
+
+    my $result = gouy_phase_laguerre_gauss(0.5, 1.0, 1, 2);
+    printf "%.17g\n", $result;
+
+Printed result:
+
+    5.535743588970452
+
+Method: Twice p plus the absolute value of l plus 1, multiplied by the arc tangent of z divided by the Rayleigh range.
+
+=head2 gouy_phase_laguerre_gauss_f32
+
+This is the single precision twin of C<gouy_phase_laguerre_gauss>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<gouy_phase_laguerre_gauss>.
+
+Call: C<< gouy_phase_laguerre_gauss_f32($rayleigh_range, $z, $p, $l) >>.
+
+Result: A number. The Gouy phase, in radians.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(gouy_phase_laguerre_gauss_f32);
+
+    my $result = gouy_phase_laguerre_gauss_f32(0.5, 1.0, 1, 2);
+    printf "%.17g\n", $result;
+
+See L</gouy_phase_laguerre_gauss> for the full input table.
+
 =head2 hermite_gauss_amplitude
 
 Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. Use it to add modes or to compare a mode with a measured beam.

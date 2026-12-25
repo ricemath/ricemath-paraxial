@@ -9,10 +9,14 @@ function test_page_examples(doc)
     pairs = regexp(doc, '<!-- example -->\n```matlab\n([\s\S]*?)```\n```text\n([\s\S]*?)```', ...
                    'tokens');
     assert(numel(pairs) >= 36, 'The page has too few marked examples: %d', numel(pairs));
-    for k = 1:numel(pairs)
-        actual = evalc(pairs{k}{1});
-        assert(strcmp(actual, pairs{k}{2}), ...
-               'Example %d differs. Expected: %s Got: %s', k, pairs{k}{2}, actual);
+    for example_number = 1:numel(pairs)
+        % The loop variable has a long name: an example can use k or r for itself.
+        example_code = pairs{example_number}{1};
+        example_want = pairs{example_number}{2};
+        example_got = evalc(example_code);
+        assert(strcmp(example_got, example_want), ...
+               'Example %d differs. Expected: %s Got: %s', example_number, ...
+               example_want, example_got);
     end
 end
 

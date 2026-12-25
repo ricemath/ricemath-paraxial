@@ -20,7 +20,10 @@ end
 %!    args = cell(1, numel(layout.fields));
 %!    at = 0;
 %!    for k = 1:numel(layout.fields)
-%!        if isempty(layout.fields{k})
+%!        if isempty(layout.fields{k}) && at >= numel(flat)
+%!            % An exact integer argument (a power or a mode order) is not in the table.
+%!            args{k} = 1;
+%!        elseif isempty(layout.fields{k})
 %!            at = at + 1;
 %!            args{k} = struct('value', flat(at), 'std_dev', spread);
 %!        else
@@ -103,7 +106,16 @@ end
 %!         continue
 %!     end
 %!     if ~isempty(layout.outputs)
-%!         result = result.(cells{2});
+%!         if isfield(result, cells{2})
+%!             result = result.(cells{2});
+%!         elseif isfield(result, ['out_' cells{2}])
+%!             % The wrapper keeps the C name of an output, which has the prefix out_.
+%!             result = result.(['out_' cells{2}]);
+%!         else
+%!             % The reference names an output by number; the wrapper keeps the C name.
+%!             names = fieldnames(result);
+%!             result = result.(names{str2double(regexp(cells{2}, '\d+$', 'match', 'once'))});
+%!         end
 %!     end
 %!     want = cellfun(@str2double, strsplit(cells{4}, ';'));
 %!     assert(result.gradient, want, 1e-9 * max(abs(want)) + 1e-12);

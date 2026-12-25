@@ -116,6 +116,63 @@ static mxArray *system_matrix(const mxArray *data, bool narrow, mxArray **error)
     (void)memcpy(mxGetPr(output), result, sizeof(result));
     return output;
 }
+static mxArray *system_seidel(const mxArray *data, bool narrow, mxArray **error) {
+    /* Layout of the row: three lengths, then curvatures, indices, gaps, marginal and chief ray. */
+    require(mxIsDouble(data) && !mxIsComplex(data) && !mxIsSparse(data)
+            && mxGetNumberOfDimensions(data) == 2 && mxGetM(data) == 1 && mxGetN(data) >= 7,
+            "Expected a full real double row for system_seidel");
+    const double *source = mxGetPr(data);
+    const size_t lengths[3] = {(size_t)source[0], (size_t)source[1], (size_t)source[2]};
+    require(mxGetN(data) == 7 + lengths[0] + lengths[1] + lengths[2],
+            "Row length differs from the three list lengths");
+    const double *list[3] = {source + 3, source + 3 + lengths[0],
+                             source + 3 + lengths[0] + lengths[1]};
+    const double *rays = list[2] + lengths[2];
+    rm_paraxial_error_detail detail = {0};
+    double result[5] = {0};
+    int32_t status = 0;
+    if (narrow) {
+        float *copy = mxCalloc(lengths[0] + lengths[1] + lengths[2] + 1, sizeof(*copy));
+        size_t at = 0;
+        const float *start[3] = {0};
+        for (size_t k = 0; k < 3; ++k) {
+            start[k] = copy + at;
+            for (size_t i = 0; i < lengths[k]; ++i) {
+                copy[at++] = (float)list[k][i];
+            }
+        }
+        const rm_paraxial_ray_f32 marginal = {(float)rays[0], (float)rays[1]};
+        const rm_paraxial_ray_f32 chief = {(float)rays[2], (float)rays[3]};
+        rm_paraxial_seidel_sums_f32 out = {0};
+        status = rm_paraxial_system_seidel_f32(start[0], lengths[0], start[1], lengths[1],
+                                               start[2], lengths[2], &marginal, &chief, &out,
+                                               &detail);
+        mxFree(copy);
+        result[0] = (double)out.spherical;
+        result[1] = (double)out.coma;
+        result[2] = (double)out.astigmatism;
+        result[3] = (double)out.petzval;
+        result[4] = (double)out.distortion;
+    } else {
+        const rm_paraxial_ray marginal = {rays[0], rays[1]};
+        const rm_paraxial_ray chief = {rays[2], rays[3]};
+        rm_paraxial_seidel_sums out = {0};
+        status = rm_paraxial_system_seidel(list[0], lengths[0], list[1], lengths[1], list[2],
+                                           lengths[2], &marginal, &chief, &out, &detail);
+        result[0] = out.spherical;
+        result[1] = out.coma;
+        result[2] = out.astigmatism;
+        result[3] = out.petzval;
+        result[4] = out.distortion;
+    }
+    if (status != 0) {
+        fail(status, &detail, error);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *output = mxCreateDoubleMatrix(1, 5, mxREAL);
+    (void)memcpy(mxGetPr(output), result, sizeof(result));
+    return output;
+}
 static mxArray *evaluate(const binding *entry, const mxArray *data, bool narrow, mxArray **error) {
     require(mxIsDouble(data) && !mxIsComplex(data) && !mxIsSparse(data)
             && mxGetNumberOfDimensions(data) == 2 && mxGetN(data) == entry->inputs,
@@ -189,12 +246,13 @@ static const binding *find_binding(const char *name) {
 }
 static mxArray *list_functions(void) {
     const size_t count = sizeof(bindings) / sizeof(bindings[0]);
-    mxArray *list = mxCreateCellMatrix((mwSize)count + 2, 1);
+    mxArray *list = mxCreateCellMatrix((mwSize)count + 3, 1);
     for (size_t i = 0; i < count; ++i) {
         mxSetCell(list, (mwIndex)i, mxCreateString(bindings[i].name));
     }
     mxSetCell(list, (mwIndex)count, mxCreateString("version"));
     mxSetCell(list, (mwIndex)count + 1, mxCreateString("system_matrix"));
+    mxSetCell(list, (mwIndex)count + 2, mxCreateString("system_seidel"));
     return list;
 }
 static bool simple_command(const char *name, const mxArray *prhs[], int nrhs, mxArray **out) {
@@ -231,6 +289,9 @@ static mxArray *run_plain(const char *name, const mxArray *prhs[], int nrhs, mxA
     const bool narrow = mxIsLogicalScalarTrue(prhs[2]);
     if (strcmp(name, "system_matrix") == 0) {
         return system_matrix(prhs[1], narrow, error);
+    }
+    if (strcmp(name, "system_seidel") == 0) {
+        return system_seidel(prhs[1], narrow, error);
     }
     const binding *entry = find_binding(name);
     if (entry == NULL) {

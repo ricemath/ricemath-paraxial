@@ -52,7 +52,7 @@ my ($name_table) = $source =~ /FUNCTION_NAMES.*?=\s*\[(.*?)\];/xms;
 my @names        = $name_table =~ /c"(\w+)"/gxms;
 my %requested    = map { $_ => 1 } @requested;
 my @table        = @Math::RiceMath::Paraxial::FFI::TABLE;
-is( scalar @Math::RiceMath::Paraxial::FFI::TABLE, 47, 'C table remains complete' );
+is( scalar @Math::RiceMath::Paraxial::FFI::TABLE, 51, 'C table remains complete' );
 my %rows = map { $_->[0] => $_ } @table;
 my ( %seen, %skipped );
 
