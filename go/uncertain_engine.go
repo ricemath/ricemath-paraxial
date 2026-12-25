@@ -8,6 +8,8 @@ type spec struct {
 	names    []string
 	positive []bool
 	edge     []float64
+	// pole is a quantity whose zero is a pole of the outputs: its value and gradient (nil for none).
+	pole func(v []float64) (float64, []float64)
 }
 
 func (s spec) inputs(x, sd []float64) []Input[float64] {
@@ -68,6 +70,12 @@ func runMany[T Float](sp spec, x, sd []T, corr [][]T, full bool, plain func() ([
 	nan := fromF64[T](math.NaN())
 	out := make([]Result[T], len(vals))
 	found := false
+	if sp.pole != nil {
+		q, pg := sp.pole(v)
+		if ps := propagateStd(pg, in, r); ps > 0 && math.Abs(q) <= 2*ps {
+			return nil, &UnavailableError{Reason: "a denominator is within 2 standard deviations of 0 (a pole)"}
+		}
+	}
 	for k, g := range grads {
 		out[k] = finishOutput(vals[k], g, in, u, r, full, nan)
 		if out[k].Err == nil {
