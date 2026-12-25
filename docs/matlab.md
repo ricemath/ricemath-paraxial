@@ -141,15 +141,15 @@ Use metres for lengths and radians for angles. You can use another length unit i
 | [`ricemath.paraxial.curved_mirror()`](#curved_mirror) | Gives the matrix for a curved mirror, drawn as if the light goes straight on. |
 | [`ricemath.paraxial.determinant()`](#determinant) | Gives a check number for a matrix. |
 | [`ricemath.paraxial.divergence_half_angle()`](#divergence_half_angle) | Tells you how fast a laser beam spreads out far from its waist. |
-| [`ricemath.paraxial.elliptical_gauss_amplitude()`](#elliptical_gauss_amplitude) | Tells you the complex light field of a Gaussian beam with an oval cross section at one point. |
+| [`ricemath.paraxial.elliptical_gauss_amplitude()`](#elliptical_gauss_amplitude) | Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis. |
 | [`ricemath.paraxial.g_parameter()`](#g_parameter) | Gives the g number of one mirror of a cavity. |
 | [`ricemath.paraxial.gouy_phase()`](#gouy_phase) | Tells you the extra phase that a beam gets on its way through the waist. |
 | [`ricemath.paraxial.gouy_phase_one_pass()`](#gouy_phase_one_pass) | Tells you the extra phase of the beam on one trip from one mirror to the other. |
 | [`ricemath.paraxial.grin_medium()`](#grin_medium) | Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. |
 | [`ricemath.paraxial.hermite_gauss_amplitude()`](#hermite_gauss_amplitude) | Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles. |
-| [`ricemath.paraxial.hermite_gauss_intensity()`](#hermite_gauss_intensity) | Tells you the brightness of a Hermite-Gauss laser mode at one point. |
-| [`ricemath.paraxial.laguerre_gauss_amplitude()`](#laguerre_gauss_amplitude) | Tells you the complex light field of a Laguerre-Gauss laser mode, the mode with rings, at one point. |
-| [`ricemath.paraxial.laguerre_gauss_intensity()`](#laguerre_gauss_intensity) | Tells you the brightness of a Laguerre-Gauss laser mode at one point. |
+| [`ricemath.paraxial.hermite_gauss_intensity()`](#hermite_gauss_intensity) | Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile. |
+| [`ricemath.paraxial.laguerre_gauss_amplitude()`](#laguerre_gauss_amplitude) | Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point. |
+| [`ricemath.paraxial.laguerre_gauss_intensity()`](#laguerre_gauss_intensity) | Tells you how bright a Laguerre-Gauss laser mode is at one point. |
 | [`ricemath.paraxial.mirror_spot_radii()`](#mirror_spot_radii) | Tells you how wide the beam is on each mirror of a cavity. |
 | [`ricemath.paraxial.partial_dispersion()`](#partial_dispersion) | Tells you how a glass changes the index between two chosen colours, compared with the whole spread. |
 | [`ricemath.paraxial.propagation()`](#propagation) | Gives the matrix for light that travels through free space. |
@@ -521,7 +521,7 @@ divergence_half_angle: 0.000318309886184
 
 ### `elliptical_gauss_amplitude`
 
-**In plain words:** Tells you the complex light field of a Gaussian beam with an oval cross section at one point.
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
 
 - **Call:** `ricemath.paraxial.elliptical_gauss_amplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)`. With two outputs, `[result, err] = ricemath.paraxial.elliptical_gauss_amplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)`.
 - **Inputs:**
@@ -709,7 +709,7 @@ hermite_gauss_amplitude: 797.884560803 0
 
 ### `hermite_gauss_intensity`
 
-**In plain words:** Tells you the brightness of a Hermite-Gauss laser mode at one point.
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
 
 - **Call:** `ricemath.paraxial.hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index)`. With two outputs, `[result, err] = ricemath.paraxial.hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index)`.
 - **Inputs:**
@@ -743,7 +743,7 @@ hermite_gauss_intensity: 636619.772368
 
 ### `laguerre_gauss_amplitude`
 
-**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, the mode with rings, at one point.
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
 
 - **Call:** `ricemath.paraxial.laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index)`. With two outputs, `[result, err] = ricemath.paraxial.laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index)`.
 - **Inputs:**
@@ -777,7 +777,7 @@ laguerre_gauss_amplitude: 797.884560803 0
 
 ### `laguerre_gauss_intensity`
 
-**In plain words:** Tells you the brightness of a Laguerre-Gauss laser mode at one point.
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
 
 - **Call:** `ricemath.paraxial.laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index)`. With two outputs, `[result, err] = ricemath.paraxial.laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index)`.
 - **Inputs:**

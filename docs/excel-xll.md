@@ -98,11 +98,11 @@ A range argument is a cell range, for example `A1:D1`. In the examples it is an 
 
 | Excel name | What it does |
 |---|---|
-| [`PARAXIAL.ELLIPTICAL_GAUSS_AMPLITUDE`](#elliptical_gauss_amplitude) | Tells you the complex light field of a Gaussian beam with an oval cross section at one point. |
+| [`PARAXIAL.ELLIPTICAL_GAUSS_AMPLITUDE`](#elliptical_gauss_amplitude) | Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis. |
 | [`PARAXIAL.HERMITE_GAUSS_AMPLITUDE`](#hermite_gauss_amplitude) | Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles. |
-| [`PARAXIAL.HERMITE_GAUSS_INTENSITY`](#hermite_gauss_intensity) | Tells you the brightness of a Hermite-Gauss laser mode at one point. |
-| [`PARAXIAL.LAGUERRE_GAUSS_AMPLITUDE`](#laguerre_gauss_amplitude) | Tells you the complex light field of a Laguerre-Gauss laser mode, the mode with rings, at one point. |
-| [`PARAXIAL.LAGUERRE_GAUSS_INTENSITY`](#laguerre_gauss_intensity) | Tells you the brightness of a Laguerre-Gauss laser mode at one point. |
+| [`PARAXIAL.HERMITE_GAUSS_INTENSITY`](#hermite_gauss_intensity) | Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile. |
+| [`PARAXIAL.LAGUERRE_GAUSS_AMPLITUDE`](#laguerre_gauss_amplitude) | Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point. |
+| [`PARAXIAL.LAGUERRE_GAUSS_INTENSITY`](#laguerre_gauss_intensity) | Tells you how bright a Laguerre-Gauss laser mode is at one point. |
 | [`PARAXIAL.TRANSFORM_Q`](#transform_q) | Tells you how a lens system changes a laser beam. |
 | [`PARAXIAL.WAIST_AFTER_SYSTEM`](#waist_after_system) | Tells you where a beam focuses and how wide the new waist is after a lens system. |
 | [`PARAXIAL.CARDINAL_POINTS`](#cardinal_points) | Finds the special points of a lens system: the focal points, the principal points and the nodal points. |
@@ -157,7 +157,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `ELLIPTICAL_GAUSS_AMPLITUDE`
 
-**In plain words:** Tells you the complex light field of a Gaussian beam with an oval cross section at one point.
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
 
 - **Call:** `=PARAXIAL.ELLIPTICAL_GAUSS_AMPLITUDE(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)`
 - **Inputs:**
@@ -216,7 +216,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `HERMITE_GAUSS_INTENSITY`
 
-**In plain words:** Tells you the brightness of a Hermite-Gauss laser mode at one point.
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
 
 - **Call:** `=PARAXIAL.HERMITE_GAUSS_INTENSITY(l, m, x, y, z, waist_radius, wavelength, index)`
 - **Inputs:**
@@ -245,7 +245,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `LAGUERRE_GAUSS_AMPLITUDE`
 
-**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, the mode with rings, at one point.
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
 
 - **Call:** `=PARAXIAL.LAGUERRE_GAUSS_AMPLITUDE(p, l, r, phi, z, waist_radius, wavelength, index)`
 - **Inputs:**
@@ -274,7 +274,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `LAGUERRE_GAUSS_INTENSITY`
 
-**In plain words:** Tells you the brightness of a Laguerre-Gauss laser mode at one point.
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
 
 - **Call:** `=PARAXIAL.LAGUERRE_GAUSS_INTENSITY(p, l, r, phi, z, waist_radius, wavelength, index)`
 - **Inputs:**
