@@ -137,6 +137,17 @@ int32_t rm_paraxial_gouy_phase_laguerre_gauss(double rayleigh_range, double z, u
 int32_t rm_paraxial_gouy_phase_laguerre_gauss_f32(float rayleigh_range, float z, uint32_t p, int32_t l, float *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_matrix_power(const rm_paraxial_ray_matrix *m, uint32_t n, rm_paraxial_ray_matrix *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_matrix_power_f32(const rm_paraxial_ray_matrix_f32 *m, uint32_t n, rm_paraxial_ray_matrix_f32 *out, rm_paraxial_error_detail *detail);
+/* modes: lengths share units; inverse length curvature; radians. */
+int32_t rm_paraxial_hermite_gauss_amplitude(uint32_t l, uint32_t m, double x, double y, double z, double waist_radius, double wavelength, double index, rm_paraxial_complex *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_hermite_gauss_amplitude_f32(uint32_t l, uint32_t m, float x, float y, float z, float waist_radius, float wavelength, float index, rm_paraxial_complex_f32 *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_hermite_gauss_intensity(uint32_t l, uint32_t m, double x, double y, double z, double waist_radius, double wavelength, double index, double *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_hermite_gauss_intensity_f32(uint32_t l, uint32_t m, float x, float y, float z, float waist_radius, float wavelength, float index, float *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_laguerre_gauss_amplitude(uint32_t p, int32_t l, double r, double phi, double z, double waist_radius, double wavelength, double index, rm_paraxial_complex *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_laguerre_gauss_amplitude_f32(uint32_t p, int32_t l, float r, float phi, float z, float waist_radius, float wavelength, float index, rm_paraxial_complex_f32 *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_laguerre_gauss_intensity(uint32_t p, int32_t l, double r, double phi, double z, double waist_radius, double wavelength, double index, double *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_laguerre_gauss_intensity_f32(uint32_t p, int32_t l, float r, float phi, float z, float waist_radius, float wavelength, float index, float *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_elliptical_gauss_amplitude(double x, double y, double z, double waist_x, double waist_y, double z0_x, double z0_y, double wavelength, double index, rm_paraxial_complex *out, rm_paraxial_error_detail *detail);
+int32_t rm_paraxial_elliptical_gauss_amplitude_f32(float x, float y, float z, float waist_x, float waist_y, float z0_x, float z0_y, float wavelength, float index, rm_paraxial_complex_f32 *out, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_mirror_spot_radii(double length, double curvature_1, double curvature_2, double wavelength, double *out_mirror_1, double *out_mirror_2, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_mirror_spot_radii_f32(float length, float curvature_1, float curvature_2, float wavelength, float *out_mirror_1, float *out_mirror_2, rm_paraxial_error_detail *detail);
 int32_t rm_paraxial_mode_matching_distances(double waist_in, double waist_out, double focal_length, double wavelength, double index, double *out_distance_in, double *out_distance_out, rm_paraxial_error_detail *detail);

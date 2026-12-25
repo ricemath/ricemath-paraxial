@@ -1,3 +1,4 @@
+with Ricemath_Paraxial.Dual;
 with Ada.Numerics.Generic_Elementary_Functions;
 
 package body Ricemath_Paraxial.Matrix
@@ -429,4 +430,234 @@ is
            Corr,
            (others => <>));
    end Determinant;
+
+   --  Derivatives of m**n by the same squaring steps as the plain call.
+   type Dual is record
+      V : Real;
+      G : U.Real_Array (1 .. 4);
+   end record;
+   type Dual_Matrix is array (1 .. 4) of Dual;
+
+   function "*" (X, Y : Dual) return Dual
+   is ((X.V * Y.V, [for I in 1 .. 4 => X.G (I) * Y.V + X.V * Y.G (I)]));
+   function "+" (X, Y : Dual) return Dual
+   is ((X.V + Y.V, [for I in 1 .. 4 => X.G (I) + Y.G (I)]));
+
+   function Dual_Product (S, F : Dual_Matrix) return Dual_Matrix
+   is ([S (1) * F (1) + S (2) * F (3),
+        S (1) * F (2) + S (2) * F (4),
+        S (3) * F (1) + S (4) * F (3),
+        S (3) * F (2) + S (4) * F (4)]);
+
+   function Matrix_Power
+     (M    : U.Measured_Matrix;
+      N    : Interfaces.Unsigned_32;
+      Corr : U.Correlation := U.No_Correlation) return U.Matrix_Output
+   is
+      Inputs    : constant U.Measured_Array := [M.A, M.B, M.C, M.D];
+      Plain_M   : constant Ray_Matrix := Plain_Matrix (M);
+      Zero_G    : constant U.Real_Array (1 .. 4) := [others => Zero];
+      Zero_D    : constant Dual := (Zero, Zero_G);
+      One_D     : constant Dual := (One, Zero_G);
+      Result    : Dual_Matrix := [One_D, Zero_D, Zero_D, One_D];
+      Power     : Dual_Matrix :=
+        [(Plain_M.A, [One, Zero, Zero, Zero]),
+         (Plain_M.B, [Zero, One, Zero, Zero]),
+         (Plain_M.C, [Zero, Zero, One, Zero]),
+         (Plain_M.D, [Zero, Zero, Zero, One])];
+      Remaining : Interfaces.Unsigned_32 := N;
+      Value     : constant Ray_Matrix := Plain (Matrix_Power (Plain_M, N));
+   begin
+      U.Check_Inputs (Inputs, "a,b,c,d", Corr);
+      if N = 1 then
+         Result := Power;
+      else
+         while Remaining > 0 loop
+            if (Remaining mod 2) /= 0 then
+               Result := Dual_Product (Power, Result);
+            end if;
+            Remaining := Remaining / 2;
+            if Remaining > 0 then
+               Power := Dual_Product (Power, Power);
+            end if;
+         end loop;
+      end if;
+      return
+        U.Make_Matrix
+          (Value,
+           Result (1).G,
+           Result (2).G,
+           Result (3).G,
+           Result (4).G,
+           Inputs,
+           Corr,
+           (others => <>));
+   end Matrix_Power;
+
+   function Grin_Medium
+     (Length, Gradient : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Matrix_Output
+   is
+      In_2  : constant U.Measured_Array := [Length, Gradient];
+      Names : constant String := "length,gradient";
+      L     : constant Real := Length.Value;
+      G     : constant Real := Gradient.Value;
+      Z     : constant Real := G * L;
+      Sn    : constant Real := From_F64 (LF.Sin (To_F64 (Z)));
+      Cs    : constant Real := From_F64 (LF.Cos (To_F64 (Z)));
+      Db    : constant Real :=
+        (if abs Z < 1.0E-3
+         then L * L * Z * (-1.0 / 3.0 + Z * Z / 30.0)
+         else (Z * Cs - Sn) / (G * G));
+   begin
+      U.Check_Inputs (In_2, Names, Corr);
+      return
+        U.Make_Matrix
+          (Plain (Grin_Medium (L, G)),
+           [-G * Sn, -L * Sn],
+           [Cs, Db],
+           [-G * G * Cs, -Sn - Z * Cs],
+           [-G * Sn, -L * Sn],
+           In_2,
+           Corr,
+           U.Limit_Note (In_2, Names, "np"));
+   end Grin_Medium;
+
+   package D5 is new Ricemath_Paraxial.Dual (Real, Types, 5);
+
+   function Plain_Ray (R : Ray_Results.Result) return Ray;
+   function Plain_Ray (R : Ray_Results.Result) return Ray is
+   begin
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      return R.Value;
+   end Plain_Ray;
+
+   function Ray_Pair
+     (V      : Ray;
+      GH, GS : U.Real_Array;
+      X      : U.Measured_Array;
+      Corr   : U.Correlation;
+      Note   : U.Note_Value) return Ray_Output;
+   function Ray_Pair
+     (V      : Ray;
+      GH, GS : U.Real_Array;
+      X      : U.Measured_Array;
+      Corr   : U.Correlation;
+      Note   : U.Note_Value) return Ray_Output
+   is
+      H : constant U.Output := U.Field (V.Height, GH, X, Corr, Note);
+      S : constant U.Output := U.Field (V.Slope, GS, X, Corr, Note);
+      use type U.Note_Kind;
+   begin
+      U.Check_Any
+        (H.Note.Kind = U.Unavailable and then S.Note.Kind = U.Unavailable, S);
+      return (X'Length, H, S);
+   end Ray_Pair;
+
+   function Real_Transfer
+     (Distance, Height, Slope : U.Measured;
+      Corr                    : U.Correlation := U.No_Correlation)
+      return Ray_Output
+   is
+      In_3 : constant U.Measured_Array := [Distance, Height, Slope];
+      R    : Ray;
+   begin
+      U.Check_Inputs (In_3, "distance,height,slope", Corr);
+      R :=
+        Plain_Ray
+          (Real_Transfer (Distance.Value, (Height.Value, Slope.Value)));
+      return
+        Ray_Pair
+          (R,
+           [Slope.Value, One, Distance.Value],
+           [Zero, Zero, One],
+           In_3,
+           Corr,
+           (others => <>));
+   end Real_Transfer;
+
+   function Real_Refract
+     (Curvature, Index_Before, Index_After, Height, Slope : U.Measured;
+      Corr                                                : U.Correlation :=
+        U.No_Correlation) return Ray_Output
+   is
+      use D5;
+      In_5  : constant U.Measured_Array :=
+        [Curvature, Index_Before, Index_After, Height, Slope];
+      Names : constant String :=
+        "curvature,index_before,index_after,height,slope";
+      R     : Ray;
+   begin
+      U.Check_Inputs (In_5, Names, Corr);
+      R :=
+        Plain_Ray
+          (Real_Refract
+             (Curvature.Value,
+              Index_Before.Value,
+              Index_After.Value,
+              (Height.Value, Slope.Value)));
+      declare
+         One_D : constant D5.D := Constant_Of (One);
+         C     : constant D5.D := Input (Curvature.Value, 1);
+         N1    : constant D5.D := Input (Index_Before.Value, 2);
+         N2    : constant D5.D := Input (Index_After.Value, 3);
+         Y     : constant D5.D := Input (Height.Value, 4);
+         T     : constant D5.D := Input (Slope.Value, 5);
+         M     : constant D5.D := One_D / Sqrt (One_D + T * T);
+         L     : constant D5.D := T * M;
+         CY    : constant D5.D := C * Y;
+         B     : constant D5.D := M - CY * L;
+         Disc  : constant D5.D := B * B - CY * CY;
+         S     : constant D5.D := CY * Y / (B + Sqrt (Disc));
+         PY    : constant D5.D := Y + S * L;
+         PZ    : constant D5.D := S * M;
+         NY    : constant D5.D := Constant_Of (Zero) - C * PY;
+         NZ    : constant D5.D := One_D - C * PZ;
+         Cos_I : constant D5.D := L * NY + M * NZ;
+         Sin_I : constant D5.D := L * NZ - M * NY;
+         Mu    : constant D5.D := N1 / N2;
+         K     : constant D5.D := One_D - Mu * Mu * (Sin_I * Sin_I);
+         Cos_R : constant D5.D := Sqrt (K);
+         G     : constant D5.D :=
+           (N2 - N1) * (N2 + N1) / (N2 * N2) / (Cos_R + Mu * Cos_I);
+         DY    : constant D5.D := Mu * L + G * NY;
+         DZ    : constant D5.D := Mu * M + G * NZ;
+         Slp   : constant D5.D := DY / DZ;
+         H     : constant D5.D := PY - PZ * Slp;
+      begin
+         return
+           Ray_Pair
+             (R,
+              U.Real_Array (H.G),
+              U.Real_Array (Slp.G),
+              In_5,
+              Corr,
+              U.Limit_Note (In_5, Names, "nppnn"));
+      end;
+   end Real_Refract;
+
+   function Trace_Ray
+     (M     : U.Measured_Matrix;
+      Ray_H : U.Measured;
+      Ray_S : U.Measured;
+      Corr  : U.Correlation := U.No_Correlation) return Ray_Output
+   is
+      In_6 : constant U.Measured_Array := [M.A, M.B, M.C, M.D, Ray_H, Ray_S];
+      Y    : constant Real := Ray_H.Value;
+      T    : constant Real := Ray_S.Value;
+      R    : Ray;
+   begin
+      U.Check_Inputs (In_6, "m.a,m.b,m.c,m.d,ray.height,ray.slope", Corr);
+      R := Plain_Ray (Trace_Ray (Plain_Matrix (M), (Y, T)));
+      return
+        Ray_Pair
+          (R,
+           [Y, T, Zero, Zero, M.A.Value, M.B.Value],
+           [Zero, Zero, Y, T, M.C.Value, M.D.Value],
+           In_6,
+           Corr,
+           (others => <>));
+   end Trace_Ray;
 end Ricemath_Paraxial.Matrix;

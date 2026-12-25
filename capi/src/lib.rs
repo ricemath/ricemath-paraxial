@@ -325,6 +325,19 @@ export!("M-squared far-field half-angle in radians; input lengths share one unit
 export!("Hermite-Gauss Gouy phase in radians; lengths share one unit and orders are unsigned.", rm_paraxial_gouy_phase_hermite_gauss, rm_paraxial_gouy_phase_hermite_gauss_f32, gaussian::gouy_phase_hermite_gauss, (rayleigh_range: T, z: T, m: u32, n: u32) -> T);
 export!("Laguerre-Gauss Gouy phase in radians; p is unsigned and l is signed.", rm_paraxial_gouy_phase_laguerre_gauss, rm_paraxial_gouy_phase_laguerre_gauss_f32, gaussian::gouy_phase_laguerre_gauss, (rayleigh_range: T, z: T, p: u32, l: i32) -> T);
 export!("Repeated matrix product; B uses length units and C inverse length units.", rm_paraxial_matrix_power, rm_paraxial_matrix_power_f32, matrix::matrix_power, (m: RayMatrix, n: u32) -> RayMatrix);
+export!("Hermite-Gauss field as real and imaginary parts, unit 1/length; lengths share one unit, orders unsigned.", rm_paraxial_hermite_gauss_amplitude, rm_paraxial_hermite_gauss_amplitude_f32, modes::hermite_gauss_amplitude, (l: u32, m: u32, x: T, y: T, z: T, waist_radius: T, wavelength: T, index: T) -> Complex);
+export!("Hermite-Gauss intensity, unit 1/length squared; lengths share one unit, orders unsigned.", rm_paraxial_hermite_gauss_intensity, rm_paraxial_hermite_gauss_intensity_f32, modes::hermite_gauss_intensity, (l: u32, m: u32, x: T, y: T, z: T, waist_radius: T, wavelength: T, index: T) -> T);
+export!("Laguerre-Gauss field as real and imaginary parts, unit 1/length; p unsigned, l signed, r at least 0, phi in radians.", rm_paraxial_laguerre_gauss_amplitude, rm_paraxial_laguerre_gauss_amplitude_f32, modes::laguerre_gauss_amplitude, (p: u32, l: i32, r: T, phi: T, z: T, waist_radius: T, wavelength: T, index: T) -> Complex);
+export!("Laguerre-Gauss intensity, unit 1/length squared; p unsigned, l signed, r at least 0, phi in radians.", rm_paraxial_laguerre_gauss_intensity, rm_paraxial_laguerre_gauss_intensity_f32, modes::laguerre_gauss_intensity, (p: u32, l: i32, r: T, phi: T, z: T, waist_radius: T, wavelength: T, index: T) -> T);
+export!("Elliptical Gauss field as real and imaginary parts, unit 1/length; lengths share one unit.", rm_paraxial_elliptical_gauss_amplitude, rm_paraxial_elliptical_gauss_amplitude_f32, modes::elliptical_gauss_amplitude, (x: T, y: T, z: T, waist_x: T, waist_y: T, z0_x: T, z0_y: T, wavelength: T, index: T) -> Complex);
+impl<T> From<(T, T)> for RmParaxialComplex<T> {
+    fn from(value: (T, T)) -> Self {
+        Self {
+            re: value.0,
+            im: value.1,
+        }
+    }
+}
 macro_rules! export_spots {
     ($name:ident, $t:ty) => {
         export_spots!($name, $t, cavity::mirror_spot_radii, (length, curvature_1, curvature_2, wavelength), (out_mirror_1, out_mirror_2));

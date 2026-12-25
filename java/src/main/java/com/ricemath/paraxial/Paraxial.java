@@ -1545,6 +1545,198 @@ public final class Paraxial {
             return Codec.unpack(out, RayMatrixF32.class);
         }
     }
+    /**
+     * Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. Use it to add modes or to compare a mode with a measured beam.
+     * @param l the order along x (the azimuthal order for Laguerre-Gauss).
+     * @param m the order along y.
+     * @param x position along x.
+     * @param y position along y.
+     * @param z position along the axis.
+     * @param waistRadius radius of the waist.
+     * @param wavelength vacuum wavelength.
+     * @param index refractive index.
+     * @return The field as a complex number: re is the real part and im is the imaginary part. The total power is 1, so the unit is 1/length.
+     */
+    public static Complex hermiteGaussAmplitude(int l, int m, double x, double y, double z, double waistRadius, double wavelength, double index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_hermite_gauss_amplitude", l, m, x, y, z, waistRadius, wavelength, index, out);
+            return Codec.unpack(out, Complex.class);
+        }
+    }
+    /**
+     * Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. Use it to add modes or to compare a mode with a measured beam.
+     * @param l the order along x (the azimuthal order for Laguerre-Gauss).
+     * @param m the order along y.
+     * @param x position along x.
+     * @param y position along y.
+     * @param z position along the axis.
+     * @param waistRadius radius of the waist.
+     * @param wavelength vacuum wavelength.
+     * @param index refractive index.
+     * @return The field as a complex number: re is the real part and im is the imaginary part. The total power is 1, so the unit is 1/length.
+     */
+    public static ComplexF32 hermiteGaussAmplitude(int l, int m, float x, float y, float z, float waistRadius, float wavelength, float index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_hermite_gauss_amplitude_f32", l, m, x, y, z, waistRadius, wavelength, index, out);
+            return Codec.unpack(out, ComplexF32.class);
+        }
+    }
+    /**
+     * Gives the intensity of a Hermite-Gauss beam at one point. Use it to plot the pattern of a mode.
+     * @param l the order along x (the azimuthal order for Laguerre-Gauss).
+     * @param m the order along y.
+     * @param x position along x.
+     * @param y position along y.
+     * @param z position along the axis.
+     * @param waistRadius radius of the waist.
+     * @param wavelength vacuum wavelength.
+     * @param index refractive index.
+     * @return The intensity, in 1/length squared.
+     */
+    public static double hermiteGaussIntensity(int l, int m, double x, double y, double z, double waistRadius, double wavelength, double index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_hermite_gauss_intensity", l, m, x, y, z, waistRadius, wavelength, index, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+    /**
+     * Gives the intensity of a Hermite-Gauss beam at one point. Use it to plot the pattern of a mode.
+     * @param l the order along x (the azimuthal order for Laguerre-Gauss).
+     * @param m the order along y.
+     * @param x position along x.
+     * @param y position along y.
+     * @param z position along the axis.
+     * @param waistRadius radius of the waist.
+     * @param wavelength vacuum wavelength.
+     * @param index refractive index.
+     * @return The intensity, in 1/length squared.
+     */
+    public static float hermiteGaussIntensity(int l, int m, float x, float y, float z, float waistRadius, float wavelength, float index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_hermite_gauss_intensity_f32", l, m, x, y, z, waistRadius, wavelength, index, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+    /**
+     * Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. Use it for beams with a ring pattern or a twisting phase.
+     * @param p the radial order.
+     * @param l the order along x (the azimuthal order for Laguerre-Gauss).
+     * @param r distance from the axis.
+     * @param phi angle around the axis.
+     * @param z position along the axis.
+     * @param waistRadius radius of the waist.
+     * @param wavelength vacuum wavelength.
+     * @param index refractive index.
+     * @return The field as a complex number: re is the real part and im is the imaginary part. The total power is 1, so the unit is 1/length.
+     */
+    public static Complex laguerreGaussAmplitude(int p, int l, double r, double phi, double z, double waistRadius, double wavelength, double index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_laguerre_gauss_amplitude", p, l, r, phi, z, waistRadius, wavelength, index, out);
+            return Codec.unpack(out, Complex.class);
+        }
+    }
+    /**
+     * Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. Use it for beams with a ring pattern or a twisting phase.
+     * @param p the radial order.
+     * @param l the order along x (the azimuthal order for Laguerre-Gauss).
+     * @param r distance from the axis.
+     * @param phi angle around the axis.
+     * @param z position along the axis.
+     * @param waistRadius radius of the waist.
+     * @param wavelength vacuum wavelength.
+     * @param index refractive index.
+     * @return The field as a complex number: re is the real part and im is the imaginary part. The total power is 1, so the unit is 1/length.
+     */
+    public static ComplexF32 laguerreGaussAmplitude(int p, int l, float r, float phi, float z, float waistRadius, float wavelength, float index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_laguerre_gauss_amplitude_f32", p, l, r, phi, z, waistRadius, wavelength, index, out);
+            return Codec.unpack(out, ComplexF32.class);
+        }
+    }
+    /**
+     * Gives the intensity of a Laguerre-Gauss beam at one point. Use it to plot the rings of a mode.
+     * @param p the radial order.
+     * @param l the order along x (the azimuthal order for Laguerre-Gauss).
+     * @param r distance from the axis.
+     * @param phi angle around the axis.
+     * @param z position along the axis.
+     * @param waistRadius radius of the waist.
+     * @param wavelength vacuum wavelength.
+     * @param index refractive index.
+     * @return The intensity, in 1/length squared.
+     */
+    public static double laguerreGaussIntensity(int p, int l, double r, double phi, double z, double waistRadius, double wavelength, double index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_laguerre_gauss_intensity", p, l, r, phi, z, waistRadius, wavelength, index, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+    /**
+     * Gives the intensity of a Laguerre-Gauss beam at one point. Use it to plot the rings of a mode.
+     * @param p the radial order.
+     * @param l the order along x (the azimuthal order for Laguerre-Gauss).
+     * @param r distance from the axis.
+     * @param phi angle around the axis.
+     * @param z position along the axis.
+     * @param waistRadius radius of the waist.
+     * @param wavelength vacuum wavelength.
+     * @param index refractive index.
+     * @return The intensity, in 1/length squared.
+     */
+    public static float laguerreGaussIntensity(int p, int l, float r, float phi, float z, float waistRadius, float wavelength, float index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 8);
+            Native.call(arena, "rm_paraxial_laguerre_gauss_intensity_f32", p, l, r, phi, z, waistRadius, wavelength, index, out);
+            return out.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+    /**
+     * Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. Use it when the two axes have different waists or waist positions.
+     * @param x position along x.
+     * @param y position along y.
+     * @param z position along the axis.
+     * @param waistX waist radius along x.
+     * @param waistY waist radius along y.
+     * @param z0X position of the waist along x.
+     * @param z0Y position of the waist along y.
+     * @param wavelength vacuum wavelength.
+     * @param index refractive index.
+     * @return The field as a complex number: re is the real part and im is the imaginary part. The total power is 1, so the unit is 1/length.
+     */
+    public static Complex ellipticalGaussAmplitude(double x, double y, double z, double waistX, double waistY, double z0X, double z0Y, double wavelength, double index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            Native.call(arena, "rm_paraxial_elliptical_gauss_amplitude", x, y, z, waistX, waistY, z0X, z0Y, wavelength, index, out);
+            return Codec.unpack(out, Complex.class);
+        }
+    }
+    /**
+     * Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. Use it when the two axes have different waists or waist positions.
+     * @param x position along x.
+     * @param y position along y.
+     * @param z position along the axis.
+     * @param waistX waist radius along x.
+     * @param waistY waist radius along y.
+     * @param z0X position of the waist along x.
+     * @param z0Y position of the waist along y.
+     * @param wavelength vacuum wavelength.
+     * @param index refractive index.
+     * @return The field as a complex number: re is the real part and im is the imaginary part. The total power is 1, so the unit is 1/length.
+     */
+    public static ComplexF32 ellipticalGaussAmplitude(float x, float y, float z, float waistX, float waistY, float z0X, float z0Y, float wavelength, float index) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            Native.call(arena, "rm_paraxial_elliptical_gauss_amplitude_f32", x, y, z, waistX, waistY, z0X, z0Y, wavelength, index, out);
+            return Codec.unpack(out, ComplexF32.class);
+        }
+    }
     // overloads for Measured begin (tools/java/gen_uncertain.py)
     /**
      * Calls propagation with numbers that have an uncertainty, in the order of the plain method.

@@ -36,7 +36,7 @@ is( [ sort grep { !$c_exports{$_} } @names ], [], 'Every WASM name has a C expor
 my $pod = text("$root/perl/lib/Math/RiceMath/Paraxial.pm");
 for my $name (@exports) { like( $pod, qr/\b\Q$name\E\b/xms, "POD covers $name" );
 } my @table = @Math::RiceMath::Paraxial::FFI::TABLE;
-is( scalar @Math::RiceMath::Paraxial::FFI::TABLE, 42, '42 function table rows' );
+is( scalar @Math::RiceMath::Paraxial::FFI::TABLE, 47, '47 function table rows' );
 my %rows = map { $_->[0] => $_ } @table;
 #>>>
 my ( %seen, %errors );

@@ -170,8 +170,28 @@ static XLOPER12 *replay_matrix_power(ReplayInput *r) {
     typedef XLOPER12 *(WINAPI *Fn)(XLOPER12 *, double); Fn fn=REPLAY_PROC(Fn,"xll_matrix_power");
     r->c_status=rm_paraxial_matrix_power(&m,(uint32_t)r->a[4],&value,NULL); return replay_done(r,&value,4,fn == NULL ? NULL : fn(&r->q[0],r->a[4]));
 }
+static XLOPER12 *replay_hermite_gauss_amplitude(ReplayInput *r) {
+    if (r->n != 8) { return NULL; } double value[2]={0}; typedef XLOPER12 *(WINAPI *Fn)(double,double,double,double,double,double,double,double); Fn fn=REPLAY_PROC(Fn,"xll_hermite_gauss_amplitude");
+    rm_paraxial_complex out={0}; r->c_status=rm_paraxial_hermite_gauss_amplitude((uint32_t)r->a[0],(uint32_t)r->a[1],r->a[2],r->a[3],r->a[4],r->a[5],r->a[6],r->a[7],&out,NULL); memcpy(value,&out,sizeof(out)); return replay_done(r,value,2,fn == NULL ? NULL : fn(r->a[0],r->a[1],r->a[2],r->a[3],r->a[4],r->a[5],r->a[6],r->a[7]));
+}
+static XLOPER12 *replay_hermite_gauss_intensity(ReplayInput *r) {
+    if (r->n != 8) { return NULL; } double value[1]={0}; typedef XLOPER12 *(WINAPI *Fn)(double,double,double,double,double,double,double,double); Fn fn=REPLAY_PROC(Fn,"xll_hermite_gauss_intensity");
+    r->c_status=rm_paraxial_hermite_gauss_intensity((uint32_t)r->a[0],(uint32_t)r->a[1],r->a[2],r->a[3],r->a[4],r->a[5],r->a[6],r->a[7],value,NULL); return replay_done(r,value,1,fn == NULL ? NULL : fn(r->a[0],r->a[1],r->a[2],r->a[3],r->a[4],r->a[5],r->a[6],r->a[7]));
+}
+static XLOPER12 *replay_laguerre_gauss_amplitude(ReplayInput *r) {
+    if (r->n != 8) { return NULL; } double value[2]={0}; typedef XLOPER12 *(WINAPI *Fn)(double,double,double,double,double,double,double,double); Fn fn=REPLAY_PROC(Fn,"xll_laguerre_gauss_amplitude");
+    rm_paraxial_complex out={0}; r->c_status=rm_paraxial_laguerre_gauss_amplitude((uint32_t)r->a[0],(int32_t)r->a[1],r->a[2],r->a[3],r->a[4],r->a[5],r->a[6],r->a[7],&out,NULL); memcpy(value,&out,sizeof(out)); return replay_done(r,value,2,fn == NULL ? NULL : fn(r->a[0],r->a[1],r->a[2],r->a[3],r->a[4],r->a[5],r->a[6],r->a[7]));
+}
+static XLOPER12 *replay_laguerre_gauss_intensity(ReplayInput *r) {
+    if (r->n != 8) { return NULL; } double value[1]={0}; typedef XLOPER12 *(WINAPI *Fn)(double,double,double,double,double,double,double,double); Fn fn=REPLAY_PROC(Fn,"xll_laguerre_gauss_intensity");
+    r->c_status=rm_paraxial_laguerre_gauss_intensity((uint32_t)r->a[0],(int32_t)r->a[1],r->a[2],r->a[3],r->a[4],r->a[5],r->a[6],r->a[7],value,NULL); return replay_done(r,value,1,fn == NULL ? NULL : fn(r->a[0],r->a[1],r->a[2],r->a[3],r->a[4],r->a[5],r->a[6],r->a[7]));
+}
+static XLOPER12 *replay_elliptical_gauss_amplitude(ReplayInput *r) {
+    if (r->n != 9) { return NULL; } double value[2]={0}; typedef XLOPER12 *(WINAPI *Fn)(double,double,double,double,double,double,double,double,double); Fn fn=REPLAY_PROC(Fn,"xll_elliptical_gauss_amplitude");
+    rm_paraxial_complex out={0}; r->c_status=rm_paraxial_elliptical_gauss_amplitude(r->a[0],r->a[1],r->a[2],r->a[3],r->a[4],r->a[5],r->a[6],r->a[7],r->a[8],&out,NULL); memcpy(value,&out,sizeof(out)); return replay_done(r,value,2,fn == NULL ? NULL : fn(r->a[0],r->a[1],r->a[2],r->a[3],r->a[4],r->a[5],r->a[6],r->a[7],r->a[8]));
+}
 typedef struct { const char *name; XLOPER12 *(*call)(ReplayInput *); } ReplayCase;
-static const ReplayCase replay_cases[49] = {
+static const ReplayCase replay_cases[54] = {
     [0]={"propagation",replay_propagation},     [1]={"thin_lens",replay_thin_lens},     [2]={"curved_mirror",replay_curved_mirror},     [3]={"curved_interface",replay_curved_interface},
     [4]={"compose",replay_compose},     [5]={"trace_ray",replay_trace_ray},     [6]={"determinant",replay_determinant},     [7]={"rayleigh_range",replay_rayleigh_range},
     [8]={"beam_radius",replay_beam_radius},     [9]={"wavefront_curvature",replay_wavefront_curvature},     [10]={"gouy_phase",replay_gouy_phase},     [11]={"divergence_half_angle",replay_divergence_half_angle},
@@ -184,6 +204,8 @@ static const ReplayCase replay_cases[49] = {
     [39]={"achromat_powers",replay_achromat_powers},     [42]={"matrix_power",replay_matrix_power},     [36]={"abbe_number",replay_abbe_number},     [37]={"partial_dispersion",replay_partial_dispersion},     [38]={"axial_colour",replay_axial_colour},
     [40]={"secondary_spectrum",replay_secondary_spectrum},     [41]={"grin_medium",replay_grin_medium},     [43]={"real_refract",replay_real_refract},     [44]={"real_transfer",replay_real_transfer},
     [46]={"stop_shift_seidel",replay_stop_shift_seidel},     [47]={"thin_lens_seidel",replay_thin_lens_seidel},     [48]={"best_form_shape",replay_best_form_shape},
+    [49]={"hermite_gauss_amplitude",replay_hermite_gauss_amplitude},     [50]={"hermite_gauss_intensity",replay_hermite_gauss_intensity},     [51]={"laguerre_gauss_amplitude",replay_laguerre_gauss_amplitude},
+    [52]={"laguerre_gauss_intensity",replay_laguerre_gauss_intensity},     [53]={"elliptical_gauss_amplitude",replay_elliptical_gauss_amplitude},
 };
 static int listed_udf(const char *name) {
     static const char *const names[]={
@@ -204,7 +226,7 @@ static uint64_t decode_bits(char *s, double *values, uint64_t capacity) {
         memcpy(&values[n],&bits,sizeof(bits)); ++n; token=strtok(NULL,";");
     } return n;
 }
-typedef struct { ReplayInput input; unsigned rows; unsigned total; unsigned skipped; unsigned diffs; unsigned seen[49]; unsigned end_count; int ended; } ReplayState;
+typedef struct { ReplayInput input; unsigned rows; unsigned total; unsigned skipped; unsigned diffs; unsigned seen[54]; unsigned end_count; int ended; } ReplayState;
 static int replay_parity(const XLOPER12 *out, const double *expected, uint64_t count) {
     if (out == NULL || count == 0) { return 0; }
     if (count == 1) { return out->xltype == xltypeNum && same_bits(out->val.num,*expected); }
@@ -228,7 +250,7 @@ static int replay_line(ReplayState *s, char *line) {
     ++s->total; if (s->ended) { return 0; } char *f[8]; char *cursor=line; uint64_t fields=0;
     while (fields<8) { f[fields++]=cursor; char *tab=strchr(cursor,'\t'); if (tab == NULL) { break; } *tab=0; cursor=tab+1; }
     if (fields != 8 || strcmp(f[0],"R") != 0) { return 0; } unsigned id=decimal(f[2]); unsigned status=decimal(f[6]);
-    if (id>=49 || status>INT32_MAX) { return 0; }
+    if (id>=54 || status>INT32_MAX) { return 0; }
     if (strcmp(f[1],"f32") == 0) { return 1; } if (strcmp(f[1],"f64") != 0) { return 0; }
     if (replay_cases[id].call == NULL) { ++s->skipped; return 1; }
     return replay_result(s,f,id,status);
@@ -238,7 +260,7 @@ static unsigned replay(HMODULE dll, const char *path) {
     ReplayState state={.input={.dll=dll}}; char line[65536];
     while (fgets(line,sizeof(line),stream) != NULL) { if (!replay_line(&state,line)) { if (state.diffs<10) { (void)fprintf(stderr,"Replay difference at R line %u\n",state.total); } ++state.diffs; } }
     if (ferror(stream) || !state.ended || state.end_count != state.total) { ++state.diffs; } (void)fclose(stream);
-    for (unsigned id=0; id<49; ++id) {
+    for (unsigned id=0; id<54; ++id) {
         if (replay_cases[id].call == NULL) { continue; }
         if (!listed_udf(replay_cases[id].name) || state.seen[id] == 0) { (void)fprintf(stderr,"Missing UDF or valid replay: rm_paraxial_%s\n",replay_cases[id].name); ++state.diffs; }
     }

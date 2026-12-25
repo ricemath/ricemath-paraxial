@@ -122,6 +122,41 @@ fn replay<T: Float>(name: &str, text: &str, writer: &mut impl Write) -> Result<u
     }
     Ok(count)
 }
+/// Rows of tests/data/modes.tsv (no error column, no f32 file): the results come from the native call.
+fn replay_modes<T: Float>(text: &str, writer: &mut impl Write) -> Result<usize, Failure> {
+    let mut count = 0;
+    for (line_number, line) in text.lines().enumerate() {
+        if line.starts_with('#') || line.is_empty() {
+            continue;
+        }
+        let cells: Vec<_> = line.split('\t').collect();
+        let function_name = *cells.first().ok_or("missing function")?;
+        let function = u32::try_from(
+            FUNCTION_NAMES
+                .iter()
+                .position(|n| n.to_bytes() == function_name.as_bytes())
+                .ok_or_else(|| format!("unknown function {function_name}"))?,
+        )?;
+        let args = numbers(cells.get(1).ok_or("missing arguments")?)?;
+        let mut out = Vec::new();
+        call::<T>(function, &args, &mut out)
+            .map_err(|fault| format!("modes:{} {fault:?}", line_number + 1))?;
+        writeln!(
+            writer,
+            "R\t{}\t{function}\tmodes:{}\t{}\t{}\t0\t-",
+            if T::MANTISSA_DIGITS == 53 {
+                "f64"
+            } else {
+                "f32"
+            },
+            line_number + 1,
+            bits(&args),
+            bits(&out)
+        )?;
+        count += 1;
+    }
+    Ok(count)
+}
 fn main() -> Result<(), Failure> {
     let mut writer = io::BufWriter::new(io::stdout().lock());
     let mut count = 0;
@@ -134,6 +169,7 @@ fn main() -> Result<(), Failure> {
     files!("fixtures"; "values");
     files!("data"; "chromatic", "grin_power", "m2_beam", "mode_matching", "real_ray",
         "round_trip", "system_image", "system_seidel", "thin_lens_seidel");
+<<<<<<< HEAD
     // The mode file has one table for both widths: the module is compared with the native call.
     // Only the WebAssembly and Excel replays ask for it (`--modes`): the C library has no mode functions yet.
     if std::env::args().any(|a| a == "--modes") {
@@ -141,6 +177,11 @@ fn main() -> Result<(), Failure> {
         count += replay::<f64>("modes", modes, &mut writer)?;
         count += replay::<f32>("modes", modes, &mut writer)?;
     }
+=======
+    let modes = include_str!("../../tests/data/modes.tsv");
+    count += replay_modes::<f64>(modes, &mut writer)?;
+    count += replay_modes::<f32>(modes, &mut writer)?;
+>>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
     writeln!(writer, "END {count}")?;
     writer.flush()?;
     Ok(())

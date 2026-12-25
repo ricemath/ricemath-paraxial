@@ -24,13 +24,14 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Java", BASE + "java/README.md"),
         ("Ada", BASE + "docs/ada.md"),
         ("Kotlin (under construction)", UC + "kotlin"),
-        ("Fortran (under construction)", UC + "fortran"),
+        ("Fortran", BASE + "fortran/README.md"),
         ("MATLAB and Octave", BASE + "docs/matlab.md"),
         ("C# and .NET", BASE + "csharp/README.md"),
         ("Excel", BASE + "docs/excel-xll.md"),
         ("PHP (under construction)", UC + "php"),
         ("Swift (under construction)", UC + "swift"),
         ("Visual Basic (under construction)", UC + "vb"),
+        ("COBOL", BASE + "cobol/README.md"),
     ]
 )
 FOOTER = (

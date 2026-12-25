@@ -1,6 +1,6 @@
 # paraxial for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-paraxial/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-paraxial/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-paraxial/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-paraxial/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-paraxial/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-paraxial/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-paraxial/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-paraxial/blob/main/cobol/README.md)
 
 `com.ricemath.paraxial` is the Java package of the library `ricemath-paraxial`. It does the maths of light that travels close to a straight line through lenses and mirrors.
 It tells you where a lens makes an image.
@@ -15,7 +15,18 @@ It has no JNI code and no other package.
 
 ## Install
 
-You need Java 22 or later. The jar includes the C library; no separate native installation is needed.
+You need Java 22 or later.
+
+The package is not on Maven Central yet. Until then, build it from the source. Use a copy of this repository:
+
+1. Build the C library: `cargo build --release -p ricemath-paraxial-capi`. The library is in `target/release/`.
+2. Compile the Java files: `javac --release 22 -d target/java/classes $(find java/src/main/java -name '*.java')`.
+3. Make the jar: `jar --create --file ricemath-paraxial.jar -C target/java/classes .`.
+4. Run your program with the jar and the system property that names the C library: `java --enable-native-access=ALL-UNNAMED -Dricemath.paraxial.lib=/absolute/path/to/library -cp ricemath-paraxial.jar:. MyProgram`.
+
+When the package is on Maven Central, the jar includes the C library and no separate native installation is needed.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -135,6 +146,7 @@ The method `Paraxial.version()` gives the version of the C library.
 
 Not callable from Java: `rm_paraxial_error_kind` (the package reads the error kind itself and gives it as `ParaxialException.kind()`, so a status code never reaches you), `rm_paraxial_error_kind_name` (the name of the kind is the text of the enum constant).
 
+
 The batch functions are in the Rust library only.
 Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, beam_radius_u, wavefront_curvature_u, gouy_phase_u, divergence_half_angle_u, waist_from_beam_u, rayleigh_range_m2_u, divergence_half_angle_m2_u, gouy_phase_hermite_gauss_u, gouy_phase_laguerre_gauss_u, thick_lens_matrix_u, thick_lens_focal_length_u, thin_lens_image_u, abbe_number_u, partial_dispersion_u, axial_colour_u, achromat_powers_u, waist_after_system_u, mode_matching_distances_u, system_image_u, cardinal_points_u, matrix_from_cardinal_u, g_parameter_u, gouy_phase_one_pass_u, cavity_waist_u, mirror_spot_radii_u, secondary_spectrum_u, propagation_u, thin_lens_u, curved_mirror_u, curved_interface_u, grin_medium_u, real_refract_u, compose_u, determinant_u, matrix_power_u, trace_ray_u, transform_q_u, mode_overlap_u, round_trip_q_u, round_trip_gouy_u, round_trip_stability_u, real_transfer_u, surface_seidel_u, stop_shift_seidel_u, thin_lens_seidel_u, best_form_shape_u
 
@@ -191,6 +203,11 @@ Each name in the table links to its section.
 | [`achromatPowers`](#achromatpowers) | Splits the power of a lens pair so that two colours focus at the same point. |
 | [`systemSeidel`](#systemseidel) | Tells you the five main image errors of a whole system of surfaces. |
 | [`systemMatrix`](#systemmatrix) | Joins a list of parts into one matrix. |
+| [`hermiteGaussAmplitude`](#hermitegaussamplitude) | Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. |
+| [`hermiteGaussIntensity`](#hermitegaussintensity) | Gives the intensity of a Hermite-Gauss beam at one point. |
+| [`laguerreGaussAmplitude`](#laguerregaussamplitude) | Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. |
+| [`laguerreGaussIntensity`](#laguerregaussintensity) | Gives the intensity of a Laguerre-Gauss beam at one point. |
+| [`ellipticalGaussAmplitude`](#ellipticalgaussamplitude) | Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. |
 
 ### `propagation`
 
@@ -1024,6 +1041,92 @@ public static RayMatrixF32 systemMatrix(RayMatrixF32[] elements)
 **Result:** A ray matrix.
 
 **It fails when:** an element is not finite, or a product is too large for the number type.
+
+### `hermiteGaussAmplitude`
+
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
+
+**Java:**
+
+```java
+public static Complex hermiteGaussAmplitude(int l, int m, double x, double y, double z, double waistRadius, double wavelength, double index)
+public static ComplexF32 hermiteGaussAmplitude(int l, int m, float x, float y, float z, float waistRadius, float wavelength, float index)
+```
+
+**Inputs:** `l`: the order along x (the azimuthal order for Laguerre-Gauss), a whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000). `m`: the order along y, a whole number from 0 to 10000. `x`: position along x. `y`: position along y. `z`: position along the axis. `waistRadius`: radius of the waist, finite and above 0. `wavelength`: vacuum wavelength, finite and above 0. `index`: refractive index, finite and above 0. Lengths share one unit. Positions are finite.
+
+**Result:** The field as a complex number: `re` is the real part and `im` is the imaginary part. The total power is 1, so the unit is 1/length.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
+### `hermiteGaussIntensity`
+
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
+
+**Java:**
+
+```java
+public static double hermiteGaussIntensity(int l, int m, double x, double y, double z, double waistRadius, double wavelength, double index)
+public static float hermiteGaussIntensity(int l, int m, float x, float y, float z, float waistRadius, float wavelength, float index)
+```
+
+**Inputs:** `l`: the order along x (the azimuthal order for Laguerre-Gauss), a whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000). `m`: the order along y, a whole number from 0 to 10000. `x`: position along x. `y`: position along y. `z`: position along the axis. `waistRadius`: radius of the waist, finite and above 0. `wavelength`: vacuum wavelength, finite and above 0. `index`: refractive index, finite and above 0. Lengths share one unit. Positions are finite.
+
+**Result:** The intensity, in 1/length squared.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
+### `laguerreGaussAmplitude`
+
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
+
+**Java:**
+
+```java
+public static Complex laguerreGaussAmplitude(int p, int l, double r, double phi, double z, double waistRadius, double wavelength, double index)
+public static ComplexF32 laguerreGaussAmplitude(int p, int l, float r, float phi, float z, float waistRadius, float wavelength, float index)
+```
+
+**Inputs:** `p`: the radial order, a whole number from 0 to 10000. `l`: the order along x (the azimuthal order for Laguerre-Gauss), a whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000). `r`: distance from the axis, not below 0. `phi`: angle around the axis, in radians. `z`: position along the axis. `waistRadius`: radius of the waist, finite and above 0. `wavelength`: vacuum wavelength, finite and above 0. `index`: refractive index, finite and above 0. Lengths share one unit. Positions are finite.
+
+**Result:** The field as a complex number: `re` is the real part and `im` is the imaginary part. The total power is 1, so the unit is 1/length.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
+### `laguerreGaussIntensity`
+
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
+
+**Java:**
+
+```java
+public static double laguerreGaussIntensity(int p, int l, double r, double phi, double z, double waistRadius, double wavelength, double index)
+public static float laguerreGaussIntensity(int p, int l, float r, float phi, float z, float waistRadius, float wavelength, float index)
+```
+
+**Inputs:** `p`: the radial order, a whole number from 0 to 10000. `l`: the order along x (the azimuthal order for Laguerre-Gauss), a whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000). `r`: distance from the axis, not below 0. `phi`: angle around the axis, in radians. `z`: position along the axis. `waistRadius`: radius of the waist, finite and above 0. `wavelength`: vacuum wavelength, finite and above 0. `index`: refractive index, finite and above 0. Lengths share one unit. Positions are finite.
+
+**Result:** The intensity, in 1/length squared.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
+### `ellipticalGaussAmplitude`
+
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
+
+**Java:**
+
+```java
+public static Complex ellipticalGaussAmplitude(double x, double y, double z, double waistX, double waistY, double z0X, double z0Y, double wavelength, double index)
+public static ComplexF32 ellipticalGaussAmplitude(float x, float y, float z, float waistX, float waistY, float z0X, float z0Y, float wavelength, float index)
+```
+
+**Inputs:** `x`: position along x. `y`: position along y. `z`: position along the axis. `waistX`: waist radius along x, finite and above 0. `waistY`: waist radius along y, finite and above 0. `z0X`: position of the waist along x. `z0Y`: position of the waist along y. `wavelength`: vacuum wavelength, finite and above 0. `index`: refractive index, finite and above 0. Lengths share one unit. Positions are finite.
+
+**Result:** The field as a complex number: `re` is the real part and `im` is the imaginary part. The total power is 1, so the unit is 1/length.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
 
 ## Numbers with an uncertainty
 

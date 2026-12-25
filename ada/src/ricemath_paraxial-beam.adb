@@ -1,9 +1,11 @@
+with Ricemath_Paraxial.Dual;
 with Ricemath_Paraxial.Real_Math;
 
 package body Ricemath_Paraxial.Beam
   with SPARK_Mode => Off
 is
    use Types;
+   use type U.Note_Kind;
    use Complex_Results, Waist_Results, Scalar_Results, Distance_Results;
    package Math is new Real_Math (Real, Types);
    use Math;
@@ -153,4 +155,260 @@ is
       end if;
       return (True, No_Value, 0, 0, (D1, D2));
    end Mode_Matching_Distances;
+
+   package D5 is new Ricemath_Paraxial.Dual (Real, Types, 5);
+
+   function Mode_Overlap
+     (Q1_Re, Q1_Im, Q2_Re, Q2_Im : U.Measured;
+      Corr                       : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      In_4  : constant U.Measured_Array := [Q1_Re, Q1_Im, Q2_Re, Q2_Im];
+      Names : constant String := "q1.re,q1.im,q2.re,q2.im";
+   begin
+      U.Check_Inputs (In_4, Names, Corr);
+      declare
+         R  : constant Scalar_Results.Result :=
+           Mode_Overlap
+             ((Q1_Re.Value, Q1_Im.Value), (Q2_Re.Value, Q2_Im.Value));
+         DX : constant Real := Q1_Re.Value - Q2_Re.Value;
+         SM : constant Real := Q1_Im.Value + Q2_Im.Value;
+         Dn : constant Real := DX * DX + SM * SM;
+         W  : constant Real := 4.0 * Q1_Im.Value * Q2_Im.Value / Dn;
+         K  : constant Real := Two * W / Dn;
+      begin
+         if not R.Success then
+            U.Raise_Error (R.Failure);
+         end if;
+         return
+           U.Make
+             (R.Value,
+              [-K * DX,
+               4.0 * Q2_Im.Value / Dn - K * SM,
+               K * DX,
+               4.0 * Q1_Im.Value / Dn - K * SM],
+              In_4,
+              Corr,
+              U.Limit_Note (In_4, Names, "npnp"));
+      end;
+   end Mode_Overlap;
+
+   --  One distance: unavailable when a slope is not finite for an input with
+   --  a positive std_dev; near_limit when focal_length - f0 is near 0.
+   function Distance_Field
+     (V    : Real;
+      D    : D5.D;
+      Gap  : D5.D;
+      X    : U.Measured_Array;
+      Corr : U.Correlation) return U.Output;
+   function Distance_Field
+     (V    : Real;
+      D    : D5.D;
+      Gap  : D5.D;
+      X    : U.Measured_Array;
+      Corr : U.Correlation) return U.Output
+   is
+      Std  : D5.Grad;
+      Note : U.Note_Value;
+   begin
+      for I in Std'Range loop
+         Std (I) := X (X'First + I - 1).Std_Dev;
+         if Std (I) > Zero and then not Is_Finite (D.G (I)) then
+            return U.Unavailable_Output (5, "the derivative is not finite");
+         end if;
+      end loop;
+      Note :=
+        U.Limit_Note
+          (X, "waist_in,waist_out,focal_length,wavelength,index", "ppppp");
+      if Note.Kind = U.Clear and then Gap.V - Two * D5.Sigma (Gap, Std) <= Zero
+      then
+         Note := U.Near_Limit_Note ("focal_length");
+      end if;
+      return U.Make (V, U.Real_Array (D.G), X, Corr, Note);
+   end Distance_Field;
+
+   function Mode_Matching_Distances
+     (Waist_In, Waist_Out, Focal_Length, Wavelength, Index : U.Measured;
+      Corr                                                 : U.Correlation :=
+        U.No_Correlation) return Distance_Outputs
+   is
+      In_5  : constant U.Measured_Array :=
+        [Waist_In, Waist_Out, Focal_Length, Wavelength, Index];
+      Names : constant String :=
+        "waist_in,waist_out,focal_length,wavelength,index";
+   begin
+      U.Check_Inputs (In_5, Names, Corr);
+      declare
+         use D5;
+         R   : constant Distance_Results.Result :=
+           Mode_Matching_Distances
+             (Waist_In.Value,
+              Waist_Out.Value,
+              Focal_Length.Value,
+              Wavelength.Value,
+              Index.Value);
+         W1  : constant D5.D := Input (Waist_In.Value, 1);
+         W2  : constant D5.D := Input (Waist_Out.Value, 2);
+         F   : constant D5.D := Input (Focal_Length.Value, 3);
+         Lam : constant D5.D := Input (Wavelength.Value, 4);
+         N   : constant D5.D := Input (Index.Value, 5);
+         F0  : constant D5.D := ((Constant_Of (Pi) * N) * W1) * (W2 / Lam);
+         Gap : constant D5.D := F - F0;
+         XX  : constant D5.D :=
+           Sqrt (Gap) * Sqrt (F) * Sqrt (Constant_Of (One) + F0 / F);
+         D1  : constant D5.D := F + (W1 / W2) * XX;
+         D2  : constant D5.D := F + (W2 / W1) * XX;
+      begin
+         if not R.Success then
+            U.Raise_Error (R.Failure);
+         end if;
+         return
+           (5,
+            Distance_Field (R.Value.First, D1, Gap, In_5, Corr),
+            Distance_Field (R.Value.Second, D2, Gap, In_5, Corr));
+      end;
+   end Mode_Matching_Distances;
+
+   package D6 is new Ricemath_Paraxial.Dual (Real, Types, 6);
+   package D9 is new Ricemath_Paraxial.Dual (Real, Types, 9);
+
+   function Transform_Q
+     (M    : U.Measured_Matrix;
+      Q_Re : U.Measured;
+      Q_Im : U.Measured;
+      Corr : U.Correlation := U.No_Correlation) return Complex_Output
+   is
+      use D6;
+      In_6  : constant U.Measured_Array := [M.A, M.B, M.C, M.D, Q_Re, Q_Im];
+      Names : constant String := "m.a,m.b,m.c,m.d,q.re,q.im";
+      R     : constant Complex_Results.Result :=
+        Transform_Q
+          ((M.A.Value, M.B.Value, M.C.Value, M.D.Value),
+           (Q_Re.Value, Q_Im.Value));
+   begin
+      U.Check_Inputs (In_6, Names, Corr);
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      declare
+         A    : constant D6.D := Input (M.A.Value, 1);
+         B    : constant D6.D := Input (M.B.Value, 2);
+         C    : constant D6.D := Input (M.C.Value, 3);
+         Dd   : constant D6.D := Input (M.D.Value, 4);
+         Qr   : constant D6.D := Input (Q_Re.Value, 5);
+         Qi   : constant D6.D := Input (Q_Im.Value, 6);
+         NR   : constant D6.D := A * Qr + B;
+         NI   : constant D6.D := A * Qi;
+         DR   : constant D6.D := C * Qr + Dd;
+         DI   : constant D6.D := C * Qi;
+         Den  : constant D6.D := DR * DR + DI * DI;
+         Re   : constant D6.D := (NR * DR + NI * DI) / Den;
+         Im   : constant D6.D := (NI * DR - NR * DI) / Den;
+         H    : constant Real := Hypot (DR.V, DI.V);
+         GR   : constant Real := (if H > Zero then DR.V / H else Zero);
+         GI   : constant Real := (if H > Zero then DI.V / H else Zero);
+         PG   : constant U.Real_Array (1 .. 6) :=
+           [Zero,
+            Zero,
+            GR * Q_Re.Value + GI * Q_Im.Value,
+            GR,
+            GR * M.C.Value,
+            GI * M.C.Value];
+         Note : constant U.Note_Value := U.Limit_Note (In_6, Names, "nnnnnp");
+         RO   : U.Output (6);
+         IO   : U.Output (6);
+      begin
+         U.Check_Pole
+           ((H, U.Make (H, PG, In_6, Corr, (others => <>)).Std_Dev),
+            "c q + d");
+         RO := U.Field (R.Value.Re, U.Real_Array (Re.G), In_6, Corr, Note);
+         IO := U.Field (R.Value.Im, U.Real_Array (Im.G), In_6, Corr, Note);
+         U.Check_Any
+           (RO.Note.Kind = U.Unavailable and then IO.Note.Kind = U.Unavailable,
+            IO);
+         return (6, RO, IO);
+      end;
+   end Transform_Q;
+
+   function Waist_After_System
+     (M                               : U.Measured_Matrix;
+      Waist_Radius, Waist_Position    : U.Measured;
+      Wavelength, Index_In, Index_Out : U.Measured;
+      Corr                            : U.Correlation := U.No_Correlation)
+      return Waist_Outputs
+   is
+      use D9;
+      In_9  : constant U.Measured_Array :=
+        [M.A,
+         M.B,
+         M.C,
+         M.D,
+         Waist_Radius,
+         Waist_Position,
+         Wavelength,
+         Index_In,
+         Index_Out];
+      Names : constant String :=
+        "m.a,m.b,m.c,m.d,waist_radius,waist_position,wavelength,"
+        & "index_in,index_out";
+      R     : constant Waist_Results.Result :=
+        Waist_After_System
+          ((M.A.Value, M.B.Value, M.C.Value, M.D.Value),
+           (Waist_Radius.Value, Waist_Position.Value),
+           Wavelength.Value,
+           Index_In.Value,
+           Index_Out.Value);
+   begin
+      U.Check_Inputs (In_9, Names, Corr);
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      declare
+         A     : constant D9.D := Input (M.A.Value, 1);
+         B     : constant D9.D := Input (M.B.Value, 2);
+         C     : constant D9.D := Input (M.C.Value, 3);
+         Dd    : constant D9.D := Input (M.D.Value, 4);
+         W0    : constant D9.D := Input (Waist_Radius.Value, 5);
+         Pos   : constant D9.D := Input (Waist_Position.Value, 6);
+         Lam   : constant D9.D := Input (Wavelength.Value, 7);
+         N_In  : constant D9.D := Input (Index_In.Value, 8);
+         N_Out : constant D9.D := Input (Index_Out.Value, 9);
+         Pi_D  : constant D9.D := Constant_Of (Pi);
+         ZR1   : constant D9.D := ((Pi_D * N_In) * W0) * (W0 / Lam);
+         Q1R   : constant D9.D := -Pos;
+         NR    : constant D9.D := A * Q1R + B;
+         NI    : constant D9.D := A * ZR1;
+         DR    : constant D9.D := C * Q1R + Dd;
+         DI    : constant D9.D := C * ZR1;
+         Den   : constant D9.D := DR * DR + DI * DI;
+         Re    : constant D9.D := (NR * DR + NI * DI) / Den;
+         Im    : constant D9.D := (NI * DR - NR * DI) / Den;
+         Rad   : constant D9.D := Sqrt (Lam / (Pi_D * N_Out)) * Sqrt (Im);
+         Posn  : constant D9.D := -Re;
+         Std   : D9.Grad;
+         Note  : U.Note_Value := U.Limit_Note (In_9, Names, "nnnnpnppp");
+      begin
+         for I in Std'Range loop
+            Std (I) := In_9 (In_9'First + I - 1).Std_Dev;
+         end loop;
+         if Note.Kind = U.Clear
+           and then Im.V - Two * D9.Sigma (Im, Std) <= Zero
+         then
+            Note := U.Near_Limit_Note ("m.a");
+         end if;
+         declare
+            RO : constant U.Output :=
+              U.Field (R.Value.Radius, U.Real_Array (Rad.G), In_9, Corr, Note);
+            PO : constant U.Output :=
+              U.Field
+                (R.Value.Position, U.Real_Array (Posn.G), In_9, Corr, Note);
+         begin
+            U.Check_Any
+              (RO.Note.Kind = U.Unavailable
+               and then PO.Note.Kind = U.Unavailable,
+               PO);
+            return (9, RO, PO);
+         end;
+      end;
+   end Waist_After_System;
 end Ricemath_Paraxial.Beam;

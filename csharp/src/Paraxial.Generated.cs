@@ -1275,4 +1275,134 @@ public static partial class Paraxial
 
         return result;
     }
+
+    /// <summary>Calls <c>rm_paraxial_hermite_gauss_amplitude</c>. See the user page for the inputs, units and result.</summary>
+    /// <exception cref="ParaxialException">The library rejects the input.</exception>
+    public static Complex HermiteGaussAmplitude(uint l, uint m, double x, double y, double z, double waistRadius, double wavelength, double index)
+    {
+        int code = Native.HermiteGaussAmplitude(l, m, x, y, z, waistRadius, wavelength, index, out Complex result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ParaxialException.From("HermiteGaussAmplitude", code, detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_paraxial_hermite_gauss_amplitude_f32</c>. See the user page for the inputs, units and result.</summary>
+    /// <exception cref="ParaxialException">The library rejects the input.</exception>
+    public static ComplexF32 HermiteGaussAmplitude(uint l, uint m, float x, float y, float z, float waistRadius, float wavelength, float index)
+    {
+        int code = Native.HermiteGaussAmplitudeF32(l, m, x, y, z, waistRadius, wavelength, index, out ComplexF32 result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ParaxialException.From("HermiteGaussAmplitude", code, detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_paraxial_hermite_gauss_intensity</c>. See the user page for the inputs, units and result.</summary>
+    /// <exception cref="ParaxialException">The library rejects the input.</exception>
+    public static double HermiteGaussIntensity(uint l, uint m, double x, double y, double z, double waistRadius, double wavelength, double index)
+    {
+        int code = Native.HermiteGaussIntensity(l, m, x, y, z, waistRadius, wavelength, index, out double result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ParaxialException.From("HermiteGaussIntensity", code, detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_paraxial_hermite_gauss_intensity_f32</c>. See the user page for the inputs, units and result.</summary>
+    /// <exception cref="ParaxialException">The library rejects the input.</exception>
+    public static float HermiteGaussIntensity(uint l, uint m, float x, float y, float z, float waistRadius, float wavelength, float index)
+    {
+        int code = Native.HermiteGaussIntensityF32(l, m, x, y, z, waistRadius, wavelength, index, out float result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ParaxialException.From("HermiteGaussIntensity", code, detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_paraxial_laguerre_gauss_amplitude</c>. See the user page for the inputs, units and result.</summary>
+    /// <exception cref="ParaxialException">The library rejects the input.</exception>
+    public static Complex LaguerreGaussAmplitude(uint p, int l, double r, double phi, double z, double waistRadius, double wavelength, double index)
+    {
+        int code = Native.LaguerreGaussAmplitude(p, l, r, phi, z, waistRadius, wavelength, index, out Complex result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ParaxialException.From("LaguerreGaussAmplitude", code, detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_paraxial_laguerre_gauss_amplitude_f32</c>. See the user page for the inputs, units and result.</summary>
+    /// <exception cref="ParaxialException">The library rejects the input.</exception>
+    public static ComplexF32 LaguerreGaussAmplitude(uint p, int l, float r, float phi, float z, float waistRadius, float wavelength, float index)
+    {
+        int code = Native.LaguerreGaussAmplitudeF32(p, l, r, phi, z, waistRadius, wavelength, index, out ComplexF32 result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ParaxialException.From("LaguerreGaussAmplitude", code, detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_paraxial_laguerre_gauss_intensity</c>. See the user page for the inputs, units and result.</summary>
+    /// <exception cref="ParaxialException">The library rejects the input.</exception>
+    public static double LaguerreGaussIntensity(uint p, int l, double r, double phi, double z, double waistRadius, double wavelength, double index)
+    {
+        int code = Native.LaguerreGaussIntensity(p, l, r, phi, z, waistRadius, wavelength, index, out double result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ParaxialException.From("LaguerreGaussIntensity", code, detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_paraxial_laguerre_gauss_intensity_f32</c>. See the user page for the inputs, units and result.</summary>
+    /// <exception cref="ParaxialException">The library rejects the input.</exception>
+    public static float LaguerreGaussIntensity(uint p, int l, float r, float phi, float z, float waistRadius, float wavelength, float index)
+    {
+        int code = Native.LaguerreGaussIntensityF32(p, l, r, phi, z, waistRadius, wavelength, index, out float result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ParaxialException.From("LaguerreGaussIntensity", code, detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_paraxial_elliptical_gauss_amplitude</c>. See the user page for the inputs, units and result.</summary>
+    /// <exception cref="ParaxialException">The library rejects the input.</exception>
+    public static Complex EllipticalGaussAmplitude(double x, double y, double z, double waistX, double waistY, double z0X, double z0Y, double wavelength, double index)
+    {
+        int code = Native.EllipticalGaussAmplitude(x, y, z, waistX, waistY, z0X, z0Y, wavelength, index, out Complex result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ParaxialException.From("EllipticalGaussAmplitude", code, detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_paraxial_elliptical_gauss_amplitude_f32</c>. See the user page for the inputs, units and result.</summary>
+    /// <exception cref="ParaxialException">The library rejects the input.</exception>
+    public static ComplexF32 EllipticalGaussAmplitude(float x, float y, float z, float waistX, float waistY, float z0X, float z0Y, float wavelength, float index)
+    {
+        int code = Native.EllipticalGaussAmplitudeF32(x, y, z, waistX, waistY, z0X, z0Y, wavelength, index, out ComplexF32 result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ParaxialException.From("EllipticalGaussAmplitude", code, detail);
+        }
+
+        return result;
+    }
 }

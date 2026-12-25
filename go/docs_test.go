@@ -334,8 +334,13 @@ func TestDocsGoPageExamples(t *testing.T) {
 	_, page, _ = strings.Cut(page, "## Quick start\n")
 	page, _, _ = strings.Cut(page, "## Errors\n")
 	blocks := regexp.MustCompile("(?s)```go\n(.*?)\n```\n\n```text\n(.*?)\n```").FindAllStringSubmatch(page, -1)
+<<<<<<< HEAD
 	if len(blocks) != 85 {
 		t.Fatalf("got %d runnable examples, want 85", len(blocks))
+=======
+	if len(blocks) != 128 {
+		t.Fatalf("got %d runnable examples, want 128", len(blocks))
+>>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 	}
 	var source, expected strings.Builder
 	source.WriteString("package main\nimport (\"fmt\"; \"errors\"; \"math\"; paraxial \"ricemath.com/paraxial\")\nfunc main() {\n")

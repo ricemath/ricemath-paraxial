@@ -47,7 +47,7 @@ def flatten(
         if kind == "size":
             continue
         value = arguments[parameter]
-        if kind == "f":
+        if kind in {"f", "u", "i"}:
             flat.append(value)
             names.append(parameter)
             continue

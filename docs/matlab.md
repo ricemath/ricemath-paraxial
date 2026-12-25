@@ -1,6 +1,6 @@
 # ricemath-paraxial, for MATLAB and Octave
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-paraxial/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-paraxial/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-paraxial/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-paraxial/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-paraxial/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-paraxial/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-paraxial/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-paraxial/blob/main/cobol/README.md)
 
 The batch functions are in the Rust library only.
 Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate, divergence_half_angle_u, divergence_half_angle_propagate, waist_from_beam_u, waist_from_beam_propagate, rayleigh_range_m2_u, rayleigh_range_m2_propagate, divergence_half_angle_m2_u, divergence_half_angle_m2_propagate, gouy_phase_hermite_gauss_u, gouy_phase_hermite_gauss_propagate, gouy_phase_laguerre_gauss_u, gouy_phase_laguerre_gauss_propagate, thick_lens_matrix_u, thick_lens_matrix_propagate, thick_lens_focal_length_u, thick_lens_focal_length_propagate, thin_lens_image_u, thin_lens_image_propagate, abbe_number_u, abbe_number_propagate, partial_dispersion_u, partial_dispersion_propagate, axial_colour_u, axial_colour_propagate, achromat_powers_u, achromat_powers_propagate, waist_after_system_u, waist_after_system_propagate, mode_matching_distances_u, mode_matching_distances_propagate, system_image_u, system_image_propagate, cardinal_points_u, cardinal_points_propagate, matrix_from_cardinal_u, matrix_from_cardinal_propagate, g_parameter_u, g_parameter_propagate, gouy_phase_one_pass_u, gouy_phase_one_pass_propagate, cavity_waist_u, cavity_waist_propagate, mirror_spot_radii_u, mirror_spot_radii_propagate, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_refract_u, real_refract_propagate, compose_u, compose_propagate, determinant_u, determinant_propagate, matrix_power_u, matrix_power_propagate, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, mode_overlap_propagate, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
@@ -141,10 +141,15 @@ Use metres for lengths and radians for angles. You can use another length unit i
 | [`ricemath.paraxial.curved_mirror()`](#curved_mirror) | Gives the matrix for a curved mirror, drawn as if the light goes straight on. |
 | [`ricemath.paraxial.determinant()`](#determinant) | Gives a check number for a matrix. |
 | [`ricemath.paraxial.divergence_half_angle()`](#divergence_half_angle) | Tells you how fast a laser beam spreads out far from its waist. |
+| [`ricemath.paraxial.elliptical_gauss_amplitude()`](#elliptical_gauss_amplitude) | Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis. |
 | [`ricemath.paraxial.g_parameter()`](#g_parameter) | Gives the g number of one mirror of a cavity. |
 | [`ricemath.paraxial.gouy_phase()`](#gouy_phase) | Tells you the extra phase that a beam gets on its way through the waist. |
 | [`ricemath.paraxial.gouy_phase_one_pass()`](#gouy_phase_one_pass) | Tells you the extra phase of the beam on one trip from one mirror to the other. |
 | [`ricemath.paraxial.grin_medium()`](#grin_medium) | Gives the matrix for a glass whose index changes with the distance from the axis, such as a graded-index rod. |
+| [`ricemath.paraxial.hermite_gauss_amplitude()`](#hermite_gauss_amplitude) | Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles. |
+| [`ricemath.paraxial.hermite_gauss_intensity()`](#hermite_gauss_intensity) | Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile. |
+| [`ricemath.paraxial.laguerre_gauss_amplitude()`](#laguerre_gauss_amplitude) | Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point. |
+| [`ricemath.paraxial.laguerre_gauss_intensity()`](#laguerre_gauss_intensity) | Tells you how bright a Laguerre-Gauss laser mode is at one point. |
 | [`ricemath.paraxial.mirror_spot_radii()`](#mirror_spot_radii) | Tells you how wide the beam is on each mirror of a cavity. |
 | [`ricemath.paraxial.partial_dispersion()`](#partial_dispersion) | Tells you how a glass changes the index between two chosen colours, compared with the whole spread. |
 | [`ricemath.paraxial.propagation()`](#propagation) | Gives the matrix for light that travels through free space. |
@@ -514,6 +519,41 @@ divergence_half_angle: 0.000318309886184
 - **Method:** The wavelength divided by pi, the index and the waist radius.
 - **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
 
+### `elliptical_gauss_amplitude`
+
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
+
+- **Call:** `ricemath.paraxial.elliptical_gauss_amplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)`. With two outputs, `[result, err] = ricemath.paraxial.elliptical_gauss_amplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` or `single` array | your length unit | horizontal distance from the axis. | Finite. |
+| `y` | `double` or `single` array | your length unit | vertical distance from the axis. | Finite. |
+| `z` | `double` or `single` array | your length unit | distance along the beam. | Finite. |
+| `waist_x` | `double` or `single` array | your length unit | waist radius in x. | Finite and above 0. |
+| `waist_y` | `double` or `single` array | your length unit | waist radius in y. | Finite and above 0. |
+| `z0_x` | `double` or `single` array | your length unit | place of the waist in x. | Finite. |
+| `z0_y` | `double` or `single` array | your length unit | place of the waist in y. | Finite. |
+| `wavelength` | `double` or `single` array | your length unit | wavelength in vacuum. | Finite and above 0. |
+| `index` | `double` or `single` array | your length unit | refractive index of the medium. | Finite and above 0. |
+
+- **Result:** a struct with the fields `re` and `im`, each a `double` or `single` array with the broadcast shape of the inputs. The real and the imaginary part of the amplitude, in 1 per your length unit.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid, for example a waist, a wavelength or an index that is not above 0, or an order above 10000. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+a = ricemath.paraxial.elliptical_gauss_amplitude(0, 0, 0, 0.001, 0.001, 0, 0, 1e-6, 1);
+fprintf('elliptical_gauss_amplitude: %.12g %.12g\n', a.re, a.im);
+```
+```text
+elliptical_gauss_amplitude: 797.884560803 0
+```
+
+- **Method:** The product of one Gaussian factor in x and one in y, each with its own waist and waist place, normalised to total power 1. The field has the unit 1 per length.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
 ### `g_parameter`
 
 **In plain words:** Gives the g number of one mirror of a cavity. Use it to check if a cavity is stable: the product of the two g numbers must be between 0 and 1.
@@ -631,6 +671,142 @@ d: 0.921060994003
 ```
 
 - **Method:** The ray path in the rod is a sine wave, and the matrix holds sine and cosine terms of the gradient times the length.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `hermite_gauss_amplitude`
+
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
+
+- **Call:** `ricemath.paraxial.hermite_gauss_amplitude(l, m, x, y, z, waist_radius, wavelength, index)`. With two outputs, `[result, err] = ricemath.paraxial.hermite_gauss_amplitude(l, m, x, y, z, waist_radius, wavelength, index)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | `double` or `single` array | none | mode order in x. | Whole number, 0 or more. |
+| `m` | `double` or `single` array | none | mode order in y. | Whole number, 0 or more. |
+| `x` | `double` or `single` array | your length unit | horizontal distance from the axis. | Finite. |
+| `y` | `double` or `single` array | your length unit | vertical distance from the axis. | Finite. |
+| `z` | `double` or `single` array | your length unit | distance from the waist. | Finite. |
+| `waist_radius` | `double` or `single` array | your length unit | radius of the beam at the waist. | Finite and above 0. |
+| `wavelength` | `double` or `single` array | your length unit | wavelength in vacuum. | Finite and above 0. |
+| `index` | `double` or `single` array | your length unit | refractive index of the medium. | Finite and above 0. |
+
+- **Result:** a struct with the fields `re` and `im`, each a `double` or `single` array with the broadcast shape of the inputs. The real and the imaginary part of the amplitude, in 1 per your length unit.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid, for example a waist, a wavelength or an index that is not above 0, or an order above 10000. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+a = ricemath.paraxial.hermite_gauss_amplitude(0, 0, 0, 0, 0, 0.001, 1e-6, 1);
+fprintf('hermite_gauss_amplitude: %.12g %.12g\n', a.re, a.im);
+```
+```text
+hermite_gauss_amplitude: 797.884560803 0
+```
+
+- **Method:** The Hermite-Gauss mode with total power 1: the time factor is exp(-i k z), the Gouy phase is exp(+i (l+m+1) atan(z/zR)), and 1/R = z/(z^2 + zR^2). The field has the unit 1 per length.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `hermite_gauss_intensity`
+
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
+
+- **Call:** `ricemath.paraxial.hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index)`. With two outputs, `[result, err] = ricemath.paraxial.hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | `double` or `single` array | none | mode order in x. | Whole number, 0 or more. |
+| `m` | `double` or `single` array | none | mode order in y. | Whole number, 0 or more. |
+| `x` | `double` or `single` array | your length unit | horizontal distance from the axis. | Finite. |
+| `y` | `double` or `single` array | your length unit | vertical distance from the axis. | Finite. |
+| `z` | `double` or `single` array | your length unit | distance from the waist. | Finite. |
+| `waist_radius` | `double` or `single` array | your length unit | radius of the beam at the waist. | Finite and above 0. |
+| `wavelength` | `double` or `single` array | your length unit | wavelength in vacuum. | Finite and above 0. |
+| `index` | `double` or `single` array | your length unit | refractive index of the medium. | Finite and above 0. |
+
+- **Result:** a `double` or `single` array with the broadcast shape of the inputs. The intensity, in 1 per your length unit squared.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid, for example a waist, a wavelength or an index that is not above 0, or an order above 10000. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.hermite_gauss_intensity(0, 0, 0, 0, 0, 0.001, 1e-6, 1);
+fprintf('hermite_gauss_intensity: %.12g\n', r);
+```
+```text
+hermite_gauss_intensity: 636619.772368
+```
+
+- **Method:** The squared size of the amplitude. The total power is 1, so the unit is 1 per length squared.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `laguerre_gauss_amplitude`
+
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
+
+- **Call:** `ricemath.paraxial.laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index)`. With two outputs, `[result, err] = ricemath.paraxial.laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | none | number of rings. | Whole number, 0 or more. |
+| `l` | `double` or `single` array | none | azimuthal order. | Whole number. |
+| `r` | `double` or `single` array | your length unit | distance from the axis. | 0 or more. |
+| `phi` | `double` or `single` array | your length unit | angle around the axis, in radians. | Finite. |
+| `z` | `double` or `single` array | your length unit | distance from the waist. | Finite. |
+| `waist_radius` | `double` or `single` array | your length unit | radius of the beam at the waist. | Finite and above 0. |
+| `wavelength` | `double` or `single` array | your length unit | wavelength in vacuum. | Finite and above 0. |
+| `index` | `double` or `single` array | your length unit | refractive index of the medium. | Finite and above 0. |
+
+- **Result:** a struct with the fields `re` and `im`, each a `double` or `single` array with the broadcast shape of the inputs. The real and the imaginary part of the amplitude, in 1 per your length unit.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid, for example a waist, a wavelength or an index that is not above 0, or an order above 10000. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+a = ricemath.paraxial.laguerre_gauss_amplitude(0, 0, 0, 0, 0, 0.001, 1e-6, 1);
+fprintf('laguerre_gauss_amplitude: %.12g %.12g\n', a.re, a.im);
+```
+```text
+laguerre_gauss_amplitude: 797.884560803 0
+```
+
+- **Method:** The Laguerre-Gauss mode with total power 1: the time factor is exp(-i k z), the Gouy phase is exp(+i (2p+|l|+1) atan(z/zR)), and 1/R = z/(z^2 + zR^2). The field has the unit 1 per length.
+- **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
+
+### `laguerre_gauss_intensity`
+
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
+
+- **Call:** `ricemath.paraxial.laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index)`. With two outputs, `[result, err] = ricemath.paraxial.laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `double` or `single` array | none | number of rings. | Whole number, 0 or more. |
+| `l` | `double` or `single` array | none | azimuthal order. | Whole number. |
+| `r` | `double` or `single` array | your length unit | distance from the axis. | 0 or more. |
+| `phi` | `double` or `single` array | your length unit | angle around the axis, in radians. | Finite. |
+| `z` | `double` or `single` array | your length unit | distance from the waist. | Finite. |
+| `waist_radius` | `double` or `single` array | your length unit | radius of the beam at the waist. | Finite and above 0. |
+| `wavelength` | `double` or `single` array | your length unit | wavelength in vacuum. | Finite and above 0. |
+| `index` | `double` or `single` array | your length unit | refractive index of the medium. | Finite and above 0. |
+
+- **Result:** a `double` or `single` array with the broadcast shape of the inputs. The intensity, in 1 per your length unit squared.
+- **Errors:** `ricemath:paraxial:invalid_input`. Cause: An input is not valid, for example a waist, a wavelength or an index that is not above 0, or an order above 10000. Correct the input and call again. With two outputs, the call gives the error in `err` and does not throw.
+- **Example:**
+
+<!-- example -->
+```matlab
+r = ricemath.paraxial.laguerre_gauss_intensity(0, 0, 0, 0, 0, 0.001, 1e-6, 1);
+fprintf('laguerre_gauss_intensity: %.12g\n', r);
+```
+```text
+laguerre_gauss_intensity: 636619.772368
+```
+
+- **Method:** The squared size of the amplitude. The total power is 1, so the unit is 1 per length squared.
 - **Single precision:** if one input is `single`, the call uses the `f32` function and the result is `single`.
 
 ### `mirror_spot_radii`

@@ -129,6 +129,39 @@ is
       end if;
    end Check_Pole;
 
+   function Difference
+     (Inputs : Measured_Array; Corr : Correlation; I, J : Positive)
+      return Measured
+   is
+      A : constant Measured := Inputs (Inputs'First + I - 1);
+      B : constant Measured := Inputs (Inputs'First + J - 1);
+      R : constant Real :=
+        (if Corr'Length (1) = 0
+         then Zero
+         else Corr (Corr'First (1) + I - 1, Corr'First (2) + J - 1));
+      V : constant Real :=
+        A.Std_Dev
+        * A.Std_Dev
+        + B.Std_Dev * B.Std_Dev
+        - Two * R * A.Std_Dev * B.Std_Dev;
+   begin
+      return (A.Value - B.Value, Math.Sqrt (Maximum (V, Zero)));
+   end Difference;
+
+   function Near_Limit_Note (Name : String) return Note_Value
+   is (Make_Note (Near_Limit, Name));
+
+   function Unavailable_Output (Count : Natural; Reason : String) return Output
+   is
+   begin
+      return
+        (Count,
+         Zero,
+         Zero,
+         [1 .. Count => Zero],
+         Make_Note (Unavailable, Reason));
+   end Unavailable_Output;
+
    function Make
      (Nominal : Real;
       Grad    : Real_Array;
@@ -167,6 +200,32 @@ is
       end if;
       return (N, Nominal, Math.Sqrt (Maximum (Variance, Zero)), Grad, Note);
    end Make;
+
+   function Field
+     (Nominal : Real;
+      Grad    : Real_Array;
+      Inputs  : Measured_Array;
+      Corr    : Correlation;
+      Note    : Note_Value) return Output is
+   begin
+      for I in Grad'Range loop
+         if Inputs (Inputs'First + I - Grad'First).Std_Dev > Zero
+           and then not Is_Finite (Grad (I))
+         then
+            return
+              Unavailable_Output (Grad'Length, "the derivative is not finite");
+         end if;
+      end loop;
+      return Make (Nominal, Grad, Inputs, Corr, Note);
+   end Field;
+
+   procedure Check_Any (All_Unavailable : Boolean; Last : Output) is
+   begin
+      if All_Unavailable then
+         raise Uncertain_Error
+           with "no value: " & Last.Note.Text (1 .. Last.Note.Length);
+      end if;
+   end Check_Any;
 
    function Make_Matrix
      (M      : Ray_Matrix;

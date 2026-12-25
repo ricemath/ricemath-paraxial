@@ -1,6 +1,6 @@
 # ricemath_paraxial for Ada
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-paraxial/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-paraxial/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-paraxial/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-paraxial/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-paraxial/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-paraxial/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-paraxial/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-paraxial/blob/main/cobol/README.md)
 
 `ricemath_paraxial` is the Ada 2022 port of the library `ricemath-paraxial`. It does the maths of light that travels close to a straight line through lenses and mirrors.
 It tells you where a lens makes an image.
@@ -16,13 +16,13 @@ Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_k
 
 ## Install
 
-Use Alire. Run this command in your crate:
+The library is not in the Alire index yet. Make a copy of this repository. Then use Alire and run this command in your crate. The crate name is the name in `ada/alire.toml`. Replace `<path of the copy>` with the folder of your copy:
 
 ```sh
-alr with ricemath_paraxial
+alr with ricemath_paraxial --use=<path of the copy>/ada
 ```
 
-Or use a clone of the repository. Build the library with GNAT and `gprbuild`:
+Or use the project file in `ada/` with GNAT and `gprbuild`:
 
 ```sh
 gprbuild -P ada/ricemath_paraxial.gpr
@@ -1150,8 +1150,7 @@ R : constant Seidel.Scalar_Results.Result := Seidel.Best_Form_Shape
 This section is for users who want an uncertainty in each input. You can ignore it.
 Plain calls do not change: same names, same types, same results, same error text.
 
-These ray matrix functions have a second form with the same name: `Propagation`,
-`Thin_Lens`, `Curved_Mirror`, `Curved_Interface`, `Compose` and `Determinant`.
+These 47 functions have a second form with the same name: `Abbe_Number`, `Achromat_Powers`, `Axial_Colour`, `Beam_Radius`, `Best_Form_Shape`, `Cardinal_Points`, `Cavity_Waist`, `Compose`, `Curved_Interface`, `Curved_Mirror`, `Determinant`, `Divergence_Half_Angle`, `Divergence_Half_Angle_M2`, `G_Parameter`, `Gouy_Phase`, `Gouy_Phase_Hermite_Gauss`, `Gouy_Phase_Laguerre_Gauss`, `Gouy_Phase_One_Pass`, `Grin_Medium`, `Matrix_From_Cardinal`, `Matrix_Power`, `Mirror_Spot_Radii`, `Mode_Matching_Distances`, `Mode_Overlap`, `Partial_Dispersion`, `Propagation`, `Rayleigh_Range`, `Rayleigh_Range_M2`, `Real_Refract`, `Real_Transfer`, `Round_Trip_Gouy`, `Round_Trip_Q`, `Round_Trip_Stability`, `Secondary_Spectrum`, `Stop_Shift_Seidel`, `Surface_Seidel`, `System_Image`, `Thick_Lens_Focal_Length`, `Thick_Lens_Matrix`, `Thin_Lens`, `Thin_Lens_Image`, `Thin_Lens_Seidel`, `Trace_Ray`, `Transform_Q`, `Waist_After_System`, `Waist_From_Beam` and `Wavefront_Curvature`.
 The second form takes one `U.Measured` value for each input, in the order of the
 plain function. A `Measured` value has `Value` and `Std_Dev`. `U` is the package
 `M.U` of the instance `M` of `Ricemath_Paraxial.Matrix`.
@@ -1162,6 +1161,38 @@ plain function. A `Measured` value has `Value` and `Std_Dev`. `U` is the package
    Meas  : constant M.U.Matrix_Output := M.Thin_Lens ((0.5, 0.01));
    --  Meas.C.Nominal = Plain.Value.C. Meas.C.Std_Dev is the standard deviation.
    --  Meas.C.Gradient holds the partial derivatives for each input.
+```
+
+Two complete programs follow. The first is a plain call. The second gives the
+same input with a standard deviation. A test of the repository compiles and runs
+both; each ends with exit code 0.
+
+<!-- uncertain example: plain call -->
+```ada
+with Ada.Text_IO;
+with Ricemath_Paraxial;
+with Ricemath_Paraxial.Matrix;
+
+procedure Plain_Call is
+   package M is new Ricemath_Paraxial.Matrix (Long_Float, Ricemath_Paraxial.Double);
+   Plain : constant M.Matrix_Results.Result := M.Thin_Lens (0.5);
+begin
+   Ada.Text_IO.Put_Line ("plain ok: " & Boolean'Image (Plain.Success));
+end Plain_Call;
+```
+
+<!-- uncertain example: call with an uncertainty -->
+```ada
+with Ada.Text_IO;
+with Ricemath_Paraxial;
+with Ricemath_Paraxial.Matrix;
+
+procedure Uncertain_Call is
+   package M is new Ricemath_Paraxial.Matrix (Long_Float, Ricemath_Paraxial.Double);
+   Meas : constant M.U.Matrix_Output := M.Thin_Lens ((0.5, 0.01));
+begin
+   Ada.Text_IO.Put_Line ("std dev of C: " & Long_Float'Image (Meas.C.Std_Dev));
+end Uncertain_Call;
 ```
 
 The result has one `Output` for each output value. `Std_Dev` follows

@@ -125,6 +125,8 @@ def test_core_bits(row: list[str]) -> None:
             )
         elif kind == "f":
             args.append(next(remaining))
+        elif kind in {"u", "i"}:
+            args.append(int(next(remaining)))
         else:
             cls = _native.PUBLIC_TYPES[kind]
             args.append(cls(*(next(remaining) for _ in _native.FIELDS[kind].split())))
@@ -183,7 +185,7 @@ def compare_native_error(
             native_args.append(len(args[0]))
             continue
         value = next(public)
-        if kind != "f":
+        if kind not in {"f", "u", "i"}:
             native = _native.STRUCTS[kind, suffix]
             value = (
                 (native * len(value))(*(native(*dataclasses.astuple(v)) for v in value))

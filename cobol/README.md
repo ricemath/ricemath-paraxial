@@ -1,6 +1,6 @@
 # ricemath-paraxial, for COBOL
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-paraxial/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-paraxial/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-paraxial/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-paraxial/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-paraxial/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-paraxial/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-paraxial/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-paraxial/blob/main/cobol/README.md)
 
 This library does the maths of light that travels close to a straight line through lenses and mirrors.
 It tells you where a lens makes an image.
@@ -133,7 +133,7 @@ The ray leaves with height 0 and slope -0.05: it crosses the axis at the focus, 
 
 ## What COBOL cannot call
 
-These Rust functions are not in the C library, so a COBOL program cannot call them: the batch functions and the functions with an uncertainty (`_u` and `_propagate`). Use the Rust library or another language page for them.
+These Rust functions are not in the C library, so a COBOL program cannot call them: the batch functions and the functions with an uncertainty (`_u` and `_propagate`). Use the Rust library or another language page for them. Exception: the `_propagate` form of the functions in the section "Numbers with an uncertainty" has a -U entry and is callable.
 
 Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate, divergence_half_angle_u, divergence_half_angle_propagate, waist_from_beam_u, waist_from_beam_propagate, rayleigh_range_m2_u, rayleigh_range_m2_propagate, divergence_half_angle_m2_u, divergence_half_angle_m2_propagate, gouy_phase_hermite_gauss_u, gouy_phase_hermite_gauss_propagate, gouy_phase_laguerre_gauss_u, gouy_phase_laguerre_gauss_propagate, thick_lens_matrix_u, thick_lens_matrix_propagate, thick_lens_focal_length_u, thick_lens_focal_length_propagate, thin_lens_image_u, thin_lens_image_propagate, abbe_number_u, abbe_number_propagate, partial_dispersion_u, partial_dispersion_propagate, axial_colour_u, axial_colour_propagate, achromat_powers_u, achromat_powers_propagate, waist_after_system_u, waist_after_system_propagate, mode_matching_distances_u, mode_matching_distances_propagate, system_image_u, system_image_propagate, cardinal_points_u, cardinal_points_propagate, matrix_from_cardinal_u, matrix_from_cardinal_propagate, g_parameter_u, g_parameter_propagate, gouy_phase_one_pass_u, gouy_phase_one_pass_propagate, cavity_waist_u, cavity_waist_propagate, mirror_spot_radii_u, mirror_spot_radii_propagate, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_refract_u, real_refract_propagate, compose_u, compose_propagate, determinant_u, determinant_propagate, matrix_power_u, matrix_power_propagate, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, mode_overlap_propagate, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
 
@@ -671,6 +671,66 @@ Each section shows the COBOL call, then what the function does, its inputs with 
 
 **It fails when:** an element of `m` is not finite, or a product is too large for the number type.
 
+### hermite_gauss_amplitude
+
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
+
+**COBOL call:** `CALL "rm_paraxial_hermite_gauss_amplitude" USING BY VALUE l (BINARY-LONG UNSIGNED) BY VALUE m (BINARY-LONG UNSIGNED) BY VALUE x (COMP-2) BY VALUE y (COMP-2) BY VALUE z (COMP-2) BY VALUE waist_radius (COMP-2) BY VALUE wavelength (COMP-2) BY VALUE index (COMP-2) BY REFERENCE out (RMPCOMPLEX) BY REFERENCE detail (RMPDET) RETURNING status`
+
+**Inputs:** `l`, `m`: whole mode orders, 0 to 10000. `x`, `y`: transverse offsets, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite.
+
+**Result:** Two numbers: the real and the imaginary part, in 1 per length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+### hermite_gauss_intensity
+
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
+
+**COBOL call:** `CALL "rm_paraxial_hermite_gauss_intensity" USING BY VALUE l (BINARY-LONG UNSIGNED) BY VALUE m (BINARY-LONG UNSIGNED) BY VALUE x (COMP-2) BY VALUE y (COMP-2) BY VALUE z (COMP-2) BY VALUE waist_radius (COMP-2) BY VALUE wavelength (COMP-2) BY VALUE index (COMP-2) BY REFERENCE out (COMP-2) BY REFERENCE detail (RMPDET) RETURNING status`
+
+**Inputs:** `l`, `m`: whole mode orders, 0 to 10000. `x`, `y`: transverse offsets, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite.
+
+**Result:** The intensity, in 1 per square length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+### laguerre_gauss_amplitude
+
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
+
+**COBOL call:** `CALL "rm_paraxial_laguerre_gauss_amplitude" USING BY VALUE p (BINARY-LONG UNSIGNED) BY VALUE l (BINARY-LONG) BY VALUE r (COMP-2) BY VALUE phi (COMP-2) BY VALUE z (COMP-2) BY VALUE waist_radius (COMP-2) BY VALUE wavelength (COMP-2) BY VALUE index (COMP-2) BY REFERENCE out (RMPCOMPLEX) BY REFERENCE detail (RMPDET) RETURNING status`
+
+**Inputs:** `p`: ring number, 0 to 10000. `l`: twist number, whole, size at most 10000. `r`: radius, 0 or more. `phi`: angle in radians, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite.
+
+**Result:** Two numbers: the real and the imaginary part, in 1 per length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+### laguerre_gauss_intensity
+
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
+
+**COBOL call:** `CALL "rm_paraxial_laguerre_gauss_intensity" USING BY VALUE p (BINARY-LONG UNSIGNED) BY VALUE l (BINARY-LONG) BY VALUE r (COMP-2) BY VALUE phi (COMP-2) BY VALUE z (COMP-2) BY VALUE waist_radius (COMP-2) BY VALUE wavelength (COMP-2) BY VALUE index (COMP-2) BY REFERENCE out (COMP-2) BY REFERENCE detail (RMPDET) RETURNING status`
+
+**Inputs:** `p`: ring number, 0 to 10000. `l`: twist number, whole, size at most 10000. `r`: radius, 0 or more. `phi`: angle in radians, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite.
+
+**Result:** The intensity, in 1 per square length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+### elliptical_gauss_amplitude
+
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
+
+**COBOL call:** `CALL "rm_paraxial_elliptical_gauss_amplitude" USING BY VALUE x (COMP-2) BY VALUE y (COMP-2) BY VALUE z (COMP-2) BY VALUE waist_x (COMP-2) BY VALUE waist_y (COMP-2) BY VALUE z0_x (COMP-2) BY VALUE z0_y (COMP-2) BY VALUE wavelength (COMP-2) BY VALUE index (COMP-2) BY REFERENCE out (RMPCOMPLEX) BY REFERENCE detail (RMPDET) RETURNING status`
+
+**Inputs:** `x`, `y`: transverse offsets, finite. `z`: distance on the beam axis, finite. `waist_x`, `waist_y`: waist radii, above 0. `z0_x`, `z0_y`: focus positions, finite. `wavelength`, `index`: above 0 and finite.
+
+**Result:** Two numbers: the real and the imaginary part, in 1 per length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
 ### mirror_spot_radii
 
 **In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
@@ -731,6 +791,18 @@ Each section shows the COBOL call, then what the function does, its inputs with 
 
 **It fails when:** an element is not finite, or a product is too large for the number type.
 
+## Numbers with an uncertainty (-U entries)
+
+A -U entry is a copybook `RMPU<NAME>` and a call of the C function `rm_paraxial_<name>_propagate`. COBOL cannot pass a struct by value, so the `_u` form is not called. Set `XPFX-VALUE` and `XPFX-STD-DEV` in the order of the plain call, and the integer arguments after them. Pass the address of `XPFX-VALUE(1)`, `XPFX-STD-DEV(1)`, a correlation matrix (row-major, or a null pointer for the identity), `XPFX-OUT(1)`, `XPFX-GRAD(1)` and a detail struct or a null pointer.
+
+Notes: the plain call does not change. `XPFX-OUT-VALUE` has the same bits as the plain result. The variance uses the full gradient and the correlation matrix. A caller must read `XPFX-OUT-NOTE` after each call: 0 none, 1 near_limit, 2 unavailable; the note is kind + 256 * (zero-based input position + 1). A note is not an error.
+
+Functions with a -U entry: `abbe_number`, `achromat_powers`, `axial_colour`, `beam_radius`, `best_form_shape`, `cardinal_points`, `cavity_waist`, `compose`, `curved_interface`, `curved_mirror`, `determinant`, `divergence_half_angle`, `divergence_half_angle_m2`, `g_parameter`, `gouy_phase`, `gouy_phase_hermite_gauss`, `gouy_phase_laguerre_gauss`, `gouy_phase_one_pass`, `grin_medium`, `matrix_from_cardinal`, `matrix_power`, `mirror_spot_radii`, `mode_matching_distances`, `mode_overlap`, `partial_dispersion`, `propagation`, `rayleigh_range`, `rayleigh_range_m2`, `real_refract`, `real_transfer`, `round_trip_gouy`, `round_trip_q`, `round_trip_stability`, `secondary_spectrum`, `stop_shift_seidel`, `surface_seidel`, `system_image`, `thick_lens_focal_length`, `thick_lens_matrix`, `thin_lens`, `thin_lens_image`, `thin_lens_seidel`, `trace_ray`, `transform_q`, `waist_after_system`, `waist_from_beam`, `wavefront_curvature`.
+
+```cobol
+       COPY RMPUGPARAMETER REPLACING LEADING ==XPFX== BY ==GP==.
+```
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).
@@ -739,7 +811,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 ## Technical notes
 
-Run `cobol/check.sh` after `cargo build --release -p ricemath-paraxial-capi`. It builds and runs `tests/replay.cob` (every function against the stored test values, and one call of each function that has no stored values), `tests/errors.cob` and `examples/example.cob`. A missing `cobc` is an error. `cobol/tools/gen_dispatch.py` writes the copybooks and `tests/replay_dispatch.cob` from the header.
+Run `cobol/check.sh` after `cargo build --release -p ricemath-paraxial-capi`. It builds and runs `tests/replay.cob` (every function against the stored test values, and one call of each function that has no stored values), `tests/uncertain.cob` (the -U entries), `tests/errors.cob` and `examples/example.cob`. A missing `cobc` is an error. `cobol/tools/gen_dispatch.py` writes the copybooks and `tests/replay_dispatch.cob` from the header.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

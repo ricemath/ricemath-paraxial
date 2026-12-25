@@ -1284,6 +1284,174 @@ static int32_t measured_best_form_shape(const double *values, const double *std_
     }
     return status;
 }
+static int32_t call_hermite_gauss_amplitude(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const uint32_t l = (uint32_t)input[0];
+    const uint32_t m = (uint32_t)input[1];
+    const double x = input[2];
+    const double y = input[3];
+    const double z = input[4];
+    const double waist_radius = input[5];
+    const double wavelength = input[6];
+    const double index = input[7];
+    rm_paraxial_complex out;
+    const int32_t status = rm_paraxial_hermite_gauss_amplitude(l, m, x, y, z, waist_radius, wavelength, index, &out, detail);
+    if (status == 0) {
+        output[0] = out.re;
+        output[1] = out.im;
+    }
+    return status;
+}
+static int32_t call_hermite_gauss_amplitude_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const uint32_t l = (uint32_t)input[0];
+    const uint32_t m = (uint32_t)input[1];
+    const float x = (float)input[2];
+    const float y = (float)input[3];
+    const float z = (float)input[4];
+    const float waist_radius = (float)input[5];
+    const float wavelength = (float)input[6];
+    const float index = (float)input[7];
+    rm_paraxial_complex_f32 out;
+    const int32_t status = rm_paraxial_hermite_gauss_amplitude_f32(l, m, x, y, z, waist_radius, wavelength, index, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out.re;
+        output[1] = (double)out.im;
+    }
+    return status;
+}
+static int32_t call_hermite_gauss_intensity(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const uint32_t l = (uint32_t)input[0];
+    const uint32_t m = (uint32_t)input[1];
+    const double x = input[2];
+    const double y = input[3];
+    const double z = input[4];
+    const double waist_radius = input[5];
+    const double wavelength = input[6];
+    const double index = input[7];
+    double out;
+    const int32_t status = rm_paraxial_hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index, &out, detail);
+    if (status == 0) {
+        output[0] = out;
+    }
+    return status;
+}
+static int32_t call_hermite_gauss_intensity_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const uint32_t l = (uint32_t)input[0];
+    const uint32_t m = (uint32_t)input[1];
+    const float x = (float)input[2];
+    const float y = (float)input[3];
+    const float z = (float)input[4];
+    const float waist_radius = (float)input[5];
+    const float wavelength = (float)input[6];
+    const float index = (float)input[7];
+    float out;
+    const int32_t status = rm_paraxial_hermite_gauss_intensity_f32(l, m, x, y, z, waist_radius, wavelength, index, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t call_laguerre_gauss_amplitude(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const uint32_t p = (uint32_t)input[0];
+    const int32_t l = (int32_t)input[1];
+    const double r = input[2];
+    const double phi = input[3];
+    const double z = input[4];
+    const double waist_radius = input[5];
+    const double wavelength = input[6];
+    const double index = input[7];
+    rm_paraxial_complex out;
+    const int32_t status = rm_paraxial_laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index, &out, detail);
+    if (status == 0) {
+        output[0] = out.re;
+        output[1] = out.im;
+    }
+    return status;
+}
+static int32_t call_laguerre_gauss_amplitude_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const uint32_t p = (uint32_t)input[0];
+    const int32_t l = (int32_t)input[1];
+    const float r = (float)input[2];
+    const float phi = (float)input[3];
+    const float z = (float)input[4];
+    const float waist_radius = (float)input[5];
+    const float wavelength = (float)input[6];
+    const float index = (float)input[7];
+    rm_paraxial_complex_f32 out;
+    const int32_t status = rm_paraxial_laguerre_gauss_amplitude_f32(p, l, r, phi, z, waist_radius, wavelength, index, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out.re;
+        output[1] = (double)out.im;
+    }
+    return status;
+}
+static int32_t call_laguerre_gauss_intensity(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const uint32_t p = (uint32_t)input[0];
+    const int32_t l = (int32_t)input[1];
+    const double r = input[2];
+    const double phi = input[3];
+    const double z = input[4];
+    const double waist_radius = input[5];
+    const double wavelength = input[6];
+    const double index = input[7];
+    double out;
+    const int32_t status = rm_paraxial_laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index, &out, detail);
+    if (status == 0) {
+        output[0] = out;
+    }
+    return status;
+}
+static int32_t call_laguerre_gauss_intensity_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const uint32_t p = (uint32_t)input[0];
+    const int32_t l = (int32_t)input[1];
+    const float r = (float)input[2];
+    const float phi = (float)input[3];
+    const float z = (float)input[4];
+    const float waist_radius = (float)input[5];
+    const float wavelength = (float)input[6];
+    const float index = (float)input[7];
+    float out;
+    const int32_t status = rm_paraxial_laguerre_gauss_intensity_f32(p, l, r, phi, z, waist_radius, wavelength, index, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out;
+    }
+    return status;
+}
+static int32_t call_elliptical_gauss_amplitude(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const double x = input[0];
+    const double y = input[1];
+    const double z = input[2];
+    const double waist_x = input[3];
+    const double waist_y = input[4];
+    const double z0_x = input[5];
+    const double z0_y = input[6];
+    const double wavelength = input[7];
+    const double index = input[8];
+    rm_paraxial_complex out;
+    const int32_t status = rm_paraxial_elliptical_gauss_amplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index, &out, detail);
+    if (status == 0) {
+        output[0] = out.re;
+        output[1] = out.im;
+    }
+    return status;
+}
+static int32_t call_elliptical_gauss_amplitude_f32(const double *input, double *output, rm_paraxial_error_detail *detail) {
+    const float x = (float)input[0];
+    const float y = (float)input[1];
+    const float z = (float)input[2];
+    const float waist_x = (float)input[3];
+    const float waist_y = (float)input[4];
+    const float z0_x = (float)input[5];
+    const float z0_y = (float)input[6];
+    const float wavelength = (float)input[7];
+    const float index = (float)input[8];
+    rm_paraxial_complex_f32 out;
+    const int32_t status = rm_paraxial_elliptical_gauss_amplitude_f32(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index, &out, detail);
+    if (status == 0) {
+        output[0] = (double)out.re;
+        output[1] = (double)out.im;
+    }
+    return status;
+}
 static int32_t call_mirror_spot_radii(const double *input, double *output, rm_paraxial_error_detail *detail) {
     const double length = input[0];
     const double curvature_1 = input[1];
@@ -1346,5 +1514,10 @@ static const binding bindings[] = {
     {"stop_shift_seidel", 6, 5, call_stop_shift_seidel, call_stop_shift_seidel_f32, measured_stop_shift_seidel},
     {"thin_lens_seidel", 6, 5, call_thin_lens_seidel, call_thin_lens_seidel_f32, measured_thin_lens_seidel},
     {"best_form_shape", 2, 1, call_best_form_shape, call_best_form_shape_f32, measured_best_form_shape},
+    {"hermite_gauss_amplitude", 8, 2, call_hermite_gauss_amplitude, call_hermite_gauss_amplitude_f32, NULL},
+    {"hermite_gauss_intensity", 8, 1, call_hermite_gauss_intensity, call_hermite_gauss_intensity_f32, NULL},
+    {"laguerre_gauss_amplitude", 8, 2, call_laguerre_gauss_amplitude, call_laguerre_gauss_amplitude_f32, NULL},
+    {"laguerre_gauss_intensity", 8, 1, call_laguerre_gauss_intensity, call_laguerre_gauss_intensity_f32, NULL},
+    {"elliptical_gauss_amplitude", 9, 2, call_elliptical_gauss_amplitude, call_elliptical_gauss_amplitude_f32, NULL},
     {"mirror_spot_radii", 4, 2, call_mirror_spot_radii, call_mirror_spot_radii_f32, NULL}
 };

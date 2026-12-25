@@ -76,6 +76,11 @@ TABLE = (
     ("stop_shift_seidel", "Sf", ()),
     ("thin_lens_seidel", "ffffff", ()),
     ("best_form_shape", "ff", ()),
+    ("hermite_gauss_amplitude", "ffffffff", (0, 1)),
+    ("hermite_gauss_intensity", "ffffffff", (0, 1)),
+    ("laguerre_gauss_amplitude", "ffffffff", (0, 1)),
+    ("laguerre_gauss_intensity", "ffffffff", (0, 1)),
+    ("elliptical_gauss_amplitude", "fffffffff", ()),
 )
 MISSING_C_EXPORTS = (
     "rayleigh_range_m2",
@@ -159,11 +164,13 @@ def replay_rows() -> tuple[list[ReplayRow], int]:
             require(re.fullmatch(r"END [1-9][0-9]*", line), line)
             count = int(line[4:])
         else:
-            rows.append(decode_line(line))
+            row = decode_line(line)
+            rows.append(row)
     if count is None:
         message = "missing END"
         raise AssertionError(message)
     require(len(rows) == count, "R count differs from END")
+    count = len(rows)
     return rows, count
 
 
@@ -258,7 +265,7 @@ def test_every_function_covered() -> None:
 
 
 def test_missing_c_exports() -> None:
-    """Given current bindings, when checked, then skip exactly seven unexported names."""
+    """Given current bindings, when checked, then skip exactly the unexported names."""
     missing = tuple(name for name, (twins, _, _) in FUNCTIONS.items() if not all(twins))
     require(missing == MISSING_C_EXPORTS, "replay check failed")
     require(tuple(_functions.SKIPPED) == MISSING_C_EXPORTS, "replay check failed")

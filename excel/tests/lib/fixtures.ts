@@ -18,7 +18,11 @@ export function fixtures(rows: string[][]): Map<string, string[]> {
   const names = new Set(rows.map((row) => `${row[1] ?? ""}:${(row[3] ?? "").split(":")[0] ?? ""}`));
   for (const key of names) {
     const [precision, stem] = key.split(":");
+<<<<<<< HEAD
     // The mode reference file is shared by f64 and f32; it has no _f32 twin.
+=======
+    // The modes file has one table for both precisions (no modes_f32.tsv).
+>>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
     const name = `${stem ?? ""}${precision === "f32" && stem !== "modes" ? "_f32" : ""}`;
     assert.match(name, /^[a-z0-9_]+$/);
     const folder = name.startsWith("values") ? "fixtures" : "data";

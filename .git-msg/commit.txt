@@ -1,0 +1,7 @@
+PARAXIAL-REFACTORY-18-BASELINE-MODES: rustfmt the kept too_many_arguments exception
+
+The exception on elliptical_gauss_amplitude stays: the nine-argument
+public signature cannot change. Only the attribute layout changes so
+cargo fmt --check passes.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

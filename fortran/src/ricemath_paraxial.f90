@@ -201,6 +201,16 @@ module ricemath_paraxial
   public :: gouy_phase_laguerre_gauss_f32
   public :: matrix_power
   public :: matrix_power_f32
+  public :: hermite_gauss_amplitude
+  public :: hermite_gauss_amplitude_f32
+  public :: hermite_gauss_intensity
+  public :: hermite_gauss_intensity_f32
+  public :: laguerre_gauss_amplitude
+  public :: laguerre_gauss_amplitude_f32
+  public :: laguerre_gauss_intensity
+  public :: laguerre_gauss_intensity_f32
+  public :: elliptical_gauss_amplitude
+  public :: elliptical_gauss_amplitude_f32
   public :: mirror_spot_radii
   public :: mirror_spot_radii_f32
   public :: mode_matching_distances
@@ -227,223 +237,223 @@ module ricemath_paraxial
       type(c_ptr) :: r
     end function c_version
     function c_propagation(distance, out, detail) &
-        bind(c, name='rm_paraxial_propagation') result(r)
+        bind(c, name='rm_paraxial_propagation') result(rc)
       import
       real(c_double), value :: distance
       type(rm_paraxial_ray_matrix), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_propagation
     function c_propagation_f32(distance, out, detail) &
-        bind(c, name='rm_paraxial_propagation_f32') result(r)
+        bind(c, name='rm_paraxial_propagation_f32') result(rc)
       import
       real(c_float), value :: distance
       type(rm_paraxial_ray_matrix_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_propagation_f32
     function c_thin_lens(focal_length, out, detail) &
-        bind(c, name='rm_paraxial_thin_lens') result(r)
+        bind(c, name='rm_paraxial_thin_lens') result(rc)
       import
       real(c_double), value :: focal_length
       type(rm_paraxial_ray_matrix), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_thin_lens
     function c_thin_lens_f32(focal_length, out, detail) &
-        bind(c, name='rm_paraxial_thin_lens_f32') result(r)
+        bind(c, name='rm_paraxial_thin_lens_f32') result(rc)
       import
       real(c_float), value :: focal_length
       type(rm_paraxial_ray_matrix_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_thin_lens_f32
     function c_curved_mirror(curvature, out, detail) &
-        bind(c, name='rm_paraxial_curved_mirror') result(r)
+        bind(c, name='rm_paraxial_curved_mirror') result(rc)
       import
       real(c_double), value :: curvature
       type(rm_paraxial_ray_matrix), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_curved_mirror
     function c_curved_mirror_f32(curvature, out, detail) &
-        bind(c, name='rm_paraxial_curved_mirror_f32') result(r)
+        bind(c, name='rm_paraxial_curved_mirror_f32') result(rc)
       import
       real(c_float), value :: curvature
       type(rm_paraxial_ray_matrix_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_curved_mirror_f32
     function c_curved_interface(curvature, index_before, index_after, out, detail) &
-        bind(c, name='rm_paraxial_curved_interface') result(r)
+        bind(c, name='rm_paraxial_curved_interface') result(rc)
       import
       real(c_double), value :: curvature
       real(c_double), value :: index_before
       real(c_double), value :: index_after
       type(rm_paraxial_ray_matrix), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_curved_interface
     function c_curved_interface_f32(curvature, index_before, index_after, out, detail) &
-        bind(c, name='rm_paraxial_curved_interface_f32') result(r)
+        bind(c, name='rm_paraxial_curved_interface_f32') result(rc)
       import
       real(c_float), value :: curvature
       real(c_float), value :: index_before
       real(c_float), value :: index_after
       type(rm_paraxial_ray_matrix_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_curved_interface_f32
     function c_compose(second, first, out, detail) &
-        bind(c, name='rm_paraxial_compose') result(r)
+        bind(c, name='rm_paraxial_compose') result(rc)
       import
       type(rm_paraxial_ray_matrix), intent(in) :: second
       type(rm_paraxial_ray_matrix), intent(in) :: first
       type(rm_paraxial_ray_matrix), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_compose
     function c_compose_f32(second, first, out, detail) &
-        bind(c, name='rm_paraxial_compose_f32') result(r)
+        bind(c, name='rm_paraxial_compose_f32') result(rc)
       import
       type(rm_paraxial_ray_matrix_f32), intent(in) :: second
       type(rm_paraxial_ray_matrix_f32), intent(in) :: first
       type(rm_paraxial_ray_matrix_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_compose_f32
     function c_trace_ray(m, ray, out, detail) &
-        bind(c, name='rm_paraxial_trace_ray') result(r)
+        bind(c, name='rm_paraxial_trace_ray') result(rc)
       import
       type(rm_paraxial_ray_matrix), intent(in) :: m
       type(rm_paraxial_ray), intent(in) :: ray
       type(rm_paraxial_ray), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_trace_ray
     function c_trace_ray_f32(m, ray, out, detail) &
-        bind(c, name='rm_paraxial_trace_ray_f32') result(r)
+        bind(c, name='rm_paraxial_trace_ray_f32') result(rc)
       import
       type(rm_paraxial_ray_matrix_f32), intent(in) :: m
       type(rm_paraxial_ray_f32), intent(in) :: ray
       type(rm_paraxial_ray_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_trace_ray_f32
     function c_determinant(m, out, detail) &
-        bind(c, name='rm_paraxial_determinant') result(r)
+        bind(c, name='rm_paraxial_determinant') result(rc)
       import
       type(rm_paraxial_ray_matrix), intent(in) :: m
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_determinant
     function c_determinant_f32(m, out, detail) &
-        bind(c, name='rm_paraxial_determinant_f32') result(r)
+        bind(c, name='rm_paraxial_determinant_f32') result(rc)
       import
       type(rm_paraxial_ray_matrix_f32), intent(in) :: m
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_determinant_f32
     function c_rayleigh_range(waist_radius, wavelength, index, out, detail) &
-        bind(c, name='rm_paraxial_rayleigh_range') result(r)
+        bind(c, name='rm_paraxial_rayleigh_range') result(rc)
       import
       real(c_double), value :: waist_radius
       real(c_double), value :: wavelength
       real(c_double), value :: index
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_rayleigh_range
     function c_rayleigh_range_f32(waist_radius, wavelength, index, out, detail) &
-        bind(c, name='rm_paraxial_rayleigh_range_f32') result(r)
+        bind(c, name='rm_paraxial_rayleigh_range_f32') result(rc)
       import
       real(c_float), value :: waist_radius
       real(c_float), value :: wavelength
       real(c_float), value :: index
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_rayleigh_range_f32
     function c_beam_radius(waist_radius, rayleigh_range, z, out, detail) &
-        bind(c, name='rm_paraxial_beam_radius') result(r)
+        bind(c, name='rm_paraxial_beam_radius') result(rc)
       import
       real(c_double), value :: waist_radius
       real(c_double), value :: rayleigh_range
       real(c_double), value :: z
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_beam_radius
     function c_beam_radius_f32(waist_radius, rayleigh_range, z, out, detail) &
-        bind(c, name='rm_paraxial_beam_radius_f32') result(r)
+        bind(c, name='rm_paraxial_beam_radius_f32') result(rc)
       import
       real(c_float), value :: waist_radius
       real(c_float), value :: rayleigh_range
       real(c_float), value :: z
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_beam_radius_f32
     function c_wavefront_curvature(rayleigh_range, z, out, detail) &
-        bind(c, name='rm_paraxial_wavefront_curvature') result(r)
+        bind(c, name='rm_paraxial_wavefront_curvature') result(rc)
       import
       real(c_double), value :: rayleigh_range
       real(c_double), value :: z
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_wavefront_curvature
     function c_wavefront_curvature_f32(rayleigh_range, z, out, detail) &
-        bind(c, name='rm_paraxial_wavefront_curvature_f32') result(r)
+        bind(c, name='rm_paraxial_wavefront_curvature_f32') result(rc)
       import
       real(c_float), value :: rayleigh_range
       real(c_float), value :: z
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_wavefront_curvature_f32
     function c_gouy_phase(rayleigh_range, z, out, detail) &
-        bind(c, name='rm_paraxial_gouy_phase') result(r)
+        bind(c, name='rm_paraxial_gouy_phase') result(rc)
       import
       real(c_double), value :: rayleigh_range
       real(c_double), value :: z
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_gouy_phase
     function c_gouy_phase_f32(rayleigh_range, z, out, detail) &
-        bind(c, name='rm_paraxial_gouy_phase_f32') result(r)
+        bind(c, name='rm_paraxial_gouy_phase_f32') result(rc)
       import
       real(c_float), value :: rayleigh_range
       real(c_float), value :: z
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_gouy_phase_f32
     function c_divergence_half_angle(waist_radius, wavelength, index, out, detail) &
-        bind(c, name='rm_paraxial_divergence_half_angle') result(r)
+        bind(c, name='rm_paraxial_divergence_half_angle') result(rc)
       import
       real(c_double), value :: waist_radius
       real(c_double), value :: wavelength
       real(c_double), value :: index
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_divergence_half_angle
     function c_divergence_half_angle_f32(waist_radius, wavelength, index, out, detail) &
-        bind(c, name='rm_paraxial_divergence_half_angle_f32') result(r)
+        bind(c, name='rm_paraxial_divergence_half_angle_f32') result(rc)
       import
       real(c_float), value :: waist_radius
       real(c_float), value :: wavelength
       real(c_float), value :: index
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_divergence_half_angle_f32
     function c_waist_from_beam(beam_radius, curvature, wavelength, index, out, detail) &
-        bind(c, name='rm_paraxial_waist_from_beam') result(r)
+        bind(c, name='rm_paraxial_waist_from_beam') result(rc)
       import
       real(c_double), value :: beam_radius
       real(c_double), value :: curvature
@@ -451,10 +461,10 @@ module ricemath_paraxial
       real(c_double), value :: index
       type(rm_paraxial_waist), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_waist_from_beam
     function c_waist_from_beam_f32(beam_radius, curvature, wavelength, index, out, detail) &
-        bind(c, name='rm_paraxial_waist_from_beam_f32') result(r)
+        bind(c, name='rm_paraxial_waist_from_beam_f32') result(rc)
       import
       real(c_float), value :: beam_radius
       real(c_float), value :: curvature
@@ -462,28 +472,28 @@ module ricemath_paraxial
       real(c_float), value :: index
       type(rm_paraxial_waist_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_waist_from_beam_f32
     function c_transform_q(m, q, out, detail) &
-        bind(c, name='rm_paraxial_transform_q') result(r)
+        bind(c, name='rm_paraxial_transform_q') result(rc)
       import
       type(rm_paraxial_ray_matrix), intent(in) :: m
       type(rm_paraxial_complex), intent(in) :: q
       type(rm_paraxial_complex), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_transform_q
     function c_transform_q_f32(m, q, out, detail) &
-        bind(c, name='rm_paraxial_transform_q_f32') result(r)
+        bind(c, name='rm_paraxial_transform_q_f32') result(rc)
       import
       type(rm_paraxial_ray_matrix_f32), intent(in) :: m
       type(rm_paraxial_complex_f32), intent(in) :: q
       type(rm_paraxial_complex_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_transform_q_f32
     function c_waist_after_system(m, waist, wavelength, index_in, index_out, out, detail) &
-        bind(c, name='rm_paraxial_waist_after_system') result(r)
+        bind(c, name='rm_paraxial_waist_after_system') result(rc)
       import
       type(rm_paraxial_ray_matrix), intent(in) :: m
       type(rm_paraxial_waist), intent(in) :: waist
@@ -492,10 +502,10 @@ module ricemath_paraxial
       real(c_double), value :: index_out
       type(rm_paraxial_waist), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_waist_after_system
     function c_waist_after_system_f32(m, waist, wavelength, index_in, index_out, out, detail) &
-        bind(c, name='rm_paraxial_waist_after_system_f32') result(r)
+        bind(c, name='rm_paraxial_waist_after_system_f32') result(rc)
       import
       type(rm_paraxial_ray_matrix_f32), intent(in) :: m
       type(rm_paraxial_waist_f32), intent(in) :: waist
@@ -504,28 +514,28 @@ module ricemath_paraxial
       real(c_float), value :: index_out
       type(rm_paraxial_waist_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_waist_after_system_f32
     function c_g_parameter(length, curvature, out, detail) &
-        bind(c, name='rm_paraxial_g_parameter') result(r)
+        bind(c, name='rm_paraxial_g_parameter') result(rc)
       import
       real(c_double), value :: length
       real(c_double), value :: curvature
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_g_parameter
     function c_g_parameter_f32(length, curvature, out, detail) &
-        bind(c, name='rm_paraxial_g_parameter_f32') result(r)
+        bind(c, name='rm_paraxial_g_parameter_f32') result(rc)
       import
       real(c_float), value :: length
       real(c_float), value :: curvature
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_g_parameter_f32
     function c_cavity_waist(length, curvature_1, curvature_2, wavelength, out, detail) &
-        bind(c, name='rm_paraxial_cavity_waist') result(r)
+        bind(c, name='rm_paraxial_cavity_waist') result(rc)
       import
       real(c_double), value :: length
       real(c_double), value :: curvature_1
@@ -533,10 +543,10 @@ module ricemath_paraxial
       real(c_double), value :: wavelength
       type(rm_paraxial_waist), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_cavity_waist
     function c_cavity_waist_f32(length, curvature_1, curvature_2, wavelength, out, detail) &
-        bind(c, name='rm_paraxial_cavity_waist_f32') result(r)
+        bind(c, name='rm_paraxial_cavity_waist_f32') result(rc)
       import
       real(c_float), value :: length
       real(c_float), value :: curvature_1
@@ -544,31 +554,31 @@ module ricemath_paraxial
       real(c_float), value :: wavelength
       type(rm_paraxial_waist_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_cavity_waist_f32
     function c_gouy_phase_one_pass(length, curvature_1, curvature_2, out, detail) &
-        bind(c, name='rm_paraxial_gouy_phase_one_pass') result(r)
+        bind(c, name='rm_paraxial_gouy_phase_one_pass') result(rc)
       import
       real(c_double), value :: length
       real(c_double), value :: curvature_1
       real(c_double), value :: curvature_2
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_gouy_phase_one_pass
     function c_gouy_phase_one_pass_f32(length, curvature_1, curvature_2, out, detail) &
-        bind(c, name='rm_paraxial_gouy_phase_one_pass_f32') result(r)
+        bind(c, name='rm_paraxial_gouy_phase_one_pass_f32') result(rc)
       import
       real(c_float), value :: length
       real(c_float), value :: curvature_1
       real(c_float), value :: curvature_2
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_gouy_phase_one_pass_f32
     function c_thick_lens_matrix(curvature_1, curvature_2, thickness, lens_index, medium_index, &
         out, detail) &
-        bind(c, name='rm_paraxial_thick_lens_matrix') result(r)
+        bind(c, name='rm_paraxial_thick_lens_matrix') result(rc)
       import
       real(c_double), value :: curvature_1
       real(c_double), value :: curvature_2
@@ -577,11 +587,11 @@ module ricemath_paraxial
       real(c_double), value :: medium_index
       type(rm_paraxial_ray_matrix), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_thick_lens_matrix
     function c_thick_lens_matrix_f32(curvature_1, curvature_2, thickness, lens_index, &
         medium_index, out, detail) &
-        bind(c, name='rm_paraxial_thick_lens_matrix_f32') result(r)
+        bind(c, name='rm_paraxial_thick_lens_matrix_f32') result(rc)
       import
       real(c_float), value :: curvature_1
       real(c_float), value :: curvature_2
@@ -590,11 +600,11 @@ module ricemath_paraxial
       real(c_float), value :: medium_index
       type(rm_paraxial_ray_matrix_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_thick_lens_matrix_f32
     function c_thick_lens_focal_length(curvature_1, curvature_2, thickness, lens_index, &
         medium_index, out, detail) &
-        bind(c, name='rm_paraxial_thick_lens_focal_length') result(r)
+        bind(c, name='rm_paraxial_thick_lens_focal_length') result(rc)
       import
       real(c_double), value :: curvature_1
       real(c_double), value :: curvature_2
@@ -603,11 +613,11 @@ module ricemath_paraxial
       real(c_double), value :: medium_index
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_thick_lens_focal_length
     function c_thick_lens_focal_length_f32(curvature_1, curvature_2, thickness, lens_index, &
         medium_index, out, detail) &
-        bind(c, name='rm_paraxial_thick_lens_focal_length_f32') result(r)
+        bind(c, name='rm_paraxial_thick_lens_focal_length_f32') result(rc)
       import
       real(c_float), value :: curvature_1
       real(c_float), value :: curvature_2
@@ -616,48 +626,48 @@ module ricemath_paraxial
       real(c_float), value :: medium_index
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_thick_lens_focal_length_f32
     function c_thin_lens_image(focal_length, object_distance, out, detail) &
-        bind(c, name='rm_paraxial_thin_lens_image') result(r)
+        bind(c, name='rm_paraxial_thin_lens_image') result(rc)
       import
       real(c_double), value :: focal_length
       real(c_double), value :: object_distance
       type(rm_paraxial_image), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_thin_lens_image
     function c_thin_lens_image_f32(focal_length, object_distance, out, detail) &
-        bind(c, name='rm_paraxial_thin_lens_image_f32') result(r)
+        bind(c, name='rm_paraxial_thin_lens_image_f32') result(rc)
       import
       real(c_float), value :: focal_length
       real(c_float), value :: object_distance
       type(rm_paraxial_image_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_thin_lens_image_f32
     function c_cardinal_points(m, index_in, index_out, out, detail) &
-        bind(c, name='rm_paraxial_cardinal_points') result(r)
+        bind(c, name='rm_paraxial_cardinal_points') result(rc)
       import
       type(rm_paraxial_ray_matrix), intent(in) :: m
       real(c_double), value :: index_in
       real(c_double), value :: index_out
       type(rm_paraxial_cardinal_points_result), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_cardinal_points
     function c_cardinal_points_f32(m, index_in, index_out, out, detail) &
-        bind(c, name='rm_paraxial_cardinal_points_f32') result(r)
+        bind(c, name='rm_paraxial_cardinal_points_f32') result(rc)
       import
       type(rm_paraxial_ray_matrix_f32), intent(in) :: m
       real(c_float), value :: index_in
       real(c_float), value :: index_out
       type(rm_paraxial_cardinal_points_result_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_cardinal_points_f32
     function c_surface_seidel(curvature, index_before, index_after, marginal, chief, out, detail) &
-        bind(c, name='rm_paraxial_surface_seidel') result(r)
+        bind(c, name='rm_paraxial_surface_seidel') result(rc)
       import
       real(c_double), value :: curvature
       real(c_double), value :: index_before
@@ -666,11 +676,11 @@ module ricemath_paraxial
       type(rm_paraxial_ray), intent(in) :: chief
       type(rm_paraxial_seidel_sums), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_surface_seidel
     function c_surface_seidel_f32(curvature, index_before, index_after, marginal, chief, out, &
         detail) &
-        bind(c, name='rm_paraxial_surface_seidel_f32') result(r)
+        bind(c, name='rm_paraxial_surface_seidel_f32') result(rc)
       import
       real(c_float), value :: curvature
       real(c_float), value :: index_before
@@ -679,28 +689,28 @@ module ricemath_paraxial
       type(rm_paraxial_ray_f32), intent(in) :: chief
       type(rm_paraxial_seidel_sums_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_surface_seidel_f32
     function c_grin_medium(length, gradient, out, detail) &
-        bind(c, name='rm_paraxial_grin_medium') result(r)
+        bind(c, name='rm_paraxial_grin_medium') result(rc)
       import
       real(c_double), value :: length
       real(c_double), value :: gradient
       type(rm_paraxial_ray_matrix), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_grin_medium
     function c_grin_medium_f32(length, gradient, out, detail) &
-        bind(c, name='rm_paraxial_grin_medium_f32') result(r)
+        bind(c, name='rm_paraxial_grin_medium_f32') result(rc)
       import
       real(c_float), value :: length
       real(c_float), value :: gradient
       type(rm_paraxial_ray_matrix_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_grin_medium_f32
     function c_real_refract(curvature, index_before, index_after, ray, out, detail) &
-        bind(c, name='rm_paraxial_real_refract') result(r)
+        bind(c, name='rm_paraxial_real_refract') result(rc)
       import
       real(c_double), value :: curvature
       real(c_double), value :: index_before
@@ -708,10 +718,10 @@ module ricemath_paraxial
       type(rm_paraxial_ray), intent(in) :: ray
       type(rm_paraxial_ray), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_real_refract
     function c_real_refract_f32(curvature, index_before, index_after, ray, out, detail) &
-        bind(c, name='rm_paraxial_real_refract_f32') result(r)
+        bind(c, name='rm_paraxial_real_refract_f32') result(rc)
       import
       real(c_float), value :: curvature
       real(c_float), value :: index_before
@@ -719,48 +729,48 @@ module ricemath_paraxial
       type(rm_paraxial_ray_f32), intent(in) :: ray
       type(rm_paraxial_ray_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_real_refract_f32
     function c_real_transfer(distance, ray, out, detail) &
-        bind(c, name='rm_paraxial_real_transfer') result(r)
+        bind(c, name='rm_paraxial_real_transfer') result(rc)
       import
       real(c_double), value :: distance
       type(rm_paraxial_ray), intent(in) :: ray
       type(rm_paraxial_ray), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_real_transfer
     function c_real_transfer_f32(distance, ray, out, detail) &
-        bind(c, name='rm_paraxial_real_transfer_f32') result(r)
+        bind(c, name='rm_paraxial_real_transfer_f32') result(rc)
       import
       real(c_float), value :: distance
       type(rm_paraxial_ray_f32), intent(in) :: ray
       type(rm_paraxial_ray_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_real_transfer_f32
     function c_abbe_number(index_d, index_f, index_c, out, detail) &
-        bind(c, name='rm_paraxial_abbe_number') result(r)
+        bind(c, name='rm_paraxial_abbe_number') result(rc)
       import
       real(c_double), value :: index_d
       real(c_double), value :: index_f
       real(c_double), value :: index_c
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_abbe_number
     function c_abbe_number_f32(index_d, index_f, index_c, out, detail) &
-        bind(c, name='rm_paraxial_abbe_number_f32') result(r)
+        bind(c, name='rm_paraxial_abbe_number_f32') result(rc)
       import
       real(c_float), value :: index_d
       real(c_float), value :: index_f
       real(c_float), value :: index_c
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_abbe_number_f32
     function c_partial_dispersion(index_short, index_long, index_f, index_c, out, detail) &
-        bind(c, name='rm_paraxial_partial_dispersion') result(r)
+        bind(c, name='rm_paraxial_partial_dispersion') result(rc)
       import
       real(c_double), value :: index_short
       real(c_double), value :: index_long
@@ -768,10 +778,10 @@ module ricemath_paraxial
       real(c_double), value :: index_c
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_partial_dispersion
     function c_partial_dispersion_f32(index_short, index_long, index_f, index_c, out, detail) &
-        bind(c, name='rm_paraxial_partial_dispersion_f32') result(r)
+        bind(c, name='rm_paraxial_partial_dispersion_f32') result(rc)
       import
       real(c_float), value :: index_short
       real(c_float), value :: index_long
@@ -779,28 +789,28 @@ module ricemath_paraxial
       real(c_float), value :: index_c
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_partial_dispersion_f32
     function c_axial_colour(focal_length, abbe, out, detail) &
-        bind(c, name='rm_paraxial_axial_colour') result(r)
+        bind(c, name='rm_paraxial_axial_colour') result(rc)
       import
       real(c_double), value :: focal_length
       real(c_double), value :: abbe
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_axial_colour
     function c_axial_colour_f32(focal_length, abbe, out, detail) &
-        bind(c, name='rm_paraxial_axial_colour_f32') result(r)
+        bind(c, name='rm_paraxial_axial_colour_f32') result(rc)
       import
       real(c_float), value :: focal_length
       real(c_float), value :: abbe
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_axial_colour_f32
     function c_secondary_spectrum(focal_length, partial_1, abbe_1, partial_2, abbe_2, out, detail) &
-        bind(c, name='rm_paraxial_secondary_spectrum') result(r)
+        bind(c, name='rm_paraxial_secondary_spectrum') result(rc)
       import
       real(c_double), value :: focal_length
       real(c_double), value :: partial_1
@@ -809,11 +819,11 @@ module ricemath_paraxial
       real(c_double), value :: abbe_2
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_secondary_spectrum
     function c_secondary_spectrum_f32(focal_length, partial_1, abbe_1, partial_2, abbe_2, out, &
         detail) &
-        bind(c, name='rm_paraxial_secondary_spectrum_f32') result(r)
+        bind(c, name='rm_paraxial_secondary_spectrum_f32') result(rc)
       import
       real(c_float), value :: focal_length
       real(c_float), value :: partial_1
@@ -822,28 +832,28 @@ module ricemath_paraxial
       real(c_float), value :: abbe_2
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_secondary_spectrum_f32
     function c_stop_shift_seidel(sums, e, out, detail) &
-        bind(c, name='rm_paraxial_stop_shift_seidel') result(r)
+        bind(c, name='rm_paraxial_stop_shift_seidel') result(rc)
       import
       type(rm_paraxial_seidel_sums), intent(in) :: sums
       real(c_double), value :: e
       type(rm_paraxial_seidel_sums), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_stop_shift_seidel
     function c_stop_shift_seidel_f32(sums, e, out, detail) &
-        bind(c, name='rm_paraxial_stop_shift_seidel_f32') result(r)
+        bind(c, name='rm_paraxial_stop_shift_seidel_f32') result(rc)
       import
       type(rm_paraxial_seidel_sums_f32), intent(in) :: sums
       real(c_float), value :: e
       type(rm_paraxial_seidel_sums_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_stop_shift_seidel_f32
     function c_thin_lens_seidel(power, lens_index, shape, position, height, lagrange, out, detail) &
-        bind(c, name='rm_paraxial_thin_lens_seidel') result(r)
+        bind(c, name='rm_paraxial_thin_lens_seidel') result(rc)
       import
       real(c_double), value :: power
       real(c_double), value :: lens_index
@@ -853,11 +863,11 @@ module ricemath_paraxial
       real(c_double), value :: lagrange
       type(rm_paraxial_seidel_sums), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_thin_lens_seidel
     function c_thin_lens_seidel_f32(power, lens_index, shape, position, height, lagrange, out, &
         detail) &
-        bind(c, name='rm_paraxial_thin_lens_seidel_f32') result(r)
+        bind(c, name='rm_paraxial_thin_lens_seidel_f32') result(rc)
       import
       real(c_float), value :: power
       real(c_float), value :: lens_index
@@ -867,65 +877,65 @@ module ricemath_paraxial
       real(c_float), value :: lagrange
       type(rm_paraxial_seidel_sums_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_thin_lens_seidel_f32
     function c_best_form_shape(lens_index, position, out, detail) &
-        bind(c, name='rm_paraxial_best_form_shape') result(r)
+        bind(c, name='rm_paraxial_best_form_shape') result(rc)
       import
       real(c_double), value :: lens_index
       real(c_double), value :: position
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_best_form_shape
     function c_best_form_shape_f32(lens_index, position, out, detail) &
-        bind(c, name='rm_paraxial_best_form_shape_f32') result(r)
+        bind(c, name='rm_paraxial_best_form_shape_f32') result(rc)
       import
       real(c_float), value :: lens_index
       real(c_float), value :: position
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_best_form_shape_f32
     function c_mode_overlap(q1, q2, out, detail) &
-        bind(c, name='rm_paraxial_mode_overlap') result(r)
+        bind(c, name='rm_paraxial_mode_overlap') result(rc)
       import
       type(rm_paraxial_complex), intent(in) :: q1
       type(rm_paraxial_complex), intent(in) :: q2
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_mode_overlap
     function c_mode_overlap_f32(q1, q2, out, detail) &
-        bind(c, name='rm_paraxial_mode_overlap_f32') result(r)
+        bind(c, name='rm_paraxial_mode_overlap_f32') result(rc)
       import
       type(rm_paraxial_complex_f32), intent(in) :: q1
       type(rm_paraxial_complex_f32), intent(in) :: q2
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_mode_overlap_f32
     function c_system_image(m, object_distance, out, detail) &
-        bind(c, name='rm_paraxial_system_image') result(r)
+        bind(c, name='rm_paraxial_system_image') result(rc)
       import
       type(rm_paraxial_ray_matrix), intent(in) :: m
       real(c_double), value :: object_distance
       type(rm_paraxial_image), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_system_image
     function c_system_image_f32(m, object_distance, out, detail) &
-        bind(c, name='rm_paraxial_system_image_f32') result(r)
+        bind(c, name='rm_paraxial_system_image_f32') result(rc)
       import
       type(rm_paraxial_ray_matrix_f32), intent(in) :: m
       real(c_float), value :: object_distance
       type(rm_paraxial_image_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_system_image_f32
     function c_matrix_from_cardinal(power, front_principal_point, back_principal_point, index_in, &
         index_out, out, detail) &
-        bind(c, name='rm_paraxial_matrix_from_cardinal') result(r)
+        bind(c, name='rm_paraxial_matrix_from_cardinal') result(rc)
       import
       real(c_double), value :: power
       real(c_double), value :: front_principal_point
@@ -934,11 +944,11 @@ module ricemath_paraxial
       real(c_double), value :: index_out
       type(rm_paraxial_ray_matrix), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_matrix_from_cardinal
     function c_matrix_from_cardinal_f32(power, front_principal_point, back_principal_point, &
         index_in, index_out, out, detail) &
-        bind(c, name='rm_paraxial_matrix_from_cardinal_f32') result(r)
+        bind(c, name='rm_paraxial_matrix_from_cardinal_f32') result(rc)
       import
       real(c_float), value :: power
       real(c_float), value :: front_principal_point
@@ -947,58 +957,58 @@ module ricemath_paraxial
       real(c_float), value :: index_out
       type(rm_paraxial_ray_matrix_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_matrix_from_cardinal_f32
     function c_round_trip_stability(m, out, detail) &
-        bind(c, name='rm_paraxial_round_trip_stability') result(r)
+        bind(c, name='rm_paraxial_round_trip_stability') result(rc)
       import
       type(rm_paraxial_ray_matrix), intent(in) :: m
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_round_trip_stability
     function c_round_trip_stability_f32(m, out, detail) &
-        bind(c, name='rm_paraxial_round_trip_stability_f32') result(r)
+        bind(c, name='rm_paraxial_round_trip_stability_f32') result(rc)
       import
       type(rm_paraxial_ray_matrix_f32), intent(in) :: m
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_round_trip_stability_f32
     function c_round_trip_q(m, out, detail) &
-        bind(c, name='rm_paraxial_round_trip_q') result(r)
+        bind(c, name='rm_paraxial_round_trip_q') result(rc)
       import
       type(rm_paraxial_ray_matrix), intent(in) :: m
       type(rm_paraxial_complex), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_round_trip_q
     function c_round_trip_q_f32(m, out, detail) &
-        bind(c, name='rm_paraxial_round_trip_q_f32') result(r)
+        bind(c, name='rm_paraxial_round_trip_q_f32') result(rc)
       import
       type(rm_paraxial_ray_matrix_f32), intent(in) :: m
       type(rm_paraxial_complex_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_round_trip_q_f32
     function c_round_trip_gouy(m, out, detail) &
-        bind(c, name='rm_paraxial_round_trip_gouy') result(r)
+        bind(c, name='rm_paraxial_round_trip_gouy') result(rc)
       import
       type(rm_paraxial_ray_matrix), intent(in) :: m
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_round_trip_gouy
     function c_round_trip_gouy_f32(m, out, detail) &
-        bind(c, name='rm_paraxial_round_trip_gouy_f32') result(r)
+        bind(c, name='rm_paraxial_round_trip_gouy_f32') result(rc)
       import
       type(rm_paraxial_ray_matrix_f32), intent(in) :: m
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_round_trip_gouy_f32
     function c_rayleigh_range_m2(waist_radius, wavelength, index, m2, out, detail) &
-        bind(c, name='rm_paraxial_rayleigh_range_m2') result(r)
+        bind(c, name='rm_paraxial_rayleigh_range_m2') result(rc)
       import
       real(c_double), value :: waist_radius
       real(c_double), value :: wavelength
@@ -1006,10 +1016,10 @@ module ricemath_paraxial
       real(c_double), value :: m2
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_rayleigh_range_m2
     function c_rayleigh_range_m2_f32(waist_radius, wavelength, index, m2, out, detail) &
-        bind(c, name='rm_paraxial_rayleigh_range_m2_f32') result(r)
+        bind(c, name='rm_paraxial_rayleigh_range_m2_f32') result(rc)
       import
       real(c_float), value :: waist_radius
       real(c_float), value :: wavelength
@@ -1017,10 +1027,10 @@ module ricemath_paraxial
       real(c_float), value :: m2
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_rayleigh_range_m2_f32
     function c_divergence_half_angle_m2(waist_radius, wavelength, index, m2, out, detail) &
-        bind(c, name='rm_paraxial_divergence_half_angle_m2') result(r)
+        bind(c, name='rm_paraxial_divergence_half_angle_m2') result(rc)
       import
       real(c_double), value :: waist_radius
       real(c_double), value :: wavelength
@@ -1028,10 +1038,10 @@ module ricemath_paraxial
       real(c_double), value :: m2
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_divergence_half_angle_m2
     function c_divergence_half_angle_m2_f32(waist_radius, wavelength, index, m2, out, detail) &
-        bind(c, name='rm_paraxial_divergence_half_angle_m2_f32') result(r)
+        bind(c, name='rm_paraxial_divergence_half_angle_m2_f32') result(rc)
       import
       real(c_float), value :: waist_radius
       real(c_float), value :: wavelength
@@ -1039,10 +1049,10 @@ module ricemath_paraxial
       real(c_float), value :: m2
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_divergence_half_angle_m2_f32
     function c_gouy_phase_hermite_gauss(rayleigh_range, z, m, n, out, detail) &
-        bind(c, name='rm_paraxial_gouy_phase_hermite_gauss') result(r)
+        bind(c, name='rm_paraxial_gouy_phase_hermite_gauss') result(rc)
       import
       real(c_double), value :: rayleigh_range
       real(c_double), value :: z
@@ -1050,10 +1060,10 @@ module ricemath_paraxial
       integer(c_int32_t), value :: n
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_gouy_phase_hermite_gauss
     function c_gouy_phase_hermite_gauss_f32(rayleigh_range, z, m, n, out, detail) &
-        bind(c, name='rm_paraxial_gouy_phase_hermite_gauss_f32') result(r)
+        bind(c, name='rm_paraxial_gouy_phase_hermite_gauss_f32') result(rc)
       import
       real(c_float), value :: rayleigh_range
       real(c_float), value :: z
@@ -1061,10 +1071,10 @@ module ricemath_paraxial
       integer(c_int32_t), value :: n
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_gouy_phase_hermite_gauss_f32
     function c_gouy_phase_laguerre_gauss(rayleigh_range, z, p, l, out, detail) &
-        bind(c, name='rm_paraxial_gouy_phase_laguerre_gauss') result(r)
+        bind(c, name='rm_paraxial_gouy_phase_laguerre_gauss') result(rc)
       import
       real(c_double), value :: rayleigh_range
       real(c_double), value :: z
@@ -1072,10 +1082,10 @@ module ricemath_paraxial
       integer(c_int32_t), value :: l
       real(c_double), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_gouy_phase_laguerre_gauss
     function c_gouy_phase_laguerre_gauss_f32(rayleigh_range, z, p, l, out, detail) &
-        bind(c, name='rm_paraxial_gouy_phase_laguerre_gauss_f32') result(r)
+        bind(c, name='rm_paraxial_gouy_phase_laguerre_gauss_f32') result(rc)
       import
       real(c_float), value :: rayleigh_range
       real(c_float), value :: z
@@ -1083,29 +1093,191 @@ module ricemath_paraxial
       integer(c_int32_t), value :: l
       real(c_float), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_gouy_phase_laguerre_gauss_f32
     function c_matrix_power(m, n, out, detail) &
-        bind(c, name='rm_paraxial_matrix_power') result(r)
+        bind(c, name='rm_paraxial_matrix_power') result(rc)
       import
       type(rm_paraxial_ray_matrix), intent(in) :: m
       integer(c_int32_t), value :: n
       type(rm_paraxial_ray_matrix), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_matrix_power
     function c_matrix_power_f32(m, n, out, detail) &
-        bind(c, name='rm_paraxial_matrix_power_f32') result(r)
+        bind(c, name='rm_paraxial_matrix_power_f32') result(rc)
       import
       type(rm_paraxial_ray_matrix_f32), intent(in) :: m
       integer(c_int32_t), value :: n
       type(rm_paraxial_ray_matrix_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_matrix_power_f32
+    function c_hermite_gauss_amplitude(l, m, x, y, z, waist_radius, wavelength, index, out, &
+        detail) &
+        bind(c, name='rm_paraxial_hermite_gauss_amplitude') result(rc)
+      import
+      integer(c_int32_t), value :: l
+      integer(c_int32_t), value :: m
+      real(c_double), value :: x
+      real(c_double), value :: y
+      real(c_double), value :: z
+      real(c_double), value :: waist_radius
+      real(c_double), value :: wavelength
+      real(c_double), value :: index
+      type(rm_paraxial_complex), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rc
+    end function c_hermite_gauss_amplitude
+    function c_hermite_gauss_amplitude_f32(l, m, x, y, z, waist_radius, wavelength, index, out, &
+        detail) &
+        bind(c, name='rm_paraxial_hermite_gauss_amplitude_f32') result(rc)
+      import
+      integer(c_int32_t), value :: l
+      integer(c_int32_t), value :: m
+      real(c_float), value :: x
+      real(c_float), value :: y
+      real(c_float), value :: z
+      real(c_float), value :: waist_radius
+      real(c_float), value :: wavelength
+      real(c_float), value :: index
+      type(rm_paraxial_complex_f32), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rc
+    end function c_hermite_gauss_amplitude_f32
+    function c_hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index, out, &
+        detail) &
+        bind(c, name='rm_paraxial_hermite_gauss_intensity') result(rc)
+      import
+      integer(c_int32_t), value :: l
+      integer(c_int32_t), value :: m
+      real(c_double), value :: x
+      real(c_double), value :: y
+      real(c_double), value :: z
+      real(c_double), value :: waist_radius
+      real(c_double), value :: wavelength
+      real(c_double), value :: index
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rc
+    end function c_hermite_gauss_intensity
+    function c_hermite_gauss_intensity_f32(l, m, x, y, z, waist_radius, wavelength, index, out, &
+        detail) &
+        bind(c, name='rm_paraxial_hermite_gauss_intensity_f32') result(rc)
+      import
+      integer(c_int32_t), value :: l
+      integer(c_int32_t), value :: m
+      real(c_float), value :: x
+      real(c_float), value :: y
+      real(c_float), value :: z
+      real(c_float), value :: waist_radius
+      real(c_float), value :: wavelength
+      real(c_float), value :: index
+      real(c_float), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rc
+    end function c_hermite_gauss_intensity_f32
+    function c_laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index, out, &
+        detail) &
+        bind(c, name='rm_paraxial_laguerre_gauss_amplitude') result(rc)
+      import
+      integer(c_int32_t), value :: p
+      integer(c_int32_t), value :: l
+      real(c_double), value :: r
+      real(c_double), value :: phi
+      real(c_double), value :: z
+      real(c_double), value :: waist_radius
+      real(c_double), value :: wavelength
+      real(c_double), value :: index
+      type(rm_paraxial_complex), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rc
+    end function c_laguerre_gauss_amplitude
+    function c_laguerre_gauss_amplitude_f32(p, l, r, phi, z, waist_radius, wavelength, index, &
+        out, detail) &
+        bind(c, name='rm_paraxial_laguerre_gauss_amplitude_f32') result(rc)
+      import
+      integer(c_int32_t), value :: p
+      integer(c_int32_t), value :: l
+      real(c_float), value :: r
+      real(c_float), value :: phi
+      real(c_float), value :: z
+      real(c_float), value :: waist_radius
+      real(c_float), value :: wavelength
+      real(c_float), value :: index
+      type(rm_paraxial_complex_f32), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rc
+    end function c_laguerre_gauss_amplitude_f32
+    function c_laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index, out, &
+        detail) &
+        bind(c, name='rm_paraxial_laguerre_gauss_intensity') result(rc)
+      import
+      integer(c_int32_t), value :: p
+      integer(c_int32_t), value :: l
+      real(c_double), value :: r
+      real(c_double), value :: phi
+      real(c_double), value :: z
+      real(c_double), value :: waist_radius
+      real(c_double), value :: wavelength
+      real(c_double), value :: index
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rc
+    end function c_laguerre_gauss_intensity
+    function c_laguerre_gauss_intensity_f32(p, l, r, phi, z, waist_radius, wavelength, index, &
+        out, detail) &
+        bind(c, name='rm_paraxial_laguerre_gauss_intensity_f32') result(rc)
+      import
+      integer(c_int32_t), value :: p
+      integer(c_int32_t), value :: l
+      real(c_float), value :: r
+      real(c_float), value :: phi
+      real(c_float), value :: z
+      real(c_float), value :: waist_radius
+      real(c_float), value :: wavelength
+      real(c_float), value :: index
+      real(c_float), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rc
+    end function c_laguerre_gauss_intensity_f32
+    function c_elliptical_gauss_amplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, &
+        index, out, detail) &
+        bind(c, name='rm_paraxial_elliptical_gauss_amplitude') result(rc)
+      import
+      real(c_double), value :: x
+      real(c_double), value :: y
+      real(c_double), value :: z
+      real(c_double), value :: waist_x
+      real(c_double), value :: waist_y
+      real(c_double), value :: z0_x
+      real(c_double), value :: z0_y
+      real(c_double), value :: wavelength
+      real(c_double), value :: index
+      type(rm_paraxial_complex), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rc
+    end function c_elliptical_gauss_amplitude
+    function c_elliptical_gauss_amplitude_f32(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, &
+        index, out, detail) &
+        bind(c, name='rm_paraxial_elliptical_gauss_amplitude_f32') result(rc)
+      import
+      real(c_float), value :: x
+      real(c_float), value :: y
+      real(c_float), value :: z
+      real(c_float), value :: waist_x
+      real(c_float), value :: waist_y
+      real(c_float), value :: z0_x
+      real(c_float), value :: z0_y
+      real(c_float), value :: wavelength
+      real(c_float), value :: index
+      type(rm_paraxial_complex_f32), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: rc
+    end function c_elliptical_gauss_amplitude_f32
     function c_mirror_spot_radii(length, curvature_1, curvature_2, wavelength, out_mirror_1, &
         out_mirror_2, detail) &
-        bind(c, name='rm_paraxial_mirror_spot_radii') result(r)
+        bind(c, name='rm_paraxial_mirror_spot_radii') result(rc)
       import
       real(c_double), value :: length
       real(c_double), value :: curvature_1
@@ -1114,11 +1286,11 @@ module ricemath_paraxial
       real(c_double), intent(out) :: out_mirror_1
       real(c_double), intent(out) :: out_mirror_2
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_mirror_spot_radii
     function c_mirror_spot_radii_f32(length, curvature_1, curvature_2, wavelength, out_mirror_1, &
         out_mirror_2, detail) &
-        bind(c, name='rm_paraxial_mirror_spot_radii_f32') result(r)
+        bind(c, name='rm_paraxial_mirror_spot_radii_f32') result(rc)
       import
       real(c_float), value :: length
       real(c_float), value :: curvature_1
@@ -1127,11 +1299,11 @@ module ricemath_paraxial
       real(c_float), intent(out) :: out_mirror_1
       real(c_float), intent(out) :: out_mirror_2
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_mirror_spot_radii_f32
     function c_mode_matching_distances(waist_in, waist_out, focal_length, wavelength, index, &
         out_distance_in, out_distance_out, detail) &
-        bind(c, name='rm_paraxial_mode_matching_distances') result(r)
+        bind(c, name='rm_paraxial_mode_matching_distances') result(rc)
       import
       real(c_double), value :: waist_in
       real(c_double), value :: waist_out
@@ -1141,11 +1313,11 @@ module ricemath_paraxial
       real(c_double), intent(out) :: out_distance_in
       real(c_double), intent(out) :: out_distance_out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_mode_matching_distances
     function c_mode_matching_distances_f32(waist_in, waist_out, focal_length, wavelength, index, &
         out_distance_in, out_distance_out, detail) &
-        bind(c, name='rm_paraxial_mode_matching_distances_f32') result(r)
+        bind(c, name='rm_paraxial_mode_matching_distances_f32') result(rc)
       import
       real(c_float), value :: waist_in
       real(c_float), value :: waist_out
@@ -1155,10 +1327,10 @@ module ricemath_paraxial
       real(c_float), intent(out) :: out_distance_in
       real(c_float), intent(out) :: out_distance_out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_mode_matching_distances_f32
     function c_achromat_powers(power, abbe_1, abbe_2, out_power_1, out_power_2, detail) &
-        bind(c, name='rm_paraxial_achromat_powers') result(r)
+        bind(c, name='rm_paraxial_achromat_powers') result(rc)
       import
       real(c_double), value :: power
       real(c_double), value :: abbe_1
@@ -1166,10 +1338,10 @@ module ricemath_paraxial
       real(c_double), intent(out) :: out_power_1
       real(c_double), intent(out) :: out_power_2
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_achromat_powers
     function c_achromat_powers_f32(power, abbe_1, abbe_2, out_power_1, out_power_2, detail) &
-        bind(c, name='rm_paraxial_achromat_powers_f32') result(r)
+        bind(c, name='rm_paraxial_achromat_powers_f32') result(rc)
       import
       real(c_float), value :: power
       real(c_float), value :: abbe_1
@@ -1177,11 +1349,11 @@ module ricemath_paraxial
       real(c_float), intent(out) :: out_power_1
       real(c_float), intent(out) :: out_power_2
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_achromat_powers_f32
     function c_system_seidel(curvatures, curvatures_len, indices, indices_len, gaps, gaps_len, &
         marginal, chief, out, detail) &
-        bind(c, name='rm_paraxial_system_seidel') result(r)
+        bind(c, name='rm_paraxial_system_seidel') result(rc)
       import
       real(c_double), intent(in) :: curvatures(*)
       integer(c_size_t), value :: curvatures_len
@@ -1193,11 +1365,11 @@ module ricemath_paraxial
       type(rm_paraxial_ray), intent(in) :: chief
       type(rm_paraxial_seidel_sums), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_system_seidel
     function c_system_seidel_f32(curvatures, curvatures_len, indices, indices_len, gaps, &
         gaps_len, marginal, chief, out, detail) &
-        bind(c, name='rm_paraxial_system_seidel_f32') result(r)
+        bind(c, name='rm_paraxial_system_seidel_f32') result(rc)
       import
       real(c_float), intent(in) :: curvatures(*)
       integer(c_size_t), value :: curvatures_len
@@ -1209,25 +1381,25 @@ module ricemath_paraxial
       type(rm_paraxial_ray_f32), intent(in) :: chief
       type(rm_paraxial_seidel_sums_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_system_seidel_f32
     function c_system_matrix(elements, elements_len, out, detail) &
-        bind(c, name='rm_paraxial_system_matrix') result(r)
+        bind(c, name='rm_paraxial_system_matrix') result(rc)
       import
       type(rm_paraxial_ray_matrix), intent(in) :: elements(*)
       integer(c_size_t), value :: elements_len
       type(rm_paraxial_ray_matrix), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_system_matrix
     function c_system_matrix_f32(elements, elements_len, out, detail) &
-        bind(c, name='rm_paraxial_system_matrix_f32') result(r)
+        bind(c, name='rm_paraxial_system_matrix_f32') result(rc)
       import
       type(rm_paraxial_ray_matrix_f32), intent(in) :: elements(*)
       integer(c_size_t), value :: elements_len
       type(rm_paraxial_ray_matrix_f32), intent(out) :: out
       type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
+      integer(c_int32_t) :: rc
     end function c_system_matrix_f32
   end interface
 contains
@@ -2345,6 +2517,192 @@ contains
     if (present(detail)) dp = c_loc(detail)
     status = c_matrix_power_f32(m, n, out, dp)
   end subroutine matrix_power_f32
+  subroutine hermite_gauss_amplitude(l, m, x, y, z, waist_radius, wavelength, index, out, status, &
+      detail)
+    integer(c_int32_t), intent(in) :: l
+    integer(c_int32_t), intent(in) :: m
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: y
+    real(c_double), intent(in) :: z
+    real(c_double), intent(in) :: waist_radius
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: index
+    type(rm_paraxial_complex), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_hermite_gauss_amplitude(l, m, x, y, z, waist_radius, wavelength, index, out, dp)
+  end subroutine hermite_gauss_amplitude
+  subroutine hermite_gauss_amplitude_f32(l, m, x, y, z, waist_radius, wavelength, index, out, &
+      status, detail)
+    integer(c_int32_t), intent(in) :: l
+    integer(c_int32_t), intent(in) :: m
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: y
+    real(c_float), intent(in) :: z
+    real(c_float), intent(in) :: waist_radius
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: index
+    type(rm_paraxial_complex_f32), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_hermite_gauss_amplitude_f32(l, m, x, y, z, waist_radius, wavelength, index, out, dp)
+  end subroutine hermite_gauss_amplitude_f32
+  subroutine hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index, out, status, &
+      detail)
+    integer(c_int32_t), intent(in) :: l
+    integer(c_int32_t), intent(in) :: m
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: y
+    real(c_double), intent(in) :: z
+    real(c_double), intent(in) :: waist_radius
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: index
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index, out, dp)
+  end subroutine hermite_gauss_intensity
+  subroutine hermite_gauss_intensity_f32(l, m, x, y, z, waist_radius, wavelength, index, out, &
+      status, detail)
+    integer(c_int32_t), intent(in) :: l
+    integer(c_int32_t), intent(in) :: m
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: y
+    real(c_float), intent(in) :: z
+    real(c_float), intent(in) :: waist_radius
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: index
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_hermite_gauss_intensity_f32(l, m, x, y, z, waist_radius, wavelength, index, out, dp)
+  end subroutine hermite_gauss_intensity_f32
+  subroutine laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index, out, &
+      status, detail)
+    integer(c_int32_t), intent(in) :: p
+    integer(c_int32_t), intent(in) :: l
+    real(c_double), intent(in) :: r
+    real(c_double), intent(in) :: phi
+    real(c_double), intent(in) :: z
+    real(c_double), intent(in) :: waist_radius
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: index
+    type(rm_paraxial_complex), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index, out, dp)
+  end subroutine laguerre_gauss_amplitude
+  subroutine laguerre_gauss_amplitude_f32(p, l, r, phi, z, waist_radius, wavelength, index, out, &
+      status, detail)
+    integer(c_int32_t), intent(in) :: p
+    integer(c_int32_t), intent(in) :: l
+    real(c_float), intent(in) :: r
+    real(c_float), intent(in) :: phi
+    real(c_float), intent(in) :: z
+    real(c_float), intent(in) :: waist_radius
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: index
+    type(rm_paraxial_complex_f32), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_laguerre_gauss_amplitude_f32(p, l, r, phi, z, waist_radius, wavelength, index, &
+        out, dp)
+  end subroutine laguerre_gauss_amplitude_f32
+  subroutine laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index, out, &
+      status, detail)
+    integer(c_int32_t), intent(in) :: p
+    integer(c_int32_t), intent(in) :: l
+    real(c_double), intent(in) :: r
+    real(c_double), intent(in) :: phi
+    real(c_double), intent(in) :: z
+    real(c_double), intent(in) :: waist_radius
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: index
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index, out, dp)
+  end subroutine laguerre_gauss_intensity
+  subroutine laguerre_gauss_intensity_f32(p, l, r, phi, z, waist_radius, wavelength, index, out, &
+      status, detail)
+    integer(c_int32_t), intent(in) :: p
+    integer(c_int32_t), intent(in) :: l
+    real(c_float), intent(in) :: r
+    real(c_float), intent(in) :: phi
+    real(c_float), intent(in) :: z
+    real(c_float), intent(in) :: waist_radius
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: index
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_laguerre_gauss_intensity_f32(p, l, r, phi, z, waist_radius, wavelength, index, &
+        out, dp)
+  end subroutine laguerre_gauss_intensity_f32
+  subroutine elliptical_gauss_amplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index, &
+      out, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: y
+    real(c_double), intent(in) :: z
+    real(c_double), intent(in) :: waist_x
+    real(c_double), intent(in) :: waist_y
+    real(c_double), intent(in) :: z0_x
+    real(c_double), intent(in) :: z0_y
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: index
+    type(rm_paraxial_complex), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_elliptical_gauss_amplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, &
+        index, out, dp)
+  end subroutine elliptical_gauss_amplitude
+  subroutine elliptical_gauss_amplitude_f32(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, &
+      index, out, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: y
+    real(c_float), intent(in) :: z
+    real(c_float), intent(in) :: waist_x
+    real(c_float), intent(in) :: waist_y
+    real(c_float), intent(in) :: z0_x
+    real(c_float), intent(in) :: z0_y
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: index
+    type(rm_paraxial_complex_f32), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_paraxial_error_detail), intent(out), target, optional :: detail
+    type(c_ptr) :: dp
+    dp = c_null_ptr
+    if (present(detail)) dp = c_loc(detail)
+    status = c_elliptical_gauss_amplitude_f32(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, &
+        index, out, dp)
+  end subroutine elliptical_gauss_amplitude_f32
   subroutine mirror_spot_radii(length, curvature_1, curvature_2, wavelength, out_mirror_1, &
       out_mirror_2, status, detail)
     real(c_double), intent(in) :: length
