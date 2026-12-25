@@ -416,4 +416,122 @@ is
             Field (W.Value.Mirror_2, S2, G, In_4, Corr));
       end;
    end Mirror_Spot_Radii;
+
+   --  The checks that the three round-trip forms share: inputs, the plain
+   --  failure, then the pole b = 0. Returns the stability note.
+   function Round_Trip_Note
+     (M : U.Measured_Matrix; In_4 : U.Measured_Array; Corr : U.Correlation)
+      return U.Note_Value;
+   function Round_Trip_Note
+     (M : U.Measured_Matrix; In_4 : U.Measured_Array; Corr : U.Correlation)
+      return U.Note_Value
+   is
+      T : constant Real := (M.A.Value + M.D.Value) / Two;
+   begin
+      U.Check_Inputs (In_4, "a,b,c,d", Corr);
+      declare
+         S : constant Real :=
+           U.Make (T, [Half, Zero, Zero, Half], In_4, Corr, (others => <>))
+             .Std_Dev;
+      begin
+         if S > Zero and then abs T + Two * S >= One then
+            return U.Near_Limit_Note ("a");
+         end if;
+         return (others => <>);
+      end;
+   end Round_Trip_Note;
+
+   procedure Check_B_Pole
+     (M : U.Measured_Matrix; In_4 : U.Measured_Array; Corr : U.Correlation);
+   procedure Check_B_Pole
+     (M : U.Measured_Matrix; In_4 : U.Measured_Array; Corr : U.Correlation) is
+   begin
+      U.Check_Pole
+        ((M.B.Value,
+          U.Make
+            (M.B.Value, [Zero, One, Zero, Zero], In_4, Corr, (others => <>))
+            .Std_Dev),
+         "b");
+   end Check_B_Pole;
+
+   function Matrix_Of (M : U.Measured_Matrix) return Ray_Matrix
+   is ((M.A.Value, M.B.Value, M.C.Value, M.D.Value));
+
+   function Round_Trip_Stability
+     (M    : U.Measured_Matrix;
+      Corr : U.Correlation := U.No_Correlation) return U.Output
+   is
+      In_4 : constant U.Measured_Array := [M.A, M.B, M.C, M.D];
+      Note : constant U.Note_Value := Round_Trip_Note (M, In_4, Corr);
+      R    : constant Scalar_Results.Result :=
+        Round_Trip_Stability (Matrix_Of (M));
+   begin
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      Check_B_Pole (M, In_4, Corr);
+      return
+        U.Field (R.Value, [Half, Zero, Zero, Half], In_4, Corr, Note);
+   end Round_Trip_Stability;
+
+   function Round_Trip_Gouy
+     (M    : U.Measured_Matrix;
+      Corr : U.Correlation := U.No_Correlation) return U.Output
+   is
+      In_4 : constant U.Measured_Array := [M.A, M.B, M.C, M.D];
+      Note : constant U.Note_Value := Round_Trip_Note (M, In_4, Corr);
+      R    : constant Scalar_Results.Result :=
+        Round_Trip_Gouy (Matrix_Of (M));
+      T    : constant Real := (M.A.Value + M.D.Value) / Two;
+   begin
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      Check_B_Pole (M, In_4, Corr);
+      declare
+         Sq : constant Real := Math.Sqrt ((One - T) * (One + T));
+         K  : constant Real :=
+           (if M.B.Value > Zero then -Half / Sq else Half / Sq);
+      begin
+         return U.Field (R.Value, [K, Zero, Zero, K], In_4, Corr, Note);
+      end;
+   end Round_Trip_Gouy;
+
+   function Round_Trip_Q
+     (M    : U.Measured_Matrix;
+      Corr : U.Correlation := U.No_Correlation) return Complex_Output
+   is
+      use Dl;
+      In_4 : constant U.Measured_Array := [M.A, M.B, M.C, M.D];
+      Note : constant U.Note_Value := Round_Trip_Note (M, In_4, Corr);
+      R    : constant Complex_Results.Result :=
+        Round_Trip_Q (Matrix_Of (M));
+   begin
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      Check_B_Pole (M, In_4, Corr);
+      declare
+         A    : constant Dl.D := Input (M.A.Value, 1);
+         B    : constant Dl.D := Input (M.B.Value, 2);
+         Dd   : constant Dl.D := Input (M.D.Value, 4);
+         Half_D : constant Dl.D := Constant_Of (Half);
+         T    : constant Dl.D := (A + Dd) * Half_D;
+         Sq   : constant Dl.D := Constant_Of (One) - T * T;
+         H    : constant Dl.D := (Dd - A) * Half_D;
+         Den  : constant Dl.D := H * H + Sq;
+         Sign : constant Real := (if M.B.Value < Zero then -One else One);
+         Re   : constant Dl.D := B * H / Den;
+         Im   : constant Dl.D := B * Constant_Of (Sign) * Sqrt (Sq) / Den;
+         RO   : constant U.Output :=
+           U.Field (R.Value.Re, U.Real_Array (Re.G), In_4, Corr, Note);
+         IO   : constant U.Output :=
+           U.Field (R.Value.Im, U.Real_Array (Im.G), In_4, Corr, Note);
+      begin
+         U.Check_Any
+           (RO.Note.Kind = U.Unavailable and then IO.Note.Kind = U.Unavailable,
+            IO);
+         return (4, RO, IO);
+      end;
+   end Round_Trip_Q;
 end Ricemath_Paraxial.Cavity;
