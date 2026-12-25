@@ -19,6 +19,12 @@ public enum ParaxialErrorKind
 
     /// <summary>The kind is not known to this version of the package.</summary>
     UnknownError = 5,
+
+    /// <summary>A standard deviation is negative, infinite or NaN. The field name is std_dev.</summary>
+    InvalidStdDev = 6,
+
+    /// <summary>The output of a call with uncertainty is unavailable because of a jump. The reason says where.</summary>
+    UnavailableOutput = 7,
 }
 
 /// <summary>The one exception of the package. It has the error kind and the detail of the C library.</summary>
@@ -69,6 +75,9 @@ public sealed class ParaxialException : Exception
 
     /// <summary>The floating value found, or null.</summary>
     public double? FoundValue { get; }
+
+    internal static ParaxialException Make(string function, ParaxialErrorKind kind, string field, string reason) =>
+        new(function, kind, null, field, reason, null, null, null, null, null);
 
     internal static ParaxialException From(string function, int code, in ErrorDetail d)
     {
