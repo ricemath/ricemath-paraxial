@@ -278,8 +278,12 @@ def bib_text(works: Data) -> str:
                 "  author = {" + " and ".join(w.get("authors", [])) + "},",
             )
         )
-        out.append("  title = {" + str(w.get("title")) + "},")
-        out.append(f"  year = {{{w.get('year')}}},")
+        out.extend(
+            (
+                "  title = {" + str(w.get("title")) + "},",
+                f"  year = {{{w.get('year')}}},",
+            )
+        )
         out += [f"  {b} = {{{w[f]}}}," for f, b in fields if w.get(f)]
         out += ["}", ""]
     return "\n".join(out)
