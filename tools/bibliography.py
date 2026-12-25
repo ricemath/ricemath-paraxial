@@ -15,6 +15,7 @@ WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 README_MARK = "<!-- bibliography-counts -->"
+BASE = "https://github.com/ricemath/ricemath-paraxial/blob/main/"
 FN = re.compile(r"^(\s*)pub\s+(?:const\s+)?(?:unsafe\s+)?fn\s+(\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)")
 
@@ -358,7 +359,7 @@ def counts_line(data, src, root):
     total = len(src)
     done = sum(1 for n in src if is_complete(data, root, n))
     return (f"{README_MARK} Sources: {done} of {total} public functions have a complete source "
-            f"entry; see [the bibliography](docs/pages/bibliography.md).")
+            f"entry; see [the bibliography]({BASE}docs/pages/bibliography.md).")
 
 
 def expected(root, src, data):

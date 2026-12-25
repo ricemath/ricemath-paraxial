@@ -97,6 +97,10 @@ fn check_lens<T: Float>(c1: T, c2: T, thickness: T, n: T, n0: T) -> Result<(), E
 /// [`thick_lens_focal_length`] gives focal length; [`crate::cardinal_points`] gives focal planes;
 /// [`crate::thin_lens`] builds a matrix without thickness.
 ///
+/// # References
+/// Method: docs/methods/lens.md#thick_lens_matrix (kind: derived).
+/// - Born, M.; Wolf, E. (1959). Principles of Optics. Locator: missing; not read.
+///
 /// # Further reading
 ///
 /// [Lens geometry](https://en.wikipedia.org/wiki/Lens_(optics)) on English Wikipedia.
@@ -156,6 +160,10 @@ pub fn thick_lens_matrix<T: Float>(
 /// [`thick_lens_matrix`] gives the vertex matrix; [`crate::cardinal_points`] locates focal points;
 /// [`thin_lens_image`] computes an image with a known focal length.
 ///
+/// # References
+/// Method: docs/methods/lens.md#thick_lens_focal_length (kind: derived).
+/// - Born, M.; Wolf, E. (1959). Principles of Optics. Locator: missing; not read.
+///
 /// # Further reading
 ///
 /// [Focal length](https://en.wikipedia.org/wiki/Focal_length) on English Wikipedia.
@@ -209,6 +217,10 @@ pub fn thick_lens_focal_length<T: Float>(
 /// # See also
 /// [`crate::thin_lens`] builds a lens matrix; [`thick_lens_focal_length`] computes focal length.
 ///
+/// # References
+/// Method: docs/methods/lens.md#thin_lens_image (kind: derived).
+/// - Born, M.; Wolf, E. (1959). Principles of Optics. Locator: missing; not read.
+///
 /// # Further reading
 ///
 /// [Thin lenses](https://en.wikipedia.org/wiki/Thin_lens) on English Wikipedia.
@@ -249,6 +261,9 @@ pub fn thin_lens_image<T: Float>(focal_length: T, object_distance: T) -> Result<
 /// # See also
 /// [`partial_dispersion`], [`axial_colour`].
 ///
+/// # References
+/// Method: docs/methods/lens.md#abbe_number (kind: definition).
+///
 /// # Further reading
 ///
 /// [Abbe number](https://en.wikipedia.org/wiki/Abbe_number) on English Wikipedia.
@@ -277,6 +292,9 @@ pub fn abbe_number<T: Float>(index_d: T, index_f: T, index_c: T) -> Result<T, Er
 /// ```
 /// # See also
 /// [`abbe_number`], [`secondary_spectrum`].
+///
+/// # References
+/// Method: docs/methods/lens.md#partial_dispersion (kind: definition).
 ///
 /// # Further reading
 ///
@@ -312,6 +330,9 @@ pub fn partial_dispersion<T: Float>(
 /// # See also
 /// [`abbe_number`], [`achromat_powers`].
 ///
+/// # References
+/// Method: docs/methods/lens.md#axial_colour (kind: derived).
+///
 /// # Further reading
 ///
 /// [Chromatic aberration](https://en.wikipedia.org/wiki/Chromatic_aberration) on English Wikipedia.
@@ -340,6 +361,9 @@ pub fn axial_colour<T: Float>(focal_length: T, abbe: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`axial_colour`], [`secondary_spectrum`].
+///
+/// # References
+/// Method: docs/methods/lens.md#achromat_powers (kind: derived).
 ///
 /// # Further reading
 ///
@@ -374,6 +398,9 @@ pub fn achromat_powers<T: Float>(power: T, abbe_1: T, abbe_2: T) -> Result<(T, T
 /// ```
 /// # See also
 /// [`partial_dispersion`], [`achromat_powers`].
+///
+/// # References
+/// Method: docs/methods/lens.md#secondary_spectrum (kind: derived).
 ///
 /// # Further reading
 ///

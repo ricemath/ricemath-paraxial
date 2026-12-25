@@ -103,6 +103,12 @@ pub use crate::seidel_u::{
 /// - [`trace_ray`](crate::trace_ray): carries the two rays to the next surface.
 /// - [`SeidelSums`]: the result type with the five fields.
 ///
+/// # References
+/// Method: docs/methods/seidel.md#surface_seidel (kind: textbook).
+/// - Welford, W. T. (1986). Aberrations of Optical Systems. Adam Hilger. Locator: missing; not
+///   read.
+/// Source not complete yet: textbook relation; no source was read, locator missing.
+///
 /// # Further reading
 ///
 /// [Optical aberrations](https://en.wikipedia.org/wiki/Optical_aberration) on English Wikipedia.
@@ -178,6 +184,12 @@ pub fn surface_seidel<T: Float>(
 ///
 /// # See also
 /// [`surface_seidel`] computes one surface; [`stop_shift_seidel`] changes the chief ray.
+///
+/// # References
+/// Method: docs/methods/seidel.md#system_seidel (kind: algorithm).
+/// - Welford, W. T. (1986). Aberrations of Optical Systems. Adam Hilger. Locator: missing; not
+///   read.
+/// Source not complete yet: no source was read and no full derivation yet.
 ///
 /// # Further reading
 ///
@@ -265,6 +277,12 @@ pub fn system_seidel<T: Float>(
 /// # See also
 /// [`surface_seidel`] and [`system_seidel`] compute the original sums.
 ///
+/// # References
+/// Method: docs/methods/seidel.md#stop_shift_seidel (kind: textbook).
+/// - Welford, W. T. (1986). Aberrations of Optical Systems. Adam Hilger. Locator: missing; not
+///   read.
+/// Source not complete yet: textbook relation; no source was read, locator missing.
+///
 /// # Further reading
 ///
 /// [Optical aberrations](https://en.wikipedia.org/wiki/Optical_aberration) on English Wikipedia.
@@ -319,6 +337,12 @@ fn seidel_fields<T>(s: SeidelSums<T>) -> [T; 5] {
 ///
 /// # See also
 /// [`system_seidel`] traces surfaces; [`best_form_shape`] gives the stationary shape.
+///
+/// # References
+/// Method: docs/methods/seidel.md#thin_lens_seidel (kind: textbook).
+/// - Welford, W. T. (1986). Aberrations of Optical Systems. Adam Hilger. Locator: missing; not
+///   read.
+/// Source not complete yet: textbook relation; no source was read, locator missing.
 ///
 /// # Further reading
 ///
@@ -386,6 +410,12 @@ pub fn thin_lens_seidel<T: Float>(
 ///
 /// # See also
 /// [`thin_lens_seidel`] evaluates the five sums at this shape.
+///
+/// # References
+/// Method: docs/methods/seidel.md#best_form_shape (kind: textbook).
+/// - Welford, W. T. (1986). Aberrations of Optical Systems. Adam Hilger. Locator: missing; not
+///   read.
+/// Source not complete yet: textbook relation; no source was read, locator missing.
 ///
 /// # Further reading
 ///
