@@ -10,6 +10,7 @@ use pyo3::types::PyDict;
 use ricemath_paraxial::Error;
 
 mod functions;
+mod keep;
 
 /// Kind of `Error::InvalidInput`, as `RM_PARAXIAL_INVALID_INPUT` of the C library.
 pub const INVALID_INPUT: i32 = 1;
@@ -234,8 +235,8 @@ fn raise_error(py: Python<'_>, kind: &str, inputs: &str) -> PyResult<()> {
 }
 
 /// The module `pyrmathparaxial._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let classes = classes(py)?;
