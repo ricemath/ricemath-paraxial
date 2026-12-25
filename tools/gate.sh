@@ -445,6 +445,13 @@ python3 -I tools/go_uncertain_coverage.py
 step "Ada: optional toolchain and AUnit checks"
 bash ada/check.sh
 
+step "Ada: every uncertainty form of the C header has an Ada form (coverage test)"
+python3 -I tools/ada_uncertain_coverage.py || fail "Ada uncertainty coverage failed"
+# The feature files need pytest-bdd: pytest exit 5 means they were skipped, which is allowed here.
+bdd_rc=0
+python3 -m pytest -q -p no:cacheprovider tests/test_bdd_ada_uncertain_inventory.py tests/test_bdd_ada_uncertain_gate.py tests/test_bdd_ada_uncertain_docs.py || bdd_rc=$?
+[ "$bdd_rc" -eq 0 ] || [ "$bdd_rc" -eq 5 ] || fail "Ada uncertainty coverage tests failed"
+
 step "Fortran: uncertain-number generics (fortran/check.sh; it skips itself without gfortran and fpm)"
 bash fortran/check.sh
 

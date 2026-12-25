@@ -110,19 +110,20 @@ def given_real(ctx: dict) -> None:
     ctx["sample"] = None
 
 
-@when("the tool runs with --half first")
-def when_half_first(ctx: dict) -> None:
+@when("the tool runs on the full list")
+def when_full(ctx: dict) -> None:
     """Run with the default folders."""
-    ctx["result"] = run("--half", "first")
+    ctx["result"] = run()
 
 
-@then("its exit code is 0 and each function of the first half has an Ada form or a reason")
-def then_first_half_ok(ctx: dict) -> None:
-    """Exit code 0."""
+@then("its exit code is 0 and each function has an Ada form or a reason")
+def then_full_ok(ctx: dict) -> None:
+    """Exit code 0, and the tool checked the full list."""
     r = ctx["result"]
     assert r.returncode == 0, r.stdout + r.stderr
+    assert "checked: " + r.stdout.split("C functions: ")[1].split(";")[0] + ";" in r.stdout
 
 
 # Steps are registered by their decorators; this tuple is the use of each name.
 STEPS = (given_header, when_reads, then_lists_once, given_ada_tree, then_missing,
-         given_real, when_half_first, then_first_half_ok)
+         given_real, when_full, then_full_ok)
