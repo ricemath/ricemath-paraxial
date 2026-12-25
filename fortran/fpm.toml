@@ -13,3 +13,8 @@ link = ["ricemath_paraxial_capi", "dl", "pthread", "m"]
 name = "check_uncertain"
 source-dir = "test"
 main = "check_uncertain.f90"
+
+[[test]]
+name = "check_modes"
+source-dir = "test"
+main = "check_modes.f90"
