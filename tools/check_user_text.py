@@ -14,6 +14,7 @@ The key `row:` of a spec file stays: no page shows it.
 import pathlib
 import re
 import sys
+from collections.abc import Iterator
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -24,7 +25,10 @@ WORK_NOTES: dict[str, str] = {}
 CITATION_KEYS = ("source", "via", "read", "locator", "note")
 
 PATTERNS = [
-    (re.compile(r"\bplan rows?\b", re.IGNORECASE), "`plan row` names a work item the user cannot look up"),
+    (
+        re.compile(r"\bplan rows?\b", re.IGNORECASE),
+        "`plan row` names a work item the user cannot look up",
+    ),
     (re.compile(r"\bPARAXIAL-[A-Z0-9]+(?:-[A-Z0-9]+){2,}"), "task name in user text"),
     (re.compile(r"\b(?:Row|task) PARAXIAL-"), "`Row` or `task` before a task name"),
 ]
@@ -35,7 +39,7 @@ def problems(line: str) -> list[str]:
     return [msg for pattern, msg in PATTERNS if pattern.search(line)]
 
 
-def markdown_lines(path: pathlib.Path):
+def markdown_lines(path: pathlib.Path) -> Iterator[tuple[int, str]]:
     """Yield (number, text) of a Markdown file, skipping fenced code blocks."""
     fenced = False
     for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -110,6 +114,7 @@ def self_test() -> int:
 
 
 def main() -> int:
+    """Run the self-test with --self-test, else scan the user text and report problems."""
     if "--self-test" in sys.argv:
         return self_test()
     errors = scan()
