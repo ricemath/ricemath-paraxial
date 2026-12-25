@@ -4,110 +4,93 @@ use ricemath_paraxial_capi::*;
 
 const DATA: &str = include_str!("../../tests/data/modes.tsv");
 
-struct Row {
-    name: &'static str,
-    args: Vec<String>,
-    re: f64,
-    im: f64,
-    scale: f64,
-}
-
-fn rows() -> Vec<Row> {
-    let names = [
-        "hermite_gauss_amplitude",
-        "hermite_gauss_intensity",
-        "laguerre_gauss_amplitude",
-        "laguerre_gauss_intensity",
-        "elliptical_gauss_amplitude",
-    ];
-    DATA.lines()
-        .filter(|l| !l.starts_with('#') && !l.is_empty())
-        .map(|line| {
-            let f: Vec<&str> = line.split('\t').collect();
-            let name = names.iter().find(|n| **n == f[0]).expect("known function");
-            Row {
-                name,
-                args: f[1].split(';').map(str::to_owned).collect(),
-                re: f[2].parse().unwrap(),
-                im: f[3].parse().unwrap(),
-                scale: f[6].parse().unwrap(),
-            }
-        })
-        .collect()
-}
-
-fn num<T: core::str::FromStr>(row: &Row, i: usize) -> T
-where
-    T::Err: core::fmt::Debug,
-{
-    row.args[i].parse().unwrap()
+fn zero_detail() -> RmParaxialErrorDetail {
+    // SAFETY: the struct holds only integers, floats and arrays of them; zero bytes are valid.
+    unsafe { core::mem::zeroed() }
 }
 
 macro_rules! replay {
-    ($test:ident, $t:ty, $suffix:literal, $eps:expr) => {
+    ($test:ident, $t:ty, $exact:expr, $hga:ident, $hgi:ident, $lga:ident, $lgi:ident, $ell:ident) => {
         #[test]
         fn $test() {
             let mut count = 0;
-            for row in rows() {
-                let (mut re, mut im): ($t, $t) = (0.0, 0.0);
-                let mut value: $t = 0.0;
-                let mut cmp = Err(());
-                let mut detail = RmParaxialErrorDetail::default_zero();
-                let (code, got_re, got_im, core) = match row.name {
+            for line in DATA.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+                let f: Vec<&str> = line.split('\t').collect();
+                let a: Vec<&str> = f[1].split(';').collect();
+                let (want_re, want_im, scale): (f64, f64, f64) =
+                    (f[2].parse().unwrap(), f[3].parse().unwrap(), f[6].parse().unwrap());
+                let v = |i: usize| -> $t { a[i].parse().unwrap() };
+                let mut detail = zero_detail();
+                let mut out = RmParaxialComplex::<$t> { re: 9.0, im: 9.0 };
+                let mut single: $t = 9.0;
+                let (code, got, core): (i32, (f64, f64), ($t, $t)) = match f[0] {
                     "hermite_gauss_amplitude" => {
-                        let (l, m) = (num::<u32>(&row, 0), num::<u32>(&row, 1));
-                        let a: Vec<$t> = (2..8).map(|i| num(&row, i)).collect();
-                        let mut out = RmParaxialComplex::<$t> { re: 9.0, im: 9.0 };
-                        let code = call_hga(l, m, &a, &mut out, &mut detail);
-                        cmp = modes::hermite_gauss_amplitude(l, m, a[0], a[1], a[2], a[3], a[4], a[5]).map_err(|_| ());
-                        (code, out.re, out.im, cmp.clone().ok())
+                        let (l, m): (u32, u32) = (a[0].parse().unwrap(), a[1].parse().unwrap());
+                        // SAFETY: all pointers are to live locals.
+                        let c = unsafe { $hga(l, m, v(2), v(3), v(4), v(5), v(6), v(7), &mut out, &mut detail) };
+                        let k = modes::hermite_gauss_amplitude(l, m, v(2), v(3), v(4), v(5), v(6), v(7)).unwrap();
+                        (c, (f64::from(out.re), f64::from(out.im)), k)
                     }
                     "hermite_gauss_intensity" => {
-                        let (l, m) = (num::<u32>(&row, 0), num::<u32>(&row, 1));
-                        let a: Vec<$t> = (2..8).map(|i| num(&row, i)).collect();
-                        let code = call_hgi(l, m, &a, &mut value, &mut detail);
-                        let c = modes::hermite_gauss_intensity(l, m, a[0], a[1], a[2], a[3], a[4], a[5]).ok();
-                        (code, value, 0.0, c.map(|v| (v, 0.0)))
+                        let (l, m): (u32, u32) = (a[0].parse().unwrap(), a[1].parse().unwrap());
+                        // SAFETY: all pointers are to live locals.
+                        let c = unsafe { $hgi(l, m, v(2), v(3), v(4), v(5), v(6), v(7), &mut single, &mut detail) };
+                        let k = modes::hermite_gauss_intensity(l, m, v(2), v(3), v(4), v(5), v(6), v(7)).unwrap();
+                        (c, (f64::from(single), 0.0), (k, 0.0))
                     }
                     "laguerre_gauss_amplitude" => {
-                        let (p, l) = (num::<u32>(&row, 0), num::<i32>(&row, 1));
-                        let a: Vec<$t> = (2..8).map(|i| num(&row, i)).collect();
-                        let mut out = RmParaxialComplex::<$t> { re: 9.0, im: 9.0 };
-                        let code = call_lga(p, l, &a, &mut out, &mut detail);
-                        let c = modes::laguerre_gauss_amplitude(p, l, a[0], a[1], a[2], a[3], a[4], a[5]).ok();
-                        (code, out.re, out.im, c)
+                        let (p, l): (u32, i32) = (a[0].parse().unwrap(), a[1].parse().unwrap());
+                        // SAFETY: all pointers are to live locals.
+                        let c = unsafe { $lga(p, l, v(2), v(3), v(4), v(5), v(6), v(7), &mut out, &mut detail) };
+                        let k = modes::laguerre_gauss_amplitude(p, l, v(2), v(3), v(4), v(5), v(6), v(7)).unwrap();
+                        (c, (f64::from(out.re), f64::from(out.im)), k)
                     }
                     "laguerre_gauss_intensity" => {
-                        let (p, l) = (num::<u32>(&row, 0), num::<i32>(&row, 1));
-                        let a: Vec<$t> = (2..8).map(|i| num(&row, i)).collect();
-                        let code = call_lgi(p, l, &a, &mut value, &mut detail);
-                        let c = modes::laguerre_gauss_intensity(p, l, a[0], a[1], a[2], a[3], a[4], a[5]).ok();
-                        (code, value, 0.0, c.map(|v| (v, 0.0)))
+                        let (p, l): (u32, i32) = (a[0].parse().unwrap(), a[1].parse().unwrap());
+                        // SAFETY: all pointers are to live locals.
+                        let c = unsafe { $lgi(p, l, v(2), v(3), v(4), v(5), v(6), v(7), &mut single, &mut detail) };
+                        let k = modes::laguerre_gauss_intensity(p, l, v(2), v(3), v(4), v(5), v(6), v(7)).unwrap();
+                        (c, (f64::from(single), 0.0), (k, 0.0))
                     }
-                    _ => {
-                        let a: Vec<$t> = (0..9).map(|i| num(&row, i)).collect();
-                        let mut out = RmParaxialComplex::<$t> { re: 9.0, im: 9.0 };
-                        let code = call_ell(&a, &mut out, &mut detail);
-                        let c = modes::elliptical_gauss_amplitude(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]).ok();
-                        (code, out.re, out.im, c)
+                    "elliptical_gauss_amplitude" => {
+                        // SAFETY: all pointers are to live locals.
+                        let c = unsafe { $ell(v(0), v(1), v(2), v(3), v(4), v(5), v(6), v(7), v(8), &mut out, &mut detail) };
+                        let k = modes::elliptical_gauss_amplitude(v(0), v(1), v(2), v(3), v(4), v(5), v(6), v(7), v(8)).unwrap();
+                        (c, (f64::from(out.re), f64::from(out.im)), k)
                     }
+                    other => panic!("unknown function {other}"),
                 };
-                let _ = (&mut re, &mut im, &cmp);
-                assert_eq!(code, 0, "{} {:?}", row.name, row.args);
-                assert_eq!(detail.code, 0);
-                // The export is the core function: same bits.
-                let (cr, ci) = core.expect("core ok");
-                assert_eq!(got_re.to_bits(), cr.to_bits(), "{} {:?}", row.name, row.args);
-                assert_eq!(got_im.to_bits(), ci.to_bits(), "{} {:?}", row.name, row.args);
-                if $suffix.is_empty() {
-                    let bound = 256.0 * f64::EPSILON * row.scale;
-                    assert!((got_re - row.re).abs() <= bound, "{} {:?} re", row.name, row.args);
-                    assert!((got_im - row.im).abs() <= bound, "{} {:?} im", row.name, row.args);
+                assert_eq!(code, 0, "{line}");
+                assert_eq!(detail.code, 0, "{line}");
+                // The export is the core function: same value.
+                assert_eq!(got.0, f64::from(core.0), "{line}");
+                assert_eq!(got.1, f64::from(core.1), "{line}");
+                if $exact {
+                    let bound = 256.0 * f64::EPSILON * scale;
+                    assert!((got.0 - want_re).abs() <= bound, "{line} re");
+                    assert!((got.1 - want_im).abs() <= bound, "{line} im");
                 }
                 count += 1;
             }
-            assert_eq!(count, 164);
-            let _ = $eps;
+            assert!(count >= 300, "rows replayed: {count}");
         }
     };
+}
+replay!(replay_f64, f64, true, rm_paraxial_hermite_gauss_amplitude, rm_paraxial_hermite_gauss_intensity,
+    rm_paraxial_laguerre_gauss_amplitude, rm_paraxial_laguerre_gauss_intensity, rm_paraxial_elliptical_gauss_amplitude);
+replay!(replay_f32, f32, false, rm_paraxial_hermite_gauss_amplitude_f32, rm_paraxial_hermite_gauss_intensity_f32,
+    rm_paraxial_laguerre_gauss_amplitude_f32, rm_paraxial_laguerre_gauss_intensity_f32, rm_paraxial_elliptical_gauss_amplitude_f32);
+
+#[test]
+fn errors_give_status_and_detail() {
+    let mut detail = zero_detail();
+    let mut out = RmParaxialComplex::<f64> { re: 7.0, im: 7.0 };
+    // SAFETY: all pointers are to live locals.
+    let code = unsafe { rm_paraxial_hermite_gauss_amplitude(0, 0, 0.0, 0.0, 0.0, -1.0, 1e-6, 1.0, &mut out, &mut detail) };
+    assert_eq!(code & 255, RM_PARAXIAL_INVALID_INPUT);
+    assert_ne!(code, 0);
+    assert_eq!((out.re, out.im), (7.0, 7.0));
+    // SAFETY: a null output is checked by the export.
+    let code = unsafe { rm_paraxial_elliptical_gauss_amplitude_f32(0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 1.0, core::ptr::null_mut(), &mut detail) };
+    assert_eq!(code & 255, RM_PARAXIAL_NULL_POINTER);
 }
