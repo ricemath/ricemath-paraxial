@@ -41,8 +41,10 @@ func matrixOf[T Float](x []T, at int) RayMatrix[T] {
 
 var (
 	specPropagation = spec{names: []string{"distance"}, positive: []bool{false}, edge: []float64{0}}
-	specThinLens    = spec{names: []string{"focal_length"}, positive: []bool{false}, edge: []float64{0},
-		pole: func(v []float64) (float64, []float64) { return v[0], []float64{1} }}
+	specThinLens    = spec{
+		names: []string{"focal_length"}, positive: []bool{false}, edge: []float64{0},
+		pole: func(v []float64) (float64, []float64) { return v[0], []float64{1} },
+	}
 	specRealTransfer = spec{names: []string{"distance", "height", "slope"}, positive: make([]bool, 3), edge: make([]float64, 3)}
 	specTraceRay     = spec{names: []string{"m.a", "m.b", "m.c", "m.d", "ray.height", "ray.slope"}, positive: make([]bool, 6), edge: make([]float64, 6)}
 	specMatrixPower  = spec{names: []string{"a", "b", "c", "d"}, positive: make([]bool, 4), edge: make([]float64, 4)}
@@ -55,10 +57,14 @@ var (
 		positive: specThickLens.positive, edge: specThickLens.edge,
 		pole: thickPower,
 	}
-	specThinLensImage = spec{names: []string{"focal_length", "object_distance"}, positive: make([]bool, 2), edge: make([]float64, 2),
-		pole: func(v []float64) (float64, []float64) { return v[1] - v[0], []float64{-1, 1} }}
-	specSecondary = spec{names: []string{"focal_length", "partial_1", "abbe_1", "partial_2", "abbe_2"}, positive: make([]bool, 5), edge: make([]float64, 5),
-		pole: func(v []float64) (float64, []float64) { return v[2] - v[4], []float64{0, 0, 1, 0, -1} }}
+	specThinLensImage = spec{
+		names: []string{"focal_length", "object_distance"}, positive: make([]bool, 2), edge: make([]float64, 2),
+		pole: func(v []float64) (float64, []float64) { return v[1] - v[0], []float64{-1, 1} },
+	}
+	specSecondary = spec{
+		names: []string{"focal_length", "partial_1", "abbe_1", "partial_2", "abbe_2"}, positive: make([]bool, 5), edge: make([]float64, 5),
+		pole: func(v []float64) (float64, []float64) { return v[2] - v[4], []float64{0, 0, 1, 0, -1} },
+	}
 )
 
 func propagationCore[T Float](x, s []T, r [][]T, full bool) (MatrixResult[T], error) {
