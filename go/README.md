@@ -254,6 +254,12 @@ Each name in the table links to its section.
 | [`PartialDispersionPropagate`](#partialdispersionpropagate) | Gives the partial dispersion of `PartialDispersion` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 | [`RealRefractU`](#realrefractu) | Gives the refracted real ray of `RealRefract` with the uncertainty of each input. |
 | [`RealRefractPropagate`](#realrefractpropagate) | Gives the refracted real ray of `RealRefract` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`SurfaceSeidelU`](#surfaceseidelu) | Gives the Seidel sums of one refracting surface of `SurfaceSeidel` with the uncertainty of each input. |
+| [`SurfaceSeidelPropagate`](#surfaceseidelpropagate) | Gives the Seidel sums of one refracting surface of `SurfaceSeidel` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`StopShiftSeidelU`](#stopshiftseidelu) | Gives the Seidel sums after a stop shift of `StopShiftSeidel` with the uncertainty of each input. |
+| [`StopShiftSeidelPropagate`](#stopshiftseidelpropagate) | Gives the Seidel sums after a stop shift of `StopShiftSeidel` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
+| [`ThinLensSeidelU`](#thinlensseidelu) | Gives the Seidel sums of a thin lens with its stop at the lens of `ThinLensSeidel` with the uncertainty of each input. |
+| [`ThinLensSeidelPropagate`](#thinlensseidelpropagate) | Gives the Seidel sums of a thin lens with its stop at the lens of `ThinLensSeidel` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 | [`WaistAfterSystemU`](#waistaftersystemu) | Gives the output waist of `WaistAfterSystem` with the uncertainty of each input. |
 | [`WaistAfterSystemPropagate`](#waistaftersystempropagate) | Gives the output waist of `WaistAfterSystem` with the uncertainty of each input, and the full gradient with an optional correlation matrix. |
 | [`TransformQU`](#transformqu) | Gives the new q of `TransformQ` with the uncertainty of each input. |
@@ -5280,6 +5286,204 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ```text
 0.55 0.00707107
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `SurfaceSeidelU`
+
+**In plain words:** The uncertain form of [`surface_seidel`](#surface_seidel); it gives the Seidel sums of one refracting surface and the standard deviation of each sum. Use it when the inputs are measured.
+
+**Call:** `func SurfaceSeidelU[T Float](curvature, indexBefore, indexAfter Measured[T], marginal, chief MeasuredRay[T]) (SeidelResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| inputs | `Measured`-type | as `SurfaceSeidel` | the inputs of `SurfaceSeidel` (curvature, index before, index after, marginal height, marginal slope, chief height, chief slope), each with a standard deviation | As `SurfaceSeidel`. |
+
+**Result:** `SeidelResult[T]`, then an `error`. Each value is the result of `SurfaceSeidel`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `SurfaceSeidel` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.SurfaceSeidelU(paraxial.Measured[float64]{Value: 0.01, StdDev: 0.001}, paraxial.Measured[float64]{Value: 1, StdDev: 0}, paraxial.Measured[float64]{Value: 1.5, StdDev: 0}, paraxial.MeasuredRay[float64]{Height: paraxial.Measured[float64]{Value: 10, StdDev: 0}, Slope: paraxial.Measured[float64]{Value: 0.02, StdDev: 0}}, paraxial.MeasuredRay[float64]{Height: paraxial.Measured[float64]{Value: 3, StdDev: 0}, Slope: paraxial.Measured[float64]{Value: -0.1, StdDev: 0}})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Spherical.Value, r.Spherical.StdDev)
+```
+
+```text
+0.0048 0.00112
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `SurfaceSeidelPropagate`
+
+**In plain words:** The uncertain form of [`surface_seidel`](#surface_seidel); it gives the Seidel sums of one refracting surface and the standard deviation of each sum and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func SurfaceSeidelPropagate[T Float](values, stdDevs []T, corr [][]T) (SeidelResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `SurfaceSeidel` | the nominal inputs, in plain-call order (curvature, index before, index after, marginal height, marginal slope, chief height, chief slope) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `SeidelResult[T]`, then an `error`. Each value is the result of `SurfaceSeidel`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `SurfaceSeidel` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.SurfaceSeidelPropagate([]float64{0.01, 1, 1.5, 10, 0.02, 3, -0.1}, []float64{0.001, 0, 0, 0, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Spherical.Value, r.Spherical.StdDev)
+```
+
+```text
+0.0048 0.00112
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `StopShiftSeidelU`
+
+**In plain words:** The uncertain form of [`stop_shift_seidel`](#stop_shift_seidel); it gives the Seidel sums after a stop shift and the standard deviation of each sum. Use it when the inputs are measured.
+
+**Call:** `func StopShiftSeidelU[T Float](sums MeasuredSeidelSums[T], e Measured[T]) (SeidelResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| inputs | `Measured`-type | as `StopShiftSeidel` | the inputs of `StopShiftSeidel` (the five sums (spherical, coma, astigmatism, Petzval, distortion) and e), each with a standard deviation | As `StopShiftSeidel`. |
+
+**Result:** `SeidelResult[T]`, then an `error`. Each value is the result of `StopShiftSeidel`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `StopShiftSeidel` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.StopShiftSeidelU(paraxial.MeasuredSeidelSums[float64]{Spherical: paraxial.Measured[float64]{Value: 0.3, StdDev: 0}, Coma: paraxial.Measured[float64]{Value: -0.4, StdDev: 0}, Astigmatism: paraxial.Measured[float64]{Value: 0.5, StdDev: 0}, Petzval: paraxial.Measured[float64]{Value: 0.6, StdDev: 0}, Distortion: paraxial.Measured[float64]{Value: -0.7, StdDev: 0}}, paraxial.Measured[float64]{Value: 0.2, StdDev: 0.01})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Distortion.Value, r.Distortion.StdDev)
+```
+
+```text
+-0.3256 0.01656
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `StopShiftSeidelPropagate`
+
+**In plain words:** The uncertain form of [`stop_shift_seidel`](#stop_shift_seidel); it gives the Seidel sums after a stop shift and the standard deviation of each sum and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func StopShiftSeidelPropagate[T Float](values, stdDevs []T, corr [][]T) (SeidelResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `StopShiftSeidel` | the nominal inputs, in plain-call order (the five sums (spherical, coma, astigmatism, Petzval, distortion) and e) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `SeidelResult[T]`, then an `error`. Each value is the result of `StopShiftSeidel`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `StopShiftSeidel` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.StopShiftSeidelPropagate([]float64{0.3, -0.4, 0.5, 0.6, -0.7, 0.2}, []float64{0, 0, 0, 0, 0, 0.01}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Distortion.Value, r.Distortion.StdDev)
+```
+
+```text
+-0.3256 0.01656
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `ThinLensSeidelU`
+
+**In plain words:** The uncertain form of [`thin_lens_seidel`](#thin_lens_seidel); it gives the Seidel sums of a thin lens with its stop at the lens and the standard deviation of each sum. Use it when the inputs are measured.
+
+**Call:** `func ThinLensSeidelU[T Float](power, lensIndex, shape, position, height, lagrange Measured[T]) (SeidelResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| inputs | `Measured`-type | as `ThinLensSeidel` | the inputs of `ThinLensSeidel` (power, lens index, shape, position, height, Lagrange invariant), each with a standard deviation | As `ThinLensSeidel`. |
+
+**Result:** `SeidelResult[T]`, then an `error`. Each value is the result of `ThinLensSeidel`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives, and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `ThinLensSeidel` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.ThinLensSeidelU(paraxial.Measured[float64]{Value: 0.8, StdDev: 0}, paraxial.Measured[float64]{Value: 1.6, StdDev: 0.02}, paraxial.Measured[float64]{Value: 0.3, StdDev: 0}, paraxial.Measured[float64]{Value: -0.2, StdDev: 0}, paraxial.Measured[float64]{Value: 0.7, StdDev: 0}, paraxial.Measured[float64]{Value: 0.4, StdDev: 0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Spherical.Value, r.Spherical.StdDev)
+```
+
+```text
+0.22108 0.00963584
+```
+
+**Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+### `ThinLensSeidelPropagate`
+
+**In plain words:** The uncertain form of [`thin_lens_seidel`](#thin_lens_seidel); it gives the Seidel sums of a thin lens with its stop at the lens and the standard deviation of each sum and the full gradient. Use it when the inputs are measured.
+
+**Call:** `func ThinLensSeidelPropagate[T Float](values, stdDevs []T, corr [][]T) (SeidelResult[T], error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | `[]T` | as `ThinLensSeidel` | the nominal inputs, in plain-call order (power, lens index, shape, position, height, Lagrange invariant) | One element for each input. |
+| `stdDevs` | `[]T` | as the inputs | the standard deviation of each input | Finite and at least 0. |
+| `corr` | `[][]T` | none | the correlation matrix, or `nil` for no link | Symmetric, diagonal 1, positive semidefinite. |
+
+**Result:** `SeidelResult[T]`, then an `error`. Each value is the result of `ThinLensSeidel`. `StdDev` is the standard deviation, `Gradient` holds the partial derivatives (complete), and `Warning` is set to `near_limit` when an input is within 2 standard deviations of the edge of its range. An output with no correct standard deviation has NaN and an `Err`.
+
+**Errors:** The error of `ThinLensSeidel` for an input it refuses (`*paraxial.InvalidInputError`, `*paraxial.NoValueError`). `*paraxial.BadStdDevError` for a standard deviation that is negative, infinite or NaN. `*paraxial.BadCorrelationError` for a bad correlation matrix. `*paraxial.UnavailableError` when no derivative is finite. Use `errors.As` to read each one.
+
+**Example:**
+
+```go
+r, err := paraxial.ThinLensSeidelPropagate([]float64{0.8, 1.6, 0.3, -0.2, 0.7, 0.4}, []float64{0, 0.02, 0, 0, 0, 0}, nil)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6g %.6g\n", r.Spherical.Value, r.Spherical.StdDev)
+```
+
+```text
+0.22108 0.00963584
 ```
 
 **Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.

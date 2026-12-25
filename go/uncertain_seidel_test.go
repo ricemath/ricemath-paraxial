@@ -106,12 +106,3 @@ func TestSeidelUCorrelatedNearLimitAndErrors(t *testing.T) {
 		t.Fatalf("bad index: %v", err)
 	}
 }
-
-func TestSeidelPrintTmp(t *testing.T) {
-	a, _ := SurfaceSeidelPropagate([]float64{0.01, 1, 1.5, 10, 0.02, 3, -0.1}, []float64{0.001, 0, 0, 0, 0, 0, 0}, nil)
-	t.Logf("%.6g %.6g", a.Spherical.Value, a.Spherical.StdDev)
-	b, _ := StopShiftSeidelPropagate([]float64{0.3, -0.4, 0.5, 0.6, -0.7, 0.2}, []float64{0, 0, 0, 0, 0, 0.01}, nil)
-	t.Logf("%.6g %.6g", b.Distortion.Value, b.Distortion.StdDev)
-	c, _ := ThinLensSeidelPropagate([]float64{0.8, 1.6, 0.3, -0.2, 0.7, 0.4}, []float64{0, 0.02, 0, 0, 0, 0}, nil)
-	t.Logf("%.6g %.6g", c.Spherical.Value, c.Spherical.StdDev)
-}
