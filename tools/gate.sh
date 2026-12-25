@@ -24,7 +24,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint dotnet java javac javadoc \
-  aarch64-linux-gnu-gcc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
+  aarch64-linux-gnu-gcc cobc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -548,6 +548,13 @@ cargo build --offline --locked $J --release -p ricemath-paraxial-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-paraxial-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" RICEMATH_PARAXIAL_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "COBOL: generated files match the C header; cobol/check.sh (cobc is required)"
+require_tool cobc
+python3 -I cobol/tools/gen_dispatch.py >/dev/null
+git diff --exit-code --quiet -- cobol/copybooks cobol/tests/replay_dispatch.cob cobol/tests/smoke.tsv \
+  || fail "cobol/tools/gen_dispatch.py output differs from the committed files"
+bash cobol/check.sh
 
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS

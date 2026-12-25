@@ -166,7 +166,7 @@ def run() -> int:
     funcs = public_functions()
     reference = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     paths = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-             "java/README.md", "csharp/README.md"]
+             "java/README.md", "csharp/README.md", "cobol/README.md"]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         paths += sorted(str(p.relative_to(ROOT)) for p in ROOT.glob(pattern))
     faults: list[str] = []
