@@ -2956,7 +2956,7 @@ fmt.Println(r[0])
 
 ### `AbbeNumberU`
 
-**In plain words:** The uncertain form of `AbbeNumber`; it gives the Abbe number and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`abbe_number`](#abbe_number); it gives the Abbe number and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func AbbeNumberU[T Float](indexD, indexF, indexC Measured[T]) (Result[T], error)`
 
@@ -2990,7 +2990,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `AbbeNumberPropagate`
 
-**In plain words:** The uncertain form of `AbbeNumber`; it gives the Abbe number, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`abbe_number`](#abbe_number); it gives the Abbe number and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func AbbeNumberPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -3024,7 +3024,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `AchromatPowersU`
 
-**In plain words:** The uncertain form of `AchromatPowers`; it gives the two powers of an achromatic pair and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`achromat_powers`](#achromat_powers); it gives the two powers of the pair, as two outputs and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func AchromatPowersU[T Float](power, abbe1, abbe2 Measured[T]) (AchromatResult[T], error)`
 
@@ -3060,7 +3060,7 @@ Power2 -12.8571 0.128571
 
 ### `AchromatPowersPropagate`
 
-**In plain words:** The uncertain form of `AchromatPowers`; it gives the two powers of an achromatic pair, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`achromat_powers`](#achromat_powers); it gives the two powers of the pair, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func AchromatPowersPropagate[T Float](values, stdDevs []T, corr [][]T) (AchromatResult[T], error)`
 
@@ -3096,7 +3096,7 @@ Power2 -12.8571 0.128571
 
 ### `AxialColourU`
 
-**In plain words:** The uncertain form of `AxialColour`; it gives the axial colour shift and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`axial_colour`](#axial_colour); it gives the axial colour and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func AxialColourU[T Float](focalLength, abbe Measured[T]) (Result[T], error)`
 
@@ -3129,7 +3129,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `AxialColourPropagate`
 
-**In plain words:** The uncertain form of `AxialColour`; it gives the axial colour shift, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`axial_colour`](#axial_colour); it gives the axial colour and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func AxialColourPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -3163,7 +3163,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `BestFormShapeU`
 
-**In plain words:** The uncertain form of `BestFormShape`; it gives the best form shape of a lens and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`best_form_shape`](#best_form_shape); it gives the lens shape of least spherical aberration and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func BestFormShapeU[T Float](lensIndex, position Measured[T]) (Result[T], error)`
 
@@ -3196,7 +3196,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `BestFormShapePropagate`
 
-**In plain words:** The uncertain form of `BestFormShape`; it gives the best form shape of a lens, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`best_form_shape`](#best_form_shape); it gives the lens shape of least spherical aberration and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func BestFormShapePropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -3230,7 +3230,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `CavityWaistU`
 
-**In plain words:** The uncertain form of `CavityWaist`; it gives the waist radius and position of a cavity and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`cavity_waist`](#cavity_waist); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func CavityWaistU[T Float](length, curvature1, curvature2, wavelength Measured[T]) (CavityWaistResult[T], error)`
 
@@ -3267,7 +3267,7 @@ Position 0.25 0.0005
 
 ### `CavityWaistPropagate`
 
-**In plain words:** The uncertain form of `CavityWaist`; it gives the waist radius and position of a cavity, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`cavity_waist`](#cavity_waist); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func CavityWaistPropagate[T Float](values, stdDevs []T, corr [][]T) (CavityWaistResult[T], error)`
 
@@ -3303,7 +3303,7 @@ Position 0.25 0.0005
 
 ### `CurvedInterfaceU`
 
-**In plain words:** The uncertain form of `CurvedInterface`; it gives the ray matrix of a curved interface and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`curved_interface`](#curved_interface); it gives the ray matrix of a curved interface and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func CurvedInterfaceU[T Float](curvature, indexBefore, indexAfter Measured[T]) (MatrixResult[T], error)`
 
@@ -3343,7 +3343,7 @@ D 0.666667 0
 
 ### `CurvedInterfacePropagate`
 
-**In plain words:** The uncertain form of `CurvedInterface`; it gives the ray matrix of a curved interface, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`curved_interface`](#curved_interface); it gives the ray matrix of a curved interface and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func CurvedInterfacePropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
 
@@ -3383,7 +3383,7 @@ D 0.666667 0
 
 ### `CurvedMirrorU`
 
-**In plain words:** The uncertain form of `CurvedMirror`; it gives the ray matrix of a curved mirror and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`curved_mirror`](#curved_mirror); it gives the ray matrix of a curved mirror and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func CurvedMirrorU[T Float](curvature Measured[T]) (MatrixResult[T], error)`
 
@@ -3421,7 +3421,7 @@ D 1 0
 
 ### `CurvedMirrorPropagate`
 
-**In plain words:** The uncertain form of `CurvedMirror`; it gives the ray matrix of a curved mirror, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`curved_mirror`](#curved_mirror); it gives the ray matrix of a curved mirror and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func CurvedMirrorPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
 
@@ -3461,7 +3461,7 @@ D 1 0
 
 ### `GParameterU`
 
-**In plain words:** The uncertain form of `GParameter`; it gives the g parameter of a mirror and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`g_parameter`](#g_parameter); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func GParameterU[T Float](length, curvature Measured[T]) (Result[T], error)`
 
@@ -3494,7 +3494,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `GParameterPropagate`
 
-**In plain words:** The uncertain form of `GParameter`; it gives the g parameter of a mirror, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`g_parameter`](#g_parameter); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func GParameterPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -3528,7 +3528,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `GouyPhaseOnePassU`
 
-**In plain words:** The uncertain form of `GouyPhaseOnePass`; it gives the Gouy phase of one pass and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`gouy_phase_one_pass`](#gouy_phase_one_pass); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func GouyPhaseOnePassU[T Float](length, curvature1, curvature2 Measured[T]) (Result[T], error)`
 
@@ -3562,7 +3562,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `GouyPhaseOnePassPropagate`
 
-**In plain words:** The uncertain form of `GouyPhaseOnePass`; it gives the Gouy phase of one pass, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`gouy_phase_one_pass`](#gouy_phase_one_pass); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func GouyPhaseOnePassPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -3596,7 +3596,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `GrinMediumU`
 
-**In plain words:** The uncertain form of `GrinMedium`; it gives the ray matrix of a graded index medium and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`grin_medium`](#grin_medium); it gives the ray matrix of a gradient-index medium and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func GrinMediumU[T Float](length, gradient Measured[T]) (MatrixResult[T], error)`
 
@@ -3635,7 +3635,7 @@ D 0.540302 0.00841471
 
 ### `GrinMediumPropagate`
 
-**In plain words:** The uncertain form of `GrinMedium`; it gives the ray matrix of a graded index medium, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`grin_medium`](#grin_medium); it gives the ray matrix of a gradient-index medium and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func GrinMediumPropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
 
@@ -3675,7 +3675,7 @@ D 0.540302 0.00841471
 
 ### `ComposeU`
 
-**In plain words:** The uncertain form of `Compose`; it gives the product of two ray matrices and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`compose`](#compose); it gives the product of two ray matrices and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func ComposeU[T Float](second, first MeasuredMatrix[T]) (MatrixResult[T], error)`
 
@@ -3714,7 +3714,7 @@ D 1.11 0
 
 ### `ComposePropagate`
 
-**In plain words:** The uncertain form of `Compose`; it gives the product of two ray matrices, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`compose`](#compose); it gives the product of two ray matrices and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func ComposePropagate[T Float](values, stdDevs []T, corr [][]T) (MatrixResult[T], error)`
 
@@ -3754,7 +3754,7 @@ D 1.11 0
 
 ### `DeterminantU`
 
-**In plain words:** The uncertain form of `Determinant`; it gives the determinant of a ray matrix and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`determinant`](#determinant); it gives the determinant of a ray matrix and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func DeterminantU[T Float](m MeasuredMatrix[T]) (Result[T], error)`
 
@@ -3786,7 +3786,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `DeterminantPropagate`
 
-**In plain words:** The uncertain form of `Determinant`; it gives the determinant of a ray matrix, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`determinant`](#determinant); it gives the determinant of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func DeterminantPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
@@ -3820,7 +3820,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `MirrorSpotRadiiU`
 
-**In plain words:** The uncertain form of `MirrorSpotRadii`; it gives the spot radii on the two mirrors and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`mirror_spot_radii`](#mirror_spot_radii); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func MirrorSpotRadiiU[T Float](length, curvature1, curvature2, wavelength Measured[T]) (SpotRadiiResult[T], error)`
 
@@ -3857,7 +3857,7 @@ Spot2 0.000442197 2.94798e-07
 
 ### `MirrorSpotRadiiPropagate`
 
-**In plain words:** The uncertain form of `MirrorSpotRadii`; it gives the spot radii on the two mirrors, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`mirror_spot_radii`](#mirror_spot_radii); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func MirrorSpotRadiiPropagate[T Float](values, stdDevs []T, corr [][]T) (SpotRadiiResult[T], error)`
 
@@ -3893,7 +3893,7 @@ Spot2 0.000442197 2.94798e-07
 
 ### `ModeMatchingDistancesU`
 
-**In plain words:** The uncertain form of `ModeMatchingDistances`; it gives the lens distances for mode matching and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`mode_matching_distances`](#mode_matching_distances); it gives the result and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func ModeMatchingDistancesU[T Float](waistIn, waistOut, focalLength, wavelength, index Measured[T]) (DistanceResult[T], error)`
 
@@ -3931,7 +3931,7 @@ DistanceOut 26.1404 0.247826
 
 ### `ModeMatchingDistancesPropagate`
 
-**In plain words:** The uncertain form of `ModeMatchingDistances`; it gives the lens distances for mode matching, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`mode_matching_distances`](#mode_matching_distances); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func ModeMatchingDistancesPropagate[T Float](values, stdDevs []T, corr [][]T) (DistanceResult[T], error)`
 
@@ -3967,7 +3967,7 @@ DistanceOut 26.1404 0.247826
 
 ### `PartialDispersionU`
 
-**In plain words:** The uncertain form of `PartialDispersion`; it gives the partial dispersion and its standard deviation. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`partial_dispersion`](#partial_dispersion); it gives the partial dispersion and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func PartialDispersionU[T Float](indexShort, indexLong, indexF, indexC Measured[T]) (Result[T], error)`
 
@@ -4002,7 +4002,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `PartialDispersionPropagate`
 
-**In plain words:** The uncertain form of `PartialDispersion`; it gives the partial dispersion, its standard deviation and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`partial_dispersion`](#partial_dispersion); it gives the partial dispersion and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func PartialDispersionPropagate[T Float](values, stdDevs []T, corr [][]T) (Result[T], error)`
 
