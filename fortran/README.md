@@ -55,3 +55,11 @@ range of that input, or `unavailable: <reason>` for an output with no value. A `
 has `status` 0 and the full result; it is never silent.
 
 Plain calls do not change.
+
+## Mode functions
+
+The module has five mode functions, each as a subroutine with a `status` argument, in double form and `_f32` form:
+`hermite_gauss_amplitude`, `hermite_gauss_intensity`, `laguerre_gauss_amplitude`,
+`laguerre_gauss_intensity` and `elliptical_gauss_amplitude`. An amplitude returns two numbers in
+`out` (type `rm_paraxial_complex`): the real part `out%re` and the imaginary part `out%im`. An intensity returns one number.
+`fortran/test/check_modes.f90` replays rows of `tests/data/modes.tsv`.

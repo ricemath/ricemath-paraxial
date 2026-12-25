@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- MATLAB and Octave, R, Fortran, COBOL and the Excel add-in: add the five mode functions (`hermite_gauss_amplitude`, `hermite_gauss_intensity`, `laguerre_gauss_amplitude`, `laguerre_gauss_intensity` and `elliptical_gauss_amplitude`). An amplitude gives the real and the imaginary part. Each language has a test that replays rows of `tests/data/modes.tsv`, and its user page lists the functions.
 - COBOL: add `tools/cobol_uncertain_coverage.py`, run by the gate: it fails when a C function with a `_u` or `_propagate` form has no -U entry in `cobol/`.
 - Go uncertainty coverage: `tools/go_uncertain_coverage.py` runs in the gate and fails when a C function with a `_u` or `_propagate` form has no exported `U` and `Propagate` form in `go/` and no reason in its list (empty today).
 - C#: add an overload with the same name for each of the 47 functions with uncertain inputs. Each real input is a `Measured` (value and standard deviation, `Measured.Exact(x)` for an exact input), in the order of the plain method, and the result is a `Propagated` with the gradient and the `Warnings`. The `Propagate` methods of `ParaxialUncertain` take spans and a correlation matrix. New error kinds `InvalidStdDev` and `UnavailableOutput`. Plain calls do not change. The generator is `tools/csharp/gen_uncertain.py`.
