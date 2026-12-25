@@ -14,6 +14,7 @@ import gen_uncertain as java  # noqa: E402
 SRC = ROOT / "csharp/src"
 LOW = SRC / "ParaxialUncertain.cs"
 OVER = SRC / "Paraxial.Uncertain.cs"
+CALLS = ROOT / "csharp/tests/UncertainCalls.cs"
 SEPARATE = {"mode_matching_distances", "mirror_spot_radii", "achromat_powers"}
 Row = java.Row
 
@@ -114,10 +115,31 @@ def over(rows: list[Row]) -> str:
     return "\n".join(out) + "\n"
 
 
+def calls(rows: list[Row]) -> str:
+    """Give the test helper that calls each Propagate method by its C name."""
+    out = [
+        "using RiceMath.Paraxial;",
+        "",
+        "namespace RiceMath.Paraxial.Tests;",
+        "",
+        "/// <summary>Calls each Propagate method by its C name. Made by tools/csharp/gen_uncertain.py.</summary>",
+        "internal static class UncertainCalls",
+        "{",
+        "    internal static Propagated Call(string function, double[] values, double[] stdDevs, double[,]? correlation, int extra) =>",
+        "        function switch",
+        "        {",
+    ]
+    for name, _ins, ex, _outs in rows:
+        tail = "".join(", " + ("(uint)extra" if t == "uint" else "extra") for t in extra_types(name, ex))
+        out.append(f'            "{name}" => ParaxialUncertain.{pascal(name)}Propagate(values, stdDevs, correlation{tail}),')
+    out += ['            _ => throw new ArgumentException("unknown function " + function),', "        };", "", "    internal static readonly string[] Names =", "    [", *[f'        "{r[0]}",' for r in rows], "    ];", "}"]
+    return "\n".join(out) + "\n"
+
+
 def main() -> int:
     """Write the files, or compare them with --check."""
     rows = java.parse()
-    new = {LOW: low(rows), OVER: over(rows)}
+    new = {LOW: low(rows), OVER: over(rows), CALLS: calls(rows)}
     bad = 0
     for path, text in new.items():
         if "--check" in sys.argv:
