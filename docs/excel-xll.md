@@ -133,19 +133,19 @@ A range argument is a cell range, for example `A1:D1`. In the examples it is an 
 | [`PARAXIAL.STOP_SHIFT_SEIDEL`](#stop_shift_seidel) | Tells you how the five image errors change when you move the aperture stop. |
 | [`PARAXIAL.THIN_LENS_SEIDEL`](#thin_lens_seidel) | Tells you the five main image errors of one thin lens. |
 | [`PARAXIAL.BEST_FORM_SHAPE`](#best_form_shape) | Tells you the lens shape that gives the least spherical error. |
-| [`PARAXIAL.ACHROMAT_POWERS`](#achromat_powers) | Gives the powers of the two lenses of a doublet that has no colour error. |
-| [`PARAXIAL.DIVERGENCE_HALF_ANGLE_M2`](#divergence_half_angle_m2) | Tells you how fast a real laser beam (with an M squared factor) spreads out far from its waist. |
-| [`PARAXIAL.GOUY_PHASE_HERMITE_GAUSS`](#gouy_phase_hermite_gauss) | Tells you the Gouy phase of a Hermite-Gauss mode at a distance from the waist. |
-| [`PARAXIAL.GOUY_PHASE_LAGUERRE_GAUSS`](#gouy_phase_laguerre_gauss) | Tells you the Gouy phase of a Laguerre-Gauss mode at a distance from the waist. |
-| [`PARAXIAL.MATRIX_FROM_CARDINAL`](#matrix_from_cardinal) | Builds the matrix of a system from its power and its principal points. |
-| [`PARAXIAL.MATRIX_POWER`](#matrix_power) | Gives a matrix applied a whole number of times. |
-| [`PARAXIAL.MODE_MATCHING_DISTANCES`](#mode_matching_distances) | Tells you the two distances that match the waist of one beam to the waist of another with one lens. |
-| [`PARAXIAL.MODE_OVERLAP`](#mode_overlap) | Tells you how well two beams fit each other, from 0 (not at all) to 1 (the same beam). |
-| [`PARAXIAL.RAYLEIGH_RANGE_M2`](#rayleigh_range_m2) | Tells you how far a real laser beam (with an M squared factor) stays narrow after its waist. |
-| [`PARAXIAL.ROUND_TRIP_GOUY`](#round_trip_gouy) | Tells you the Gouy phase of one full round trip of a cavity. |
-| [`PARAXIAL.ROUND_TRIP_Q`](#round_trip_q) | Gives the beam parameter that repeats after one round trip of a cavity. |
-| [`PARAXIAL.ROUND_TRIP_STABILITY`](#round_trip_stability) | Gives the stability number of a cavity: the cavity is stable when its absolute value is below 1. |
-| [`PARAXIAL.SYSTEM_IMAGE`](#system_image) | Tells you where a whole system makes the image of an object and how much it enlarges it. |
+| [`PARAXIAL.ACHROMAT_POWERS`](#achromat_powers) | Splits the power of a lens pair so that two colours focus at the same point. |
+| [`PARAXIAL.DIVERGENCE_HALF_ANGLE_M2`](#divergence_half_angle_m2) | Works like `divergence_half_angle` for a real laser beam that is not perfect. |
+| [`PARAXIAL.GOUY_PHASE_HERMITE_GAUSS`](#gouy_phase_hermite_gauss) | Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. |
+| [`PARAXIAL.GOUY_PHASE_LAGUERRE_GAUSS`](#gouy_phase_laguerre_gauss) | Tells you the Gouy phase of a beam that has a pattern of bright rings. |
+| [`PARAXIAL.MATRIX_FROM_CARDINAL`](#matrix_from_cardinal) | Builds the matrix of a system from its power and principal points. |
+| [`PARAXIAL.MATRIX_POWER`](#matrix_power) | Repeats the same system many times. |
+| [`PARAXIAL.MODE_MATCHING_DISTANCES`](#mode_matching_distances) | Tells you where to put a lens so that one beam waist is turned into another. |
+| [`PARAXIAL.MODE_OVERLAP`](#mode_overlap) | Tells you how well two beams fit each other. |
+| [`PARAXIAL.RAYLEIGH_RANGE_M2`](#rayleigh_range_m2) | Works like `rayleigh_range` for a real laser beam that is not perfect. |
+| [`PARAXIAL.ROUND_TRIP_GOUY`](#round_trip_gouy) | Tells you the Gouy phase of one full round trip. |
+| [`PARAXIAL.ROUND_TRIP_Q`](#round_trip_q) | Finds the beam that repeats itself after one round trip. |
+| [`PARAXIAL.ROUND_TRIP_STABILITY`](#round_trip_stability) | Tells you if a cavity is stable when you know the matrix of one round trip. |
+| [`PARAXIAL.SYSTEM_IMAGE`](#system_image) | Tells you where a whole system makes the image of an object. |
 | [`PARAXIAL.SYSTEM_SEIDEL`](#system_seidel) | Tells you the five main image errors of a whole system of surfaces. |
 
 Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radius_u`, `beam_radius_propagate`, `wavefront_curvature_u`, `wavefront_curvature_propagate`, `gouy_phase_u`, `gouy_phase_propagate`, `divergence_half_angle_u`, `divergence_half_angle_propagate`, `waist_from_beam_u`, `waist_from_beam_propagate`, `rayleigh_range_m2_u`, `rayleigh_range_m2_propagate`, `divergence_half_angle_m2_u`, `divergence_half_angle_m2_propagate`, `gouy_phase_hermite_gauss_u`, `gouy_phase_hermite_gauss_propagate`, `gouy_phase_laguerre_gauss_u`, `gouy_phase_laguerre_gauss_propagate`, `thick_lens_matrix_u`, `thick_lens_matrix_propagate`, `thick_lens_focal_length_u`, `thick_lens_focal_length_propagate`, `thin_lens_image_u`, `thin_lens_image_propagate`, `abbe_number_u`, `abbe_number_propagate`, `partial_dispersion_u`, `partial_dispersion_propagate`, `axial_colour_u`, `axial_colour_propagate`, `achromat_powers_u`, `achromat_powers_propagate`, `waist_after_system_u`, `waist_after_system_propagate`, `mode_matching_distances_u`, `mode_matching_distances_propagate`, `system_image_u`, `system_image_propagate`, `cardinal_points_u`, `cardinal_points_propagate`, `matrix_from_cardinal_u`, `matrix_from_cardinal_propagate`, `g_parameter_u`, `g_parameter_propagate`, `gouy_phase_one_pass_u`, `gouy_phase_one_pass_propagate`, `cavity_waist_u`, `cavity_waist_propagate`, `mirror_spot_radii_u`, `mirror_spot_radii_propagate`, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_refract_u, real_refract_propagate, compose_u, compose_propagate, determinant_u, determinant_propagate, matrix_power_u, matrix_power_propagate, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, mode_overlap_propagate, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
@@ -988,7 +988,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `ACHROMAT_POWERS`
 
-**In plain words:** Gives the powers of the two lenses of a doublet that has no colour error. Use it to split a total power between a crown and a flint glass.
+**In plain words:** Splits the power of a lens pair so that two colours focus at the same point. Use it to design a doublet.
 
 - **Call:** `=PARAXIAL.ACHROMAT_POWERS(power, abbe_1, abbe_2)`
 - **Inputs:**
@@ -1012,7 +1012,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `DIVERGENCE_HALF_ANGLE_M2`
 
-**In plain words:** Tells you how fast a real laser beam (with an M squared factor) spreads out far from its waist.
+**In plain words:** Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
 
 - **Call:** `=PARAXIAL.DIVERGENCE_HALF_ANGLE_M2(waist_radius, wavelength, index, m2)`
 - **Inputs:**
@@ -1037,7 +1037,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `GOUY_PHASE_HERMITE_GAUSS`
 
-**In plain words:** Tells you the Gouy phase of a Hermite-Gauss mode at a distance from the waist.
+**In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. Use it to find the resonance of such a mode in a cavity.
 
 - **Call:** `=PARAXIAL.GOUY_PHASE_HERMITE_GAUSS(rayleigh_range, z, m, n)`
 - **Inputs:**
@@ -1062,7 +1062,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `GOUY_PHASE_LAGUERRE_GAUSS`
 
-**In plain words:** Tells you the Gouy phase of a Laguerre-Gauss mode at a distance from the waist.
+**In plain words:** Tells you the Gouy phase of a beam that has a pattern of bright rings. Use it to find the resonance of such a mode in a cavity.
 
 - **Call:** `=PARAXIAL.GOUY_PHASE_LAGUERRE_GAUSS(rayleigh_range, z, p, l)`
 - **Inputs:**
@@ -1087,7 +1087,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `MATRIX_FROM_CARDINAL`
 
-**In plain words:** Builds the matrix of a system from its power and its principal points. Use it to rebuild a system matrix from `CARDINAL_POINTS` results.
+**In plain words:** Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
 
 - **Call:** `=PARAXIAL.MATRIX_FROM_CARDINAL(power, front_principal_point, back_principal_point, index_in, index_out)`
 - **Inputs:**
@@ -1113,7 +1113,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `MATRIX_POWER`
 
-**In plain words:** Gives a matrix applied a whole number of times. Use it for a system that repeats, for example n periods of a lens guide.
+**In plain words:** Repeats the same system many times. Use it when light goes through the same part again and again, for example in a ring.
 
 - **Call:** `=PARAXIAL.MATRIX_POWER(m, n)`
 - **Inputs:**
@@ -1136,7 +1136,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `MODE_MATCHING_DISTANCES`
 
-**In plain words:** Tells you the two distances that match the waist of one beam to the waist of another with one lens.
+**In plain words:** Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
 
 - **Call:** `=PARAXIAL.MODE_MATCHING_DISTANCES(waist_in, waist_out, focal_length, wavelength, index)`
 - **Inputs:**
@@ -1162,7 +1162,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `MODE_OVERLAP`
 
-**In plain words:** Tells you how well two beams fit each other, from 0 (not at all) to 1 (the same beam).
+**In plain words:** Tells you how well two beams fit each other. Use it to know how much light a fibre or a cavity takes from a beam.
 
 - **Call:** `=PARAXIAL.MODE_OVERLAP(q1, q2)`
 - **Inputs:**
@@ -1185,7 +1185,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `RAYLEIGH_RANGE_M2`
 
-**In plain words:** Tells you how far a real laser beam (with an M squared factor) stays narrow after its waist.
+**In plain words:** Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
 
 - **Call:** `=PARAXIAL.RAYLEIGH_RANGE_M2(waist_radius, wavelength, index, m2)`
 - **Inputs:**
@@ -1210,7 +1210,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `ROUND_TRIP_GOUY`
 
-**In plain words:** Tells you the Gouy phase of one full round trip of a cavity.
+**In plain words:** Tells you the Gouy phase of one full round trip. Use it to find the colours that a cavity with many parts holds.
 
 - **Call:** `=PARAXIAL.ROUND_TRIP_GOUY(m)`
 - **Inputs:**
@@ -1232,7 +1232,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `ROUND_TRIP_Q`
 
-**In plain words:** Gives the beam parameter that repeats after one round trip of a cavity.
+**In plain words:** Finds the beam that repeats itself after one round trip. Use it to find the beam in a cavity with many parts.
 
 - **Call:** `=PARAXIAL.ROUND_TRIP_Q(m)`
 - **Inputs:**
@@ -1254,7 +1254,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `ROUND_TRIP_STABILITY`
 
-**In plain words:** Gives the stability number of a cavity: the cavity is stable when its absolute value is below 1.
+**In plain words:** Tells you if a cavity is stable when you know the matrix of one round trip. Use it for a cavity with more than two mirrors or with lenses in it.
 
 - **Call:** `=PARAXIAL.ROUND_TRIP_STABILITY(m)`
 - **Inputs:**
@@ -1276,7 +1276,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `SYSTEM_IMAGE`
 
-**In plain words:** Tells you where a whole system makes the image of an object and how much it enlarges it. Use it for a thick lens or a full system.
+**In plain words:** Tells you where a whole system makes the image of an object. Use it to find the sensor place for a lens with many parts.
 
 - **Call:** `=PARAXIAL.SYSTEM_IMAGE(m, object_distance)`
 - **Inputs:**
@@ -1299,7 +1299,7 @@ Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radi
 
 ### `SYSTEM_SEIDEL`
 
-**In plain words:** Tells you the five main image errors of a whole system of surfaces. Use it to check a full design in one call.
+**In plain words:** Tells you the five main image errors of a whole system of surfaces. Use it to judge a lens design.
 
 - **Call:** `=PARAXIAL.SYSTEM_SEIDEL(curvatures, indices, gaps, marginal, chief)`
 - **Inputs:**
