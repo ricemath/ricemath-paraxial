@@ -20,6 +20,7 @@ ADA_DECL = re.compile(r"\b(?:function|procedure)\s+([A-Za-z0-9_]+)([^;]*?)(?:;|\
 
 
 def c_functions(include_dir: Path) -> list[str]:
+    """Return the sorted names of the C functions with a _u or _propagate form."""
     names: set[str] = set()
     for header in sorted(include_dir.glob("*.h")):
         text = header.read_text(encoding="utf-8")
@@ -39,6 +40,7 @@ def ada_functions(ada_dir: Path) -> set[str]:
 
 
 def split_half(names: list[str], half: str | None) -> list[str]:
+    """Return the first half, the second half or all of the sorted names."""
     cut = (len(names) + 1) // 2
     if half == "first":
         return names[:cut]
@@ -48,6 +50,7 @@ def split_half(names: list[str], half: str | None) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Run the tool; return the exit code."""
     root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--half", choices=["first", "second"])

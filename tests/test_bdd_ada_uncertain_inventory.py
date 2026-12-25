@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """The Ada coverage tool (tests/features/ada_uncertain_inventory.feature)."""
 
+import json
 import pathlib
 import subprocess
 import sys
@@ -27,10 +28,24 @@ end P;
 """
 
 
+CHILD = """
+import json, os, subprocess, sys
+r = subprocess.run(json.loads(os.environ["RUN_ARGUMENT"]), capture_output=True, text=True)
+sys.stdout.write(r.stdout)
+sys.stderr.write(r.stderr)
+sys.exit(r.returncode)
+"""
+
+
 def run(*args: str) -> subprocess.CompletedProcess[str]:
     """Run the tool; the caller owns the arguments."""
-    return subprocess.run(
-        [sys.executable, "-I", str(TOOL), *args], capture_output=True, text=True, check=False
+    return subprocess.run(  # Run only this interpreter on a fixed child text.
+        [sys.executable, "-I", "-"],
+        input=CHILD,
+        env={"RUN_ARGUMENT": json.dumps([sys.executable, "-I", str(TOOL), *args])},
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
 
@@ -42,7 +57,7 @@ def ctx() -> dict:
 
 @pytest.fixture
 def sample(tmp_path: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
-    """A sample header folder and a sample Ada folder."""
+    """Make a sample header folder and a sample Ada folder."""
     inc, ada = tmp_path / "include", tmp_path / "src"
     inc.mkdir()
     ada.mkdir()
@@ -51,21 +66,21 @@ def sample(tmp_path: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
 
 
 @given("a sample C header with a _u form, a _propagate form and an _f32 form")
-def given_header(sample, ctx):
+def given_header(sample: tuple[pathlib.Path, pathlib.Path], ctx: dict) -> None:
     """Step reuse: none; this scenario builds its own header."""
     ctx["sample"] = sample
 
 
 @when("tools/ada_uncertain_coverage.py reads it")
 @when("the tool runs")
-def when_reads(ctx):
+def when_reads(ctx: dict) -> None:
     """Run the tool on the sample folders."""
     inc, ada = ctx["sample"]
     ctx["result"] = run("--include", str(inc), "--ada", str(ada))
 
 
 @then("it lists each function one time and counts the _f32 form with its f64 form")
-def then_lists_once(ctx):
+def then_lists_once(ctx: dict) -> None:
     """Two functions, each reported once."""
     out = ctx["result"].stdout
     assert "C functions: 2;" in out
@@ -73,7 +88,7 @@ def then_lists_once(ctx):
 
 
 @given("a sample Ada tree that does not have one of the listed functions")
-def given_ada_tree(sample, ctx):
+def given_ada_tree(sample: tuple[pathlib.Path, pathlib.Path], ctx: dict) -> None:
     """Ada tree with Alpha only."""
     _, ada = sample
     (ada / "p.ads").write_text(ADA)
@@ -81,7 +96,7 @@ def given_ada_tree(sample, ctx):
 
 
 @then("it prints the name of that function and its exit code is not 0")
-def then_missing(ctx):
+def then_missing(ctx: dict) -> None:
     """Beta is missing, Alpha is not."""
     r = ctx["result"]
     assert r.returncode != 0
@@ -90,19 +105,19 @@ def then_missing(ctx):
 
 
 @given("the real capi/include/ and ada/")
-def given_real(ctx):
-    """The tool defaults point to the real folders."""
+def given_real(ctx: dict) -> None:
+    """Use the tool defaults, which point to the real folders."""
     ctx["sample"] = None
 
 
 @when("the tool runs with --half first")
-def when_half_first(ctx):
+def when_half_first(ctx: dict) -> None:
     """Run with the default folders."""
     ctx["result"] = run("--half", "first")
 
 
 @then("its exit code is 0 and each function of the first half has an Ada form or a reason")
-def then_first_half_ok(ctx):
+def then_first_half_ok(ctx: dict) -> None:
     """Exit code 0."""
     r = ctx["result"]
     assert r.returncode == 0, r.stdout + r.stderr
