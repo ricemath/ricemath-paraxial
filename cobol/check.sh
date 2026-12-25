@@ -15,6 +15,7 @@ mkdir -p "$build"
 export LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export RICEMATH_FIXTURES="$root/tests/fixtures"
 export RICEMATH_SMOKE="$root/cobol/tests/smoke.tsv"
+export RICEMATH_MODES="$root/tests/data/modes.tsv"
 export RICEMATH_UNCERTAIN_DIR="$root/cobol/tests"
 export RICEMATH_UNCERTAIN_REF="$root/tests/data/uncertain_reference.tsv"
 cd "$root/cobol"
@@ -24,6 +25,7 @@ for src in "${programs[@]}"; do
   case "$name" in replay_dispatch*|uncertain_dispatch*) continue ;; esac
   extra=()
   [ "$name" = replay ] && extra=(tests/replay_dispatch.cob)
+  [ "$name" = modes ] && extra=(tests/replay_dispatch.cob)
   [ "$name" = uncertain ] && extra=(tests/uncertain_dispatch.cob)
   printf 'cobol: %s\n' "$name"
   cobc -x -static -Wall -I copybooks -o "$build/$name" "$src" "${extra[@]}" \
