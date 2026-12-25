@@ -15,3 +15,4 @@ check_pages fixed by copying functions.md plain words into 4 pages; running gate
 - 2026-12-25T12:28:30Z launcher: no commit for 60 s; 908 s elapsed. Files changed so far: csharp/README.md, docs/perl.md, docs/worker-notes/demand-f3b7ffdbd4ff4a51a113cd0e804d8845.md, java/README.md, perl/lib/Math/RiceMath/Paraxial.pm, python/README.md.
 - 2026-12-25T12:29:30Z launcher: no commit for 60 s; 969 s elapsed. Files changed so far: csharp/README.md, docs/perl.md, docs/worker-notes/demand-f3b7ffdbd4ff4a51a113cd0e804d8845.md, java/README.md, perl/lib/Math/RiceMath/Paraxial.pm, python/README.md.
 - 2026-12-25T12:30:31Z launcher: no commit for 60 s; 1030 s elapsed. Files changed so far: csharp/README.md, docs/perl.md, docs/worker-notes/demand-f3b7ffdbd4ff4a51a113cd0e804d8845.md, java/README.md, perl/lib/Math/RiceMath/Paraxial.pm, python/README.md.
+pyo3: removed lint exceptions, elliptical via *args; parity test handles u/i kinds; rerunning gate
