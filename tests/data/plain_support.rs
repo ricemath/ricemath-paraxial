@@ -2,7 +2,7 @@
 
 use core::fmt::Write;
 use ricemath_paraxial::{Complex, Float, Ray, RayMatrix, SeidelSums, Waist};
-use ricemath_paraxial::{beam, cardinal, cavity, gaussian, lens, matrix, seidel};
+use ricemath_paraxial::{beam, cardinal, cavity, gaussian, lens, matrix, modes, seidel};
 use std::path::Path;
 
 pub(crate) trait NativeBits: Float {
