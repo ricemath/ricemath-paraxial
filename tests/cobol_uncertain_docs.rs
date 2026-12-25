@@ -6,7 +6,9 @@ use std::fs;
 fn section_names(scope: &str, label: &str) -> Vec<String> {
     let start = scope.find(label).expect("the label is in the section");
     let line = scope[start..].lines().next().expect("a line");
-    line.split('`')
+    let names = &line[line.find("): ").map_or(line.find(": ").unwrap_or(0), |i| i + 1)..];
+    names
+        .split('`')
         .skip(1)
         .step_by(2)
         .map(str::to_owned)
