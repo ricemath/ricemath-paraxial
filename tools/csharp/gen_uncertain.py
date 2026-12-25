@@ -4,12 +4,18 @@ The input is capi/include/ricemath_paraxial_uncertain.h (read with the parser of
 Use --check to compare without writing.
 """
 
+import importlib.util
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools" / "java"))
-import gen_uncertain as java  # noqa: E402
+_SPEC = importlib.util.spec_from_file_location("java_gen", ROOT / "tools/java/gen_uncertain.py")
+if _SPEC is None or _SPEC.loader is None:
+    raise SystemExit("tools/java/gen_uncertain.py is missing")
+java = importlib.util.module_from_spec(_SPEC)
+sys.modules["java_gen"] = java
+_SPEC.loader.exec_module(java)
 
 SRC = ROOT / "csharp/src"
 LOW = SRC / "ParaxialUncertain.cs"
@@ -34,7 +40,7 @@ def extra_types(name: str, extra: list[str]) -> list[str]:
     if not extra:
         return []
     plain = (SRC / "Paraxial.Generated.cs").read_text(encoding="utf-8")
-    head = f"public static "
+    head = "public static "
     for line in plain.splitlines():
         if f" {pascal(name)}(" in line and line.strip().startswith(head) and "F32" not in line and "float" not in line:
             kinds = []
@@ -66,7 +72,7 @@ def low(rows: list[Row]) -> str:
     ]
     for name, ins, extra, outs in rows:
         types = extra_types(name, extra)
-        sig = "".join(f", {t} {lower(e)}" for t, e in zip(types, extra))
+        sig = "".join(f", {t} {lower(e)}" for t, e in zip(types, extra, strict=True))
         args = "".join(f", (int){lower(e)}" for e in extra)
         out += [
             f"    /// <summary>Calls <c>rm_paraxial_{name}_propagate</c>.</summary>",
@@ -97,7 +103,7 @@ def over(rows: list[Row]) -> str:
     for name, ins, extra, _outs in rows:
         types = extra_types(name, extra)
         args = ", ".join(f"Measured {param(i)}" for i in ins)
-        args += "".join(f", {t} {lower(e)}" for t, e in zip(types, extra))
+        args += "".join(f", {t} {lower(e)}" for t, e in zip(types, extra, strict=True))
         vals = ", ".join(f"{param(i)}.Value" for i in ins)
         devs = ", ".join(f"{param(i)}.StdDev" for i in ins)
         tail = "".join(f", {lower(e)}" for e in extra)
@@ -143,8 +149,6 @@ END = "<!-- propagate sections end -->"
 
 def readme(rows: list[Row]) -> str:
     """Give the README with the Propagate sections and the omission line without them."""
-    import re
-
     text = README.read_text(encoding="utf-8")
     page = java.PAGES.read_text(encoding="utf-8")
     names = {r[0] + "_propagate" for r in rows}
@@ -166,7 +170,7 @@ def readme(rows: list[Row]) -> str:
     ]
     for name, _ins, extra, _outs in rows:
         types = extra_types(name, extra)
-        sig = "".join(f", {t} {lower(e)}" for t, e in zip(types, extra))
+        sig = "".join(f", {t} {lower(e)}" for t, e in zip(types, extra, strict=True))
         out += [
             f"### `{pascal(name)}Propagate`",
             "",
