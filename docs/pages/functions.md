@@ -82,6 +82,7 @@ A <abbr title="Two lenses used as one optical group.">[doublet](https://en.wikip
 - For a laser beam, start with `rayleigh_range`, `beam_radius`, `wavefront_curvature` and `divergence_half_angle`. Use the `_m2` versions for a real beam.
 - Pass the system matrix to `transform_q` or `waist_after_system` to follow the beam. Use `mode_overlap` and `mode_matching_distances` to match two beams.
 - For two mirrors, call `g_parameter` and `round_trip_stability` first. If the cavity is stable, call `cavity_waist` and `mirror_spot_radii`.
+- Ada: the cavity and round-trip functions (`g_parameter`, `cavity_waist`, `mirror_spot_radii`, `gouy_phase_one_pass`, `round_trip_stability`, `round_trip_q`, `round_trip_gouy`) are in the package `Ricemath_Paraxial.Cavity`; see [the Ada page](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md#cavities-and-round-trips). They have no uncertain forms in Ada yet.
 - For colour, use `abbe_number` and `partial_dispersion`, then `achromat_powers`. For image errors, use `thin_lens_seidel` or `system_seidel`.
 - The `rayleigh_range_batch`, `divergence_half_angle_batch` and `batch_kernel` functions run the same calculation on many values at once.
 
