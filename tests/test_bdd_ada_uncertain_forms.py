@@ -70,6 +70,7 @@ def ada_run() -> subprocess.CompletedProcess[str]:
 
 @given("the real capi/include/ and ada/")
 @given("each new Ada form for a name a to m")
+@given("each new Ada form for a name n to z")
 @given("the plain Ada call of each function that got a new form")
 @given("the exception list of tools/ada_uncertain_coverage.py")
 def step_given() -> None:
@@ -101,6 +102,13 @@ def step_then_ada(ada_run: subprocess.CompletedProcess[str]) -> None:
     """Check that the Ada check ends with its success line."""
     assert ada_run.returncode == 0, ada_run.stdout
     assert "UNCERTAIN CHECK OK" in ada_run.stdout
+
+
+@then("it prints no missing name and exits 0")
+def step_then_all_present(tool_output: subprocess.CompletedProcess[str]) -> None:
+    """The coverage tool exits 0 and prints no missing line."""
+    assert tool_output.returncode == 0, tool_output.stdout
+    assert "missing:" not in tool_output.stdout
 
 
 @then('each entry has a reason and no reason is "not written yet"')
