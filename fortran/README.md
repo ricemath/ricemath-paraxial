@@ -47,6 +47,38 @@ array, 1 on the diagonal); with no `corr` the inputs are independent. A `std_dev
 input. A negative, infinite or NaN `std_dev`, or a nominal value outside its range, gives a
 nonzero `status`; `detail_reason` and `detail_field` name the reason (`std_dev` for a bad `std_dev`).
 
+## More functions with an uncertainty
+
+The module `ricemath_paraxial_uncertain_forms` gives each other function that has a `_propagate` form in
+the C library (43 functions, for example `thin_lens`, `compose`, `cardinal_points`, `abbe_number`,
+`surface_seidel`, `round_trip_q`) a second form under the plain name. Use it with
+`use ricemath_paraxial_uncertain_forms`. The module is generated: run `python3 fortran/gen/gen_uncertain.py`.
+
+- Each real input is a `measured`. A matrix input is a `measured_matrix` (`a`, `b`, `c`, `d`), a ray is a
+  `measured_ray` (`height`, `slope`), a complex number is a `measured_complex` (`re`, `im`), a waist is a
+  `measured_waist` (`radius`, `position`) and the Seidel sums are a `measured_sums`. An integer input
+  (the mode orders, the power `n`) is a plain `integer(c_int32_t)`, after the real inputs.
+- A function with one result gives a `measured_result`. A function with a record result gives an array of
+  `measured_result`, one for each field of the C record in its order: the ray matrix `a b c d`, a ray `height
+  slope`, a complex number `re im`, a waist `radius position`, an image `distance magnification`, the
+  Seidel sums `spherical coma astigmatism petzval distortion`, and the cardinal points `power`,
+  `front_focal_point`, `back_focal_point`, `front_principal_point`, `back_principal_point`,
+  `front_nodal_point`, `back_nodal_point`. `achromat_powers`, `mirror_spot_radii` and
+  `mode_matching_distances` give two `measured_result` arguments.
+- The arguments after the inputs are the same as in `rayleigh_range`: `status`, the optional `detail`
+  and the optional `corr`. An invalid input gives a nonzero `status`.
+
+```fortran
+use ricemath_paraxial_uncertain_forms
+type(measured_result) :: r(4)
+call thin_lens(measured(0.1_c_double, 0.001_c_double), r, status)
+```
+
+`fortran/test/check_uncertain_forms.f90` replays the reference rows of `tests/fixtures` and `tests/data`
+through these calls with exact inputs, and gives one negative `std_dev` to each function.
+`tests/fortran_uncertain_coverage.rs` reads the C header and fails with the name of a function that is not here.
+The mode orders must fit in 32 bits with a sign, as in the plain procedures.
+
 ## How to read the note
 
 `r%note` explains a result. `note_text(r%note)` is empty for no note, or
