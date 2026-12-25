@@ -46,6 +46,8 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
           "route O", "route X", "not yet published", "names no overlap"]
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
+# Pages that name every function but have no user-page marker, footer or release notes.
+FUNCTION_PAGES = ["fortran/README.md"]
 
 
 def norm(name: str) -> str:
@@ -144,6 +146,11 @@ def check_page(label: str, text: str, funcs: list[str], reference: str) -> list[
     return faults + check_functions(label, text, funcs, reference)
 
 
+def check_function_page(label: str, text: str, funcs: list[str], reference: str) -> list[str]:
+    """Give the function faults of a page that is not a full user page (no marker, no footer)."""
+    return check_functions(label, text, funcs, reference)
+
+
 def check_guide(rel: str) -> list[str]:
     """Check the guide page of uncertainty: banned text, section order, links to it."""
     faults: list[str] = []
@@ -171,6 +178,9 @@ def run() -> int:
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         paths += sorted(str(p.relative_to(ROOT)) for p in ROOT.glob(pattern))
     faults: list[str] = []
+    for rel in FUNCTION_PAGES:
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        faults += check_function_page(rel, text, funcs, reference)
     for rel in paths:
         if (ROOT / rel).is_file():
             text = (ROOT / rel).read_text(encoding="utf-8")
@@ -217,6 +227,13 @@ def self_test() -> int:
                           funcs, rust_ref), "Rust-only APIs may be absent from bindings"
     assert check_page("README.md", skip.replace("Not in this language: rafterLength", ""),
                       funcs, rust_ref), "Rust-only APIs must be on the Rust page"
+    assert not check_function_page("f.md", "## RafterLength\n\n" + PLAIN + " Tells you how long.\n",
+                                   funcs, ref), "a function page needs no footer"
+    assert check_function_page("f.md", "# T\n", funcs, ref), (
+        "a function page must name each function"
+    )
+    assert not check_function_page("f.md", "Not in this language: rafter_length\n", funcs, ref)
+    assert "fortran/README.md" in FUNCTION_PAGES, "the Fortran page is checked"
     print("check_pages: self-test passed")
     return 0
 
