@@ -56,3 +56,7 @@ def step_when(ada_run):
 def step_then(ada_run):
     assert ada_run.returncode == 0, ada_run.stdout
     assert "UNCERTAIN CHECK OK" in ada_run.stdout
+
+
+# Steps are registered by their decorators; this tuple is the use of each name.
+STEPS = (step_given, step_when, step_then)

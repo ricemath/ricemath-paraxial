@@ -57,6 +57,7 @@ def given_header(sample, ctx):
 
 
 @when("tools/ada_uncertain_coverage.py reads it")
+@when("the tool runs")
 def when_reads(ctx):
     """Run the tool on the sample folders."""
     inc, ada = ctx["sample"]
@@ -77,13 +78,6 @@ def given_ada_tree(sample, ctx):
     _, ada = sample
     (ada / "p.ads").write_text(ADA)
     ctx["sample"] = sample
-
-
-@when("the tool runs")
-def when_runs(ctx):
-    """Run the tool on the sample folders."""
-    inc, ada = ctx["sample"]
-    ctx["result"] = run("--include", str(inc), "--ada", str(ada))
 
 
 @then("it prints the name of that function and its exit code is not 0")
@@ -112,3 +106,8 @@ def then_first_half_ok(ctx):
     """Exit code 0."""
     r = ctx["result"]
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+# Steps are registered by their decorators; this tuple is the use of each name.
+STEPS = (given_header, when_reads, then_lists_once, given_ada_tree, then_missing,
+         given_real, when_half_first, then_first_half_ok)
