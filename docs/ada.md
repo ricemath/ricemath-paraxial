@@ -143,7 +143,7 @@ magnification: -1.0000
 rayleigh range: 3.1416
 thin lens C: 10.0000
 q: -0.0990 0.0099
-mode field: 621.3930 0.0000
+mode field: 621.3931 0.0000
 error: invalid input distance: must be finite
 ```
 
