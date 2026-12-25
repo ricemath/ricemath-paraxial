@@ -19,7 +19,7 @@ if shutil.which("gnatmake") is None:
 bdd = pytest.importorskip("pytest_bdd")
 given, then, when = bdd.given, bdd.then, bdd.when
 
-import test_bdd_ada_uncertain_first_half as first
+first = importlib.import_module("test_bdd_ada_uncertain_first_half")
 
 ada_run = first.ada_run
 run_child = first.run_child
@@ -63,12 +63,14 @@ def step_then_coverage(coverage: subprocess.CompletedProcess[str]) -> None:
 
 
 @then(
-    'each entry names a function that is in the C header and has a reason that is not empty and is not "Not written yet"'
+    "each entry names a function that is in the C header and has a reason that is not empty "
+    'and is not "Not written yet"'
 )
 def step_then_reasons() -> None:
     """Check each exception of the tool against the C list and its reason."""
     spec = importlib.util.spec_from_file_location("coverage_tool", ROOT / "tools" / "ada_uncertain_coverage.py")
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     tool = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tool)
     names = tool.c_functions(ROOT / "capi" / "include")
