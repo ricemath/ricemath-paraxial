@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Go uncertainty coverage: `tools/go_uncertain_coverage.py` runs in the gate and fails when a C function with a `_u` or `_propagate` form has no exported `U` and `Propagate` form in `go/` and no reason in its list (empty today).
 - Go: add the `U` and `Propagate` forms of `SurfaceSeidel`, `StopShiftSeidel` and `ThinLensSeidel` (part 2, last functions); every function of the C header with an uncertain form now has both forms in `go/`, except `SystemSeidel` (slice inputs, out of scope in `docs/uncertainty-scope.md`).
 - Go: add the `U` and `Propagate` forms of `SystemImage`, `CardinalPoints` and `MatrixFromCardinal` (part 2, continued). Still missing, to finish in a next task: `ModeOverlap`, `RealRefract`, `RoundTripGouy`, `RoundTripQ`, `RoundTripStability`, `StopShiftSeidel`, `SurfaceSeidel`, `ThinLensSeidel`, `TransformQ`, `WaistAfterSystem`.
 - COBOL: add the `-U` entries for the second half (23) of the functions with an uncertain form (all 47 now have one), with call inputs and tests in `cobol/tests/uncertain.cob`.
