@@ -309,24 +309,10 @@ internal static class Program
         Complex c32 = Paraxial.HermiteGaussAmplitude(0u, 0u, 0.0, 0.0, 0.0, 0.001, 1e-6, 1.0);
         ComplexF32 f32 = Paraxial.HermiteGaussAmplitude(0u, 0u, 0f, 0f, 0f, 0.001f, 1e-6f, 1f);
         Check(Math.Abs(f32.Re - c32.Re) < 1e-3 * c32.Re && f32.Im == 0f, "modes: the f32 form is the f64 value");
-        Check(Throws(() => Paraxial.HermiteGaussAmplitude(0u, 0u, 0.0, 0.0, 0.0, -1.0, 1e-6, 1.0)), "modes: a negative waist throws");
+        Check(Throws(() => Paraxial.HermiteGaussAmplitude(0u, 0u, 0.0, 0.0, 0.0, -1.0, 1e-6, 1.0)) != null, "modes: a negative waist throws");
     }
 
     private static (double, double) Parts(Complex c) => (c.Re, c.Im);
-
-    private static bool Throws(Action action)
-    {
-        try
-        {
-            action();
-        }
-        catch (ParaxialException)
-        {
-            return true;
-        }
-
-        return false;
-    }
 
     private static void Slices()
     {
