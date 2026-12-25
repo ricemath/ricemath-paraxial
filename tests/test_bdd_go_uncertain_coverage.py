@@ -6,6 +6,7 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import types
 
 import pytest
 
@@ -19,15 +20,16 @@ bdd.scenarios("features/go_uncertain_coverage.feature")
 
 def run(*args: str) -> subprocess.CompletedProcess[str]:
     """Run the tool with this interpreter in isolated mode."""
-    return subprocess.run(  # Fixed interpreter and tool path.
+    return subprocess.run(  # noqa: S603 - fixed interpreter and tool path.
         [sys.executable, "-I", str(TOOL), *args], capture_output=True, text=True, check=False
     )
 
 
-def load():
+def load() -> types.ModuleType:
     """Import the tool module by path."""
     spec = importlib.util.spec_from_file_location("go_uncertain_coverage", TOOL)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -35,7 +37,7 @@ def load():
 
 @pytest.fixture
 def ctx() -> dict:
-    """Shared state of one scenario."""
+    """Return the shared state of one scenario."""
     return {}
 
 
@@ -53,7 +55,7 @@ def when_runs(ctx: dict) -> None:
 
 @then("its exit code is 0 and each function has a U form and a Propagate form or a reason")
 def then_ok(ctx: dict) -> None:
-    """The real tree passes."""
+    """Check that the real tree passes."""
     assert ctx["result"].returncode == 0, ctx["result"].stdout
 
 
@@ -80,7 +82,7 @@ def when_runs_copy(ctx: dict) -> None:
 
 @then("it fails and names the missing function")
 def then_named(ctx: dict) -> None:
-    """The removed form is named."""
+    """Check that the removed form is named."""
     assert ctx["result"].returncode == 1
     assert "missing: RayleighRangeU" in ctx["result"].stdout
 
@@ -99,7 +101,7 @@ def when_checked(ctx: dict) -> None:
 
 @then("the coverage test fails")
 def then_bad(ctx: dict) -> None:
-    """Both weak reasons are found; a real reason is not."""
+    """Check that both weak reasons are found and a real reason is not."""
     assert ctx["bad"] == ["a", "b"]
     assert load().bad_reasons({"c": "takes a slice of slices"}) == []
 
@@ -118,7 +120,7 @@ def when_read(ctx: dict) -> None:
 
 @then("the gate runs the coverage test and the changelog has a line for the Go uncertainty forms")
 def then_gate(ctx: dict) -> None:
-    """Gate calls the tool; the last gate line stays."""
+    """Check that the gate calls the tool and the last gate line stays."""
     assert "tools/go_uncertain_coverage.py" in ctx["gate"]
     assert "GATE GREEN" in ctx["gate"].strip().splitlines()[-1]
     assert "Go uncertainty coverage" in ctx["log"]

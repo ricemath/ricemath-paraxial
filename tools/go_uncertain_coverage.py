@@ -44,14 +44,13 @@ def bad_reasons(reasons: dict[str, str]) -> list[str]:
 
 def missing_forms(names: list[str], have: set[str], reasons: dict[str, str]) -> list[str]:
     """Return the missing Go names (U and Propagate forms) of the C functions."""
-    out = []
-    for name in names:
-        if name in reasons:
-            continue
-        for suffix in ("U", "Propagate"):
-            if camel(name) + suffix not in have:
-                out.append(camel(name) + suffix)
-    return out
+    return [
+        camel(name) + suffix
+        for name in names
+        if name not in reasons
+        for suffix in ("U", "Propagate")
+        if camel(name) + suffix not in have
+    ]
 
 
 def main(argv: list[str]) -> int:
