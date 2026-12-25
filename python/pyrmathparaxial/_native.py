@@ -124,7 +124,20 @@ round_trip_gouy m:RayMatrix f
 mirror_spot_radii length:f,curvature_1:f,curvature_2:f,wavelength:f f,f
 mode_matching_distances waist_in:f,waist_out:f,focal_length:f,wavelength:f,index:f f,f
 system_matrix elements:RayMatrix,elements_len:size RayMatrix
+hermite_gauss_amplitude l:u,m:u,x:f,y:f,z:f,waist_radius:f,wavelength:f,index:f Complex
+hermite_gauss_intensity l:u,m:u,x:f,y:f,z:f,waist_radius:f,wavelength:f,index:f f
+laguerre_gauss_amplitude p:u,l:i,r:f,phi:f,z:f,waist_radius:f,wavelength:f,index:f Complex
+laguerre_gauss_intensity p:u,l:i,r:f,phi:f,z:f,waist_radius:f,wavelength:f,index:f f
+elliptical_gauss_amplitude x:f,y:f,z:f,waist_x:f,waist_y:f,z0_x:f,z0_y:f,wavelength:f,index:f Complex
 """
+# The mode functions have no measured form (docs/expansion/mode-amplitudes.md).
+NO_MEASURED = {
+    "hermite_gauss_amplitude",
+    "hermite_gauss_intensity",
+    "laguerre_gauss_amplitude",
+    "laguerre_gauss_intensity",
+    "elliptical_gauss_amplitude",
+}
 FUNCTIONS = {}
 PROTOTYPES = {}
 for line in TABLE.splitlines():
@@ -135,6 +148,8 @@ for line in TABLE.splitlines():
         inputs = [pair.split(":") for pair in parameters.split(",")]
         kinds = {
             "f": scalar,
+            "u": ct.c_uint32,
+            "i": ct.c_int32,
             "size": ct.c_size_t,
             **{n: ct.POINTER(STRUCTS[n, suffix]) for n in FIELDS},
         }
@@ -149,7 +164,7 @@ for line in TABLE.splitlines():
             + [ct.POINTER(Detail)],
         )
         if (
-            "size" not in parameters
+            "size" not in parameters and base not in NO_MEASURED
         ):  # system_matrix takes a batch and has no measured form
             PROTOTYPES[base + suffix + "_propagate"] = (
                 ct.c_int32,

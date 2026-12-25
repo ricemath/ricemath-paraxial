@@ -5,7 +5,7 @@ use core::panic::AssertUnwindSafe;
 
 use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyBytes, PyMemoryView, PyTuple};
+use pyo3::types::{PyBytes, PyDict, PyDictMethods, PyMemoryView, PyTuple};
 use ricemath_paraxial::{CardinalPoints, Complex, Error, Image, Ray, RayMatrix, SeidelSums, Waist};
 
 use crate::{PANIC, classes, detail_error, to_pyerr};
@@ -65,6 +65,18 @@ impl Input for f64 {
 impl Input for f32 {
     fn input(value: &Bound<'_, PyAny>) -> PyResult<Self> {
         value.extract::<f64>().map(f32::from_f64)
+    }
+}
+
+impl Input for u32 {
+    fn input(value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        value.extract::<u32>()
+    }
+}
+
+impl Input for i32 {
+    fn input(value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        value.extract::<i32>()
     }
 }
 
@@ -260,6 +272,125 @@ functions! {
     best_form_shape, best_form_shape_f32, seidel::best_form_shape, (lens_index, position);
 }
 
+/// The mode functions return `Complex` for an amplitude, as the ctypes layer does; the core
+/// functions return a pair.
+mod modes {
+    use ricemath_paraxial::{Complex, Error, Float, modes};
+
+    /// `hermite_gauss_amplitude` with a `Complex` result.
+    pub(super) fn hermite_gauss_amplitude<T: Float>(l: u32, m: u32, x: T, y: T, z: T, w: T, wl: T, n: T) -> Result<Complex<T>, Error> {
+        modes::hermite_gauss_amplitude(l, m, x, y, z, w, wl, n).map(|(re, im)| Complex { re, im })
+    }
+    /// `hermite_gauss_intensity`, as the core function.
+    pub(super) fn hermite_gauss_intensity<T: Float>(l: u32, m: u32, x: T, y: T, z: T, w: T, wl: T, n: T) -> Result<T, Error> {
+        modes::hermite_gauss_intensity(l, m, x, y, z, w, wl, n)
+    }
+    /// `laguerre_gauss_intensity`, as the core function.
+    pub(super) fn laguerre_gauss_intensity<T: Float>(p: u32, l: i32, r: T, phi: T, z: T, w: T, wl: T, n: T) -> Result<T, Error> {
+        modes::laguerre_gauss_intensity(p, l, r, phi, z, w, wl, n)
+    }
+    /// `laguerre_gauss_amplitude` with a `Complex` result.
+    pub(super) fn laguerre_gauss_amplitude<T: Float>(p: u32, l: i32, r: T, phi: T, z: T, w: T, wl: T, n: T) -> Result<Complex<T>, Error> {
+        modes::laguerre_gauss_amplitude(p, l, r, phi, z, w, wl, n).map(|(re, im)| Complex { re, im })
+    }
+    /// `elliptical_gauss_amplitude` with a `Complex` result.
+    pub(super) fn elliptical_gauss_amplitude<T: Float>(a: [T; 9]) -> Result<Complex<T>, Error> {
+        modes::elliptical_gauss_amplitude(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]).map(|(re, im)| Complex { re, im })
+    }
+}
+
+/// The f64 and f32 mode functions: `name, name_f32, local_function, (arguments)`.
+macro_rules! mode_functions {
+    ($($(#[$attr:meta])* $f64:ident, $f32:ident, $core:ident, ($($arg:ident),*);)*) => {
+        $(
+            mode_functions!(@one [$(#[$attr])*] $f64, f64, $core, ($($arg),*));
+            mode_functions!(@one [$(#[$attr])*] $f32, f32, $core, ($($arg),*));
+        )*
+        /// Add the mode functions to the module.
+        fn add_modes(module: &Bound<'_, PyModule>) -> PyResult<()> {
+            $(
+                module.add_function(wrap_pyfunction!($f64, module)?)?;
+                module.add_function(wrap_pyfunction!($f32, module)?)?;
+            )*
+            module.add_function(wrap_pyfunction!(elliptical_gauss_amplitude, module)?)?;
+            module.add_function(wrap_pyfunction!(elliptical_gauss_amplitude_f32, module)?)?;
+            Ok(())
+        }
+    };
+    (@one [$(#[$attr:meta])*] $name:ident, $t:ty, $core:ident, ($first:ident $(, $arg:ident)*)) => {
+        #[doc = concat!("Call ", stringify!($name), "; lengths share units; angles are radians.")]
+        #[pyfunction]
+        #[pyo3(signature = ($first $(, $arg)*))]
+        $(#[$attr])*
+        fn $name($first: &Bound<'_, PyAny> $(, $arg: &Bound<'_, PyAny>)*) -> PyResult<Py<PyAny>> {
+            let py = $first.py();
+            let $first = Input::input($first)?;
+            $(let $arg = Input::input($arg)?;)*
+            let result = run(py, move || modes::$core::<$t>($first $(, $arg)*));
+            finish(py, result, &[stringify!($first), $(stringify!($arg),)* "out"])
+        }
+    };
+}
+
+mode_functions! {
+    hermite_gauss_amplitude, hermite_gauss_amplitude_f32, hermite_gauss_amplitude, (l, m, x, y, z, waist_radius, wavelength, index);
+    hermite_gauss_intensity, hermite_gauss_intensity_f32, hermite_gauss_intensity, (l, m, x, y, z, waist_radius, wavelength, index);
+    laguerre_gauss_amplitude, laguerre_gauss_amplitude_f32, laguerre_gauss_amplitude, (p, l, r, phi, z, waist_radius, wavelength, index);
+    laguerre_gauss_intensity, laguerre_gauss_intensity_f32, laguerre_gauss_intensity, (p, l, r, phi, z, waist_radius, wavelength, index);
+}
+
+/// The names of the nine arguments of `elliptical_gauss_amplitude`.
+const ELLIPTICAL_NAMES: [&str; 9] = ["x", "y", "z", "waist_x", "waist_y", "z0_x", "z0_y", "wavelength", "index"];
+
+/// Bind the nine arguments of `elliptical_gauss_amplitude` by position or by name, as Python does.
+fn bind_elliptical<'py>(args: &Bound<'py, PyTuple>, kwargs: Option<&Bound<'py, PyDict>>) -> PyResult<Vec<Bound<'py, PyAny>>> {
+    let name = "elliptical_gauss_amplitude";
+    if args.len() > ELLIPTICAL_NAMES.len() {
+        return Err(PyTypeError::new_err(format!("{name}() takes {} positional arguments but {} were given", ELLIPTICAL_NAMES.len(), args.len())));
+    }
+    let mut bound = Vec::with_capacity(ELLIPTICAL_NAMES.len());
+    for (i, key) in ELLIPTICAL_NAMES.iter().enumerate() {
+        let named = match kwargs {
+            Some(k) => k.get_item(key)?,
+            None => None,
+        };
+        match (args.get_item(i).ok(), named) {
+            (Some(_), Some(_)) => return Err(PyTypeError::new_err(format!("{name}() got multiple values for argument '{key}'"))),
+            (Some(v), None) | (None, Some(v)) => bound.push(v),
+            (None, None) => return Err(PyTypeError::new_err(format!("{name}() missing required argument: '{key}'"))),
+        }
+    }
+    if let Some(k) = kwargs {
+        for key in k.keys() {
+            let key: String = key.extract()?;
+            if !ELLIPTICAL_NAMES.contains(&key.as_str()) {
+                return Err(PyTypeError::new_err(format!("{name}() got an unexpected keyword argument '{key}'")));
+            }
+        }
+    }
+    Ok(bound)
+}
+
+/// The f64 and f32 forms of `elliptical_gauss_amplitude`, which has nine arguments.
+macro_rules! elliptical_function {
+    ($name:ident, $t:ty) => {
+        #[doc = concat!("Call ", stringify!($name), "; lengths share units.")]
+        #[pyfunction]
+        #[pyo3(signature = (*args, **kwargs), text_signature = "(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)")]
+        fn $name(py: Python<'_>, args: &Bound<'_, PyTuple>, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Py<PyAny>> {
+            let bound = bind_elliptical(args, kwargs)?;
+            let list = bound.iter().map(Input::input).collect::<PyResult<Vec<$t>>>()?;
+            let values: [$t; 9] = list.try_into().map_err(|_| PyTypeError::new_err("nine numbers are needed"))?;
+            let result = run(py, move || modes::elliptical_gauss_amplitude::<$t>(values));
+            let mut names = ELLIPTICAL_NAMES.to_vec();
+            names.push("out");
+            finish(py, result, &names)
+        }
+    };
+}
+elliptical_function!(elliptical_gauss_amplitude, f64);
+elliptical_function!(elliptical_gauss_amplitude_f32, f32);
+
 /// The elements of `system_matrix`: a C-contiguous buffer of the float type (or of bytes), four
 /// values per matrix, through the buffer protocol; or else a sequence of ray matrices. The
 /// errors are the errors of `_functions.py` for the same input.
@@ -356,6 +487,7 @@ fn system_matrix_f32(py: Python<'_>, elements: &Bound<'_, PyAny>) -> PyResult<Py
 /// A Python error when a function or type cannot be added.
 pub(crate) fn add(module: &Bound<'_, PyModule>) -> PyResult<()> {
     add_table(module)?;
+    add_modes(module)?;
     module.add_function(wrap_pyfunction!(system_matrix, module)?)?;
     module.add_function(wrap_pyfunction!(system_matrix_f32, module)?)?;
     let classes = classes(module.py())?;

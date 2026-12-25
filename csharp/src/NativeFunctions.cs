@@ -396,4 +396,44 @@ internal static partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_paraxial_system_matrix_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int SystemMatrixF32(ReadOnlySpan<RayMatrixF32> elements, nuint elementsLen, out RayMatrixF32 result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_paraxial_hermite_gauss_amplitude")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int HermiteGaussAmplitude(uint l, uint m, double x, double y, double z, double waistRadius, double wavelength, double index, out Complex result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_paraxial_hermite_gauss_amplitude_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int HermiteGaussAmplitudeF32(uint l, uint m, float x, float y, float z, float waistRadius, float wavelength, float index, out ComplexF32 result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_paraxial_hermite_gauss_intensity")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int HermiteGaussIntensity(uint l, uint m, double x, double y, double z, double waistRadius, double wavelength, double index, out double result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_paraxial_hermite_gauss_intensity_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int HermiteGaussIntensityF32(uint l, uint m, float x, float y, float z, float waistRadius, float wavelength, float index, out float result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_paraxial_laguerre_gauss_amplitude")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int LaguerreGaussAmplitude(uint p, int l, double r, double phi, double z, double waistRadius, double wavelength, double index, out Complex result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_paraxial_laguerre_gauss_amplitude_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int LaguerreGaussAmplitudeF32(uint p, int l, float r, float phi, float z, float waistRadius, float wavelength, float index, out ComplexF32 result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_paraxial_laguerre_gauss_intensity")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int LaguerreGaussIntensity(uint p, int l, double r, double phi, double z, double waistRadius, double wavelength, double index, out double result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_paraxial_laguerre_gauss_intensity_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int LaguerreGaussIntensityF32(uint p, int l, float r, float phi, float z, float waistRadius, float wavelength, float index, out float result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_paraxial_elliptical_gauss_amplitude")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int EllipticalGaussAmplitude(double x, double y, double z, double waistX, double waistY, double z0X, double z0Y, double wavelength, double index, out Complex result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_paraxial_elliptical_gauss_amplitude_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int EllipticalGaussAmplitudeF32(float x, float y, float z, float waistX, float waistY, float z0X, float z0Y, float wavelength, float index, out ComplexF32 result, out ErrorDetail detail);
 }

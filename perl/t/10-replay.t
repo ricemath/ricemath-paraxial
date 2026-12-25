@@ -37,8 +37,7 @@ my $replay = Replay::run($path);
 is( $replay->{missing},
     [   sort qw(achromat_powers divergence_half_angle_m2
             gouy_phase_hermite_gauss gouy_phase_laguerre_gauss matrix_power rayleigh_range_m2
-            system_seidel hermite_gauss_amplitude hermite_gauss_intensity
-            laguerre_gauss_amplitude laguerre_gauss_intensity elliptical_gauss_amplitude)
+            system_seidel)
     ],
     'Exact missing public functions'
 );

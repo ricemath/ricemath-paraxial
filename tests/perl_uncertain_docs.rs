@@ -44,7 +44,8 @@ fn measured_section_states_the_rules() {
 fn wrapper_is_installed_for_double_precision() {
     let module = fs::read_to_string("perl/lib/Math/RiceMath/Paraxial.pm").expect("module");
     assert!(module.contains("Uncertain::wrap"));
-    assert!(module.contains("!$suffix && $row->[0] ne 'system_matrix'"));
+    let flat = module.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(flat.contains("!$suffix && $row->[0] ne 'system_matrix'"));
     let manifest = fs::read_to_string("perl/MANIFEST").expect("manifest");
     assert!(manifest.contains("lib/Math/RiceMath/Paraxial/Uncertain.pm"));
     assert!(manifest.contains("t/30-uncertain.t"));

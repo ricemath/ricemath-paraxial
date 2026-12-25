@@ -153,6 +153,11 @@ Not in this language: `matrix_power`, `rayleigh_range_m2`, `divergence_half_angl
 | [`stop_shift_seidel`](#stop_shift_seidel) | Seidel aberrations | Seidel sums |
 | [`thin_lens_seidel`](#thin_lens_seidel) | Seidel aberrations | Seidel sums |
 | [`best_form_shape`](#best_form_shape) | Seidel aberrations | number |
+| [`hermite_gauss_amplitude`](#hermite_gauss_amplitude) | Transverse modes | Complex |
+| [`hermite_gauss_intensity`](#hermite_gauss_intensity) | Transverse modes | number |
+| [`laguerre_gauss_amplitude`](#laguerre_gauss_amplitude) | Transverse modes | Complex |
+| [`laguerre_gauss_intensity`](#laguerre_gauss_intensity) | Transverse modes | number |
+| [`elliptical_gauss_amplitude`](#elliptical_gauss_amplitude) | Transverse modes | Complex |
 
 ### `propagation`
 
@@ -1835,6 +1840,223 @@ Printed result:
 ```
 
 **Method:** The shape that sets the spherical sum to its smallest value.
+
+### `hermite_gauss_amplitude`
+
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
+
+**Call:** `hermite_gauss_amplitude($l, $m, $x, $y, $z, $waist_radius, $wavelength, $index)`. It is in `Math::RiceMath::Paraxial`. Single precision: `hermite_gauss_amplitude_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | Integer | none | the order of the mode along x (the azimuthal order for Laguerre-Gauss). | A whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000). |
+| `m` | Integer | none | the order of the mode along y. | A whole number from 0 to 10000. |
+| `x` | Number | length | the position along x. | Finite. |
+| `y` | Number | length | the position along y. | Finite. |
+| `z` | Number | length | the position along the axis. | Finite. |
+| `waist_radius` | Number | length | the radius of the waist. | Finite and greater than 0. |
+| `wavelength` | Number | length | the wavelength in vacuum. | Finite and greater than 0. |
+| `index` | Number | none | the refractive index of the medium. | Finite and greater than 0. |
+
+**Result:** A hash reference of type Complex. Keys: `re`, `im`. The field; the total power is 1, so the unit is 1/length.
+
+**Errors:**
+
+- `InvalidInput`: it fails when an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Read `field` to see which input to correct.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Paraxial qw(hermite_gauss_amplitude);
+
+my $result = hermite_gauss_amplitude(0, 0, 0, 0, 0, 0.001, 9.9999999999999995e-07, 1);
+printf "re: %.17g\n", $result->{re};
+printf "im: %.17g\n", $result->{im};
+```
+
+Printed result:
+
+```text
+re: 797.88456080286528
+im: 0
+```
+
+**Method:** A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+### `hermite_gauss_intensity`
+
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
+
+**Call:** `hermite_gauss_intensity($l, $m, $x, $y, $z, $waist_radius, $wavelength, $index)`. It is in `Math::RiceMath::Paraxial`. Single precision: `hermite_gauss_intensity_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `l` | Integer | none | the order of the mode along x (the azimuthal order for Laguerre-Gauss). | A whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000). |
+| `m` | Integer | none | the order of the mode along y. | A whole number from 0 to 10000. |
+| `x` | Number | length | the position along x. | Finite. |
+| `y` | Number | length | the position along y. | Finite. |
+| `z` | Number | length | the position along the axis. | Finite. |
+| `waist_radius` | Number | length | the radius of the waist. | Finite and greater than 0. |
+| `wavelength` | Number | length | the wavelength in vacuum. | Finite and greater than 0. |
+| `index` | Number | none | the refractive index of the medium. | Finite and greater than 0. |
+
+**Result:** A number. The intensity, in 1/length squared.
+
+**Errors:**
+
+- `InvalidInput`: it fails when an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Read `field` to see which input to correct.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Paraxial qw(hermite_gauss_intensity);
+
+my $result = hermite_gauss_intensity(0, 0, 0, 0, 0, 0.001, 9.9999999999999995e-07, 1);
+printf "%.17g\n", $result;
+```
+
+Printed result:
+
+```text
+636619.77236758126
+```
+
+**Method:** A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+### `laguerre_gauss_amplitude`
+
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
+
+**Call:** `laguerre_gauss_amplitude($p, $l, $r, $phi, $z, $waist_radius, $wavelength, $index)`. It is in `Math::RiceMath::Paraxial`. Single precision: `laguerre_gauss_amplitude_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | Integer | none | the radial order of the mode. | A whole number from 0 to 10000. |
+| `l` | Integer | none | the order of the mode along x (the azimuthal order for Laguerre-Gauss). | A whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000). |
+| `r` | Number | length | the distance from the axis. | Finite and not less than 0. |
+| `phi` | Number | radian | the angle around the axis. | Finite. |
+| `z` | Number | length | the position along the axis. | Finite. |
+| `waist_radius` | Number | length | the radius of the waist. | Finite and greater than 0. |
+| `wavelength` | Number | length | the wavelength in vacuum. | Finite and greater than 0. |
+| `index` | Number | none | the refractive index of the medium. | Finite and greater than 0. |
+
+**Result:** A hash reference of type Complex. Keys: `re`, `im`. The field; the total power is 1, so the unit is 1/length.
+
+**Errors:**
+
+- `InvalidInput`: it fails when an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Read `field` to see which input to correct.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Paraxial qw(laguerre_gauss_amplitude);
+
+my $result = laguerre_gauss_amplitude(0, 0, 0, 0, 0, 0.001, 9.9999999999999995e-07, 1);
+printf "re: %.17g\n", $result->{re};
+printf "im: %.17g\n", $result->{im};
+```
+
+Printed result:
+
+```text
+re: 797.88456080286539
+im: 0
+```
+
+**Method:** A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+### `laguerre_gauss_intensity`
+
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
+
+**Call:** `laguerre_gauss_intensity($p, $l, $r, $phi, $z, $waist_radius, $wavelength, $index)`. It is in `Math::RiceMath::Paraxial`. Single precision: `laguerre_gauss_intensity_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | Integer | none | the radial order of the mode. | A whole number from 0 to 10000. |
+| `l` | Integer | none | the order of the mode along x (the azimuthal order for Laguerre-Gauss). | A whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000). |
+| `r` | Number | length | the distance from the axis. | Finite and not less than 0. |
+| `phi` | Number | radian | the angle around the axis. | Finite. |
+| `z` | Number | length | the position along the axis. | Finite. |
+| `waist_radius` | Number | length | the radius of the waist. | Finite and greater than 0. |
+| `wavelength` | Number | length | the wavelength in vacuum. | Finite and greater than 0. |
+| `index` | Number | none | the refractive index of the medium. | Finite and greater than 0. |
+
+**Result:** A number. The intensity, in 1/length squared.
+
+**Errors:**
+
+- `InvalidInput`: it fails when an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Read `field` to see which input to correct.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Paraxial qw(laguerre_gauss_intensity);
+
+my $result = laguerre_gauss_intensity(0, 0, 0, 0, 0, 0.001, 9.9999999999999995e-07, 1);
+printf "%.17g\n", $result;
+```
+
+Printed result:
+
+```text
+636619.77236758138
+```
+
+**Method:** A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+### `elliptical_gauss_amplitude`
+
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
+
+**Call:** `elliptical_gauss_amplitude($x, $y, $z, $waist_x, $waist_y, $z0_x, $z0_y, $wavelength, $index)`. It is in `Math::RiceMath::Paraxial`. Single precision: `elliptical_gauss_amplitude_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | Number | length | the position along x. | Finite. |
+| `y` | Number | length | the position along y. | Finite. |
+| `z` | Number | length | the position along the axis. | Finite. |
+| `waist_x` | Number | length | the waist radius along x. | Finite and greater than 0. |
+| `waist_y` | Number | length | the waist radius along y. | Finite and greater than 0. |
+| `z0_x` | Number | length | the position of the waist along x. | Finite. |
+| `z0_y` | Number | length | the position of the waist along y. | Finite. |
+| `wavelength` | Number | length | the wavelength in vacuum. | Finite and greater than 0. |
+| `index` | Number | none | the refractive index of the medium. | Finite and greater than 0. |
+
+**Result:** A hash reference of type Complex. Keys: `re`, `im`. The field; the total power is 1, so the unit is 1/length.
+
+**Errors:**
+
+- `InvalidInput`: it fails when an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Read `field` to see which input to correct.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Paraxial qw(elliptical_gauss_amplitude);
+
+my $result = elliptical_gauss_amplitude(0.001, 0.001, 1, 0.001, 0.002, 0, 0, 9.9999999999999995e-07, 1);
+printf "re: %.17g\n", $result->{re};
+printf "im: %.17g\n", $result->{im};
+```
+
+Printed result:
+
+```text
+re: 171.85132076718781
+im: -19.851367815714212
+```
+
+**Method:** A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
 
 ## Errors
 

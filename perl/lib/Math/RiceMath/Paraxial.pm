@@ -100,7 +100,9 @@ for my $row (@Math::RiceMath::Paraxial::FFI::TABLE) {
 
         # Double precision accepts measured records; a list of matrices and binary32 stay plain.
         $plain = Math::RiceMath::Paraxial::Uncertain::wrap( $row->[0], $row, $plain )
-            if !$suffix && $row->[0] ne 'system_matrix';
+            if !$suffix
+            && $row->[0] ne 'system_matrix'
+            && !$Math::RiceMath::Paraxial::FFI::NO_MEASURED{ $row->[0] };
         *{ qualify_to_ref( $name, __PACKAGE__ ) } = $plain;
         push @EXPORT_OK, $name;
     }
@@ -2485,6 +2487,318 @@ Example:
     printf "%.17g\n", $result;
 
 See L</best_form_shape> for the full input table.
+
+=head2 hermite_gauss_amplitude
+
+Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. Use it to add modes or to compare a mode with a measured beam.
+
+Call: C<< hermite_gauss_amplitude($l, $m, $x, $y, $z, $waist_radius, $wavelength, $index) >>. Single precision: C<hermite_gauss_amplitude_f32> with the same arguments.
+
+Inputs:
+
+C<l>: Type: Integer. Unit: none. the order of the mode along x (the azimuthal order for Laguerre-Gauss). Limits: A whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000).
+
+C<m>: Type: Integer. Unit: none. the order of the mode along y. Limits: A whole number from 0 to 10000.
+
+C<x>: Type: Number. Unit: length. the position along x. Limits: Finite.
+
+C<y>: Type: Number. Unit: length. the position along y. Limits: Finite.
+
+C<z>: Type: Number. Unit: length. the position along the axis. Limits: Finite.
+
+C<waist_radius>: Type: Number. Unit: length. the radius of the waist. Limits: Finite and greater than 0.
+
+C<wavelength>: Type: Number. Unit: length. the wavelength in vacuum. Limits: Finite and greater than 0.
+
+C<index>: Type: Number. Unit: none. the refractive index of the medium. Limits: Finite and greater than 0.
+
+Result: A hash reference of type Complex. Keys: C<re>, C<im>. The field; the total power is 1, so the unit is 1/length.
+
+Errors:
+
+C<InvalidInput>: it fails when an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Read C<field> to see which input to correct.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(hermite_gauss_amplitude);
+
+    my $result = hermite_gauss_amplitude(0, 0, 0, 0, 0, 0.001, 9.9999999999999995e-07, 1);
+    printf "re: %.17g\n", $result->{re};
+    printf "im: %.17g\n", $result->{im};
+
+Printed result:
+
+    re: 797.88456080286528
+    im: 0
+
+Method: A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+=head2 hermite_gauss_amplitude_f32
+
+This is the single precision twin of C<hermite_gauss_amplitude>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<hermite_gauss_amplitude>.
+
+Call: C<< hermite_gauss_amplitude_f32($l, $m, $x, $y, $z, $waist_radius, $wavelength, $index) >>.
+
+Result: A hash reference of type Complex. Keys: C<re>, C<im>. The field; the total power is 1, so the unit is 1/length.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(hermite_gauss_amplitude_f32);
+
+    my $result = hermite_gauss_amplitude_f32(0, 0, 0, 0, 0, 0.001, 9.9999999999999995e-07, 1);
+    printf "re: %.17g\n", $result->{re};
+    printf "im: %.17g\n", $result->{im};
+
+See L</hermite_gauss_amplitude> for the full input table.
+
+=head2 hermite_gauss_intensity
+
+Gives the intensity of a Hermite-Gauss beam at one point. Use it to plot the pattern of a mode.
+
+Call: C<< hermite_gauss_intensity($l, $m, $x, $y, $z, $waist_radius, $wavelength, $index) >>. Single precision: C<hermite_gauss_intensity_f32> with the same arguments.
+
+Inputs:
+
+C<l>: Type: Integer. Unit: none. the order of the mode along x (the azimuthal order for Laguerre-Gauss). Limits: A whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000).
+
+C<m>: Type: Integer. Unit: none. the order of the mode along y. Limits: A whole number from 0 to 10000.
+
+C<x>: Type: Number. Unit: length. the position along x. Limits: Finite.
+
+C<y>: Type: Number. Unit: length. the position along y. Limits: Finite.
+
+C<z>: Type: Number. Unit: length. the position along the axis. Limits: Finite.
+
+C<waist_radius>: Type: Number. Unit: length. the radius of the waist. Limits: Finite and greater than 0.
+
+C<wavelength>: Type: Number. Unit: length. the wavelength in vacuum. Limits: Finite and greater than 0.
+
+C<index>: Type: Number. Unit: none. the refractive index of the medium. Limits: Finite and greater than 0.
+
+Result: A number. The intensity, in 1/length squared.
+
+Errors:
+
+C<InvalidInput>: it fails when an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Read C<field> to see which input to correct.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(hermite_gauss_intensity);
+
+    my $result = hermite_gauss_intensity(0, 0, 0, 0, 0, 0.001, 9.9999999999999995e-07, 1);
+    printf "%.17g\n", $result;
+
+Printed result:
+
+    636619.77236758126
+
+Method: A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+=head2 hermite_gauss_intensity_f32
+
+This is the single precision twin of C<hermite_gauss_intensity>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<hermite_gauss_intensity>.
+
+Call: C<< hermite_gauss_intensity_f32($l, $m, $x, $y, $z, $waist_radius, $wavelength, $index) >>.
+
+Result: A number. The intensity, in 1/length squared.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(hermite_gauss_intensity_f32);
+
+    my $result = hermite_gauss_intensity_f32(0, 0, 0, 0, 0, 0.001, 9.9999999999999995e-07, 1);
+    printf "%.17g\n", $result;
+
+See L</hermite_gauss_intensity> for the full input table.
+
+=head2 laguerre_gauss_amplitude
+
+Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. Use it for beams with a ring pattern or a twisting phase.
+
+Call: C<< laguerre_gauss_amplitude($p, $l, $r, $phi, $z, $waist_radius, $wavelength, $index) >>. Single precision: C<laguerre_gauss_amplitude_f32> with the same arguments.
+
+Inputs:
+
+C<p>: Type: Integer. Unit: none. the radial order of the mode. Limits: A whole number from 0 to 10000.
+
+C<l>: Type: Integer. Unit: none. the order of the mode along x (the azimuthal order for Laguerre-Gauss). Limits: A whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000).
+
+C<r>: Type: Number. Unit: length. the distance from the axis. Limits: Finite and not less than 0.
+
+C<phi>: Type: Number. Unit: radian. the angle around the axis. Limits: Finite.
+
+C<z>: Type: Number. Unit: length. the position along the axis. Limits: Finite.
+
+C<waist_radius>: Type: Number. Unit: length. the radius of the waist. Limits: Finite and greater than 0.
+
+C<wavelength>: Type: Number. Unit: length. the wavelength in vacuum. Limits: Finite and greater than 0.
+
+C<index>: Type: Number. Unit: none. the refractive index of the medium. Limits: Finite and greater than 0.
+
+Result: A hash reference of type Complex. Keys: C<re>, C<im>. The field; the total power is 1, so the unit is 1/length.
+
+Errors:
+
+C<InvalidInput>: it fails when an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Read C<field> to see which input to correct.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(laguerre_gauss_amplitude);
+
+    my $result = laguerre_gauss_amplitude(0, 0, 0, 0, 0, 0.001, 9.9999999999999995e-07, 1);
+    printf "re: %.17g\n", $result->{re};
+    printf "im: %.17g\n", $result->{im};
+
+Printed result:
+
+    re: 797.88456080286539
+    im: 0
+
+Method: A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+=head2 laguerre_gauss_amplitude_f32
+
+This is the single precision twin of C<laguerre_gauss_amplitude>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<laguerre_gauss_amplitude>.
+
+Call: C<< laguerre_gauss_amplitude_f32($p, $l, $r, $phi, $z, $waist_radius, $wavelength, $index) >>.
+
+Result: A hash reference of type Complex. Keys: C<re>, C<im>. The field; the total power is 1, so the unit is 1/length.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(laguerre_gauss_amplitude_f32);
+
+    my $result = laguerre_gauss_amplitude_f32(0, 0, 0, 0, 0, 0.001, 9.9999999999999995e-07, 1);
+    printf "re: %.17g\n", $result->{re};
+    printf "im: %.17g\n", $result->{im};
+
+See L</laguerre_gauss_amplitude> for the full input table.
+
+=head2 laguerre_gauss_intensity
+
+Gives the intensity of a Laguerre-Gauss beam at one point. Use it to plot the rings of a mode.
+
+Call: C<< laguerre_gauss_intensity($p, $l, $r, $phi, $z, $waist_radius, $wavelength, $index) >>. Single precision: C<laguerre_gauss_intensity_f32> with the same arguments.
+
+Inputs:
+
+C<p>: Type: Integer. Unit: none. the radial order of the mode. Limits: A whole number from 0 to 10000.
+
+C<l>: Type: Integer. Unit: none. the order of the mode along x (the azimuthal order for Laguerre-Gauss). Limits: A whole number from 0 to 10000 (for Laguerre-Gauss, from -10000 to 10000).
+
+C<r>: Type: Number. Unit: length. the distance from the axis. Limits: Finite and not less than 0.
+
+C<phi>: Type: Number. Unit: radian. the angle around the axis. Limits: Finite.
+
+C<z>: Type: Number. Unit: length. the position along the axis. Limits: Finite.
+
+C<waist_radius>: Type: Number. Unit: length. the radius of the waist. Limits: Finite and greater than 0.
+
+C<wavelength>: Type: Number. Unit: length. the wavelength in vacuum. Limits: Finite and greater than 0.
+
+C<index>: Type: Number. Unit: none. the refractive index of the medium. Limits: Finite and greater than 0.
+
+Result: A number. The intensity, in 1/length squared.
+
+Errors:
+
+C<InvalidInput>: it fails when an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Read C<field> to see which input to correct.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(laguerre_gauss_intensity);
+
+    my $result = laguerre_gauss_intensity(0, 0, 0, 0, 0, 0.001, 9.9999999999999995e-07, 1);
+    printf "%.17g\n", $result;
+
+Printed result:
+
+    636619.77236758138
+
+Method: A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+=head2 laguerre_gauss_intensity_f32
+
+This is the single precision twin of C<laguerre_gauss_intensity>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<laguerre_gauss_intensity>.
+
+Call: C<< laguerre_gauss_intensity_f32($p, $l, $r, $phi, $z, $waist_radius, $wavelength, $index) >>.
+
+Result: A number. The intensity, in 1/length squared.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(laguerre_gauss_intensity_f32);
+
+    my $result = laguerre_gauss_intensity_f32(0, 0, 0, 0, 0, 0.001, 9.9999999999999995e-07, 1);
+    printf "%.17g\n", $result;
+
+See L</laguerre_gauss_intensity> for the full input table.
+
+=head2 elliptical_gauss_amplitude
+
+Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. Use it when the two axes have different waists or waist positions.
+
+Call: C<< elliptical_gauss_amplitude($x, $y, $z, $waist_x, $waist_y, $z0_x, $z0_y, $wavelength, $index) >>. Single precision: C<elliptical_gauss_amplitude_f32> with the same arguments.
+
+Inputs:
+
+C<x>: Type: Number. Unit: length. the position along x. Limits: Finite.
+
+C<y>: Type: Number. Unit: length. the position along y. Limits: Finite.
+
+C<z>: Type: Number. Unit: length. the position along the axis. Limits: Finite.
+
+C<waist_x>: Type: Number. Unit: length. the waist radius along x. Limits: Finite and greater than 0.
+
+C<waist_y>: Type: Number. Unit: length. the waist radius along y. Limits: Finite and greater than 0.
+
+C<z0_x>: Type: Number. Unit: length. the position of the waist along x. Limits: Finite.
+
+C<z0_y>: Type: Number. Unit: length. the position of the waist along y. Limits: Finite.
+
+C<wavelength>: Type: Number. Unit: length. the wavelength in vacuum. Limits: Finite and greater than 0.
+
+C<index>: Type: Number. Unit: none. the refractive index of the medium. Limits: Finite and greater than 0.
+
+Result: A hash reference of type Complex. Keys: C<re>, C<im>. The field; the total power is 1, so the unit is 1/length.
+
+Errors:
+
+C<InvalidInput>: it fails when an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite. Read C<field> to see which input to correct.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(elliptical_gauss_amplitude);
+
+    my $result = elliptical_gauss_amplitude(0.001, 0.001, 1, 0.001, 0.002, 0, 0, 9.9999999999999995e-07, 1);
+    printf "re: %.17g\n", $result->{re};
+    printf "im: %.17g\n", $result->{im};
+
+Printed result:
+
+    re: 171.85132076718781
+    im: -19.851367815714212
+
+Method: A closed form with a stable recurrence in the order. The phase uses the Gouy phase and the curvature of the wavefront.
+
+=head2 elliptical_gauss_amplitude_f32
+
+This is the single precision twin of C<elliptical_gauss_amplitude>. It converts the inputs to binary32. The return type, inputs, limits and errors are the same as for C<elliptical_gauss_amplitude>.
+
+Call: C<< elliptical_gauss_amplitude_f32($x, $y, $z, $waist_x, $waist_y, $z0_x, $z0_y, $wavelength, $index) >>.
+
+Result: A hash reference of type Complex. Keys: C<re>, C<im>. The field; the total power is 1, so the unit is 1/length.
+
+Example:
+
+    use Math::RiceMath::Paraxial qw(elliptical_gauss_amplitude_f32);
+
+    my $result = elliptical_gauss_amplitude_f32(0.001, 0.001, 1, 0.001, 0.002, 0, 0, 9.9999999999999995e-07, 1);
+    printf "re: %.17g\n", $result->{re};
+    printf "im: %.17g\n", $result->{im};
+
+See L</elliptical_gauss_amplitude> for the full input table.
+
 
 =head1 ERRORS
 

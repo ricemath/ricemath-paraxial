@@ -81,7 +81,16 @@ round_trip_gouy m:ray_matrix f
 mirror_spot_radii length:f,curvature_1:f,curvature_2:f,wavelength:f f,f
 mode_matching_distances waist_in:f,waist_out:f,focal_length:f,wavelength:f,index:f f,f
 system_matrix elements:ray_matrix,elements_len:size ray_matrix
+hermite_gauss_amplitude l:u,m:u,x:f,y:f,z:f,waist_radius:f,wavelength:f,index:f complex
+hermite_gauss_intensity l:u,m:u,x:f,y:f,z:f,waist_radius:f,wavelength:f,index:f f
+laguerre_gauss_amplitude p:u,l:i,r:f,phi:f,z:f,waist_radius:f,wavelength:f,index:f complex
+laguerre_gauss_intensity p:u,l:i,r:f,phi:f,z:f,waist_radius:f,wavelength:f,index:f f
+elliptical_gauss_amplitude x:f,y:f,z:f,waist_x:f,waist_y:f,z0_x:f,z0_y:f,wavelength:f,index:f complex
 TABLE
+
+# The mode functions have no measured form (docs/expansion/mode-amplitudes.md).
+our %NO_MEASURED = map { $_ => 1 } qw(hermite_gauss_amplitude hermite_gauss_intensity
+    laguerre_gauss_amplitude laguerre_gauss_intensity elliptical_gauss_amplitude);
 my $ffi = FFI::Platypus->new( api => 2 );
 
 sub library {
@@ -95,6 +104,8 @@ sub kind_type {
     my ( $kind, $suffix, $scalar ) = @_;
     return
           $kind eq 'f'    ? $scalar
+        : $kind eq 'u'    ? 'uint32'
+        : $kind eq 'i'    ? 'sint32'
         : $kind eq 'size' ? 'size_t'
         :                   "record(Math::RiceMath::Paraxial::FFI::$kind$suffix)*";
 }
