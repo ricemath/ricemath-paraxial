@@ -1,3 +1,4 @@
+with Ricemath_Paraxial.Dual;
 package body Ricemath_Paraxial.Lens
   with SPARK_Mode => Off
 is
@@ -326,4 +327,140 @@ is
                Note));
       end;
    end Achromat_Powers;
+
+   package D5 is new Ricemath_Paraxial.Dual (Real, Types, 5);
+   Lens_Names : constant String :=
+     "curvature_1,curvature_2,thickness,lens_index,medium_index";
+
+   --  P1, P2 and the power P of a thick lens, with their gradients.
+   type Lens_Terms is record
+      P1, P2, P, N, N0, T : D5.D;
+   end record;
+   function Terms_Of
+     (X : U.Measured_Array) return Lens_Terms;
+   function Terms_Of (X : U.Measured_Array) return Lens_Terms is
+      use D5;
+      C1 : constant D5.D := Input (X (X'First).Value, 1);
+      C2 : constant D5.D := Input (X (X'First + 1).Value, 2);
+      T  : constant D5.D := Input (X (X'First + 2).Value, 3);
+      N  : constant D5.D := Input (X (X'First + 3).Value, 4);
+      N0 : constant D5.D := Input (X (X'First + 4).Value, 5);
+      P1 : constant D5.D := (N - N0) * C1;
+      P2 : constant D5.D := (N0 - N) * C2;
+   begin
+      return (P1, P2, (P1 + P2) - (T * P1) * P2 / N, N, N0, T);
+   end Terms_Of;
+
+   function Thick_Lens_Matrix
+     (Curvature_1, Curvature_2, Thickness, Lens_Index, Medium_Index :
+        U.Measured;
+      Corr : U.Correlation := U.No_Correlation) return U.Matrix_Output
+   is
+      use D5;
+      In_5 : constant U.Measured_Array :=
+        [Curvature_1, Curvature_2, Thickness, Lens_Index, Medium_Index];
+      R    : Matrix_Results.Result;
+   begin
+      U.Check_Inputs (In_5, Lens_Names, Corr);
+      R :=
+        Thick_Lens_Matrix
+          (Curvature_1.Value,
+           Curvature_2.Value,
+           Thickness.Value,
+           Lens_Index.Value,
+           Medium_Index.Value);
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      declare
+         L   : constant Lens_Terms := Terms_Of (In_5);
+         One_D : constant D5.D := Constant_Of (One);
+         A   : constant D5.D := One_D - L.T * L.P1 / L.N;
+         B   : constant D5.D := L.T * L.N0 / L.N;
+         C   : constant D5.D := -L.P / L.N0;
+         Dd  : constant D5.D := One_D - L.T * L.P2 / L.N;
+      begin
+         return
+           U.Make_Matrix
+             (R.Value,
+              U.Real_Array (A.G),
+              U.Real_Array (B.G),
+              U.Real_Array (C.G),
+              U.Real_Array (Dd.G),
+              In_5,
+              Corr,
+              U.Limit_Note (In_5, Lens_Names, "nnppp"));
+      end;
+   end Thick_Lens_Matrix;
+
+   function Thick_Lens_Focal_Length
+     (Curvature_1, Curvature_2, Thickness, Lens_Index, Medium_Index :
+        U.Measured;
+      Corr : U.Correlation := U.No_Correlation) return U.Output
+   is
+      use D5;
+      In_5 : constant U.Measured_Array :=
+        [Curvature_1, Curvature_2, Thickness, Lens_Index, Medium_Index];
+      R    : Scalar_Results.Result;
+   begin
+      U.Check_Inputs (In_5, Lens_Names, Corr);
+      R :=
+        Thick_Lens_Focal_Length
+          (Curvature_1.Value,
+           Curvature_2.Value,
+           Thickness.Value,
+           Lens_Index.Value,
+           Medium_Index.Value);
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      declare
+         L : constant Lens_Terms := Terms_Of (In_5);
+         F : constant D5.D := L.N0 / L.P;
+      begin
+         U.Check_Pole
+           ((L.P.V, U.Make (L.P.V, U.Real_Array (L.P.G), In_5, Corr,
+                            (others => <>)).Std_Dev),
+            "power");
+         return
+           U.Field
+             (R.Value,
+              U.Real_Array (F.G),
+              In_5,
+              Corr,
+              U.Limit_Note (In_5, Lens_Names, "nnppp"));
+      end;
+   end Thick_Lens_Focal_Length;
+
+   function Thin_Lens_Image
+     (Focal_Length, Object_Distance : U.Measured;
+      Corr                          : U.Correlation := U.No_Correlation)
+      return Image_Output
+   is
+      In_2 : constant U.Measured_Array := [Focal_Length, Object_Distance];
+      R    : Image_Results.Result;
+   begin
+      U.Check_Inputs (In_2, "focal_length,object_distance", Corr);
+      R := Thin_Lens_Image (Focal_Length.Value, Object_Distance.Value);
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      U.Check_Pole
+        (U.Difference (In_2, Corr, 2, 1), "object_distance - focal_length");
+      declare
+         F  : constant Real := Focal_Length.Value;
+         S  : constant Real := Object_Distance.Value;
+         Q  : constant Real := (S - F) * (S - F);
+         DO_ : constant U.Output :=
+           U.Field
+             (R.Value.Distance, [S * S / Q, -F * F / Q], In_2, Corr,
+              (others => <>));
+         MO : constant U.Output :=
+           U.Field
+             (R.Value.Magnification, [-S / Q, F / Q], In_2, Corr,
+              (others => <>));
+      begin
+         return (2, DO_, MO);
+      end;
+   end Thin_Lens_Image;
 end Ricemath_Paraxial.Lens;

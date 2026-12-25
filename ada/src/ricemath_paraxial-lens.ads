@@ -79,4 +79,24 @@ package Ricemath_Paraxial.Lens with SPARK_Mode => Off is
      (Focal_Length, Partial_1, Abbe_1, Partial_2, Abbe_2 : U.Measured;
       Corr                                               : U.Correlation :=
         U.No_Correlation) return U.Output;
+   type Image_Output (Count : Natural) is record
+      Distance, Magnification : U.Output (Count);
+   end record;
+   --  Inputs: curvature_1, curvature_2, thickness, lens_index, medium_index.
+   --  Near_limit names thickness or an index within 2 std_dev of 0. The call
+   --  raises within 2 std_dev of zero power.
+   function Thick_Lens_Matrix
+     (Curvature_1, Curvature_2, Thickness, Lens_Index, Medium_Index :
+        U.Measured;
+      Corr : U.Correlation := U.No_Correlation) return U.Matrix_Output;
+   function Thick_Lens_Focal_Length
+     (Curvature_1, Curvature_2, Thickness, Lens_Index, Medium_Index :
+        U.Measured;
+      Corr : U.Correlation := U.No_Correlation) return U.Output;
+   --  Inputs: focal_length, object_distance. The call raises within 2 std_dev
+   --  of the pole object_distance = focal_length.
+   function Thin_Lens_Image
+     (Focal_Length, Object_Distance : U.Measured;
+      Corr                          : U.Correlation := U.No_Correlation)
+      return Image_Output;
 end Ricemath_Paraxial.Lens;
