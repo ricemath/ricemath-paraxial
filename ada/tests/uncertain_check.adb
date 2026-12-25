@@ -6,6 +6,7 @@ with Interfaces;
 with Fixture_Tables;        use Fixture_Tables;
 with Ricemath_Paraxial;     use Ricemath_Paraxial;
 with Ricemath_Paraxial.Gaussian;
+with Ricemath_Paraxial.Lens;
 with Ricemath_Paraxial.Matrix;
 
 --  Standalone checks of the uncertain Ada calls (no AUnit needed).
@@ -36,6 +37,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       package U renames M.U;
       use U;
       package GA is new Ricemath_Paraxial.Gaussian (Real, T);
+      package LE is new Ricemath_Paraxial.Lens (Real, T);
       Tolerance : constant Real := 1000.0 * Epsilon;
 
       function Close (A, B : Real) return Boolean
@@ -175,6 +177,19 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                         Got (I) := Tmp (I);
                      end loop;
                   end;
+               elsif F = "rayleigh_range" then
+                  Got (1 .. 3) :=
+                    GA.Rayleigh_Range
+                      (GA.U.Measured'(Mm (1).Value, Mm (1).Std_Dev),
+                       GA.U.Measured'(Mm (2).Value, Mm (2).Std_Dev),
+                       GA.U.Measured'(Mm (3).Value, Mm (3).Std_Dev))
+                      .Gradient;
+               elsif F = "wavefront_curvature" then
+                  Got (1 .. 2) :=
+                    GA.Wavefront_Curvature
+                      (GA.U.Measured'(Mm (1).Value, Mm (1).Std_Dev),
+                       GA.U.Measured'(Mm (2).Value, Mm (2).Std_Dev))
+                      .Gradient;
                else
                   Seen := False;
                end if;
@@ -189,8 +204,80 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                end if;
             end;
          end loop;
-         Expect (Count = 14, "reference rows replayed:" & Count'Image);
+         Expect (Count = 18, "reference rows replayed:" & Count'Image);
       end Reference;
+
+      --  Scenario 'Value bits equal the plain call' and the gradient of the
+      --  lens forms against a central difference of the plain call.
+      procedure Lens_Forms;
+      procedure Lens_Forms is
+         function Pl (R : LE.Scalar_Results.Result) return Real
+         is (R.Value);
+         function Mz (V : Real) return LE.U.Measured
+         is ((V, 0.01 * abs V));
+         Abbe : constant LE.U.Output :=
+           LE.Abbe_Number (Mz (1.5168), Mz (1.5224), Mz (1.5143));
+         Part : constant LE.U.Output :=
+           LE.Partial_Dispersion
+             (Mz (1.52), Mz (1.51), Mz (1.5224), Mz (1.5143));
+         Axi  : constant LE.U.Output := LE.Axial_Colour (Mz (0.1), Mz (64.0));
+         Sec  : constant LE.U.Output :=
+           LE.Secondary_Spectrum
+             (Mz (0.1), Mz (0.55), Mz (64.0), Mz (0.57), Mz (36.0));
+         H    : constant Real := 1.0E-4;
+         Near : constant LE.U.Output :=
+           LE.Axial_Colour ((0.1, 0.01), (64.0, 0.0));
+         R    : LE.U.Correlation (1 .. 3, 1 .. 3) :=
+           [others => [others => 0.0]];
+         Cor  : LE.U.Output (3);
+         Ind  : constant LE.U.Output :=
+           LE.Abbe_Number
+             ((1.5168, 0.001), (1.5224, 0.001), (1.5143, 0.001));
+      begin
+         Expect
+           (Abbe.Nominal = Pl (LE.Abbe_Number (1.5168, 1.5224, 1.5143)),
+            "abbe bits");
+         Expect
+           (Part.Nominal
+            = Pl (LE.Partial_Dispersion (1.52, 1.51, 1.5224, 1.5143)),
+            "partial bits");
+         Expect (Axi.Nominal = Pl (LE.Axial_Colour (0.1, 64.0)), "axial bits");
+         Expect
+           (Sec.Nominal
+            = Pl (LE.Secondary_Spectrum (0.1, 0.55, 64.0, 0.57, 36.0)),
+            "secondary bits");
+         Expect
+           (abs
+              (Abbe.Gradient (2)
+               - (Pl (LE.Abbe_Number (1.5168, 1.5224 + H, 1.5143))
+                  - Pl (LE.Abbe_Number (1.5168, 1.5224 - H, 1.5143)))
+                 / (2.0 * H))
+            <= 1.0E-3 * abs Abbe.Gradient (2),
+            "abbe gradient");
+         Expect
+           (abs
+              (Sec.Gradient (3)
+               - (Pl
+                    (LE.Secondary_Spectrum (0.1, 0.55, 64.0 + 0.01, 0.57, 36.0))
+                  - Pl
+                      (LE.Secondary_Spectrum
+                         (0.1, 0.55, 64.0 - 0.01, 0.57, 36.0)))
+                 / 0.02)
+            <= 1.0E-3 * abs Sec.Gradient (3),
+            "secondary gradient");
+         Expect (Part.Gradient'Length = 4, "partial gradient size");
+         Expect (Near.Note.Kind = LE.U.Clear, "axial colour has no limit");
+         --  Correlation 1 between index_f and index_c cancels the pole noise.
+         for I in 1 .. 3 loop
+            R (I, I) := 1.0;
+         end loop;
+         R (2, 3) := 1.0;
+         R (3, 2) := 1.0;
+         Cor :=
+           LE.Abbe_Number
+             ((1.5168, 0.001), (1.5224, 0.001), (1.5143, 0.001), R);
+         Expect (Cor.Std_Dev /= Ind.Std_Dev, "correlation changes variance");
+      end Lens_Forms;
 
       --  Scenario 'Exact and correlated inputs'.
       procedure Exact_And_Correlated;
@@ -404,6 +491,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
    begin
       Plain_Literals;
       Reference;
+      Lens_Forms;
       Exact_And_Correlated;
       Near_Limit;
       Errors;
