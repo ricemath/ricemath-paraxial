@@ -44,12 +44,13 @@ package Ricemath_Paraxial.Cardinal with SPARK_Mode => Off is
    --  The value is the plain result, bit for bit. A near_limit note names an
    --  index within 2 std_dev of 0.
    function Cardinal_Points
-     (M                    : U.Measured_Matrix;
-      Index_In, Index_Out  : U.Measured;
-      Corr                 : U.Correlation := U.No_Correlation)
+     (M                   : U.Measured_Matrix;
+      Index_In, Index_Out : U.Measured;
+      Corr                : U.Correlation := U.No_Correlation)
       return Cardinal_Output;
    function Matrix_From_Cardinal
      (Power, Front_Principal_Point, Back_Principal_Point, Index_In, Index_Out :
         U.Measured;
-      Corr : U.Correlation := U.No_Correlation) return U.Matrix_Output;
+      Corr                                                                    :
+        U.Correlation := U.No_Correlation) return U.Matrix_Output;
 end Ricemath_Paraxial.Cardinal;

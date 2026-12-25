@@ -430,7 +430,6 @@ is
            (others => <>));
    end Determinant;
 
-
    --  Derivatives of m**n by the same squaring steps as the plain call.
    type Dual is record
       V : Real;
@@ -439,8 +438,7 @@ is
    type Dual_Matrix is array (1 .. 4) of Dual;
 
    function "*" (X, Y : Dual) return Dual
-   is ((X.V * Y.V,
-        [for I in 1 .. 4 => X.G (I) * Y.V + X.V * Y.G (I)]));
+   is ((X.V * Y.V, [for I in 1 .. 4 => X.G (I) * Y.V + X.V * Y.G (I)]));
    function "+" (X, Y : Dual) return Dual
    is ((X.V + Y.V, [for I in 1 .. 4 => X.G (I) + Y.G (I)]));
 
@@ -467,8 +465,7 @@ is
          (Plain_M.C, [Zero, Zero, One, Zero]),
          (Plain_M.D, [Zero, Zero, Zero, One])];
       Remaining : Interfaces.Unsigned_32 := N;
-      Value     : constant Ray_Matrix :=
-        Plain (Matrix_Power (Plain_M, N));
+      Value     : constant Ray_Matrix := Plain (Matrix_Power (Plain_M, N));
    begin
       U.Check_Inputs (Inputs, "a,b,c,d", Corr);
       if N = 1 then
