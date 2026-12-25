@@ -121,12 +121,14 @@ def step_then_reasons() -> None:
         assert "not written yet" not in reason.lower(), name
 
 
-# Steps are registered by their decorators; this tuple is the use of each name.
-STEPS = (
-    step_given,
-    step_when,
-    step_then_names,
-    step_then_ada,
-    step_then_all_present,
-    step_then_reasons,
-)
+def test_steps_are_callable() -> None:
+    """Check that each step function is defined and callable."""
+    steps = (
+        step_given,
+        step_when,
+        step_then_names,
+        step_then_ada,
+        step_then_all_present,
+        step_then_reasons,
+    )
+    assert all(callable(step) for step in steps)
