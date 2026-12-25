@@ -61,6 +61,7 @@ same bits: true
 | Perl | `thin_lens(0.1)` | `thin_lens({ value => 0.1, std_dev => 0.001 })` |
 | MATLAB | `ricemath.paraxial.thin_lens(0.1)` | `ricemath.paraxial.thin_lens(struct('value', 0.1, 'std_dev', 0.001))` |
 | Java | `Paraxial.thinLensImage(0.1, 0.2)` | `Paraxial.thinLensImage(new Measured(0.1, 0.001), new Measured(0.2, 0.002))` |
+| C# | `Paraxial.ThinLensImage(0.1, 0.2)` | `Paraxial.ThinLensImage(new Measured(0.1, 0.001), new Measured(0.2, 0.002))` |
 | Go | `paraxial.RayleighRange(w, l, n)` | `paraxial.RayleighRangeU(paraxial.Measured[float64]{Value: w, StdDev: u}, paraxial.Exact(l), paraxial.Exact(n))` |
 | Excel | `=PARAXIAL.RAYLEIGH_RANGE(0.001, 0.0000006328, 1)` | `=PARAXIAL.RAYLEIGH_RANGE_U(0.001, 0.0000006328, 1, 0.00001, 0.000000001, 0)` |
 
@@ -78,7 +79,7 @@ uses the slope at the nominal point and is right when the spread is small.
 ## Correlated inputs
 
 When two inputs share a source, give the correlation matrix to the `propagate` form of the
-function (in Java, the `Propagate` method of `ParaxialUncertain`). Two inputs with a
+function (in Java and C#, the `Propagate` method of `ParaxialUncertain`). Two inputs with a
 correlation of 1 and equal spread add their effects. Independent inputs add in quadrature.
 
 ## A warning near a limit
@@ -95,6 +96,7 @@ A nominal value outside the range is an error, as in the plain call.
 | Perl | a `near_limit` list, also written with `carp` |
 | MATLAB | a warning with the identifier `ricemath:paraxial:near_limit` |
 | Java | `Propagated.warnings()` |
+| C# | `Propagated.Warnings`, shown by `ToString()` |
 | Ada | `near_limit: <input name>` |
 
 Near a corner of the formula (a place where the formula changes), the larger +/- is given.

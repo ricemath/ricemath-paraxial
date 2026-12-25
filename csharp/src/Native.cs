@@ -47,6 +47,9 @@ internal static partial class Native
         : OperatingSystem.IsMacOS() ? "lib" + Lib + ".dylib"
         : "lib" + Lib + ".so";
 
+    /// <summary>The handle of the C library, found in the same way as for a plain call.</summary>
+    internal static IntPtr Handle() => Resolve(Lib, typeof(Native).Assembly, null);
+
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != Lib)
