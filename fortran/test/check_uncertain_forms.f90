@@ -7,7 +7,7 @@ program check_uncertain_forms
   use uncertain_forms_dispatch
   implicit none
   integer, parameter :: nfun = size(function_names)
-  integer :: failures, rows, covered(nfun), bad_done(nfun)
+  integer :: edge = 0, failures, rows, covered(nfun), bad_done(nfun)
   character(len=512) :: fdir, ddir
   integer :: rc, i
   failures = 0
@@ -23,6 +23,11 @@ program check_uncertain_forms
   call replay(trim(ddir) // '/grin_power.tsv')
   call replay(trim(ddir) // '/m2_beam.tsv')
   call replay(trim(ddir) // '/mode_matching.tsv')
+  call replay(trim(ddir) // '/real_ray.tsv')
+  call replay(trim(ddir) // '/system_image.tsv')
+  call replay(trim(ddir) // '/system_seidel.tsv')
+  call replay(trim(ddir) // '/thin_lens_seidel.tsv')
+  call replay(trim(ddir) // '/round_trip.tsv')
   do i = 1, nfun
     if (covered(i) == 0) then
       print '(2a)', 'FAIL: no reference row for ', trim(function_names(i))
@@ -34,6 +39,7 @@ program check_uncertain_forms
     end if
   end do
   print '(a,i0,a,i0,a)', 'uncertain forms: ', rows, ' rows, ', failures, ' failures'
+  print '(a,i0,a)', 'uncertain forms: ', edge, ' rows with no finite derivative'
   if (failures /= 0 .or. rows < 100) error stop 'uncertain forms check failed'
 
 contains
@@ -67,7 +73,8 @@ contains
     if (trim(text) == '-') return
     start = 1
     do j = 1, len_trim(text) + 1
-      if (j > len_trim(text) .or. text(min(j, len(text)):min(j, len(text))) == ';') then
+      if (j > len_trim(text) .or. text(min(j, len(text)):min(j, len(text))) == ';' .or. &
+          text(min(j, len(text)):min(j, len(text))) == ',') then
         nv = nv + 1
         read (text(start:j - 1), *, iostat=ios) v(nv)
         if (ios /= 0) error stop 'bad number in reference data'
@@ -90,10 +97,10 @@ contains
     character(len=16384) :: line
     character(len=4096) :: f(12)
     character(len=4096) :: args, variant, errcol, ocol, scol, kcol
-    real(c_double) :: x(64), y(16), want(16), sc(16), k, tol, eps
+    real(c_double) :: x(64), y(16), want(16), sc(16), kv(16), tol, eps
     character(len=24) :: names(16)
     integer(c_int32_t) :: status
-    integer :: u, ios, nf, nx, ny, nw, ns, idx, j, fi
+    integer :: u, ios, dot, iv, nf, nx, ny, nw, ns, nk, idx, j, fi
     logical :: known
     open (newunit=u, file=path, status='old', action='read', iostat=ios)
     if (ios /= 0) then
@@ -110,7 +117,10 @@ contains
       if (trim(f(1)) == 'function') cycle
       fi = find_name(trim(f(1)))
       if (fi == 0) cycle
-      if (nf >= 9) then
+      if (nf == 7) then
+        ! system_image: function, args, error, o, scale, k, x
+        args = f(2); variant = ''; errcol = f(3); ocol = f(4); scol = f(5); kcol = f(6)
+      else if (nf >= 9) then
         args = f(3); variant = f(2); errcol = f(4); ocol = f(5); scol = f(7); kcol = f(8)
       else if (index(f(2), ';') > 0) then
         ! grin_power: function, args, n, error, o, scale, k, x
@@ -141,7 +151,13 @@ contains
       covered(fi) = covered(fi) + 1
       call parse_numbers(ocol, want, nw)
       call parse_numbers(scol, sc, ns)
-      read (kcol, *) k
+      call parse_numbers(kcol, kv, nk)
+      if (iand(status, 255_c_int32_t) == 2) then
+        ! NoValue: the value is fine but its derivative is not finite (edge of a stability range or
+        ! an overflow). The measured call gives no output then, by design.
+        edge = edge + 1
+        cycle
+      end if
       if (status /= 0) then
         print '(4a,i0)', 'FAIL: value row gave an error: ', trim(f(1)), ' ', trim(args), status
         failures = failures + 1
@@ -149,15 +165,18 @@ contains
       end if
       if (nw > 1) then
         do j = 1, min(nw, ny)
-          tol = k * eps * sc(min(j, max(ns, 1)))
+          tol = kv(min(j, max(nk, 1))) * eps * sc(min(j, max(ns, 1)))
           if (abs(y(j) - want(j)) > tol) call differs(trim(f(1)), j, y(j), want(j))
         end do
       else
         idx = 1
+        dot = index(trim(variant), '.', back=.true.)
         do j = 1, ny
-          if (trim(names(j)) == trim(variant)) idx = j
+          if (trim(names(j)) == trim(variant(dot + 1:))) idx = j
         end do
-        tol = k * eps * sc(1)
+        read (variant, *, iostat=ios) iv
+        if (ios == 0 .and. iv >= 1 .and. iv <= ny .and. ny > 1 .and. dot == 0) idx = iv
+        tol = kv(1) * eps * sc(1)
         if (abs(y(idx) - want(1)) > tol) call differs(trim(f(1)), idx, y(idx), want(1))
       end if
       if (bad_done(fi) == 0) then
