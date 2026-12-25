@@ -257,7 +257,7 @@ def wrapper(name: str, params: list) -> tuple:
     return "\n".join(lines), rargs, checks
 
 
-R_MEASURED = r"""
+R_MEASURED = (r"""
 #' Nominal value of an uncertain number (the caller's class supplies the method)
 nominal <- function(x, ...) UseMethod("nominal")
 #' @export
@@ -286,7 +286,8 @@ has_measured <- function(x) {
 reject_batch <- function(x, name) {
   if (!has_measured(x)) return(invisible(NULL))
   stop(structure(class = c("paraxial_type_error", "error", "condition"),
-    list(message = paste0(name, ": a batch takes plain numbers; """ r"""an uncertain number is not accepted"),
+    list(message = paste0(name, ": a batch takes plain numbers; """
+r"""an uncertain number is not accepted"),
          call = NULL)))
 }
 
@@ -372,7 +373,7 @@ assemble <- function(res, parts, known, name, labels, outs) {
   if (length(outs) == 1L && identical(outs[[1L]], "")) return(cells[[1L]])
   structure(cells, unavailable = reasons)
 }
-"""
+""")
 
 C_HEAD = f"""/* {NOTE} */
 #include <string.h>
