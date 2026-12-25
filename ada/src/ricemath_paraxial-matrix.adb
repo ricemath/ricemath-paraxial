@@ -431,8 +431,7 @@ is
    end Determinant;
 
    function Grin_Medium
-     (Length, Gradient : U.Measured;
-      Corr             : U.Correlation := U.No_Correlation)
+     (Length, Gradient : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Matrix_Output
    is
       In_2  : constant U.Measured_Array := [Length, Gradient];

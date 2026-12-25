@@ -1,7 +1,8 @@
 package body Ricemath_Paraxial.Dual
   with SPARK_Mode => Off
 is
-   function Constant_Of (V : Real) return D is (V, [others => 0.0]);
+   function Constant_Of (V : Real) return D
+   is (V, [others => 0.0]);
 
    function Input (V : Real; I : Positive) return D is
       R : D := (V, [others => 0.0]);
@@ -38,7 +39,8 @@ is
       return R;
    end "-";
 
-   function "-" (A : D) return D is (Scale (A, -A.V, -1.0));
+   function "-" (A : D) return D
+   is (Scale (A, -A.V, -1.0));
 
    function "*" (A, B : D) return D is
       R : D := (A.V * B.V, [others => 0.0]);
@@ -59,7 +61,8 @@ is
       return R;
    end "/";
 
-   function "*" (A : Real; B : D) return D is (Scale (B, A * B.V, A));
+   function "*" (A : Real; B : D) return D
+   is (Scale (B, A * B.V, A));
 
    function Sqrt (A : D) return D is
       S : constant Real := Math.Sqrt (A.V);

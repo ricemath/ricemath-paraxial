@@ -2,6 +2,7 @@ with Ricemath_Paraxial.Real_Math;
 
 --  Forward-mode derivative numbers: a value and its gradient over N inputs.
 --  They give the exact gradients of the uncertain forms.
+
 generic
    --  IEEE floating arithmetic is outside SPARK.
    type Real is digits <>;

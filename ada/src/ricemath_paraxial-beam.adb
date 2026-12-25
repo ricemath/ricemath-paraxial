@@ -196,17 +196,17 @@ is
    --  One distance: unavailable when a slope is not finite for an input with
    --  a positive std_dev; near_limit when focal_length - f0 is near 0.
    function Distance_Field
-     (V     : Real;
-      D     : D5.D;
-      Gap   : D5.D;
-      X     : U.Measured_Array;
-      Corr  : U.Correlation) return U.Output;
+     (V    : Real;
+      D    : D5.D;
+      Gap  : D5.D;
+      X    : U.Measured_Array;
+      Corr : U.Correlation) return U.Output;
    function Distance_Field
-     (V     : Real;
-      D     : D5.D;
-      Gap   : D5.D;
-      X     : U.Measured_Array;
-      Corr  : U.Correlation) return U.Output
+     (V    : Real;
+      D    : D5.D;
+      Gap  : D5.D;
+      X    : U.Measured_Array;
+      Corr : U.Correlation) return U.Output
    is
       Std  : D5.Grad;
       Note : U.Note_Value;
@@ -220,8 +220,7 @@ is
       Note :=
         U.Limit_Note
           (X, "waist_in,waist_out,focal_length,wavelength,index", "ppppp");
-      if Note.Kind = U.Clear
-        and then Gap.V - Two * D5.Sigma (Gap, Std) <= Zero
+      if Note.Kind = U.Clear and then Gap.V - Two * D5.Sigma (Gap, Std) <= Zero
       then
          Note := U.Near_Limit_Note ("focal_length");
       end if;
@@ -243,15 +242,17 @@ is
          use D5;
          R   : constant Distance_Results.Result :=
            Mode_Matching_Distances
-             (Waist_In.Value, Waist_Out.Value, Focal_Length.Value,
-              Wavelength.Value, Index.Value);
+             (Waist_In.Value,
+              Waist_Out.Value,
+              Focal_Length.Value,
+              Wavelength.Value,
+              Index.Value);
          W1  : constant D5.D := Input (Waist_In.Value, 1);
          W2  : constant D5.D := Input (Waist_Out.Value, 2);
          F   : constant D5.D := Input (Focal_Length.Value, 3);
          Lam : constant D5.D := Input (Wavelength.Value, 4);
          N   : constant D5.D := Input (Index.Value, 5);
-         F0  : constant D5.D :=
-           ((Constant_Of (Pi) * N) * W1) * (W2 / Lam);
+         F0  : constant D5.D := ((Constant_Of (Pi) * N) * W1) * (W2 / Lam);
          Gap : constant D5.D := F - F0;
          XX  : constant D5.D :=
            Sqrt (Gap) * Sqrt (F) * Sqrt (Constant_Of (One) + F0 / F);

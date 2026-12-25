@@ -139,26 +139,33 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                R : constant CV.Waist_Outputs :=
                  CV.Cavity_Waist (C (1), C (2), C (3), C (4));
             begin
-               Put (if O = "radius" then R.Radius.Gradient
-                    else R.Position.Gradient);
+               Put
+                 (if O = "radius"
+                  then R.Radius.Gradient
+                  else R.Position.Gradient);
             end;
          elsif F = "mirror_spot_radii" then
             declare
                R : constant CV.Spot_Outputs :=
                  CV.Mirror_Spot_Radii (C (1), C (2), C (3), C (4));
             begin
-               Put (if O = "spot_1" then R.Mirror_1.Gradient
-                    else R.Mirror_2.Gradient);
+               Put
+                 (if O = "spot_1"
+                  then R.Mirror_1.Gradient
+                  else R.Mirror_2.Gradient);
             end;
          elsif F = "gouy_phase_one_pass" then
             Put (CV.Gouy_Phase_One_Pass (C (1), C (2), C (3)).Gradient);
          elsif F = "mode_matching_distances" then
             declare
                R : constant BE.Distance_Outputs :=
-                 BE.Mode_Matching_Distances (B (1), B (2), B (3), B (4), B (5));
+                 BE.Mode_Matching_Distances
+                   (B (1), B (2), B (3), B (4), B (5));
             begin
-               Put (if O = "distance_in" then R.Distance_In.Gradient
-                    else R.Distance_Out.Gradient);
+               Put
+                 (if O = "distance_in"
+                  then R.Distance_In.Gradient
+                  else R.Distance_Out.Gradient);
             end;
          elsif F = "mode_overlap" then
             Put (BE.Mode_Overlap (B (1), B (2), B (3), B (4)).Gradient);
@@ -404,15 +411,17 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       procedure Forms_A_To_M_Edges is
          use type CV.U.Note_Kind;
          use type M.U.Note_Kind;
-         Grin  : constant M.U.Matrix_Output :=
+         Grin   : constant M.U.Matrix_Output :=
            M.Grin_Medium (M.U.Measured'(0.1, 0.001), M.U.Measured'(2.0, 0.01));
-         Seam  : constant M.U.Matrix_Output :=
+         Seam   : constant M.U.Matrix_Output :=
            M.Grin_Medium (M.U.Measured'(0.1, 0.001), M.U.Measured'(0.0, 0.01));
-         Plain : constant M.Matrix_Results.Result := M.Grin_Medium (0.1, 2.0);
-         Conf  : constant CV.Waist_Outputs :=
+         Plain  : constant M.Matrix_Results.Result := M.Grin_Medium (0.1, 2.0);
+         Conf   : constant CV.Waist_Outputs :=
            CV.Cavity_Waist
-             (CV.U.Measured'(1.0, 0.01), CV.U.Measured'(1.0, 0.01),
-              CV.U.Measured'(1.0, 0.0), CV.U.Measured'(1.0E-6, 0.0));
+             (CV.U.Measured'(1.0, 0.01),
+              CV.U.Measured'(1.0, 0.01),
+              CV.U.Measured'(1.0, 0.0),
+              CV.U.Measured'(1.0E-6, 0.0));
          Raised : Boolean := False;
       begin
          Expect (Grin.A.Nominal = Plain.Value.A, "grin bits a");
@@ -420,13 +429,15 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          Expect (Grin.A.Note.Kind = M.U.Clear, "grin clear");
          Expect (Seam.B.Note.Kind = M.U.Near_Limit, "grin seam near_limit");
          Expect (Seam.B.Nominal = 0.1, "grin seam value");
-         Expect (Conf.Radius.Note.Kind = CV.U.Unavailable,
-                 "confocal radius unavailable");
+         Expect
+           (Conf.Radius.Note.Kind = CV.U.Unavailable,
+            "confocal radius unavailable");
          begin
             declare
                Dummy : constant CV.U.Output :=
                  CV.Gouy_Phase_One_Pass
-                   (CV.U.Measured'(1.0, 0.01), CV.U.Measured'(1.0, 0.01),
+                   (CV.U.Measured'(1.0, 0.01),
+                    CV.U.Measured'(1.0, 0.01),
                     CV.U.Measured'(1.0, 0.0));
             begin
                Expect (Dummy.Nominal > 0.0, "unused");

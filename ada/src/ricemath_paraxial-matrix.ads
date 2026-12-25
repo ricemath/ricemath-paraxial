@@ -86,7 +86,6 @@ package Ricemath_Paraxial.Matrix with SPARK_Mode => Off is
    --  Inputs: length, gradient. A gradient within 2 std_dev of 0 gives
    --  near_limit. The value is the plain result, bit for bit.
    function Grin_Medium
-     (Length, Gradient : U.Measured;
-      Corr             : U.Correlation := U.No_Correlation)
+     (Length, Gradient : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Matrix_Output;
 end Ricemath_Paraxial.Matrix;

@@ -1,4 +1,5 @@
 with Ricemath_Paraxial.Dual;
+
 package body Ricemath_Paraxial.Cavity
   with SPARK_Mode => Off
 is
@@ -233,19 +234,19 @@ is
    function Make_Geo (X : U.Measured_Array) return Geo;
    function Make_Geo (X : U.Measured_Array) return Geo is
       use Dl;
-      Std : Dl.Grad := [others => 0.0];
-      One : constant Dl.D := Constant_Of (Types.One);
-      F   : constant Natural := X'First - 1;
-      L   : constant Dl.D := Input (X (F + 1).Value, 1);
-      C1  : constant Dl.D := Input (X (F + 2).Value, 2);
-      C2  : constant Dl.D := Input (X (F + 3).Value, 3);
-      U1  : constant Dl.D := L * C1;
-      U2  : constant Dl.D := L * C2;
-      G1  : constant Dl.D := One - U1;
-      G2  : constant Dl.D := One - U2;
-      S   : constant Dl.D := U1 + U2;
-      M   : constant Dl.D := U1 * U2;
-      Conf : constant Boolean := G1.V = Zero and then G2.V = Zero;
+      Std    : Dl.Grad := [others => 0.0];
+      One    : constant Dl.D := Constant_Of (Types.One);
+      F      : constant Natural := X'First - 1;
+      L      : constant Dl.D := Input (X (F + 1).Value, 1);
+      C1     : constant Dl.D := Input (X (F + 2).Value, 2);
+      C2     : constant Dl.D := Input (X (F + 3).Value, 3);
+      U1     : constant Dl.D := L * C1;
+      U2     : constant Dl.D := L * C2;
+      G1     : constant Dl.D := One - U1;
+      G2     : constant Dl.D := One - U2;
+      S      : constant Dl.D := U1 + U2;
+      M      : constant Dl.D := U1 * U2;
+      Conf   : constant Boolean := G1.V = Zero and then G2.V = Zero;
       S1, S2 : Real;
       Trap   : Boolean;
    begin
@@ -262,8 +263,7 @@ is
            and then S2 > Zero
            and then abs G1.V <= Two * S1
            and then abs G2.V <= Two * S2);
-      return
-        (L, G1, G2, G1 * G2, S - M, S - (M + M), U1, Conf, Trap, Std);
+      return (L, G1, G2, G1 * G2, S - M, S - (M + M), U1, Conf, Trap, Std);
    end Make_Geo;
 
    --  The near_limit note: a positive input, else the stability edge.
@@ -291,19 +291,18 @@ is
       Corr                             : U.Correlation := U.No_Correlation)
       return U.Output
    is
-      In_3  : constant U.Measured_Array :=
-        [Length, Curvature_1, Curvature_2];
+      In_3  : constant U.Measured_Array := [Length, Curvature_1, Curvature_2];
       Names : constant String := "length,curvature_1,curvature_2";
       In_4  : constant U.Measured_Array :=
         [Length, Curvature_1, Curvature_2, (One, Zero)];
    begin
       U.Check_Inputs (In_3, Names, Corr);
       declare
-         V : constant Real :=
+         V      : constant Real :=
            Plain
              (Gouy_Phase_One_Pass
                 (Length.Value, Curvature_1.Value, Curvature_2.Value));
-         G : constant Geo := Make_Geo (In_4);
+         G      : constant Geo := Make_Geo (In_4);
          Root   : constant Dl.D := Dl.Sqrt (G.P);
          Signed : constant Dl.D :=
            (if G.G1.V < Zero then Dl."-" (Root) else Root);
@@ -327,17 +326,11 @@ is
 
    --  One output of a cavity form: unavailable near the confocal point.
    function Field
-     (V    : Real;
-      D    : Dl.D;
-      G    : Geo;
-      X    : U.Measured_Array;
-      Corr : U.Correlation) return U.Output;
+     (V : Real; D : Dl.D; G : Geo; X : U.Measured_Array; Corr : U.Correlation)
+      return U.Output;
    function Field
-     (V    : Real;
-      D    : Dl.D;
-      G    : Geo;
-      X    : U.Measured_Array;
-      Corr : U.Correlation) return U.Output is
+     (V : Real; D : Dl.D; G : Geo; X : U.Measured_Array; Corr : U.Correlation)
+      return U.Output is
    begin
       if G.Trap then
          return U.Unavailable_Output (4, Direction);
@@ -361,7 +354,9 @@ is
          use Dl;
          W : constant Waist_Results.Result :=
            Cavity_Waist
-             (Length.Value, Curvature_1.Value, Curvature_2.Value,
+             (Length.Value,
+              Curvature_1.Value,
+              Curvature_2.Value,
               Wavelength.Value);
          G : constant Geo := Make_Geo (In_4);
          K : constant Dl.D :=
@@ -371,9 +366,7 @@ is
             then Sqrt (Half * K)
             else Sqrt (K * ((Sqrt (G.P) * Sqrt (G.Q)) / Abs_Of (G.Den))));
          P : constant Dl.D :=
-           (if G.Confocal
-            then Half * G.L
-            else (G.L * (G.G2 * G.U1)) / G.Den);
+           (if G.Confocal then Half * G.L else (G.L * (G.G2 * G.U1)) / G.Den);
       begin
          if not W.Success then
             U.Raise_Error (W.Failure);
@@ -396,12 +389,14 @@ is
       U.Check_Inputs (In_4, Names_4, Corr);
       declare
          use Dl;
-         W : constant Spot_Results.Result :=
+         W  : constant Spot_Results.Result :=
            Mirror_Spot_Radii
-             (Length.Value, Curvature_1.Value, Curvature_2.Value,
+             (Length.Value,
+              Curvature_1.Value,
+              Curvature_2.Value,
               Wavelength.Value);
-         G : constant Geo := Make_Geo (In_4);
-         K : constant Dl.D :=
+         G  : constant Geo := Make_Geo (In_4);
+         K  : constant Dl.D :=
            (Input (Wavelength.Value, 4) * G.L) / Constant_Of (Pi);
          S1 : constant Dl.D :=
            (if G.Confocal

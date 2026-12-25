@@ -151,11 +151,14 @@ is
    function Near_Limit_Note (Name : String) return Note_Value
    is (Make_Note (Near_Limit, Name));
 
-   function Unavailable_Output
-     (Count : Natural; Reason : String) return Output is
+   function Unavailable_Output (Count : Natural; Reason : String) return Output
+   is
    begin
       return
-        (Count, Zero, Zero, [1 .. Count => Zero],
+        (Count,
+         Zero,
+         Zero,
+         [1 .. Count => Zero],
          Make_Note (Unavailable, Reason));
    end Unavailable_Output;
 

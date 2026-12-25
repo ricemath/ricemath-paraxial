@@ -313,11 +313,17 @@ is
          return
            (3,
             U.Make
-              (R.Value.P1, [A1 / D, -P * A2 / D2, P * A1 / D2],
-               In_3, Corr, Note),
+              (R.Value.P1,
+               [A1 / D, -P * A2 / D2, P * A1 / D2],
+               In_3,
+               Corr,
+               Note),
             U.Make
-              (R.Value.P2, [-A2 / D, P * A2 / D2, -P * A1 / D2],
-               In_3, Corr, Note));
+              (R.Value.P2,
+               [-A2 / D, P * A2 / D2, -P * A1 / D2],
+               In_3,
+               Corr,
+               Note));
       end;
    end Achromat_Powers;
 end Ricemath_Paraxial.Lens;
