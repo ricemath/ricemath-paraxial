@@ -86,6 +86,15 @@ package Ricemath_Paraxial.Gaussian with SPARK_Mode => Off is
    --  independent). A failure of the plain call or a bad std_dev raises
    --  U.Uncertain_Error. The value is the plain result, bit for bit.
    --  Near_limit names a positive input within 2 std_dev of its limit.
+   function Rayleigh_Range
+     (W, Lambda, N : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
+   function Wavefront_Curvature
+     (ZR, Z : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
+   function Rayleigh_Range_M2
+     (W, Lambda, N, M2 : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
    function Beam_Radius
      (W, ZR, Z : U.Measured; Corr : U.Correlation := U.No_Correlation)
       return U.Output;

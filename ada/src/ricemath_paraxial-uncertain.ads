@@ -61,6 +61,11 @@ package Ricemath_Paraxial.Uncertain with SPARK_Mode => Off is
       return Note_Value;
    --  Raises when |Pole_Value| <= 2 Std_Dev: the output has no value there.
    procedure Check_Pole (Pole : Measured; Name : String);
+   --  The difference Inputs(I) - Inputs(J) as a Measured, with the standard
+   --  deviation of the pole combination under Corr (for Check_Pole).
+   function Difference
+     (Inputs : Measured_Array; Corr : Correlation; I, J : Positive)
+      return Measured;
    function Make
      (Nominal : Real;
       Grad    : Real_Array;

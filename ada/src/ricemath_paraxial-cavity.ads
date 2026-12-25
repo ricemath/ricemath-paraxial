@@ -1,4 +1,5 @@
 with Ricemath_Paraxial.Real_Math;
+with Ricemath_Paraxial.Uncertain;
 
 generic
    type Real is digits <>;
@@ -9,6 +10,7 @@ package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
    --  inputs first: Invalid_Input names the bad input. No_Value means an
    --  unstable cavity or round trip, or a nonfinite result.
    package Math is new Real_Math (Real, Types);
+   package U is new Ricemath_Paraxial.Uncertain (Real, Types);
    package Scalar_Results renames Math.Scalar_Results;
    package Waist_Results renames Math.Waist_Results;
    package Complex_Results is new Result_Types (Types.Complex);
@@ -39,4 +41,11 @@ package Ricemath_Paraxial.Cavity with SPARK_Mode => Off is
    --  Round-trip Gouy phase: radians, in (0,2*pi).
    function Round_Trip_Gouy
      (M : Types.Ray_Matrix) return Scalar_Results.Result;
+
+   --  Uncertain call: same name; one U.Measured per input, Corr none means
+   --  independent. The value is the plain result, bit for bit. Near_limit
+   --  names a length within 2 std_dev of 0.
+   function G_Parameter
+     (Length, Curvature : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
 end Ricemath_Paraxial.Cavity;
