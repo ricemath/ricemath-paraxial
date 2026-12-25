@@ -177,6 +177,113 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          return True;
       end Forms_A_To_M;
 
+      --  Scenario 'Forms n to z match reference': the gradient of the new
+      --  forms for names n to z. Gives False for a name that is not one of
+      --  them. The std_dev is tiny, so no output is unavailable.
+      function Forms_N_To_Z
+        (F, O : String; X : Number_Array; Got : in out U.Real_Array)
+         return Boolean;
+      function Forms_N_To_Z
+        (F, O : String; X : Number_Array; Got : in out U.Real_Array)
+         return Boolean
+      is
+         Tiny : constant Real := 1.0E-9;
+         function Mt (I : Positive) return M.U.Measured
+         is (M.U.Measured'(Real (X (I)), Tiny));
+         function Cm (I : Positive) return CV.U.Measured
+         is (CV.U.Measured'(Real (X (I)), Tiny));
+         function Bm (I : Positive) return BE.U.Measured
+         is (BE.U.Measured'(Real (X (I)), Tiny));
+         function Am (I : Positive) return CA.U.Measured
+         is (CA.U.Measured'(Real (X (I)), Tiny));
+         procedure Put (G : M.U.Real_Array);
+         procedure Put (G : M.U.Real_Array) is
+         begin
+            for I in G'Range loop
+               Got (I) := G (I);
+            end loop;
+         end Put;
+         procedure Put_C (G : CV.U.Real_Array);
+         procedure Put_C (G : CV.U.Real_Array) is
+         begin
+            for I in G'Range loop
+               Got (I) := G (I);
+            end loop;
+         end Put_C;
+         procedure Put_B (G : BE.U.Real_Array);
+         procedure Put_B (G : BE.U.Real_Array) is
+         begin
+            for I in G'Range loop
+               Got (I) := G (I);
+            end loop;
+         end Put_B;
+         procedure Put_A (G : CA.U.Real_Array);
+         procedure Put_A (G : CA.U.Real_Array) is
+         begin
+            for I in G'Range loop
+               Got (I) := G (I);
+            end loop;
+         end Put_A;
+      begin
+         if F = "trace_ray" then
+            declare
+               R : constant M.Ray_Output :=
+                 M.Trace_Ray
+                   ((Mt (1), Mt (2), Mt (3), Mt (4)), Mt (5), Mt (6));
+            begin
+               Put (if O = "height" then R.Height.Gradient else R.Slope.Gradient);
+            end;
+         elsif F = "transform_q" then
+            declare
+               R : constant BE.Complex_Output :=
+                 BE.Transform_Q
+                   ((Bm (1), Bm (2), Bm (3), Bm (4)), Bm (5), Bm (6));
+            begin
+               Put_B (if O = "re" then R.Re.Gradient else R.Im.Gradient);
+            end;
+         elsif F = "waist_after_system" then
+            declare
+               R : constant BE.Waist_Outputs :=
+                 BE.Waist_After_System
+                   ((Bm (1), Bm (2), Bm (3), Bm (4)),
+                    Bm (5), Bm (6), Bm (7), Bm (8), Bm (9));
+            begin
+               Put_B
+                 (if O = "radius"
+                  then R.Radius.Gradient
+                  else R.Position.Gradient);
+            end;
+         elsif F = "system_image" then
+            declare
+               R : constant CA.Image_Output :=
+                 CA.System_Image
+                   ((Am (1), Am (2), Am (3), Am (4)), Am (5));
+            begin
+               Put_A
+                 (if O = "distance"
+                  then R.Distance.Gradient
+                  else R.Magnification.Gradient);
+            end;
+         elsif F = "round_trip_q" then
+            declare
+               R : constant CV.Complex_Output :=
+                 CV.Round_Trip_Q ((Cm (1), Cm (2), Cm (3), Cm (4)));
+            begin
+               Put_C (if O = "re" then R.Re.Gradient else R.Im.Gradient);
+            end;
+         elsif F = "round_trip_gouy" then
+            Put_C
+              (CV.Round_Trip_Gouy ((Cm (1), Cm (2), Cm (3), Cm (4))).Gradient);
+         elsif F = "round_trip_stability" then
+            Put_C
+              (CV.Round_Trip_Stability
+                 ((Cm (1), Cm (2), Cm (3), Cm (4))).Gradient);
+         else
+            return False;
+         end if;
+         return True;
+      end Forms_N_To_Z;
+
       --  Scenario 'Ada agrees with the reference table'.
       procedure Reference;
       procedure Reference is
@@ -350,7 +457,9 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                      end loop;
                   end;
                else
-                  Seen := Forms_A_To_M (F, O, X, Got);
+                  Seen :=
+                    Forms_A_To_M (F, O, X, Got)
+                    or else Forms_N_To_Z (F, O, X, Got);
                end if;
                if Seen then
                   Count := Count + 1;
@@ -364,7 +473,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
             end;
          end loop;
          Expect
-           (Count = 34 + 8 + 8 + 14, "reference rows replayed:" & Count'Image);
+           (Count = 34 + 8 + 8 + 14 + 24, "reference rows replayed:" & Count'Image);
       end Reference;
 
       --  Scenario 'Value bits equal the plain call' and the gradient of the
