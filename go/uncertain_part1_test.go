@@ -23,6 +23,12 @@ func part1Rows(name string, x, sd []float64, corr [][]float64) (map[string]Resul
 	case "mirror_spot_radii":
 		r, err := MirrorSpotRadiiPropagate(x, sd, corr)
 		return map[string]Result[float64]{"spot_1": r.Spot1, "spot_2": r.Spot2}, err
+	case "determinant":
+		r, err := DeterminantPropagate(x, sd, corr)
+		return map[string]Result[float64]{"value": r}, err
+	case "compose":
+		r, err := ComposePropagate(x, sd, corr)
+		return map[string]Result[float64]{"a": r.A, "b": r.B, "c": r.C, "d": r.D}, err
 	case "mode_matching_distances":
 		r, err := ModeMatchingDistancesPropagate(x, sd, corr)
 		return map[string]Result[float64]{"distance_in": r.DistanceIn, "distance_out": r.DistanceOut}, err
@@ -59,7 +65,7 @@ func TestReplayPart1UncertainReference(t *testing.T) {
 		}
 		count++
 	}
-	if count != 16 {
+	if count != 26 {
 		t.Fatalf("replayed %d rows", count)
 	}
 }
@@ -196,5 +202,19 @@ func TestPart1MatrixElements(t *testing.T) {
 	n, err := ModeMatchingDistancesU(Exact(0.001), Exact(0.002), Measured[float64]{f0 + 1, 0.6}, Exact(1e-6), Exact(1.0))
 	if err != nil || n.DistanceIn.Warning == nil || n.DistanceIn.Warning.Input != "focal_length" {
 		t.Fatalf("near_limit: %v %v", n, err)
+	}
+}
+
+func TestPart1MatrixGroup(t *testing.T) {
+	a := MeasuredMatrix[float64]{A: Measured[float64]{1, 0.01}, B: Exact(0.5), C: Exact(-0.2), D: Exact(1.1)}
+	d, err := DeterminantU(a)
+	w, _ := Determinant(RayMatrix[float64]{A: 1, B: 0.5, C: -0.2, D: 1.1})
+	if err != nil || d.Value != w || math.Abs(d.StdDev-0.011) > 1e-15 {
+		t.Fatalf("%v %v", d, err)
+	}
+	c, err := ComposeU(a, MeasuredMatrix[float64]{A: Exact(0.9), B: Exact(0.3), C: Exact(-0.4), D: Exact(1.2)})
+	cw, _ := Compose(RayMatrix[float64]{A: 1, B: 0.5, C: -0.2, D: 1.1}, RayMatrix[float64]{A: 0.9, B: 0.3, C: -0.4, D: 1.2})
+	if err != nil || c.A.Value != cw.A || c.D.Value != cw.D || math.Abs(c.A.StdDev-0.009) > 1e-15 || c.C.StdDev != 0 {
+		t.Fatalf("%v %v", c, err)
 	}
 }
