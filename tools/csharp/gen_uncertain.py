@@ -136,10 +136,57 @@ def calls(rows: list[Row]) -> str:
     return "\n".join(out) + "\n"
 
 
+README = ROOT / "csharp/README.md"
+BEGIN = "<!-- propagate sections begin (tools/csharp/gen_uncertain.py) -->"
+END = "<!-- propagate sections end -->"
+
+
+def readme(rows: list[Row]) -> str:
+    """Give the README with the Propagate sections and the omission line without them."""
+    import re
+
+    text = README.read_text(encoding="utf-8")
+    page = java.PAGES.read_text(encoding="utf-8")
+    names = {r[0] + "_propagate" for r in rows}
+
+    def fix(m: re.Match[str]) -> str:
+        kept = [n for n in re.split(r",\s*", m.group(1).strip()) if n not in names]
+        kept += [r[0] + "_u" for r in rows if r[0] + "_u" not in kept]
+        return "Not in this language: " + ", ".join(kept)
+
+    text = re.sub(r"^Not in this language:(.*)$", fix, text, flags=re.MULTILINE)
+    out = [
+        BEGIN,
+        "",
+        "## Functions with uncertain inputs",
+        "",
+        "Each method of `ParaxialUncertain` takes the values and the standard deviations as spans, and a correlation matrix (`null` for the identity). It gives a `Propagated` with the values, the standard deviations, the gradient and the warnings.",
+        "The overloads of `Paraxial` that take `Measured` call these methods.",
+        "",
+    ]
+    for name, _ins, extra, _outs in rows:
+        types = extra_types(name, extra)
+        sig = "".join(f", {t} {lower(e)}" for t, e in zip(types, extra))
+        out += [
+            f"### `{pascal(name)}Propagate`",
+            "",
+            java.plain_words(page, name + "_propagate"),
+            "",
+            "```csharp",
+            f"Propagated {pascal(name)}Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation{sig})",
+            "```",
+            "",
+        ]
+    out.append(END)
+    block = "\n".join(out) + "\n\n"
+    text = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n\n", "", text, flags=re.DOTALL)
+    return text.replace("## Release notes", block + "## Release notes", 1)
+
+
 def main() -> int:
     """Write the files, or compare them with --check."""
     rows = java.parse()
-    new = {LOW: low(rows), OVER: over(rows), CALLS: calls(rows)}
+    new = {LOW: low(rows), OVER: over(rows), CALLS: calls(rows), README: readme(rows)}
     bad = 0
     for path, text in new.items():
         if "--check" in sys.argv:
