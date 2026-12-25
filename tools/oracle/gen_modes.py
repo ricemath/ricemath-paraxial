@@ -10,6 +10,7 @@ import argparse
 import pathlib
 import platform
 from collections.abc import Iterator
+from typing import Any
 
 import mpmath as mp
 
@@ -29,19 +30,19 @@ ELLIPTICAL_CASES = [
 ]
 
 
-def beam(waist: mp.mpf, index: mp.mpf, z: mp.mpf) -> tuple:
+def beam(waist: Any, index: Any, z: Any) -> tuple:
     """Return the radius, 1/R, the Rayleigh range and k at z."""
     zr = mp.pi * index * waist**2 / LAM
     return waist * mp.sqrt(1 + (z / zr) ** 2), z / (z**2 + zr**2), zr, 2 * mp.pi * index / LAM
 
 
-def hg(orders: tuple, pos: tuple, index: mp.mpf) -> mp.mpc:
+def hg(orders: tuple, pos: tuple, index: Any) -> Any:
     """Hermite-Gauss field at pos = (x, y, z)."""
     order_x, order_y = orders
     x, y, z = pos
     w, curv, zr, k = beam(W0, index, z)
 
-    def norm(j: int) -> mp.mpf:
+    def norm(j: int) -> Any:
         return (2 / mp.pi) ** QUARTER / mp.sqrt(2**j * mp.factorial(j))
 
     mag = (
@@ -56,7 +57,7 @@ def hg(orders: tuple, pos: tuple, index: mp.mpf) -> mp.mpc:
     return mag * mp.exp(1j * phase)
 
 
-def lg(orders: tuple, pos: tuple, index: mp.mpf) -> mp.mpc:
+def lg(orders: tuple, pos: tuple, index: Any) -> Any:
     """Laguerre-Gauss field at pos = (r, phi, z)."""
     p, twist = orders
     r, phi, z = pos
@@ -74,7 +75,7 @@ def lg(orders: tuple, pos: tuple, index: mp.mpf) -> mp.mpc:
     return mag * mp.exp(1j * phase)
 
 
-def ell(pos: tuple, waists: tuple, foci: tuple, index: mp.mpf) -> mp.mpc:
+def ell(pos: tuple, waists: tuple, foci: tuple, index: Any) -> Any:
     """Elliptical field: pos = (x, y, z), waists = (wx, wy), foci = (z0x, z0y)."""
     x, y, z = pos
     out = mp.mpf(1)
@@ -94,7 +95,7 @@ def rows() -> Iterator[tuple]:
         edge = (3.0 + (order_x + order_y) ** 0.5, -2.0, 0.1)
         for n in (mp.mpf(1), mp.mpf("1.5")):
             zr = mp.pi * n * W0**2 / LAM
-            for cx, cy, zf in [*HG_POINTS, edge]:
+            for cx, cy, zf in (*HG_POINTS, edge):
                 pos = (mp.mpf(cx) * W0, mp.mpf(cy) * W0, mp.mpf(zf) * zr)
                 w, curv, _, k = beam(W0, n, pos[2])
                 ph = abs(k * (pos[0] ** 2 + pos[1] ** 2) * curv / 2) + (order_x + order_y + 1) * 1.6
@@ -108,7 +109,7 @@ def rows() -> Iterator[tuple]:
         edge = (1.0 + (2 * p + abs(twist)) ** 0.5 * 1.1, 0.5, 0.1)
         for n in (mp.mpf(1), mp.mpf("1.5")):
             zr = mp.pi * n * W0**2 / LAM
-            for cr, phi, zf in [*LG_POINTS, edge]:
+            for cr, phi, zf in (*LG_POINTS, edge):
                 pos = (mp.mpf(cr) * W0, mp.mpf(phi), mp.mpf(zf) * zr)
                 w, curv, _, k = beam(W0, n, pos[2])
                 ph = (
@@ -138,10 +139,10 @@ def check_routes() -> None:
     n = mp.mpf(1)
     k = 2 * mp.pi * n / LAM
 
-    def hermite_field(x: mp.mpf, y: mp.mpf, z: mp.mpf) -> mp.mpc:
+    def hermite_field(x: Any, y: Any, z: Any) -> Any:
         return hg((2, 1), (x, y, z), n)
 
-    def laguerre_field(x: mp.mpf, y: mp.mpf, z: mp.mpf) -> mp.mpc:
+    def laguerre_field(x: Any, y: Any, z: Any) -> Any:
         return lg((1, 2), (mp.sqrt(x**2 + y**2), mp.atan2(y, x), z), n)
 
     for f in (hermite_field, laguerre_field):
@@ -151,7 +152,7 @@ def check_routes() -> None:
         if abs(res) >= mp.mpf("1e-20") * abs(xx):
             msg = f"paraxial equation fails: {res}"
             raise ValueError(msg)
-    tot = mp.quad(
+    tot: Any = mp.quad(
         lambda r: abs(lg((1, 2), (r, 0, mp.mpf("0.7")), n)) ** 2 * 2 * mp.pi * r,
         [0, W0, 4 * W0, 10 * W0],
     )
