@@ -129,6 +129,25 @@ is
       end if;
    end Check_Pole;
 
+   function Difference
+     (Inputs : Measured_Array; Corr : Correlation; I, J : Positive)
+      return Measured
+   is
+      A : constant Measured := Inputs (Inputs'First + I - 1);
+      B : constant Measured := Inputs (Inputs'First + J - 1);
+      R : constant Real :=
+        (if Corr'Length (1) = 0
+         then Zero
+         else Corr (Corr'First (1) + I - 1, Corr'First (2) + J - 1));
+      V : constant Real :=
+        A.Std_Dev
+        * A.Std_Dev
+        + B.Std_Dev * B.Std_Dev
+        - Two * R * A.Std_Dev * B.Std_Dev;
+   begin
+      return (A.Value - B.Value, Math.Sqrt (Maximum (V, Zero)));
+   end Difference;
+
    function Make
      (Nominal : Real;
       Grad    : Real_Array;

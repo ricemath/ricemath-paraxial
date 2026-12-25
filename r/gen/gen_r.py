@@ -166,14 +166,16 @@ def propagate_wrapper(name: str, params: list) -> str:
     call = ["v", "s", "corr"]
     for typ, i in ints:
         lo, hi = ("0.0", "4294967295.0") if typ == "uint32_t" else ("-2147483648.0", "2147483647.0")
-        lines += [f'  need({i}_, 1, "{i}");', f'  {typ} {i} = ({typ})whole({i}_, {lo}, {hi}, "{i}");']
+        lines += [f'  need({i}_, 1, "{i}");',
+                  f'  {typ} {i} = ({typ})whole({i}_, {lo}, {hi}, "{i}");']
         call.append(i)
     for k, (typ, _) in enumerate(outs):
         lines += [f"  {typ} o{k};", f"  memset(&o{k}, 0, sizeof o{k});"]
         call.append(f"&o{k}")
     lines += [f"  {scalar} grad[{total * n}];", "  rm_paraxial_error_detail detail;",
               "  memset(&detail, 0, sizeof detail);",
-              f"  int32_t status = {PREFIX}{name}_propagate({', '.join(call + ['grad', '&detail'])});",
+              (f"  int32_t status = {PREFIX}{name}_propagate("
+               f"{', '.join([*call, 'grad', '&detail'])});"),
               "  if (status != RM_PARAXIAL_OK) return failure(status, &detail);",
               f"  SEXP value = PROTECT(Rf_allocVector(REALSXP, {total}));",
               f"  SEXP note = PROTECT(Rf_allocVector(INTSXP, {total}));",
@@ -198,7 +200,7 @@ def r_guard(name: str, params: list) -> list:
     lines = []
     arrays = [p for p, _, k in ins if k == "array"]
     for p in arrays:
-        lines += [f"  if (is.object({p}) || is.list({p})) reject_batch({p}, \"{p}\")"]
+        lines += [f'  if (is.object({p}) || is.list({p})) reject_batch({p}, "{p}")']
     if name not in propagate:
         return lines
     probes = [f"is.object({p}) || is.list({p})" for p, _, k in ins if k in ("scalar", "struct")]
@@ -255,7 +257,7 @@ def wrapper(name: str, params: list) -> tuple:
     return "\n".join(lines), rargs, checks
 
 
-R_MEASURED = r"""
+R_MEASURED = (r"""
 #' Nominal value of an uncertain number (the caller's class supplies the method)
 nominal <- function(x, ...) UseMethod("nominal")
 #' @export
@@ -284,7 +286,8 @@ has_measured <- function(x) {
 reject_batch <- function(x, name) {
   if (!has_measured(x)) return(invisible(NULL))
   stop(structure(class = c("paraxial_type_error", "error", "condition"),
-    list(message = paste0(name, ": a batch takes plain numbers; an uncertain number is not accepted"),
+    list(message = paste0(name, ": a batch takes plain numbers; """
+r"""an uncertain number is not accepted"),
          call = NULL)))
 }
 
@@ -370,7 +373,7 @@ assemble <- function(res, parts, known, name, labels, outs) {
   if (length(outs) == 1L && identical(outs[[1L]], "")) return(cells[[1L]])
   structure(cells, unavailable = reasons)
 }
-"""
+""")
 
 C_HEAD = f"""/* {NOTE} */
 #include <string.h>
@@ -413,7 +416,8 @@ static SEXP failure(int32_t status, const rm_paraxial_error_detail *detail) {{
 
 static SEXP w_version(void) {{ return Rf_mkString(rm_paraxial_version()); }}
 
-static SEXP w_note_text(SEXP note) {{ return Rf_mkString(rm_paraxial_note_text(Rf_asInteger(note))); }}
+static SEXP w_note_text(SEXP note) {{ return Rf_mkString(\
+rm_paraxial_note_text(Rf_asInteger(note))); }}
 """
 
 c_parts, r_parts, table = [C_HEAD], [f"# {NOTE}", """
@@ -434,7 +438,8 @@ check <- function(result, name) {
 
 #' Version of the C library
 library_version <- function() .Call(C_version)
-""" + R_MEASURED], ['  {"version", (DL_FUNC)&w_version, 0},', '  {"note_text", (DL_FUNC)&w_note_text, 1},']
+""" + R_MEASURED], ['  {"version", (DL_FUNC)&w_version, 0},',
+                    '  {"note_text", (DL_FUNC)&w_note_text, 1},']
 for name, params in funcs:
     code, rargs, checks = wrapper(name, params)
     c_parts.append(code + "\n")
@@ -442,7 +447,8 @@ for name, params in funcs:
     if name in propagate:
         c_parts.append(propagate_wrapper(name, params) + "\n")
         table.append(f'  {{"pw_{name}", (DL_FUNC)&pw_{name}, {3 + len(propagate[name][1])}}},')
-    r_parts.append("\n".join([f"{name} <- function({', '.join(rargs)}) {{", *r_guard(name, params), *checks,
+    r_parts.append("\n".join([f"{name} <- function({', '.join(rargs)}) {{",
+                              *r_guard(name, params), *checks,
                               (f"  check(.Call({', '.join(['C_' + name, *rargs])}), "
                                f'"{name}")'), "}", ""]))
 c_parts.append("static const R_CallMethodDef entries[] = {\n" + "\n".join(table)
@@ -470,7 +476,9 @@ PKG_LIBS = -L"$(RICEMATH_CAPI_LIBDIR)" -Wl,-rpath,"$(RICEMATH_CAPI_LIBDIR)" \
 -lricemath_paraxial_capi""")
 write("R/functions.R", "\n".join(r_parts))
 write("NAMESPACE", f'# {NOTE}\nuseDynLib(ricemath.paraxial, .registration = TRUE, .fixes = "C_")\n'
-      + "".join(f"export({e})\n" for e in exports) + "".join(f"S3method({g}, default)\n" for g in ("nominal", "std_dev", "correlation", "covariance")))
+      + "".join(f"export({e})\n" for e in exports)
+      + "".join(f"S3method({g}, default)\n"
+                for g in ("nominal", "std_dev", "correlation", "covariance")))
 write("DESCRIPTION", f"""Package: {PKG}
 Title: Paraxial Optics and Gaussian Beams
 Version: {VERSION}

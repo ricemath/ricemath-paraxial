@@ -105,6 +105,12 @@ The pyo3 module releases the GIL while the Rust code calculates.
 The `ctypes` layer also releases the GIL during each C call.
 Do not change an input sequence while a call reads it.
 
+## Source package and free-threaded Python
+
+The source package holds the Rust sources and no built C library; the pyo3 module file carries the C functions, and the `ctypes` layer loads that file when it finds no other library.
+Free-threaded Python (3.14t) cannot use the abi3 wheels, so its wheels build with `--no-default-features --features free-threaded`, and the module declares that it does not need the GIL.
+The workflow `wheels.yml` stores both as artifacts named `extra-...`, and the publish job does not take them.
+
 ## pyo3 module or ctypes layer
 
 The package uses the compiled pyo3 module `pyrmathparaxial._native_pyo3`.

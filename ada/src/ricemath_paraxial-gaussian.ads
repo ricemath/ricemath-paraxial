@@ -1,4 +1,5 @@
 with Ricemath_Paraxial.Real_Math;
+with Ricemath_Paraxial.Uncertain;
 with Interfaces;
 
 generic
@@ -11,6 +12,7 @@ package Ricemath_Paraxial.Gaussian with SPARK_Mode => Off is
    package Math is new Real_Math (Real, Types);
    package Scalar_Results renames Math.Scalar_Results;
    package Waist_Results renames Math.Waist_Results;
+   package U is new Ricemath_Paraxial.Uncertain (Real, Types);
    use Types;
    use Math;
    --  pi*n*w0**2/lambda: length. Inputs positive and finite.
@@ -77,4 +79,41 @@ package Ricemath_Paraxial.Gaussian with SPARK_Mode => Off is
                 Value
                   (Real (2.0 * Long_Float (P) + abs Long_Float (L) + 1.0)
                    * Phase.Value))));
+
+   --  Uncertain calls: same names. One U.Measured per real input, in the
+   --  order of the plain function; integer arguments stay plain and exact,
+   --  after the measured ones. Corr is the correlation matrix (none:
+   --  independent). A failure of the plain call or a bad std_dev raises
+   --  U.Uncertain_Error. The value is the plain result, bit for bit.
+   --  Near_limit names a positive input within 2 std_dev of its limit.
+   function Rayleigh_Range
+     (W, Lambda, N : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
+   function Wavefront_Curvature
+     (ZR, Z : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
+   function Rayleigh_Range_M2
+     (W, Lambda, N, M2 : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
+   function Beam_Radius
+     (W, ZR, Z : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
+   function Gouy_Phase
+     (ZR, Z : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
+   function Divergence_Half_Angle
+     (W, Lambda, N : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
+   function Divergence_Half_Angle_M2
+     (W, Lambda, N, M2 : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output;
+   function Gouy_Phase_Hermite_Gauss
+     (ZR, Z : U.Measured;
+      M, N  : Interfaces.Unsigned_32;
+      Corr  : U.Correlation := U.No_Correlation) return U.Output;
+   function Gouy_Phase_Laguerre_Gauss
+     (ZR, Z : U.Measured;
+      P     : Interfaces.Unsigned_32;
+      L     : Interfaces.Integer_32;
+      Corr  : U.Correlation := U.No_Correlation) return U.Output;
 end Ricemath_Paraxial.Gaussian;

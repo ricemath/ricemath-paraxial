@@ -245,4 +245,39 @@ is
              * Position)
            * Two);
    end Best_Form_Shape;
+
+   --  Uncertain overloads. The value is the plain result, so the bits agree.
+   function Plain (R : Scalar_Results.Result) return Real;
+   function Plain (R : Scalar_Results.Result) return Real is
+   begin
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      return R.Value;
+   end Plain;
+
+   function Best_Form_Shape
+     (Lens_Index, Position : U.Measured;
+      Corr                 : U.Correlation := U.No_Correlation) return U.Output
+   is
+      In_2    : constant U.Measured_Array := [Lens_Index, Position];
+      Names   : constant String := "lens_index,position";
+      Shifted : constant U.Measured_Array :=
+        [(Lens_Index.Value - One, Lens_Index.Std_Dev), Position];
+      V       : Real;
+      N       : constant Real := Lens_Index.Value;
+      P       : constant Real := Position.Value;
+      Q       : constant Real := (N + One) / (N + Two);
+      DQ      : constant Real := One / ((N + Two) * (N + Two));
+   begin
+      U.Check_Inputs (In_2, Names, Corr);
+      V := Plain (Best_Form_Shape (N, P));
+      return
+        U.Make
+          (V,
+           [-Two * P * (Q + (N - One) * DQ), -Two * (N - One) * Q],
+           In_2,
+           Corr,
+           U.Limit_Note (Shifted, Names, "pn"));
+   end Best_Form_Shape;
 end Ricemath_Paraxial.Seidel;
