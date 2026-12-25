@@ -187,4 +187,34 @@ is
          return Value (if M.B > Zero then Phase else Two * Pi - Phase);
       end;
    end Round_Trip_Gouy;
+
+   --  Uncertain overloads. The value is the plain result, so the bits agree.
+   function Plain (R : Scalar_Results.Result) return Real;
+   function Plain (R : Scalar_Results.Result) return Real is
+   begin
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      return R.Value;
+   end Plain;
+
+   function G_Parameter
+     (Length, Curvature : U.Measured;
+      Corr              : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      In_2  : constant U.Measured_Array := [Length, Curvature];
+      Names : constant String := "length,curvature";
+      V     : Real;
+   begin
+      U.Check_Inputs (In_2, Names, Corr);
+      V := Plain (G_Parameter (Length.Value, Curvature.Value));
+      return
+        U.Make
+          (V,
+           [-Curvature.Value, -Length.Value],
+           In_2,
+           Corr,
+           U.Limit_Note (In_2, Names, "pn"));
+   end G_Parameter;
 end Ricemath_Paraxial.Cavity;
