@@ -7,7 +7,7 @@ Exit code 0: nothing missing. Exit code 1: a function is missing.
 """
 
 import argparse
-import re
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -16,16 +16,18 @@ from pathlib import Path
 # section "COBOL -U forms" of docs/uncertainty-scope.md says "Still missing: none".
 NO_COBOL_FORM: dict[str, str] = {}
 
-C_FORM = re.compile(r"\brm_paraxial_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)\s*\(")
 
 
-def c_functions(include_dir: Path) -> list[str]:
-    """Return the sorted names of the C functions with a _u or _propagate form."""
-    names: set[str] = set()
-    for header in sorted(include_dir.glob("*.h")):
-        text = header.read_text(encoding="utf-8")
-        names.update(match.group(1) for match in C_FORM.finditer(text))
-    return sorted(names)
+def _ada_tool():
+    """Load tools/ada_uncertain_coverage.py (the shared C header reader)."""
+    path = Path(__file__).resolve().parent / "ada_uncertain_coverage.py"
+    spec = importlib.util.spec_from_file_location("ada_uncertain_coverage", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+c_functions = _ada_tool().c_functions
 
 
 def cobol_books(cobol_dir: Path) -> set[str]:
