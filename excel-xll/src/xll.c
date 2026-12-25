@@ -244,6 +244,35 @@ static XLOPER12 *shape_BBUU_DOUBLE(int32_t (*fn)(double, double, uint32_t, uint3
 static XLOPER12 *shape_BBUS_DOUBLE(int32_t (*fn)(double, double, uint32_t, int32_t, double *, rm_paraxial_error_detail *), ARGS_BBUS_DOUBLE) {
     double p; double l; if (!whole(x2,0,4294967295.0,&p) || !whole(x3,-2147483648.0,2147483647.0,&l)) { return error(xlerrNum); }
     double out=0; int32_t status=fn(x0,x1,(uint32_t)p,(int32_t)l,&out,NULL); return output(status,&out,1); }
+#define TYPE_UUBBBBBB_DOUBLE "QBBBBBBBB$"
+#define ARGS_UUBBBBBB_DOUBLE double x0, double x1, double x2, double x3, double x4, double x5, double x6, double x7
+#define CALL_UUBBBBBB_DOUBLE(c) shape_UUBBBBBB_DOUBLE(rm_paraxial_##c,x0,x1,x2,x3,x4,x5,x6,x7)
+static XLOPER12 *shape_UUBBBBBB_DOUBLE(int32_t (*fn)(uint32_t, uint32_t, double, double, double, double, double, double, double *, rm_paraxial_error_detail *), ARGS_UUBBBBBB_DOUBLE) {
+    double l; double m; if (!whole(x0,0,4294967295.0,&l) || !whole(x1,0,4294967295.0,&m)) { return error(xlerrNum); }
+    double out=0; int32_t status=fn((uint32_t)l,(uint32_t)m,x2,x3,x4,x5,x6,x7,&out,NULL); return output(status,&out,1); }
+#define TYPE_UUBBBBBB_COMPLEX "QBBBBBBBB$"
+#define ARGS_UUBBBBBB_COMPLEX double x0, double x1, double x2, double x3, double x4, double x5, double x6, double x7
+#define CALL_UUBBBBBB_COMPLEX(c) shape_UUBBBBBB_COMPLEX(rm_paraxial_##c,x0,x1,x2,x3,x4,x5,x6,x7)
+static XLOPER12 *shape_UUBBBBBB_COMPLEX(int32_t (*fn)(uint32_t, uint32_t, double, double, double, double, double, double, rm_paraxial_complex *, rm_paraxial_error_detail *), ARGS_UUBBBBBB_COMPLEX) {
+    double l; double m; if (!whole(x0,0,4294967295.0,&l) || !whole(x1,0,4294967295.0,&m)) { return error(xlerrNum); }
+    rm_paraxial_complex out={0}; double values[2]; int32_t status=fn((uint32_t)l,(uint32_t)m,x2,x3,x4,x5,x6,x7,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,2); }
+#define TYPE_USBBBBBB_DOUBLE "QBBBBBBBB$"
+#define ARGS_USBBBBBB_DOUBLE double x0, double x1, double x2, double x3, double x4, double x5, double x6, double x7
+#define CALL_USBBBBBB_DOUBLE(c) shape_USBBBBBB_DOUBLE(rm_paraxial_##c,x0,x1,x2,x3,x4,x5,x6,x7)
+static XLOPER12 *shape_USBBBBBB_DOUBLE(int32_t (*fn)(uint32_t, int32_t, double, double, double, double, double, double, double *, rm_paraxial_error_detail *), ARGS_USBBBBBB_DOUBLE) {
+    double p; double l; if (!whole(x0,0,4294967295.0,&p) || !whole(x1,-2147483648.0,2147483647.0,&l)) { return error(xlerrNum); }
+    double out=0; int32_t status=fn((uint32_t)p,(int32_t)l,x2,x3,x4,x5,x6,x7,&out,NULL); return output(status,&out,1); }
+#define TYPE_USBBBBBB_COMPLEX "QBBBBBBBB$"
+#define ARGS_USBBBBBB_COMPLEX double x0, double x1, double x2, double x3, double x4, double x5, double x6, double x7
+#define CALL_USBBBBBB_COMPLEX(c) shape_USBBBBBB_COMPLEX(rm_paraxial_##c,x0,x1,x2,x3,x4,x5,x6,x7)
+static XLOPER12 *shape_USBBBBBB_COMPLEX(int32_t (*fn)(uint32_t, int32_t, double, double, double, double, double, double, rm_paraxial_complex *, rm_paraxial_error_detail *), ARGS_USBBBBBB_COMPLEX) {
+    double p; double l; if (!whole(x0,0,4294967295.0,&p) || !whole(x1,-2147483648.0,2147483647.0,&l)) { return error(xlerrNum); }
+    rm_paraxial_complex out={0}; double values[2]; int32_t status=fn((uint32_t)p,(int32_t)l,x2,x3,x4,x5,x6,x7,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,2); }
+#define TYPE_BBBBBBBBB_COMPLEX "QBBBBBBBBB$"
+#define ARGS_BBBBBBBBB_COMPLEX double x0, double x1, double x2, double x3, double x4, double x5, double x6, double x7, double x8
+#define CALL_BBBBBBBBB_COMPLEX(c) shape_BBBBBBBBB_COMPLEX(rm_paraxial_##c,x0,x1,x2,x3,x4,x5,x6,x7,x8)
+static XLOPER12 *shape_BBBBBBBBB_COMPLEX(int32_t (*fn)(double, double, double, double, double, double, double, double, double, rm_paraxial_complex *, rm_paraxial_error_detail *), ARGS_BBBBBBBBB_COMPLEX) {
+    rm_paraxial_complex out={0}; double values[2]; int32_t status=fn(x0,x1,x2,x3,x4,x5,x6,x7,x8,&out,NULL); memcpy(values,&out,sizeof(out)); return output(status,values,2); }
 #define TYPE_QU_RAY_MATRIX "QQB$"
 #define ARGS_QU_RAY_MATRIX XLOPER12 * x0, double x1
 #define CALL_QU_RAY_MATRIX(c) shape_QU_RAY_MATRIX(rm_paraxial_##c,x0,x1)

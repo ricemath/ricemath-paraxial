@@ -120,11 +120,11 @@ w("      type(c_ptr) :: r")
 w("    end function c_version")
 for name, params in funcs:
     w(f"    function c_{name}({', '.join(p[3] for p in params)}) &")
-    w(f"        bind(c, name='{PREFIX}{name}') result(r)")
+    w(f"        bind(c, name='{PREFIX}{name}') result(rc)")
     w("      import")
     for p in params:
         w("      " + decl(p, raw=True))
-    w("      integer(c_int32_t) :: r")
+    w("      integer(c_int32_t) :: rc")
     w(f"    end function c_{name}")
 w("  end interface")
 w("contains")

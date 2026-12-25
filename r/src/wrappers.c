@@ -5421,6 +5421,326 @@ static SEXP pw_matrix_power_f32(SEXP values_, SEXP std_, SEXP corr_, SEXP n_) {
   return result;
 }
 
+static SEXP w_hermite_gauss_amplitude(SEXP l_, SEXP m_, SEXP x_, SEXP y_, SEXP z_, SEXP waist_radius_, SEXP wavelength_, SEXP index_) {
+  need(l_, 1, "l");
+  uint32_t l = (uint32_t)whole(l_, 0.0, 4294967295.0, "l");
+  need(m_, 1, "m");
+  uint32_t m = (uint32_t)whole(m_, 0.0, 4294967295.0, "m");
+  need(x_, 1, "x");
+  double x = (double)REAL(x_)[0];
+  need(y_, 1, "y");
+  double y = (double)REAL(y_)[0];
+  need(z_, 1, "z");
+  double z = (double)REAL(z_)[0];
+  need(waist_radius_, 1, "waist_radius");
+  double waist_radius = (double)REAL(waist_radius_)[0];
+  need(wavelength_, 1, "wavelength");
+  double wavelength = (double)REAL(wavelength_)[0];
+  need(index_, 1, "index");
+  double index = (double)REAL(index_)[0];
+  rm_paraxial_complex out;
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_hermite_gauss_amplitude(l, m, x, y, z, waist_radius, wavelength, index, &out, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 2));
+  REAL(result)[0] = (double)out.re;
+  REAL(result)[1] = (double)out.im;
+  SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+  SET_STRING_ELT(names, 0, Rf_mkChar("re"));
+  SET_STRING_ELT(names, 1, Rf_mkChar("im"));
+  Rf_setAttrib(result, R_NamesSymbol, names);
+  UNPROTECT(1);
+  UNPROTECT(1);
+  return result;
+}
+
+static SEXP w_hermite_gauss_amplitude_f32(SEXP l_, SEXP m_, SEXP x_, SEXP y_, SEXP z_, SEXP waist_radius_, SEXP wavelength_, SEXP index_) {
+  need(l_, 1, "l");
+  uint32_t l = (uint32_t)whole(l_, 0.0, 4294967295.0, "l");
+  need(m_, 1, "m");
+  uint32_t m = (uint32_t)whole(m_, 0.0, 4294967295.0, "m");
+  need(x_, 1, "x");
+  float x = (float)REAL(x_)[0];
+  need(y_, 1, "y");
+  float y = (float)REAL(y_)[0];
+  need(z_, 1, "z");
+  float z = (float)REAL(z_)[0];
+  need(waist_radius_, 1, "waist_radius");
+  float waist_radius = (float)REAL(waist_radius_)[0];
+  need(wavelength_, 1, "wavelength");
+  float wavelength = (float)REAL(wavelength_)[0];
+  need(index_, 1, "index");
+  float index = (float)REAL(index_)[0];
+  rm_paraxial_complex_f32 out;
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_hermite_gauss_amplitude_f32(l, m, x, y, z, waist_radius, wavelength, index, &out, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 2));
+  REAL(result)[0] = (double)out.re;
+  REAL(result)[1] = (double)out.im;
+  SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+  SET_STRING_ELT(names, 0, Rf_mkChar("re"));
+  SET_STRING_ELT(names, 1, Rf_mkChar("im"));
+  Rf_setAttrib(result, R_NamesSymbol, names);
+  UNPROTECT(1);
+  UNPROTECT(1);
+  return result;
+}
+
+static SEXP w_hermite_gauss_intensity(SEXP l_, SEXP m_, SEXP x_, SEXP y_, SEXP z_, SEXP waist_radius_, SEXP wavelength_, SEXP index_) {
+  need(l_, 1, "l");
+  uint32_t l = (uint32_t)whole(l_, 0.0, 4294967295.0, "l");
+  need(m_, 1, "m");
+  uint32_t m = (uint32_t)whole(m_, 0.0, 4294967295.0, "m");
+  need(x_, 1, "x");
+  double x = (double)REAL(x_)[0];
+  need(y_, 1, "y");
+  double y = (double)REAL(y_)[0];
+  need(z_, 1, "z");
+  double z = (double)REAL(z_)[0];
+  need(waist_radius_, 1, "waist_radius");
+  double waist_radius = (double)REAL(waist_radius_)[0];
+  need(wavelength_, 1, "wavelength");
+  double wavelength = (double)REAL(wavelength_)[0];
+  need(index_, 1, "index");
+  double index = (double)REAL(index_)[0];
+  double out;
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_hermite_gauss_intensity(l, m, x, y, z, waist_radius, wavelength, index, &out, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
+  REAL(result)[0] = (double)out;
+  UNPROTECT(1);
+  return result;
+}
+
+static SEXP w_hermite_gauss_intensity_f32(SEXP l_, SEXP m_, SEXP x_, SEXP y_, SEXP z_, SEXP waist_radius_, SEXP wavelength_, SEXP index_) {
+  need(l_, 1, "l");
+  uint32_t l = (uint32_t)whole(l_, 0.0, 4294967295.0, "l");
+  need(m_, 1, "m");
+  uint32_t m = (uint32_t)whole(m_, 0.0, 4294967295.0, "m");
+  need(x_, 1, "x");
+  float x = (float)REAL(x_)[0];
+  need(y_, 1, "y");
+  float y = (float)REAL(y_)[0];
+  need(z_, 1, "z");
+  float z = (float)REAL(z_)[0];
+  need(waist_radius_, 1, "waist_radius");
+  float waist_radius = (float)REAL(waist_radius_)[0];
+  need(wavelength_, 1, "wavelength");
+  float wavelength = (float)REAL(wavelength_)[0];
+  need(index_, 1, "index");
+  float index = (float)REAL(index_)[0];
+  float out;
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_hermite_gauss_intensity_f32(l, m, x, y, z, waist_radius, wavelength, index, &out, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
+  REAL(result)[0] = (double)out;
+  UNPROTECT(1);
+  return result;
+}
+
+static SEXP w_laguerre_gauss_amplitude(SEXP p_, SEXP l_, SEXP r_, SEXP phi_, SEXP z_, SEXP waist_radius_, SEXP wavelength_, SEXP index_) {
+  need(p_, 1, "p");
+  uint32_t p = (uint32_t)whole(p_, 0.0, 4294967295.0, "p");
+  need(l_, 1, "l");
+  int32_t l = (int32_t)whole(l_, -2147483648.0, 2147483647.0, "l");
+  need(r_, 1, "r");
+  double r = (double)REAL(r_)[0];
+  need(phi_, 1, "phi");
+  double phi = (double)REAL(phi_)[0];
+  need(z_, 1, "z");
+  double z = (double)REAL(z_)[0];
+  need(waist_radius_, 1, "waist_radius");
+  double waist_radius = (double)REAL(waist_radius_)[0];
+  need(wavelength_, 1, "wavelength");
+  double wavelength = (double)REAL(wavelength_)[0];
+  need(index_, 1, "index");
+  double index = (double)REAL(index_)[0];
+  rm_paraxial_complex out;
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_laguerre_gauss_amplitude(p, l, r, phi, z, waist_radius, wavelength, index, &out, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 2));
+  REAL(result)[0] = (double)out.re;
+  REAL(result)[1] = (double)out.im;
+  SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+  SET_STRING_ELT(names, 0, Rf_mkChar("re"));
+  SET_STRING_ELT(names, 1, Rf_mkChar("im"));
+  Rf_setAttrib(result, R_NamesSymbol, names);
+  UNPROTECT(1);
+  UNPROTECT(1);
+  return result;
+}
+
+static SEXP w_laguerre_gauss_amplitude_f32(SEXP p_, SEXP l_, SEXP r_, SEXP phi_, SEXP z_, SEXP waist_radius_, SEXP wavelength_, SEXP index_) {
+  need(p_, 1, "p");
+  uint32_t p = (uint32_t)whole(p_, 0.0, 4294967295.0, "p");
+  need(l_, 1, "l");
+  int32_t l = (int32_t)whole(l_, -2147483648.0, 2147483647.0, "l");
+  need(r_, 1, "r");
+  float r = (float)REAL(r_)[0];
+  need(phi_, 1, "phi");
+  float phi = (float)REAL(phi_)[0];
+  need(z_, 1, "z");
+  float z = (float)REAL(z_)[0];
+  need(waist_radius_, 1, "waist_radius");
+  float waist_radius = (float)REAL(waist_radius_)[0];
+  need(wavelength_, 1, "wavelength");
+  float wavelength = (float)REAL(wavelength_)[0];
+  need(index_, 1, "index");
+  float index = (float)REAL(index_)[0];
+  rm_paraxial_complex_f32 out;
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_laguerre_gauss_amplitude_f32(p, l, r, phi, z, waist_radius, wavelength, index, &out, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 2));
+  REAL(result)[0] = (double)out.re;
+  REAL(result)[1] = (double)out.im;
+  SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+  SET_STRING_ELT(names, 0, Rf_mkChar("re"));
+  SET_STRING_ELT(names, 1, Rf_mkChar("im"));
+  Rf_setAttrib(result, R_NamesSymbol, names);
+  UNPROTECT(1);
+  UNPROTECT(1);
+  return result;
+}
+
+static SEXP w_laguerre_gauss_intensity(SEXP p_, SEXP l_, SEXP r_, SEXP phi_, SEXP z_, SEXP waist_radius_, SEXP wavelength_, SEXP index_) {
+  need(p_, 1, "p");
+  uint32_t p = (uint32_t)whole(p_, 0.0, 4294967295.0, "p");
+  need(l_, 1, "l");
+  int32_t l = (int32_t)whole(l_, -2147483648.0, 2147483647.0, "l");
+  need(r_, 1, "r");
+  double r = (double)REAL(r_)[0];
+  need(phi_, 1, "phi");
+  double phi = (double)REAL(phi_)[0];
+  need(z_, 1, "z");
+  double z = (double)REAL(z_)[0];
+  need(waist_radius_, 1, "waist_radius");
+  double waist_radius = (double)REAL(waist_radius_)[0];
+  need(wavelength_, 1, "wavelength");
+  double wavelength = (double)REAL(wavelength_)[0];
+  need(index_, 1, "index");
+  double index = (double)REAL(index_)[0];
+  double out;
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_laguerre_gauss_intensity(p, l, r, phi, z, waist_radius, wavelength, index, &out, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
+  REAL(result)[0] = (double)out;
+  UNPROTECT(1);
+  return result;
+}
+
+static SEXP w_laguerre_gauss_intensity_f32(SEXP p_, SEXP l_, SEXP r_, SEXP phi_, SEXP z_, SEXP waist_radius_, SEXP wavelength_, SEXP index_) {
+  need(p_, 1, "p");
+  uint32_t p = (uint32_t)whole(p_, 0.0, 4294967295.0, "p");
+  need(l_, 1, "l");
+  int32_t l = (int32_t)whole(l_, -2147483648.0, 2147483647.0, "l");
+  need(r_, 1, "r");
+  float r = (float)REAL(r_)[0];
+  need(phi_, 1, "phi");
+  float phi = (float)REAL(phi_)[0];
+  need(z_, 1, "z");
+  float z = (float)REAL(z_)[0];
+  need(waist_radius_, 1, "waist_radius");
+  float waist_radius = (float)REAL(waist_radius_)[0];
+  need(wavelength_, 1, "wavelength");
+  float wavelength = (float)REAL(wavelength_)[0];
+  need(index_, 1, "index");
+  float index = (float)REAL(index_)[0];
+  float out;
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_laguerre_gauss_intensity_f32(p, l, r, phi, z, waist_radius, wavelength, index, &out, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 1));
+  REAL(result)[0] = (double)out;
+  UNPROTECT(1);
+  return result;
+}
+
+static SEXP w_elliptical_gauss_amplitude(SEXP x_, SEXP y_, SEXP z_, SEXP waist_x_, SEXP waist_y_, SEXP z0_x_, SEXP z0_y_, SEXP wavelength_, SEXP index_) {
+  need(x_, 1, "x");
+  double x = (double)REAL(x_)[0];
+  need(y_, 1, "y");
+  double y = (double)REAL(y_)[0];
+  need(z_, 1, "z");
+  double z = (double)REAL(z_)[0];
+  need(waist_x_, 1, "waist_x");
+  double waist_x = (double)REAL(waist_x_)[0];
+  need(waist_y_, 1, "waist_y");
+  double waist_y = (double)REAL(waist_y_)[0];
+  need(z0_x_, 1, "z0_x");
+  double z0_x = (double)REAL(z0_x_)[0];
+  need(z0_y_, 1, "z0_y");
+  double z0_y = (double)REAL(z0_y_)[0];
+  need(wavelength_, 1, "wavelength");
+  double wavelength = (double)REAL(wavelength_)[0];
+  need(index_, 1, "index");
+  double index = (double)REAL(index_)[0];
+  rm_paraxial_complex out;
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_elliptical_gauss_amplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index, &out, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 2));
+  REAL(result)[0] = (double)out.re;
+  REAL(result)[1] = (double)out.im;
+  SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+  SET_STRING_ELT(names, 0, Rf_mkChar("re"));
+  SET_STRING_ELT(names, 1, Rf_mkChar("im"));
+  Rf_setAttrib(result, R_NamesSymbol, names);
+  UNPROTECT(1);
+  UNPROTECT(1);
+  return result;
+}
+
+static SEXP w_elliptical_gauss_amplitude_f32(SEXP x_, SEXP y_, SEXP z_, SEXP waist_x_, SEXP waist_y_, SEXP z0_x_, SEXP z0_y_, SEXP wavelength_, SEXP index_) {
+  need(x_, 1, "x");
+  float x = (float)REAL(x_)[0];
+  need(y_, 1, "y");
+  float y = (float)REAL(y_)[0];
+  need(z_, 1, "z");
+  float z = (float)REAL(z_)[0];
+  need(waist_x_, 1, "waist_x");
+  float waist_x = (float)REAL(waist_x_)[0];
+  need(waist_y_, 1, "waist_y");
+  float waist_y = (float)REAL(waist_y_)[0];
+  need(z0_x_, 1, "z0_x");
+  float z0_x = (float)REAL(z0_x_)[0];
+  need(z0_y_, 1, "z0_y");
+  float z0_y = (float)REAL(z0_y_)[0];
+  need(wavelength_, 1, "wavelength");
+  float wavelength = (float)REAL(wavelength_)[0];
+  need(index_, 1, "index");
+  float index = (float)REAL(index_)[0];
+  rm_paraxial_complex_f32 out;
+  rm_paraxial_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_paraxial_elliptical_gauss_amplitude_f32(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index, &out, &detail);
+  if (status != RM_PARAXIAL_OK) return failure(status, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 2));
+  REAL(result)[0] = (double)out.re;
+  REAL(result)[1] = (double)out.im;
+  SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+  SET_STRING_ELT(names, 0, Rf_mkChar("re"));
+  SET_STRING_ELT(names, 1, Rf_mkChar("im"));
+  Rf_setAttrib(result, R_NamesSymbol, names);
+  UNPROTECT(1);
+  UNPROTECT(1);
+  return result;
+}
+
 static SEXP w_mirror_spot_radii(SEXP length_, SEXP curvature_1_, SEXP curvature_2_, SEXP wavelength_) {
   need(length_, 1, "length");
   double length = (double)REAL(length_)[0];
@@ -6168,6 +6488,16 @@ static const R_CallMethodDef entries[] = {
   {"pw_matrix_power", (DL_FUNC)&pw_matrix_power, 4},
   {"matrix_power_f32", (DL_FUNC)&w_matrix_power_f32, 2},
   {"pw_matrix_power_f32", (DL_FUNC)&pw_matrix_power_f32, 4},
+  {"hermite_gauss_amplitude", (DL_FUNC)&w_hermite_gauss_amplitude, 8},
+  {"hermite_gauss_amplitude_f32", (DL_FUNC)&w_hermite_gauss_amplitude_f32, 8},
+  {"hermite_gauss_intensity", (DL_FUNC)&w_hermite_gauss_intensity, 8},
+  {"hermite_gauss_intensity_f32", (DL_FUNC)&w_hermite_gauss_intensity_f32, 8},
+  {"laguerre_gauss_amplitude", (DL_FUNC)&w_laguerre_gauss_amplitude, 8},
+  {"laguerre_gauss_amplitude_f32", (DL_FUNC)&w_laguerre_gauss_amplitude_f32, 8},
+  {"laguerre_gauss_intensity", (DL_FUNC)&w_laguerre_gauss_intensity, 8},
+  {"laguerre_gauss_intensity_f32", (DL_FUNC)&w_laguerre_gauss_intensity_f32, 8},
+  {"elliptical_gauss_amplitude", (DL_FUNC)&w_elliptical_gauss_amplitude, 9},
+  {"elliptical_gauss_amplitude_f32", (DL_FUNC)&w_elliptical_gauss_amplitude_f32, 9},
   {"mirror_spot_radii", (DL_FUNC)&w_mirror_spot_radii, 4},
   {"pw_mirror_spot_radii", (DL_FUNC)&pw_mirror_spot_radii, 3},
   {"mirror_spot_radii_f32", (DL_FUNC)&w_mirror_spot_radii_f32, 4},

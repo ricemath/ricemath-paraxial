@@ -1265,6 +1265,128 @@ matrix_power_f32 <- function(m, n) {
   check(.Call(C_matrix_power_f32, m, n), "matrix_power_f32")
 }
 
+hermite_gauss_amplitude <- function(l, m, x, y, z, waist_radius, wavelength, index) {
+  l <- number(l, 1L)
+  m <- number(m, 1L)
+  x <- number(x, 1L)
+  y <- number(y, 1L)
+  z <- number(z, 1L)
+  waist_radius <- number(waist_radius, 1L)
+  wavelength <- number(wavelength, 1L)
+  index <- number(index, 1L)
+  check(.Call(C_hermite_gauss_amplitude, l, m, x, y, z, waist_radius, wavelength, index), "hermite_gauss_amplitude")
+}
+
+hermite_gauss_amplitude_f32 <- function(l, m, x, y, z, waist_radius, wavelength, index) {
+  l <- number(l, 1L)
+  m <- number(m, 1L)
+  x <- number(x, 1L)
+  y <- number(y, 1L)
+  z <- number(z, 1L)
+  waist_radius <- number(waist_radius, 1L)
+  wavelength <- number(wavelength, 1L)
+  index <- number(index, 1L)
+  check(.Call(C_hermite_gauss_amplitude_f32, l, m, x, y, z, waist_radius, wavelength, index), "hermite_gauss_amplitude_f32")
+}
+
+hermite_gauss_intensity <- function(l, m, x, y, z, waist_radius, wavelength, index) {
+  l <- number(l, 1L)
+  m <- number(m, 1L)
+  x <- number(x, 1L)
+  y <- number(y, 1L)
+  z <- number(z, 1L)
+  waist_radius <- number(waist_radius, 1L)
+  wavelength <- number(wavelength, 1L)
+  index <- number(index, 1L)
+  check(.Call(C_hermite_gauss_intensity, l, m, x, y, z, waist_radius, wavelength, index), "hermite_gauss_intensity")
+}
+
+hermite_gauss_intensity_f32 <- function(l, m, x, y, z, waist_radius, wavelength, index) {
+  l <- number(l, 1L)
+  m <- number(m, 1L)
+  x <- number(x, 1L)
+  y <- number(y, 1L)
+  z <- number(z, 1L)
+  waist_radius <- number(waist_radius, 1L)
+  wavelength <- number(wavelength, 1L)
+  index <- number(index, 1L)
+  check(.Call(C_hermite_gauss_intensity_f32, l, m, x, y, z, waist_radius, wavelength, index), "hermite_gauss_intensity_f32")
+}
+
+laguerre_gauss_amplitude <- function(p, l, r, phi, z, waist_radius, wavelength, index) {
+  p <- number(p, 1L)
+  l <- number(l, 1L)
+  r <- number(r, 1L)
+  phi <- number(phi, 1L)
+  z <- number(z, 1L)
+  waist_radius <- number(waist_radius, 1L)
+  wavelength <- number(wavelength, 1L)
+  index <- number(index, 1L)
+  check(.Call(C_laguerre_gauss_amplitude, p, l, r, phi, z, waist_radius, wavelength, index), "laguerre_gauss_amplitude")
+}
+
+laguerre_gauss_amplitude_f32 <- function(p, l, r, phi, z, waist_radius, wavelength, index) {
+  p <- number(p, 1L)
+  l <- number(l, 1L)
+  r <- number(r, 1L)
+  phi <- number(phi, 1L)
+  z <- number(z, 1L)
+  waist_radius <- number(waist_radius, 1L)
+  wavelength <- number(wavelength, 1L)
+  index <- number(index, 1L)
+  check(.Call(C_laguerre_gauss_amplitude_f32, p, l, r, phi, z, waist_radius, wavelength, index), "laguerre_gauss_amplitude_f32")
+}
+
+laguerre_gauss_intensity <- function(p, l, r, phi, z, waist_radius, wavelength, index) {
+  p <- number(p, 1L)
+  l <- number(l, 1L)
+  r <- number(r, 1L)
+  phi <- number(phi, 1L)
+  z <- number(z, 1L)
+  waist_radius <- number(waist_radius, 1L)
+  wavelength <- number(wavelength, 1L)
+  index <- number(index, 1L)
+  check(.Call(C_laguerre_gauss_intensity, p, l, r, phi, z, waist_radius, wavelength, index), "laguerre_gauss_intensity")
+}
+
+laguerre_gauss_intensity_f32 <- function(p, l, r, phi, z, waist_radius, wavelength, index) {
+  p <- number(p, 1L)
+  l <- number(l, 1L)
+  r <- number(r, 1L)
+  phi <- number(phi, 1L)
+  z <- number(z, 1L)
+  waist_radius <- number(waist_radius, 1L)
+  wavelength <- number(wavelength, 1L)
+  index <- number(index, 1L)
+  check(.Call(C_laguerre_gauss_intensity_f32, p, l, r, phi, z, waist_radius, wavelength, index), "laguerre_gauss_intensity_f32")
+}
+
+elliptical_gauss_amplitude <- function(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index) {
+  x <- number(x, 1L)
+  y <- number(y, 1L)
+  z <- number(z, 1L)
+  waist_x <- number(waist_x, 1L)
+  waist_y <- number(waist_y, 1L)
+  z0_x <- number(z0_x, 1L)
+  z0_y <- number(z0_y, 1L)
+  wavelength <- number(wavelength, 1L)
+  index <- number(index, 1L)
+  check(.Call(C_elliptical_gauss_amplitude, x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index), "elliptical_gauss_amplitude")
+}
+
+elliptical_gauss_amplitude_f32 <- function(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index) {
+  x <- number(x, 1L)
+  y <- number(y, 1L)
+  z <- number(z, 1L)
+  waist_x <- number(waist_x, 1L)
+  waist_y <- number(waist_y, 1L)
+  z0_x <- number(z0_x, 1L)
+  z0_y <- number(z0_y, 1L)
+  wavelength <- number(wavelength, 1L)
+  index <- number(index, 1L)
+  check(.Call(C_elliptical_gauss_amplitude_f32, x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index), "elliptical_gauss_amplitude_f32")
+}
+
 mirror_spot_radii <- function(length, curvature_1, curvature_2, wavelength) {
   if (is.object(length) || is.list(length) || is.object(curvature_1) || is.list(curvature_1) || is.object(curvature_2) || is.list(curvature_2) || is.object(wavelength) || is.list(wavelength)) {
     measured <- measured_call(C_pw_mirror_spot_radii, "mirror_spot_radii", list(length = length, curvature_1 = curvature_1, curvature_2 = curvature_2, wavelength = wavelength),

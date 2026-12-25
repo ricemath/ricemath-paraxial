@@ -15,8 +15,6 @@ LATER = {
     "round_trip_q", "round_trip_gouy", "mode_matching_distances",
     "rayleigh_range_m2", "divergence_half_angle_m2", "gouy_phase_hermite_gauss",
     "gouy_phase_laguerre_gauss", "achromat_powers", "matrix_power", "system_seidel",
-    "hermite_gauss_amplitude", "hermite_gauss_intensity", "laguerre_gauss_amplitude",
-    "laguerre_gauss_intensity", "elliptical_gauss_amplitude",
 }
 
 SYSTEM_MATRIX = """function [result, err] = system_matrix(elements)
@@ -92,10 +90,14 @@ def adapter(
         base = t.removeprefix("const ")
         size = len(fields(t)) or 1
         values = [f"{'(float)' if suffix else ''}input[{offset + j}]" for j in range(size)]
-        ctype = scalar if base == "double" else base + suffix
-        value = values[0] if base == "double" else "{" + ", ".join(values) + "}"
+        whole = base in ("uint32_t", "int32_t")
+        ctype = base if whole else scalar if base == "double" else base + suffix
+        if whole:
+            value = f"({base})input[{offset}]"
+        else:
+            value = values[0] if base == "double" else "{" + ", ".join(values) + "}"
         lines.append(f"    const {ctype} {n} = {value};")
-        calls.append(n if base == "double" else "&" + n)
+        calls.append(n if base == "double" or whole else "&" + n)
         offset += size
     for t, n in outputs:
         lines.append(f"    {scalar if t == 'double' else t + suffix} {n};")
