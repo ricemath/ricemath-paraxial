@@ -273,7 +273,6 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                - (Pl (LE.Secondary_Spectrum (0.1, 0.55, 64.01, 0.57, 36.0))
                   - Pl
                       (LE.Secondary_Spectrum (0.1, 0.55, 63.99, 0.57, 36.0)))
-                         (0.1, 0.55, 64.0 - 0.01, 0.57, 36.0)))
                  / 0.02)
             <= 1.0E-3 * abs Sec.Gradient (3),
             "secondary gradient");
