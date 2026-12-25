@@ -4,16 +4,15 @@
 import pathlib
 import subprocess
 import sys
-import tempfile
 
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TOOL = ROOT / "tools" / "ada_uncertain_coverage.py"
-pytest.importorskip("pytest_bdd")
-from pytest_bdd import given, parsers, scenarios, then, when  # noqa: E402
+bdd = pytest.importorskip("pytest_bdd")
+given, then, when = bdd.given, bdd.then, bdd.when
 
-scenarios("features/ada_uncertain_inventory.feature")
+bdd.scenarios("features/ada_uncertain_inventory.feature")
 
 HEADER = """
 int32_t rm_paraxial_alpha_u(rm_measured a, rm_paraxial_measured_out *out);
@@ -52,54 +51,64 @@ def sample(tmp_path: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
 
 
 @given("a sample C header with a _u form, a _propagate form and an _f32 form")
-def _(sample, ctx):  # noqa: ANN001
+def given_header(sample, ctx):
+    """Step reuse: none; this scenario builds its own header."""
     ctx["sample"] = sample
 
 
 @when("tools/ada_uncertain_coverage.py reads it")
-def _(ctx):  # noqa: ANN001
+def when_reads(ctx):
+    """Run the tool on the sample folders."""
     inc, ada = ctx["sample"]
     ctx["result"] = run("--include", str(inc), "--ada", str(ada))
 
 
 @then("it lists each function one time and counts the _f32 form with its f64 form")
-def _(ctx):  # noqa: ANN001
+def then_lists_once(ctx):
+    """Two functions, each reported once."""
     out = ctx["result"].stdout
     assert "C functions: 2;" in out
-    assert out.count("missing: alpha") == 1 and out.count("missing: beta") == 1
+    assert out.count("missing: alpha") == out.count("missing: beta") == 1
 
 
 @given("a sample Ada tree that does not have one of the listed functions")
-def _(sample, ctx):  # noqa: ANN001
-    inc, ada = sample
+def given_ada_tree(sample, ctx):
+    """Ada tree with Alpha only."""
+    _, ada = sample
     (ada / "p.ads").write_text(ADA)
     ctx["sample"] = sample
 
 
 @when("the tool runs")
-def _(ctx):  # noqa: ANN001
+def when_runs(ctx):
+    """Run the tool on the sample folders."""
     inc, ada = ctx["sample"]
     ctx["result"] = run("--include", str(inc), "--ada", str(ada))
 
 
 @then("it prints the name of that function and its exit code is not 0")
-def _(ctx):  # noqa: ANN001
+def then_missing(ctx):
+    """Beta is missing, Alpha is not."""
     r = ctx["result"]
     assert r.returncode != 0
-    assert "missing: beta" in r.stdout and "missing: alpha" not in r.stdout
+    assert "missing: beta" in r.stdout
+    assert "missing: alpha" not in r.stdout
 
 
 @given("the real capi/include/ and ada/")
-def _(ctx):  # noqa: ANN001
+def given_real(ctx):
+    """The tool defaults point to the real folders."""
     ctx["sample"] = None
 
 
 @when("the tool runs with --half first")
-def _(ctx):  # noqa: ANN001
+def when_half_first(ctx):
+    """Run with the default folders."""
     ctx["result"] = run("--half", "first")
 
 
 @then("its exit code is 0 and each function of the first half has an Ada form or a reason")
-def _(ctx):  # noqa: ANN001
+def then_first_half_ok(ctx):
+    """Exit code 0."""
     r = ctx["result"]
     assert r.returncode == 0, r.stdout + r.stderr

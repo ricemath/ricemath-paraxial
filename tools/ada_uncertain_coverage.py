@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """List C uncertainty forms (_u, _propagate) and report those that ada/ lacks.
 
 The list is computed at run time from capi/include/*.h and ada/src/*.ads; it is
@@ -17,14 +16,14 @@ from pathlib import Path
 NO_ADA_FORM: dict[str, str] = {}
 
 C_FORM = re.compile(r"\brm_paraxial_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)\s*\(")
-ADA_DECL = re.compile(r"\b(?:function|procedure)\s+([A-Za-z0-9_]+)([^;]*?)(?:;|\bis\b)", re.S)
+ADA_DECL = re.compile(r"\b(?:function|procedure)\s+([A-Za-z0-9_]+)([^;]*?)(?:;|\bis\b)", re.DOTALL)
 
 
 def c_functions(include_dir: Path) -> list[str]:
-    names = set()
+    names: set[str] = set()
     for header in sorted(include_dir.glob("*.h")):
-        for match in C_FORM.finditer(header.read_text(encoding="utf-8")):
-            names.add(match.group(1))
+        text = header.read_text(encoding="utf-8")
+        names.update(match.group(1) for match in C_FORM.finditer(text))
     return sorted(names)
 
 
