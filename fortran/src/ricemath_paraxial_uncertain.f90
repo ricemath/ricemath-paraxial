@@ -11,6 +11,8 @@ module ricemath_paraxial_uncertain
   public :: measured, measured_note, measured_result, note_text
   public :: rayleigh_range, beam_radius, wavefront_curvature, gouy_phase
   public :: NOTE_NONE, NOTE_NEAR_LIMIT, NOTE_UNAVAILABLE
+  ! Helpers of ricemath_paraxial_uncertain_forms (generated).
+  public :: c_out, finish, pack_corr
 
   integer, parameter :: NOTE_NONE = 0, NOTE_NEAR_LIMIT = 1, NOTE_UNAVAILABLE = 2
 
