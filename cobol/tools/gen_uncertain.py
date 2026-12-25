@@ -53,11 +53,8 @@ UN = protos(UNC)
 NAMES = sorted(n[:-2] for n in UN if n.endswith("_u") and not n.endswith("_f32_u")
                and n[:-2] + "_propagate" in UN)
 MISSING = [n for n in NAMES if n not in DONE_BEFORE]
-HALF = (len(MISSING) + 1) // 2
-FIRST, REST = MISSING[:HALF], MISSING[HALF:]
-FIRST_DONE = list(FIRST)  # task COBOL-1
-FIRST = list(MISSING)  # task COBOL-2: every function has a -U entry now
-REST = []
+FIRST_DONE = MISSING[:(len(MISSING) + 1) // 2]  # task COBOL-1
+FIRST = MISSING.copy()  # task COBOL-2: every function has a -U entry now
 
 
 def shape(name: str) -> dict:
