@@ -5,6 +5,14 @@ use ricemath_paraxial::modes::{
     laguerre_gauss_amplitude, laguerre_gauss_intensity,
 };
 
+fn order_u(v: f64) -> u32 {
+    format!("{v}").parse().unwrap()
+}
+
+fn order_i(v: f64) -> i32 {
+    format!("{v}").parse().unwrap()
+}
+
 const DATA: &str = include_str!("data/modes.tsv");
 
 fn parse(s: &str) -> Vec<f64> {
@@ -22,8 +30,8 @@ fn replay_oracle_rows() {
         let scale: f64 = c[6].parse().unwrap();
         let (yr, yi) = match c[0] {
             "hermite_gauss_amplitude" => hermite_gauss_amplitude(
-                a[0] as u32,
-                a[1] as u32,
+                order_u(a[0]),
+                order_u(a[1]),
                 a[2],
                 a[3],
                 a[4],
@@ -32,8 +40,8 @@ fn replay_oracle_rows() {
                 a[7],
             ),
             "laguerre_gauss_amplitude" => laguerre_gauss_amplitude(
-                a[0] as u32,
-                a[1] as i32,
+                order_u(a[0]),
+                order_i(a[1]),
                 a[2],
                 a[3],
                 a[4],
@@ -42,8 +50,8 @@ fn replay_oracle_rows() {
                 a[7],
             ),
             "hermite_gauss_intensity" => hermite_gauss_intensity(
-                a[0] as u32,
-                a[1] as u32,
+                order_u(a[0]),
+                order_u(a[1]),
                 a[2],
                 a[3],
                 a[4],
@@ -53,8 +61,8 @@ fn replay_oracle_rows() {
             )
             .map(|v| (v, 0.0)),
             "laguerre_gauss_intensity" => laguerre_gauss_intensity(
-                a[0] as u32,
-                a[1] as i32,
+                order_u(a[0]),
+                order_i(a[1]),
                 a[2],
                 a[3],
                 a[4],
@@ -159,12 +167,14 @@ fn lowest_modes_agree() {
     }
 }
 
+type Field = Box<dyn Fn(f64, f64, f64) -> (f64, f64)>;
+
 #[test]
 fn field_satisfies_the_paraxial_equation() {
-    let k = 2.0 * std::f64::consts::PI / LAM;
+    let k = 2.0 * core::f64::consts::PI / LAM;
     let (x0, y0, z0) = (0.4, -0.3, 1.1);
     let h = 1e-3;
-    let fields: Vec<Box<dyn Fn(f64, f64, f64) -> (f64, f64)>> = vec![
+    let fields: Vec<Field> = vec![
         Box::new(|x, y, z| hermite_gauss_amplitude(2, 1, x, y, z, W0, LAM, 1.0).unwrap()),
         Box::new(|x, y, z| {
             laguerre_gauss_amplitude(1, -2, x.hypot(y), y.atan2(x), z, W0, LAM, 1.0).unwrap()
@@ -200,7 +210,7 @@ fn order_one_hundred_does_not_overflow() {
     let b = laguerre_gauss_amplitude(100, -100, 2.0, 1.0, 0.5, W0, LAM, 1.0).unwrap();
     assert!(b.0.is_finite() && b.1.is_finite());
     let c = hermite_gauss_intensity(100, 100, 1e6, 0.0, 0.0, W0, LAM, 1.0).unwrap();
-    assert!(c.to_bits() == 0.0_f64.to_bits());
+    assert_eq!(c.to_bits(), 0.0_f64.to_bits());
 }
 
 #[test]
@@ -211,7 +221,7 @@ fn f32_agrees_with_f64() {
 }
 
 fn bad(e: Result<impl Sized, Error>, name: &str) {
-    match e {
+    match e.map(|_| ()) {
         Err(Error::InvalidInput { name: n, .. }) => assert_eq!(n, name),
         Err(other) => panic!("{other:?}"),
         Ok(_) => panic!("no error for {name}"),
@@ -285,6 +295,11 @@ fn invalid_inputs_name_the_argument() {
         laguerre_gauss_intensity(0, 0, 1.0, 0.0, 0.0, W0, LAM, -1.0),
         "index",
     );
+}
+
+#[test]
+fn invalid_elliptical_inputs_name_the_argument() {
+    let n = f64::NAN;
     let e = |a: [f64; 9]| {
         elliptical_gauss_amplitude(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8])
     };
