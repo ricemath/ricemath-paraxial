@@ -22,6 +22,7 @@ def _ada_tool():
     """Load tools/ada_uncertain_coverage.py (the shared C header reader)."""
     path = Path(__file__).resolve().parent / "ada_uncertain_coverage.py"
     spec = importlib.util.spec_from_file_location("ada_uncertain_coverage", path)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
