@@ -507,6 +507,39 @@ PY_PYO3
 (cd target/wheel-run && env -u RICEMATH_PARAXIAL_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYRMATHPARAXIAL_REQUIRE_PYO3=1 \
   RICEMATH_PARAXIAL_RESULTS="$REPO/target/python/fixture_results.tsv" \
   "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$REPO/python/tests/test_replay.py")
+step "Python: keep.rs is current (tools/gen_keep.py --check)"
+python3 -I tools/gen_keep.py --check
+step "Python: free-threaded feature checks with the normal Python (python/pyo3)"
+cargo check --offline --locked $J --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+step "Python: source package holds no built library, installs with no C library, replays"
+# maturin adds the licence files of the root crate; copies in python/ would be added twice.
+rm -f python/LICENSE-MIT python/LICENSE-APACHE
+rm -rf target/sdist-out
+(cd python && CARGO_BUILD_JOBS=2 run_maturin sdist --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'PY_SDIST'
+import pathlib
+import sys
+import tarfile
+
+archives = sorted(pathlib.Path(sys.argv[1]).glob("pyrmathparaxial-*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"expected one source package in {sys.argv[1]}, found {len(archives)}")
+with tarfile.open(archives[0]) as archive:
+    names = [m.name.split("/", 1)[1] for m in archive.getmembers() if "/" in m.name]
+for bad in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
+    found = [n for n in names if n.endswith(bad)]
+    if found:
+        sys.exit(f"the source package holds built files: {found[:3]}")
+need = ["Cargo.toml", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "capi/Cargo.toml",
+        "LICENSE-MIT", "LICENSE-APACHE", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+        "capi/src/lib.rs", "src/lib.rs"]
+missing = [n for n in need if n not in names]
+if missing:
+    sys.exit(f"the source package lacks {missing}")
+if any(n.startswith("pyrmathparaxial/_lib") or "/_lib/" in n for n in names):
+    sys.exit("the source package holds _lib/")
+PY_SDIST
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 mapfile -d '' PERL_FILES < <(shopt -s globstar nullglob; printf '%s\0' perl/Makefile.PL perl/**/*.pm perl/**/*.t perl/**/*.pl | sort -z)
 
 step "Perl: perl -c and podchecker (perl/)"
