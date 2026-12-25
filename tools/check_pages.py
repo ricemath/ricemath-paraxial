@@ -226,10 +226,10 @@ def self_test() -> int:
                           funcs, rust_ref), "Rust-only APIs may be absent from bindings"
     assert check_page("README.md", skip.replace("Not in this language: rafterLength", ""),
                       funcs, rust_ref), "Rust-only APIs must be on the Rust page"
-    assert check_function_page("f.md", "## RafterLength\n\n" + PLAIN + " Tells you how long.\n",
-                               funcs, ref) == [], "a function page needs no footer"
+    assert not check_function_page("f.md", "## RafterLength\n\n" + PLAIN + " Tells you how long.\n",
+                                   funcs, ref), "a function page needs no footer"
     assert check_function_page("f.md", "# T\n", funcs, ref), "a function page must name each function"
-    assert check_function_page("f.md", "Not in this language: rafter_length\n", funcs, ref) == []
+    assert not check_function_page("f.md", "Not in this language: rafter_length\n", funcs, ref)
     assert "fortran/README.md" in FUNCTION_PAGES, "the Fortran page is checked"
     print("check_pages: self-test passed")
     return 0
