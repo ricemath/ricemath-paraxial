@@ -83,6 +83,10 @@ def arguments(name: str, module: object, scalar: float) -> list[object]:
         if kind == "f":
             values.append(scalar)
             continue
+        if kind in {"u", "i"}:  # an order: a whole number near the scalar
+            whole = int(scalar) if abs(scalar) < 1e6 else 1
+            values.append(abs(whole) if kind == "u" else whole)
+            continue
         cls = getattr(module, kind)
         value = cls(*[scalar] * len(fields(cls)))
         values.append([value, value] if parameter == "elements" else value)

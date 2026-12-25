@@ -177,6 +177,16 @@ the two distances as a tuple.
 | `mode_matching_distances_f32` | `rm_paraxial_mode_matching_distances_f32` | `tuple[float, float]` |
 | `system_matrix` | `rm_paraxial_system_matrix` | `RayMatrix` |
 | `system_matrix_f32` | `rm_paraxial_system_matrix_f32` | `RayMatrix` |
+| `hermite_gauss_amplitude` | `rm_paraxial_hermite_gauss_amplitude` | `Complex` |
+| `hermite_gauss_amplitude_f32` | `rm_paraxial_hermite_gauss_amplitude_f32` | `Complex` |
+| `hermite_gauss_intensity` | `rm_paraxial_hermite_gauss_intensity` | `float` |
+| `hermite_gauss_intensity_f32` | `rm_paraxial_hermite_gauss_intensity_f32` | `float` |
+| `laguerre_gauss_amplitude` | `rm_paraxial_laguerre_gauss_amplitude` | `Complex` |
+| `laguerre_gauss_amplitude_f32` | `rm_paraxial_laguerre_gauss_amplitude_f32` | `Complex` |
+| `laguerre_gauss_intensity` | `rm_paraxial_laguerre_gauss_intensity` | `float` |
+| `laguerre_gauss_intensity_f32` | `rm_paraxial_laguerre_gauss_intensity_f32` | `float` |
+| `elliptical_gauss_amplitude` | `rm_paraxial_elliptical_gauss_amplitude` | `Complex` |
+| `elliptical_gauss_amplitude_f32` | `rm_paraxial_elliptical_gauss_amplitude_f32` | `Complex` |
 
 Seven core functions currently have no C exports and therefore no Python
 bindings: `rayleigh_range_m2`, `divergence_half_angle_m2`,
