@@ -237,7 +237,6 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       --  and near-limit cases' for the Gaussian forms (first half).
       procedure Gaussian_Forms;
       procedure Gaussian_Forms is
-         use type GA.U.Note_Kind;
          use type Interfaces.Integer_32;
          W    : constant Real := 0.001;
          ZR   : constant Real := 3.0;
