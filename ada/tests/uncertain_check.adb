@@ -297,15 +297,16 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                   end;
                elsif F = "matrix_from_cardinal" then
                   declare
-                     R : constant CA.U.Matrix_Output :=
+                     R   : constant CA.U.Matrix_Output :=
                        CA.Matrix_From_Cardinal
                          (CA.U.Measured'(Mm (1).Value, 0.01),
                           CA.U.Measured'(Mm (2).Value, 0.01),
                           CA.U.Measured'(Mm (3).Value, 0.01),
                           CA.U.Measured'(Mm (4).Value, 0.01),
                           CA.U.Measured'(Mm (5).Value, 0.01));
+                     Tmp : CA.U.Real_Array (1 .. Got'Length);
                   begin
-                     Got :=
+                     Tmp :=
                        (if O = "a"
                         then R.A.Gradient
                         elsif O = "b"
@@ -313,19 +314,24 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                         elsif O = "c"
                         then R.C.Gradient
                         else R.D.Gradient);
+                     for K in Tmp'Range loop
+                        Got (K) := Tmp (K);
+                     end loop;
                   end;
                elsif F = "cardinal_points" then
                   declare
-                     R : constant CA.Cardinal_Output :=
+                     R   : constant CA.Cardinal_Output :=
                        CA.Cardinal_Points
-                         (((Mm (1).Value, 0.01),
-                           (Mm (2).Value, 0.01),
-                           (Mm (3).Value, 0.01),
-                           (Mm (4).Value, 0.01)),
+                         (CA.U.Measured_Matrix'
+                            ((Mm (1).Value, 0.01),
+                             (Mm (2).Value, 0.01),
+                             (Mm (3).Value, 0.01),
+                             (Mm (4).Value, 0.01)),
                           CA.U.Measured'(Mm (5).Value, 0.01),
                           CA.U.Measured'(Mm (6).Value, 0.01));
+                     Tmp : CA.U.Real_Array (1 .. Got'Length);
                   begin
-                     Got :=
+                     Tmp :=
                        (if O = "power"
                         then R.Power.Gradient
                         elsif O = "front_focal_point"
@@ -339,6 +345,9 @@ procedure Uncertain_Check with SPARK_Mode => Off is
                         elsif O = "front_nodal_point"
                         then R.Front_Nodal_Point.Gradient
                         else R.Back_Nodal_Point.Gradient);
+                     for K in Tmp'Range loop
+                        Got (K) := Tmp (K);
+                     end loop;
                   end;
                else
                   Seen := Forms_A_To_M (F, O, X, Got);
