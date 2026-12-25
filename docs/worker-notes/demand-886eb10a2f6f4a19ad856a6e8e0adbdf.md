@@ -25,3 +25,4 @@ go mode test reads checked copy go/testdata/data/modes.tsv (module-alone step); 
 - 2026-12-25T03:34:31Z launcher: no commit for 60 s; 1545 s elapsed. Files changed so far: docs/ada.md, docs/worker-notes/demand-886eb10a2f6f4a19ad856a6e8e0adbdf.md, go/README.md, go/modes.go, go/modes_test.go, go/testdata/data/modes.tsv, wasm/examples/fixture_results.rs, wasm/js/README.md.
 excel lacks 5 mode fns; python gate failure is from capi (other task). adding excel fns
 excel fns added+json regenerated; fixing excel docs/replay tests
+excel docs sections added; updating availability, changelog, note; then tests
