@@ -87,6 +87,7 @@ laguerre_gauss_amplitude p:u,l:i,r:f,phi:f,z:f,waist_radius:f,wavelength:f,index
 laguerre_gauss_intensity p:u,l:i,r:f,phi:f,z:f,waist_radius:f,wavelength:f,index:f f
 elliptical_gauss_amplitude x:f,y:f,z:f,waist_x:f,waist_y:f,z0_x:f,z0_y:f,wavelength:f,index:f complex
 TABLE
+
 # The mode functions have no measured form (docs/expansion/mode-amplitudes.md).
 our %NO_MEASURED = map { $_ => 1 } qw(hermite_gauss_amplitude hermite_gauss_intensity
     laguerre_gauss_amplitude laguerre_gauss_intensity elliptical_gauss_amplitude);
