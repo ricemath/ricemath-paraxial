@@ -129,6 +129,7 @@ Index of the functions:
 | Lenses | [`thick_lens_matrix`](#thicklensmatrix), [`thick_lens_focal_length`](#thicklensfocallength), [`thin_lens_image`](#thinlensimage), [`abbe_number`](#abbenumber), [`partial_dispersion`](#partialdispersion), [`axial_colour`](#axialcolour), [`achromat_powers`](#achromatpowers), [`secondary_spectrum`](#secondaryspectrum) |
 | Focal, principal and nodal points | [`cardinal_points`](#cardinalpoints), [`system_image`](#systemimage), [`matrix_from_cardinal`](#matrixfromcardinal) |
 | Seidel aberrations | [`surface_seidel`](#surfaceseidel), [`system_seidel`](#systemseidel), [`stop_shift_seidel`](#stopshiftseidel), [`thin_lens_seidel`](#thinlensseidel), [`best_form_shape`](#bestformshape) |
+| Laser modes | [`hermite_gauss_amplitude`](#hermitegaussamplitude), [`hermite_gauss_intensity`](#hermitegaussintensity), [`laguerre_gauss_amplitude`](#laguerregaussamplitude), [`laguerre_gauss_intensity`](#laguerregaussintensity), [`elliptical_gauss_amplitude`](#ellipticalgaussamplitude) |
 
 ### Ray matrices
 
@@ -1775,6 +1776,184 @@ console.log(JSON.stringify(m.f64.bestFormShape(1.5, 0)));
 ```
 
 **Method:** The shape that sets the spherical sum to its smallest value.
+
+### Laser modes
+
+#### `hermite_gauss_amplitude`
+
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
+
+**Call:** `m.f64.hermiteGaussAmplitude(l, m, x, y, z, waist_radius, wavelength, index)` returns `Complex`. Single precision: `m.f32.hermiteGaussAmplitude(...)` takes the same arguments, rounds them to f32, computes in f32 and widens the result to JavaScript numbers. Also: `m.f64.call('hermite_gauss_amplitude', [...])`. This function has no measured version: pass plain numbers.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `l` | `number` | none | order across, a whole number. | 0 to 10000. |
+| `m` | `number` | none | order up and down, a whole number. | 0 to 10000. |
+| `x` | `number` | length | offset across. | Finite. |
+| `y` | `number` | length | offset up and down. | Finite. |
+| `z` | `number` | length | distance from the waist. | Finite. |
+| `waist_radius` | `number` | length | the 1/e^2 intensity radius of the waist. | Finite and above 0. |
+| `wavelength` | `number` | length | the vacuum wavelength. | Finite and above 0. |
+| `index` | `number` | none | the refractive index. | Finite and above 0. |
+
+**Result:** The field as `{ re, im }`, in 1 per length unit. The total power over a plane is 1. The time factor is exp(-i k z) with the plane wave left out, so the Gouy phase is plus.
+
+**Errors:** It throws `ParaxialError` when an order is above 10000, `x`, `y` or `z` is not finite, `waist_radius`, `wavelength` or `index` is not finite or not above 0, or the result is not finite. Read `e.input` for the input field and `e.reason` for the cause, then correct that input. A wrong count of arguments, or an order that is not a whole number, throws the code `BAD_CALL`.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(m.f64.hermiteGaussAmplitude(1, 0, 0.0005, 0, 0, 1e-3, 1e-6, 1)));
+```
+
+```text
+{"re":621.3931207538554,"im":0}
+```
+
+**Method:** A recurrence on scaled Hermite polynomials.
+
+#### `hermite_gauss_intensity`
+
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point.
+
+**Call:** `m.f64.hermiteGaussIntensity(l, m, x, y, z, waist_radius, wavelength, index)` returns `number`. Single precision: `m.f32.hermiteGaussIntensity(...)` takes the same arguments, rounds them to f32, computes in f32 and widens the result to JavaScript numbers. Also: `m.f64.call('hermite_gauss_intensity', [...])`. This function has no measured version: pass plain numbers.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `l` | `number` | none | order across, a whole number. | 0 to 10000. |
+| `m` | `number` | none | order up and down, a whole number. | 0 to 10000. |
+| `x` | `number` | length | offset across. | Finite. |
+| `y` | `number` | length | offset up and down. | Finite. |
+| `z` | `number` | length | distance from the waist. | Finite. |
+| `waist_radius` | `number` | length | the 1/e^2 intensity radius of the waist. | Finite and above 0. |
+| `wavelength` | `number` | length | the vacuum wavelength. | Finite and above 0. |
+| `index` | `number` | none | the refractive index. | Finite and above 0. |
+
+**Result:** The intensity, in 1 per length unit squared. Type: `number`.
+
+**Errors:** It throws `ParaxialError` when an order is above 10000, `x`, `y` or `z` is not finite, `waist_radius`, `wavelength` or `index` is not finite or not above 0, or the result is not finite. Read `e.input` for the input field and `e.reason` for the cause, then correct that input. A wrong count of arguments, or an order that is not a whole number, throws the code `BAD_CALL`.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(m.f64.hermiteGaussIntensity(0, 0, 0, 0, 0, 1e-3, 1e-6, 1)));
+```
+
+```text
+636619.7723675813
+```
+
+**Method:** The square of the size of the field.
+
+#### `laguerre_gauss_amplitude`
+
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode at one point. Use it for beams with rings and a twist.
+
+**Call:** `m.f64.laguerreGaussAmplitude(p, l, r, phi, z, waist_radius, wavelength, index)` returns `Complex`. Single precision: `m.f32.laguerreGaussAmplitude(...)` takes the same arguments, rounds them to f32, computes in f32 and widens the result to JavaScript numbers. Also: `m.f64.call('laguerre_gauss_amplitude', [...])`. This function has no measured version: pass plain numbers.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | `number` | none | radial order, a whole number. | 0 to 10000. |
+| `l` | `number` | none | signed azimuthal order, a whole number. | -10000 to 10000. |
+| `r` | `number` | length | radius. | Finite and 0 or more. |
+| `phi` | `number` | radian | angle. | Finite. |
+| `z` | `number` | length | distance from the waist. | Finite. |
+| `waist_radius` | `number` | length | the 1/e^2 intensity radius of the waist. | Finite and above 0. |
+| `wavelength` | `number` | length | the vacuum wavelength. | Finite and above 0. |
+| `index` | `number` | none | the refractive index. | Finite and above 0. |
+
+**Result:** The field as `{ re, im }`, in 1 per length unit. The total power over a plane is 1. The time factor is exp(-i k z) with the plane wave left out, so the Gouy phase is plus.
+
+**Errors:** It throws `ParaxialError` when an order is above 10000, `r` is not finite or is below 0, `phi` or `z` is not finite, `waist_radius`, `wavelength` or `index` is not finite or not above 0, or the result is not finite. Read `e.input` for the input field and `e.reason` for the cause, then correct that input. A wrong count of arguments, or an order that is not a whole number, throws the code `BAD_CALL`.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(m.f64.laguerreGaussAmplitude(1, 2, 0.0005, 0.3, 0.2, 1e-3, 1e-6, 1)));
+```
+
+```text
+{"re":301.8441385226945,"im":-92.70049118091593}
+```
+
+**Method:** A recurrence on scaled Laguerre polynomials.
+
+#### `laguerre_gauss_intensity`
+
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
+
+**Call:** `m.f64.laguerreGaussIntensity(p, l, r, phi, z, waist_radius, wavelength, index)` returns `number`. Single precision: `m.f32.laguerreGaussIntensity(...)` takes the same arguments, rounds them to f32, computes in f32 and widens the result to JavaScript numbers. Also: `m.f64.call('laguerre_gauss_intensity', [...])`. This function has no measured version: pass plain numbers.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | `number` | none | radial order, a whole number. | 0 to 10000. |
+| `l` | `number` | none | signed azimuthal order, a whole number. | -10000 to 10000. |
+| `r` | `number` | length | radius. | Finite and 0 or more. |
+| `phi` | `number` | radian | angle. | Finite. |
+| `z` | `number` | length | distance from the waist. | Finite. |
+| `waist_radius` | `number` | length | the 1/e^2 intensity radius of the waist. | Finite and above 0. |
+| `wavelength` | `number` | length | the vacuum wavelength. | Finite and above 0. |
+| `index` | `number` | none | the refractive index. | Finite and above 0. |
+
+**Result:** The intensity, in 1 per length unit squared. Type: `number`.
+
+**Errors:** It throws `ParaxialError` when an order is above 10000, `r` is not finite or is below 0, `phi` or `z` is not finite, `waist_radius`, `wavelength` or `index` is not finite or not above 0, or the result is not finite. Read `e.input` for the input field and `e.reason` for the cause, then correct that input. A wrong count of arguments, or an order that is not a whole number, throws the code `BAD_CALL`.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(m.f64.laguerreGaussIntensity(1, 2, 0.0005, 0.3, 0.2, 1e-3, 1e-6, 1)));
+```
+
+```text
+99703.26502569065
+```
+
+**Method:** The square of the size of the field.
+
+#### `elliptical_gauss_amplitude`
+
+**In plain words:** Tells you the complex light field of a beam that has a different waist and focus on each axis.
+
+**Call:** `m.f64.ellipticalGaussAmplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)` returns `Complex`. Single precision: `m.f32.ellipticalGaussAmplitude(...)` takes the same arguments, rounds them to f32, computes in f32 and widens the result to JavaScript numbers. Also: `m.f64.call('elliptical_gauss_amplitude', [...])`. This function has no measured version: pass plain numbers.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `number` | length | offset across. | Finite. |
+| `y` | `number` | length | offset up and down. | Finite. |
+| `z` | `number` | length | distance from the waist. | Finite. |
+| `waist_x` | `number` | length | 1/e^2 intensity radius on the x axis. | Finite and above 0. |
+| `waist_y` | `number` | length | 1/e^2 intensity radius on the y axis. | Finite and above 0. |
+| `z0_x` | `number` | length | focus position on the x axis. | Finite. |
+| `z0_y` | `number` | length | focus position on the y axis. | Finite. |
+| `wavelength` | `number` | length | the vacuum wavelength. | Finite and above 0. |
+| `index` | `number` | none | the refractive index. | Finite and above 0. |
+
+**Result:** The field as `{ re, im }`, in 1 per length unit. The total power over a plane is 1. The time factor is exp(-i k z) with the plane wave left out, so the Gouy phase is plus.
+
+**Errors:** It throws `ParaxialError` when `x`, `y`, `z`, `z0_x` or `z0_y` is not finite, a waist, `wavelength` or `index` is not finite or not above 0, or the result is not finite. Read `e.input` for the input field and `e.reason` for the cause, then correct that input. A wrong count of arguments, or an order that is not a whole number, throws the code `BAD_CALL`.
+
+**Example:**
+
+```js
+console.log(JSON.stringify(m.f64.ellipticalGaussAmplitude(0.0005, 0, 0.2, 1e-3, 2e-3, 0, 0, 1e-6, 1)));
+```
+
+```text
+{"re":439.23715756055043,"im":10.497092864120024}
+```
+
+**Method:** The product of two one-dimensional Gaussian factors, each with half of the Gouy phase.
 
 ## Measured inputs
 
