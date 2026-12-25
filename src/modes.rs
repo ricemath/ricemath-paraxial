@@ -364,7 +364,7 @@ pub fn laguerre_gauss_intensity<T: Float>(
 ///
 /// # Further reading
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
-#[expect(clippy::too_many_arguments, reason = "the signature of the task row")]
+#[expect(clippy::too_many_arguments, reason = "stays: nine-argument public signature fixed by the task row, a change would break the public API")]
 pub fn elliptical_gauss_amplitude<T: Float>(
     x: T,
     y: T,
