@@ -128,11 +128,7 @@ const TABLE = [
   ['hermiteGaussIntensity', 'hermite_gauss_intensity', `l,m,x,y,z,${GAUSS}`, 'S'],
   ['laguerreGaussAmplitude', 'laguerre_gauss_amplitude', `p,l,r,phi,z,${GAUSS}`, 'Q'],
   ['laguerreGaussIntensity', 'laguerre_gauss_intensity', `p,l,r,phi,z,${GAUSS}`, 'S'],
-<<<<<<< HEAD
-  ['ellipticalGaussAmplitude', 'elliptical_gauss_amplitude', `x,y,z,waist_x,waist_y,z0_x,z0_y,wavelength,index`, 'Q'],
-=======
   ['ellipticalGaussAmplitude', 'elliptical_gauss_amplitude', 'x,y,z,waist_x,waist_y,z0_x,z0_y,wavelength,index', 'Q'],
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 ];
 
 /**

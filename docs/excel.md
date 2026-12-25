@@ -114,13 +114,8 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 | [`DIVERGENCE_HALF_ANGLE_M2`](#divergence_half_angle_m2) | Works like `divergence_half_angle` for a real laser beam that is not perfect. |
 | [`GOUY_PHASE_HERMITE_GAUSS`](#gouy_phase_hermite_gauss) | Tells you the Gouy phase of a beam that has a pattern of bright spots in a grid. |
 | [`GOUY_PHASE_LAGUERRE_GAUSS`](#gouy_phase_laguerre_gauss) | Tells you the Gouy phase of a beam that has a pattern of bright rings. |
-<<<<<<< HEAD
-| [`HERMITE_GAUSS_AMPLITUDE`](#hermite_gauss_amplitude) | Tells you the complex light field of a Hermite-Gauss laser mode at one point. |
-| [`HERMITE_GAUSS_INTENSITY`](#hermite_gauss_intensity) | Tells you how bright a Hermite-Gauss laser mode is at one point. |
-=======
 | [`HERMITE_GAUSS_AMPLITUDE`](#hermite_gauss_amplitude) | Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles. |
 | [`HERMITE_GAUSS_INTENSITY`](#hermite_gauss_intensity) | Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile. |
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 | [`LAGUERRE_GAUSS_AMPLITUDE`](#laguerre_gauss_amplitude) | Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point. |
 | [`LAGUERRE_GAUSS_INTENSITY`](#laguerre_gauss_intensity) | Tells you how bright a Laguerre-Gauss laser mode is at one point. |
 | [`ELLIPTICAL_GAUSS_AMPLITUDE`](#elliptical_gauss_amplitude) | Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis. |
@@ -803,30 +798,12 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 
 **In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
 
-<<<<<<< HEAD
-**Call:** `=PARAXIAL.HERMITE_GAUSS_AMPLITUDE(l, m, x, y, z, waist_radius, wavelength, index)`. Type it in a cell. Give each argument as a cell or a number.
-=======
 **Call:** `=PARAXIAL.HERMITE_GAUSS_AMPLITUDE(l, m, x, y, z, waist_radius, wavelength, index)`. Type it in a cell. Give each argument as a cell, a number or an array constant.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
-| `l` | Number | none | Whole order along x, dimensionless, 0 to 10000. | whole number in the stated range |
-| `m` | Number | none | Whole order along y, dimensionless, 0 to 10000. | whole number in the stated range |
-| `x` | Number | length (one unit for all inputs) | Finite x, common length unit. | finite |
-| `y` | Number | length (one unit for all inputs) | Finite y, same length unit. | finite |
-| `z` | Number | length (one unit for all inputs) | Finite distance from the waist, same length unit. | finite |
-| `waist_radius` | Number | length (one unit for all inputs) | Finite positive waist radius, common length unit. | finite, positive |
-| `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, same length unit. | finite, positive |
-| `index` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
-
-**Result:** The real and the imaginary part of the field, in one row of two cells, in 1 per length unit.
-
-**Errors:** The cell shows `#NUM!` when an input is not finite, a limit in the table is broken, or the result is too large. Hover over the cell to read the reason. A mode order that is not a whole number in the stated range gives `#VALUE!`. Use a whole number in that range.
-=======
 | `l` | Number | none | Whole mode order in x, dimensionless, 0 to 4294967295. | whole number in the stated range |
 | `m` | Number | none | Whole mode order in y, dimensionless, 0 to 4294967295. | whole number in the stated range |
 | `x` | Number | length (one unit for all inputs) | Finite transverse x position, common length unit. | finite |
@@ -839,53 +816,26 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 **Result:** The real part and the imaginary part of the field, as one row of two cells.
 
 **Errors:** The cell shows `#NUM!` when an input is not finite, a width or the wavelength is not above 0, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A mode order that is not a whole number in its range gives `#VALUE!`. Use a whole number in that range.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 **Example:**
 
 ```text
-<<<<<<< HEAD
-=PARAXIAL.HERMITE_GAUSS_AMPLITUDE(1,0,0.0005,0,0,0.001,0.000001,1)
-621.393120754, 0.00000000000
-```
-
-**Method:** The Hermite-Gauss equation of the Wikipedia article "Gaussian beam", with a recurrence on scaled polynomials. Total power is 1; the plane wave factor is left out.
-=======
 =PARAXIAL.HERMITE_GAUSS_AMPLITUDE(1,0,0.0005,0,0.1,0.001,1e-6,1)
 619.958623389, 34.5617277977
 ```
 
 **Method:** The field of the Hermite-Gauss mode with orders `l` and `m` at the point `x`, `y`, `z`.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 ### `HERMITE_GAUSS_INTENSITY`
 
 **In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
 
-<<<<<<< HEAD
-**Call:** `=PARAXIAL.HERMITE_GAUSS_INTENSITY(l, m, x, y, z, waist_radius, wavelength, index)`. Type it in a cell. Give each argument as a cell or a number.
-=======
 **Call:** `=PARAXIAL.HERMITE_GAUSS_INTENSITY(l, m, x, y, z, waist_radius, wavelength, index)`. Type it in a cell. Give each argument as a cell, a number or an array constant.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
-| `l` | Number | none | Whole order along x, dimensionless, 0 to 10000. | whole number in the stated range |
-| `m` | Number | none | Whole order along y, dimensionless, 0 to 10000. | whole number in the stated range |
-| `x` | Number | length (one unit for all inputs) | Finite x, common length unit. | finite |
-| `y` | Number | length (one unit for all inputs) | Finite y, same length unit. | finite |
-| `z` | Number | length (one unit for all inputs) | Finite distance from the waist, same length unit. | finite |
-| `waist_radius` | Number | length (one unit for all inputs) | Finite positive waist radius, common length unit. | finite, positive |
-| `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, same length unit. | finite, positive |
-| `index` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
-
-**Result:** The intensity, in 1 per length unit squared. The result is one number in one cell.
-
-**Errors:** The cell shows `#NUM!` when an input is not finite, a limit in the table is broken, or the result is too large. Hover over the cell to read the reason. A mode order that is not a whole number in the stated range gives `#VALUE!`. Use a whole number in that range.
-=======
 | `l` | Number | none | Whole mode order in x, dimensionless, 0 to 4294967295. | whole number in the stated range |
 | `m` | Number | none | Whole mode order in y, dimensionless, 0 to 4294967295. | whole number in the stated range |
 | `x` | Number | length (one unit for all inputs) | Finite transverse x position, common length unit. | finite |
@@ -898,53 +848,26 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 **Result:** The intensity. The result is one number in one cell.
 
 **Errors:** The cell shows `#NUM!` when an input is not finite, a width or the wavelength is not above 0, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A mode order that is not a whole number in its range gives `#VALUE!`. Use a whole number in that range.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 **Example:**
 
 ```text
-<<<<<<< HEAD
-=PARAXIAL.HERMITE_GAUSS_INTENSITY(0,0,0,0,0,0.001,0.000001,1)
-636619.772368
-```
-
-**Method:** The square of the size of `HERMITE_GAUSS_AMPLITUDE`.
-=======
 =PARAXIAL.HERMITE_GAUSS_INTENSITY(1,0,0.0005,0,0.1,0.001,1e-6,1)
 385543.207743
 ```
 
 **Method:** The squared size of the Hermite-Gauss field.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 ### `LAGUERRE_GAUSS_AMPLITUDE`
 
 **In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
 
-<<<<<<< HEAD
-**Call:** `=PARAXIAL.LAGUERRE_GAUSS_AMPLITUDE(p, l, r, phi, z, waist_radius, wavelength, index)`. Type it in a cell. Give each argument as a cell or a number.
-=======
 **Call:** `=PARAXIAL.LAGUERRE_GAUSS_AMPLITUDE(p, l, r, phi, z, waist_radius, wavelength, index)`. Type it in a cell. Give each argument as a cell, a number or an array constant.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
-| `p` | Number | none | Whole radial order, dimensionless, 0 to 10000. | whole number in the stated range |
-| `l` | Number | none | Whole azimuthal order, dimensionless, -10000 to 10000. | whole number in the stated range |
-| `r` | Number | length (one unit for all inputs) | Finite radius, at least 0, common length unit. | finite, at least 0 |
-| `phi` | Number | radians | Finite angle, radians. | finite |
-| `z` | Number | length (one unit for all inputs) | Finite distance from the waist, same length unit. | finite |
-| `waist_radius` | Number | length (one unit for all inputs) | Finite positive waist radius, common length unit. | finite, positive |
-| `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, same length unit. | finite, positive |
-| `index` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
-
-**Result:** The real and the imaginary part of the field, in one row of two cells, in 1 per length unit.
-
-**Errors:** The cell shows `#NUM!` when an input is not finite, a limit in the table is broken, or the result is too large. Hover over the cell to read the reason. A mode order that is not a whole number in the stated range gives `#VALUE!`. Use a whole number in that range.
-=======
 | `p` | Number | none | Whole radial order, dimensionless, 0 to 4294967295. | whole number in the stated range |
 | `l` | Number | none | Whole azimuthal order, dimensionless, -2147483648 to 2147483647. | whole number in the stated range |
 | `r` | Number | length (one unit for all inputs) | Finite non-negative radius, common length unit. | finite |
@@ -957,53 +880,26 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 **Result:** The real part and the imaginary part of the field, as one row of two cells.
 
 **Errors:** The cell shows `#NUM!` when an input is not finite, a width or the wavelength is not above 0, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A mode order that is not a whole number in its range gives `#VALUE!`. Use a whole number in that range.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 **Example:**
 
 ```text
-<<<<<<< HEAD
-=PARAXIAL.LAGUERRE_GAUSS_AMPLITUDE(1,2,0.0005,0.3,0,0.001,0.000001,1)
-261.716687592, -179.050019339
-```
-
-**Method:** The Laguerre-Gauss equation of the Wikipedia article "Gaussian beam", with a recurrence on scaled polynomials. Total power is 1; the plane wave factor is left out.
-=======
 =PARAXIAL.LAGUERRE_GAUSS_AMPLITUDE(1,1,0.0005,0.5,0.1,0.001,1e-6,1)
 432.500977956, -173.081841013
 ```
 
 **Method:** The field of the Laguerre-Gauss mode with radial order `p` and azimuthal order `l` at the point `r`, `phi`, `z`.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 ### `LAGUERRE_GAUSS_INTENSITY`
 
 **In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
 
-<<<<<<< HEAD
-**Call:** `=PARAXIAL.LAGUERRE_GAUSS_INTENSITY(p, l, r, phi, z, waist_radius, wavelength, index)`. Type it in a cell. Give each argument as a cell or a number.
-=======
 **Call:** `=PARAXIAL.LAGUERRE_GAUSS_INTENSITY(p, l, r, phi, z, waist_radius, wavelength, index)`. Type it in a cell. Give each argument as a cell, a number or an array constant.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
-| `p` | Number | none | Whole radial order, dimensionless, 0 to 10000. | whole number in the stated range |
-| `l` | Number | none | Whole azimuthal order, dimensionless, -10000 to 10000. | whole number in the stated range |
-| `r` | Number | length (one unit for all inputs) | Finite radius, at least 0, common length unit. | finite, at least 0 |
-| `phi` | Number | radians | Finite angle, radians. | finite |
-| `z` | Number | length (one unit for all inputs) | Finite distance from the waist, same length unit. | finite |
-| `waist_radius` | Number | length (one unit for all inputs) | Finite positive waist radius, common length unit. | finite, positive |
-| `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, same length unit. | finite, positive |
-| `index` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
-
-**Result:** The intensity, in 1 per length unit squared. The result is one number in one cell.
-
-**Errors:** The cell shows `#NUM!` when an input is not finite, a limit in the table is broken, or the result is too large. Hover over the cell to read the reason. A mode order that is not a whole number in the stated range gives `#VALUE!`. Use a whole number in that range.
-=======
 | `p` | Number | none | Whole radial order, dimensionless, 0 to 4294967295. | whole number in the stated range |
 | `l` | Number | none | Whole azimuthal order, dimensionless, -2147483648 to 2147483647. | whole number in the stated range |
 | `r` | Number | length (one unit for all inputs) | Finite non-negative radius, common length unit. | finite |
@@ -1016,54 +912,26 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 **Result:** The intensity. The result is one number in one cell.
 
 **Errors:** The cell shows `#NUM!` when an input is not finite, a width or the wavelength is not above 0, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A mode order that is not a whole number in its range gives `#VALUE!`. Use a whole number in that range.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 **Example:**
 
 ```text
-<<<<<<< HEAD
-=PARAXIAL.LAGUERRE_GAUSS_INTENSITY(0,0,0,0,0,0.001,0.000001,1)
-636619.772368
-```
-
-**Method:** The square of the size of `LAGUERRE_GAUSS_AMPLITUDE`.
-=======
 =PARAXIAL.LAGUERRE_GAUSS_INTENSITY(1,1,0.0005,0.5,0.1,0.001,1e-6,1)
 217014.419622
 ```
 
 **Method:** The squared size of the Laguerre-Gauss field.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 ### `ELLIPTICAL_GAUSS_AMPLITUDE`
 
 **In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
 
-<<<<<<< HEAD
-**Call:** `=PARAXIAL.ELLIPTICAL_GAUSS_AMPLITUDE(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)`. Type it in a cell. Give each argument as a cell or a number.
-=======
 **Call:** `=PARAXIAL.ELLIPTICAL_GAUSS_AMPLITUDE(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)`. Type it in a cell. Give each argument as a cell, a number or an array constant.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
-| `x` | Number | length (one unit for all inputs) | Finite x, common length unit. | finite |
-| `y` | Number | length (one unit for all inputs) | Finite y, same length unit. | finite |
-| `z` | Number | length (one unit for all inputs) | Finite z, same length unit. | finite |
-| `waist_x` | Number | length (one unit for all inputs) | Finite positive waist radius along x, same length unit. | finite, positive |
-| `waist_y` | Number | length (one unit for all inputs) | Finite positive waist radius along y, same length unit. | finite, positive |
-| `z0_x` | Number | length (one unit for all inputs) | Finite waist position along x, same length unit. | finite |
-| `z0_y` | Number | length (one unit for all inputs) | Finite waist position along y, same length unit. | finite |
-| `wavelength` | Number | length (one unit for all inputs) | Finite positive vacuum wavelength, same length unit. | finite, positive |
-| `index` | Number | none | Finite positive refractive index, dimensionless. | finite, positive |
-
-**Result:** The real and the imaginary part of the field, in one row of two cells, in 1 per length unit.
-
-**Errors:** The cell shows `#NUM!` when an input is not finite, a limit in the table is broken, or the result is too large. Hover over the cell to read the reason. 
-=======
 | `x` | Number | length (one unit for all inputs) | Finite transverse x position, common length unit. | finite |
 | `y` | Number | length (one unit for all inputs) | Finite transverse y position, common length unit. | finite |
 | `z` | Number | length (one unit for all inputs) | Finite distance along propagation, same length unit. | finite |
@@ -1077,24 +945,15 @@ The examples show each result with 12 significant digits. Spilled cells are in o
 **Result:** The real part and the imaginary part of the field, as one row of two cells.
 
 **Errors:** The cell shows `#NUM!` when an input is not finite, a width or the wavelength is not above 0, or the result is too large. Hover over the cell to read the reason. Change the input so that it follows the limits in the table. A mode order that is not a whole number in its range gives `#VALUE!`. Use a whole number in that range.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 **Example:**
 
 ```text
-<<<<<<< HEAD
-=PARAXIAL.ELLIPTICAL_GAUSS_AMPLITUDE(0,0,0,0.001,0.002,0,0,0.000001,1)
-564.189583548, 0.00000000000
-```
-
-**Method:** The product of one Gaussian beam factor per axis, each with its own waist and focus. Total power is 1.
-=======
 =PARAXIAL.ELLIPTICAL_GAUSS_AMPLITUDE(0.0005,0.0003,0.1,0.001,0.002,0,0,1e-6,1)
 429.579425225, 5.05216492181
 ```
 
 **Method:** The field of the elliptical Gaussian beam with separate waists in x and y.
->>>>>>> c65baffb694e322a7e9d6bed750dd267b46d8b97
 
 ### `THICK_LENS_MATRIX`
 
