@@ -7,9 +7,9 @@
        01 XPFX.
           05 XPFX-VALUE COMP-2 OCCURS 5.
           05 XPFX-STD-DEV COMP-2 OCCURS 5.
-          05 XPFX-OUT OCCURS 1.
+          05 XPFX-OUT OCCURS 2.
              10 XPFX-OUT-VALUE COMP-2.
              10 XPFX-OUT-STD-DEV COMP-2.
              10 XPFX-OUT-NOTE BINARY-LONG.
              10 FILLER BINARY-LONG.
-          05 XPFX-GRAD COMP-2 OCCURS 5.
+          05 XPFX-GRAD COMP-2 OCCURS 10.

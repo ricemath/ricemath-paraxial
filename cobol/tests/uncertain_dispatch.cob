@@ -96,19 +96,19 @@ MAIN-PARA.
             CALL "rm_paraxial_achromat_powers" USING BY VALUE F2-VALUE(1) BY VALUE F2-VALUE(2) BY VALUE F2-VALUE(3) BY REFERENCE WS-PO-X(1) BY REFERENCE WS-PO-X(2) BY VALUE WS-NULL
                 RETURNING LK-PSTATUS
             IF LK-MODE = 0
-                CALL "rm_paraxial_achromat_powers_propagate" USING BY REFERENCE F2-VALUE(1) F2-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F2-OUT(1) F2-GRAD(1) BY VALUE WS-NULL
+                CALL "rm_paraxial_achromat_powers_propagate" USING BY REFERENCE F2-VALUE(1) F2-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F2-OUT(1) F2-OUT(2) F2-GRAD(1) BY VALUE WS-NULL
                     RETURNING LK-STATUS
             ELSE
-                CALL "rm_paraxial_achromat_powers_propagate" USING BY REFERENCE F2-VALUE(1) F2-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F2-OUT(1) F2-GRAD(1) BY VALUE WS-NULL
+                CALL "rm_paraxial_achromat_powers_propagate" USING BY REFERENCE F2-VALUE(1) F2-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F2-OUT(1) F2-OUT(2) F2-GRAD(1) BY VALUE WS-NULL
                     RETURNING LK-STATUS
             END-IF
-            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
                 MOVE F2-OUT-VALUE(WS-I) TO LK-OV(WS-I)
                 MOVE F2-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
                 MOVE F2-OUT-NOTE(WS-I) TO LK-ON(WS-I)
                 MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
             END-PERFORM
-            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 6
                 MOVE F2-GRAD(WS-I) TO LK-G(WS-I)
             END-PERFORM
         WHEN "axial_colour"
@@ -561,19 +561,19 @@ MAIN-PARA.
             CALL "rm_paraxial_mirror_spot_radii" USING BY VALUE F22-VALUE(1) BY VALUE F22-VALUE(2) BY VALUE F22-VALUE(3) BY VALUE F22-VALUE(4) BY REFERENCE WS-PO-X(1) BY REFERENCE WS-PO-X(2) BY VALUE WS-NULL
                 RETURNING LK-PSTATUS
             IF LK-MODE = 0
-                CALL "rm_paraxial_mirror_spot_radii_propagate" USING BY REFERENCE F22-VALUE(1) F22-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F22-OUT(1) F22-GRAD(1) BY VALUE WS-NULL
+                CALL "rm_paraxial_mirror_spot_radii_propagate" USING BY REFERENCE F22-VALUE(1) F22-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F22-OUT(1) F22-OUT(2) F22-GRAD(1) BY VALUE WS-NULL
                     RETURNING LK-STATUS
             ELSE
-                CALL "rm_paraxial_mirror_spot_radii_propagate" USING BY REFERENCE F22-VALUE(1) F22-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F22-OUT(1) F22-GRAD(1) BY VALUE WS-NULL
+                CALL "rm_paraxial_mirror_spot_radii_propagate" USING BY REFERENCE F22-VALUE(1) F22-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F22-OUT(1) F22-OUT(2) F22-GRAD(1) BY VALUE WS-NULL
                     RETURNING LK-STATUS
             END-IF
-            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
                 MOVE F22-OUT-VALUE(WS-I) TO LK-OV(WS-I)
                 MOVE F22-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
                 MOVE F22-OUT-NOTE(WS-I) TO LK-ON(WS-I)
                 MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
             END-PERFORM
-            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
                 MOVE F22-GRAD(WS-I) TO LK-G(WS-I)
             END-PERFORM
         WHEN "mode_matching_distances"
@@ -584,19 +584,19 @@ MAIN-PARA.
             CALL "rm_paraxial_mode_matching_distances" USING BY VALUE F23-VALUE(1) BY VALUE F23-VALUE(2) BY VALUE F23-VALUE(3) BY VALUE F23-VALUE(4) BY VALUE F23-VALUE(5) BY REFERENCE WS-PO-X(1) BY REFERENCE WS-PO-X(2) BY VALUE WS-NULL
                 RETURNING LK-PSTATUS
             IF LK-MODE = 0
-                CALL "rm_paraxial_mode_matching_distances_propagate" USING BY REFERENCE F23-VALUE(1) F23-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F23-OUT(1) F23-GRAD(1) BY VALUE WS-NULL
+                CALL "rm_paraxial_mode_matching_distances_propagate" USING BY REFERENCE F23-VALUE(1) F23-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F23-OUT(1) F23-OUT(2) F23-GRAD(1) BY VALUE WS-NULL
                     RETURNING LK-STATUS
             ELSE
-                CALL "rm_paraxial_mode_matching_distances_propagate" USING BY REFERENCE F23-VALUE(1) F23-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F23-OUT(1) F23-GRAD(1) BY VALUE WS-NULL
+                CALL "rm_paraxial_mode_matching_distances_propagate" USING BY REFERENCE F23-VALUE(1) F23-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F23-OUT(1) F23-OUT(2) F23-GRAD(1) BY VALUE WS-NULL
                     RETURNING LK-STATUS
             END-IF
-            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
                 MOVE F23-OUT-VALUE(WS-I) TO LK-OV(WS-I)
                 MOVE F23-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
                 MOVE F23-OUT-NOTE(WS-I) TO LK-ON(WS-I)
                 MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
             END-PERFORM
-            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 10
                 MOVE F23-GRAD(WS-I) TO LK-G(WS-I)
             END-PERFORM
         WHEN "mode_overlap"

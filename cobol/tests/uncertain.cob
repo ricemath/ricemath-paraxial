@@ -19,6 +19,7 @@ WORKING-STORAGE SECTION.
 01 WS-PATH PIC X(512).
 01 WS-DIR PIC X(480).
 01 WS-FS PIC XX.
+01 WS-FILE PIC X(48).
 01 WS-LINE PIC X(4096).
 01 WS-FUNC PIC X(48).
 01 WS-PREV PIC X(48).
@@ -171,7 +172,7 @@ PARSE-LIST.
         MOVE WS-NUM TO WS-LV(WS-LN)
     END-PERFORM.
 
-*> Standard deviations: 1 percent of each input (0.01 for a zero input), or all zero when MODE is 2.
+*> Standard deviations: 0.01 percent of each input (0.0001 for a zero input), or all zero when MODE is 2.
 SET-INPUTS.
     PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > WS-TNIN(WS-CUR)
         MOVE WS-XV(WS-I) TO WS-V(WS-I)
@@ -179,9 +180,9 @@ SET-INPUTS.
             MOVE 0 TO WS-S(WS-I)
         ELSE
             IF WS-XV(WS-I) = 0
-                MOVE 0.01 TO WS-S(WS-I)
+                MOVE 0.0001 TO WS-S(WS-I)
             ELSE
-                COMPUTE WS-S(WS-I) = FUNCTION ABS(WS-XV(WS-I)) * 0.01
+                COMPUTE WS-S(WS-I) = FUNCTION ABS(WS-XV(WS-I)) * 0.0001
             END-IF
         END-IF
     END-PERFORM
@@ -208,8 +209,14 @@ FAILED.
     DISPLAY "uncertain: FAIL " FUNCTION TRIM(WS-FUNC) " mode " WS-MODE " " FUNCTION TRIM(WS-OUTNAME).
 
 RUN-SMOKE.
+    MOVE "smoke.tsv" TO WS-FILE
+    PERFORM RUN-INPUTS
+    MOVE "uncertain_inputs.tsv" TO WS-FILE
+    PERFORM RUN-INPUTS.
+
+RUN-INPUTS.
     MOVE SPACES TO WS-PATH
-    STRING FUNCTION TRIM(WS-DIR) "/smoke.tsv" X"00" DELIMITED BY SIZE INTO WS-PATH
+    STRING FUNCTION TRIM(WS-DIR) "/" FUNCTION TRIM(WS-FILE) X"00" DELIMITED BY SIZE INTO WS-PATH
     PERFORM OPEN-FILE
     MOVE 0 TO WS-EOF
     PERFORM UNTIL WS-EOF = 1
