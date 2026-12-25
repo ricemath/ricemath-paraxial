@@ -138,7 +138,6 @@ The method `Paraxial.Version()` gives the version of the C library.
 
 Not callable from C#: `rm_paraxial_error_kind` (the package reads the error kind itself and gives it as `ParaxialException.Kind`, so a status code never reaches you), `rm_paraxial_error_kind_name` (the name of the kind is the text of the enum constant).
 
-Not callable from C# yet: `rm_paraxial_hermite_gauss_amplitude`, `rm_paraxial_hermite_gauss_amplitude_f32`, `rm_paraxial_hermite_gauss_intensity`, `rm_paraxial_hermite_gauss_intensity_f32`, `rm_paraxial_laguerre_gauss_amplitude`, `rm_paraxial_laguerre_gauss_amplitude_f32`, `rm_paraxial_laguerre_gauss_intensity`, `rm_paraxial_laguerre_gauss_intensity_f32`, `rm_paraxial_elliptical_gauss_amplitude`, `rm_paraxial_elliptical_gauss_amplitude_f32` (the five mode functions are not yet bound; a later task binds them and removes these entries).
 
 The batch functions are in the Rust library only.
 Not in this language: rayleigh_range_batch, divergence_half_angle_batch, batch_kernel, rayleigh_range_u, rayleigh_range_propagate, beam_radius_u, beam_radius_propagate, wavefront_curvature_u, wavefront_curvature_propagate, gouy_phase_u, gouy_phase_propagate, divergence_half_angle_u, divergence_half_angle_propagate, waist_from_beam_u, waist_from_beam_propagate, rayleigh_range_m2_u, rayleigh_range_m2_propagate, divergence_half_angle_m2_u, divergence_half_angle_m2_propagate, gouy_phase_hermite_gauss_u, gouy_phase_hermite_gauss_propagate, gouy_phase_laguerre_gauss_u, gouy_phase_laguerre_gauss_propagate, thick_lens_matrix_u, thick_lens_matrix_propagate, thick_lens_focal_length_u, thick_lens_focal_length_propagate, thin_lens_image_u, thin_lens_image_propagate, abbe_number_u, abbe_number_propagate, partial_dispersion_u, partial_dispersion_propagate, axial_colour_u, axial_colour_propagate, achromat_powers_u, achromat_powers_propagate, waist_after_system_u, waist_after_system_propagate, mode_matching_distances_u, mode_matching_distances_propagate, system_image_u, system_image_propagate, cardinal_points_u, cardinal_points_propagate, matrix_from_cardinal_u, matrix_from_cardinal_propagate, g_parameter_u, g_parameter_propagate, gouy_phase_one_pass_u, gouy_phase_one_pass_propagate, cavity_waist_u, cavity_waist_propagate, mirror_spot_radii_u, mirror_spot_radii_propagate, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_transfer_u, real_transfer_propagate, real_refract_u, real_refract_propagate, compose_u, compose_propagate, determinant_u, determinant_propagate, matrix_power_u, matrix_power_propagate, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, mode_overlap_propagate, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
@@ -196,6 +195,11 @@ Each name in the table links to its section.
 | [`AchromatPowers`](#achromatpowers) | Splits the power of a lens pair so that two colours focus at the same point. |
 | [`SystemSeidel`](#systemseidel) | Tells you the five main image errors of a whole system of surfaces. |
 | [`SystemMatrix`](#systemmatrix) | Joins a list of parts into one matrix. |
+| [`HermiteGaussAmplitude`](#hermitegaussamplitude) | Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. |
+| [`HermiteGaussIntensity`](#hermitegaussintensity) | Gives the intensity of a Hermite-Gauss beam at one point. |
+| [`LaguerreGaussAmplitude`](#laguerregaussamplitude) | Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. |
+| [`LaguerreGaussIntensity`](#laguerregaussintensity) | Gives the intensity of a Laguerre-Gauss beam at one point. |
+| [`EllipticalGaussAmplitude`](#ellipticalgaussamplitude) | Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. |
 
 ### `Propagation`
 
@@ -931,6 +935,82 @@ RayMatrixF32 SystemMatrix(ReadOnlySpan<RayMatrixF32> elements)
 **Result:** A ray matrix.
 
 **It fails when:** an element is not finite, or a product is too large for the number type.
+
+### `HermiteGaussAmplitude`
+
+**In plain words:** Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. Use it to add modes or to compare a mode with a measured beam.
+
+```csharp
+Complex HermiteGaussAmplitude(uint l, uint m, double x, double y, double z, double waistRadius, double wavelength, double index)
+ComplexF32 HermiteGaussAmplitude(uint l, uint m, float x, float y, float z, float waistRadius, float wavelength, float index)
+```
+
+**Inputs:** `l`: the order along x (or the azimuthal order for Laguerre-Gauss). `m`: the order along y. `x`: position along x. `y`: position along y. `z`: position along the axis. `waistRadius`: radius of the waist. `wavelength`: vacuum wavelength. `index`: refractive index. Lengths share one unit. A waist, the wavelength and the index are finite and above 0; the other numbers are finite. An order is at most 10000.
+
+**Result:** The field as a complex number: `Re` is the real part and `Im` is the imaginary part. The total power is 1, so the unit is 1/length.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
+### `HermiteGaussIntensity`
+
+**In plain words:** Gives the intensity of a Hermite-Gauss beam at one point. Use it to plot the pattern of a mode.
+
+```csharp
+double HermiteGaussIntensity(uint l, uint m, double x, double y, double z, double waistRadius, double wavelength, double index)
+float HermiteGaussIntensity(uint l, uint m, float x, float y, float z, float waistRadius, float wavelength, float index)
+```
+
+**Inputs:** `l`: the order along x (or the azimuthal order for Laguerre-Gauss). `m`: the order along y. `x`: position along x. `y`: position along y. `z`: position along the axis. `waistRadius`: radius of the waist. `wavelength`: vacuum wavelength. `index`: refractive index. Lengths share one unit. A waist, the wavelength and the index are finite and above 0; the other numbers are finite. An order is at most 10000.
+
+**Result:** The intensity, in 1/length squared.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
+### `LaguerreGaussAmplitude`
+
+**In plain words:** Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. Use it for beams with a ring pattern or a twisting phase.
+
+```csharp
+Complex LaguerreGaussAmplitude(uint p, int l, double r, double phi, double z, double waistRadius, double wavelength, double index)
+ComplexF32 LaguerreGaussAmplitude(uint p, int l, float r, float phi, float z, float waistRadius, float wavelength, float index)
+```
+
+**Inputs:** `p`: the radial order. `l`: the order along x (or the azimuthal order for Laguerre-Gauss). `r`: distance from the axis, not below 0. `phi`: angle around the axis, in radians. `z`: position along the axis. `waistRadius`: radius of the waist. `wavelength`: vacuum wavelength. `index`: refractive index. Lengths share one unit. A waist, the wavelength and the index are finite and above 0; the other numbers are finite. An order is at most 10000.
+
+**Result:** The field as a complex number: `Re` is the real part and `Im` is the imaginary part. The total power is 1, so the unit is 1/length.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
+### `LaguerreGaussIntensity`
+
+**In plain words:** Gives the intensity of a Laguerre-Gauss beam at one point. Use it to plot the rings of a mode.
+
+```csharp
+double LaguerreGaussIntensity(uint p, int l, double r, double phi, double z, double waistRadius, double wavelength, double index)
+float LaguerreGaussIntensity(uint p, int l, float r, float phi, float z, float waistRadius, float wavelength, float index)
+```
+
+**Inputs:** `p`: the radial order. `l`: the order along x (or the azimuthal order for Laguerre-Gauss). `r`: distance from the axis, not below 0. `phi`: angle around the axis, in radians. `z`: position along the axis. `waistRadius`: radius of the waist. `wavelength`: vacuum wavelength. `index`: refractive index. Lengths share one unit. A waist, the wavelength and the index are finite and above 0; the other numbers are finite. An order is at most 10000.
+
+**Result:** The intensity, in 1/length squared.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
+### `EllipticalGaussAmplitude`
+
+**In plain words:** Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. Use it when the two axes have different waists or waist positions.
+
+```csharp
+Complex EllipticalGaussAmplitude(double x, double y, double z, double waistX, double waistY, double z0X, double z0Y, double wavelength, double index)
+ComplexF32 EllipticalGaussAmplitude(float x, float y, float z, float waistX, float waistY, float z0X, float z0Y, float wavelength, float index)
+```
+
+**Inputs:** `x`: position along x. `y`: position along y. `z`: position along the axis. `waistX`: waist radius along x. `waistY`: waist radius along y. `z0X`: waist position along x. `z0Y`: waist position along y. `wavelength`: vacuum wavelength. `index`: refractive index. Lengths share one unit. A waist, the wavelength and the index are finite and above 0; the other numbers are finite. An order is at most 10000.
+
+**Result:** The field as a complex number: `Re` is the real part and `Im` is the imaginary part. The total power is 1, so the unit is 1/length.
+
+**It fails when:** an order is above 10000, a waist, the wavelength or the index is not above 0, or a number is not finite.
+
 
 ## Release notes
 

@@ -13,8 +13,7 @@ internal static class Program
     private static int checks;
 
     // The C functions that have no C# method, with the reason (also in csharp/README.md).
-    private static readonly string[] NotCallable = ["rm_paraxial_error_kind", "rm_paraxial_error_kind_name",
-        "rm_paraxial_hermite_gauss_amplitude", "rm_paraxial_hermite_gauss_amplitude_f32", "rm_paraxial_hermite_gauss_intensity", "rm_paraxial_hermite_gauss_intensity_f32", "rm_paraxial_laguerre_gauss_amplitude", "rm_paraxial_laguerre_gauss_amplitude_f32", "rm_paraxial_laguerre_gauss_intensity", "rm_paraxial_laguerre_gauss_intensity_f32", "rm_paraxial_elliptical_gauss_amplitude", "rm_paraxial_elliptical_gauss_amplitude_f32"];
+    private static readonly string[] NotCallable = ["rm_paraxial_error_kind", "rm_paraxial_error_kind_name"];
 
     private static void Check(bool ok, string what)
     {
@@ -55,6 +54,7 @@ internal static class Program
         Coverage();
         Replay("tests/fixtures/values.tsv", false);
         Replay("tests/fixtures/values_f32.tsv", true);
+        ModesReplay();
         Slices();
         Errors();
         Threads();
@@ -262,6 +262,70 @@ internal static class Program
         }
 
         Check(functions.Count >= 25, $"{file}: functions replayed: {functions.Count}");
+    }
+
+    // Replays the rows of tests/data/modes.tsv: each part is within 256 eps times the row scale.
+    private static void ModesReplay()
+    {
+        int rows = 0;
+        foreach (string line in File.ReadLines(Path.Combine(Root(), "tests/data/modes.tsv")))
+        {
+            if (line.Length == 0 || line[0] == '#')
+            {
+                continue;
+            }
+
+            string[] f = line.Split('\t');
+            double[] a = f[1].Split(';').Select(Num).ToArray();
+            double wantRe = Num(f[2]), wantIm = Num(f[3]), bound = 256 * 2.220446049250313e-16 * Num(f[6]);
+            double re, im = 0;
+            switch (f[0])
+            {
+                case "hermite_gauss_amplitude":
+                    (re, im) = Parts(Paraxial.HermiteGaussAmplitude((uint)a[0], (uint)a[1], a[2], a[3], a[4], a[5], a[6], a[7]));
+                    break;
+                case "hermite_gauss_intensity":
+                    re = Paraxial.HermiteGaussIntensity((uint)a[0], (uint)a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
+                    break;
+                case "laguerre_gauss_amplitude":
+                    (re, im) = Parts(Paraxial.LaguerreGaussAmplitude((uint)a[0], (int)a[1], a[2], a[3], a[4], a[5], a[6], a[7]));
+                    break;
+                case "laguerre_gauss_intensity":
+                    re = Paraxial.LaguerreGaussIntensity((uint)a[0], (int)a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
+                    break;
+                case "elliptical_gauss_amplitude":
+                    (re, im) = Parts(Paraxial.EllipticalGaussAmplitude(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]));
+                    break;
+                default:
+                    Check(false, $"modes.tsv: unknown function {f[0]}");
+                    continue;
+            }
+
+            Check(Math.Abs(re - wantRe) <= bound && Math.Abs(im - wantIm) <= bound, $"modes.tsv: {line}");
+            rows++;
+        }
+
+        Check(rows >= 300, $"modes.tsv rows replayed: {rows}");
+        Complex c32 = Paraxial.HermiteGaussAmplitude(0u, 0u, 0.0, 0.0, 0.0, 0.001, 1e-6, 1.0);
+        ComplexF32 f32 = Paraxial.HermiteGaussAmplitude(0u, 0u, 0f, 0f, 0f, 0.001f, 1e-6f, 1f);
+        Check(Math.Abs(f32.Re - c32.Re) < 1e-3 * c32.Re && f32.Im == 0f, "modes: the f32 form is the f64 value");
+        Check(Throws(() => Paraxial.HermiteGaussAmplitude(0u, 0u, 0.0, 0.0, 0.0, -1.0, 1e-6, 1.0)), "modes: a negative waist throws");
+    }
+
+    private static (double, double) Parts(Complex c) => (c.Re, c.Im);
+
+    private static bool Throws(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (ParaxialException)
+        {
+            return true;
+        }
+
+        return false;
     }
 
     private static void Slices()
