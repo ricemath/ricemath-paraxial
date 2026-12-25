@@ -86,10 +86,16 @@ ok( abs( abs( $g[0] * 0.001 + $g[1] * 0.001 ) - 0.003 ) < 1e-9, 'correlated devi
 
 # Given a measured input and exact mode orders, when called, then the value has the plain bits and orders stay exact.
 my $hg = gouy_phase_hermite_gauss( 0.5, { value => 1, std_dev => 0.01 }, 2, 1 );
-is( $hg->{value}, gouy_phase_hermite_gauss( 0.5, 1, 2, 1 ), 'hermite_gauss measured value equals plain' );
+is( $hg->{value},
+    gouy_phase_hermite_gauss( 0.5, 1, 2, 1 ),
+    'hermite_gauss measured value equals plain'
+);
 ok( abs( $hg->{std_dev} - 0.016 ) < 1e-12, 'hermite_gauss measured std_dev' );
 my $lg = gouy_phase_laguerre_gauss( { value => 0.5, std_dev => 0.01 }, 1, 1, -2 );
-is( $lg->{value}, gouy_phase_laguerre_gauss( 0.5, 1, 1, -2 ), 'laguerre_gauss measured value equals plain' );
+is( $lg->{value},
+    gouy_phase_laguerre_gauss( 0.5, 1, 1, -2 ),
+    'laguerre_gauss measured value equals plain'
+);
 my $m2 = rayleigh_range_m2( { value => 0.001, std_dev => 1e-5 }, 1e-6, 1, 2 );
 is( $m2->{value}, rayleigh_range_m2( 0.001, 1e-6, 1, 2 ), 'm2 measured value equals plain' );
 
@@ -97,7 +103,8 @@ is( $m2->{value}, rayleigh_range_m2( 0.001, 1e-6, 1, 2 ), 'm2 measured value equ
 my $low = dies { rayleigh_range_m2( 0.001, 1e-6, 1, 0.5 ) };
 ok( ref $low && $low->isa($input) && $low->field eq 'm2', 'm2 below 1 names m2' );
 $low = dies { gouy_phase_hermite_gauss( -1, 1, 2, 1 ) };
-ok( ref $low && $low->isa($input) && $low->field eq 'rayleigh_range', 'negative range names rayleigh_range' );
+ok( ref $low && $low->isa($input) && $low->field eq 'rayleigh_range',
+    'negative range names rayleigh_range' );
 $low = dies { gouy_phase_laguerre_gauss( { value => -1, std_dev => 0.1 }, 1, 1, 2 ) };
 ok( ref $low && $low->isa($input), 'measured invalid range throws InvalidInput' );
 done_testing;
