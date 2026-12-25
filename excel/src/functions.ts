@@ -304,6 +304,120 @@ export function gouy_phase_laguerre_gauss(
     ),
   );
 }
+/** Compute the complex field of a Hermite-Gauss mode. @customfunction HERMITE_GAUSS_AMPLITUDE
+ * @param l Whole order along x, dimensionless, 0 to 10000.
+ * @param m Whole order along y, dimensionless, 0 to 10000.
+ * @param x Finite x, common length unit.
+ * @param y Finite y, same length unit.
+ * @param z Finite distance from the waist, same length unit.
+ * @param waist_radius Finite positive waist radius, common length unit.
+ * @param wavelength Finite positive vacuum wavelength, same length unit.
+ * @param index Finite positive refractive index, dimensionless.
+ * @returns Field [re,im] as one row, 1/length, total power 1. */
+export function hermite_gauss_amplitude(
+  l: number,
+  m: number,
+  x: number,
+  y: number,
+  z: number,
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+): number[][] {
+  return call((): number[][] => row(engine().f64.hermiteGaussAmplitude(integer(l), integer(m), x, y, z, waist_radius, wavelength, index)));
+}
+/** Compute the intensity of a Hermite-Gauss mode. @customfunction HERMITE_GAUSS_INTENSITY
+ * @param l Whole order along x, dimensionless, 0 to 10000.
+ * @param m Whole order along y, dimensionless, 0 to 10000.
+ * @param x Finite x, common length unit.
+ * @param y Finite y, same length unit.
+ * @param z Finite distance from the waist, same length unit.
+ * @param waist_radius Finite positive waist radius, common length unit.
+ * @param wavelength Finite positive vacuum wavelength, same length unit.
+ * @param index Finite positive refractive index, dimensionless.
+ * @returns Intensity, 1/length squared, total power 1. */
+export function hermite_gauss_intensity(
+  l: number,
+  m: number,
+  x: number,
+  y: number,
+  z: number,
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+): number {
+  return call((): number => engine().f64.hermiteGaussIntensity(integer(l), integer(m), x, y, z, waist_radius, wavelength, index));
+}
+/** Compute the complex field of a Laguerre-Gauss mode. @customfunction LAGUERRE_GAUSS_AMPLITUDE
+ * @param p Whole radial order, dimensionless, 0 to 10000.
+ * @param l Whole azimuthal order, dimensionless, -10000 to 10000.
+ * @param r Finite radius, at least 0, common length unit.
+ * @param phi Finite angle, radians.
+ * @param z Finite distance from the waist, same length unit.
+ * @param waist_radius Finite positive waist radius, common length unit.
+ * @param wavelength Finite positive vacuum wavelength, same length unit.
+ * @param index Finite positive refractive index, dimensionless.
+ * @returns Field [re,im] as one row, 1/length, total power 1. */
+export function laguerre_gauss_amplitude(
+  p: number,
+  l: number,
+  r: number,
+  phi: number,
+  z: number,
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+): number[][] {
+  return call((): number[][] => row(engine().f64.laguerreGaussAmplitude(integer(p), integer(l, -2147483648, 2147483647), r, phi, z, waist_radius, wavelength, index)));
+}
+/** Compute the intensity of a Laguerre-Gauss mode. @customfunction LAGUERRE_GAUSS_INTENSITY
+ * @param p Whole radial order, dimensionless, 0 to 10000.
+ * @param l Whole azimuthal order, dimensionless, -10000 to 10000.
+ * @param r Finite radius, at least 0, common length unit.
+ * @param phi Finite angle, radians.
+ * @param z Finite distance from the waist, same length unit.
+ * @param waist_radius Finite positive waist radius, common length unit.
+ * @param wavelength Finite positive vacuum wavelength, same length unit.
+ * @param index Finite positive refractive index, dimensionless.
+ * @returns Intensity, 1/length squared, total power 1. */
+export function laguerre_gauss_intensity(
+  p: number,
+  l: number,
+  r: number,
+  phi: number,
+  z: number,
+  waist_radius: number,
+  wavelength: number,
+  index: number,
+): number {
+  return call((): number => engine().f64.laguerreGaussIntensity(integer(p), integer(l, -2147483648, 2147483647), r, phi, z, waist_radius, wavelength, index));
+}
+/** Compute the complex field of an elliptical Gaussian beam. @customfunction ELLIPTICAL_GAUSS_AMPLITUDE
+ * @param x Finite x, common length unit.
+ * @param y Finite y, same length unit.
+ * @param z Finite z, same length unit.
+ * @param waist_x Finite positive waist radius along x, same length unit.
+ * @param waist_y Finite positive waist radius along y, same length unit.
+ * @param z0_x Finite waist position along x, same length unit.
+ * @param z0_y Finite waist position along y, same length unit.
+ * @param wavelength Finite positive vacuum wavelength, same length unit.
+ * @param index Finite positive refractive index, dimensionless.
+ * @returns Field [re,im] as one row, 1/length, total power 1. */
+export function elliptical_gauss_amplitude(
+  x: number,
+  y: number,
+  z: number,
+  waist_x: number,
+  waist_y: number,
+  z0_x: number,
+  z0_y: number,
+  wavelength: number,
+  index: number,
+): number[][] {
+  return call((): number[][] =>
+    row(engine().f64.ellipticalGaussAmplitude(x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index)),
+  );
+}
 /** Build a thick-lens vertex matrix; curvature is positive for centres after surfaces. @customfunction THICK_LENS_MATRIX
  * @param curvature_1 Finite first curvature, inverse length; zero is flat.
  * @param curvature_2 Finite second curvature, inverse length; zero is flat.

@@ -703,6 +703,307 @@
       }
     },
     {
+      "id": "HERMITE_GAUSS_AMPLITUDE",
+      "name": "HERMITE_GAUSS_AMPLITUDE",
+      "description": "Compute the complex field of a Hermite-Gauss mode.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Whole order along x, dimensionless, 0 to 10000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Whole order along y, dimensionless, 0 to 10000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite x, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Finite y, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite distance from the waist, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_radius",
+          "description": "Finite positive waist radius, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HERMITE_GAUSS_INTENSITY",
+      "name": "HERMITE_GAUSS_INTENSITY",
+      "description": "Compute the intensity of a Hermite-Gauss mode.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Whole order along x, dimensionless, 0 to 10000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Whole order along y, dimensionless, 0 to 10000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Finite x, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Finite y, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite distance from the waist, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_radius",
+          "description": "Finite positive waist radius, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAGUERRE_GAUSS_AMPLITUDE",
+      "name": "LAGUERRE_GAUSS_AMPLITUDE",
+      "description": "Compute the complex field of a Laguerre-Gauss mode.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Whole radial order, dimensionless, 0 to 10000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Whole azimuthal order, dimensionless, -10000 to 10000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Finite radius, at least 0, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Finite angle, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite distance from the waist, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_radius",
+          "description": "Finite positive waist radius, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAGUERRE_GAUSS_INTENSITY",
+      "name": "LAGUERRE_GAUSS_INTENSITY",
+      "description": "Compute the intensity of a Laguerre-Gauss mode.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Whole radial order, dimensionless, 0 to 10000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Whole azimuthal order, dimensionless, -10000 to 10000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Finite radius, at least 0, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Finite angle, radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite distance from the waist, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_radius",
+          "description": "Finite positive waist radius, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELLIPTICAL_GAUSS_AMPLITUDE",
+      "name": "ELLIPTICAL_GAUSS_AMPLITUDE",
+      "description": "Compute the complex field of an elliptical Gaussian beam.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite x, common length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Finite y, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Finite z, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_x",
+          "description": "Finite positive waist radius along x, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "waist_y",
+          "description": "Finite positive waist radius along y, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z0_x",
+          "description": "Finite waist position along x, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z0_y",
+          "description": "Finite waist position along y, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Finite positive vacuum wavelength, same length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Finite positive refractive index, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "THICK_LENS_MATRIX",
       "name": "THICK_LENS_MATRIX",
       "description": "Build a thick-lens vertex matrix; curvature is positive for centres after surfaces.",

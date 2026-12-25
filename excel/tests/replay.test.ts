@@ -10,8 +10,8 @@ type Argument = number | number[][];
 type Binding = (...args: Argument[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Binding>;
 const required =
-  "cardinal_points system_image matrix_from_cardinal g_parameter cavity_waist mirror_spot_radii gouy_phase_one_pass round_trip_stability round_trip_q round_trip_gouy rayleigh_range beam_radius wavefront_curvature gouy_phase divergence_half_angle waist_from_beam rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss thick_lens_matrix thick_lens_focal_length thin_lens_image";
-await test("Given part 2, when exports are inspected, then all 23 functions exist", () => {
+  "cardinal_points system_image matrix_from_cardinal g_parameter cavity_waist mirror_spot_radii gouy_phase_one_pass round_trip_stability round_trip_q round_trip_gouy rayleigh_range beam_radius wavefront_curvature gouy_phase divergence_half_angle waist_from_beam rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss thick_lens_matrix thick_lens_focal_length thin_lens_image hermite_gauss_amplitude hermite_gauss_intensity laguerre_gauss_amplitude laguerre_gauss_intensity elliptical_gauss_amplitude";
+await test("Given part 2, when exports are inspected, then all 28 functions exist", () => {
   for (const name of required.split(" ")) assert.equal(typeof bindings[name], "function", name);
 });
 await test("Given an absent result field, when decoded, then it is empty rather than hexadecimal", () => {
@@ -124,4 +124,12 @@ await test("Given mode orders outside integer ranges, when called, then VALUE is
     assert.throws(() => functions.gouy_phase_laguerre_gauss(1, 1, 0, value), {
       code: "#VALUE!",
     });
+});
+await test("Given a mode order out of range, when a mode function is called, then VALUE is returned", () => {
+  assert.throws(() => functions.hermite_gauss_intensity(-1, 0, 0, 0, 0, 1e-3, 1e-6, 1), {
+    code: "#VALUE!",
+  });
+  assert.throws(() => functions.laguerre_gauss_amplitude(0, 0.5, 0, 0, 0, 1e-3, 1e-6, 1), {
+    code: "#VALUE!",
+  });
 });
