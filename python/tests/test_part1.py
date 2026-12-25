@@ -174,7 +174,7 @@ def test_missing_exports() -> None:
 
 
 def compare_native_error(
-    name: str, args: list[object], error: rp.ParaxialError,
+    name: str, args: list[object], error: rp.ParaxialError
 ) -> None:
     """Compare an exception with fresh native caller-owned detail and numeric flags."""
     inputs, outputs_native, suffix = _native.FUNCTIONS[name]
