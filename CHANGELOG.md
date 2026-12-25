@@ -4,6 +4,8 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Add the module `modes`: `hermite_gauss_amplitude`, `hermite_gauss_intensity`, `laguerre_gauss_amplitude`, `laguerre_gauss_intensity` and `elliptical_gauss_amplitude` (complex field and intensity of laser modes, total power 1; Rust only for now).
+
 - Ada: add the package `Ricemath_Paraxial.Cavity` with `G_Parameter`, `Cavity_Waist`, `Mirror_Spot_Radii`, `Gouy_Phase_One_Pass`, `Round_Trip_Stability`, `Round_Trip_Q` and `Round_Trip_Gouy`, tested against the reference files. They have no uncertain forms yet.
 - Excel add-in: add a `_U` twin for each of the 47 functions that accept uncertain inputs (the arguments are the inputs, then one standard deviation for each input; the result is a row value, std_dev, note for each output). Existing formulas do not change. The XLL does not have the `_U` functions yet.
 - MATLAB and Octave: every bound function accepts scalar structs with `value` and `std_dev`, mixed with plain numbers, through the same names. The result holds `value`, `std_dev` and `gradient`; a near limit gives the warning `ricemath:paraxial:near_limit`. Plain calls do not change.

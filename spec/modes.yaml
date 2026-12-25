@@ -1,0 +1,35 @@
+name: modes
+module: modes
+status: implemented
+row: PARAXIAL-MODE-AMPLITUDES-RS
+functions: [hermite_gauss_amplitude, hermite_gauss_intensity, laguerre_gauss_amplitude, laguerre_gauss_intensity, elliptical_gauss_amplitude]
+signatures: |
+  pub fn hermite_gauss_amplitude<T: Float>(l: u32, m: u32, x: T, y: T, z: T, waist_radius: T, wavelength: T, index: T) -> Result<(T, T), Error>
+  pub fn hermite_gauss_intensity<T: Float>(l: u32, m: u32, x: T, y: T, z: T, waist_radius: T, wavelength: T, index: T) -> Result<T, Error>
+  pub fn laguerre_gauss_amplitude<T: Float>(p: u32, l: i32, r: T, phi: T, z: T, waist_radius: T, wavelength: T, index: T) -> Result<(T, T), Error>
+  pub fn laguerre_gauss_intensity<T: Float>(p: u32, l: i32, r: T, phi: T, z: T, waist_radius: T, wavelength: T, index: T) -> Result<T, Error>
+  pub fn elliptical_gauss_amplitude<T: Float>(x: T, y: T, z: T, waist_x: T, waist_y: T, z0_x: T, z0_y: T, wavelength: T, index: T) -> Result<(T, T), Error>
+summary: "the complex field and the intensity of Hermite-Gauss and Laguerre-Gauss modes (total power 1), and the field of an elliptical Gaussian beam"
+fixture: ../data/modes.tsv hermite_gauss_amplitude
+formula: "u_HG = N_l N_m / w H_l(sqrt2 x/w) H_m(sqrt2 y/w) exp(-(x^2+y^2)/w^2) exp(-i k (x^2+y^2)/(2R)) exp(i (l+m+1) atan(z/zR)); u_LG = C / w (sqrt2 r/w)^|l| exp(-r^2/w^2) L_p^|l|(2 r^2/w^2) exp(-i k r^2/(2R)) exp(-i l phi) exp(i (2p+|l|+1) atan(z/zR)); sign rule exp(-i k z) with the plane wave left out; 1/R = z/(z^2+zR^2)"
+method: "Recurrences on the normalised functions (factor and exponential inside) in f64 with libm; the result is converted to T."
+range_note: "orders at most 10000; r >= 0; x, y, z, phi, z0_x, z0_y finite; waist radii, wavelength, index finite and > 0 (else InvalidInput with the name); NoValue for a result that is not finite. No _u or _propagate version: the phase of the field is many radians, so a first-order rule says little."
+citations:
+  - source: "Wikipedia, article Gaussian beam, sections Hermite-Gaussian modes and Laguerre-Gaussian modes, read on 2026-12-24"
+    locator: "sections Hermite-Gaussian modes and Laguerre-Gaussian modes"
+    read: via
+    via: "task PARAXIAL-MODE-AMPLITUDES-RS (the equations are in the task text)"
+  - source: "mpmath (BSD-3-Clause)"
+    locator: "route O of tools/oracle/gen_modes.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 150 digits (hermite, laguerre) from the equations of the task; tests/data/modes.tsv; |y - o| <= 256 eps scale"
+    test: tests/modes.rs
+  - route: X
+    what: "the same oracle run checks the paraxial equation and the normalisation in mpmath; the Rust tests check them by finite differences and a grid sum"
+    test: tests/modes.rs
+  - route: P
+    what: "intensity integrates to 1; different modes are orthogonal; HG 0,0 = LG 0,0 = round elliptical; d2u/dx2 + d2u/dy2 - 2 i k du/dz = 0; order 100 is finite; f32 agrees with f64; one invalid input per limited argument"
+    test: tests/modes.rs
+types: [f32, f64]
