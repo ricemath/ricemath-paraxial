@@ -5292,7 +5292,7 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 ### `SurfaceSeidelU`
 
-**In plain words:** The uncertain form of [`surface_seidel`](#surface_seidel); it gives the Seidel sums of one refracting surface and the standard deviation of each sum. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`surface_seidel`](#surface_seidel); it gives the Seidel sums of one surface and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func SurfaceSeidelU[T Float](curvature, indexBefore, indexAfter Measured[T], marginal, chief MeasuredRay[T]) (SeidelResult[T], error)`
 
@@ -5324,7 +5324,7 @@ fmt.Printf("%.6g %.6g\n", r.Spherical.Value, r.Spherical.StdDev)
 
 ### `SurfaceSeidelPropagate`
 
-**In plain words:** The uncertain form of [`surface_seidel`](#surface_seidel); it gives the Seidel sums of one refracting surface and the standard deviation of each sum and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`surface_seidel`](#surface_seidel); it gives the Seidel sums of one surface and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func SurfaceSeidelPropagate[T Float](values, stdDevs []T, corr [][]T) (SeidelResult[T], error)`
 
@@ -5358,7 +5358,7 @@ fmt.Printf("%.6g %.6g\n", r.Spherical.Value, r.Spherical.StdDev)
 
 ### `StopShiftSeidelU`
 
-**In plain words:** The uncertain form of [`stop_shift_seidel`](#stop_shift_seidel); it gives the Seidel sums after a stop shift and the standard deviation of each sum. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`stop_shift_seidel`](#stop_shift_seidel); it gives the Seidel sums after a shift of the stop and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func StopShiftSeidelU[T Float](sums MeasuredSeidelSums[T], e Measured[T]) (SeidelResult[T], error)`
 
@@ -5390,7 +5390,7 @@ fmt.Printf("%.6g %.6g\n", r.Distortion.Value, r.Distortion.StdDev)
 
 ### `StopShiftSeidelPropagate`
 
-**In plain words:** The uncertain form of [`stop_shift_seidel`](#stop_shift_seidel); it gives the Seidel sums after a stop shift and the standard deviation of each sum and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`stop_shift_seidel`](#stop_shift_seidel); it gives the Seidel sums after a shift of the stop and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func StopShiftSeidelPropagate[T Float](values, stdDevs []T, corr [][]T) (SeidelResult[T], error)`
 
@@ -5424,7 +5424,7 @@ fmt.Printf("%.6g %.6g\n", r.Distortion.Value, r.Distortion.StdDev)
 
 ### `ThinLensSeidelU`
 
-**In plain words:** The uncertain form of [`thin_lens_seidel`](#thin_lens_seidel); it gives the Seidel sums of a thin lens with its stop at the lens and the standard deviation of each sum. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`thin_lens_seidel`](#thin_lens_seidel); it gives the Seidel sums of a thin lens and its standard deviation. Use it when the inputs are measured.
 
 **Call:** `func ThinLensSeidelU[T Float](power, lensIndex, shape, position, height, lagrange Measured[T]) (SeidelResult[T], error)`
 
@@ -5456,7 +5456,7 @@ fmt.Printf("%.6g %.6g\n", r.Spherical.Value, r.Spherical.StdDev)
 
 ### `ThinLensSeidelPropagate`
 
-**In plain words:** The uncertain form of [`thin_lens_seidel`](#thin_lens_seidel); it gives the Seidel sums of a thin lens with its stop at the lens and the standard deviation of each sum and the full gradient. Use it when the inputs are measured.
+**In plain words:** The uncertain form of [`thin_lens_seidel`](#thin_lens_seidel); it gives the Seidel sums of a thin lens and its standard deviation and the full gradient. Use it when the inputs are measured.
 
 **Call:** `func ThinLensSeidelPropagate[T Float](values, stdDevs []T, corr [][]T) (SeidelResult[T], error)`
 
