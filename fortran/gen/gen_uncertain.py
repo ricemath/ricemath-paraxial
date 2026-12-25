@@ -135,6 +135,25 @@ def sig(f):
     return d, o
 
 
+def emit_cbind(w, f):
+    d, o = sig(f)
+    cn = f"c_{f['name']}_propagate"
+    dargs = ["values", "std_dev", "corr"] + f["ints"] + o + ["out_grad", "detail"]
+    w(wrap(f"    function {cn}(", dargs, ") &", indent="        "))
+    w(f"        bind(c, name='rm_paraxial_{f['name']}_propagate') result(r)")
+    w("      import :: c_double, c_int32_t, c_ptr, c_out")
+    w("      real(c_double), intent(in) :: values(*), std_dev(*)")
+    w("      type(c_ptr), value :: corr")
+    for i in f["ints"]:
+        w(f"      integer(c_int32_t), value :: {i}")
+    for on, k in f["outs"]:
+        w(f"      type(c_out), intent(out) :: {on}" + ("(*)" if k > 1 else ""))
+    w("      real(c_double), intent(out) :: out_grad(*)")
+    w("      type(c_ptr), value :: detail")
+    w("      integer(c_int32_t) :: r")
+    w(f"    end function {cn}")
+
+
 def emit_module(funcs):
     L = []
     w = L.append
@@ -176,22 +195,7 @@ def emit_module(funcs):
     w("")
     w("  interface")
     for f in funcs:
-        d, o = sig(f)
-        cn = f"c_{f['name']}_propagate"
-        dargs = ["values", "std_dev", "corr"] + f["ints"] + o + ["out_grad", "detail"]
-        w(wrap(f"    function {cn}(", dargs, ") &", indent="        "))
-        w(f"        bind(c, name='rm_paraxial_{f['name']}_propagate') result(r)")
-        w("      import :: c_double, c_int32_t, c_ptr, c_out")
-        w("      real(c_double), intent(in) :: values(*), std_dev(*)")
-        w("      type(c_ptr), value :: corr")
-        for i in f["ints"]:
-            w(f"      integer(c_int32_t), value :: {i}")
-        for on, k in f["outs"]:
-            w(f"      type(c_out), intent(out) :: {on}" + ("(*)" if k > 1 else ""))
-        w("      real(c_double), intent(out) :: out_grad(*)")
-        w("      type(c_ptr), value :: detail")
-        w("      integer(c_int32_t) :: r")
-        w(f"    end function {cn}")
+        emit_cbind(w, f)
     w("  end interface")
     w("")
     w("contains")
