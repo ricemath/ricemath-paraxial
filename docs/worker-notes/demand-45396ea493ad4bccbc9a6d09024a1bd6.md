@@ -11,3 +11,4 @@ Continuing: C/wasm exports exist; running gate to verify.
 Added modes.tsv rows to wasm/examples/fixture_results.rs so replay sees fns 49-53; replay passes; full gate running.
 - 2026-12-25T06:27:12Z launcher: no commit for 60 s; 667 s elapsed. Files changed so far: docs/worker-notes/demand-45396ea493ad4bccbc9a6d09024a1bd6.md, wasm/examples/fixture_results.rs.
 - 2026-12-25T06:28:13Z launcher: no commit for 60 s; 728 s elapsed. Files changed so far: docs/worker-notes/demand-45396ea493ad4bccbc9a6d09024a1bd6.md, wasm/examples/fixture_results.rs.
+- 2026-12-25T06:29:14Z launcher: no commit for 60 s; 789 s elapsed. Files changed so far: docs/worker-notes/demand-45396ea493ad4bccbc9a6d09024a1bd6.md, wasm/examples/fixture_results.rs.
