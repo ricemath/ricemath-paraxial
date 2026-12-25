@@ -52,4 +52,27 @@ package Ricemath_Paraxial.Beam with SPARK_Mode => Off is
      (Waist_In, Waist_Out, Focal_Length, Wavelength, Index : U.Measured;
       Corr                                                 : U.Correlation :=
         U.No_Correlation) return Distance_Outputs;
+   type Complex_Output (Count : Natural) is record
+      Re, Im : U.Output (Count);
+   end record;
+   --  Inputs: m.a, m.b, m.c, m.d, q.re, q.im. Near_limit names q.im within
+   --  2 std_dev of 0. The call raises within 2 std_dev of the pole
+   --  C q + D = 0.
+   function Transform_Q
+     (M    : U.Measured_Matrix;
+      Q_Re : U.Measured;
+      Q_Im : U.Measured;
+      Corr : U.Correlation := U.No_Correlation) return Complex_Output;
+   type Waist_Outputs (Count : Natural) is record
+      Radius, Position : U.Output (Count);
+   end record;
+   --  Inputs: m.a, m.b, m.c, m.d, waist_radius, waist_position, wavelength,
+   --  index_in, index_out. Near_limit names m.a when Im(q') is within 2
+   --  std_dev of 0.
+   function Waist_After_System
+     (M                               : U.Measured_Matrix;
+      Waist_Radius, Waist_Position    : U.Measured;
+      Wavelength, Index_In, Index_Out : U.Measured;
+      Corr                            : U.Correlation := U.No_Correlation)
+      return Waist_Outputs;
 end Ricemath_Paraxial.Beam;
