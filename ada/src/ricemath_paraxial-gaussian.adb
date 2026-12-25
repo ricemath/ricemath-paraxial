@@ -74,4 +74,148 @@ is
    function Divergence_Half_Angle_M2
      (W, Lambda, N, M2 : Real) return Scalar_Results.Result
    is (Scale (W, Lambda, N, M2, True));
+
+   --  Uncertain overloads. The value is the plain result, so the bits agree.
+   function Plain (R : Scalar_Results.Result) return Real;
+   function Plain (R : Scalar_Results.Result) return Real is
+   begin
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      return R.Value;
+   end Plain;
+
+   function Beam_Radius
+     (W, ZR, Z : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      In_3  : constant U.Measured_Array := [W, ZR, Z];
+      Names : constant String := "waist_radius,rayleigh_range,z";
+      V     : Real;
+   begin
+      U.Check_Inputs (In_3, Names, Corr);
+      V := Plain (Beam_Radius (W.Value, ZR.Value, Z.Value));
+      declare
+         T : constant Real := Z.Value / ZR.Value;
+         Q : constant Real := Hypot (One, T);
+      begin
+         return
+           U.Make
+             (V,
+              [V / W.Value,
+               -W.Value * T * T / (ZR.Value * Q),
+               W.Value * T / (ZR.Value * Q)],
+              In_3,
+              Corr,
+              U.Limit_Note (In_3, Names, "ppn"));
+      end;
+   end Beam_Radius;
+
+   function Gouy_Gradient (ZR, Z, K : Real) return U.Real_Array;
+   function Gouy_Gradient (ZR, Z, K : Real) return U.Real_Array is
+      H2 : constant Real := Z * Z + ZR * ZR;
+   begin
+      return [-K * Z / H2, K * ZR / H2];
+   end Gouy_Gradient;
+
+   function Gouy_Phase
+     (ZR, Z : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      In_2  : constant U.Measured_Array := [ZR, Z];
+      Names : constant String := "rayleigh_range,z";
+   begin
+      U.Check_Inputs (In_2, Names, Corr);
+      return
+        U.Make
+          (Plain (Gouy_Phase (ZR.Value, Z.Value)),
+           Gouy_Gradient (ZR.Value, Z.Value, One),
+           In_2,
+           Corr,
+           U.Limit_Note (In_2, Names, "pn"));
+   end Gouy_Phase;
+
+   function Gouy_Phase_Hermite_Gauss
+     (ZR, Z : U.Measured;
+      M, N  : Interfaces.Unsigned_32;
+      Corr  : U.Correlation := U.No_Correlation) return U.Output
+   is
+      In_2  : constant U.Measured_Array := [ZR, Z];
+      Names : constant String := "rayleigh_range,z";
+      K     : constant Real := Real (Long_Float (M) + Long_Float (N) + 1.0);
+   begin
+      U.Check_Inputs (In_2, Names, Corr);
+      return
+        U.Make
+          (Plain (Gouy_Phase_Hermite_Gauss (ZR.Value, Z.Value, M, N)),
+           Gouy_Gradient (ZR.Value, Z.Value, K),
+           In_2,
+           Corr,
+           U.Limit_Note (In_2, Names, "pn"));
+   end Gouy_Phase_Hermite_Gauss;
+
+   function Gouy_Phase_Laguerre_Gauss
+     (ZR, Z : U.Measured;
+      P     : Interfaces.Unsigned_32;
+      L     : Interfaces.Integer_32;
+      Corr  : U.Correlation := U.No_Correlation) return U.Output
+   is
+      In_2  : constant U.Measured_Array := [ZR, Z];
+      Names : constant String := "rayleigh_range,z";
+      K     : constant Real :=
+        Real (2.0 * Long_Float (P) + abs Long_Float (L) + 1.0);
+   begin
+      U.Check_Inputs (In_2, Names, Corr);
+      return
+        U.Make
+          (Plain (Gouy_Phase_Laguerre_Gauss (ZR.Value, Z.Value, P, L)),
+           Gouy_Gradient (ZR.Value, Z.Value, K),
+           In_2,
+           Corr,
+           U.Limit_Note (In_2, Names, "pn"));
+   end Gouy_Phase_Laguerre_Gauss;
+
+   function Divergence_Half_Angle
+     (W, Lambda, N : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      In_3  : constant U.Measured_Array := [W, Lambda, N];
+      Names : constant String := "waist_radius,wavelength,index";
+      V     : Real;
+   begin
+      U.Check_Inputs (In_3, Names, Corr);
+      V := Plain (Divergence_Half_Angle (W.Value, Lambda.Value, N.Value));
+      return
+        U.Make
+          (V,
+           [-V / W.Value, V / Lambda.Value, -V / N.Value],
+           In_3,
+           Corr,
+           U.Limit_Note (In_3, Names, "ppp"));
+   end Divergence_Half_Angle;
+
+   function Divergence_Half_Angle_M2
+     (W, Lambda, N, M2 : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return U.Output
+   is
+      In_4    : constant U.Measured_Array := [W, Lambda, N, M2];
+      Names   : constant String := "waist_radius,wavelength,index,m2";
+      Shifted : constant U.Measured_Array :=
+        [W, Lambda, N, (M2.Value - One, M2.Std_Dev)];
+      V       : Real;
+   begin
+      U.Check_Inputs (In_4, Names, Corr);
+      V :=
+        Plain
+          (Divergence_Half_Angle_M2
+             (W.Value, Lambda.Value, N.Value, M2.Value));
+      --  The limit of m2 is 1, so the note tests m2 - 1.
+      return
+        U.Make
+          (V,
+           [-V / W.Value, V / Lambda.Value, -V / N.Value, V / M2.Value],
+           In_4,
+           Corr,
+           U.Limit_Note (Shifted, Names, "pppp"));
+   end Divergence_Half_Angle_M2;
 end Ricemath_Paraxial.Gaussian;
