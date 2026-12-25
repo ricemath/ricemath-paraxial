@@ -116,4 +116,12 @@ package Ricemath_Paraxial.Gaussian with SPARK_Mode => Off is
       P     : Interfaces.Unsigned_32;
       L     : Interfaces.Integer_32;
       Corr  : U.Correlation := U.No_Correlation) return U.Output;
+   type Waist_Output (Count : Natural) is record
+      Radius, Position : U.Output (Count);
+   end record;
+   --  Inputs: beam_radius, curvature, wavelength, index. Near_limit names a
+   --  positive input within 2 std_dev of 0.
+   function Waist_From_Beam
+     (W, C, Lambda, N : U.Measured; Corr : U.Correlation := U.No_Correlation)
+      return Waist_Output;
 end Ricemath_Paraxial.Gaussian;

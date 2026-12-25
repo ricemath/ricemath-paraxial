@@ -120,7 +120,7 @@ is
             end if;
          end loop;
       end loop;
-      Assert (Count = 69, "expected 69 public functions, found" & Count'Image);
+      Assert (Count = 82, "expected 82 public functions, found" & Count'Image);
    end Check_Functions;
 
    procedure Check is

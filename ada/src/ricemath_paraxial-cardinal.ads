@@ -53,4 +53,13 @@ package Ricemath_Paraxial.Cardinal with SPARK_Mode => Off is
         U.Measured;
       Corr                                                                    :
         U.Correlation := U.No_Correlation) return U.Matrix_Output;
+   type Image_Output (Count : Natural) is record
+      Distance, Magnification : U.Output (Count);
+   end record;
+   --  Inputs: m.a, m.b, m.c, m.d, object_distance. A field is unavailable when
+   --  a derivative is not finite.
+   function System_Image
+     (M               : U.Measured_Matrix;
+      Object_Distance : U.Measured;
+      Corr            : U.Correlation := U.No_Correlation) return Image_Output;
 end Ricemath_Paraxial.Cardinal;

@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import ModuleType
 
 import pytest
 from test_bdd_ada_uncertain_first_half import run_child
@@ -23,7 +24,7 @@ given, then, when = bdd.given, bdd.then, bdd.when
 bdd.scenarios("features/ada_uncertain_forms.feature")
 
 
-def _tool() -> object:
+def _tool() -> ModuleType:
     """Load tools/ada_uncertain_coverage.py as a module."""
     spec = importlib.util.spec_from_file_location(
         "ada_uncertain_coverage", ROOT / "tools" / "ada_uncertain_coverage.py"
@@ -70,10 +71,11 @@ def ada_run() -> subprocess.CompletedProcess[str]:
 
 @given("the real capi/include/ and ada/")
 @given("each new Ada form for a name a to m")
+@given("each new Ada form for a name n to z")
 @given("the plain Ada call of each function that got a new form")
 @given("the exception list of tools/ada_uncertain_coverage.py")
 def step_given() -> None:
-    """Note that the inputs are the repository files."""
+    """Use the repository files as inputs."""
 
 
 @when("tools/ada_uncertain_coverage.py runs with no --half option")
@@ -81,12 +83,12 @@ def step_given() -> None:
 @when("the Ada check calls it with the reference inputs")
 @when("the test reads it")
 def step_when() -> None:
-    """Note that the run is done by the fixture of the Then step."""
+    """Leave the run to the fixture of the Then step."""
 
 
 @then("it prints no missing name whose first letter is a to m")
 def step_then_names(tool_output: subprocess.CompletedProcess[str]) -> None:
-    """No printed missing name starts with a letter from a to m."""
+    """Check that no printed missing name starts with a letter from a to m."""
     missing = [
         line.split(":", 1)[1].strip()
         for line in tool_output.stdout.splitlines()
@@ -103,10 +105,30 @@ def step_then_ada(ada_run: subprocess.CompletedProcess[str]) -> None:
     assert "UNCERTAIN CHECK OK" in ada_run.stdout
 
 
+@then("it prints no missing name and exits 0")
+def step_then_all_present(tool_output: subprocess.CompletedProcess[str]) -> None:
+    """Check that the coverage tool exits 0 and prints no missing line."""
+    assert tool_output.returncode == 0, tool_output.stdout
+    assert "missing:" not in tool_output.stdout
+
+
 @then('each entry has a reason and no reason is "not written yet"')
 def step_then_reasons() -> None:
-    """Each exception entry has a non-empty reason that is not 'not written yet'."""
-    table = _tool().NO_ADA_FORM  # type: ignore[attr-defined]
+    """Check that each exception entry has a non-empty reason that is not 'not written yet'."""
+    table = _tool().NO_ADA_FORM
     for name, reason in table.items():
         assert reason.strip(), name
         assert "not written yet" not in reason.lower(), name
+
+
+def test_steps_are_callable() -> None:
+    """Check that each step function is defined and callable."""
+    steps = (
+        step_given,
+        step_when,
+        step_then_names,
+        step_then_ada,
+        step_then_all_present,
+        step_then_reasons,
+    )
+    assert all(callable(step) for step in steps)
