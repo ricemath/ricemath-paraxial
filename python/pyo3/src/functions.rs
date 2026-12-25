@@ -281,6 +281,14 @@ mod modes {
     pub(super) fn hermite_gauss_amplitude<T: Float>(l: u32, m: u32, x: T, y: T, z: T, w: T, wl: T, n: T) -> Result<Complex<T>, Error> {
         modes::hermite_gauss_amplitude(l, m, x, y, z, w, wl, n).map(|(re, im)| Complex { re, im })
     }
+    /// `hermite_gauss_intensity`, as the core function.
+    pub(super) fn hermite_gauss_intensity<T: Float>(l: u32, m: u32, x: T, y: T, z: T, w: T, wl: T, n: T) -> Result<T, Error> {
+        modes::hermite_gauss_intensity(l, m, x, y, z, w, wl, n)
+    }
+    /// `laguerre_gauss_intensity`, as the core function.
+    pub(super) fn laguerre_gauss_intensity<T: Float>(p: u32, l: i32, r: T, phi: T, z: T, w: T, wl: T, n: T) -> Result<T, Error> {
+        modes::laguerre_gauss_intensity(p, l, r, phi, z, w, wl, n)
+    }
     /// `laguerre_gauss_amplitude` with a `Complex` result.
     pub(super) fn laguerre_gauss_amplitude<T: Float>(p: u32, l: i32, r: T, phi: T, z: T, w: T, wl: T, n: T) -> Result<Complex<T>, Error> {
         modes::laguerre_gauss_amplitude(p, l, r, phi, z, w, wl, n).map(|(re, im)| Complex { re, im })
@@ -293,7 +301,7 @@ mod modes {
 
 /// The f64 and f32 mode functions: `name, name_f32, local_function, (arguments)`.
 macro_rules! mode_functions {
-    ($($f64:ident, $f32:ident, $core:path, ($($arg:ident),*);)*) => {
+    ($($f64:ident, $f32:ident, $core:ident, ($($arg:ident),*);)*) => {
         $(
             mode_functions!(@one $f64, f64, $core, ($($arg),*));
             mode_functions!(@one $f32, f32, $core, ($($arg),*));
@@ -307,24 +315,24 @@ macro_rules! mode_functions {
             Ok(())
         }
     };
-    (@one $name:ident, $t:ty, $core:path, ($($arg:ident),*)) => {
+    (@one $name:ident, $t:ty, $core:ident, ($($arg:ident),*)) => {
         #[doc = concat!("Call ", stringify!($name), "; lengths share units; angles are radians.")]
         #[pyfunction]
         #[pyo3(signature = ($($arg),*))]
         fn $name(py: Python<'_>, $($arg: &Bound<'_, PyAny>),*) -> PyResult<Py<PyAny>> {
             $(let $arg = Input::input($arg)?;)*
-            let result = run(py, move || $core::<$t>($($arg),*));
+            let result = run(py, move || modes::$core::<$t>($($arg),*));
             finish(py, result, &[$(stringify!($arg),)* "out"])
         }
     };
 }
 
 mode_functions! {
-    hermite_gauss_amplitude, hermite_gauss_amplitude_f32, modes::hermite_gauss_amplitude, (l, m, x, y, z, waist_radius, wavelength, index);
-    hermite_gauss_intensity, hermite_gauss_intensity_f32, ricemath_paraxial::modes::hermite_gauss_intensity, (l, m, x, y, z, waist_radius, wavelength, index);
-    laguerre_gauss_amplitude, laguerre_gauss_amplitude_f32, modes::laguerre_gauss_amplitude, (p, l, r, phi, z, waist_radius, wavelength, index);
-    laguerre_gauss_intensity, laguerre_gauss_intensity_f32, ricemath_paraxial::modes::laguerre_gauss_intensity, (p, l, r, phi, z, waist_radius, wavelength, index);
-    elliptical_gauss_amplitude, elliptical_gauss_amplitude_f32, modes::elliptical_gauss_amplitude, (x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index);
+    hermite_gauss_amplitude, hermite_gauss_amplitude_f32, hermite_gauss_amplitude, (l, m, x, y, z, waist_radius, wavelength, index);
+    hermite_gauss_intensity, hermite_gauss_intensity_f32, hermite_gauss_intensity, (l, m, x, y, z, waist_radius, wavelength, index);
+    laguerre_gauss_amplitude, laguerre_gauss_amplitude_f32, laguerre_gauss_amplitude, (p, l, r, phi, z, waist_radius, wavelength, index);
+    laguerre_gauss_intensity, laguerre_gauss_intensity_f32, laguerre_gauss_intensity, (p, l, r, phi, z, waist_radius, wavelength, index);
+    elliptical_gauss_amplitude, elliptical_gauss_amplitude_f32, elliptical_gauss_amplitude, (x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index);
 }
 
 /// The elements of `system_matrix`: a C-contiguous buffer of the float type (or of bytes), four
