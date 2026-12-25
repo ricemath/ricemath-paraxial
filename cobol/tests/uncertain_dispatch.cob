@@ -36,6 +36,29 @@ COPY RMPUMATRIXPOWER REPLACING LEADING ==XPFX== BY ==F21==.
 COPY RMPUMIRRORSPOTRADII REPLACING LEADING ==XPFX== BY ==F22==.
 COPY RMPUMODEMATCHINGDISTANCES REPLACING LEADING ==XPFX== BY ==F23==.
 COPY RMPUMODEOVERLAP REPLACING LEADING ==XPFX== BY ==F24==.
+COPY RMPUPARTIALDISPERSION REPLACING LEADING ==XPFX== BY ==F25==.
+COPY RMPUPROPAGATION REPLACING LEADING ==XPFX== BY ==F26==.
+COPY RMPURAYLEIGHRANGE REPLACING LEADING ==XPFX== BY ==F27==.
+COPY RMPURAYLEIGHRANGEM2 REPLACING LEADING ==XPFX== BY ==F28==.
+COPY RMPUREALREFRACT REPLACING LEADING ==XPFX== BY ==F29==.
+COPY RMPUREALTRANSFER REPLACING LEADING ==XPFX== BY ==F30==.
+COPY RMPUROUNDTRIPGOUY REPLACING LEADING ==XPFX== BY ==F31==.
+COPY RMPUROUNDTRIPQ REPLACING LEADING ==XPFX== BY ==F32==.
+COPY RMPUROUNDTRIPSTABILITY REPLACING LEADING ==XPFX== BY ==F33==.
+COPY RMPUSECONDARYSPECTRUM REPLACING LEADING ==XPFX== BY ==F34==.
+COPY RMPUSTOPSHIFTSEIDEL REPLACING LEADING ==XPFX== BY ==F35==.
+COPY RMPUSURFACESEIDEL REPLACING LEADING ==XPFX== BY ==F36==.
+COPY RMPUSYSTEMIMAGE REPLACING LEADING ==XPFX== BY ==F37==.
+COPY RMPUTHICKLENSFOCALLENGTH REPLACING LEADING ==XPFX== BY ==F38==.
+COPY RMPUTHICKLENSMATRIX REPLACING LEADING ==XPFX== BY ==F39==.
+COPY RMPUTHINLENS REPLACING LEADING ==XPFX== BY ==F40==.
+COPY RMPUTHINLENSIMAGE REPLACING LEADING ==XPFX== BY ==F41==.
+COPY RMPUTHINLENSSEIDEL REPLACING LEADING ==XPFX== BY ==F42==.
+COPY RMPUTRACERAY REPLACING LEADING ==XPFX== BY ==F43==.
+COPY RMPUTRANSFORMQ REPLACING LEADING ==XPFX== BY ==F44==.
+COPY RMPUWAISTAFTERSYSTEM REPLACING LEADING ==XPFX== BY ==F45==.
+COPY RMPUWAISTFROMBEAM REPLACING LEADING ==XPFX== BY ==F46==.
+COPY RMPUWAVEFRONTCURVATURE REPLACING LEADING ==XPFX== BY ==F47==.
 LINKAGE SECTION.
 01 LK-NAME PIC X(48).
 01 LK-MODE BINARY-LONG.
@@ -669,6 +692,581 @@ MAIN-PARA.
             END-PERFORM
             PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
                 MOVE F24-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "partial_dispersion"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE LK-V(WS-I) TO F25-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F25-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_partial_dispersion" USING BY VALUE F25-VALUE(1) BY VALUE F25-VALUE(2) BY VALUE F25-VALUE(3) BY VALUE F25-VALUE(4) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_partial_dispersion_propagate" USING BY REFERENCE F25-VALUE(1) F25-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F25-OUT(1) F25-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_partial_dispersion_propagate" USING BY REFERENCE F25-VALUE(1) F25-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F25-OUT(1) F25-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+                MOVE F25-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F25-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F25-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE F25-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "propagation"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+                MOVE LK-V(WS-I) TO F26-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F26-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_propagation" USING BY VALUE F26-VALUE(1) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_propagation_propagate" USING BY REFERENCE F26-VALUE(1) F26-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F26-OUT(1) F26-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_propagation_propagate" USING BY REFERENCE F26-VALUE(1) F26-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F26-OUT(1) F26-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE F26-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F26-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F26-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE F26-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "rayleigh_range"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
+                MOVE LK-V(WS-I) TO F27-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F27-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_rayleigh_range" USING BY VALUE F27-VALUE(1) BY VALUE F27-VALUE(2) BY VALUE F27-VALUE(3) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_rayleigh_range_propagate" USING BY REFERENCE F27-VALUE(1) F27-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F27-OUT(1) F27-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_rayleigh_range_propagate" USING BY REFERENCE F27-VALUE(1) F27-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F27-OUT(1) F27-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+                MOVE F27-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F27-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F27-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
+                MOVE F27-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "rayleigh_range_m2"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE LK-V(WS-I) TO F28-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F28-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_rayleigh_range_m2" USING BY VALUE F28-VALUE(1) BY VALUE F28-VALUE(2) BY VALUE F28-VALUE(3) BY VALUE F28-VALUE(4) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_rayleigh_range_m2_propagate" USING BY REFERENCE F28-VALUE(1) F28-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F28-OUT(1) F28-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_rayleigh_range_m2_propagate" USING BY REFERENCE F28-VALUE(1) F28-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F28-OUT(1) F28-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+                MOVE F28-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F28-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F28-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE F28-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "real_refract"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+                MOVE LK-V(WS-I) TO F29-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F29-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_real_refract" USING BY VALUE F29-VALUE(1) BY VALUE F29-VALUE(2) BY VALUE F29-VALUE(3) BY REFERENCE F29-VALUE(4) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_real_refract_propagate" USING BY REFERENCE F29-VALUE(1) F29-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F29-OUT(1) F29-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_real_refract_propagate" USING BY REFERENCE F29-VALUE(1) F29-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F29-OUT(1) F29-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+                MOVE F29-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F29-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F29-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 10
+                MOVE F29-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "real_transfer"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 3
+                MOVE LK-V(WS-I) TO F30-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F30-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_real_transfer" USING BY VALUE F30-VALUE(1) BY REFERENCE F30-VALUE(2) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_real_transfer_propagate" USING BY REFERENCE F30-VALUE(1) F30-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F30-OUT(1) F30-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_real_transfer_propagate" USING BY REFERENCE F30-VALUE(1) F30-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F30-OUT(1) F30-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+                MOVE F30-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F30-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F30-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 6
+                MOVE F30-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "round_trip_gouy"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE LK-V(WS-I) TO F31-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F31-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_round_trip_gouy" USING BY REFERENCE F31-VALUE(1) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_round_trip_gouy_propagate" USING BY REFERENCE F31-VALUE(1) F31-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F31-OUT(1) F31-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_round_trip_gouy_propagate" USING BY REFERENCE F31-VALUE(1) F31-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F31-OUT(1) F31-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+                MOVE F31-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F31-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F31-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE F31-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "round_trip_q"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE LK-V(WS-I) TO F32-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F32-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_round_trip_q" USING BY REFERENCE F32-VALUE(1) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_round_trip_q_propagate" USING BY REFERENCE F32-VALUE(1) F32-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F32-OUT(1) F32-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_round_trip_q_propagate" USING BY REFERENCE F32-VALUE(1) F32-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F32-OUT(1) F32-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+                MOVE F32-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F32-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F32-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
+                MOVE F32-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "round_trip_stability"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE LK-V(WS-I) TO F33-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F33-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_round_trip_stability" USING BY REFERENCE F33-VALUE(1) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_round_trip_stability_propagate" USING BY REFERENCE F33-VALUE(1) F33-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F33-OUT(1) F33-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_round_trip_stability_propagate" USING BY REFERENCE F33-VALUE(1) F33-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F33-OUT(1) F33-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+                MOVE F33-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F33-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F33-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE F33-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "secondary_spectrum"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+                MOVE LK-V(WS-I) TO F34-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F34-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_secondary_spectrum" USING BY VALUE F34-VALUE(1) BY VALUE F34-VALUE(2) BY VALUE F34-VALUE(3) BY VALUE F34-VALUE(4) BY VALUE F34-VALUE(5) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_secondary_spectrum_propagate" USING BY REFERENCE F34-VALUE(1) F34-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F34-OUT(1) F34-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_secondary_spectrum_propagate" USING BY REFERENCE F34-VALUE(1) F34-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F34-OUT(1) F34-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+                MOVE F34-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F34-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F34-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+                MOVE F34-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "stop_shift_seidel"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 6
+                MOVE LK-V(WS-I) TO F35-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F35-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_stop_shift_seidel" USING BY REFERENCE F35-VALUE(1) BY VALUE F35-VALUE(6) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_stop_shift_seidel_propagate" USING BY REFERENCE F35-VALUE(1) F35-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F35-OUT(1) F35-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_stop_shift_seidel_propagate" USING BY REFERENCE F35-VALUE(1) F35-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F35-OUT(1) F35-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+                MOVE F35-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F35-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F35-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 30
+                MOVE F35-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "surface_seidel"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 7
+                MOVE LK-V(WS-I) TO F36-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F36-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_surface_seidel" USING BY VALUE F36-VALUE(1) BY VALUE F36-VALUE(2) BY VALUE F36-VALUE(3) BY REFERENCE F36-VALUE(4) BY REFERENCE F36-VALUE(6) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_surface_seidel_propagate" USING BY REFERENCE F36-VALUE(1) F36-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F36-OUT(1) F36-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_surface_seidel_propagate" USING BY REFERENCE F36-VALUE(1) F36-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F36-OUT(1) F36-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+                MOVE F36-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F36-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F36-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 35
+                MOVE F36-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "system_image"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+                MOVE LK-V(WS-I) TO F37-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F37-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_system_image" USING BY REFERENCE F37-VALUE(1) BY VALUE F37-VALUE(5) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_system_image_propagate" USING BY REFERENCE F37-VALUE(1) F37-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F37-OUT(1) F37-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_system_image_propagate" USING BY REFERENCE F37-VALUE(1) F37-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F37-OUT(1) F37-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+                MOVE F37-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F37-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F37-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 10
+                MOVE F37-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "thick_lens_focal_length"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+                MOVE LK-V(WS-I) TO F38-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F38-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_thick_lens_focal_length" USING BY VALUE F38-VALUE(1) BY VALUE F38-VALUE(2) BY VALUE F38-VALUE(3) BY VALUE F38-VALUE(4) BY VALUE F38-VALUE(5) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_thick_lens_focal_length_propagate" USING BY REFERENCE F38-VALUE(1) F38-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F38-OUT(1) F38-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_thick_lens_focal_length_propagate" USING BY REFERENCE F38-VALUE(1) F38-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F38-OUT(1) F38-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+                MOVE F38-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F38-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F38-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+                MOVE F38-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "thick_lens_matrix"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+                MOVE LK-V(WS-I) TO F39-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F39-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_thick_lens_matrix" USING BY VALUE F39-VALUE(1) BY VALUE F39-VALUE(2) BY VALUE F39-VALUE(3) BY VALUE F39-VALUE(4) BY VALUE F39-VALUE(5) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_thick_lens_matrix_propagate" USING BY REFERENCE F39-VALUE(1) F39-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F39-OUT(1) F39-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_thick_lens_matrix_propagate" USING BY REFERENCE F39-VALUE(1) F39-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F39-OUT(1) F39-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE F39-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F39-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F39-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 20
+                MOVE F39-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "thin_lens"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+                MOVE LK-V(WS-I) TO F40-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F40-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_thin_lens" USING BY VALUE F40-VALUE(1) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_thin_lens_propagate" USING BY REFERENCE F40-VALUE(1) F40-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F40-OUT(1) F40-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_thin_lens_propagate" USING BY REFERENCE F40-VALUE(1) F40-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F40-OUT(1) F40-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE F40-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F40-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F40-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE F40-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "thin_lens_image"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+                MOVE LK-V(WS-I) TO F41-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F41-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_thin_lens_image" USING BY VALUE F41-VALUE(1) BY VALUE F41-VALUE(2) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_thin_lens_image_propagate" USING BY REFERENCE F41-VALUE(1) F41-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F41-OUT(1) F41-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_thin_lens_image_propagate" USING BY REFERENCE F41-VALUE(1) F41-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F41-OUT(1) F41-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+                MOVE F41-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F41-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F41-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE F41-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "thin_lens_seidel"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 6
+                MOVE LK-V(WS-I) TO F42-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F42-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_thin_lens_seidel" USING BY VALUE F42-VALUE(1) BY VALUE F42-VALUE(2) BY VALUE F42-VALUE(3) BY VALUE F42-VALUE(4) BY VALUE F42-VALUE(5) BY VALUE F42-VALUE(6) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_thin_lens_seidel_propagate" USING BY REFERENCE F42-VALUE(1) F42-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F42-OUT(1) F42-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_thin_lens_seidel_propagate" USING BY REFERENCE F42-VALUE(1) F42-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F42-OUT(1) F42-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 5
+                MOVE F42-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F42-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F42-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 30
+                MOVE F42-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "trace_ray"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 6
+                MOVE LK-V(WS-I) TO F43-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F43-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_trace_ray" USING BY REFERENCE F43-VALUE(1) BY REFERENCE F43-VALUE(5) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_trace_ray_propagate" USING BY REFERENCE F43-VALUE(1) F43-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F43-OUT(1) F43-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_trace_ray_propagate" USING BY REFERENCE F43-VALUE(1) F43-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F43-OUT(1) F43-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+                MOVE F43-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F43-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F43-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 12
+                MOVE F43-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "transform_q"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 6
+                MOVE LK-V(WS-I) TO F44-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F44-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_transform_q" USING BY REFERENCE F44-VALUE(1) BY REFERENCE F44-VALUE(5) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_transform_q_propagate" USING BY REFERENCE F44-VALUE(1) F44-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F44-OUT(1) F44-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_transform_q_propagate" USING BY REFERENCE F44-VALUE(1) F44-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F44-OUT(1) F44-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+                MOVE F44-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F44-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F44-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 12
+                MOVE F44-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "waist_after_system"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 9
+                MOVE LK-V(WS-I) TO F45-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F45-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_waist_after_system" USING BY REFERENCE F45-VALUE(1) BY REFERENCE F45-VALUE(5) BY VALUE F45-VALUE(7) BY VALUE F45-VALUE(8) BY VALUE F45-VALUE(9) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_waist_after_system_propagate" USING BY REFERENCE F45-VALUE(1) F45-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F45-OUT(1) F45-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_waist_after_system_propagate" USING BY REFERENCE F45-VALUE(1) F45-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F45-OUT(1) F45-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+                MOVE F45-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F45-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F45-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 18
+                MOVE F45-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "waist_from_beam"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 4
+                MOVE LK-V(WS-I) TO F46-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F46-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_waist_from_beam" USING BY VALUE F46-VALUE(1) BY VALUE F46-VALUE(2) BY VALUE F46-VALUE(3) BY VALUE F46-VALUE(4) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_waist_from_beam_propagate" USING BY REFERENCE F46-VALUE(1) F46-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F46-OUT(1) F46-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_waist_from_beam_propagate" USING BY REFERENCE F46-VALUE(1) F46-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F46-OUT(1) F46-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+                MOVE F46-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F46-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F46-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
+                MOVE F46-GRAD(WS-I) TO LK-G(WS-I)
+                *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
+                IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
+            END-PERFORM
+        WHEN "wavefront_curvature"
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+                MOVE LK-V(WS-I) TO F47-VALUE(WS-I)
+                MOVE LK-S(WS-I) TO F47-STD-DEV(WS-I)
+            END-PERFORM
+            CALL "rm_paraxial_wavefront_curvature" USING BY VALUE F47-VALUE(1) BY VALUE F47-VALUE(2) BY REFERENCE WS-PO-X(1) BY VALUE WS-NULL
+                RETURNING LK-PSTATUS
+            IF LK-MODE = 0
+                CALL "rm_paraxial_wavefront_curvature_propagate" USING BY REFERENCE F47-VALUE(1) F47-STD-DEV(1) BY VALUE WS-NULL BY REFERENCE F47-OUT(1) F47-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            ELSE
+                CALL "rm_paraxial_wavefront_curvature_propagate" USING BY REFERENCE F47-VALUE(1) F47-STD-DEV(1) BY REFERENCE LK-C(1) BY REFERENCE F47-OUT(1) F47-GRAD(1) BY VALUE WS-NULL
+                    RETURNING LK-STATUS
+            END-IF
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 1
+                MOVE F47-OUT-VALUE(WS-I) TO LK-OV(WS-I)
+                MOVE F47-OUT-STD-DEV(WS-I) TO LK-OS(WS-I)
+                MOVE F47-OUT-NOTE(WS-I) TO LK-ON(WS-I)
+                MOVE WS-PO-X(WS-I) TO LK-P(WS-I)
+            END-PERFORM
+            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+                MOVE F47-GRAD(WS-I) TO LK-G(WS-I)
                 *> GnuCOBOL arithmetic reads a negative zero as a wrong number: store a plain zero.
                 IF LK-GB(WS-I) = 9223372036854775808 MOVE 0 TO LK-GB(WS-I) END-IF
             END-PERFORM

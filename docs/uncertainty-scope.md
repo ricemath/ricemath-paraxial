@@ -405,8 +405,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## COBOL -U forms: functions still missing
 
-The C header `capi/include/ricemath_paraxial_uncertain.h` has a `_u` and a `_propagate` form for 47 functions (the `_f32` form is counted with its f64 form). `cobol/` had none of them. The list of the missing functions, sorted by name, is split in two: the first half (rounded up) is done (task COBOL-1: 24 functions), the rest is for the next task (COBOL-2).
+The C header `capi/include/ricemath_paraxial_uncertain.h` has a `_u` and a `_propagate` form for 47 functions (the `_f32` form is counted with its f64 form). `cobol/` had none of them. The list of the missing functions, sorted by name, is split in two: the first half (rounded up) was done in task COBOL-1 (24 functions); the rest is done in task COBOL-2.
 
 First half, done in `cobol/copybooks/RMPU*.cpy` (24): `abbe_number`, `achromat_powers`, `axial_colour`, `beam_radius`, `best_form_shape`, `cardinal_points`, `cavity_waist`, `compose`, `curved_interface`, `curved_mirror`, `determinant`, `divergence_half_angle`, `divergence_half_angle_m2`, `g_parameter`, `gouy_phase`, `gouy_phase_hermite_gauss`, `gouy_phase_laguerre_gauss`, `gouy_phase_one_pass`, `grin_medium`, `matrix_from_cardinal`, `matrix_power`, `mirror_spot_radii`, `mode_matching_distances`, `mode_overlap`.
 
-Second half, still missing (23): `partial_dispersion`, `propagation`, `rayleigh_range`, `rayleigh_range_m2`, `real_refract`, `real_transfer`, `round_trip_gouy`, `round_trip_q`, `round_trip_stability`, `secondary_spectrum`, `stop_shift_seidel`, `surface_seidel`, `system_image`, `thick_lens_focal_length`, `thick_lens_matrix`, `thin_lens`, `thin_lens_image`, `thin_lens_seidel`, `trace_ray`, `transform_q`, `waist_after_system`, `waist_from_beam`, `wavefront_curvature`.
+Second half, done in task COBOL-2 (23): `partial_dispersion`, `propagation`, `rayleigh_range`, `rayleigh_range_m2`, `real_refract`, `real_transfer`, `round_trip_gouy`, `round_trip_q`, `round_trip_stability`, `secondary_spectrum`, `stop_shift_seidel`, `surface_seidel`, `system_image`, `thick_lens_focal_length`, `thick_lens_matrix`, `thin_lens`, `thin_lens_image`, `thin_lens_seidel`, `trace_ray`, `transform_q`, `waist_after_system`, `waist_from_beam`, `wavefront_curvature`.
+
+Still missing: none. Every function with a `_u` and a `_propagate` form in the C header has a -U entry in `cobol/`; no function is left out, so no reason for a missing form is needed.

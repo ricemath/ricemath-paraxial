@@ -196,7 +196,7 @@ def scope_section() -> str:
     t += ("The C header `capi/include/ricemath_paraxial_uncertain.h` has a `_u` and a `_propagate` form for "
           f"{len(NAMES)} functions (the `_f32` form is counted with its f64 form). `cobol/` had none of them. "
           "The list of the missing functions, sorted by name, is split in two: the first half (rounded up) "
-          f"done in task COBOL-1 ({len(FIRST_DONE)} functions); the rest is done in task COBOL-2.\n\n")
+          f"was done in task COBOL-1 ({len(FIRST_DONE)} functions); the rest is done in task COBOL-2.\n\n")
     t += f"First half, done in `cobol/copybooks/RMPU*.cpy` ({len(FIRST_DONE)}): " + ", ".join(f"`{n}`" for n in FIRST_DONE) + ".\n\n"
     second = [n for n in FIRST if n not in FIRST_DONE]
     t += f"Second half, done in task COBOL-2 ({len(second)}): " + ", ".join(f"`{n}`" for n in second) + ".\n\n"
