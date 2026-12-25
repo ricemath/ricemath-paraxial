@@ -11,11 +11,12 @@ my %LIST_NAMES = (
     mode_matching_distances => [qw(distance_in distance_out)],
     mirror_spot_radii       => [qw(spot_1 spot_2)],
 );
+
 # Mode orders are exact integers: C takes them after the three arrays, with no deviation.
-my %INTEGER_KIND = ( u => 'uint32', i => 'sint32' );
+my %INTEGER_KIND     = ( u => 'uint32', i => 'sint32' );
 my $NOTE_NEAR_LIMIT  = 1;
 my $NOTE_UNAVAILABLE = 2;
-my $OUT_BYTES        = 24;    # value, std_dev, note, padding
+my $OUT_BYTES        = 24;                                 # value, std_dev, note, padding
 my $UNCERTAIN_TEXT
     = 'a RiceMath Uncertain object loses the correlation between inputs; pass { value => ..., std_dev => ... } records, or use the gradient of the result to propagate correlated inputs';
 
