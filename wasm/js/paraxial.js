@@ -124,6 +124,11 @@ const TABLE = [
   ['stopShiftSeidel', 'stop_shift_seidel', `${SUMS},e`, 'X'],
   ['thinLensSeidel', 'thin_lens_seidel', 'power,lens_index,shape,position,height,lagrange', 'X'],
   ['bestFormShape', 'best_form_shape', 'lens_index,position', 'S'],
+  ['hermiteGaussAmplitude', 'hermite_gauss_amplitude', `l,m,x,y,z,${GAUSS}`, 'Q'],
+  ['hermiteGaussIntensity', 'hermite_gauss_intensity', `l,m,x,y,z,${GAUSS}`, 'S'],
+  ['laguerreGaussAmplitude', 'laguerre_gauss_amplitude', `p,l,r,phi,z,${GAUSS}`, 'Q'],
+  ['laguerreGaussIntensity', 'laguerre_gauss_intensity', `p,l,r,phi,z,${GAUSS}`, 'S'],
+  ['ellipticalGaussAmplitude', 'elliptical_gauss_amplitude', `x,y,z,waist_x,waist_y,z0_x,z0_y,wavelength,index`, 'Q'],
 ];
 
 /**
@@ -146,7 +151,7 @@ function flatten(values) {
 /** @type {Record<string, number>} */
 const INTEGERS = { matrix_power: 1, gouy_phase_hermite_gauss: 2, gouy_phase_laguerre_gauss: 2 };
 // Functions that take a list: no measured inputs.
-const NO_MEASURED = new Set(['system_matrix', 'system_seidel']);
+const NO_MEASURED = new Set(['system_matrix', 'system_seidel', 'hermite_gauss_amplitude', 'hermite_gauss_intensity', 'laguerre_gauss_amplitude', 'laguerre_gauss_intensity', 'elliptical_gauss_amplitude']);
 const UNCERTAIN_TEXT = 'a RiceMath Uncertain object loses the correlation between inputs; pass { value, stdDev } records, or use the gradient of the result to propagate correlated inputs';
 
 /**
