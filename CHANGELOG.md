@@ -4,6 +4,7 @@ Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
 
+- Ada: `tools/ada_uncertain_coverage.py` runs in the gate on the full list and fails when a C function with a `_u` or `_propagate` form has no Ada form (the `--half` option is gone); `docs/ada.md` names all 47 functions with an uncertainty form and has a plain example and an example with an uncertainty, both compiled and run by a test.
 - COBOL: add `tools/cobol_uncertain_coverage.py`, run by the gate: it fails when a C function with a `_u` or `_propagate` form has no -U entry in `cobol/`.
 - Go uncertainty coverage: `tools/go_uncertain_coverage.py` runs in the gate and fails when a C function with a `_u` or `_propagate` form has no exported `U` and `Propagate` form in `go/` and no reason in its list (empty today).
 - C#: add an overload with the same name for each of the 47 functions with uncertain inputs. Each real input is a `Measured` (value and standard deviation, `Measured.Exact(x)` for an exact input), in the order of the plain method, and the result is a `Propagated` with the gradient and the `Warnings`. The `Propagate` methods of `ParaxialUncertain` take spans and a correlation matrix. New error kinds `InvalidStdDev` and `UnavailableOutput`. Plain calls do not change. The generator is `tools/csharp/gen_uncertain.py`.
