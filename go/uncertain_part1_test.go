@@ -107,6 +107,11 @@ func TestPart1BitsAndLens(t *testing.T) {
 	if _, err = AchromatPowersU(Exact(10.0), Measured[float64]{64, 5}, Measured[float64]{60, 5}); !errors.As(err, &ue) {
 		t.Fatalf("pole: %v", err)
 	}
+}
+
+func TestPart1BitsAndLens2(t *testing.T) {
+	var ue *UnavailableError
+	_ = ue
 	pd, err := PartialDispersionU(Measured[float64]{1.519, 1e-4}, Exact(1.5168), Exact(1.5224), Exact(1.5143))
 	if err != nil || pd.StdDev <= 0 {
 		t.Fatal(pd, err)
