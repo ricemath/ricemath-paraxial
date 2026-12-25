@@ -119,9 +119,9 @@ def plain_args(name: str, pre: str) -> str:
             off += 1
         elif p.startswith("double *out"):
             o += 1
-            parts.append(f"BY REFERENCE WS-PO({o})")
+            parts.append(f"BY REFERENCE WS-PO-X({o})")
         elif re.match(r"rm_paraxial_\w+ \*out$", p):
-            parts.append("BY REFERENCE WS-PO(1)")
+            parts.append("BY REFERENCE WS-PO-X(1)")
         else:
             raise SystemExit("cannot read parameter: " + p + " in " + name)
     return " ".join(parts)
