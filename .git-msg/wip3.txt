@@ -1,0 +1,5 @@
+PARAXIAL-MODE-AMPLITUDES-3: MATLAB and Octave bind the five mode functions
+
+Generator handles integer arguments; test_modes.m replays tests/data/modes.tsv.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
