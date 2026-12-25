@@ -133,8 +133,22 @@ A range argument is a cell range, for example `A1:D1`. In the examples it is an 
 | [`PARAXIAL.STOP_SHIFT_SEIDEL`](#stop_shift_seidel) | Tells you how the five image errors change when you move the aperture stop. |
 | [`PARAXIAL.THIN_LENS_SEIDEL`](#thin_lens_seidel) | Tells you the five main image errors of one thin lens. |
 | [`PARAXIAL.BEST_FORM_SHAPE`](#best_form_shape) | Tells you the lens shape that gives the least spherical error. |
+| [`PARAXIAL.ACHROMAT_POWERS`](#achromat_powers) | Gives the powers of the two lenses of a doublet that has no colour error. |
+| [`PARAXIAL.DIVERGENCE_HALF_ANGLE_M2`](#divergence_half_angle_m2) | Tells you how fast a real laser beam (with an M squared factor) spreads out far from its waist. |
+| [`PARAXIAL.GOUY_PHASE_HERMITE_GAUSS`](#gouy_phase_hermite_gauss) | Tells you the Gouy phase of a Hermite-Gauss mode at a distance from the waist. |
+| [`PARAXIAL.GOUY_PHASE_LAGUERRE_GAUSS`](#gouy_phase_laguerre_gauss) | Tells you the Gouy phase of a Laguerre-Gauss mode at a distance from the waist. |
+| [`PARAXIAL.MATRIX_FROM_CARDINAL`](#matrix_from_cardinal) | Builds the matrix of a system from its power and its principal points. |
+| [`PARAXIAL.MATRIX_POWER`](#matrix_power) | Gives a matrix applied a whole number of times. |
+| [`PARAXIAL.MODE_MATCHING_DISTANCES`](#mode_matching_distances) | Tells you the two distances that match the waist of one beam to the waist of another with one lens. |
+| [`PARAXIAL.MODE_OVERLAP`](#mode_overlap) | Tells you how well two beams fit each other, from 0 (not at all) to 1 (the same beam). |
+| [`PARAXIAL.RAYLEIGH_RANGE_M2`](#rayleigh_range_m2) | Tells you how far a real laser beam (with an M squared factor) stays narrow after its waist. |
+| [`PARAXIAL.ROUND_TRIP_GOUY`](#round_trip_gouy) | Tells you the Gouy phase of one full round trip of a cavity. |
+| [`PARAXIAL.ROUND_TRIP_Q`](#round_trip_q) | Gives the beam parameter that repeats after one round trip of a cavity. |
+| [`PARAXIAL.ROUND_TRIP_STABILITY`](#round_trip_stability) | Gives the stability number of a cavity: the cavity is stable when its absolute value is below 1. |
+| [`PARAXIAL.SYSTEM_IMAGE`](#system_image) | Tells you where a whole system makes the image of an object and how much it enlarges it. |
+| [`PARAXIAL.SYSTEM_SEIDEL`](#system_seidel) | Tells you the five main image errors of a whole system of surfaces. |
 
-Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`, `matrix_from_cardinal`, `round_trip_stability`, `round_trip_q`, `round_trip_gouy`, `rayleigh_range_m2`, `divergence_half_angle_m2`, `gouy_phase_hermite_gauss`, `gouy_phase_laguerre_gauss`, `achromat_powers`, `matrix_power`, `system_seidel`., `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radius_u`, `beam_radius_propagate`, `wavefront_curvature_u`, `wavefront_curvature_propagate`, `gouy_phase_u`, `gouy_phase_propagate`, `divergence_half_angle_u`, `divergence_half_angle_propagate`, `waist_from_beam_u`, `waist_from_beam_propagate`, `rayleigh_range_m2_u`, `rayleigh_range_m2_propagate`, `divergence_half_angle_m2_u`, `divergence_half_angle_m2_propagate`, `gouy_phase_hermite_gauss_u`, `gouy_phase_hermite_gauss_propagate`, `gouy_phase_laguerre_gauss_u`, `gouy_phase_laguerre_gauss_propagate`, `thick_lens_matrix_u`, `thick_lens_matrix_propagate`, `thick_lens_focal_length_u`, `thick_lens_focal_length_propagate`, `thin_lens_image_u`, `thin_lens_image_propagate`, `abbe_number_u`, `abbe_number_propagate`, `partial_dispersion_u`, `partial_dispersion_propagate`, `axial_colour_u`, `axial_colour_propagate`, `achromat_powers_u`, `achromat_powers_propagate`, `waist_after_system_u`, `waist_after_system_propagate`, `mode_matching_distances_u`, `mode_matching_distances_propagate`, `system_image_u`, `system_image_propagate`, `cardinal_points_u`, `cardinal_points_propagate`, `matrix_from_cardinal_u`, `matrix_from_cardinal_propagate`, `g_parameter_u`, `g_parameter_propagate`, `gouy_phase_one_pass_u`, `gouy_phase_one_pass_propagate`, `cavity_waist_u`, `cavity_waist_propagate`, `mirror_spot_radii_u`, `mirror_spot_radii_propagate`, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_refract_u, real_refract_propagate, compose_u, compose_propagate, determinant_u, determinant_propagate, matrix_power_u, matrix_power_propagate, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, mode_overlap_propagate, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
+Not in this language: `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radius_u`, `beam_radius_propagate`, `wavefront_curvature_u`, `wavefront_curvature_propagate`, `gouy_phase_u`, `gouy_phase_propagate`, `divergence_half_angle_u`, `divergence_half_angle_propagate`, `waist_from_beam_u`, `waist_from_beam_propagate`, `rayleigh_range_m2_u`, `rayleigh_range_m2_propagate`, `divergence_half_angle_m2_u`, `divergence_half_angle_m2_propagate`, `gouy_phase_hermite_gauss_u`, `gouy_phase_hermite_gauss_propagate`, `gouy_phase_laguerre_gauss_u`, `gouy_phase_laguerre_gauss_propagate`, `thick_lens_matrix_u`, `thick_lens_matrix_propagate`, `thick_lens_focal_length_u`, `thick_lens_focal_length_propagate`, `thin_lens_image_u`, `thin_lens_image_propagate`, `abbe_number_u`, `abbe_number_propagate`, `partial_dispersion_u`, `partial_dispersion_propagate`, `axial_colour_u`, `axial_colour_propagate`, `achromat_powers_u`, `achromat_powers_propagate`, `waist_after_system_u`, `waist_after_system_propagate`, `mode_matching_distances_u`, `mode_matching_distances_propagate`, `system_image_u`, `system_image_propagate`, `cardinal_points_u`, `cardinal_points_propagate`, `matrix_from_cardinal_u`, `matrix_from_cardinal_propagate`, `g_parameter_u`, `g_parameter_propagate`, `gouy_phase_one_pass_u`, `gouy_phase_one_pass_propagate`, `cavity_waist_u`, `cavity_waist_propagate`, `mirror_spot_radii_u`, `mirror_spot_radii_propagate`, secondary_spectrum_u, secondary_spectrum_propagate, propagation_u, propagation_propagate, thin_lens_u, thin_lens_propagate, curved_mirror_u, curved_mirror_propagate, curved_interface_u, curved_interface_propagate, grin_medium_u, grin_medium_propagate, real_refract_u, real_refract_propagate, compose_u, compose_propagate, determinant_u, determinant_propagate, matrix_power_u, matrix_power_propagate, trace_ray_u, trace_ray_propagate, transform_q_u, transform_q_propagate, mode_overlap_u, mode_overlap_propagate, round_trip_q_u, round_trip_q_propagate, round_trip_gouy_u, round_trip_gouy_propagate, round_trip_stability_u, round_trip_stability_propagate, real_transfer_u, real_transfer_propagate, surface_seidel_u, surface_seidel_propagate, stop_shift_seidel_u, stop_shift_seidel_propagate, thin_lens_seidel_u, thin_lens_seidel_propagate, best_form_shape_u, best_form_shape_propagate
 
 ### `TRANSFORM_Q`
 
@@ -971,6 +985,343 @@ Not in this language: `mode_overlap`, `mode_matching_distances`, `system_image`,
 ```
 
 - **Method:** The shape that sets the spherical sum to its smallest value.
+
+### `ACHROMAT_POWERS`
+
+**In plain words:** Gives the powers of the two lenses of a doublet that has no colour error. Use it to split a total power between a crown and a flint glass.
+
+- **Call:** `=PARAXIAL.ACHROMAT_POWERS(power, abbe_1, abbe_2)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `power` | number | 1/length | total power of the doublet. | Finite. |
+| `abbe_1` | number | none | Abbe number of the first glass. | Finite and not equal to `abbe_2`. |
+| `abbe_2` | number | none | Abbe number of the second glass. | Finite. |
+
+- **Result:** a row of two numbers {power_1, power_2}, unit 1/length. The element powers.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.ACHROMAT_POWERS(10, 60, 30) -> {20, -10}
+```
+
+- **Method:** The two powers split the total power so that the power of each lens divided by its Abbe number adds up to 0.
+
+### `DIVERGENCE_HALF_ANGLE_M2`
+
+**In plain words:** Tells you how fast a real laser beam (with an M squared factor) spreads out far from its waist.
+
+- **Call:** `=PARAXIAL.DIVERGENCE_HALF_ANGLE_M2(waist_radius, wavelength, index, m2)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waist_radius` | number | length | waist radius. | Finite and above 0. |
+| `wavelength` | number | length | wavelength in vacuum, same unit. | Finite and above 0. |
+| `index` | number | none | refractive index. | Finite and above 0. |
+| `m2` | number | none | beam quality factor M squared. | Finite and at least 1. |
+
+- **Result:** one number, unit radian. The half angle of the beam.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.DIVERGENCE_HALF_ANGLE_M2(0.001, 0.0000006328, 1, 2) -> 0.000402852991954
+```
+
+- **Method:** The small angle form: M squared times wavelength divided by pi times index times waist radius.
+
+### `GOUY_PHASE_HERMITE_GAUSS`
+
+**In plain words:** Tells you the Gouy phase of a Hermite-Gauss mode at a distance from the waist.
+
+- **Call:** `=PARAXIAL.GOUY_PHASE_HERMITE_GAUSS(rayleigh_range, z, m, n)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rayleigh_range` | number | length | Rayleigh range. | Finite and above 0. |
+| `z` | number | length | distance from the waist. | Finite. |
+| `m` | number | none | mode order in x. | Whole number, 0 or more. |
+| `n` | number | none | mode order in y. | Whole number, 0 or more. |
+
+- **Result:** one number, unit radian. The Gouy phase.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.GOUY_PHASE_HERMITE_GAUSS(1, 1, 1, 2) -> 3.14159265359
+```
+
+- **Method:** The fundamental Gouy phase, the arc tangent of z over the Rayleigh range, times m plus n plus 1.
+
+### `GOUY_PHASE_LAGUERRE_GAUSS`
+
+**In plain words:** Tells you the Gouy phase of a Laguerre-Gauss mode at a distance from the waist.
+
+- **Call:** `=PARAXIAL.GOUY_PHASE_LAGUERRE_GAUSS(rayleigh_range, z, p, l)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rayleigh_range` | number | length | Rayleigh range. | Finite and above 0. |
+| `z` | number | length | distance from the waist. | Finite. |
+| `p` | number | none | radial order. | Whole number, 0 or more. |
+| `l` | number | none | azimuthal order. | Whole number; its sign does not matter. |
+
+- **Result:** one number, unit radian. The Gouy phase.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.GOUY_PHASE_LAGUERRE_GAUSS(1, 1, 1, -2) -> 3.92699081699
+```
+
+- **Method:** The fundamental Gouy phase times two p plus the absolute value of l plus 1.
+
+### `MATRIX_FROM_CARDINAL`
+
+**In plain words:** Builds the matrix of a system from its power and its principal points. Use it to rebuild a system matrix from `CARDINAL_POINTS` results.
+
+- **Call:** `=PARAXIAL.MATRIX_FROM_CARDINAL(power, front_principal_point, back_principal_point, index_in, index_out)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `power` | number | 1/length | power of the system. | Finite. |
+| `front_principal_point` | number | length | position of the front principal point. | Finite. |
+| `back_principal_point` | number | length | position of the back principal point. | Finite. |
+| `index_in` | number | none | index before the system. | Finite and above 0. |
+| `index_out` | number | none | index after the system. | Finite and above 0. |
+
+- **Result:** a row of four numbers {A, B, C, D}: the ray matrix.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.MATRIX_FROM_CARDINAL(10, 0.01, -0.01, 1, 1) -> {0.9, 0.019, -10, 0.9}
+```
+
+- **Method:** The matrix of two shifts around a thin element of the given power.
+
+### `MATRIX_POWER`
+
+**In plain words:** Gives a matrix applied a whole number of times. Use it for a system that repeats, for example n periods of a lens guide.
+
+- **Call:** `=PARAXIAL.MATRIX_POWER(m, n)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | range of numbers | as m | the ray matrix, 4 cells. | All elements are finite. |
+| `n` | number | none | the number of times. | Whole number, 0 or more. |
+
+- **Result:** a row of four numbers {A, B, C, D}: the ray matrix.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.MATRIX_POWER({1, 0.1, -2, 0.8}, 3) -> {0.44, 0.224, -4.48, -0.008}
+```
+
+- **Method:** Repeated squaring of the matrix.
+
+### `MODE_MATCHING_DISTANCES`
+
+**In plain words:** Tells you the two distances that match the waist of one beam to the waist of another with one lens.
+
+- **Call:** `=PARAXIAL.MODE_MATCHING_DISTANCES(waist_in, waist_out, focal_length, wavelength, index)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waist_in` | number | length | waist radius of the input beam. | Finite and above 0. |
+| `waist_out` | number | length | waist radius wanted. | Finite and above 0. |
+| `focal_length` | number | length | focal length of the lens. | Finite and above 0. |
+| `wavelength` | number | length | wavelength in vacuum. | Finite and above 0. |
+| `index` | number | none | refractive index. | Finite and above 0. |
+
+- **Result:** a row of two numbers {distance_in, distance_out}, unit length. The distances from the waists to the lens.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.MODE_MATCHING_DISTANCES(0.001, 0.0001, 0.6283185307179587, 0.000001, 1) -> {6.06971662342, 0.682732511645}
+```
+
+- **Method:** The two Gaussian beams are matched at the lens by the condition of the beam parameter.
+
+### `MODE_OVERLAP`
+
+**In plain words:** Tells you how well two beams fit each other, from 0 (not at all) to 1 (the same beam).
+
+- **Call:** `=PARAXIAL.MODE_OVERLAP(q1, q2)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q1` | range of numbers | length | beam parameter of the first beam, 2 cells {re, im}. | The imaginary part is above 0. |
+| `q2` | range of numbers | length | beam parameter of the second beam, 2 cells {re, im}. | The imaginary part is above 0. |
+
+- **Result:** one number, unit none. The power overlap.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.MODE_OVERLAP({0, 1}, {0.5, 2}) -> 0.864864864865
+```
+
+- **Method:** The overlap integral of the two Gaussian modes, written with the two q values.
+
+### `RAYLEIGH_RANGE_M2`
+
+**In plain words:** Tells you how far a real laser beam (with an M squared factor) stays narrow after its waist.
+
+- **Call:** `=PARAXIAL.RAYLEIGH_RANGE_M2(waist_radius, wavelength, index, m2)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `waist_radius` | number | length | waist radius. | Finite and above 0. |
+| `wavelength` | number | length | wavelength in vacuum, same unit. | Finite and above 0. |
+| `index` | number | none | refractive index. | Finite and above 0. |
+| `m2` | number | none | beam quality factor M squared. | Finite and at least 1. |
+
+- **Result:** one number, unit length. The Rayleigh range.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.RAYLEIGH_RANGE_M2(0.001, 0.0000006328, 1, 2) -> 2.48229508027
+```
+
+- **Method:** Pi times index times waist radius squared, divided by M squared times wavelength.
+
+### `ROUND_TRIP_GOUY`
+
+**In plain words:** Tells you the Gouy phase of one full round trip of a cavity.
+
+- **Call:** `=PARAXIAL.ROUND_TRIP_GOUY(m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | range of numbers | as m | round trip matrix, 4 cells. | Stable cavity: the matrix has determinant 1 and absolute half trace below 1. |
+
+- **Result:** one number, unit radian. The Gouy phase of the round trip.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.ROUND_TRIP_GOUY({0.5, 1, 0.75, 0.5}) -> 1.0471975512
+```
+
+- **Method:** The arc cosine of half the trace, with the sign of B.
+
+### `ROUND_TRIP_Q`
+
+**In plain words:** Gives the beam parameter that repeats after one round trip of a cavity.
+
+- **Call:** `=PARAXIAL.ROUND_TRIP_Q(m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | range of numbers | as m | round trip matrix, 4 cells. | Stable cavity: the matrix has determinant 1 and absolute half trace below 1. |
+
+- **Result:** a row of two numbers {re, im}, unit length. The beam parameter q.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.ROUND_TRIP_Q({0.5, 1, 0.75, 0.5}) -> {0, 1.15470053838}
+```
+
+- **Method:** The fixed point of the q transform of the matrix.
+
+### `ROUND_TRIP_STABILITY`
+
+**In plain words:** Gives the stability number of a cavity: the cavity is stable when its absolute value is below 1.
+
+- **Call:** `=PARAXIAL.ROUND_TRIP_STABILITY(m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | range of numbers | as m | round trip matrix, 4 cells. | All elements are finite. |
+
+- **Result:** one number, unit none. Half of the trace of the matrix.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.ROUND_TRIP_STABILITY({0.5, 1, 0.75, 0.5}) -> 0.5
+```
+
+- **Method:** Half of A plus D.
+
+### `SYSTEM_IMAGE`
+
+**In plain words:** Tells you where a whole system makes the image of an object and how much it enlarges it. Use it for a thick lens or a full system.
+
+- **Call:** `=PARAXIAL.SYSTEM_IMAGE(m, object_distance)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | range of numbers | as m | system matrix, 4 cells. | All elements are finite. |
+| `object_distance` | number | length | distance from the object to the first plane. | Finite. |
+
+- **Result:** a row of two numbers {distance, magnification}. The image distance and the magnification.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.SYSTEM_IMAGE({1, 0.1, -10, 0}, 0.2) -> {0.15, -0.5}
+```
+
+- **Method:** The ray from the object plane is traced to the plane where the height does not depend on the slope.
+
+### `SYSTEM_SEIDEL`
+
+**In plain words:** Tells you the five main image errors of a whole system of surfaces. Use it to check a full design in one call.
+
+- **Call:** `=PARAXIAL.SYSTEM_SEIDEL(curvatures, indices, gaps, marginal, chief)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `curvatures` | range of numbers | 1/length | curvature of each surface. | Finite; at least 1 surface. |
+| `indices` | range of numbers | none | index of each space, one more than surfaces. | Finite and above 0. |
+| `gaps` | range of numbers | length | distance between surfaces, one fewer than surfaces. | Finite. |
+| `marginal` | range of numbers | as ray | marginal ray {height, slope}, 2 cells. | Finite. |
+| `chief` | range of numbers | as ray | chief ray {height, slope}, 2 cells. | Finite. |
+
+- **Result:** a row of five numbers {spherical, coma, astigmatism, field curvature, distortion}.
+- **Errors:** `#NUM!` when an input is not finite or outside its limit, or the result is too large for the number type: correct that input. `#VALUE!` when an argument is not a number or a range has the wrong shape: give numbers in the shape of the table.
+- **Example:**
+
+<!-- xll-example -->
+```text
+=PARAXIAL.SYSTEM_SEIDEL({10, -10}, {1, 1.5, 1}, {0.005}, {1, 0}, {0, -0.1}) -> {3173.5145544, 11.9738674769, 0.0905072106481, 0.0666666666667, -6.67585648148e-05}
+```
+
+- **Method:** The sums of the surface contributions of all surfaces, with the rays traced through the system.
 
 ## Uncertainty
 
