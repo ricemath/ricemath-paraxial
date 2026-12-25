@@ -591,6 +591,10 @@ git diff --exit-code --quiet -- cobol/copybooks cobol/tests/replay_dispatch.cob 
   || fail "cobol/tools/gen_dispatch.py output differs from the committed files"
 bash cobol/check.sh
 
+step "COBOL: every uncertainty form of the C header has a -U entry (coverage test)"
+python3 -I tools/cobol_uncertain_coverage.py
+python3 -m pytest -q -p no:cacheprovider tests/test_bdd_cobol_uncertain_coverage.py
+
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
