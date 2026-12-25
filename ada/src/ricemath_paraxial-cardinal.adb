@@ -282,7 +282,7 @@ is
          Den  : constant D5.D := C * S0 + Dd;
          Dist : constant D5.D := -(A * S0 + B) / Den;
          Mag  : constant D5.D := (A * Dd - B * C) / Den;
-         DO_  : constant U.Output :=
+         Dist_Out  : constant U.Output :=
            U.Field
              (R.Value.Distance,
               U.Real_Array (Dist.G),
@@ -297,7 +297,7 @@ is
               Corr,
               (others => <>));
       begin
-         return (5, DO_, MO);
+         return (5, Dist_Out, MO);
       end;
    end System_Image;
 end Ricemath_Paraxial.Cardinal;
