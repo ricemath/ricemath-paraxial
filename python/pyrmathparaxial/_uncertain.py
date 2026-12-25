@@ -8,6 +8,7 @@ the plain call rejected an argument, so plain calls never look up these attribut
 
 import ctypes as ct
 import warnings
+from typing import Any
 from dataclasses import field, make_dataclass
 from itertools import chain
 
@@ -191,6 +192,6 @@ def shape(
         at += k
     if len(values) == 1:
         return values[0]
-    result = MeasuredTuple(values)
+    result: Any = MeasuredTuple(values)
     result.unavailable = reasons.copy()
     return result
