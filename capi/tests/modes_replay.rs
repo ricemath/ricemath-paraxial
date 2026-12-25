@@ -12,6 +12,10 @@ fn zero_detail() -> RmParaxialErrorDetail {
 macro_rules! replay {
     ($test:ident, $t:ty, $exact:expr, $hga:ident, $hgi:ident, $lga:ident, $lgi:ident, $ell:ident) => {
         #[test]
+        #[expect(
+            clippy::too_many_lines,
+            reason = "one table-driven replay loop over five functions"
+        )]
         fn $test() {
             let mut count = 0;
             for line in DATA
@@ -44,7 +48,7 @@ macro_rules! replay {
                                 v(6),
                                 v(7),
                                 &mut out,
-                                &mut detail,
+                                &raw mut detail,
                             )
                         };
                         let k = modes::hermite_gauss_amplitude(
@@ -74,7 +78,7 @@ macro_rules! replay {
                                 v(6),
                                 v(7),
                                 &mut single,
-                                &mut detail,
+                                &raw mut detail,
                             )
                         };
                         let k = modes::hermite_gauss_intensity(
@@ -104,7 +108,7 @@ macro_rules! replay {
                                 v(6),
                                 v(7),
                                 &mut out,
-                                &mut detail,
+                                &raw mut detail,
                             )
                         };
                         let k = modes::laguerre_gauss_amplitude(
@@ -134,7 +138,7 @@ macro_rules! replay {
                                 v(6),
                                 v(7),
                                 &mut single,
-                                &mut detail,
+                                &raw mut detail,
                             )
                         };
                         let k = modes::laguerre_gauss_intensity(
@@ -164,7 +168,7 @@ macro_rules! replay {
                                 v(7),
                                 v(8),
                                 &mut out,
-                                &mut detail,
+                                &raw mut detail,
                             )
                         };
                         let k = modes::elliptical_gauss_amplitude(
@@ -235,8 +239,8 @@ fn errors_give_status_and_detail() {
             -1.0,
             1e-6,
             1.0,
-            &mut out,
-            &mut detail,
+            &raw mut out,
+            &raw mut detail,
         )
     };
     assert_eq!(code & 255, RM_PARAXIAL_INVALID_INPUT);
@@ -255,7 +259,7 @@ fn errors_give_status_and_detail() {
             1.0,
             1.0,
             core::ptr::null_mut(),
-            &mut detail,
+            &raw mut detail,
         )
     };
     assert_eq!(code & 255, RM_PARAXIAL_NULL_POINTER);
