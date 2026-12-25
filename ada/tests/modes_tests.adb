@@ -13,6 +13,11 @@ procedure Modes_Tests with SPARK_Mode => Off is
 
    --  Given the oracle file of the Rust test, when each row is evaluated
    --  in Long_Float, then the error is at most 256 eps times the scale.
+   --  Only the order columns are whole numbers; other rows give 0.
+   function Order (V : Long_Float) return Interfaces.Unsigned_32
+   is (if V >= 0.0 and then V <= 10_000.0
+       then Interfaces.Unsigned_32 (V)
+       else 0);
    procedure Replay;
    procedure Replay is
       Data  : Table := Read ("tests/data/modes.tsv");
@@ -28,10 +33,8 @@ procedure Modes_Tests with SPARK_Mode => Off is
             Want_I : constant Long_Float := Number (Row.Element (4));
             Scale  : constant Long_Float := Number (Row.Element (7));
             Re, Im : Real := Zero;
-            O0     : constant Interfaces.Unsigned_32 :=
-              Interfaces.Unsigned_32 (A (1));
-            O1     : constant Interfaces.Unsigned_32 :=
-              Interfaces.Unsigned_32 (A (2));
+            O0     : constant Interfaces.Unsigned_32 := Order (A (1));
+            O1     : constant Interfaces.Unsigned_32 := Order (A (2));
          begin
             if Name = "hermite_gauss_amplitude" then
                declare
