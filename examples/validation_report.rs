@@ -373,11 +373,13 @@ fn note<T>(r: Result<T, Failure>, file: &str, line: &[&str]) -> Result<T, Failur
     r.map_err(|e| format!("{file}: {}\n{e}", line.join("\t")).into())
 }
 
+type Call<T> = dyn Fn(&str, &str, &str, &[T]) -> Result<Vec<T>, Error>;
+
 /// The nine-column files `function variant args error o o_dec scale k x`.
 fn nine<T: Float>(
     file: &str,
     out: &mut BTreeMap<String, Report>,
-    call: &dyn Fn(&str, &str, &str, &[T]) -> Result<Vec<T>, Error>,
+    call: &Call<T>,
 ) -> Result<(), Failure> {
     let text = data(file)?;
     for c in split(&text) {
@@ -444,18 +446,29 @@ fn groups<T: Float>(args: &str) -> Result<Vec<Vec<T>>, Failure> {
         .collect()
 }
 
-/// The functions whose reference rows are in `tests/data/`.
-fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
-    use ricemath_paraxial::{beam, cardinal, cavity, gaussian, lens, matrix as mx, seidel};
-    let mut out = BTreeMap::new();
-    let file = |stem: &str| format!("{stem}{suffix}.tsv");
-    let one = |r: Result<T, Error>| r.map(|v| vec![v]);
-    let m4 = |a: &[T]| RayMatrix::new(a[0], a[1], a[2], a[3]);
-    let order = |s: &str| -> Result<(u32, i32), Failure> {
-        let a: Vec<&str> = s.split(';').collect();
-        Ok((a.get(2).ok_or("c")?.parse()?, a.get(3).ok_or("d")?.parse()?))
-    };
+fn one<T>(r: Result<T, Error>) -> Result<Vec<T>, Error> {
+    r.map(|v| vec![v])
+}
 
+fn m4<T: Float>(a: &[T]) -> Result<RayMatrix<T>, Error> {
+    match a {
+        [a, b, c, d] => Ok(RayMatrix::new(*a, *b, *c, *d)),
+        _ => bad(),
+    }
+}
+
+/// The orders `c` and `d` of the fourth and third argument of a row.
+fn order(s: &str) -> Result<(u32, i32), Failure> {
+    let a: Vec<&str> = s.split(';').collect();
+    Ok((a.get(2).ok_or("c")?.parse()?, a.get(3).ok_or("d")?.parse()?))
+}
+
+fn part_matching<T: Float>(
+    suffix: &str,
+    out: &mut BTreeMap<String, Report>,
+) -> Result<(), Failure> {
+    use ricemath_paraxial::{beam, cardinal};
+    let file = |stem: &str| format!("{stem}{suffix}.tsv");
     // mode_matching: `function variant args error oracle scale k x`
     let text = data(&file("mode_matching"))?;
     for c in split(&text) {
@@ -479,7 +492,7 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
                 }
                 _ => return Err("unknown mode_matching row".into()),
             };
-            entry(&mut out, f).row(cell(&c, 3)?, got, (&o, &s, &nums(cell(&c, 6)?)?, &x))
+            entry(out, f).row(cell(&c, 3)?, got, (&o, &s, &nums(cell(&c, 6)?)?, &x))
         };
         note(step(), "mode_matching", &c)?;
     }
@@ -500,7 +513,7 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
                 }
                 _ => return Err("unknown system_image row".into()),
             };
-            entry(&mut out, f).row(
+            entry(out, f).row(
                 cell(&c, 2)?,
                 got,
                 (
@@ -514,6 +527,12 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
         note(step(), "system_image", &c)?;
     }
 
+    Ok(())
+}
+
+fn part_matrix<T: Float>(suffix: &str, out: &mut BTreeMap<String, Report>) -> Result<(), Failure> {
+    use ricemath_paraxial::matrix as mx;
+    let file = |stem: &str| format!("{stem}{suffix}.tsv");
     // grin_power: `function args exponent error oracle scale k cross`
     let text = data(&file("grin_power"))?;
     for c in split(&text) {
@@ -523,11 +542,11 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
                 ("grin_medium", [l, g]) => {
                     mx::grin_medium(*l, *g).map(|m| vec![m.a, m.b, m.c, m.d])
                 }
-                ("matrix_power", [_, _, _, _]) => mx::matrix_power(m4(&a), cell(&c, 2)?.parse()?)
+                ("matrix_power", [_, _, _, _]) => mx::matrix_power(m4(&a)?, cell(&c, 2)?.parse()?)
                     .map(|m| vec![m.a, m.b, m.c, m.d]),
                 _ => return Err("unknown grin_power row".into()),
             };
-            entry(&mut out, f).row(
+            entry(out, f).row(
                 cell(&c, 3)?,
                 got,
                 (
@@ -541,20 +560,44 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
         note(step(), "grin_power", &c)?;
     }
 
-    nine::<T>(&file("round_trip"), &mut out, &|f, v, _, a| match (f, a) {
-        ("round_trip_q", [..]) if a.len() == 4 => cavity::round_trip_q(m4(a)).map(|q| {
+    nine::<T>(&file("real_ray"), out, &|f, v, _, a| match (f, a) {
+        ("real_transfer", [d, y, t]) => {
+            mx::real_transfer(*d, Ray::new(*y, *t)).map(|r| vec![r.height])
+        }
+        ("real_refract", [c, n1, n2, y, t]) => mx::real_refract(*c, *n1, *n2, Ray::new(*y, *t))
+            .map(|r| {
+                vec![if v.ends_with(".height") {
+                    r.height
+                } else {
+                    r.slope
+                }]
+            }),
+        _ => bad(),
+    })?;
+
+    Ok(())
+}
+
+fn part_cavity_gauss<T: Float>(
+    suffix: &str,
+    out: &mut BTreeMap<String, Report>,
+) -> Result<(), Failure> {
+    use ricemath_paraxial::{cavity, gaussian};
+    let file = |stem: &str| format!("{stem}{suffix}.tsv");
+    nine::<T>(&file("round_trip"), out, &|f, v, _, a| match (f, a) {
+        ("round_trip_q", [..]) if a.len() == 4 => cavity::round_trip_q(m4(a)?).map(|q| {
             vec![if v.rsplit('.').next() == Some("re") {
                 q.re
             } else {
                 q.im
             }]
         }),
-        ("round_trip_gouy", [..]) if a.len() == 4 => one(cavity::round_trip_gouy(m4(a))),
-        ("round_trip_stability", [..]) if a.len() == 4 => one(cavity::round_trip_stability(m4(a))),
+        ("round_trip_gouy", [..]) if a.len() == 4 => one(cavity::round_trip_gouy(m4(a)?)),
+        ("round_trip_stability", [..]) if a.len() == 4 => one(cavity::round_trip_stability(m4(a)?)),
         _ => bad(),
     })?;
 
-    nine::<T>(&file("m2_beam"), &mut out, &|f, _, raw, a| {
+    nine::<T>(&file("m2_beam"), out, &|f, _, raw, a| {
         let (c, d) = order(raw).unwrap_or((0, 0));
         match (f, a) {
             ("rayleigh_range_m2", [a, b, c, d]) => one(gaussian::rayleigh_range_m2(*a, *b, *c, *d)),
@@ -574,7 +617,13 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
         }
     })?;
 
-    nine::<T>(&file("chromatic"), &mut out, &|f, v, _, a| match (f, a) {
+    Ok(())
+}
+
+fn part_lens<T: Float>(suffix: &str, out: &mut BTreeMap<String, Report>) -> Result<(), Failure> {
+    use ricemath_paraxial::lens;
+    let file = |stem: &str| format!("{stem}{suffix}.tsv");
+    nine::<T>(&file("chromatic"), out, &|f, v, _, a| match (f, a) {
         ("abbe_number", [d, f, c]) => one(lens::abbe_number(*d, *f, *c)),
         ("partial_dispersion", [s, l, f, c]) => one(lens::partial_dispersion(*s, *l, *f, *c)),
         ("axial_colour", [f, v]) => one(lens::axial_colour(*f, *v)),
@@ -587,32 +636,19 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
         _ => bad(),
     })?;
 
-    nine::<T>(&file("real_ray"), &mut out, &|f, v, _, a| match (f, a) {
-        ("real_transfer", [d, y, t]) => {
-            mx::real_transfer(*d, Ray::new(*y, *t)).map(|r| vec![r.height])
+    Ok(())
+}
+
+fn part_seidel<T: Float>(suffix: &str, out: &mut BTreeMap<String, Report>) -> Result<(), Failure> {
+    use ricemath_paraxial::seidel;
+    let file = |stem: &str| format!("{stem}{suffix}.tsv");
+    nine::<T>(&file("thin_lens_seidel"), out, &|f, v, _, a| match (f, a) {
+        ("best_form_shape", [n, y]) => one(seidel::best_form_shape(*n, *y)),
+        ("thin_lens_seidel", [p, n, x, y, h, l]) => {
+            seidel::thin_lens_seidel(*p, *n, *x, *y, *h, *l).and_then(|s| seidel_fields(v, s))
         }
-        ("real_refract", [c, n1, n2, y, t]) => mx::real_refract(*c, *n1, *n2, Ray::new(*y, *t))
-            .map(|r| {
-                vec![if v.ends_with(".height") {
-                    r.height
-                } else {
-                    r.slope
-                }]
-            }),
         _ => bad(),
     })?;
-
-    nine::<T>(
-        &file("thin_lens_seidel"),
-        &mut out,
-        &|f, v, _, a| match (f, a) {
-            ("best_form_shape", [n, y]) => one(seidel::best_form_shape(*n, *y)),
-            ("thin_lens_seidel", [p, n, x, y, h, l]) => {
-                seidel::thin_lens_seidel(*p, *n, *x, *y, *h, *l).and_then(|s| seidel_fields(v, s))
-            }
-            _ => bad(),
-        },
-    )?;
 
     // system_seidel and stop_shift_seidel: the arguments are groups
     let name = file("system_seidel");
@@ -640,7 +676,7 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
                 },
                 _ => return Err("unknown system_seidel row".into()),
             };
-            entry(&mut out, f).row(
+            entry(out, f).row(
                 cell(&c, 3)?,
                 got,
                 (
@@ -653,6 +689,17 @@ fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
         };
         note(step(), &name, &c)?;
     }
+    Ok(())
+}
+
+/// The functions whose reference rows are in `tests/data/`.
+fn more<T: Float>(suffix: &str) -> Result<BTreeMap<String, Report>, Failure> {
+    let mut out = BTreeMap::new();
+    part_matching::<T>(suffix, &mut out)?;
+    part_matrix::<T>(suffix, &mut out)?;
+    part_cavity_gauss::<T>(suffix, &mut out)?;
+    part_lens::<T>(suffix, &mut out)?;
+    part_seidel::<T>(suffix, &mut out)?;
     Ok(out)
 }
 
