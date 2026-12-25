@@ -1,0 +1,41 @@
+/* Replay of tests/data/modes.tsv through the five mode UDFs, included by harness.c.
+   Each part must be within 256 eps scale of the oracle row (eps = 2^-52). */
+#include <math.h>
+#include <stdlib.h>
+typedef XLOPER12 *(WINAPI *ModeFn8)(double, double, double, double, double, double, double, double);
+typedef XLOPER12 *(WINAPI *ModeFn9)(double, double, double, double, double, double, double, double, double);
+static int mode_part(const XLOPER12 *out, int part, double want, double bound) {
+    double got;
+    if (out == NULL) { return 0; }
+    if (out->xltype == xltypeNum && part == 0) { got = out->val.num; }
+    else if (out->xltype == xltypeMulti && out->val.array.columns == 2 && out->val.array.lparray != NULL && out->val.array.lparray[part].xltype == xltypeNum) { got = out->val.array.lparray[part].val.num; }
+    else { return 0; }
+    return fabs(got - want) <= bound;
+}
+static unsigned modes_replay(HMODULE dll, const char *folder) {
+    char path[1024]; (void)snprintf(path, sizeof(path), "%s/../data/modes.tsv", folder);
+    FILE *stream = fopen(path, "r"); if (stream == NULL) { (void)fprintf(stderr, "Missing modes file: %s\n", path); return 1; }
+    static const char *const names[5] = {"hermite_gauss_amplitude", "hermite_gauss_intensity", "laguerre_gauss_amplitude", "laguerre_gauss_intensity", "elliptical_gauss_amplitude"};
+    unsigned seen[5] = {0}; unsigned rows = 0; unsigned diffs = 0; char line[4096];
+    while (fgets(line, sizeof(line), stream) != NULL) {
+        if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') { continue; }
+        line[strcspn(line, "\r\n")] = 0;
+        char *f[7]; char *cursor = line; uint64_t fields = 0;
+        while (fields < 7) { f[fields++] = cursor; char *tab = strchr(cursor, '\t'); if (tab == NULL) { break; } *tab = 0; cursor = tab + 1; }
+        if (fields != 7) { ++diffs; continue; }
+        double a[9] = {0}; uint64_t n = 0; char *token = strtok(f[1], ";");
+        while (token != NULL && n < 9) { a[n++] = strtod(token, NULL); token = strtok(NULL, ";"); }
+        unsigned id = 5; for (unsigned k = 0; k < 5; ++k) { if (strcmp(f[0], names[k]) == 0) { id = k; } }
+        char symbol[96]; (void)snprintf(symbol, sizeof(symbol), "xll_%s", f[0]);
+        void (*proc)(void) = (void (*)(void))GetProcAddress(dll, symbol);
+        if (id == 5 || proc == NULL || n != (id == 4 ? 9U : 8U)) { ++diffs; continue; }
+        const XLOPER12 *out = id == 4 ? ((ModeFn9)proc)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]) : ((ModeFn8)proc)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
+        double bound = 256.0 * 2.220446049250313e-16 * strtod(f[6], NULL);
+        int ok = mode_part(out, 0, strtod(f[2], NULL), bound);
+        if (id == 0 || id == 2 || id == 4) { ok = ok && mode_part(out, 1, strtod(f[3], NULL), bound); }
+        ++rows; ++seen[id]; if (!ok) { if (diffs < 10) { (void)fprintf(stderr, "Modes difference: %s %s\n", f[0], f[1]); } ++diffs; }
+    }
+    (void)fclose(stream);
+    for (unsigned k = 0; k < 5; ++k) { if (seen[k] == 0) { (void)fprintf(stderr, "No modes row for %s\n", names[k]); ++diffs; } }
+    (void)printf("XLL modes replay: %u rows, %u differences\n", rows, diffs); return diffs;
+}

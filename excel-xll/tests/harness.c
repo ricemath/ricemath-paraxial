@@ -92,6 +92,7 @@ static void parity(const XLOPER12 *out, const double *expected, uint64_t n) {
 static void error_is(const XLOPER12 *out, int error) { check(out->xltype == xltypeErr && out->val.err == error); }
 #include "docs.inc"
 #include "uncertain.inc"
+#include "modes.inc"
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -143,6 +144,7 @@ int main(int argc, char **argv) {
     action.val.num=2; error_is(info(&action),xlerrValue);
     register_failure=1; check(open() == 0); check(close() == 1); check(frees > 0);
     failures += replay(dll,argv[2]);
+    if (argc > 3) { failures += modes_replay(dll,argv[3]); }
     docs_check(dll);
     uncertain_check(dll);
     check(FreeLibrary(dll) != 0);
