@@ -90,13 +90,7 @@ MISSING_C_EXPORTS = (
     "achromat_powers",
     "matrix_power",
     "system_seidel",
-    "hermite_gauss_amplitude",
-    "hermite_gauss_intensity",
-    "laguerre_gauss_amplitude",
-    "laguerre_gauss_intensity",
-    "elliptical_gauss_amplitude",
 )
-MODE_NAMES = MISSING_C_EXPORTS[-5:]
 FUNCTIONS = {
     name: (
         tuple(getattr(rp, name + suffix, None) for suffix in ("", "_f32")),
@@ -163,7 +157,6 @@ def replay_rows() -> tuple[list[ReplayRow], int]:
         message = "RICEMATH_PARAXIAL_RESULTS must name the Rust fixture results"
         raise AssertionError(message)
     rows: list[ReplayRow] = []
-    skipped_rows = 0
     count = None
     for line in Path(filename).read_text().splitlines():
         require(count is None, "row after END")
@@ -172,15 +165,11 @@ def replay_rows() -> tuple[list[ReplayRow], int]:
             count = int(line[4:])
         else:
             row = decode_line(line)
-            # The five mode functions are not yet bound in Python (later task).
-            if row.name in MODE_NAMES:
-                skipped_rows += 1
-            else:
-                rows.append(row)
+            rows.append(row)
     if count is None:
         message = "missing END"
         raise AssertionError(message)
-    require(len(rows) + skipped_rows == count, "R count differs from END")
+    require(len(rows) == count, "R count differs from END")
     count = len(rows)
     return rows, count
 
@@ -270,13 +259,13 @@ def test_every_function_covered() -> None:
     require(len(rows) == count, "replay check failed")
     require(
         {(row.precision, row.name) for row in rows}
-        == {(precision, name) for precision in ("f64", "f32") for name in FUNCTIONS if name not in MODE_NAMES},
+        == {(precision, name) for precision in ("f64", "f32") for name in FUNCTIONS},
         "every function must appear at both precisions",
     )
 
 
 def test_missing_c_exports() -> None:
-    """Given current bindings, when checked, then skip exactly seven unexported names."""
+    """Given current bindings, when checked, then skip exactly the unexported names."""
     missing = tuple(name for name, (twins, _, _) in FUNCTIONS.items() if not all(twins))
     require(missing == MISSING_C_EXPORTS, "replay check failed")
     require(tuple(_functions.SKIPPED) == MISSING_C_EXPORTS, "replay check failed")
