@@ -1,6 +1,9 @@
 //! Given the optional C uncertainty header, when probed with C99 and C++ compilers, then the plain
 //! header stays plain and the measured layouts are frozen.
 
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -13,7 +16,11 @@ fn read(path: &str) -> String {
 }
 
 /// Compile one probe in a scratch folder; return the compiler's success flag and messages.
+#[cfg(all(unix, not(target_env = "musl")))]
 fn build(tag: &str, compiler: &str, standard: &str, source: &str, run: bool) -> Result<(), String> {
+    if !tool_present::tool_present(compiler, "--version") {
+        return Ok(());
+    }
     let dir = std::env::temp_dir().join(format!("rm_c_abi_{}_{tag}", std::process::id()));
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let ext = if compiler == "cc" { "c" } else { "cpp" };
@@ -70,9 +77,13 @@ fn plain_header_has_no_uncertainty_names() {
 }
 
 /// Given a plain-only consumer, when compiled in C99, then the measured types are absent.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn plain_only_consumer_sees_no_measured_type() {
     let ok = "#include \"ricemath_paraxial.h\"\nint main(void) { return 0; }\n";
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     assert_eq!(build("plain_ok", "cc", "-std=c99", ok, true), Ok(()));
     let bad =
         "#include \"ricemath_paraxial.h\"\nint main(void) { rm_measured m; (void)m; return 0; }\n";
@@ -81,6 +92,7 @@ fn plain_only_consumer_sees_no_measured_type() {
 
 /// Given a second header with the same guarded types, when both orders compile in C99 and C++,
 /// then no definition is duplicated and a value passes between the headers.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn shared_measured_types_compile_in_both_orders() {
     let dir = std::env::temp_dir().join(format!("rm_c_abi_other_{}", std::process::id()));
@@ -118,6 +130,7 @@ return (o.value == 1.5 && g.std_dev == 0.25f && o.note == 0) ? 0 : 1; }}\n"
 }
 
 /// Given the frozen ABI, when a C99 probe checks sizes and offsets, then all four layouts match.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn frozen_measured_layouts() {
     let probe = "#include <stddef.h>\n#include \"ricemath_paraxial_uncertain.h\"\n\
