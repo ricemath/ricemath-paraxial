@@ -3,11 +3,11 @@ package paraxial
 import "math"
 
 var (
-	specBeam3 = spec{[]string{"waist_radius", "wavelength", "index"}, []bool{true, true, true}, []float64{0, 0, 0}}
-	specM2    = spec{[]string{"waist_radius", "wavelength", "index", "m2"}, []bool{true, true, true, true}, []float64{0, 0, 0, 1}}
-	specZ     = spec{[]string{"rayleigh_range", "z"}, []bool{true, false}, []float64{0, 0}}
-	specWaist = spec{[]string{"beam_radius", "curvature", "wavelength", "index"}, []bool{true, false, true, true}, []float64{0, 0, 0, 0}}
-	specBeamZ = spec{[]string{"waist_radius", "rayleigh_range", "z"}, []bool{true, true, false}, []float64{0, 0, 0}}
+	specBeam3 = spec{[]string{"waist_radius", "wavelength", "index"}, []bool{true, true, true}, []float64{0, 0, 0}, nil}
+	specM2    = spec{[]string{"waist_radius", "wavelength", "index", "m2"}, []bool{true, true, true, true}, []float64{0, 0, 0, 1}, nil}
+	specZ     = spec{[]string{"rayleigh_range", "z"}, []bool{true, false}, []float64{0, 0}, nil}
+	specWaist = spec{[]string{"beam_radius", "curvature", "wavelength", "index"}, []bool{true, false, true, true}, []float64{0, 0, 0, 0}, nil}
+	specBeamZ = spec{[]string{"waist_radius", "rayleigh_range", "z"}, []bool{true, true, false}, []float64{0, 0, 0}, nil}
 )
 
 func rayleighRangeCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
