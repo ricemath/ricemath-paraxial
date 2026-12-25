@@ -19,7 +19,7 @@ if shutil.which("gnatmake") is None:
 bdd = pytest.importorskip("pytest_bdd")
 given, then, when = bdd.given, bdd.then, bdd.when
 
-import test_bdd_ada_uncertain_first_half as first  # noqa: E402  reuse run_child and ada_run
+import test_bdd_ada_uncertain_first_half as first
 
 ada_run = first.ada_run
 run_child = first.run_child
