@@ -110,8 +110,6 @@ func TestPart1BitsAndLens(t *testing.T) {
 }
 
 func TestPart1BitsAndLens2(t *testing.T) {
-	var ue *UnavailableError
-	_ = ue
 	pd, err := PartialDispersionU(Measured[float64]{1.519, 1e-4}, Exact(1.5168), Exact(1.5224), Exact(1.5143))
 	if err != nil || pd.StdDev <= 0 {
 		t.Fatal(pd, err)
