@@ -1,3 +1,4 @@
+with Ricemath_Paraxial.Dual;
 with Ricemath_Paraxial.Matrix;
 
 package body Ricemath_Paraxial.Seidel
@@ -5,6 +6,7 @@ package body Ricemath_Paraxial.Seidel
 is
    use Types;
    use Math;
+   use type U.Real_Array;
    package M is new Ricemath_Paraxial.Matrix (Real, Types);
    Nonfinite : constant String :=
      "a field of the result is not a finite value of the type";
@@ -280,4 +282,235 @@ is
            Corr,
            U.Limit_Note (Shifted, Names, "pn"));
    end Best_Form_Shape;
+
+   package D7 is new Ricemath_Paraxial.Dual (Real, Types, 7);
+   package D6 is new Ricemath_Paraxial.Dual (Real, Types, 6);
+
+   function Five
+     (V    : Seidel_Sums;
+      G    : U.Real_Array;
+      X    : U.Measured_Array;
+      Corr : U.Correlation;
+      Note : U.Note_Value) return Seidel_Output;
+   --  G holds the five gradients one after the other, G'Length / 5 each.
+   function Five
+     (V    : Seidel_Sums;
+      G    : U.Real_Array;
+      X    : U.Measured_Array;
+      Corr : U.Correlation;
+      Note : U.Note_Value) return Seidel_Output
+   is
+      N : constant Natural := G'Length / 5;
+      function Row (K : Positive) return U.Real_Array
+      is (G (G'First + (K - 1) * N .. G'First + K * N - 1));
+      S : constant U.Output := U.Field (V.Spherical, Row (1), X, Corr, Note);
+      C : constant U.Output := U.Field (V.Coma, Row (2), X, Corr, Note);
+      A : constant U.Output :=
+        U.Field (V.Astigmatism, Row (3), X, Corr, Note);
+      P : constant U.Output := U.Field (V.Petzval, Row (4), X, Corr, Note);
+      D : constant U.Output :=
+        U.Field (V.Distortion, Row (5), X, Corr, Note);
+      use type U.Note_Kind;
+   begin
+      U.Check_Any
+        (S.Note.Kind = U.Unavailable
+         and then C.Note.Kind = U.Unavailable
+         and then A.Note.Kind = U.Unavailable
+         and then P.Note.Kind = U.Unavailable
+         and then D.Note.Kind = U.Unavailable,
+         D);
+      return (N, S, C, A, P, D);
+   end Five;
+
+   function Plain_Sums (R : Seidel_Results.Result) return Seidel_Sums;
+   function Plain_Sums (R : Seidel_Results.Result) return Seidel_Sums is
+   begin
+      if not R.Success then
+         U.Raise_Error (R.Failure);
+      end if;
+      return R.Value;
+   end Plain_Sums;
+
+   function Surface_Seidel
+     (Curvature, Index_Before, Index_After : U.Measured;
+      Marginal_Height, Marginal_Slope      : U.Measured;
+      Chief_Height, Chief_Slope            : U.Measured;
+      Corr                                 : U.Correlation :=
+        U.No_Correlation) return Seidel_Output
+   is
+      use D7;
+      In_7  : constant U.Measured_Array :=
+        [Curvature,
+         Index_Before,
+         Index_After,
+         Marginal_Height,
+         Marginal_Slope,
+         Chief_Height,
+         Chief_Slope];
+      Names : constant String :=
+        "curvature,index_before,index_after,marginal_height,marginal_slope,"
+        & "chief_height,chief_slope";
+   begin
+      U.Check_Inputs (In_7, Names, Corr);
+      declare
+         R    : constant Seidel_Sums :=
+           Plain_Sums
+             (Surface_Seidel
+                (Curvature.Value,
+                 Index_Before.Value,
+                 Index_After.Value,
+                 (Marginal_Height.Value, Marginal_Slope.Value),
+                 (Chief_Height.Value, Chief_Slope.Value)));
+         C    : constant D7.D := Input (Curvature.Value, 1);
+         N    : constant D7.D := Input (Index_Before.Value, 2);
+         N2   : constant D7.D := Input (Index_After.Value, 3);
+         H    : constant D7.D := Input (Marginal_Height.Value, 4);
+         Uu   : constant D7.D := Input (Marginal_Slope.Value, 5);
+         Hb   : constant D7.D := Input (Chief_Height.Value, 6);
+         Ub   : constant D7.D := Input (Chief_Slope.Value, 7);
+         A    : constant D7.D := N * (H * C + Uu);
+         Ab   : constant D7.D := N * (Hb * C + Ub);
+         NN   : constant D7.D := N * N2;
+         Dn   : constant D7.D := (N - N2) / NN;
+         Dn2  : constant D7.D := (N - N2) * (N + N2) / (NN * NN);
+         Du   : constant D7.D := A * Dn2 - H * C * Dn;
+         Lag  : constant D7.D := Ab * H - A * Hb;
+         Hab  : constant D7.D := H * Ab;
+         S1   : constant D7.D := -(A * A * H * Du);
+         S2   : constant D7.D := -(A * Ab * H * Du);
+         S3   : constant D7.D := -(Ab * Ab * H * Du);
+         S4   : constant D7.D := -(Lag * Lag * C * Dn);
+         S5   : constant D7.D :=
+           Ab * Hb * C * (Hab + Hab - Hb * A) * Dn - Ab * Ab * Ab * H * Dn2;
+      begin
+         return
+           Five
+             (R,
+              U.Real_Array (S1.G)
+              & U.Real_Array (S2.G)
+              & U.Real_Array (S3.G)
+              & U.Real_Array (S4.G)
+              & U.Real_Array (S5.G),
+              In_7,
+              Corr,
+              U.Limit_Note (In_7, Names, "nppnnnn"));
+      end;
+   end Surface_Seidel;
+
+   function Stop_Shift_Seidel
+     (Spherical, Coma, Astigmatism, Petzval, Distortion, E : U.Measured;
+      Corr : U.Correlation := U.No_Correlation) return Seidel_Output
+   is
+      use D6;
+      In_6  : constant U.Measured_Array :=
+        [Spherical, Coma, Astigmatism, Petzval, Distortion, E];
+      Names : constant String :=
+        "spherical,coma,astigmatism,petzval,distortion,e";
+   begin
+      U.Check_Inputs (In_6, Names, Corr);
+      declare
+         R   : constant Seidel_Sums :=
+           Plain_Sums
+             (Stop_Shift_Seidel
+                ((Spherical.Value,
+                  Coma.Value,
+                  Astigmatism.Value,
+                  Petzval.Value,
+                  Distortion.Value),
+                 E.Value));
+         S0  : constant D6.D := Input (Spherical.Value, 1);
+         S1  : constant D6.D := Input (Coma.Value, 2);
+         S2  : constant D6.D := Input (Astigmatism.Value, 3);
+         S3  : constant D6.D := Input (Petzval.Value, 4);
+         S4  : constant D6.D := Input (Distortion.Value, 5);
+         Ee  : constant D6.D := Input (E.Value, 6);
+         Two_D   : constant D6.D := Constant_Of (Two);
+         Three_D : constant D6.D := Constant_Of (3.0);
+         E2  : constant D6.D := Ee * Ee;
+         O2  : constant D6.D := S1 + Ee * S0;
+         O3  : constant D6.D := S2 + Two_D * Ee * S1 + E2 * S0;
+         O5  : constant D6.D :=
+           S4 + Ee * (Three_D * S2 + S3) + Three_D * E2 * S1 + E2 * Ee * S0;
+      begin
+         return
+           Five
+             (R,
+              U.Real_Array (S0.G)
+              & U.Real_Array (O2.G)
+              & U.Real_Array (O3.G)
+              & U.Real_Array (S3.G)
+              & U.Real_Array (O5.G),
+              In_6,
+              Corr,
+              (others => <>));
+      end;
+   end Stop_Shift_Seidel;
+
+   function Thin_Lens_Seidel
+     (Power, Lens_Index, Shape, Position, Height, Lagrange : U.Measured;
+      Corr : U.Correlation := U.No_Correlation) return Seidel_Output
+   is
+      use D6;
+      In_6    : constant U.Measured_Array :=
+        [Power, Lens_Index, Shape, Position, Height, Lagrange];
+      Shifted : constant U.Measured_Array :=
+        [Power,
+         (Lens_Index.Value - One, Lens_Index.Std_Dev),
+         Shape,
+         Position,
+         Height,
+         Lagrange];
+      Names   : constant String :=
+        "power,lens_index,shape,position,height,lagrange";
+   begin
+      U.Check_Inputs (In_6, Names, Corr);
+      declare
+         R     : constant Seidel_Sums :=
+           Plain_Sums
+             (Thin_Lens_Seidel
+                (Power.Value,
+                 Lens_Index.Value,
+                 Shape.Value,
+                 Position.Value,
+                 Height.Value,
+                 Lagrange.Value));
+         P     : constant D6.D := Input (Power.Value, 1);
+         N     : constant D6.D := Input (Lens_Index.Value, 2);
+         Sh    : constant D6.D := Input (Shape.Value, 3);
+         Pos   : constant D6.D := Input (Position.Value, 4);
+         Ht    : constant D6.D := Input (Height.Value, 5);
+         Lag   : constant D6.D := Input (Lagrange.Value, 6);
+         One_D : constant D6.D := Constant_Of (One);
+         Two_D : constant D6.D := Constant_Of (Two);
+         Three_D : constant D6.D := Constant_Of (3.0);
+         Four_D  : constant D6.D := Constant_Of (4.0);
+         Dd    : constant D6.D := N - One_D;
+         Ratio : constant D6.D := N / Dd;
+         HP    : constant D6.D := Ht * Ht * P;
+         T1    : constant D6.D := Ratio * Ratio;
+         T2    : constant D6.D := (N + Two_D) / (N * Dd * Dd) * Sh * Sh;
+         T3    : constant D6.D := Four_D * (N + One_D) / (N * Dd) * Sh * Pos;
+         T4    : constant D6.D := (Three_D * N + Two_D) / N * Pos * Pos;
+         Brk   : constant D6.D := T1 + T2 + T3 + T4;
+         Coma_In : constant D6.D :=
+           (N + One_D) / (N * Dd) * Sh
+           + (Two_D * N + One_D) / N * Pos;
+         O1    : constant D6.D := HP * HP * P * (Brk / Four_D);
+         O2    : constant D6.D := 0.5 * (HP * P * Lag) * Coma_In;
+         O3    : constant D6.D := Lag * Lag * P;
+         O4    : constant D6.D := Lag * Lag * P / N;
+      begin
+         return
+           Five
+             (R,
+              U.Real_Array (O1.G)
+              & U.Real_Array (O2.G)
+              & U.Real_Array (O3.G)
+              & U.Real_Array (O4.G)
+              & U.Real_Array (Constant_Of (Zero).G),
+              In_6,
+              Corr,
+              U.Limit_Note (Shifted, Names, "npnnnn"));
+      end;
+   end Thin_Lens_Seidel;
 end Ricemath_Paraxial.Seidel;
