@@ -21,9 +21,6 @@ RECORDS2 = {
     "q1": ("complex", ["re", "im"]), "q2": ("complex", ["re", "im"]),
     "waist": ("waist", ["radius", "position"]),
 }
-OUT_NAMES = {  # field names of a record output with m fields
-    "ray_matrix": ["a", "b", "c", "d"],
-}
 OUT2 = {
     "real_transfer": ["height", "slope"], "real_refract": ["height", "slope"], "trace_ray": ["height", "slope"],
     "waist_from_beam": ["radius", "position"], "waist_after_system": ["radius", "position"],
@@ -53,36 +50,49 @@ def split_top(s):
     return out
 
 
+def grp(pattern, line):
+    """First group of a regex that must match the line."""
+    found = re.search(pattern, line)
+    if found is None:
+        raise ValueError(f"no match for {pattern}: {line[:80]}")
+    return found.group(1)
+
+
+def parse_args(text):
+    args = []
+    for a in split_top(text):
+        an, at = [x.strip() for x in a.split(":")]
+        if at == "M1":
+            args.append((an, "scalar", None))
+        else:
+            k = int(grp(r"Rec<(\d+)>", at))
+            kind, fields = RECORDS[k] if k in RECORDS else RECORDS2[an]
+            args.append((an, kind, fields))
+    return args
+
+
 def parse():
     text = (ROOT / "capi/src/uncertain_f64.rs").read_text()
     funcs = []
     for line in text.splitlines():
         if not line.startswith("measured_export!"):
             continue
-        name = re.search(r"rm_paraxial_(\w+)_u,", line).group(1)
+        name = grp(r"rm_paraxial_(\w+)_u,", line)
         if name in HAND:
             continue
-        args = []
-        for a in split_top(re.search(r"args\((.*?)\), ints", line).group(1)):
-            an, at = [x.strip() for x in a.split(":")]
-            if at == "M1":
-                args.append((an, "scalar", None))
-            else:
-                k = int(re.search(r"Rec<(\d+)>", at).group(1))
-                kind, fields = RECORDS[k] if k in RECORDS else RECORDS2[an]
-                args.append((an, kind, fields))
-        ints = [a.split(":")[0].strip() for a in split_top(re.search(r"ints\((.*?)\), call", line).group(1))]
-        names = re.findall(r'"([^"]*)"', re.search(r"names\[(.*?)\], n", line).group(1))
-        n = int(re.search(r", n (\d+),", line).group(1))
-        m = int(re.search(r", m (\d+),", line).group(1))
-        outs = [(o.split(":")[0].strip(), int(o.split(":")[1])) for o in split_top(re.search(r"outs\((.*?)\), adapt", line).group(1))]
-        funcs.append(dict(name=name, args=args, ints=ints, names=names, n=n, m=m, outs=outs))
+        ints = [a.split(":")[0].strip() for a in split_top(grp(r"ints\((.*?)\), call", line))]
+        outs = [(o.split(":")[0].strip(), int(o.split(":")[1])) for o in split_top(grp(r"outs\((.*?)\), adapt", line))]
+        funcs.append({
+            "name": name, "args": parse_args(grp(r"args\((.*?)\), ints", line)), "ints": ints,
+            "names": re.findall(r'"([^"]*)"', grp(r"names\[(.*?)\], n", line)),
+            "n": int(grp(r", n (\d+),", line)), "m": int(grp(r", m (\d+),", line)), "outs": outs,
+        })
     return funcs
 
 
 def field_names(f):
     """Names of the m output fields, in the order of the C record."""
-    if f["name"] in ("cardinal_points",):
+    if f["name"] == "cardinal_points":
         return CARD
     if f["name"] in OUT2:
         return OUT2[f["name"]]
@@ -244,7 +254,7 @@ def emit_dispatch(funcs):
     w("  use ricemath_paraxial_uncertain")
     w("  use ricemath_paraxial_uncertain_forms")
     w("  implicit none")
-    w(wrap("  character(len=32), parameter :: function_names(%d) = [character(len=32) :: " % len(funcs), ["'" + f["name"] + "'" for f in funcs], "]", indent="      "))
+    w(wrap(f"  character(len=32), parameter :: function_names({len(funcs)}) = [character(len=32) :: ", ["'" + f["name"] + "'" for f in funcs], "]", indent="      "))
     w("contains")
     w("  subroutine call_measured(fname, x, nx, y, ny, names, status, known, bad_std)")
     w("    character(len=*), intent(in) :: fname")
@@ -282,16 +292,13 @@ def emit_dispatch(funcs):
         w("        type(measured_result) :: " + ", ".join(on + (f"({k})" if k > 1 else "") for on, k in f["outs"]))
         pos = 1
         actual = []
-        decl = []
         for an, kind, fields in f["args"]:
-            sd = "sd" if pos == 1 else "0.0_c_double"
             if kind == "scalar":
                 actual.append(f"e({pos})")
                 pos += 1
             else:
                 parts = []
-                for fl in fields:
-                    sdx = "sd" if pos == 1 else "0.0_c_double"
+                for _ in fields:
                     parts.append(f"e({pos})")
                     pos += 1
                 actual.append(f"measured_{kind}(" + ", ".join(parts) + ")")
