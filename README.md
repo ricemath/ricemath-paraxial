@@ -2855,7 +2855,7 @@ All functions return the non-exhaustive [`Error`](https://github.com/ricemath/ri
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json) covers all 25 functions that the crate had in release 0.1.0: 1,335 `f64` cases (199 of them error cases) and 1,324 `f32` cases (204 error cases).
+The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json) has an entry for each function that has reference data. A function that is checked only by a property is not in it. For each entry the report gives the rows, the error rows and the largest error. The numbers in the next list are for the 25 functions of release 0.1.0: 1,335 `f64` cases (199 of them error cases) and 1,324 `f32` cases (204 error cases).
 
 - Each successful result was compared with the same calculation in mpmath at 60 digits (mpmath is a Python maths library).
 - A second, independent calculation checked the reference relations, some with higher precision.
