@@ -10,7 +10,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-static unsigned failures, registered[35], registered_u[34], frees;
+static unsigned failures, registered[49], registered_u[47], frees;
 #define EXPECT_QQ "QQQ$"
 #define EXPECT_QQBBB "QQQBBB$"
 #define EXPECT_QBB "QQBB$"
@@ -35,6 +35,15 @@ static unsigned failures, registered[35], registered_u[34], frees;
 #define EXPECT_BQ_RAY "QBQ$"
 #define EXPECT_QB_SEIDEL_SUMS "QQB$"
 #define EXPECT_BBBBBB_SEIDEL_SUMS "QBBBBBB$"
+#define EXPECT_BBB_PAIR "QBBB$"
+#define EXPECT_BBBBB_PAIR "QBBBBB$"
+#define EXPECT_BBUU_DOUBLE "QBBBB$"
+#define EXPECT_BBUS_DOUBLE "QBBBB$"
+#define EXPECT_QU_RAY_MATRIX "QQB$"
+#define EXPECT_QQ_OVERLAP "QQQ$"
+#define EXPECT_Q_COMPLEX "QQ$"
+#define EXPECT_QB_IMAGE "QQB$"
+#define EXPECT_QQQQQ_SEIDEL_SUMS "QQQQQQ$"
 static int coerce_failure, register_failure;
 static void verify(int ok, int line) { if (!ok) { ++failures; (void)fprintf(stderr,"XLL check failed at line %d\n",line); } }
 #define check(condition) verify((condition), __LINE__)
@@ -91,8 +100,8 @@ int main(int argc, char **argv) {
     Info info = (Info)(void (*)(void))GetProcAddress(dll, "xlAddInManagerInfo12");
     if (open == NULL || close == NULL || info == NULL) { return 1; }
     check(open() == 1);
-    for (uint64_t i = 0; i < 35; ++i) { check(registered[i] == 1); }
-    for (uint64_t i = 0; i < 34; ++i) { check(registered_u[i] == 1); }
+    for (uint64_t i = 0; i < 49; ++i) { check(registered[i] == 1); }
+    for (uint64_t i = 0; i < 47; ++i) { check(registered_u[i] == 1); }
     XLOPER12 cells[4] = {{.val.num=1,.xltype=xltypeNum},{.val.num=0.2,.xltype=xltypeNum},{.val.num=-2,.xltype=xltypeNum},{.val.num=0.6,.xltype=xltypeNum}};
     XLOPER12 m = {.val.array={cells,2,2},.xltype=xltypeMulti};
     XLOPER12 pair[2] = {{.val.num=0.1,.xltype=xltypeNum},{.val.num=0.3,.xltype=xltypeNum}};
@@ -132,6 +141,6 @@ int main(int argc, char **argv) {
     docs_check(dll);
     uncertain_check(dll);
     check(FreeLibrary(dll) != 0);
-    (void)printf("XLL: 35 registrations, C bit parity, invalid inputs and coercion: %u failures\n",failures);
+    (void)printf("XLL: 49 registrations, C bit parity, invalid inputs and coercion: %u failures\n",failures);
     return failures == 0 ? 0 : 1;
 }

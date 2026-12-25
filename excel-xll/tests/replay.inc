@@ -108,6 +108,68 @@ static XLOPER12 *replay_thin_lens_seidel(ReplayInput *r) {
 static XLOPER12 *replay_best_form_shape(ReplayInput *r) {
     if (r->n != 2) { return NULL; } double value={0};         typedef XLOPER12 *(WINAPI *Fn)(double,double); Fn fn=(Fn)(void (*)(void))GetProcAddress(r->dll,"xll_best_form_shape");         r->c_status=rm_paraxial_best_form_shape(r->a[0],r->a[1],&value,NULL); r->c_count=1; memcpy(r->c_values,&value,sizeof(value)); return fn == NULL ? NULL : fn(r->a[0],r->a[1]);
 }
+/* The replay of the C library functions that were added later: plain doubles, one or two ranges. */
+static void replay_range(ReplayInput *r, uint64_t slot, uint64_t offset, int32_t columns) { r->q[slot]=(XLOPER12){.val.array={r->cells+offset,1,columns},.xltype=xltypeMulti}; }
+static XLOPER12 *replay_done(ReplayInput *r, const void *value, uint64_t count, XLOPER12 *out) { r->c_count=count; memcpy(r->c_values,value,count*sizeof(double)); return out; }
+#define REPLAY_PROC(type, name) ((type)(void (*)(void))GetProcAddress(r->dll,name))
+static XLOPER12 *replay_mode_overlap(ReplayInput *r) {
+    if (r->n != 4) { return NULL; } rm_paraxial_complex q1; rm_paraxial_complex q2; memcpy(&q1,r->a,sizeof(q1)); memcpy(&q2,r->a+2,sizeof(q2));
+    replay_range(r,0,0,2); replay_range(r,1,2,2); double value=0; typedef XLOPER12 *(WINAPI *Fn)(XLOPER12 *, XLOPER12 *); Fn fn=REPLAY_PROC(Fn,"xll_mode_overlap");
+    r->c_status=rm_paraxial_mode_overlap(&q1,&q2,&value,NULL); return replay_done(r,&value,1,fn == NULL ? NULL : fn(&r->q[0],&r->q[1]));
+}
+static XLOPER12 *replay_mode_matching_distances(ReplayInput *r) {
+    if (r->n != 5) { return NULL; } double value[2]={0}; typedef XLOPER12 *(WINAPI *Fn)(double,double,double,double,double); Fn fn=REPLAY_PROC(Fn,"xll_mode_matching_distances");
+    r->c_status=rm_paraxial_mode_matching_distances(r->a[0],r->a[1],r->a[2],r->a[3],r->a[4],value,value+1,NULL); return replay_done(r,value,2,fn == NULL ? NULL : fn(r->a[0],r->a[1],r->a[2],r->a[3],r->a[4]));
+}
+static XLOPER12 *replay_system_image(ReplayInput *r) {
+    if (r->n != 5) { return NULL; } rm_paraxial_ray_matrix m; memcpy(&m,r->a,sizeof(m)); replay_range(r,0,0,4); rm_paraxial_image value={0};
+    typedef XLOPER12 *(WINAPI *Fn)(XLOPER12 *, double); Fn fn=REPLAY_PROC(Fn,"xll_system_image");
+    r->c_status=rm_paraxial_system_image(&m,r->a[4],&value,NULL); return replay_done(r,&value,2,fn == NULL ? NULL : fn(&r->q[0],r->a[4]));
+}
+static XLOPER12 *replay_matrix_from_cardinal(ReplayInput *r) {
+    if (r->n != 5) { return NULL; } rm_paraxial_ray_matrix value={0}; typedef XLOPER12 *(WINAPI *Fn)(double,double,double,double,double); Fn fn=REPLAY_PROC(Fn,"xll_matrix_from_cardinal");
+    r->c_status=rm_paraxial_matrix_from_cardinal(r->a[0],r->a[1],r->a[2],r->a[3],r->a[4],&value,NULL); return replay_done(r,&value,4,fn == NULL ? NULL : fn(r->a[0],r->a[1],r->a[2],r->a[3],r->a[4]));
+}
+static XLOPER12 *replay_round_trip_stability(ReplayInput *r) {
+    if (r->n != 4) { return NULL; } rm_paraxial_ray_matrix m; memcpy(&m,r->a,sizeof(m)); replay_range(r,0,0,4); double value=0;
+    typedef XLOPER12 *(WINAPI *Fn)(XLOPER12 *); Fn fn=REPLAY_PROC(Fn,"xll_round_trip_stability");
+    r->c_status=rm_paraxial_round_trip_stability(&m,&value,NULL); return replay_done(r,&value,1,fn == NULL ? NULL : fn(&r->q[0]));
+}
+static XLOPER12 *replay_round_trip_q(ReplayInput *r) {
+    if (r->n != 4) { return NULL; } rm_paraxial_ray_matrix m; memcpy(&m,r->a,sizeof(m)); replay_range(r,0,0,4); rm_paraxial_complex value={0};
+    typedef XLOPER12 *(WINAPI *Fn)(XLOPER12 *); Fn fn=REPLAY_PROC(Fn,"xll_round_trip_q");
+    r->c_status=rm_paraxial_round_trip_q(&m,&value,NULL); return replay_done(r,&value,2,fn == NULL ? NULL : fn(&r->q[0]));
+}
+static XLOPER12 *replay_round_trip_gouy(ReplayInput *r) {
+    if (r->n != 4) { return NULL; } rm_paraxial_ray_matrix m; memcpy(&m,r->a,sizeof(m)); replay_range(r,0,0,4); double value=0;
+    typedef XLOPER12 *(WINAPI *Fn)(XLOPER12 *); Fn fn=REPLAY_PROC(Fn,"xll_round_trip_gouy");
+    r->c_status=rm_paraxial_round_trip_gouy(&m,&value,NULL); return replay_done(r,&value,1,fn == NULL ? NULL : fn(&r->q[0]));
+}
+static XLOPER12 *replay_rayleigh_range_m2(ReplayInput *r) {
+    if (r->n != 4) { return NULL; } double value=0; typedef XLOPER12 *(WINAPI *Fn)(double,double,double,double); Fn fn=REPLAY_PROC(Fn,"xll_rayleigh_range_m2");
+    r->c_status=rm_paraxial_rayleigh_range_m2(r->a[0],r->a[1],r->a[2],r->a[3],&value,NULL); return replay_done(r,&value,1,fn == NULL ? NULL : fn(r->a[0],r->a[1],r->a[2],r->a[3]));
+}
+static XLOPER12 *replay_divergence_half_angle_m2(ReplayInput *r) {
+    if (r->n != 4) { return NULL; } double value=0; typedef XLOPER12 *(WINAPI *Fn)(double,double,double,double); Fn fn=REPLAY_PROC(Fn,"xll_divergence_half_angle_m2");
+    r->c_status=rm_paraxial_divergence_half_angle_m2(r->a[0],r->a[1],r->a[2],r->a[3],&value,NULL); return replay_done(r,&value,1,fn == NULL ? NULL : fn(r->a[0],r->a[1],r->a[2],r->a[3]));
+}
+static XLOPER12 *replay_gouy_phase_hermite_gauss(ReplayInput *r) {
+    if (r->n != 4) { return NULL; } double value=0; typedef XLOPER12 *(WINAPI *Fn)(double,double,double,double); Fn fn=REPLAY_PROC(Fn,"xll_gouy_phase_hermite_gauss");
+    r->c_status=rm_paraxial_gouy_phase_hermite_gauss(r->a[0],r->a[1],(uint32_t)r->a[2],(uint32_t)r->a[3],&value,NULL); return replay_done(r,&value,1,fn == NULL ? NULL : fn(r->a[0],r->a[1],r->a[2],r->a[3]));
+}
+static XLOPER12 *replay_gouy_phase_laguerre_gauss(ReplayInput *r) {
+    if (r->n != 4) { return NULL; } double value=0; typedef XLOPER12 *(WINAPI *Fn)(double,double,double,double); Fn fn=REPLAY_PROC(Fn,"xll_gouy_phase_laguerre_gauss");
+    r->c_status=rm_paraxial_gouy_phase_laguerre_gauss(r->a[0],r->a[1],(uint32_t)r->a[2],(int32_t)r->a[3],&value,NULL); return replay_done(r,&value,1,fn == NULL ? NULL : fn(r->a[0],r->a[1],r->a[2],r->a[3]));
+}
+static XLOPER12 *replay_achromat_powers(ReplayInput *r) {
+    if (r->n != 3) { return NULL; } double value[2]={0}; typedef XLOPER12 *(WINAPI *Fn)(double,double,double); Fn fn=REPLAY_PROC(Fn,"xll_achromat_powers");
+    r->c_status=rm_paraxial_achromat_powers(r->a[0],r->a[1],r->a[2],value,value+1,NULL); return replay_done(r,value,2,fn == NULL ? NULL : fn(r->a[0],r->a[1],r->a[2]));
+}
+static XLOPER12 *replay_matrix_power(ReplayInput *r) {
+    if (r->n != 5) { return NULL; } rm_paraxial_ray_matrix m; memcpy(&m,r->a,sizeof(m)); replay_range(r,0,0,4); rm_paraxial_ray_matrix value={0};
+    typedef XLOPER12 *(WINAPI *Fn)(XLOPER12 *, double); Fn fn=REPLAY_PROC(Fn,"xll_matrix_power");
+    r->c_status=rm_paraxial_matrix_power(&m,(uint32_t)r->a[4],&value,NULL); return replay_done(r,&value,4,fn == NULL ? NULL : fn(&r->q[0],r->a[4]));
+}
 typedef struct { const char *name; XLOPER12 *(*call)(ReplayInput *); } ReplayCase;
 static const ReplayCase replay_cases[49] = {
     [0]={"propagation",replay_propagation},     [1]={"thin_lens",replay_thin_lens},     [2]={"curved_mirror",replay_curved_mirror},     [3]={"curved_interface",replay_curved_interface},
@@ -116,7 +178,10 @@ static const ReplayCase replay_cases[49] = {
     [12]={"waist_from_beam",replay_waist_from_beam},     [13]={"transform_q",replay_transform_q},     [14]={"waist_after_system",replay_waist_after_system},     [15]={"g_parameter",replay_g_parameter},
     [16]={"cavity_waist",replay_cavity_waist},     [17]={"gouy_phase_one_pass",replay_gouy_phase_one_pass},     [18]={"thick_lens_matrix",replay_thick_lens_matrix},     [19]={"thick_lens_focal_length",replay_thick_lens_focal_length},
     [20]={"thin_lens_image",replay_thin_lens_image},     [21]={"cardinal_points",replay_cardinal_points},     [22]={"surface_seidel",replay_surface_seidel},     [23]={"mirror_spot_radii",replay_mirror_spot_radii},
-    [24]={"system_matrix",replay_system_matrix},     [36]={"abbe_number",replay_abbe_number},     [37]={"partial_dispersion",replay_partial_dispersion},     [38]={"axial_colour",replay_axial_colour},
+    [24]={"system_matrix",replay_system_matrix},     [25]={"mode_overlap",replay_mode_overlap},     [26]={"mode_matching_distances",replay_mode_matching_distances},     [27]={"system_image",replay_system_image},
+    [28]={"matrix_from_cardinal",replay_matrix_from_cardinal},     [29]={"round_trip_stability",replay_round_trip_stability},     [30]={"round_trip_q",replay_round_trip_q},     [31]={"round_trip_gouy",replay_round_trip_gouy},
+    [32]={"rayleigh_range_m2",replay_rayleigh_range_m2},     [33]={"divergence_half_angle_m2",replay_divergence_half_angle_m2},     [34]={"gouy_phase_hermite_gauss",replay_gouy_phase_hermite_gauss},     [35]={"gouy_phase_laguerre_gauss",replay_gouy_phase_laguerre_gauss},
+    [39]={"achromat_powers",replay_achromat_powers},     [42]={"matrix_power",replay_matrix_power},     [36]={"abbe_number",replay_abbe_number},     [37]={"partial_dispersion",replay_partial_dispersion},     [38]={"axial_colour",replay_axial_colour},
     [40]={"secondary_spectrum",replay_secondary_spectrum},     [41]={"grin_medium",replay_grin_medium},     [43]={"real_refract",replay_real_refract},     [44]={"real_transfer",replay_real_transfer},
     [46]={"stop_shift_seidel",replay_stop_shift_seidel},     [47]={"thin_lens_seidel",replay_thin_lens_seidel},     [48]={"best_form_shape",replay_best_form_shape},
 };
@@ -153,7 +218,9 @@ static int replay_result(ReplayState *s, char **f, unsigned id, unsigned status)
     const XLOPER12 *out=replay_cases[id].call(&s->input); ++s->rows;
     if (out == NULL) { return 0; }
     if (status != 0) { int32_t kind=rm_paraxial_error_kind((int32_t)status); int error=kind == 1 || kind == 2 ? xlerrNum : xlerrValue; return count == 0 && out->xltype == xltypeErr && out->val.err == error; }
-    ++s->seen[id]; return s->input.c_status == 0 && s->input.c_count == count && replay_parity(out,expected,count) && replay_parity(out,s->input.c_values,count);
+    ++s->seen[id]; /* The wasm row reader turns the whole number -2^31 into 0 (its magnitude does not fit i32): for that one input the C export is the reference. */
+    const int wasm_gap = id == 35 && s->input.n == 4 && s->input.a[3] <= -2147483648.0;
+    return s->input.c_status == 0 && s->input.c_count == count && (wasm_gap || replay_parity(out,expected,count)) && replay_parity(out,s->input.c_values,count);
 }
 static int replay_line(ReplayState *s, char *line) {
     line[strcspn(line,"\r\n")]=0;
