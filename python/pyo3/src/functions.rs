@@ -68,6 +68,18 @@ impl Input for f32 {
     }
 }
 
+impl Input for u32 {
+    fn input(value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        value.extract::<u32>()
+    }
+}
+
+impl Input for i32 {
+    fn input(value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        value.extract::<i32>()
+    }
+}
+
 impl Output for f64 {
     fn output(self, py: Python<'_>) -> PyResult<Py<PyAny>> {
         Ok(self.into_pyobject(py)?.into_any().unbind())
@@ -260,6 +272,61 @@ functions! {
     best_form_shape, best_form_shape_f32, seidel::best_form_shape, (lens_index, position);
 }
 
+/// The mode functions return `Complex` for an amplitude, as the ctypes layer does; the core
+/// functions return a pair.
+mod modes {
+    use ricemath_paraxial::{Complex, Error, Float, modes};
+
+    /// `hermite_gauss_amplitude` with a `Complex` result.
+    pub(super) fn hermite_gauss_amplitude<T: Float>(l: u32, m: u32, x: T, y: T, z: T, w: T, wl: T, n: T) -> Result<Complex<T>, Error> {
+        modes::hermite_gauss_amplitude(l, m, x, y, z, w, wl, n).map(|(re, im)| Complex { re, im })
+    }
+    /// `laguerre_gauss_amplitude` with a `Complex` result.
+    pub(super) fn laguerre_gauss_amplitude<T: Float>(p: u32, l: i32, r: T, phi: T, z: T, w: T, wl: T, n: T) -> Result<Complex<T>, Error> {
+        modes::laguerre_gauss_amplitude(p, l, r, phi, z, w, wl, n).map(|(re, im)| Complex { re, im })
+    }
+    /// `elliptical_gauss_amplitude` with a `Complex` result.
+    pub(super) fn elliptical_gauss_amplitude<T: Float>(x: T, y: T, z: T, wx: T, wy: T, zx: T, zy: T, wl: T, n: T) -> Result<Complex<T>, Error> {
+        modes::elliptical_gauss_amplitude(x, y, z, wx, wy, zx, zy, wl, n).map(|(re, im)| Complex { re, im })
+    }
+}
+
+/// The f64 and f32 mode functions: `name, name_f32, local_function, (arguments)`.
+macro_rules! mode_functions {
+    ($($f64:ident, $f32:ident, $core:path, ($($arg:ident),*);)*) => {
+        $(
+            mode_functions!(@one $f64, f64, $core, ($($arg),*));
+            mode_functions!(@one $f32, f32, $core, ($($arg),*));
+        )*
+        /// Add the mode functions to the module.
+        fn add_modes(module: &Bound<'_, PyModule>) -> PyResult<()> {
+            $(
+                module.add_function(wrap_pyfunction!($f64, module)?)?;
+                module.add_function(wrap_pyfunction!($f32, module)?)?;
+            )*
+            Ok(())
+        }
+    };
+    (@one $name:ident, $t:ty, $core:path, ($($arg:ident),*)) => {
+        #[doc = concat!("Call ", stringify!($name), "; lengths share units; angles are radians.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg),*))]
+        fn $name(py: Python<'_>, $($arg: &Bound<'_, PyAny>),*) -> PyResult<Py<PyAny>> {
+            $(let $arg = Input::input($arg)?;)*
+            let result = run(py, move || $core::<$t>($($arg),*));
+            finish(py, result, &[$(stringify!($arg),)* "out"])
+        }
+    };
+}
+
+mode_functions! {
+    hermite_gauss_amplitude, hermite_gauss_amplitude_f32, modes::hermite_gauss_amplitude, (l, m, x, y, z, waist_radius, wavelength, index);
+    hermite_gauss_intensity, hermite_gauss_intensity_f32, ricemath_paraxial::modes::hermite_gauss_intensity, (l, m, x, y, z, waist_radius, wavelength, index);
+    laguerre_gauss_amplitude, laguerre_gauss_amplitude_f32, modes::laguerre_gauss_amplitude, (p, l, r, phi, z, waist_radius, wavelength, index);
+    laguerre_gauss_intensity, laguerre_gauss_intensity_f32, ricemath_paraxial::modes::laguerre_gauss_intensity, (p, l, r, phi, z, waist_radius, wavelength, index);
+    elliptical_gauss_amplitude, elliptical_gauss_amplitude_f32, modes::elliptical_gauss_amplitude, (x, y, z, waist_x, waist_y, z0_x, z0_y, wavelength, index);
+}
+
 /// The elements of `system_matrix`: a C-contiguous buffer of the float type (or of bytes), four
 /// values per matrix, through the buffer protocol; or else a sequence of ray matrices. The
 /// errors are the errors of `_functions.py` for the same input.
@@ -356,6 +423,7 @@ fn system_matrix_f32(py: Python<'_>, elements: &Bound<'_, PyAny>) -> PyResult<Py
 /// A Python error when a function or type cannot be added.
 pub(crate) fn add(module: &Bound<'_, PyModule>) -> PyResult<()> {
     add_table(module)?;
+    add_modes(module)?;
     module.add_function(wrap_pyfunction!(system_matrix, module)?)?;
     module.add_function(wrap_pyfunction!(system_matrix_f32, module)?)?;
     let classes = classes(module.py())?;
