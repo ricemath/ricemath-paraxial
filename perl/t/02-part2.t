@@ -23,10 +23,10 @@ sub text {
 my $root    = "$Bin/../..";
 my $header  = text("$root/capi/include/ricemath_paraxial.h");
 my @header_names = $header =~ /int32_t\s+rm_paraxial_(\w+)\(/gxms;
-my @deferred = qw(rayleigh_range_m2 divergence_half_angle_m2 gouy_phase_hermite_gauss gouy_phase_laguerre_gauss achromat_powers matrix_power system_seidel);
+my @deferred = qw(achromat_powers matrix_power system_seidel);
 my %deferred = map { ($_ => 1, "${_}_f32" => 1) } @deferred;
 my @exports = grep { $_ ne 'error_kind' && !$deferred{$_} } @header_names;
-is( [ sort @Math::RiceMath::Paraxial::EXPORT_OK ], [ sort @exports ], 'Bound C computations exclude seven deferred exports' );
+is( [ sort @Math::RiceMath::Paraxial::EXPORT_OK ], [ sort @exports ], 'Bound C computations exclude three deferred exports' );
 my $source  = text("$root/wasm/src/lib.rs");
 my ($names) = $source =~ /FUNCTION_NAMES.*?=\s*\[(.*?)\];/xms;
 my @names   = $names =~ /c"(\w+)"/gxms;
@@ -36,7 +36,7 @@ is( [ sort grep { !$c_exports{$_} } @names ], [], 'Every WASM name has a C expor
 my $pod = text("$root/perl/lib/Math/RiceMath/Paraxial.pm");
 for my $name (@exports) { like( $pod, qr/\b\Q$name\E\b/xms, "POD covers $name" );
 } my @table = @Math::RiceMath::Paraxial::FFI::TABLE;
-is( scalar @Math::RiceMath::Paraxial::FFI::TABLE, 47, '47 function table rows' );
+is( scalar @Math::RiceMath::Paraxial::FFI::TABLE, 51, '51 function table rows' );
 my %rows = map { $_->[0] => $_ } @table;
 #>>>
 my ( %seen, %errors );

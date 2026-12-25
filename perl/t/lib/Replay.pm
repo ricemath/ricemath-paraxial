@@ -77,9 +77,7 @@ laguerre_gauss_amplitude ujffffff z
 laguerre_gauss_intensity ujffffff f
 elliptical_gauss_amplitude fffffffff z
 TABLE
-my %missing = map { $_ => 1 } qw(achromat_powers divergence_half_angle_m2
-    gouy_phase_hermite_gauss gouy_phase_laguerre_gauss matrix_power rayleigh_range_m2
-    system_seidel);
+my %missing = map { $_ => 1 } qw(achromat_powers matrix_power system_seidel);
 
 sub decode {
     my ($hex) = @_;

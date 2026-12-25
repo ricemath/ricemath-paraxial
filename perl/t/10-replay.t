@@ -35,10 +35,7 @@ my $replay = Replay::run($path);
 
 # Given the catalog, when inspected, then only the owner-listed exports are absent.
 is( $replay->{missing},
-    [   sort qw(achromat_powers divergence_half_angle_m2
-            gouy_phase_hermite_gauss gouy_phase_laguerre_gauss matrix_power rayleigh_range_m2
-            system_seidel)
-    ],
+    [ sort qw(achromat_powers matrix_power system_seidel) ],
     'Exact missing public functions'
 );
 is( [ sort keys %{ $replay->{skipped} } ], $replay->{missing}, 'Only listed functions skipped' );
