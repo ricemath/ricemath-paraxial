@@ -30,8 +30,6 @@ RESULT_TYPES = {
 class MeasuredTuple(tuple):
     """Results of a function with several outputs; ``unavailable`` maps an index to its reason."""
 
-    __slots__ = ("__dict__",)  # a tuple allows no other slot; the instance keeps ``unavailable``
-
     unavailable: dict[int, str]
 
 
