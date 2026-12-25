@@ -136,8 +136,6 @@ fn hg_parts<T: Float>(
 /// Finds the light field of a Hermite-Gauss laser mode at one point, with phase.
 /// Use it to compute overlaps, profiles and interference of a mode with a known order.
 ///
-/// Finds the complex field of a Hermite-Gauss mode `(l, m)` at a point, with total power 1.
-///
 /// Returns `(re, im)` of `u = N_l N_m / w H_l(sqrt(2) x / w) H_m(sqrt(2) y / w)
 /// exp(-(x^2 + y^2) / w^2) exp(-i k (x^2 + y^2) / (2 R)) exp(i (l + m + 1) atan(z / zR))`.
 ///
@@ -182,8 +180,6 @@ pub fn hermite_gauss_amplitude<T: Float>(
 
 /// Finds how bright a Hermite-Gauss laser mode is at one point.
 /// Use it to plot or integrate a profile when the phase does not matter.
-///
-/// Finds the intensity `|u|^2` of a Hermite-Gauss mode at a point (no phase), total power 1.
 ///
 /// # Usage
 /// Same inputs as [`hermite_gauss_amplitude`]. The result has the unit length^-2.
@@ -256,8 +252,6 @@ fn lg_parts<T: Float>(
 /// Finds the light field of a Laguerre-Gauss laser mode at one point, with phase.
 /// Use it for beams with rings and a twist, for example a vortex beam.
 ///
-/// Finds the complex field of a Laguerre-Gauss mode `(p, l)` at a point, with total power 1.
-///
 /// Returns `(re, im)` of `u = C / w (r sqrt(2) / w)^|l| exp(-r^2 / w^2) L_p^|l|(2 r^2 / w^2)
 /// exp(-i k r^2 / (2 R)) exp(-i l phi) exp(i (2 p + |l| + 1) atan(z / zR))`, with
 /// `C = sqrt(2 p! / (pi (p + |l|)!))`.
@@ -302,8 +296,6 @@ pub fn laguerre_gauss_amplitude<T: Float>(
 /// Finds how bright a Laguerre-Gauss laser mode is at one point.
 /// Use it to plot or integrate a ring profile when the phase does not matter.
 ///
-/// Finds the intensity `|u|^2` of a Laguerre-Gauss mode at a point (no phase), total power 1.
-///
 /// # Usage
 /// Same inputs as [`laguerre_gauss_amplitude`]. The result has the unit length^-2.
 ///
@@ -343,8 +335,6 @@ pub fn laguerre_gauss_intensity<T: Float>(
 
 /// Finds the light field of a beam with a different waist and focus on each axis.
 /// Use it for the output of a diode laser or a beam after a cylindrical lens.
-///
-/// Finds the complex field of an elliptical Gaussian beam with its own waist and focus per axis.
 ///
 /// Returns `(re, im)` of the product of two one-dimensional factors, for `q` in `x`, `y`:
 /// `(2 / (pi w_q^2))^(1/4) exp(-q^2 / w_q^2) exp(-i k q^2 / (2 R_q)) exp(i atan(dz_q / zR_q) / 2)`,
