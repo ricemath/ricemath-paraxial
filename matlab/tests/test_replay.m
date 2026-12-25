@@ -154,8 +154,11 @@ function args = make_args(name, values)
             groups = {matrix, matrix};
         case 'trace_ray'
             groups = {matrix, ray};
-        case {'determinant', 'cardinal_points', 'matrix_power'}
+        case {'determinant', 'cardinal_points', 'matrix_power', 'round_trip_q', ...
+              'round_trip_gouy', 'round_trip_stability', 'system_image'}
             groups = {matrix};
+        case 'mode_overlap'
+            groups = {{'re', 'im'}, {'re', 'im'}};
         case 'transform_q'
             groups = {matrix, {'re', 'im'}};
         case 'waist_after_system'
