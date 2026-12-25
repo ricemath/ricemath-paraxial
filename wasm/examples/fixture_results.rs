@@ -165,6 +165,7 @@ fn main() -> Result<(), Failure> {
         "round_trip", "system_image", "system_seidel", "thin_lens_seidel");
     let modes = include_str!("../../tests/data/modes.tsv");
     count += replay_modes::<f64>(modes, &mut writer)?;
+    count += replay_modes::<f32>(modes, &mut writer)?;
     writeln!(writer, "END {count}")?;
     writer.flush()?;
     Ok(())
