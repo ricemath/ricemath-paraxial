@@ -1,0 +1,52 @@
+# One table for each work. `checked` says where the publication data were checked; it does not say
+# that the work was read. Form: docs/bibliography/README.md.
+
+[kogelnik1966]
+kind = "paper"
+authors = ["Kogelnik, H.", "Li, T."]
+title = "Laser Beams and Resonators"
+year = 1966
+container = "Applied Optics"
+volume = "5"
+issue = "10"
+pages = "1550"
+doi = "10.1364/ao.5.001550"
+checked = "Crossref register, 2026-12-25"
+
+[siegman1986]
+kind = "book"
+authors = ["Siegman, A. E."]
+title = "Lasers"
+year = 1986
+publisher = "University Science Books"
+checked = "no"
+
+[born1959]
+kind = "book"
+authors = ["Born, M.", "Wolf, E."]
+title = "Principles of Optics"
+year = 1959
+checked = "no"
+
+[welford1986]
+kind = "book"
+authors = ["Welford, W. T."]
+title = "Aberrations of Optical Systems"
+year = 1986
+publisher = "Adam Hilger"
+checked = "no"
+
+[wikipedia2026gaussianbeam]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Gaussian beam"
+year = 2026
+url = "https://en.wikipedia.org/wiki/Gaussian_beam"
+checked = "no"
+
+[taskrow2026modes]
+kind = "report"
+authors = ["Repository owner"]
+title = "Task text that asked for the mode functions (the equations are in that text)"
+year = 2026
+checked = "no"
