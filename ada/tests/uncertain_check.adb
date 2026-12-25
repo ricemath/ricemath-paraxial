@@ -398,6 +398,46 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          Expect (B.Note.Kind = SE.U.Clear, "best form clear");
       end Cavity_Seidel_Forms;
 
+      --  Scenarios 'Plain calls unchanged' and 'Forms a to m match reference'
+      --  for the seam and near-limit cases of the new forms.
+      procedure Forms_A_To_M_Edges;
+      procedure Forms_A_To_M_Edges is
+         use type CV.U.Note_Kind;
+         use type M.U.Note_Kind;
+         Grin  : constant M.U.Matrix_Output :=
+           M.Grin_Medium (M.U.Measured'(0.1, 0.001), M.U.Measured'(2.0, 0.01));
+         Seam  : constant M.U.Matrix_Output :=
+           M.Grin_Medium (M.U.Measured'(0.1, 0.001), M.U.Measured'(0.0, 0.01));
+         Plain : constant M.Matrix_Results.Result := M.Grin_Medium (0.1, 2.0);
+         Conf  : constant CV.Waist_Outputs :=
+           CV.Cavity_Waist
+             (CV.U.Measured'(1.0, 0.01), CV.U.Measured'(1.0, 0.01),
+              CV.U.Measured'(1.0, 0.0), CV.U.Measured'(1.0E-6, 0.0));
+         Raised : Boolean := False;
+      begin
+         Expect (Grin.A.Nominal = Plain.Value.A, "grin bits a");
+         Expect (Grin.B.Nominal = Plain.Value.B, "grin bits b");
+         Expect (Grin.A.Note.Kind = M.U.Clear, "grin clear");
+         Expect (Seam.B.Note.Kind = M.U.Near_Limit, "grin seam near_limit");
+         Expect (Seam.B.Nominal = 0.1, "grin seam value");
+         Expect (Conf.Radius.Note.Kind = CV.U.Unavailable,
+                 "confocal radius unavailable");
+         begin
+            declare
+               Dummy : constant CV.U.Output :=
+                 CV.Gouy_Phase_One_Pass
+                   (CV.U.Measured'(1.0, 0.01), CV.U.Measured'(1.0, 0.01),
+                    CV.U.Measured'(1.0, 0.0));
+            begin
+               Expect (Dummy.Nominal > 0.0, "unused");
+            end;
+         exception
+            when CV.U.Uncertain_Error =>
+               Raised := True;
+         end;
+         Expect (Raised, "confocal gouy raises");
+      end Forms_A_To_M_Edges;
+
       --  Scenario 'Exact and correlated inputs'.
       procedure Exact_And_Correlated;
       procedure Exact_And_Correlated is
@@ -612,6 +652,7 @@ procedure Uncertain_Check with SPARK_Mode => Off is
       Reference;
       Lens_Forms;
       Cavity_Seidel_Forms;
+      Forms_A_To_M_Edges;
       Exact_And_Correlated;
       Near_Limit;
       Errors;
