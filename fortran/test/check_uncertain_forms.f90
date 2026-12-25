@@ -90,10 +90,10 @@ contains
     character(len=16384) :: line
     character(len=4096) :: f(12)
     character(len=4096) :: args, variant, errcol, ocol, scol, kcol
-    real(c_double) :: x(64), y(16), want(16), scale, k, tol, eps
+    real(c_double) :: x(64), y(16), want(16), sc(16), k, tol, eps
     character(len=24) :: names(16)
     integer(c_int32_t) :: status
-    integer :: u, ios, nf, nx, ny, nw, idx, j, fi
+    integer :: u, ios, nf, nx, ny, nw, ns, idx, j, fi
     logical :: known
     open (newunit=u, file=path, status='old', action='read', iostat=ios)
     if (ios /= 0) then
@@ -112,10 +112,22 @@ contains
       if (fi == 0) cycle
       if (nf >= 9) then
         args = f(3); variant = f(2); errcol = f(4); ocol = f(5); scol = f(7); kcol = f(8)
+      else if (index(f(2), ';') > 0) then
+        ! grin_power: function, args, n, error, o, scale, k, x
+        args = f(2); variant = f(3); errcol = f(4); ocol = f(5); scol = f(6); kcol = f(7)
       else
-        args = f(2); variant = ''; errcol = f(4); ocol = f(5); scol = f(6); kcol = f(7)
+        ! mode_matching: function, variant, args, error, o, scale, k, x
+        args = f(3); variant = f(2); errcol = f(4); ocol = f(5); scol = f(6); kcol = f(7)
       end if
       call parse_numbers(args, x, nx)
+      if (nf == 8 .and. index(f(2), ';') > 0) then
+        nx = nx + 1
+        read (variant, *) x(nx)
+      end if
+      ! The Fortran integer is 32 bit and signed: skip a row with a mode order above that range.
+      if (index(trim(f(1)), 'hermite') > 0 .or. index(trim(f(1)), 'laguerre') > 0) then
+        if (any(abs(x(1:nx)) > 2.0e9_c_double .and. abs(x(1:nx)) < 1.0e300_c_double)) cycle
+      end if
       call call_measured(trim(f(1)), x, nx, y, ny, names, status, known, .false.)
       if (.not. known) cycle
       rows = rows + 1
@@ -128,9 +140,8 @@ contains
       end if
       covered(fi) = covered(fi) + 1
       call parse_numbers(ocol, want, nw)
-      read (scol, *) scale
+      call parse_numbers(scol, sc, ns)
       read (kcol, *) k
-      tol = k * eps * scale
       if (status /= 0) then
         print '(4a,i0)', 'FAIL: value row gave an error: ', trim(f(1)), ' ', trim(args), status
         failures = failures + 1
@@ -138,6 +149,7 @@ contains
       end if
       if (nw > 1) then
         do j = 1, min(nw, ny)
+          tol = k * eps * sc(min(j, max(ns, 1)))
           if (abs(y(j) - want(j)) > tol) call differs(trim(f(1)), j, y(j), want(j))
         end do
       else
@@ -145,6 +157,7 @@ contains
         do j = 1, ny
           if (trim(names(j)) == trim(variant)) idx = j
         end do
+        tol = k * eps * sc(1)
         if (abs(y(idx) - want(1)) > tol) call differs(trim(f(1)), idx, y(idx), want(1))
       end if
       if (bad_done(fi) == 0) then
