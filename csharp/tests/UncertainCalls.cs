@@ -2,10 +2,12 @@ using RiceMath.Paraxial;
 
 namespace RiceMath.Paraxial.Tests;
 
-/// <summary>Calls each Propagate method by its C name. Made by tools/csharp/gen_uncertain.py.</summary>
+/// <summary>Calls each Propagate method by its C name.
+/// Made by tools/csharp/gen_uncertain.py.</summary>
 internal static class UncertainCalls
 {
-    internal static Propagated Call(string function, double[] values, double[] stdDevs, double[,]? correlation, int extra) =>
+    internal static Propagated Call(string function, double[] values, double[] stdDevs,
+        double[,]? correlation, int extra) =>
         function switch
         {
             "propagation" => ParaxialUncertain.PropagationPropagate(values, stdDevs, correlation),
@@ -57,55 +59,4 @@ internal static class UncertainCalls
             "round_trip_stability" => ParaxialUncertain.RoundTripStabilityPropagate(values, stdDevs, correlation),
             _ => throw new ArgumentException("unknown function " + function),
         };
-
-    internal static readonly string[] Names =
-    [
-        "propagation",
-        "thin_lens",
-        "curved_mirror",
-        "curved_interface",
-        "grin_medium",
-        "real_transfer",
-        "real_refract",
-        "rayleigh_range",
-        "beam_radius",
-        "wavefront_curvature",
-        "gouy_phase",
-        "divergence_half_angle",
-        "waist_from_beam",
-        "rayleigh_range_m2",
-        "divergence_half_angle_m2",
-        "gouy_phase_hermite_gauss",
-        "gouy_phase_laguerre_gauss",
-        "waist_after_system",
-        "mode_matching_distances",
-        "system_image",
-        "cardinal_points",
-        "matrix_from_cardinal",
-        "g_parameter",
-        "gouy_phase_one_pass",
-        "cavity_waist",
-        "mirror_spot_radii",
-        "thick_lens_matrix",
-        "thick_lens_focal_length",
-        "thin_lens_image",
-        "abbe_number",
-        "partial_dispersion",
-        "axial_colour",
-        "achromat_powers",
-        "secondary_spectrum",
-        "surface_seidel",
-        "stop_shift_seidel",
-        "thin_lens_seidel",
-        "best_form_shape",
-        "compose",
-        "trace_ray",
-        "determinant",
-        "matrix_power",
-        "transform_q",
-        "mode_overlap",
-        "round_trip_q",
-        "round_trip_gouy",
-        "round_trip_stability",
-    ];
 }

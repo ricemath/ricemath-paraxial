@@ -975,7 +975,9 @@ RayMatrixF32 SystemMatrix(ReadOnlySpan<RayMatrixF32> elements)
 
 ## Functions with uncertain inputs
 
-Each method of `ParaxialUncertain` takes the values and the standard deviations as spans, and a correlation matrix (`null` for the identity). It gives a `Propagated` with the values, the standard deviations, the gradient and the warnings.
+Each method of `ParaxialUncertain` takes the values and the standard deviations as spans,
+and a correlation matrix (`null` for the identity). It gives a `Propagated` with the
+values, the standard deviations, the gradient and the warnings.
 The overloads of `Paraxial` that take `Measured` call these methods.
 
 ### `PropagationPropagate`
