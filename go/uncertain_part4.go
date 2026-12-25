@@ -45,7 +45,7 @@ func qOut[T Float](res []Result[T], err error) (QResult[T], error) {
 }
 
 func transformQCore[T Float](x, s []T, r [][]T, full bool) (QResult[T], error) {
-	return qOut(runMany(specTransformQ, x, s, r, full,
+	return qOut(runMany(&specTransformQ, x, s, r, full,
 		func() ([]T, error) {
 			q, e := TransformQ(matrixOf(x, 0), NewComplex(x[4], x[5]))
 			return []T{q.Re, q.Im}, e
@@ -75,7 +75,7 @@ func TransformQPropagate[T Float](values, stdDevs []T, corr [][]T) (QResult[T], 
 }
 
 func modeOverlapCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specModeOverlap, x, s, r, full,
+	return runOne(&specModeOverlap, x, s, r, full,
 		func() (T, error) { return ModeOverlap(NewComplex(x[0], x[1]), NewComplex(x[2], x[3])) },
 		func(v []float64, _ float64) []float64 {
 			i := dualInputs(v)
@@ -119,7 +119,7 @@ func warnStabilityEdge[T Float](res []Result[T], x, s []T, corr [][]T) {
 }
 
 func roundTripQCore[T Float](x, s []T, r [][]T, full bool) (QResult[T], error) {
-	res, err := runMany(specRoundTrip, x, s, r, full,
+	res, err := runMany(&specRoundTrip, x, s, r, full,
 		func() ([]T, error) {
 			q, e := RoundTripQ(matrixOf(x, 0))
 			return []T{q.Re, q.Im}, e
@@ -159,7 +159,7 @@ func RoundTripQPropagate[T Float](values, stdDevs []T, corr [][]T) (QResult[T], 
 }
 
 func roundTripScalar[T Float](x, s []T, r [][]T, full bool, plain func(RayMatrix[T]) (T, error), grad func(v []float64) []float64) (Result[T], error) {
-	res, err := runMany(specRoundTrip, x, s, r, full,
+	res, err := runMany(&specRoundTrip, x, s, r, full,
 		func() ([]T, error) {
 			p, e := plain(matrixOf(x, 0))
 			return []T{p}, e
@@ -217,7 +217,7 @@ var specWaistAfter = spec{
 
 func waistAfterSystemCore[T Float](x, s []T, r [][]T, full bool) (WaistResult[T], error) {
 	var imV, imSD float64
-	res, err := runMany(specWaistAfter, x, s, r, full,
+	res, err := runMany(&specWaistAfter, x, s, r, full,
 		func() ([]T, error) {
 			w, e := WaistAfterSystem(matrixOf(x, 0), NewWaist(x[4], x[5]), x[6], x[7], x[8])
 			return []T{w.Radius, w.Position}, e
@@ -269,7 +269,7 @@ var specRealRefract = spec{
 }
 
 func realRefractCore[T Float](x, s []T, r [][]T, full bool) (RayResult[T], error) {
-	return rayOut(runMany(specRealRefract, x, s, r, full,
+	return rayOut(runMany(&specRealRefract, x, s, r, full,
 		func() ([]T, error) {
 			return plainRay(RealRefract(x[0], x[1], x[2], Ray[T]{Height: x[3], Slope: x[4]}))
 		},

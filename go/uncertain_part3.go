@@ -18,7 +18,7 @@ var (
 )
 
 func systemImageCore[T Float](x, s []T, r [][]T, full bool) (ImageResult[T], error) {
-	return imageOut(runMany(specSystemImage, x, s, r, full,
+	return imageOut(runMany(&specSystemImage, x, s, r, full,
 		func() ([]T, error) { return plainImage(SystemImage(matrixOf(x, 0), x[4])) },
 		func(v, _ []float64) [][]float64 {
 			i := dualInputs(v)
@@ -43,7 +43,7 @@ func SystemImagePropagate[T Float](values, stdDevs []T, corr [][]T) (ImageResult
 }
 
 func cardinalPointsCore[T Float](x, s []T, r [][]T, full bool) (CardinalPointsResult[T], error) {
-	res, err := runMany(specCardinal, x, s, r, full,
+	res, err := runMany(&specCardinal, x, s, r, full,
 		func() ([]T, error) {
 			c, e := NewCardinalPoints(matrixOf(x, 0), x[4], x[5])
 			return []T{c.Power, c.FrontFocalPoint, c.BackFocalPoint, c.FrontPrincipalPoint, c.BackPrincipalPoint, c.FrontNodalPoint, c.BackNodalPoint}, e
@@ -77,7 +77,7 @@ func CardinalPointsPropagate[T Float](values, stdDevs []T, corr [][]T) (Cardinal
 }
 
 func matrixFromCardinalCore[T Float](x, s []T, r [][]T, full bool) (MatrixResult[T], error) {
-	return matrixOut(runMany(specFromCardinal, x, s, r, full,
+	return matrixOut(runMany(&specFromCardinal, x, s, r, full,
 		func() ([]T, error) { return plainMatrix(MatrixFromCardinal(x[0], x[1], x[2], x[3], x[4])) },
 		func(v, _ []float64) [][]float64 {
 			i := dualInputs(v)

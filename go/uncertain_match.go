@@ -12,7 +12,7 @@ type DistanceResult[T Float] struct {
 func modeMatchingCore[T Float](x, sd []T, corr [][]T, full bool) (DistanceResult[T], error) {
 	// the shared engine gives the checks, plain call and output finish; the gradient is the dual one.
 	var gap dual
-	res, err := runMany(specMatch, x, sd, corr, full,
+	res, err := runMany(&specMatch, x, sd, corr, full,
 		func() ([]T, error) {
 			a, b, e := ModeMatchingDistances(x[0], x[1], x[2], x[3], x[4])
 			return []T{a, b}, e

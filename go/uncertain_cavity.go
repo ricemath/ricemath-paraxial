@@ -95,7 +95,7 @@ var (
 
 // cavityRun runs the Rust order for the cavity functions: checks, plain
 // call, then one finished output per dual; a trapped point makes every output unavailable.
-func cavityRun[T Float](sp spec, x, sd []T, corr [][]T, full bool, plain func() ([]T, error), outs func(i []dual, g cavityGeo) []dual) ([]Result[T], error) {
+func cavityRun[T Float](sp *spec, x, sd []T, corr [][]T, full bool, plain func() ([]T, error), outs func(i []dual, g cavityGeo) []dual) ([]Result[T], error) {
 	n := len(sp.names)
 	if len(x) != n || len(sd) != n {
 		return nil, &InvalidInputError{Name: "inputs", Reason: "wrong number of inputs"}
@@ -147,7 +147,7 @@ func cavitySingle[T Float](res []Result[T], err error) (Result[T], error) {
 }
 
 func gouyOnePassCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return cavitySingle(cavityRun(specCav3, x, s, r, full,
+	return cavitySingle(cavityRun(&specCav3, x, s, r, full,
 		func() ([]T, error) { v, e := GouyPhaseOnePass(x[0], x[1], x[2]); return []T{v}, e },
 		func(_ []dual, g cavityGeo) []dual {
 			if g.confocal {
@@ -173,7 +173,7 @@ func GouyPhaseOnePassPropagate[T Float](values, stdDevs []T, corr [][]T) (Result
 }
 
 func gParameterCore[T Float](x, s []T, r [][]T, full bool) (Result[T], error) {
-	return runOne(specGPar, x, s, r, full, func() (T, error) { return GParameter(x[0], x[1]) },
+	return runOne(&specGPar, x, s, r, full, func() (T, error) { return GParameter(x[0], x[1]) },
 		func(v []float64, _ float64) []float64 { return []float64{-v[1], -v[0]} })
 }
 
@@ -194,7 +194,7 @@ type CavityWaistResult[T Float] struct {
 }
 
 func cavityWaistCore[T Float](x, s []T, r [][]T, full bool) (CavityWaistResult[T], error) {
-	res, err := cavityRun(specCav4, x, s, r, full,
+	res, err := cavityRun(&specCav4, x, s, r, full,
 		func() ([]T, error) {
 			w, e := CavityWaist(x[0], x[1], x[2], x[3])
 			return []T{w.Radius, w.Position}, e
@@ -229,7 +229,7 @@ type SpotRadiiResult[T Float] struct {
 }
 
 func mirrorSpotCore[T Float](x, s []T, r [][]T, full bool) (SpotRadiiResult[T], error) {
-	res, err := cavityRun(specCav4, x, s, r, full,
+	res, err := cavityRun(&specCav4, x, s, r, full,
 		func() ([]T, error) {
 			a, b, e := MirrorSpotRadii(x[0], x[1], x[2], x[3])
 			return []T{a, b}, e
