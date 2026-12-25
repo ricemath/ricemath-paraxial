@@ -55,6 +55,15 @@ package Ricemath_Paraxial.Lens with SPARK_Mode => Off is
    --  the plain function; Corr none means independent. A failure of the plain
    --  call, a bad std_dev, or a pole within 2 std_dev raises
    --  U.Uncertain_Error. The value is the plain result, bit for bit.
+   --  Both powers of an achromatic pair, each with its own gradient.
+   type Power_Outputs (Count : Natural) is record
+      P1, P2 : U.Output (Count);
+   end record;
+   --  Inputs: power, abbe_1, abbe_2. A pole abbe_1 - abbe_2 raises.
+   function Achromat_Powers
+     (Power, Abbe_1, Abbe_2 : U.Measured;
+      Corr                  : U.Correlation := U.No_Correlation)
+      return Power_Outputs;
    function Abbe_Number
      (Index_D, Index_F, Index_C : U.Measured;
       Corr                      : U.Correlation := U.No_Correlation)
