@@ -671,6 +671,66 @@ Each section shows the COBOL call, then what the function does, its inputs with 
 
 **It fails when:** an element of `m` is not finite, or a product is too large for the number type.
 
+### hermite_gauss_amplitude
+
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
+
+**COBOL call:** `CALL "rm_paraxial_hermite_gauss_amplitude" USING BY VALUE l (BINARY-LONG UNSIGNED) BY VALUE m (BINARY-LONG UNSIGNED) BY VALUE x (COMP-2) BY VALUE y (COMP-2) BY VALUE z (COMP-2) BY VALUE waist_radius (COMP-2) BY VALUE wavelength (COMP-2) BY VALUE index (COMP-2) BY REFERENCE out (RMPCOMPLEX) BY REFERENCE detail (RMPDET) RETURNING status`
+
+**Inputs:** `l`, `m`: whole mode orders, 0 to 10000. `x`, `y`: transverse offsets, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite.
+
+**Result:** Two numbers: the real and the imaginary part, in 1 per length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+### hermite_gauss_intensity
+
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
+
+**COBOL call:** `CALL "rm_paraxial_hermite_gauss_intensity" USING BY VALUE l (BINARY-LONG UNSIGNED) BY VALUE m (BINARY-LONG UNSIGNED) BY VALUE x (COMP-2) BY VALUE y (COMP-2) BY VALUE z (COMP-2) BY VALUE waist_radius (COMP-2) BY VALUE wavelength (COMP-2) BY VALUE index (COMP-2) BY REFERENCE out (COMP-2) BY REFERENCE detail (RMPDET) RETURNING status`
+
+**Inputs:** `l`, `m`: whole mode orders, 0 to 10000. `x`, `y`: transverse offsets, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite.
+
+**Result:** The intensity, in 1 per square length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+### laguerre_gauss_amplitude
+
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
+
+**COBOL call:** `CALL "rm_paraxial_laguerre_gauss_amplitude" USING BY VALUE p (BINARY-LONG UNSIGNED) BY VALUE l (BINARY-LONG) BY VALUE r (COMP-2) BY VALUE phi (COMP-2) BY VALUE z (COMP-2) BY VALUE waist_radius (COMP-2) BY VALUE wavelength (COMP-2) BY VALUE index (COMP-2) BY REFERENCE out (RMPCOMPLEX) BY REFERENCE detail (RMPDET) RETURNING status`
+
+**Inputs:** `p`: ring number, 0 to 10000. `l`: twist number, whole, size at most 10000. `r`: radius, 0 or more. `phi`: angle in radians, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite.
+
+**Result:** Two numbers: the real and the imaginary part, in 1 per length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+### laguerre_gauss_intensity
+
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
+
+**COBOL call:** `CALL "rm_paraxial_laguerre_gauss_intensity" USING BY VALUE p (BINARY-LONG UNSIGNED) BY VALUE l (BINARY-LONG) BY VALUE r (COMP-2) BY VALUE phi (COMP-2) BY VALUE z (COMP-2) BY VALUE waist_radius (COMP-2) BY VALUE wavelength (COMP-2) BY VALUE index (COMP-2) BY REFERENCE out (COMP-2) BY REFERENCE detail (RMPDET) RETURNING status`
+
+**Inputs:** `p`: ring number, 0 to 10000. `l`: twist number, whole, size at most 10000. `r`: radius, 0 or more. `phi`: angle in radians, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite.
+
+**Result:** The intensity, in 1 per square length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
+### elliptical_gauss_amplitude
+
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
+
+**COBOL call:** `CALL "rm_paraxial_elliptical_gauss_amplitude" USING BY VALUE x (COMP-2) BY VALUE y (COMP-2) BY VALUE z (COMP-2) BY VALUE waist_x (COMP-2) BY VALUE waist_y (COMP-2) BY VALUE z0_x (COMP-2) BY VALUE z0_y (COMP-2) BY VALUE wavelength (COMP-2) BY VALUE index (COMP-2) BY REFERENCE out (RMPCOMPLEX) BY REFERENCE detail (RMPDET) RETURNING status`
+
+**Inputs:** `x`, `y`: transverse offsets, finite. `z`: distance on the beam axis, finite. `waist_x`, `waist_y`: waist radii, above 0. `z0_x`, `z0_y`: focus positions, finite. `wavelength`, `index`: above 0 and finite.
+
+**Result:** Two numbers: the real and the imaginary part, in 1 per length unit.
+
+**It fails when:** an input is not finite, a limit above is broken, or the result is too large. The error names the input.
+
 ### mirror_spot_radii
 
 **In plain words:** Tells you how wide the beam is on each mirror of a cavity. Use it to know if the mirrors are big enough and what power they take.
