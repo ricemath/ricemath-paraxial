@@ -172,6 +172,11 @@ export interface Functions {
   thinLensSeidel(...args: MeasuredArg[]): MeasuredResult<SeidelSums>;
   bestFormShape(...args: Arg[]): number;
   bestFormShape(...args: MeasuredArg[]): MeasuredResult<number>;
+  hermiteGaussAmplitude(...args: Arg[]): Complex;
+  hermiteGaussIntensity(...args: Arg[]): number;
+  laguerreGaussAmplitude(...args: Arg[]): Complex;
+  laguerreGaussIntensity(...args: Arg[]): number;
+  ellipticalGaussAmplitude(...args: Arg[]): Complex;
 }
 
 /** One precision: the members of `Functions` and `call` by function name. */
