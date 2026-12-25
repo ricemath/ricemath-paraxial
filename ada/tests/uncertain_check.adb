@@ -114,22 +114,30 @@ procedure Uncertain_Check with SPARK_Mode => Off is
         (F, O : String; X : Number_Array; Got : in out U.Real_Array)
          return Boolean
       is
-         Mm : U.Measured_Array (1 .. X'Length);
-         procedure Put (G : U.Real_Array);
-         procedure Put (G : U.Real_Array) is
+         Tiny : constant Real := 1.0E-9;
+         function C (I : Positive) return CV.U.Measured
+         is (CV.U.Measured'(Real (X (I)), Tiny));
+         function B (I : Positive) return BE.U.Measured
+         is (BE.U.Measured'(Real (X (I)), Tiny));
+         procedure Put (G : CV.U.Real_Array);
+         procedure Put (G : CV.U.Real_Array) is
+         begin
+            for I in G'Range loop
+               Got (I) := G (I);
+            end loop;
+         end Put;
+         procedure Put (G : BE.U.Real_Array);
+         procedure Put (G : BE.U.Real_Array) is
          begin
             for I in G'Range loop
                Got (I) := G (I);
             end loop;
          end Put;
       begin
-         for I in Mm'Range loop
-            Mm (I) := (Real (X (I)), 1.0E-9);
-         end loop;
          if F = "cavity_waist" then
             declare
                R : constant CV.Waist_Outputs :=
-                 CV.Cavity_Waist (Mm (1), Mm (2), Mm (3), Mm (4));
+                 CV.Cavity_Waist (C (1), C (2), C (3), C (4));
             begin
                Put (if O = "radius" then R.Radius.Gradient
                     else R.Position.Gradient);
@@ -137,25 +145,23 @@ procedure Uncertain_Check with SPARK_Mode => Off is
          elsif F = "mirror_spot_radii" then
             declare
                R : constant CV.Spot_Outputs :=
-                 CV.Mirror_Spot_Radii (Mm (1), Mm (2), Mm (3), Mm (4));
+                 CV.Mirror_Spot_Radii (C (1), C (2), C (3), C (4));
             begin
                Put (if O = "spot_1" then R.Mirror_1.Gradient
                     else R.Mirror_2.Gradient);
             end;
          elsif F = "gouy_phase_one_pass" then
-            Put
-              (CV.Gouy_Phase_One_Pass (Mm (1), Mm (2), Mm (3)).Gradient);
+            Put (CV.Gouy_Phase_One_Pass (C (1), C (2), C (3)).Gradient);
          elsif F = "mode_matching_distances" then
             declare
                R : constant BE.Distance_Outputs :=
-                 BE.Mode_Matching_Distances
-                   (Mm (1), Mm (2), Mm (3), Mm (4), Mm (5));
+                 BE.Mode_Matching_Distances (B (1), B (2), B (3), B (4), B (5));
             begin
                Put (if O = "distance_in" then R.Distance_In.Gradient
                     else R.Distance_Out.Gradient);
             end;
          elsif F = "mode_overlap" then
-            Put (BE.Mode_Overlap (Mm (1), Mm (2), Mm (3), Mm (4)).Gradient);
+            Put (BE.Mode_Overlap (B (1), B (2), B (3), B (4)).Gradient);
          else
             return False;
          end if;
