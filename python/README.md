@@ -1530,7 +1530,7 @@ Not in this language: matrix_power, rayleigh_range_m2, divergence_half_angle_m2,
 
 #### `hermite_gauss_amplitude`
 
-**In plain words:** Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. Use it to add modes or to compare a mode with a measured beam.
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
 
 - **Call:** `rp.hermite_gauss_amplitude(l: int, m: int, x: float, y: float, z: float, waist_radius: float, wavelength: float, index: float) -> Complex`. The `_f32` form is `rp.hermite_gauss_amplitude_f32` with the same arguments.
 - **Inputs:**
@@ -1566,7 +1566,7 @@ Not in this language: matrix_power, rayleigh_range_m2, divergence_half_angle_m2,
 
 #### `hermite_gauss_intensity`
 
-**In plain words:** Gives the intensity of a Hermite-Gauss beam at one point. Use it to plot the pattern of a mode.
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
 
 - **Call:** `rp.hermite_gauss_intensity(l: int, m: int, x: float, y: float, z: float, waist_radius: float, wavelength: float, index: float) -> float`. The `_f32` form is `rp.hermite_gauss_intensity_f32` with the same arguments.
 - **Inputs:**
@@ -1601,7 +1601,7 @@ Not in this language: matrix_power, rayleigh_range_m2, divergence_half_angle_m2,
 
 #### `laguerre_gauss_amplitude`
 
-**In plain words:** Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. Use it for beams with a ring pattern or a twisting phase.
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
 
 - **Call:** `rp.laguerre_gauss_amplitude(p: int, l: int, r: float, phi: float, z: float, waist_radius: float, wavelength: float, index: float) -> Complex`. The `_f32` form is `rp.laguerre_gauss_amplitude_f32` with the same arguments.
 - **Inputs:**
@@ -1637,7 +1637,7 @@ Not in this language: matrix_power, rayleigh_range_m2, divergence_half_angle_m2,
 
 #### `laguerre_gauss_intensity`
 
-**In plain words:** Gives the intensity of a Laguerre-Gauss beam at one point. Use it to plot the rings of a mode.
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
 
 - **Call:** `rp.laguerre_gauss_intensity(p: int, l: int, r: float, phi: float, z: float, waist_radius: float, wavelength: float, index: float) -> float`. The `_f32` form is `rp.laguerre_gauss_intensity_f32` with the same arguments.
 - **Inputs:**
@@ -1672,7 +1672,7 @@ Not in this language: matrix_power, rayleigh_range_m2, divergence_half_angle_m2,
 
 #### `elliptical_gauss_amplitude`
 
-**In plain words:** Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. Use it when the two axes have different waists or waist positions.
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
 
 - **Call:** `rp.elliptical_gauss_amplitude(x: float, y: float, z: float, waist_x: float, waist_y: float, z0_x: float, z0_y: float, wavelength: float, index: float) -> Complex`. The `_f32` form is `rp.elliptical_gauss_amplitude_f32` with the same arguments.
 - **Inputs:**

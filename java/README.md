@@ -1033,7 +1033,7 @@ public static RayMatrixF32 systemMatrix(RayMatrixF32[] elements)
 
 ### `hermiteGaussAmplitude`
 
-**In plain words:** Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. Use it to add modes or to compare a mode with a measured beam.
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
 
 **Java:**
 
@@ -1050,7 +1050,7 @@ public static ComplexF32 hermiteGaussAmplitude(int l, int m, float x, float y, f
 
 ### `hermiteGaussIntensity`
 
-**In plain words:** Gives the intensity of a Hermite-Gauss beam at one point. Use it to plot the pattern of a mode.
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
 
 **Java:**
 
@@ -1067,7 +1067,7 @@ public static float hermiteGaussIntensity(int l, int m, float x, float y, float 
 
 ### `laguerreGaussAmplitude`
 
-**In plain words:** Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. Use it for beams with a ring pattern or a twisting phase.
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
 
 **Java:**
 
@@ -1084,7 +1084,7 @@ public static ComplexF32 laguerreGaussAmplitude(int p, int l, float r, float phi
 
 ### `laguerreGaussIntensity`
 
-**In plain words:** Gives the intensity of a Laguerre-Gauss beam at one point. Use it to plot the rings of a mode.
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
 
 **Java:**
 
@@ -1101,7 +1101,7 @@ public static float laguerreGaussIntensity(int p, int l, float r, float phi, flo
 
 ### `ellipticalGaussAmplitude`
 
-**In plain words:** Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. Use it when the two axes have different waists or waist positions.
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
 
 **Java:**
 

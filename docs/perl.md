@@ -1843,7 +1843,7 @@ Printed result:
 
 ### `hermite_gauss_amplitude`
 
-**In plain words:** Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. Use it to add modes or to compare a mode with a measured beam.
+**In plain words:** Tells you the complex light field of a Hermite-Gauss laser mode at one point. Use it to compute overlaps and profiles.
 
 **Call:** `hermite_gauss_amplitude($l, $m, $x, $y, $z, $waist_radius, $wavelength, $index)`. It is in `Math::RiceMath::Paraxial`. Single precision: `hermite_gauss_amplitude_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
 
@@ -1887,7 +1887,7 @@ im: 0
 
 ### `hermite_gauss_intensity`
 
-**In plain words:** Gives the intensity of a Hermite-Gauss beam at one point. Use it to plot the pattern of a mode.
+**In plain words:** Tells you how bright a Hermite-Gauss laser mode is at one point. Use it to plot a profile.
 
 **Call:** `hermite_gauss_intensity($l, $m, $x, $y, $z, $waist_radius, $wavelength, $index)`. It is in `Math::RiceMath::Paraxial`. Single precision: `hermite_gauss_intensity_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
 
@@ -1929,7 +1929,7 @@ Printed result:
 
 ### `laguerre_gauss_amplitude`
 
-**In plain words:** Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. Use it for beams with a ring pattern or a twisting phase.
+**In plain words:** Tells you the complex light field of a Laguerre-Gauss laser mode, a beam with rings and a twist, at one point.
 
 **Call:** `laguerre_gauss_amplitude($p, $l, $r, $phi, $z, $waist_radius, $wavelength, $index)`. It is in `Math::RiceMath::Paraxial`. Single precision: `laguerre_gauss_amplitude_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
 
@@ -1973,7 +1973,7 @@ im: 0
 
 ### `laguerre_gauss_intensity`
 
-**In plain words:** Gives the intensity of a Laguerre-Gauss beam at one point. Use it to plot the rings of a mode.
+**In plain words:** Tells you how bright a Laguerre-Gauss laser mode is at one point.
 
 **Call:** `laguerre_gauss_intensity($p, $l, $r, $phi, $z, $waist_radius, $wavelength, $index)`. It is in `Math::RiceMath::Paraxial`. Single precision: `laguerre_gauss_intensity_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
 
@@ -2015,7 +2015,7 @@ Printed result:
 
 ### `elliptical_gauss_amplitude`
 
-**In plain words:** Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. Use it when the two axes have different waists or waist positions.
+**In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
 
 **Call:** `elliptical_gauss_amplitude($x, $y, $z, $waist_x, $waist_y, $z0_x, $z0_y, $wavelength, $index)`. It is in `Math::RiceMath::Paraxial`. Single precision: `elliptical_gauss_amplitude_f32` with the same arguments. It converts the inputs to binary32 and returns the result as a Perl number.
 
