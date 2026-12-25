@@ -585,7 +585,9 @@ RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" RICEMAT
 step "COBOL: generated files match the C header; cobol/check.sh (cobc is required)"
 require_tool cobc
 python3 -I cobol/tools/gen_dispatch.py >/dev/null
+python3 -I cobol/tools/gen_uncertain.py >/dev/null
 git diff --exit-code --quiet -- cobol/copybooks cobol/tests/replay_dispatch.cob cobol/tests/smoke.tsv \
+  cobol/tests/uncertain_dispatch.cob cobol/tests/uncertain_functions.tsv cobol/tests/uncertain_inputs.tsv docs/uncertainty-scope.md \
   || fail "cobol/tools/gen_dispatch.py output differs from the committed files"
 bash cobol/check.sh
 

@@ -6,7 +6,7 @@ Not in this language: rayleigh_range_u, rayleigh_range_propagate, beam_radius_u,
 
 Fortran: `rayleigh_range`, `beam_radius`, `wavefront_curvature` and `gouy_phase` accept `measured` values under the same generic name (module `ricemath_paraxial_uncertain`, see `fortran/README.md`). The other functions are not yet done in Fortran.
 
-COBOL: not in scope for now. `cobol/` has only `check.sh`; there is no copybook or program to extend. The `-U` entries need the COBOL binding first.
+COBOL: the `_propagate` form of the first half of the functions has a `-U` entry (copybook `RMPU<NAME>` and a call of the C function; see `cobol/README.md`). COBOL cannot pass a struct by value, so the `_u` form is not called. The rest is listed in the section "COBOL -U forms: functions still missing".
 
 Plain calls keep their existing signatures and result bits. This page describes which functions can accept uncertain real inputs in a future release.
 
@@ -402,3 +402,11 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 
 <!-- user-page -->
+
+## COBOL -U forms: functions still missing
+
+The C header `capi/include/ricemath_paraxial_uncertain.h` has a `_u` and a `_propagate` form for 47 functions (the `_f32` form is counted with its f64 form). `cobol/` had none of them. The list of the missing functions, sorted by name, is split in two: the first half (rounded up) is done (task COBOL-1: 24 functions), the rest is for the next task (COBOL-2).
+
+First half, done in `cobol/copybooks/RMPU*.cpy` (24): `abbe_number`, `achromat_powers`, `axial_colour`, `beam_radius`, `best_form_shape`, `cardinal_points`, `cavity_waist`, `compose`, `curved_interface`, `curved_mirror`, `determinant`, `divergence_half_angle`, `divergence_half_angle_m2`, `g_parameter`, `gouy_phase`, `gouy_phase_hermite_gauss`, `gouy_phase_laguerre_gauss`, `gouy_phase_one_pass`, `grin_medium`, `matrix_from_cardinal`, `matrix_power`, `mirror_spot_radii`, `mode_matching_distances`, `mode_overlap`.
+
+Second half, still missing (23): `partial_dispersion`, `propagation`, `rayleigh_range`, `rayleigh_range_m2`, `real_refract`, `real_transfer`, `round_trip_gouy`, `round_trip_q`, `round_trip_stability`, `secondary_spectrum`, `stop_shift_seidel`, `surface_seidel`, `system_image`, `thick_lens_focal_length`, `thick_lens_matrix`, `thin_lens`, `thin_lens_image`, `thin_lens_seidel`, `trace_ray`, `transform_q`, `waist_after_system`, `waist_from_beam`, `wavefront_curvature`.
