@@ -225,7 +225,7 @@ function readText(memory, address) {
 
 /**
  * @param {ShapeKind} kind
- * @param {number[]} values
+ * @param {ReadonlyArray<number | readonly number[] | null>} values
  */
 function shape(kind, values) {
   if (kind === 'S') return values[0];
@@ -365,7 +365,7 @@ function makeApi(exports, numbers, callName, measuredName) {
   }
 
   /** @type {{call: typeof call, callMeasured: typeof callMeasured, [member: string]: unknown}} */
-  const api = { call };
+  const api = /** @type {{call: typeof call, callMeasured: typeof callMeasured, [member: string]: unknown}} */ ({ call });
   // Not enumerable: the members that tools list with Object.keys stay the plain ones.
   Object.defineProperty(api, 'callMeasured', { value: callMeasured, enumerable: false });
   for (const [member, name, names, kind] of TABLE) {
