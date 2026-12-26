@@ -22,7 +22,10 @@ func TestSeidelUGradientsAndBits(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "surface_seidel", xs, seidelList(rs), func(v []float64) []float64 {
-		s, _ := SurfaceSeidel(v[0], v[1], v[2], Ray[float64]{v[3], v[4]}, Ray[float64]{v[5], v[6]})
+		s, callErr := SurfaceSeidel(v[0], v[1], v[2], Ray[float64]{v[3], v[4]}, Ray[float64]{v[5], v[6]})
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return plainSeidelList(s)
 	})
 	xt := []float64{0.8, 1.6, 0.3, -0.2, 0.7, 0.4}
@@ -31,7 +34,10 @@ func TestSeidelUGradientsAndBits(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "thin_lens_seidel", xt, seidelList(ts), func(v []float64) []float64 {
-		s, _ := ThinLensSeidel(v[0], v[1], v[2], v[3], v[4], v[5])
+		s, callErr := ThinLensSeidel(v[0], v[1], v[2], v[3], v[4], v[5])
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return plainSeidelList(s)
 	})
 	xh := []float64{0.3, -0.4, 0.5, 0.6, -0.7, 0.2}
@@ -40,7 +46,10 @@ func TestSeidelUGradientsAndBits(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "stop_shift_seidel", xh, seidelList(ss), func(v []float64) []float64 {
-		s, _ := StopShiftSeidel(SeidelSums[float64]{v[0], v[1], v[2], v[3], v[4]}, v[5])
+		s, callErr := StopShiftSeidel(SeidelSums[float64]{v[0], v[1], v[2], v[3], v[4]}, v[5])
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return plainSeidelList(s)
 	})
 	// U form with exact inputs has the plain bits.

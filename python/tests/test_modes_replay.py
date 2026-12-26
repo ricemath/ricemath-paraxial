@@ -55,7 +55,8 @@ def test_mode_error_and_f32() -> None:
     except rp.InvalidInputError:
         pass
     else:
-        raise AssertionError("a negative waist must raise")
+        msg = "a negative waist must raise"
+        raise AssertionError(msg)
     result = rp.laguerre_gauss_amplitude_f32(0, 0, 0.0, 0.0, 0.0, 0.001, 1e-6, 1.0)
     assert abs(result.re - 797.88) < 0.1
     assert result.im == 0.0
