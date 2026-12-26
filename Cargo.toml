@@ -17,6 +17,19 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/plain_api_unchanged.rs", "!/tests/data/plain_support.rs",
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/gate.rs",
+    # Tests of the repository itself (documents, lint, other languages) read files outside the package.
+    "!/tests/ada_uncertain_docs.rs",
+    "!/tests/benchmarks_doc.rs",
+    "!/tests/cobol_uncertain_docs.rs",
+    "!/tests/docs_approachable.rs",
+    "!/tests/fortran_uncertain_coverage.rs",
+    "!/tests/fortran_uncertain_docs.rs",
+    "!/tests/java_measured_docs.rs",
+    "!/tests/paraxial_c_abi.rs",
+    "!/tests/perl_uncertain_docs.rs",
+    "!/tests/uncertain_languages_final.rs",
+    "!/tests/uncertainty_guide.rs",
+    "!/tests/validation_report_coverage.rs",
 ]
 
 [lib]
