@@ -65,8 +65,14 @@ func closeTo(a, b float64) bool { return math.Abs(a-b) <= 1e-6*math.Max(math.Abs
 func TestPart2LensGradientsAndBits(t *testing.T) {
 	x := []float64{0.05, -0.04, 0.01, 1.5, 1.0}
 	plain := func(v []float64) []float64 {
-		m, _ := ThickLensMatrix(v[0], v[1], v[2], v[3], v[4])
-		f, _ := ThickLensFocalLength(v[0], v[1], v[2], v[3], v[4])
+		m, callErr := ThickLensMatrix(v[0], v[1], v[2], v[3], v[4])
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
+		f, callErr := ThickLensFocalLength(v[0], v[1], v[2], v[3], v[4])
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return []float64{m.A, m.B, m.C, m.D, f}
 	}
 	m, err := ThickLensMatrixPropagate(x, make([]float64, 5), nil)
@@ -111,7 +117,10 @@ func TestPart2ThinLensPoleAndImage(t *testing.T) {
 		t.Fatalf("pole: %v", err)
 	}
 	r, err := ThinLensU(Measured[float64]{0.1, 1e-3})
-	w, _ := ThinLens(0.1)
+	w, callErr := ThinLens(0.1)
+	if callErr != nil {
+		t.Fatal(callErr)
+	}
 	if err != nil || r.C.Value != w.C || math.Abs(r.C.Gradient[0]-100) > 1e-9 {
 		t.Fatalf("%v %v", r, err)
 	}
@@ -120,7 +129,10 @@ func TestPart2ThinLensPoleAndImage(t *testing.T) {
 		t.Fatalf("seam: %v", err)
 	}
 	im, err := ThinLensImageU(Measured[float64]{0.1, 1e-3}, Exact(0.3))
-	iw, _ := ThinLensImage(0.1, 0.3)
+	iw, callErr := ThinLensImage(0.1, 0.3)
+	if callErr != nil {
+		t.Fatal(callErr)
+	}
 	if err != nil || im.Distance.Value != iw.Distance || im.Magnification.Value != iw.Magnification || im.Distance.StdDev <= 0 {
 		t.Fatalf("%v %v", im, err)
 	}
@@ -128,7 +140,10 @@ func TestPart2ThinLensPoleAndImage(t *testing.T) {
 		t.Fatalf("pole: %v", err)
 	}
 	s, err := SecondarySpectrumU(Exact(0.1), Exact(0.01), Exact(60.0), Exact(0.02), Measured[float64]{30, 0.1})
-	sw, _ := SecondarySpectrum(0.1, 0.01, 60.0, 0.02, 30.0)
+	sw, callErr := SecondarySpectrum(0.1, 0.01, 60.0, 0.02, 30.0)
+	if callErr != nil {
+		t.Fatal(callErr)
+	}
 	if err != nil || s.Value != sw || s.StdDev <= 0 {
 		t.Fatalf("%v %v", s, err)
 	}
@@ -140,7 +155,10 @@ func TestPart2PropagationAndRays(t *testing.T) {
 		t.Fatalf("%v %v", p, err)
 	}
 	rt, err := RealTransferU(Measured[float64]{0.2, 0.01}, MeasuredRay[float64]{Exact(0.5), Measured[float64]{0.1, 0.02}})
-	w, _ := RealTransfer(0.2, Ray[float64]{Height: 0.5, Slope: 0.1})
+	w, callErr := RealTransfer(0.2, Ray[float64]{Height: 0.5, Slope: 0.1})
+	if callErr != nil {
+		t.Fatal(callErr)
+	}
 	if err != nil || rt.Height.Value != w.Height || rt.Slope.Value != w.Slope {
 		t.Fatalf("%v %v", rt, err)
 	}
@@ -161,12 +179,18 @@ func TestPart2PropagationAndRays(t *testing.T) {
 		t.Fatalf("variance %v against %v", tr.Height.StdDev*tr.Height.StdDev, v)
 	}
 	mp, err := MatrixPowerU(MeasuredMatrix[float64]{A: Measured[float64]{1, 0.01}, B: Exact(0.5), C: Exact(-0.2), D: Exact(1.1)}, 5)
-	mw, _ := MatrixPower(RayMatrix[float64]{A: 1, B: 0.5, C: -0.2, D: 1.1}, 5)
+	mw, callErr := MatrixPower(RayMatrix[float64]{A: 1, B: 0.5, C: -0.2, D: 1.1}, 5)
+	if callErr != nil {
+		t.Fatal(callErr)
+	}
 	if err != nil || mp.A.Value != mw.A || mp.D.Value != mw.D || mp.A.StdDev <= 0 {
 		t.Fatalf("%v %v", mp, err)
 	}
 	f32, err := ThinLensU(Exact(float32(0.1)))
-	w32, _ := ThinLens(float32(0.1))
+	w32, callErr := ThinLens(float32(0.1))
+	if callErr != nil {
+		t.Fatal(callErr)
+	}
 	if err != nil || f32.C.Value != w32.C {
 		t.Fatal("float32 bits")
 	}

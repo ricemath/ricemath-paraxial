@@ -29,7 +29,10 @@ func TestPart3GradientsAndBits(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "system_image", xi, []Result[float64]{si.Distance, si.Magnification}, func(v []float64) []float64 {
-		i, _ := SystemImage(matrixOf(v, 0), v[4])
+		i, callErr := SystemImage(matrixOf(v, 0), v[4])
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return []float64{i.Distance, i.Magnification}
 	})
 	xc := []float64{1.1, 0.2, -2, 0.9, 1.0, 1.33}
@@ -38,7 +41,10 @@ func TestPart3GradientsAndBits(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "cardinal_points", xc, []Result[float64]{cp.Power, cp.FrontFocalPoint, cp.BackFocalPoint, cp.FrontPrincipalPoint, cp.BackPrincipalPoint, cp.FrontNodalPoint, cp.BackNodalPoint}, func(v []float64) []float64 {
-		c, _ := NewCardinalPoints(matrixOf(v, 0), v[4], v[5])
+		c, callErr := NewCardinalPoints(matrixOf(v, 0), v[4], v[5])
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return []float64{c.Power, c.FrontFocalPoint, c.BackFocalPoint, c.FrontPrincipalPoint, c.BackPrincipalPoint, c.FrontNodalPoint, c.BackNodalPoint}
 	})
 	xm := []float64{2, 0.05, 0.03, 1.0, 1.5}
@@ -47,7 +53,10 @@ func TestPart3GradientsAndBits(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "matrix_from_cardinal", xm, []Result[float64]{mf.A, mf.B, mf.C, mf.D}, func(v []float64) []float64 {
-		m, _ := MatrixFromCardinal(v[0], v[1], v[2], v[3], v[4])
+		m, callErr := MatrixFromCardinal(v[0], v[1], v[2], v[3], v[4])
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return []float64{m.A, m.B, m.C, m.D}
 	})
 }

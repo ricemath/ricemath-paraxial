@@ -14,7 +14,10 @@ func TestPart4GradientsAndBits(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "transform_q", xq, []Result[float64]{tq.Re, tq.Im}, func(v []float64) []float64 {
-		q, _ := TransformQ(matrixOf(v, 0), NewComplex(v[4], v[5]))
+		q, callErr := TransformQ(matrixOf(v, 0), NewComplex(v[4], v[5]))
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return []float64{q.Re, q.Im}
 	})
 	xo := []float64{0.3, 0.8, -0.2, 1.1}
@@ -23,7 +26,10 @@ func TestPart4GradientsAndBits(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "mode_overlap", xo, []Result[float64]{mo}, func(v []float64) []float64 {
-		w, _ := ModeOverlap(NewComplex(v[0], v[1]), NewComplex(v[2], v[3]))
+		w, callErr := ModeOverlap(NewComplex(v[0], v[1]), NewComplex(v[2], v[3]))
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return []float64{w}
 	})
 	xr := []float64{0.6, 0.4, -0.8, 0.5}
@@ -32,7 +38,10 @@ func TestPart4GradientsAndBits(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "round_trip_q", xr, []Result[float64]{rq.Re, rq.Im}, func(v []float64) []float64 {
-		q, _ := RoundTripQ(matrixOf(v, 0))
+		q, callErr := RoundTripQ(matrixOf(v, 0))
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return []float64{q.Re, q.Im}
 	})
 	rg, err := RoundTripGouyPropagate(xr, zero(4), nil)
@@ -40,7 +49,10 @@ func TestPart4GradientsAndBits(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "round_trip_gouy", xr, []Result[float64]{rg}, func(v []float64) []float64 {
-		g, _ := RoundTripGouy(matrixOf(v, 0))
+		g, callErr := RoundTripGouy(matrixOf(v, 0))
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return []float64{g}
 	})
 	rs, err := RoundTripStabilityPropagate(xr, zero(4), nil)
@@ -48,7 +60,10 @@ func TestPart4GradientsAndBits(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "round_trip_stability", xr, []Result[float64]{rs}, func(v []float64) []float64 {
-		g, _ := RoundTripStability(matrixOf(v, 0))
+		g, callErr := RoundTripStability(matrixOf(v, 0))
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return []float64{g}
 	})
 }
@@ -105,7 +120,10 @@ func TestPart4CorrelatedSeamNearLimitAndErrors(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p, _ := ModeOverlapPropagate([]float64{0.3, 0.8, -0.2, 1.1}, make([]float64, 4), nil)
+	p, callErr := ModeOverlapPropagate([]float64{0.3, 0.8, -0.2, 1.1}, make([]float64, 4), nil)
+	if callErr != nil {
+		t.Fatal(callErr)
+	}
 	if math.Float64bits(u.Value) != math.Float64bits(p.Value) {
 		t.Fatal("U bits differ")
 	}
@@ -119,7 +137,10 @@ func TestPart4WaistAfterSystem(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "waist_after_system", x, []Result[float64]{w.Radius, w.Position}, func(v []float64) []float64 {
-		o, _ := WaistAfterSystem(matrixOf(v, 0), NewWaist(v[4], v[5]), v[6], v[7], v[8])
+		o, callErr := WaistAfterSystem(matrixOf(v, 0), NewWaist(v[4], v[5]), v[6], v[7], v[8])
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return []float64{o.Radius, o.Position}
 	})
 	// correlated: wavelength and waist radius linked.
@@ -162,7 +183,10 @@ func TestPart4RealRefract(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkOutputs(t, "real_refract", x, []Result[float64]{r.Height, r.Slope}, func(v []float64) []float64 {
-		o, _ := RealRefract(v[0], v[1], v[2], Ray[float64]{Height: v[3], Slope: v[4]})
+		o, callErr := RealRefract(v[0], v[1], v[2], Ray[float64]{Height: v[3], Slope: v[4]})
+		if callErr != nil {
+			t.Fatal(callErr)
+		}
 		return []float64{o.Height, o.Slope}
 	})
 	// correlated: both indices linked.

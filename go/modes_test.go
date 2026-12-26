@@ -78,31 +78,46 @@ func TestModesInvalidInput(t *testing.T) {
 }
 
 func ExampleHermiteGaussIntensity() {
-	i, _ := HermiteGaussIntensity(0, 0, 0.0, 0, 0, 1e-3, 1e-6, 1)
+	i, callErr := HermiteGaussIntensity(0, 0, 0.0, 0, 0, 1e-3, 1e-6, 1)
+	if callErr != nil {
+		panic(callErr)
+	}
 	fmt.Printf("%.6g\n", i)
 	// Output: 636620
 }
 
 func ExampleHermiteGaussAmplitude() {
-	a, _ := HermiteGaussAmplitude(1, 0, 0.0005, 0.0, 0.0, 1e-3, 1e-6, 1.0)
+	a, callErr := HermiteGaussAmplitude(1, 0, 0.0005, 0.0, 0.0, 1e-3, 1e-6, 1.0)
+	if callErr != nil {
+		panic(callErr)
+	}
 	fmt.Printf("%.6g %.6g\n", a.Re, a.Im)
 	// Output: 621.393 0
 }
 
 func ExampleLaguerreGaussAmplitude() {
-	b, _ := LaguerreGaussAmplitude(1, 2, 0.0005, 0.3, 0.2, 1e-3, 1e-6, 1.0)
+	b, callErr := LaguerreGaussAmplitude(1, 2, 0.0005, 0.3, 0.2, 1e-3, 1e-6, 1.0)
+	if callErr != nil {
+		panic(callErr)
+	}
 	fmt.Printf("%.6g %.6g\n", b.Re, b.Im)
 	// Output: 301.844 -92.7005
 }
 
 func ExampleLaguerreGaussIntensity() {
-	j, _ := LaguerreGaussIntensity(1, 2, 0.0005, 0.3, 0.2, 1e-3, 1e-6, 1.0)
+	j, callErr := LaguerreGaussIntensity(1, 2, 0.0005, 0.3, 0.2, 1e-3, 1e-6, 1.0)
+	if callErr != nil {
+		panic(callErr)
+	}
 	fmt.Printf("%.6g\n", j)
 	// Output: 99703.3
 }
 
 func ExampleEllipticalGaussAmplitude() {
-	c, _ := EllipticalGaussAmplitude(0.0005, 0.0, 0.2, 1e-3, 2e-3, 0.0, 0.0, 1e-6, 1.0)
+	c, callErr := EllipticalGaussAmplitude(0.0005, 0.0, 0.2, 1e-3, 2e-3, 0.0, 0.0, 1e-6, 1.0)
+	if callErr != nil {
+		panic(callErr)
+	}
 	fmt.Printf("%.6g %.6g\n", c.Re, c.Im)
 	// Output: 439.237 10.4971
 }
