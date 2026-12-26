@@ -18,6 +18,10 @@ The plain call has the same signature, the same type, the same error messages an
 result bits as before. It is no slower. There is no new argument and nothing more to install.
 You do not need an uncertainty type to use the library.
 
+## The type is shared
+
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are the shared types of `ricemath-core`, the same in each ricemath library; `ricemath_paraxial::uncertain` exports them again at the same paths, with `Fraction` for `Measured::from_fraction`. A measured value made with `ricemath-core` goes into a `_u` function with no conversion.
+
 ## The same call with an uncertainty
 
 To change a plain call, give one measured number (value and `std_dev`) for each input, in the

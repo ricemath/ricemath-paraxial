@@ -2871,11 +2871,13 @@ The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/
 - The books and the paper that name these relations are A. E. Siegman, *Lasers*; H. Kogelnik and T. Li, *Laser beams and resonators*; M. Born and E. Wolf, *Principles of Optics*; and W. T. Welford, *Aberrations of Optical Systems*. No source text was read for the formulas. The authors give them as references for the user.
 - mpmath and numpy give reference values for the tests only. Neither is a dependency of the crate. The only dependency is `libm`.
 
-<!-- bibliography-counts --> Sources: 91 of 160 public functions have a complete source entry; see [the bibliography](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/bibliography.md).
+<!-- bibliography-counts --> Sources: 87 of 156 public functions have a complete source entry; see [the bibliography](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/bibliography.md).
 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-paraxial/blob/main/PROVENANCE.md) gives the details and the citation table with its "Read" column. The [NOTICE](https://github.com/ricemath/ricemath-paraxial/blob/main/NOTICE) file lists the third-party notices.
 
 ## Numbers with an uncertainty (optional)
+
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are the shared types of `ricemath-core`, the same in each ricemath library; `ricemath_paraxial::uncertain` exports them again at the same paths, with `Fraction` for `Measured::from_fraction`.
 
 If your inputs are measured, the same call can take a value and a standard deviation for each input. The value of the result has the same bits as the plain result.
 

@@ -1,0 +1,3 @@
+- Plan: replace std f64 hypot in src/gaussian_u2.rs gouy_gradient with libm::hypot; scan src/ for other inexact std float calls; add gate check; add CHANGELOG line; resolve CHANGELOG.md conflict.
+- Will add a failing test first where feasible.
+- Conflict in CHANGELOG resolved (both entries kept). src/ already uses libm; gate step present. Next: run focused tests.

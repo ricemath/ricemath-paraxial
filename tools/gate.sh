@@ -45,6 +45,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 
 step() { printf '\n== %s\n' "$*"; }
 
+step "vendored ricemath-core copy matches its SNAPSHOT (standard-library check)"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
