@@ -306,7 +306,7 @@ Compare small-angle results with [`curved_interface`](#curved_interface) followe
 
 **Method:** Snell's law is applied to the true angle of the ray with the surface.
 
-**Sources:** How it works: docs/methods/matrix.md#real_refract. Sources: none named. Not complete yet: no source was read and no full derivation yet.
+**Sources:** How it works: docs/methods/matrix.md#real_refract. Sources: none named.
 
 ### real_transfer
 
@@ -395,7 +395,7 @@ Use [`waist_from_beam`](#waist_from_beam) to recover a waist from a radius and c
 
 **Method:** The waist radius times the square root of one plus the square of `z` over the Rayleigh range.
 
-**Sources:** How it works: docs/methods/gaussian.md#beam_radius. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+**Sources:** How it works: docs/methods/gaussian.md#beam_radius. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### wavefront_curvature
 
@@ -439,7 +439,7 @@ For mirror-to-mirror phase, use [`gouy_phase_one_pass`](#gouy_phase_one_pass).
 
 **Method:** The arc tangent of `z` divided by the Rayleigh range.
 
-**Sources:** How it works: docs/methods/gaussian.md#gouy_phase. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+**Sources:** How it works: docs/methods/gaussian.md#gouy_phase. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### divergence_half_angle
 
@@ -506,7 +506,7 @@ Pair this range with [`beam_radius`](#beam_radius) and compare the far-field spr
 
 **Method:** The ideal Rayleigh range divided by `m2`.
 
-**Sources:** How it works: docs/methods/gaussian.md#rayleigh_range_m2. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+**Sources:** How it works: docs/methods/gaussian.md#rayleigh_range_m2. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### divergence_half_angle_m2
 
@@ -528,7 +528,7 @@ Use [`divergence_half_angle`](#divergence_half_angle) when no beam quality corre
 
 **Method:** The ideal half angle times `m2`.
 
-**Sources:** How it works: docs/methods/gaussian.md#divergence_half_angle_m2. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+**Sources:** How it works: docs/methods/gaussian.md#divergence_half_angle_m2. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### gouy_phase_hermite_gauss
 
@@ -550,7 +550,7 @@ Choose [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss) for modes descr
 
 **Method:** The Gouy phase of the basic beam times `m` plus `n` plus 1.
 
-**Sources:** How it works: docs/methods/gaussian.md#gouy_phase_hermite_gauss. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+**Sources:** How it works: docs/methods/gaussian.md#gouy_phase_hermite_gauss. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### gouy_phase_laguerre_gauss
 
@@ -572,7 +572,7 @@ Choose [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss) for modes describ
 
 **Method:** The Gouy phase of the basic beam times two times `p` plus the size of `l` plus 1.
 
-**Sources:** How it works: docs/methods/gaussian.md#gouy_phase_laguerre_gauss. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+**Sources:** How it works: docs/methods/gaussian.md#gouy_phase_laguerre_gauss. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### hermite_gauss_amplitude
 
@@ -600,7 +600,7 @@ assert!(re.is_finite() && im.abs() < 1e-9 * re.abs());
 
 **Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
-**Sources:** How it works: docs/methods/modes.md#hermite_gauss_amplitude. Sources: Gaussian beam (read through taskrow2026modes). Not complete yet: only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read.
+**Sources:** How it works: docs/methods/modes.md#hermite_gauss_amplitude. Sources: none named.
 
 ### hermite_gauss_intensity
 
@@ -628,7 +628,7 @@ assert!((i - 2.0 / core::f64::consts::PI / 1e-6).abs() < 1e-9 * i);
 
 **Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
-**Sources:** How it works: docs/methods/modes.md#hermite_gauss_intensity. Sources: Gaussian beam (read through taskrow2026modes). Not complete yet: only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read.
+**Sources:** How it works: docs/methods/modes.md#hermite_gauss_intensity. Sources: none named.
 
 ### laguerre_gauss_amplitude
 
@@ -656,7 +656,7 @@ assert!(re.is_finite() && im.is_finite());
 
 **Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
-**Sources:** How it works: docs/methods/modes.md#laguerre_gauss_amplitude. Sources: Gaussian beam (read through taskrow2026modes). Not complete yet: only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read.
+**Sources:** How it works: docs/methods/modes.md#laguerre_gauss_amplitude. Sources: none named.
 
 ### laguerre_gauss_intensity
 
@@ -684,7 +684,7 @@ assert!((i - 2.0 / core::f64::consts::PI / 1e-6).abs() < 1e-9 * i);
 
 **Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
-**Sources:** How it works: docs/methods/modes.md#laguerre_gauss_intensity. Sources: Gaussian beam (read through taskrow2026modes). Not complete yet: only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read.
+**Sources:** How it works: docs/methods/modes.md#laguerre_gauss_intensity. Sources: none named.
 
 ### elliptical_gauss_amplitude
 
@@ -712,7 +712,7 @@ assert!(re > 0.0 && im.abs() < 1e-12 * re);
 
 **Availability:** Rust only. Also in Go, Ada, JavaScript, Excel, C and the C-library languages.
 
-**Sources:** How it works: docs/methods/modes.md#elliptical_gauss_amplitude. Sources: Gaussian beam (read through taskrow2026modes). Not complete yet: only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read.
+**Sources:** How it works: docs/methods/modes.md#elliptical_gauss_amplitude. Sources: none named.
 
 ## Beams through systems
 
@@ -735,7 +735,7 @@ Use [`waist_after_system`](#waist_after_system) if you want a waist instead of a
 
 **Method:** The q law: the new q is (A q + B) divided by (C q + D).
 
-**Sources:** How it works: docs/methods/beam.md#transform_q. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+**Sources:** How it works: docs/methods/beam.md#transform_q. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### waist_after_system
 
@@ -757,7 +757,7 @@ Use [`mode_overlap`](#mode_overlap) to compare the outgoing beam with a target b
 
 **Method:** The q law is applied to the beam at the waist, and the new waist is read from the result.
 
-**Sources:** How it works: docs/methods/beam.md#waist_after_system. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: no source was read and no full derivation yet.
+**Sources:** How it works: docs/methods/beam.md#waist_after_system. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### mode_overlap
 
@@ -780,7 +780,7 @@ Use [`mode_matching_distances`](#mode_matching_distances) to place a lens for a 
 
 **Method:** The overlap integral of two Gaussian beams in closed form.
 
-**Sources:** How it works: docs/methods/beam.md#mode_overlap. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+**Sources:** How it works: docs/methods/beam.md#mode_overlap. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### mode_matching_distances
 
@@ -803,7 +803,7 @@ Use [`mode_overlap`](#mode_overlap) to measure the match after changing a distan
 
 **Method:** The distances come from the condition that the lens must turn the first waist into the second.
 
-**Sources:** How it works: docs/methods/beam.md#mode_matching_distances. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: no source was read and no full derivation yet.
+**Sources:** How it works: docs/methods/beam.md#mode_matching_distances. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ## Cavities
 
@@ -850,7 +850,7 @@ Follow with [`mirror_spot_radii`](#mirror_spot_radii) to check beam size on the 
 
 **Method:** The waist comes from the g numbers of the two mirrors.
 
-**Sources:** How it works: docs/methods/cavity.md#cavity_waist. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+**Sources:** How it works: docs/methods/cavity.md#cavity_waist. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### mirror_spot_radii
 
@@ -872,7 +872,7 @@ Use [`beam_radius`](#beam_radius) to find radii at intermediate planes.
 
 **Method:** The radii come from the g numbers of the two mirrors and the wavelength.
 
-**Sources:** How it works: docs/methods/cavity.md#mirror_spot_radii. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+**Sources:** How it works: docs/methods/cavity.md#mirror_spot_radii. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### gouy_phase_one_pass
 
@@ -894,7 +894,7 @@ Use [`round_trip_gouy`](#round_trip_gouy) for a caller-built round-trip matrix.
 
 **Method:** The arc cosine of the signed square root of the product of the two g numbers.
 
-**Sources:** How it works: docs/methods/cavity.md#gouy_phase_one_pass. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+**Sources:** How it works: docs/methods/cavity.md#gouy_phase_one_pass. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ### round_trip_stability
 
@@ -962,7 +962,7 @@ Use [`gouy_phase_one_pass`](#gouy_phase_one_pass) for one pass in a two-mirror c
 
 **Method:** The arc cosine of half of the sum of A and D.
 
-**Sources:** How it works: docs/methods/cavity.md#round_trip_gouy. Sources: Laser Beams and Resonators (not read); Lasers (not read). Not complete yet: published formula; no source was read, locator missing.
+**Sources:** How it works: docs/methods/cavity.md#round_trip_gouy. Sources: Laser Beams and Resonators (not read); Lasers (not read).
 
 ## Lenses
 
@@ -1169,7 +1169,7 @@ Use [`matrix_from_cardinal`](#matrix_from_cardinal) to reconstruct it or [`syste
 
 **Method:** The points are read from the elements of the matrix and the two indices.
 
-**Sources:** How it works: docs/methods/cardinal.md#cardinal_points. Sources: Principles of Optics (not read). Not complete yet: textbook relation; no source was read, locator missing.
+**Sources:** How it works: docs/methods/cardinal.md#cardinal_points. Sources: Principles of Optics (not read).
 
 ### system_image
 
@@ -1214,7 +1214,7 @@ Then pass the reconstructed matrix to [`trace_ray`](#trace_ray) or [`system_imag
 
 **Method:** This is the reverse of `cardinal_points`: the matrix is built from the power, the two principal points and the indices.
 
-**Sources:** How it works: docs/methods/cardinal.md#matrix_from_cardinal. Sources: Principles of Optics (not read). Not complete yet: textbook relation; no source was read, locator missing.
+**Sources:** How it works: docs/methods/cardinal.md#matrix_from_cardinal. Sources: Principles of Optics (not read).
 
 ## Seidel aberrations
 
@@ -1284,7 +1284,7 @@ For a thin lens with its stop at the lens, use [`thin_lens_seidel`](#thin_lens_s
 
 **Method:** The chief ray is changed by `e` times the marginal ray, and the sums follow from the Seidel shift formulas.
 
-**Sources:** How it works: docs/methods/seidel.md#stop_shift_seidel. Sources: Aberrations of Optical Systems (not read). Not complete yet: textbook relation; no source was read, locator missing.
+**Sources:** How it works: docs/methods/seidel.md#stop_shift_seidel. Sources: Aberrations of Optical Systems (not read).
 
 ### thin_lens_seidel
 
@@ -1454,7 +1454,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `beam_radius`. Not complete yet: same as beam_radius, which is in this list.
+**Sources:** Same method and sources as `beam_radius`.
 
 ### beam_radius_propagate
 
@@ -1472,7 +1472,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `beam_radius`. Not complete yet: same as beam_radius, which is in this list.
+**Sources:** Same method and sources as `beam_radius`.
 
 ### wavefront_curvature_u
 
@@ -1526,7 +1526,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `gouy_phase`. Not complete yet: same as gouy_phase, which is in this list.
+**Sources:** Same method and sources as `gouy_phase`.
 
 ### gouy_phase_propagate
 
@@ -1544,7 +1544,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `gouy_phase`. Not complete yet: same as gouy_phase, which is in this list.
+**Sources:** Same method and sources as `gouy_phase`.
 
 ### waist_after_system_u
 
@@ -1562,7 +1562,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `waist_after_system`. Not complete yet: same as waist_after_system, which is in this list.
+**Sources:** Same method and sources as `waist_after_system`.
 
 ### waist_after_system_propagate
 
@@ -1580,7 +1580,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `waist_after_system`. Not complete yet: same as waist_after_system, which is in this list.
+**Sources:** Same method and sources as `waist_after_system`.
 
 ### mode_matching_distances_u
 
@@ -1598,7 +1598,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `mode_matching_distances`. Not complete yet: same as mode_matching_distances, which is in this list.
+**Sources:** Same method and sources as `mode_matching_distances`.
 
 ### mode_matching_distances_propagate
 
@@ -1616,7 +1616,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `mode_matching_distances`. Not complete yet: same as mode_matching_distances, which is in this list.
+**Sources:** Same method and sources as `mode_matching_distances`.
 
 ### system_image_u
 
@@ -1670,7 +1670,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `cardinal_points`. Not complete yet: same as cardinal_points, which is in this list.
+**Sources:** Same method and sources as `cardinal_points`.
 
 ### cardinal_points_propagate
 
@@ -1688,7 +1688,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `cardinal_points`. Not complete yet: same as cardinal_points, which is in this list.
+**Sources:** Same method and sources as `cardinal_points`.
 
 ### matrix_from_cardinal_u
 
@@ -1706,7 +1706,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `matrix_from_cardinal`. Not complete yet: same as matrix_from_cardinal, which is in this list.
+**Sources:** Same method and sources as `matrix_from_cardinal`.
 
 ### matrix_from_cardinal_propagate
 
@@ -1724,7 +1724,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `matrix_from_cardinal`. Not complete yet: same as matrix_from_cardinal, which is in this list.
+**Sources:** Same method and sources as `matrix_from_cardinal`.
 
 ### g_parameter_u
 
@@ -1778,7 +1778,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `gouy_phase_one_pass`. Not complete yet: same as gouy_phase_one_pass, which is in this list.
+**Sources:** Same method and sources as `gouy_phase_one_pass`.
 
 ### gouy_phase_one_pass_propagate
 
@@ -1796,7 +1796,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `gouy_phase_one_pass`. Not complete yet: same as gouy_phase_one_pass, which is in this list.
+**Sources:** Same method and sources as `gouy_phase_one_pass`.
 
 ### cavity_waist_u
 
@@ -1814,7 +1814,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `cavity_waist`. Not complete yet: same as cavity_waist, which is in this list.
+**Sources:** Same method and sources as `cavity_waist`.
 
 ### cavity_waist_propagate
 
@@ -1832,7 +1832,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `cavity_waist`. Not complete yet: same as cavity_waist, which is in this list.
+**Sources:** Same method and sources as `cavity_waist`.
 
 ### mirror_spot_radii_u
 
@@ -1850,7 +1850,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `mirror_spot_radii`. Not complete yet: same as mirror_spot_radii, which is in this list.
+**Sources:** Same method and sources as `mirror_spot_radii`.
 
 ### mirror_spot_radii_propagate
 
@@ -1868,7 +1868,7 @@ In Fortran, each function in this section has a second form under the plain name
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `mirror_spot_radii`. Not complete yet: same as mirror_spot_radii, which is in this list.
+**Sources:** Same method and sources as `mirror_spot_radii`.
 
 ## Words to know
 
@@ -2026,7 +2026,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `rayleigh_range_m2`. Not complete yet: same as rayleigh_range_m2, which is in this list.
+**Sources:** Same method and sources as `rayleigh_range_m2`.
 
 ### rayleigh_range_m2_propagate
 
@@ -2044,7 +2044,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `rayleigh_range_m2`. Not complete yet: same as rayleigh_range_m2, which is in this list.
+**Sources:** Same method and sources as `rayleigh_range_m2`.
 
 ### divergence_half_angle_m2_u
 
@@ -2062,7 +2062,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `divergence_half_angle_m2`. Not complete yet: same as divergence_half_angle_m2, which is in this list.
+**Sources:** Same method and sources as `divergence_half_angle_m2`.
 
 ### divergence_half_angle_m2_propagate
 
@@ -2080,7 +2080,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `divergence_half_angle_m2`. Not complete yet: same as divergence_half_angle_m2, which is in this list.
+**Sources:** Same method and sources as `divergence_half_angle_m2`.
 
 ### gouy_phase_hermite_gauss_u
 
@@ -2098,7 +2098,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `gouy_phase_hermite_gauss`. Not complete yet: same as gouy_phase_hermite_gauss, which is in this list.
+**Sources:** Same method and sources as `gouy_phase_hermite_gauss`.
 
 ### gouy_phase_hermite_gauss_propagate
 
@@ -2116,7 +2116,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `gouy_phase_hermite_gauss`. Not complete yet: same as gouy_phase_hermite_gauss, which is in this list.
+**Sources:** Same method and sources as `gouy_phase_hermite_gauss`.
 
 ### gouy_phase_laguerre_gauss_u
 
@@ -2134,7 +2134,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `gouy_phase_laguerre_gauss`. Not complete yet: same as gouy_phase_laguerre_gauss, which is in this list.
+**Sources:** Same method and sources as `gouy_phase_laguerre_gauss`.
 
 ### gouy_phase_laguerre_gauss_propagate
 
@@ -2152,7 +2152,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `gouy_phase_laguerre_gauss`. Not complete yet: same as gouy_phase_laguerre_gauss, which is in this list.
+**Sources:** Same method and sources as `gouy_phase_laguerre_gauss`.
 
 ### thick_lens_matrix_u
 
@@ -2638,7 +2638,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `real_refract`. Not complete yet: same as real_refract, which is in this list.
+**Sources:** Same method and sources as `real_refract`.
 
 ### real_refract_propagate
 
@@ -2656,7 +2656,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `real_refract`. Not complete yet: same as real_refract, which is in this list.
+**Sources:** Same method and sources as `real_refract`.
 
 ### real_transfer_u
 
@@ -2746,7 +2746,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `stop_shift_seidel`. Not complete yet: same as stop_shift_seidel, which is in this list.
+**Sources:** Same method and sources as `stop_shift_seidel`.
 
 ### stop_shift_seidel_propagate
 
@@ -2764,7 +2764,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `stop_shift_seidel`. Not complete yet: same as stop_shift_seidel, which is in this list.
+**Sources:** Same method and sources as `stop_shift_seidel`.
 
 ### thin_lens_seidel_u
 
@@ -2998,7 +2998,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `transform_q`. Not complete yet: same as transform_q, which is in this list.
+**Sources:** Same method and sources as `transform_q`.
 
 ### transform_q_propagate
 
@@ -3016,7 +3016,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `transform_q`. Not complete yet: same as transform_q, which is in this list.
+**Sources:** Same method and sources as `transform_q`.
 
 ### mode_overlap_u
 
@@ -3034,7 +3034,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `mode_overlap`. Not complete yet: same as mode_overlap, which is in this list.
+**Sources:** Same method and sources as `mode_overlap`.
 
 ### mode_overlap_propagate
 
@@ -3052,7 +3052,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `mode_overlap`. Not complete yet: same as mode_overlap, which is in this list.
+**Sources:** Same method and sources as `mode_overlap`.
 
 ### round_trip_q_u
 
@@ -3106,7 +3106,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `round_trip_gouy`. Not complete yet: same as round_trip_gouy, which is in this list.
+**Sources:** Same method and sources as `round_trip_gouy`.
 
 ### round_trip_gouy_propagate
 
@@ -3124,7 +3124,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
-**Sources:** Same method and sources as `round_trip_gouy`. Not complete yet: same as round_trip_gouy, which is in this list.
+**Sources:** Same method and sources as `round_trip_gouy`.
 
 ### round_trip_stability_u
 

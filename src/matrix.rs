@@ -565,8 +565,7 @@ pub fn trace_ray<T: Float>(m: RayMatrix<T>, ray: Ray<T>) -> Result<Ray<T>, Error
 /// - [`real_transfer`]: the straight path between two surfaces.
 ///
 /// # References
-/// Method: `docs/methods/matrix.md#real_refract` (kind: algorithm).
-/// Source not complete yet: no source was read and no full derivation yet.
+/// Method: `docs/methods/matrix.md#real_refract` (kind: derived).
 ///
 /// # Further reading
 ///

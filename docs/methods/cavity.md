@@ -25,8 +25,16 @@ position `L / 2`.
 Steps: check `L` and `lambda0` finite and `> 0`, curvatures finite; stability test above; each result
 checked to be finite.
 
-Source: published (Kogelnik and Li; Siegman); nobody read the source. The function stays in the gap
-list.
+**Derivation.** Mirrors of radii `R1`, `R2` at the distance `L`, `g_i = 1 - L / R_i`. The mode repeats
+itself when its wavefront radius equals the mirror radius at each mirror. With the waist at `t1` from
+mirror 1 and `t2 = L - t1` from mirror 2, `R(z) = z + zR^2 / z` from `beam_radius` gives
+`t_i + zR^2 / t_i = R_i`. With `D = g1 + g2 - 2 g1 g2` (the code's `den = u1 + u2 - 2 u1 u2`, the same
+number with `u_i = 1 - g_i`) the solution is `t1 = L g2 (1 - g1) / D` (the code's `L g2 u1 / den`) and
+`zR^2 = L^2 g1 g2 (1 - g1 g2) / D^2`. Check: `t1^2 + zR^2 = L^2 g2 (g2 (1 - 2 g1) + g1) / D^2 = L^2 g2 / D
+= t1 L / (1 - g1) = t1 R1`, which is the equation of mirror 1. Then `w0^2 = lambda0 zR / pi`, so
+`w0 = sqrt((lambda0 L / pi) sqrt(p q) / |den|)` with `p = g1 g2` and `q = 1 - p`. Confocal
+`g1 = g2 = 0`: `t1 = L / 2`, `zR = L / 2` (`R_i = L`), `w0^2 = lambda0 L / (2 pi)`. Test:
+`cavity_mode_repeats_at_the_mirrors` in `tests/citation_values.rs`.
 
 ## mirror_spot_radii
 
@@ -35,8 +43,11 @@ Calculates the beam radii on mirror 1 and mirror 2: `w1^2 = (lambda0 L / pi) sqr
 
 Steps: the same checks and stability test as `cavity_waist`; each result checked to be finite.
 
-Source: published (Kogelnik and Li; Siegman); nobody read the source. The function stays in the gap
-list.
+**Derivation.** Take `t1`, `zR` and `w0^2 = lambda0 zR / pi` from `cavity_waist`. On mirror 1,
+`w1^2 = w0^2 (1 + t1^2 / zR^2) = lambda0 (zR^2 + t1^2) / (pi zR)`. With `zR^2 + t1^2 = t1 R1 =
+L^2 g2 / D` and `zR = L sqrt(g1 g2 (1 - g1 g2)) / |D|` this is
+`w1^2 = (lambda0 L / pi) sqrt(g2 / (g1 (1 - g1 g2)))`. Mirror 2 follows by the exchange of 1 and 2.
+Confocal: `w1^2 = w2^2 = lambda0 L / pi`. Test: `cavity_mode_repeats_at_the_mirrors`.
 
 ## gouy_phase_one_pass
 
@@ -45,7 +56,13 @@ when `g1 < 0` and `s = +1` otherwise.
 
 Steps: the same checks and stability test; the result must be finite.
 
-Source: published (Kogelnik and Li); nobody read the source. The function stays in the gap list.
+**Derivation.** The Gouy phase of one pass is the difference of `psi = atan(z / zR)` (see `gouy_phase`)
+at the two mirrors: `psi = atan(t1 / zR) + atan(t2 / zR)`. By the addition rule
+`tan psi = L zR / (zR^2 - t1 t2)`. With the results of `cavity_waist`,
+`zR^2 - t1 t2 = L^2 g1 g2 / D`, so `tan psi = (D / |D|) sqrt((1 - g1 g2) / (g1 g2))`. `D` has the sign
+of `g1` (`g1` and `g2` have the same sign in a stable cavity). With `p = g1 g2` and `s = sign(g1)`:
+`psi = atan2(sqrt(1 - p), s sqrt(p))`, the code's formula (the root of `q = 1 - p` over `s sqrt(p)`).
+Test: `cavity_mode_repeats_at_the_mirrors`.
 
 ## round_trip_stability
 
@@ -79,5 +96,12 @@ Calculates the round-trip Gouy phase `theta` in `(0, 2 pi)` with `cos theta = t`
 Steps: `t` as above; `phase = atan2(sqrt((1 - t)(1 + t)), t)`; the result is `phase` when `B > 0` and
 `2 pi - phase` otherwise.
 
-Source: that `theta` is the Gouy phase of the round trip is published (Siegman; Kogelnik and Li);
-nobody read the source. The function stays in the gap list.
+**Derivation.** The round-trip matrix has `A D - B C = 1` and the half trace `t`. Its eigenvalues
+`lambda` solve `lambda^2 - 2 t lambda + 1 = 0`; for `|t| < 1` they are `exp(+-i theta)` with
+`2 cos theta = 2 t` (checked by `round_trip_stability`). The matrix is a rotation by `theta` in the
+normalised phase space: `M = cos(theta) I + sin(theta) J` with `J` of determinant 1 and trace 0, and
+`B = beta sin(theta)` with `beta > 0` (the root with `Im q > 0` of `round_trip_q`). The sign of `B`
+therefore gives the sign of `sin(theta)` and selects `theta` in `(0, 2 pi)`. With
+`phase = atan2(sqrt((1 - t)(1 + t)), t)` in `(0, pi)`, `theta = phase` for `B > 0` and `2 pi - phase`
+otherwise. Test: `round_trip_gouy_of_a_rotation_matrix` in `tests/citation_values.rs`.
+

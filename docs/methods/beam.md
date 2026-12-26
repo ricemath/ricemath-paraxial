@@ -16,8 +16,14 @@ denominator `(C q.re + D, C q.im)`. If both parts of the denominator are exactly
 of the parts exchanged. A result that is not finite gives `NoValue`. A finite result with `im <= 0` is
 not rejected here.
 
-Source: the q law is the published ABCD law of Kogelnik and Li. Nobody read that source, so the
-locator is "missing" and the function stays in the gap list. This repository does not derive it.
+**Derivation.** A ray matrix maps `(y, t)` to `(A y + B t, C y + D t)`. A spherical wave of radius
+`R = y / t` therefore has `R' = (A R + B) / (C R + D)`. For the complex `q` the two elementary steps
+give the same law. Free space of length `d`: `q' = q + d` (from `q' = 1` in `beam_radius`). A thin lens or
+curved surface multiplies the field by a phase quadratic in `r`: `1 / q' = 1 / q - 1 / f`. Both are
+linear fractional maps of `q`, with the matrices `[[1, d], [0, 1]]` and `[[1, 0], [-1 / f, 1]]`. The
+composition of linear fractional maps is the product of the matrices, and every ray matrix of the
+crate is such a product, so `q' = (A q + B) / (C q + D)`. The code evaluates this with Smith's division
+(see the steps). Test: `q_law_of_elementary_steps_and_waist_after_system` in `tests/citation_values.rs`.
 
 ## waist_after_system
 
@@ -29,8 +35,12 @@ that the waist position is finite. Input parameter `q1 = -position + i zR1` with
 `Im q2 <= 0` the result is `NoValue`. Output radius `w0' = sqrt(lambda0 / (pi n_out)) sqrt(Im q2)`,
 output position `-Re q2`. A part that is not finite gives `NoValue`.
 
-Source: the relation `w0^2 = lambda0 Im q / (pi n)` and the q law are published (Kogelnik and Li,
-Siegman); nobody read them. The function stays in the gap list.
+**Derivation.** The law `q' = (A q + B) / (C q + D)` is derived in `transform_q`; it gives the
+parameter `q2` just behind the system from `q1 = -position + i zR1`. Behind the system the beam has
+`q2(z) = q2 + z`. The waist is where the real part is 0: `z = -Re q2`, and there `zR' = Im q2`. The
+waist radius follows from `w0'^2 = lambda0 zR' / (pi n_out)` (the definition of `zR` in
+`rayleigh_range`), so `w0' = sqrt(lambda0 / (pi n_out)) sqrt(Im q2)`, as in the steps. `Im q2 <= 0` has
+no beam and is `NoValue`.
 
 ## mode_overlap
 
@@ -42,7 +52,17 @@ name). The difference of the real parts is taken; if it is not finite, all three
 first. All three are divided by the largest of `|difference|`, `Im q1`, `Im q2` (this avoids overflow).
 `norm = hypot(x, a + b)` and the result is `(2a / norm) (2b / norm)`, limited to at most 1.
 
-Source: the overlap formula is published; nobody read the source. The function stays in the gap list.
+**Derivation.** Write the fields at the common plane as `u_j = exp(-i k r^2 / (2 q_j))`. The integral
+over the plane is `integral exp(-a r^2) 2 pi r dr = pi / a` for `Re a > 0`. For `u1 conj(u2)` the
+exponent is `a = i k (1 / q1 - 1 / conj(q2)) / 2`, so the integral is
+`2 pi / (i k (1 / q1 - 1 / conj(q2))) = 2 pi q1 conj(q2) / (i k (conj(q2) - q1))`. For `|u_j|^2`
+the exponent is `a = -k Im(1 / q_j) = k Im q_j / |q_j|^2` (because `Im(1 / q_j) = -Im q_j / |q_j|^2`),
+so the integral is `pi |q_j|^2 / (k Im q_j)`.
+The coupling is `|first|^2 / (product of the two norms)`:
+`4 pi^2 |q1|^2 |q2|^2 / (k^2 |q1 - conj(q2)|^2) * k^2 Im q1 Im q2 / (pi^2 |q1|^2 |q2|^2)
+= 4 Im q1 Im q2 / |q1 - conj(q2)|^2`, and `|q1 - conj(q2)|^2 = (Re q1 - Re q2)^2 + (Im q1 + Im q2)^2`.
+The code evaluates this form with a scaling that avoids overflow. Test:
+`mode_matching_distances_make_the_second_waist` in `tests/citation_values.rs` (value and `eta = 1`).
 
 ## mode_matching_distances
 
@@ -54,4 +74,14 @@ Steps: check that all five arguments are finite and `> 0`. If `f < f0` the resul
 ("focal length is below the matching threshold"). The root is the product of three square roots. A
 result that is not finite gives `NoValue`.
 
-Source: the formulas are published; nobody read the source. The function stays in the gap list.
+**Derivation.** A lens `f` lies between the two waists, with `zR1 = pi n w_in^2 / lambda0` and
+`zR2 = pi n w_out^2 / lambda0`. By the lens law of `transform_q`, `q2 = f q1 / (f - q1)` with
+`q1 = d1 + i zR1` (the lens is `d1` after the first waist) and `q2 = -d2 + i zR2` (the second waist is
+`d2` after the lens). Then `Im q2 = zR2 = M zR1` with `M = f^2 / ((d1 - f)^2 + zR1^2)`, and
+`Re q2 = -d2` gives `d2 - f = M (d1 - f)`. With `M = w_out^2 / w_in^2` and
+`f0^2 = zR1 zR2 = (pi n w_in w_out / lambda0)^2` we get
+`(d1 - f)^2 = f^2 / M - zR1^2 = (w_in / w_out)^2 (f^2 - f0^2)`. Thus
+`d1 = f + (w_in / w_out) x` and `d2 = f + (w_out / w_in) x` with `x = sqrt(f^2 - f0^2)`, which needs
+`f >= f0`; the code's `x = sqrt((f - f0) f (1 + f0 / f))` is the same number. Test:
+`mode_matching_distances_make_the_second_waist` in `tests/citation_values.rs`.
+

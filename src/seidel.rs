@@ -278,8 +278,7 @@ pub fn system_seidel<T: Float>(
 /// [`surface_seidel`] and [`system_seidel`] compute the original sums.
 ///
 /// # References
-/// Method: `docs/methods/seidel.md#stop_shift_seidel` (kind: textbook).
-/// Source not complete yet: textbook relation; no source was read, locator missing.
+/// Method: `docs/methods/seidel.md#stop_shift_seidel` (kind: derived).
 /// - Welford, W. T. (1986). Aberrations of Optical Systems. Adam Hilger. Locator: missing; not
 ///   read.
 ///

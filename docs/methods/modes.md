@@ -7,9 +7,8 @@ the phase is the one of spec/modes.yaml. The orders `l`, `m`, `p` are at most `M
 all other numbers are finite. The work is done in `f64` with `libm` and the result is converted to `T`;
 a result that is not finite in `T` gives `NoValue`.
 
-The equations of the Hermite-Gauss and Laguerre-Gauss modes come from a web article that the task text
-gave (the spec says `read: via`). A web page is not an accepted source of the owner decision of
-2026-12-25 (licence CC BY-SA), so these functions stay in the gap list until a paper is read.
+Each function of this module has a derivation from the paraxial wave equation (see
+`hermite_gauss_amplitude` and `laguerre_gauss_amplitude`); no outside source is needed.
 
 ## hermite_gauss_amplitude
 
@@ -21,9 +20,25 @@ Steps: `F_j(s)` is the normalised function `H_j(s) e^(-s^2/2)` with the factor `
 built by the recurrence `F_0 = (2/pi)^(1/4) e^(-s^2/2)`, `F_1 = sqrt2 s F_0`,
 `F_{j+1} = sqrt(2 / (j + 1)) s F_j - sqrt(j / (j + 1)) F_{j-1}`. The Rayleigh range must be finite and `> 0`.
 
+**Derivation.** Start from the paraxial equation `u_xx + u_yy - 2 i k u_z = 0` and the solution of
+`beam_radius`, `q = z + i zR`. The equation separates, `u = X(x, z) Y(y, z)`, each with
+`X_xx = 2 i k X_z`. With `X = w^(-1/2) h(s) exp(-i k x^2 / (2 q)) exp(i l psi)`, `s = sqrt(2) x / w`
+and `psi' = 2 / (k w^2)` it becomes the Hermite equation `h'' - 2 s h' + 2 l h = 0`, so `h = H_l`. The
+total Gouy phase is `(l + 1/2) psi + (m + 1/2) psi = (l + m + 1) psi`. The norm is
+`integral H_l^2 exp(-s^2) ds = 2^l l! sqrt(pi)`; it gives the functions `F_l` of the code (the factor
+`(2/pi)^(1/4) / sqrt(2^l l!)` times `H_l e^(-s^2/2)`) and, with `dx = w ds / sqrt(2)`, the factor
+`sqrt(2) / w` for the two axes together, so that the integral of the intensity over the plane is 1. The
+recurrence in the steps is the three-term rule of the Hermite polynomials for `F_l`. Test:
+`tests/citation_values.rs` (`hermite_gauss_solves_the_paraxial_equation`,
+`hermite_and_laguerre_intensity_integrate_to_one`).
+
 ## hermite_gauss_intensity
 
 Calculates `mag^2` of `hermite_gauss_amplitude`, without the phase. The result must be finite in `T`.
+
+**Derivation.** The intensity is `|u|^2 = mag^2` of `hermite_gauss_amplitude`, because the factor
+`exp(i phase)` has modulus 1; see the derivation there. The integral over the plane is 1 by the norm of
+the functions `F_l`.
 
 ## laguerre_gauss_amplitude
 
@@ -35,9 +50,23 @@ Steps: `G` is the normalised Laguerre function with the factor `t^(a/2) e^(-t/2)
 and 0 when `t = 0`. Then `G_1 = (1 + a - t) G_0 / sqrt(1 + a)` and
 `G_{n+1} = ((2n + 1 + a - t) G_n - sqrt(n (n + a)) G_{n-1}) / sqrt((n + 1)(n + 1 + a))`. `r < 0` gives `InvalidInput`.
 
+**Derivation.** Start from the equation of `beam_radius` in polar coordinates. Put
+`u = (1 / w) t^(a / 2) L(t) exp(-i k r^2 / (2 q)) exp(-i l phi) exp(i N psi)` with `t = 2 r^2 / w^2`,
+`a = |l|`, `N = 2 p + a + 1` and `psi' = 2 / (k w^2)`. The equation becomes
+`t L'' + (a + 1 - t) L' + p L = 0`, the associated Laguerre equation, so `L = L_p^a`. The norm is
+`integral t^a exp(-t) (L_p^a)^2 dt = (p + a)! / p!` and `r dr = w^2 dt / 4`, so the squared constant
+over the plane (`2 pi` from `phi`) is `2 p! / (pi (p + a)!)`: the factor `sqrt(2 / pi) / w` times the
+normalised Laguerre function `G_p^a` (with `t^(a/2) e^(-t/2)` inside), computed by the recurrence of the
+steps. The phase is `-k r^2 / (2 R) - l phi + (2 p + a + 1) psi`. Test: `tests/citation_values.rs`
+(`laguerre_gauss_solves_the_paraxial_equation`, `hermite_and_laguerre_intensity_integrate_to_one`).
+
 ## laguerre_gauss_intensity
 
 Calculates `mag^2` of `laguerre_gauss_amplitude`, without the phase.
+
+**Derivation.** The intensity is `|u|^2 = mag^2` of `laguerre_gauss_amplitude` (the phase factor has
+modulus 1); see the derivation there. The integral over the plane is 1 by the norm
+`(p + a)! / p!` of the Laguerre functions.
 
 ## elliptical_gauss_amplitude
 
@@ -45,3 +74,13 @@ Calculates the amplitude of a beam with two waists `w0x`, `w0y` at two positions
 beam data of the two axes at `z - z0x`, `z - z0y`,
 `mag = sqrt(2 / pi) / sqrt(w_x w_y) exp(-(x / w_x)^2 - (y / w_y)^2)` and
 `phase = -k_x x^2 / (2 R_x) - k_y y^2 / (2 R_y) + (psi_x + psi_y) / 2`.
+
+**Derivation.** The equation of `beam_radius` separates into the factors `X(x, z)` and `Y(y, z)` (see
+`hermite_gauss_amplitude`). Each factor is a one-dimensional solution with its own waist and waist
+position: `X = (2/pi)^(1/4) w_x^(-1/2) exp(-(x / w_x)^2) exp(-i k x^2 / (2 R_x)) exp(i psi_x / 2)`, with
+`w_x`, `R_x`, `psi_x` of `beam_radius` at `z - z0_x`; the factor `w^(-1/2)` and the half Gouy phase come
+from `A^(1/2)` in one dimension, and the amplitude of an `l = 0` factor is `(2/pi)^(1/4) w^(-1/2)`. The
+product has the amplitude `sqrt(2 / pi) / sqrt(w_x w_y) exp(-(x / w_x)^2 - (y / w_y)^2)` and the phase
+of the method steps. Test: `elliptical_gauss_solves_the_paraxial_equation_and_is_normalised` in
+`tests/citation_values.rs`.
+

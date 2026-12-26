@@ -163,12 +163,7 @@ fn hg_parts<T: Float>(
 /// [`crate::gaussian::gouy_phase_hermite_gauss`].
 ///
 /// # References
-/// Method: `docs/methods/modes.md#hermite_gauss_amplitude` (kind: published).
-/// Source not complete yet: only a web page (licence CC BY-SA), not an accepted source of the
-/// owner decision of 2026-12-25; needs a paper that was read.
-/// - Wikipedia contributors (2026). Gaussian beam.
-///   <https://en.wikipedia.org/wiki/Gaussian_beam> Locator: sections Hermite-Gaussian modes and
-///   Laguerre-Gaussian modes; read through taskrow2026modes.
+/// Method: `docs/methods/modes.md#hermite_gauss_amplitude` (kind: derived).
 ///
 /// # Further reading
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
@@ -206,12 +201,7 @@ pub fn hermite_gauss_amplitude<T: Float>(
 /// [`hermite_gauss_amplitude`].
 ///
 /// # References
-/// Method: `docs/methods/modes.md#hermite_gauss_intensity` (kind: published).
-/// Source not complete yet: only a web page (licence CC BY-SA), not an accepted source of the
-/// owner decision of 2026-12-25; needs a paper that was read.
-/// - Wikipedia contributors (2026). Gaussian beam.
-///   <https://en.wikipedia.org/wiki/Gaussian_beam> Locator: sections Hermite-Gaussian modes and
-///   Laguerre-Gaussian modes; read through taskrow2026modes.
+/// Method: `docs/methods/modes.md#hermite_gauss_intensity` (kind: derived).
 ///
 /// # Further reading
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
@@ -294,12 +284,7 @@ fn lg_parts<T: Float>(
 /// [`crate::gaussian::gouy_phase_laguerre_gauss`].
 ///
 /// # References
-/// Method: `docs/methods/modes.md#laguerre_gauss_amplitude` (kind: published).
-/// Source not complete yet: only a web page (licence CC BY-SA), not an accepted source of the
-/// owner decision of 2026-12-25; needs a paper that was read.
-/// - Wikipedia contributors (2026). Gaussian beam.
-///   <https://en.wikipedia.org/wiki/Gaussian_beam> Locator: sections Hermite-Gaussian modes and
-///   Laguerre-Gaussian modes; read through taskrow2026modes.
+/// Method: `docs/methods/modes.md#laguerre_gauss_amplitude` (kind: derived).
 ///
 /// # Further reading
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
@@ -337,12 +322,7 @@ pub fn laguerre_gauss_amplitude<T: Float>(
 /// [`laguerre_gauss_amplitude`].
 ///
 /// # References
-/// Method: `docs/methods/modes.md#laguerre_gauss_intensity` (kind: published).
-/// Source not complete yet: only a web page (licence CC BY-SA), not an accepted source of the
-/// owner decision of 2026-12-25; needs a paper that was read.
-/// - Wikipedia contributors (2026). Gaussian beam.
-///   <https://en.wikipedia.org/wiki/Gaussian_beam> Locator: sections Hermite-Gaussian modes and
-///   Laguerre-Gaussian modes; read through taskrow2026modes.
+/// Method: `docs/methods/modes.md#laguerre_gauss_intensity` (kind: derived).
 ///
 /// # Further reading
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.
@@ -395,12 +375,7 @@ pub fn laguerre_gauss_intensity<T: Float>(
 /// [`hermite_gauss_amplitude`] with orders 0 for the round beam.
 ///
 /// # References
-/// Method: `docs/methods/modes.md#elliptical_gauss_amplitude` (kind: published).
-/// Source not complete yet: only a web page (licence CC BY-SA), not an accepted source of the
-/// owner decision of 2026-12-25; needs a paper that was read.
-/// - Wikipedia contributors (2026). Gaussian beam.
-///   <https://en.wikipedia.org/wiki/Gaussian_beam> Locator: sections Hermite-Gaussian modes and
-///   Laguerre-Gaussian modes; read through taskrow2026modes.
+/// Method: `docs/methods/modes.md#elliptical_gauss_amplitude` (kind: derived).
 ///
 /// # Further reading
 /// [Gaussian beam](https://en.wikipedia.org/wiki/Gaussian_beam) on English Wikipedia.

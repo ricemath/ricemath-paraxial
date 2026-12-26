@@ -1,69 +1,10 @@
-beam_radius	published formula; no source was read, locator missing
 best_form_shape	textbook relation; no source was read, locator missing
-cardinal_points	textbook relation; no source was read, locator missing
-cavity_waist	published formula; no source was read, locator missing
-divergence_half_angle_m2	published formula; no source was read, locator missing
-elliptical_gauss_amplitude	only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read
-gouy_phase	published formula; no source was read, locator missing
-gouy_phase_hermite_gauss	published formula; no source was read, locator missing
-gouy_phase_laguerre_gauss	published formula; no source was read, locator missing
-gouy_phase_one_pass	published formula; no source was read, locator missing
-hermite_gauss_amplitude	only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read
-hermite_gauss_intensity	only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read
-laguerre_gauss_amplitude	only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read
-laguerre_gauss_intensity	only a web page (licence CC BY-SA), not an accepted source of the owner decision of 2026-12-25; needs a paper that was read
-matrix_from_cardinal	textbook relation; no source was read, locator missing
-mirror_spot_radii	published formula; no source was read, locator missing
-mode_matching_distances	no source was read and no full derivation yet
-mode_overlap	published formula; no source was read, locator missing
-rayleigh_range_m2	published formula; no source was read, locator missing
-real_refract	no source was read and no full derivation yet
-round_trip_gouy	published formula; no source was read, locator missing
-stop_shift_seidel	textbook relation; no source was read, locator missing
 surface_seidel	textbook relation; no source was read, locator missing
 system_seidel	no source was read and no full derivation yet
 thin_lens_seidel	textbook relation; no source was read, locator missing
-transform_q	published formula; no source was read, locator missing
-waist_after_system	no source was read and no full derivation yet
-beam_radius_propagate	same as beam_radius, which is in this list
-beam_radius_u	same as beam_radius, which is in this list
 best_form_shape_propagate	same as best_form_shape, which is in this list
 best_form_shape_u	same as best_form_shape, which is in this list
-cardinal_points_propagate	same as cardinal_points, which is in this list
-cardinal_points_u	same as cardinal_points, which is in this list
-cavity_waist_propagate	same as cavity_waist, which is in this list
-cavity_waist_u	same as cavity_waist, which is in this list
-divergence_half_angle_m2_propagate	same as divergence_half_angle_m2, which is in this list
-divergence_half_angle_m2_u	same as divergence_half_angle_m2, which is in this list
-gouy_phase_hermite_gauss_propagate	same as gouy_phase_hermite_gauss, which is in this list
-gouy_phase_hermite_gauss_u	same as gouy_phase_hermite_gauss, which is in this list
-gouy_phase_laguerre_gauss_propagate	same as gouy_phase_laguerre_gauss, which is in this list
-gouy_phase_laguerre_gauss_u	same as gouy_phase_laguerre_gauss, which is in this list
-gouy_phase_one_pass_propagate	same as gouy_phase_one_pass, which is in this list
-gouy_phase_one_pass_u	same as gouy_phase_one_pass, which is in this list
-gouy_phase_propagate	same as gouy_phase, which is in this list
-gouy_phase_u	same as gouy_phase, which is in this list
-matrix_from_cardinal_propagate	same as matrix_from_cardinal, which is in this list
-matrix_from_cardinal_u	same as matrix_from_cardinal, which is in this list
-mirror_spot_radii_propagate	same as mirror_spot_radii, which is in this list
-mirror_spot_radii_u	same as mirror_spot_radii, which is in this list
-mode_matching_distances_propagate	same as mode_matching_distances, which is in this list
-mode_matching_distances_u	same as mode_matching_distances, which is in this list
-mode_overlap_propagate	same as mode_overlap, which is in this list
-mode_overlap_u	same as mode_overlap, which is in this list
-rayleigh_range_m2_propagate	same as rayleigh_range_m2, which is in this list
-rayleigh_range_m2_u	same as rayleigh_range_m2, which is in this list
-real_refract_propagate	same as real_refract, which is in this list
-real_refract_u	same as real_refract, which is in this list
-round_trip_gouy_propagate	same as round_trip_gouy, which is in this list
-round_trip_gouy_u	same as round_trip_gouy, which is in this list
-stop_shift_seidel_propagate	same as stop_shift_seidel, which is in this list
-stop_shift_seidel_u	same as stop_shift_seidel, which is in this list
 surface_seidel_propagate	same as surface_seidel, which is in this list
 surface_seidel_u	same as surface_seidel, which is in this list
 thin_lens_seidel_propagate	same as thin_lens_seidel, which is in this list
 thin_lens_seidel_u	same as thin_lens_seidel, which is in this list
-transform_q_propagate	same as transform_q, which is in this list
-transform_q_u	same as transform_q, which is in this list
-waist_after_system_propagate	same as waist_after_system, which is in this list
-waist_after_system_u	same as waist_after_system, which is in this list

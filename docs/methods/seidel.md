@@ -26,6 +26,17 @@ Calculates the sums after a shift `e` of the stop: spherical and Petzval unchang
 astigmatism `S_III + 2 e S_II + e^2 S_I`; distortion `S_V + e (3 S_III + S_IV) + 3 e^2 S_II + e^3 S_I`.
 Inputs and results are checked to be finite.
 
+**Derivation.** Per surface, with `a = n (h c + u)` for the marginal ray and `ab = n (hb c + ub)` for the
+chief ray, the sums are `S_I = a^2 K`, `S_II = a ab K`, `S_III = ab^2 K`, `S_IV` (Petzval) and
+`S_V = (ab / a) (S_III + S_IV)`, with `K` a factor of the marginal ray alone. A shift of the stop adds
+`e` times the marginal ray to the chief ray (each ray is a linear combination of two rays and the
+Lagrange invariant stays): `hb' = hb + e h`, `ab' = ab + e a`, the same `e` for all surfaces. Then
+`S_II' = a (ab + e a) K = S_II + e S_I` and `S_III' = (ab + e a)^2 K = S_III + 2 e S_II + e^2 S_I`;
+`S_I` and `S_IV` do not change. `S_V' = ((ab + e a) / a) (S_III' + S_IV) = S_V + e (3 S_III + S_IV)
++ 3 e^2 S_II + e^3 S_I`, using `(ab / a) S_II = S_III` and `(ab / a) S_I = S_II`. These relations are
+linear in the sums, so they hold for the sum over the surfaces of a system. Test:
+`stop_shift_matches_the_shifted_ray_definition` in `tests/citation_values.rs`.
+
 ## thin_lens_seidel
 
 Calculates the sums of a thin lens of power `phi`, index `n`, shape `X`, position factor `Y`, ray height `H` and

@@ -129,8 +129,7 @@ pub fn rayleigh_range<T: Float>(waist_radius: T, wavelength: T, index: T) -> Res
 /// [`rayleigh_range`] computes the propagation scale; [`wavefront_curvature`] gives curvature.
 ///
 /// # References
-/// Method: `docs/methods/gaussian.md#beam_radius` (kind: published).
-/// Source not complete yet: published formula; no source was read, locator missing.
+/// Method: `docs/methods/gaussian.md#beam_radius` (kind: derived).
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
@@ -213,8 +212,7 @@ pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error
 /// [`crate::gouy_phase_one_pass`] gives cavity phase; [`rayleigh_range`] computes the scale.
 ///
 /// # References
-/// Method: `docs/methods/gaussian.md#gouy_phase` (kind: published).
-/// Source not complete yet: published formula; no source was read, locator missing.
+/// Method: `docs/methods/gaussian.md#gouy_phase` (kind: derived).
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
@@ -363,8 +361,7 @@ pub fn waist_from_beam<T: Float>(
 /// [`beam_radius`] computes the radius using this propagation scale.
 ///
 /// # References
-/// Method: `docs/methods/gaussian.md#rayleigh_range_m2` (kind: published).
-/// Source not complete yet: published formula; no source was read, locator missing.
+/// Method: `docs/methods/gaussian.md#rayleigh_range_m2` (kind: derived).
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
@@ -410,8 +407,7 @@ pub fn rayleigh_range_m2<T: Float>(
 /// [`divergence_half_angle`] handles a fundamental Gaussian beam.
 ///
 /// # References
-/// Method: `docs/methods/gaussian.md#divergence_half_angle_m2` (kind: published).
-/// Source not complete yet: published formula; no source was read, locator missing.
+/// Method: `docs/methods/gaussian.md#divergence_half_angle_m2` (kind: derived).
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
@@ -468,8 +464,7 @@ fn check_m2_inputs<T: Float>(waist_radius: T, wavelength: T, index: T, m2: T) ->
 /// [`rayleigh_range`] computes the fundamental beam's propagation scale.
 ///
 /// # References
-/// Method: `docs/methods/gaussian.md#gouy_phase_hermite_gauss` (kind: published).
-/// Source not complete yet: published formula; no source was read, locator missing.
+/// Method: `docs/methods/gaussian.md#gouy_phase_hermite_gauss` (kind: derived).
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
@@ -515,8 +510,7 @@ pub fn gouy_phase_hermite_gauss<T: Float>(
 /// [`rayleigh_range`] computes the fundamental beam's propagation scale.
 ///
 /// # References
-/// Method: `docs/methods/gaussian.md#gouy_phase_laguerre_gauss` (kind: published).
-/// Source not complete yet: published formula; no source was read, locator missing.
+/// Method: `docs/methods/gaussian.md#gouy_phase_laguerre_gauss` (kind: derived).
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.

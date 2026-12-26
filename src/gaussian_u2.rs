@@ -317,7 +317,6 @@ fn rayleigh_m2_core<T: Float>(
 ///
 /// # References
 /// Same method and sources as `rayleigh_range_m2`.
-/// Source not complete yet: same as `rayleigh_range_m2`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -357,7 +356,6 @@ pub fn rayleigh_range_m2_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `rayleigh_range_m2`.
-/// Source not complete yet: same as `rayleigh_range_m2`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -421,7 +419,6 @@ fn divergence_m2_core<T: Float>(
 ///
 /// # References
 /// Same method and sources as `divergence_half_angle_m2`.
-/// Source not complete yet: same as `divergence_half_angle_m2`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -461,7 +458,6 @@ pub fn divergence_half_angle_m2_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `divergence_half_angle_m2`.
-/// Source not complete yet: same as `divergence_half_angle_m2`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -528,7 +524,6 @@ fn hermite_core<T: Float>(
 ///
 /// # References
 /// Same method and sources as `gouy_phase_hermite_gauss`.
-/// Source not complete yet: same as `gouy_phase_hermite_gauss`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -568,7 +563,6 @@ pub fn gouy_phase_hermite_gauss_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `gouy_phase_hermite_gauss`.
-/// Source not complete yet: same as `gouy_phase_hermite_gauss`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -631,7 +625,6 @@ fn laguerre_core<T: Float>(
 ///
 /// # References
 /// Same method and sources as `gouy_phase_laguerre_gauss`.
-/// Source not complete yet: same as `gouy_phase_laguerre_gauss`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -671,7 +664,6 @@ pub fn gouy_phase_laguerre_gauss_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `gouy_phase_laguerre_gauss`.
-/// Source not complete yet: same as `gouy_phase_laguerre_gauss`, which is in this list.
 ///
 /// # Further reading
 ///
