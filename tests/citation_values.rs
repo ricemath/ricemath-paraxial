@@ -22,7 +22,12 @@ fn field(p: (f64, f64)) -> (f64, f64) {
 fn residual<F: Fn(f64, f64, f64) -> (f64, f64)>(f: F, k: f64, x: f64, y: f64, z: f64) -> f64 {
     let h = 1e-3;
     let c = field(f(x, y, z));
-    let d2 = |a: (f64, f64), b: (f64, f64)| ((a.0 + b.0 - 2.0 * c.0) / (h * h), (a.1 + b.1 - 2.0 * c.1) / (h * h));
+    let d2 = |a: (f64, f64), b: (f64, f64)| {
+        (
+            (a.0 + b.0 - 2.0 * c.0) / (h * h),
+            (a.1 + b.1 - 2.0 * c.1) / (h * h),
+        )
+    };
     let xx = d2(f(x + h, y, z), f(x - h, y, z));
     let yy = d2(f(x, y + h, z), f(x, y - h, z));
     let zp = f(x, y, z + h);
@@ -66,7 +71,7 @@ fn elliptical_gauss_solves_the_paraxial_equation_and_is_normalised() {
     let f = |x, y, z| elliptical_gauss_amplitude(x, y, z, wx, wy, zx, zy, lambda, n).unwrap();
     let r = residual(f, k, 0.3, -0.2, 1.5);
     assert!(r < 1e-4, "residual {r}");
-    let (a, b) = (0.01, 8.0 / 100.0);
+    let b = 8.0 / 100.0;
     let mut sum = 0.0;
     for i in -100..=100 {
         for j in -100..=100 {
@@ -74,7 +79,6 @@ fn elliptical_gauss_solves_the_paraxial_equation_and_is_normalised() {
             sum += re * re + im * im;
         }
     }
-    let _ = a;
     assert!(near(sum * b * b, 1.0, 1e-6), "norm {}", sum * b * b);
 }
 
@@ -86,7 +90,8 @@ fn hermite_and_laguerre_intensity_integrate_to_one() {
     for i in -160..=160 {
         for j in -160..=160 {
             let (re, im) =
-                hermite_gauss_amplitude(1, 2, f64::from(i) * h, f64::from(j) * h, z, w0, lambda, n).unwrap();
+                hermite_gauss_amplitude(1, 2, f64::from(i) * h, f64::from(j) * h, z, w0, lambda, n)
+                    .unwrap();
             sum += re * re + im * im;
         }
     }
@@ -119,19 +124,37 @@ fn gaussian_beam_laws_and_m2_values() {
     assert!(near(w * w, w0 * w0 + th * th * z * z, 1e-12));
     let psi = gouy_phase(zr, z).unwrap();
     assert!(near(psi, (z / zr).atan(), 1e-12));
-    assert!(near(gouy_phase_hermite_gauss(zr, z, 2, 3).unwrap(), 6.0 * psi, 1e-12));
-    assert!(near(gouy_phase_laguerre_gauss(zr, z, 2, -3).unwrap(), 8.0 * psi, 1e-12));
+    assert!(near(
+        gouy_phase_hermite_gauss(zr, z, 2, 3).unwrap(),
+        6.0 * psi,
+        1e-12
+    ));
+    assert!(near(
+        gouy_phase_laguerre_gauss(zr, z, 2, -3).unwrap(),
+        8.0 * psi,
+        1e-12
+    ));
 }
 
 #[test]
 fn q_law_of_elementary_steps_and_waist_after_system() {
     let q = Complex { re: 0.3, im: 1.2 };
     let d = 0.7;
-    let free = RayMatrix { a: 1.0, b: d, c: 0.0, d: 1.0 };
+    let free = RayMatrix {
+        a: 1.0,
+        b: d,
+        c: 0.0,
+        d: 1.0,
+    };
     let r = transform_q(free, q).unwrap();
     assert!(near(r.re, q.re + d, 1e-14) && near(r.im, q.im, 1e-14));
     let f = 0.9;
-    let lens = RayMatrix { a: 1.0, b: 0.0, c: -1.0 / f, d: 1.0 };
+    let lens = RayMatrix {
+        a: 1.0,
+        b: 0.0,
+        c: -1.0 / f,
+        d: 1.0,
+    };
     let r = transform_q(lens, q).unwrap();
     // 1/q' = 1/q - 1/f
     let n2 = q.re * q.re + q.im * q.im;
@@ -143,12 +166,22 @@ fn q_law_of_elementary_steps_and_waist_after_system() {
 #[test]
 fn mode_matching_distances_make_the_second_waist() {
     use ricemath_paraxial::beam::{mode_matching_distances, mode_overlap};
-    let (w_in, w_out, f, lambda, n) = (0.5e-3, 1.2e-3, 0.4, 1.0e-6, 1.0);
+    let (w_in, w_out, f, lambda, n) = (0.5e-3, 1.2e-3, 3.0, 1.0e-6, 1.0);
     let (d1, d2) = mode_matching_distances(w_in, w_out, f, lambda, n).unwrap();
     let zr1 = PI * n * w_in * w_in / lambda;
     let zr2 = PI * n * w_out * w_out / lambda;
-    let free = |d: f64| RayMatrix { a: 1.0, b: d, c: 0.0, d: 1.0 };
-    let lens = RayMatrix { a: 1.0, b: 0.0, c: -1.0 / f, d: 1.0 };
+    let free = |d: f64| RayMatrix {
+        a: 1.0,
+        b: d,
+        c: 0.0,
+        d: 1.0,
+    };
+    let lens = RayMatrix {
+        a: 1.0,
+        b: 0.0,
+        c: -1.0 / f,
+        d: 1.0,
+    };
     let mut q = Complex { re: 0.0, im: zr1 };
     for m in [free(d1), lens, free(d2)] {
         q = transform_q(m, q).unwrap();
@@ -172,8 +205,16 @@ fn cavity_mode_repeats_at_the_mirrors() {
     let (t1, t2) = (wv.position, len - wv.position);
     assert!(near(t1 + zr * zr / t1, r1, 1e-9));
     assert!(near(t2 + zr * zr / t2, r2, 1e-9));
-    assert!(near(w1 * w1, wv.radius * wv.radius * (1.0 + t1 * t1 / (zr * zr)), 1e-9));
-    assert!(near(w2 * w2, wv.radius * wv.radius * (1.0 + t2 * t2 / (zr * zr)), 1e-9));
+    assert!(near(
+        w1 * w1,
+        wv.radius * wv.radius * (1.0 + t1 * t1 / (zr * zr)),
+        1e-9
+    ));
+    assert!(near(
+        w2 * w2,
+        wv.radius * wv.radius * (1.0 + t2 * t2 / (zr * zr)),
+        1e-9
+    ));
     let psi = gouy_phase_one_pass(len, 1.0 / r1, 1.0 / r2).unwrap();
     assert!(near(psi, (t1 / zr).atan() + (t2 / zr).atan(), 1e-9));
 }
@@ -182,15 +223,28 @@ fn cavity_mode_repeats_at_the_mirrors() {
 fn round_trip_gouy_of_a_rotation_matrix() {
     use ricemath_paraxial::cavity::round_trip_gouy;
     for theta in [1.0_f64, 5.0] {
-        let m = RayMatrix { a: theta.cos(), b: theta.sin(), c: -theta.sin(), d: theta.cos() };
-        assert!(near(round_trip_gouy(m).unwrap(), theta, 1e-12), "theta {theta}");
+        let m = RayMatrix {
+            a: theta.cos(),
+            b: theta.sin(),
+            c: -theta.sin(),
+            d: theta.cos(),
+        };
+        assert!(
+            near(round_trip_gouy(m).unwrap(), theta, 1e-12),
+            "theta {theta}"
+        );
     }
 }
 
 #[test]
 fn cardinal_points_formulas_and_inverse() {
     use ricemath_paraxial::cardinal::matrix_from_cardinal;
-    let m = RayMatrix { a: 0.9, b: 0.05, c: -8.0, d: 1.1 };
+    let m = RayMatrix {
+        a: 0.9,
+        b: 0.05,
+        c: -8.0,
+        d: 1.1,
+    };
     let r = m.a * m.d - m.b * m.c; // n_in / n_out
     let cp = cardinal_points(m, r, 1.0).unwrap();
     assert!(near(cp.power, 8.0, 1e-12));
@@ -200,8 +254,20 @@ fn cardinal_points_formulas_and_inverse() {
     assert!(near(cp.back_principal_point, (1.0 - m.a) / m.c, 1e-12));
     assert!(near(cp.front_nodal_point, (m.d - 1.0) / m.c, 1e-12));
     assert!(near(cp.back_nodal_point, (r - m.a) / m.c, 1e-12));
-    let b = matrix_from_cardinal(cp.power, cp.front_principal_point, cp.back_principal_point, r, 1.0).unwrap();
-    assert!(near(b.a, m.a, 1e-12) && near(b.b, m.b, 1e-12) && near(b.c, m.c, 1e-12) && near(b.d, m.d, 1e-12));
+    let b = matrix_from_cardinal(
+        cp.power,
+        cp.front_principal_point,
+        cp.back_principal_point,
+        r,
+        1.0,
+    )
+    .unwrap();
+    assert!(
+        near(b.a, m.a, 1e-12)
+            && near(b.b, m.b, 1e-12)
+            && near(b.c, m.c, 1e-12)
+            && near(b.d, m.d, 1e-12)
+    );
 }
 
 #[test]
@@ -209,7 +275,16 @@ fn real_refract_obeys_snell_in_vector_form() {
     use ricemath_paraxial::matrix::real_refract;
     // flat surface: sin(angle) law
     let t = 0.5_f64;
-    let out = real_refract(0.0, 1.0, 1.5, Ray { height: 0.1, slope: t }).unwrap();
+    let out = real_refract(
+        0.0,
+        1.0,
+        1.5,
+        Ray {
+            height: 0.1,
+            slope: t,
+        },
+    )
+    .unwrap();
     let s1 = t / (1.0 + t * t).sqrt();
     let s2 = s1 / 1.5;
     assert!(near(out.slope, s2 / (1.0 - s2 * s2).sqrt(), 1e-12));
@@ -224,8 +299,22 @@ fn real_refract_obeys_snell_in_vector_form() {
     let ci = l * ny + m * nz;
     let ct = (1.0 - e * e * (1.0 - ci * ci)).sqrt();
     let (dy, dz) = (e * l + (ct - e * ci) * ny, e * m + (ct - e * ci) * nz);
-    let out = real_refract(c, 1.0, 1.6, Ray { height: y, slope: t }).unwrap();
-    assert!(near(out.slope, dy / dz, 1e-10), "{} vs {}", out.slope, dy / dz);
+    let out = real_refract(
+        c,
+        1.0,
+        1.6,
+        Ray {
+            height: y,
+            slope: t,
+        },
+    )
+    .unwrap();
+    assert!(
+        near(out.slope, dy / dz, 1e-10),
+        "{} vs {}",
+        out.slope,
+        dy / dz
+    );
 }
 
 #[test]
