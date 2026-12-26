@@ -1,2 +1,0 @@
-- start: edit ci.yml to new on: block, grep for old line in tests/tools, CHANGELOG line
-- ci.yml edited, CHANGELOG line added, prereq test run
