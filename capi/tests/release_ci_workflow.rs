@@ -15,13 +15,19 @@ fn job<'a>(text: &'a str, name: &str) -> &'a str {
         .find(&format!("\n  {name}:\n"))
         .unwrap_or_else(|| panic!("no job {name}"));
     let rest = &text[start + 1..];
-    let end = rest
-        .match_indices("\n  ")
-        .find(|(i, _)| {
-            let tail = &rest[i + 3..];
-            !tail.starts_with(' ') && tail.contains(":\n") && tail.split(':').next().is_some_and(|n| !n.contains(' ') && !n.contains('\n'))
-        })
-        .map_or(rest.len(), |(i, _)| i);
+    let is_job_line = |line: &str| {
+        line.strip_prefix("  ")
+            .is_some_and(|l| l.ends_with(':') && !l.starts_with(' '))
+    };
+    let mut end = rest.len();
+    let mut offset = 0;
+    for (n, line) in rest.split_inclusive('\n').enumerate() {
+        if n > 0 && is_job_line(line.trim_end()) {
+            end = offset;
+            break;
+        }
+        offset += line.len();
+    }
     &rest[..end]
 }
 
@@ -31,7 +37,10 @@ fn three_jobs_test_the_unpacked_package() {
     let text = workflow();
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name);
-        assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}"
+        );
         assert!(body.contains("tar -xzf"), "{name}");
         assert!(body.contains("unpacked"), "{name}");
         assert!(body.contains("\"$LIB_CRATE\"-*"), "{name}");
@@ -58,7 +67,9 @@ fn native_and_alpine_check_for_one_crate_file() {
 fn windows_path_goes_through_cygpath() {
     let text = workflow();
     let body = job(&text, "native");
-    assert!(body.contains("if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"));
+    assert!(body.contains(
+        "if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"
+    ));
 }
 
 /// Given the cross file, when read, then the two targets with the old QEMU use the native runner.
