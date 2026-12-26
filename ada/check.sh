@@ -64,7 +64,20 @@ ada_run gprbuild -p -j2 -P ada/ricemath_paraxial.gpr
 step "Ada: gnatformat --check"
 (shopt -s nullglob; ada_run gnatformat --check ada/{src,tests}/*.{ads,adb})
 step "Ada: gnatcheck"
-ada_run gnatcheck -P ada/ricemath_paraxial.gpr -U -o="$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+gnatcheck_run() {
+  local rc=0 msg f
+  msg=$(nice -n 10 gnatcheck -P ada/ricemath_paraxial.gpr -U -o="$ADA_BUILD_ROOT/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" 2>&1) || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "gnatcheck failed with exit code $rc"
+    for f in "$ADA_BUILD_ROOT/gnatcheck.out" "$ADA_BUILD_ROOT"/obj/gnatcheck.out; do
+      if [ -s "$f" ]; then cat "$f"; break; fi
+    done
+    printf '%s\n' "$msg"
+    return "$rc"
+  fi
+  printf '%s\n' "$msg"
+}
+if ada_available gnatcheck; then gnatcheck_run; else skip gnatcheck; fi
 step "Ada: SPARK silver (absence of runtime errors), level 2"
 ada_run gnatprove -P ada/ricemath_paraxial.gpr -j2 --level=2 --mode=prove --checks-as-errors=on --warnings=error
 step "Ada: AUnit tests for Float and Long_Float"

@@ -3,6 +3,7 @@
 Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
+- Ada: the `gnatcheck` step of the gate uses `$HOME/.local/opt/gnatcheck/gate-bin` when it exists, fails on each non-zero exit code (it prints the findings or the tool messages), and `ada/gnatcheck.rules` has the four rules `Goto_Statements`, `Abort_Statements`, `Recursive_Subprograms` and `Metrics_Cyclomatic_Complexity:20`; the codebase has no finding. No result changes.
 
 - Bit-identical transcendental results: `gouy_phase_hermite_gauss_u` and `gouy_phase_laguerre_gauss_u` took the standard library's `hypot` on `f64` for the standard deviation of the Gouy phase; they now call `libm::hypot`, and so do the other concrete `f64` calls of the inexact float methods. The gate runs `tools/check_std_float.py`, which fails on any method-call form of such a function in `src/`. No result changes beyond the last bits.
 - Rust API change (for release 0.2.0; the package version does not change): `ricemath_paraxial::uncertain::{Measured, Uncertain, Warning, WarningKind, Unavailable, Field}` are now the shared types of `ricemath-core` (module `measured`), re-exported at the same paths, so a measured value of one ricemath library goes into another. `Fraction` is also exported, for `Measured::from_fraction`. `Measured::new` now returns the shared error `ricemath_core::measured::UncertainError`; the error of this library has a `From` for it, with the same texts. `WarningKind` has one more variant (`OutsideCalibration`). Results, warnings, error texts and the C, wasm and Python interfaces do not change.
