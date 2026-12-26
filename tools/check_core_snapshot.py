@@ -5,6 +5,7 @@ Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
 Each `file <sha256> <path>` line of SNAPSHOT must match one regular file of the folder. A missing,
 extra, changed or linked file fails, and the message names the file.
 """
+
 import hashlib
 import shutil
 import sys
