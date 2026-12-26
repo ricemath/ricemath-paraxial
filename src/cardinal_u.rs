@@ -61,7 +61,7 @@ impl<const N: usize> D<N> {
     pub(crate) fn atan2(self, x: Self) -> Self {
         let d = x.v * x.v + self.v * self.v;
         Self {
-            v: self.v.atan2(x.v),
+            v: libm::atan2(self.v, x.v),
             g: self.zip(x, |dy, dx| (x.v * dy - self.v * dx) / d),
         }
     }
