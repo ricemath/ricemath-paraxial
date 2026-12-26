@@ -19,7 +19,6 @@ pub use crate::uncertain_many::PropagatedMany;
 pub use num_core::Fraction;
 pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
 
-
 /// The error of an uncertain call.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
