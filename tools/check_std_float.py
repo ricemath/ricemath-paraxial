@@ -55,10 +55,10 @@ def self_test() -> None:
     """Check that planted calls are found and the libm, trait and exact forms pass."""
     planted = "fn f(x: f64) -> f64 {\n    let y = 2.0_f64.hypot(x);\n    y\n}\n"
     assert len(find_calls(planted)) == 1, "a planted hypot call must be found"
-    assert find_calls("let y = libm::hypot(2.0, x);\n") == [], "the libm form must pass"
-    assert find_calls("let y = Float::hypot(h, s);\n") == [], "the trait form must pass"
-    assert find_calls("let y = x.sqrt().abs().floor();\n") == [], "exact functions must pass"
-    assert find_calls("// a.hypot(b) in a comment\n") == [], "a comment must pass"
+    assert not find_calls("let y = libm::hypot(2.0, x);\n"), "the libm form must pass"
+    assert not find_calls("let y = Float::hypot(h, s);\n"), "the trait form must pass"
+    assert not find_calls("let y = x.sqrt().abs().floor();\n"), "exact functions must pass"
+    assert not find_calls("// a.hypot(b) in a comment\n"), "a comment must pass"
     assert len(find_calls("let d = self.v.atan2(x.v);\n")) == 1, "a field receiver must be found"
     print("check_std_float: self-test ok")
 
