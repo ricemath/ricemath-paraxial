@@ -73,7 +73,8 @@ def main(argv: list[str]) -> int:
     for hit in hits:
         print(hit)
     if hits:
-        print(f"check_std_float: {len(hits)} call(s) of an inexact std float method", file=sys.stderr)
+        count = len(hits)
+        print(f"check_std_float: {count} call(s) of an inexact std float method", file=sys.stderr)
         return 1
     print("check_std_float: no call of an inexact std float method")
     return 0
