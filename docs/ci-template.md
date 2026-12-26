@@ -33,6 +33,10 @@ Change its package name and URL by hand.
 - Do not use `macos-13` or `macos-14`.
 - Line ends stay LF: the `GIT_CONFIG_*` values in `env` set `core.autocrlf` and `core.eol` before the checkout.
 
+## Test of the package
+
+In `release-ci.yml` each job (native, Alpine, emulated) runs `cargo package`, unpacks the one `.crate` file of `LIB_CRATE` and runs `cargo test` there, as a user gets the package. Tests that read files outside the package or start another program are left out in `include` of `Cargo.toml`. The emulated job needs `.github/cross.toml`: one empty table for each target, and `runner = "native"` for `s390x-unknown-linux-gnu` and `powerpc64le-unknown-linux-gnu`.
+
 ## crates.io
 
 `release.yml` publishes the crate by trusted publishing. It uses no stored token.
