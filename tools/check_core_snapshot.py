@@ -72,10 +72,20 @@ def mutate_changed(d: Path) -> None:
         fh.write(b"x")
 
 
+def mutate_missing(d: Path) -> None:
+    """Delete measured.rs of a copy."""
+    (d / "src/measured.rs").unlink()
+
+
+def mutate_extra(d: Path) -> None:
+    """Add a file that SNAPSHOT does not list."""
+    (d / "src/extra.rs").write_text("")
+
+
 MUTATIONS: dict[str, Callable[[Path], None]] = {
     "changed": mutate_changed,
-    "missing": lambda d: (d / "src/measured.rs").unlink(),
-    "extra": lambda d: (d / "src/extra.rs").write_text(""),
+    "missing": mutate_missing,
+    "extra": mutate_extra,
     "linked": mutate_linked,
 }
 
