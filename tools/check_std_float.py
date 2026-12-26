@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Find method-call syntax of an inexact float function in the crate sources.
 
 `2.0_f64.hypot(x)` calls the inherent method of the Rust standard library (the C library of
