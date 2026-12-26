@@ -258,6 +258,72 @@ if size > LIMIT:
 print("crates.io package: %d files, archive %d bytes" % (len(paths), size))
 PY
 
+step "crates.io package: the unpacked package passes its own tests (no python3, node or git)"
+python3 -I - <<'PY'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+root = os.getcwd()
+run = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    if "failed to select a version for the requirement `ricemath-core" in run.stderr:
+        # Cargo resolves the package against the registry, not against [patch.crates-io]. Until
+        # ricemath-core 0.1.3 is published this step cannot build the package.
+        print("gate: NOTICE: package test skipped: ricemath-core 0.1.3 is not published yet")
+        sys.exit(0)
+    sys.exit("gate: ERROR: cargo package failed: " + run.stderr.strip())
+crates = glob.glob(os.path.join(root, "target", "package", "ricemath-paraxial-*.crate"))
+if len(crates) != 1:
+    sys.exit("gate: ERROR: expected exactly one .crate file, found %d" % len(crates))
+work = tempfile.mkdtemp(prefix="package-test-", dir=tempfile.gettempdir())
+try:
+    unpacked = os.path.join(work, "unpacked")
+    os.mkdir(unpacked)
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(unpacked)
+    folders = glob.glob(os.path.join(unpacked, "ricemath-paraxial-*"))
+    if len(folders) != 1:
+        sys.exit("gate: ERROR: the package has no single folder")
+    # A PATH with the build tools only; python3, node and git print a message and end with 127.
+    bin_dir = os.path.join(work, "bin")
+    os.mkdir(bin_dir)
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(bin_dir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bin_dir, tool)
+        with open(path, "w") as handle:
+            handle.write("#!/bin/sh\necho '%s is not available in the package test' >&2\nexit 127\n" % tool)
+        os.chmod(path, 0o755)
+    env = dict(os.environ)
+    env["PATH"] = bin_dir
+    env["CARGO_TARGET_DIR"] = os.path.join(root, "target", "package-test")
+    test = subprocess.run(
+        ["cargo", "test", "--offline"], cwd=folders[0], env=env,
+        capture_output=True, text=True, check=False,
+    )
+    if test.returncode != 0:
+        print(test.stdout)
+        print(test.stderr, file=sys.stderr)
+        sys.exit("gate: ERROR: the tests of the unpacked package failed")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", test.stdout))
+    if total == 0:
+        sys.exit("gate: ERROR: the unpacked package ran 0 tests")
+    print("unpacked package: %d tests passed" % total)
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
