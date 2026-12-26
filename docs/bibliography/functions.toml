@@ -308,11 +308,6 @@ kind = "definition"
 method = "docs/methods/types.md#constructors"
 refs = []
 
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured"
-refs = []
-
 ["abbe_number_propagate"]
 kind = "same-as"
 of = "abbe_number"
