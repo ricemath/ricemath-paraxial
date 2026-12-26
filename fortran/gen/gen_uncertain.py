@@ -33,6 +33,8 @@ OUT2 = {
 }
 Func = dict[str, Any]
 Writer = Callable[[str], None]
+PAIRS = {"achromat_powers": ["power_1", "power_2"],
+         "mode_matching_distances": ["distance_in", "distance_out"]}
 SEIDEL = ["spherical", "coma", "astigmatism", "petzval", "distortion"]
 CARD = ["power", "front_focal_point", "back_focal_point", "front_principal_point",
         "back_principal_point", "front_nodal_point", "back_nodal_point"]
@@ -110,11 +112,7 @@ def field_names(f: Func) -> list[str]:
         return ["a", "b", "c", "d"]
     if f["m"] == 5:
         return SEIDEL
-    if f["name"] == "achromat_powers":
-        return ["power_1", "power_2"]
-    if f["name"] == "mode_matching_distances":
-        return ["distance_in", "distance_out"]
-    return ["value"]
+    return PAIRS.get(f["name"], ["value"])
 
 
 def wrap(head: str, items: list[str], tail: str, indent: str = "    ", width: int = 96) -> str:
@@ -182,7 +180,8 @@ def emit_module_head(w: Writer, funcs: list[Func]) -> None:
     w("module ricemath_paraxial_uncertain_forms")
     w("  use, intrinsic :: iso_c_binding")
     plain = [f"plain_{f['name']} => {f['name']}" for f in funcs]
-    w(wrap("  use ricemath_paraxial, only: ", ["rm_paraxial_error_detail", *plain], "", indent="      "))
+    names = ["rm_paraxial_error_detail", *plain]
+    w(wrap("  use ricemath_paraxial, only: ", names, "", indent="      "))
     w(
         "  use ricemath_paraxial_uncertain, only: measured, measured_result, c_out, finish, "
         "pack_corr"
@@ -236,7 +235,8 @@ def emit_form(w: Writer, f: Func) -> None:
     d, o = sig(f)
     n, m = f["n"], f["m"]
     w("")
-    w(wrap(f"  subroutine {f['name']}_u(", d + o + ["status", "detail", "corr"], ")", indent="      "))
+    dummy = [*d, *o, "status", "detail", "corr"]
+    w(wrap(f"  subroutine {f['name']}_u(", dummy, ")", indent="      "))
     for an, kind, _fields in f["args"]:
         w(f"    type({'measured' if kind == 'scalar' else 'measured_' + kind}), intent(in) :: {an}")
     for i in f["ints"]:
@@ -246,7 +246,8 @@ def emit_form(w: Writer, f: Func) -> None:
     w("    integer(c_int32_t), intent(out) :: status")
     w("    type(rm_paraxial_error_detail), intent(out), target, optional :: detail")
     w("    real(c_double), intent(in), optional :: corr(:, :)")
-    w("    type(c_out) :: " + ", ".join(f"co_{on}" + (f"({k})" if k > 1 else "") for on, k in f["outs"]))
+    co_decl = [f"co_{on}" + (f"({k})" if k > 1 else "") for on, k in f["outs"]]
+    w("    type(c_out) :: " + ", ".join(co_decl))
     w(f"    real(c_double) :: grad({m * n}), xv({n}), xs({n})")
     wd0 = max(len(x) for x in f["names"])
     w(f"    character(len={wd0}) :: nm({n})")
@@ -305,7 +306,10 @@ def emit_dispatch_head(w: Writer, funcs: list[Func]) -> None:
     w("  use ricemath_paraxial_uncertain")
     w("  use ricemath_paraxial_uncertain_forms")
     w("  implicit none")
-    w(wrap(f"  character(len=32), parameter :: function_names({len(funcs)}) = [character(len=32) :: ", ["'" + f["name"] + "'" for f in funcs], "]", indent="      "))
+    quoted = ["'" + f["name"] + "'" for f in funcs]
+    head = (f"  character(len=32), parameter :: function_names({len(funcs)}) = "
+            "[character(len=32) :: ")
+    w(wrap(head, quoted, "]", indent="      "))
     w("contains")
     w("  subroutine call_measured(fname, x, nx, y, ny, names, status, known, bad_std)")
     w("    character(len=*), intent(in) :: fname")
@@ -343,7 +347,8 @@ def emit_dispatch_case(w: Writer, f: Func) -> None:
     """Write the case block of one form."""
     w(f"    case ('{f['name']}')")
     w("      block")
-    w("        type(measured_result) :: " + ", ".join(on + (f"({k})" if k > 1 else "") for on, k in f["outs"]))
+    res_decl = [on + (f"({k})" if k > 1 else "") for on, k in f["outs"]]
+    w("        type(measured_result) :: " + ", ".join(res_decl))
     pos = 1
     actual = []
     for _an, kind, fields in f["args"]:
@@ -359,7 +364,8 @@ def emit_dispatch_case(w: Writer, f: Func) -> None:
     for _ in f["ints"]:
         actual.append(f"int(s({pos}), c_int32_t)")
         pos += 1
-    w(wrap(f"        call {f['name']}(", actual + [on for on, k in f["outs"]] + ["status"], ")", indent="            "))
+    call_args = [*actual, *[on for on, _k in f["outs"]], "status"]
+    w(wrap(f"        call {f['name']}(", call_args, ")", indent="            "))
     fn = field_names(f)
     row = 0
     for on, k in f["outs"]:
