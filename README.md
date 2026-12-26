@@ -2877,6 +2877,8 @@ The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/
 
 ## Numbers with an uncertainty (optional)
 
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are the shared types of `ricemath-core`, the same in each ricemath library; `ricemath_paraxial::uncertain` exports them again at the same paths, with `Fraction` for `Measured::from_fraction`.
+
 If your inputs are measured, the same call can take a value and a standard deviation for each input. The value of the result has the same bits as the plain result.
 
 | Plain | With uncertainty |
