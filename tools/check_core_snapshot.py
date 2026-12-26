@@ -7,78 +7,87 @@ Each `file <sha256> <path>` line of SNAPSHOT must match one regular file of the 
 extra, changed or linked file fails, and the message names the file.
 """
 import hashlib
-import os
 import shutil
 import sys
+from pathlib import Path
 
 DEFAULT = "vendor/generated/num-core"
 
 
-def check(folder):
-    problems = []
-    snap = os.path.join(folder, "SNAPSHOT")
-    if not os.path.isfile(snap) or os.path.islink(snap):
-        return [f"{snap}: missing"]
+def read_snapshot(snap, problems):
     expected = {}
-    with open(snap, encoding="utf-8") as fh:
-        for line in fh:
-            parts = line.rstrip("\n").split(" ", 2)
-            if parts[0] == "file" and len(parts) == 3:
-                sha, rel = parts[1], parts[2]
-                if rel in expected:
-                    problems.append(f"{rel}: listed twice")
-                expected[rel] = sha
+    for line in snap.read_text(encoding="utf-8").splitlines():
+        parts = line.split(" ", 2)
+        if parts[0] == "file" and len(parts) == 3:
+            if parts[2] in expected:
+                problems.append(f"{parts[2]}: listed twice")
+            expected[parts[2]] = parts[1]
+    return expected
+
+
+def scan(folder, problems):
     found = set()
-    for root, dirs, files in os.walk(folder, followlinks=False):
-        for name in dirs + files:
-            path = os.path.join(root, name)
-            if os.path.islink(path):
-                problems.append(f"{os.path.relpath(path, folder)}: is a link")
-        for name in files:
-            path = os.path.join(root, name)
-            rel = os.path.relpath(path, folder)
-            if rel != "SNAPSHOT" and not os.path.islink(path):
-                found.add(rel)
+    for path in sorted(folder.rglob("*")):
+        rel = path.relative_to(folder).as_posix()
+        if path.is_symlink():
+            problems.append(f"{rel}: is a link")
+        elif path.is_file() and rel != "SNAPSHOT":
+            found.add(rel)
+    return found
+
+
+def check(folder):
+    folder = Path(folder)
+    snap = folder / "SNAPSHOT"
+    if not snap.is_file() or snap.is_symlink():
+        return [f"{snap}: missing"]
+    problems = []
+    expected = read_snapshot(snap, problems)
+    found = scan(folder, problems)
     for rel in sorted(expected):
-        path = os.path.join(folder, rel)
-        if rel not in found:
-            if not os.path.islink(path):
-                problems.append(f"{rel}: missing")
-            continue
-        with open(path, "rb") as fh:
-            if hashlib.sha256(fh.read()).hexdigest() != expected[rel]:
+        path = folder / rel
+        if rel in found:
+            if hashlib.sha256(path.read_bytes()).hexdigest() != expected[rel]:
                 problems.append(f"{rel}: changed")
-    for rel in sorted(found - set(expected)):
-        problems.append(f"{rel}: extra file")
+        elif not path.is_symlink():
+            problems.append(f"{rel}: missing")
+    problems.extend(f"{rel}: extra file" for rel in sorted(found - set(expected)))
     return problems
 
 
+def mutate_linked(d):
+    target = d / "src/measured.rs"
+    target.unlink()
+    target.symlink_to("float.rs")
+
+
+def mutate_changed(d):
+    with (d / "src/measured.rs").open("ab") as fh:
+        fh.write(b"x")
+
+
+MUTATIONS = {
+    "changed": mutate_changed,
+    "missing": lambda d: (d / "src/measured.rs").unlink(),
+    "extra": lambda d: (d / "src/extra.rs").write_text(""),
+    "linked": mutate_linked,
+}
+
+
 def self_test():
-    base = "target/check_core_snapshot_selftest"
-    if os.path.isdir(base):
-        shutil.rmtree(base)
-    os.makedirs(base)
+    base = Path("target/check_core_snapshot_selftest")
+    shutil.rmtree(base, ignore_errors=True)
+    base.mkdir(parents=True)
     ok = True
     try:
-        def fresh(name):
-            dest = os.path.join(base, name)
-            shutil.copytree(DEFAULT, dest, symlinks=True)
-            return dest
-
-        if check(fresh("clean")):
+        clean = base / "clean"
+        shutil.copytree(DEFAULT, clean, symlinks=True)
+        if check(clean):
             print("self-test: a clean copy fails")
             ok = False
-        cases = {
-            "changed": lambda d: open(os.path.join(d, "src/measured.rs"), "ab").write(b"x"),
-            "missing": lambda d: os.remove(os.path.join(d, "src/measured.rs")),
-            "extra": lambda d: open(os.path.join(d, "src/extra.rs"), "w").write(""),
-            "linked": lambda d: (
-                os.remove(os.path.join(d, "src/measured.rs")),
-                os.symlink("float.rs", os.path.join(d, "src/measured.rs")),
-            ),
-        }
-        for name, mutate in cases.items():
-            d = fresh(name)
+        for name, mutate in MUTATIONS.items():
+            d = base / name
+            shutil.copytree(DEFAULT, d, symlinks=True)
             mutate(d)
             problems = check(d)
             if not any("measured.rs" in p or "extra.rs" in p for p in problems):
@@ -92,8 +101,7 @@ def self_test():
 def main(argv):
     if argv[1:] == ["--self-test"]:
         return 0 if self_test() else 1
-    folder = argv[1] if len(argv) > 1 else DEFAULT
-    problems = check(folder)
+    problems = check(argv[1] if len(argv) > 1 else DEFAULT)
     for p in problems:
         print(f"check_core_snapshot: {p}")
     return 1 if problems else 0
