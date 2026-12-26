@@ -6,14 +6,14 @@ fn workflow() -> String {
         "{}/../.github/workflows/release-ci.yml",
         env!("CARGO_MANIFEST_DIR")
     );
-    fs::read_to_string(full).expect("release-ci.yml")
+    fs::read_to_string(full).unwrap_or_default()
 }
 
 /// The text of one job: from its `  name:` line to the next job or the end of the file.
 fn job<'a>(text: &'a str, name: &str) -> &'a str {
-    let start = text
-        .find(&format!("\n  {name}:\n"))
-        .unwrap_or_else(|| panic!("no job {name}"));
+    let Some(start) = text.find(&format!("\n  {name}:\n")) else {
+        return "";
+    };
     let rest = &text[start + 1..];
     let is_job_line = |line: &str| {
         line.strip_prefix("  ")
@@ -37,6 +37,7 @@ fn three_jobs_test_the_unpacked_package() {
     let text = workflow();
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name);
+        assert!(!body.is_empty(), "no job {name}");
         assert!(
             body.contains("cargo package --no-verify --allow-dirty --locked"),
             "{name}"
