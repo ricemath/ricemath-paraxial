@@ -142,7 +142,7 @@ func TraceRayPropagate[T Float](values, stdDevs []T, corr [][]T) (RayResult[T], 
 type dualMat [4][5]float64
 
 // mulDual multiplies two dual matrices; column 0 is the value, columns 1 to 4 the gradient.
-func mulDual(s, f dualMat) dualMat {
+func mulDual(s, f *dualMat) dualMat {
 	var out dualMat
 	// Row-major product: out[r][c] = s[r][0]*f[0][c] + s[r][1]*f[1][c].
 	for r := 0; r < 2; r++ {
@@ -167,23 +167,23 @@ func powerGradient(v []float64, n uint32) [][]float64 {
 		base[i][1+i] = 1
 	}
 	if n == 1 {
-		return dualRows(base)
+		return dualRows(&base)
 	}
 	result := dualMat{{1}, {0}, {0}, {1}}
 	power, remaining := base, n
 	for remaining > 0 {
 		if remaining&1 != 0 {
-			result = mulDual(power, result)
+			result = mulDual(&power, &result)
 		}
 		remaining >>= 1
 		if remaining > 0 {
-			power = mulDual(power, power)
+			power = mulDual(&power, &power)
 		}
 	}
-	return dualRows(result)
+	return dualRows(&result)
 }
 
-func dualRows(m dualMat) [][]float64 {
+func dualRows(m *dualMat) [][]float64 {
 	rows := make([][]float64, 4)
 	for i := range rows {
 		rows[i] = append([]float64(nil), m[i][1:]...)
@@ -209,7 +209,7 @@ func MatrixPowerPropagate[T Float](values, stdDevs []T, corr [][]T, n uint32) (M
 }
 
 // thickPower returns the power of a thick lens and its gradient.
-func thickPower(v []float64) (float64, []float64) {
+func thickPower(v []float64) (power float64, gradient []float64) {
 	c1, c2, t, n, nm := v[0], v[1], v[2], v[3], v[4]
 	p1, p2 := (n-nm)*c1, (nm-n)*c2
 	p := (p1 + p2) - t*p1*p2/n
