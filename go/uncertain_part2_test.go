@@ -125,8 +125,8 @@ func TestPart2ThinLensPoleAndImage(t *testing.T) {
 		t.Fatalf("%v %v", r, err)
 	}
 	// image at infinity (object at the focal point) is a seam: unavailable.
-	if _, err := ThinLensImageU(Exact(0.1), Measured[float64]{0.105, 0.01}); !errors.As(err, &ue) {
-		t.Fatalf("seam: %v", err)
+	if _, perr := ThinLensImageU(Exact(0.1), Measured[float64]{0.105, 0.01}); !errors.As(perr, &ue) {
+		t.Fatalf("seam: %v", perr)
 	}
 	im, err := ThinLensImageU(Measured[float64]{0.1, 1e-3}, Exact(0.3))
 	iw, callErr := ThinLensImage(0.1, 0.3)
@@ -136,8 +136,8 @@ func TestPart2ThinLensPoleAndImage(t *testing.T) {
 	if err != nil || im.Distance.Value != iw.Distance || im.Magnification.Value != iw.Magnification || im.Distance.StdDev <= 0 {
 		t.Fatalf("%v %v", im, err)
 	}
-	if _, err := SecondarySpectrumU(Exact(0.1), Exact(0.01), Measured[float64]{60, 3}, Exact(0.02), Measured[float64]{61, 3}); !errors.As(err, &ue) {
-		t.Fatalf("pole: %v", err)
+	if _, perr := SecondarySpectrumU(Exact(0.1), Exact(0.01), Measured[float64]{60, 3}, Exact(0.02), Measured[float64]{61, 3}); !errors.As(perr, &ue) {
+		t.Fatalf("pole: %v", perr)
 	}
 	s, err := SecondarySpectrumU(Exact(0.1), Exact(0.01), Exact(60.0), Exact(0.02), Measured[float64]{30, 0.1})
 	sw, callErr := SecondarySpectrum(0.1, 0.01, 60.0, 0.02, 30.0)

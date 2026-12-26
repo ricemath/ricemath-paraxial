@@ -91,12 +91,12 @@ func TestPart4CorrelatedSeamNearLimitAndErrors(t *testing.T) {
 	}
 	// seam: b within 2 sigma of 0 is unavailable.
 	var un *UnavailableError
-	if _, err := RoundTripGouyPropagate([]float64{0.6, 0.01, -0.8, 0.5}, []float64{0, 0.02, 0, 0}, nil); !errors.As(err, &un) {
-		t.Fatalf("seam: %v", err)
+	if _, perr := RoundTripGouyPropagate([]float64{0.6, 0.01, -0.8, 0.5}, []float64{0, 0.02, 0, 0}, nil); !errors.As(perr, &un) {
+		t.Fatalf("seam: %v", perr)
 	}
 	// transform_q pole: Cq+D within 2 sigma of 0.
-	if _, err := TransformQPropagate([]float64{1, 0, 1, 0.1, 0, 0.3}, []float64{0, 0, 3, 0, 0, 0}, nil); !errors.As(err, &un) {
-		t.Fatalf("pole: %v", err)
+	if _, perr := TransformQPropagate([]float64{1, 0, 1, 0.1, 0, 0.3}, []float64{0, 0, 3, 0, 0, 0}, nil); !errors.As(perr, &un) {
+		t.Fatalf("pole: %v", perr)
 	}
 	// near limit: |t| + 2 sigma >= 1 warns; imaginary part within 2 sigma of 0 warns.
 	w, err := RoundTripStabilityPropagate([]float64{0.9, 0.4, -0.8, 0.95}, []float64{0.1, 0, 0, 0}, nil)
@@ -112,8 +112,8 @@ func TestPart4CorrelatedSeamNearLimitAndErrors(t *testing.T) {
 	}
 	// the plain errors are kept: unstable matrix.
 	var nv *NoValueError
-	if _, err := RoundTripQU(MeasuredMatrix[float64]{A: Measured[float64]{Value: 3}, B: Measured[float64]{Value: 1}, D: Measured[float64]{Value: 3}}); !errors.As(err, &nv) {
-		t.Fatalf("plain error: %v", err)
+	if _, perr := RoundTripQU(MeasuredMatrix[float64]{A: Measured[float64]{Value: 3}, B: Measured[float64]{Value: 1}, D: Measured[float64]{Value: 3}}); !errors.As(perr, &nv) {
+		t.Fatalf("plain perror: %v", perr)
 	}
 	// U form equals Propagate form with the same inputs.
 	u, err := ModeOverlapU(MeasuredComplex[float64]{Measured[float64]{Value: 0.3}, Measured[float64]{Value: 0.8}}, MeasuredComplex[float64]{Measured[float64]{Value: -0.2}, Measured[float64]{Value: 1.1}})
@@ -171,8 +171,8 @@ func TestPart4WaistAfterSystem(t *testing.T) {
 	var iv *InvalidInputError
 	bad := append([]float64{}, x...)
 	bad[6] = -1
-	if _, err := WaistAfterSystemPropagate(bad, sd, nil); !errors.As(err, &iv) {
-		t.Fatalf("plain error: %v", err)
+	if _, perr := WaistAfterSystemPropagate(bad, sd, nil); !errors.As(perr, &iv) {
+		t.Fatalf("plain perror: %v", perr)
 	}
 }
 
@@ -208,8 +208,8 @@ func TestPart4RealRefract(t *testing.T) {
 	}
 	// the plain error is kept: total internal reflection.
 	var nv *NoValueError
-	if _, err := RealRefractPropagate([]float64{0, 1.5, 1, 0, 1}, make([]float64, 5), nil); !errors.As(err, &nv) {
-		t.Fatalf("plain error: %v", err)
+	if _, perr := RealRefractPropagate([]float64{0, 1.5, 1, 0, 1}, make([]float64, 5), nil); !errors.As(perr, &nv) {
+		t.Fatalf("plain perror: %v", perr)
 	}
 	// U form has the same bits as the plain call.
 	u, err := RealRefractU(Measured[float64]{Value: 0.5}, Measured[float64]{Value: 1}, Measured[float64]{Value: 1.5}, MeasuredRay[float64]{Height: Measured[float64]{Value: 0.3}, Slope: Measured[float64]{Value: 0.1}})
