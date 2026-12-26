@@ -74,6 +74,10 @@ step "user text: no plan row, no task name, no Row/task before a task name in pa
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
 
+step "std float methods: no inexact std method on a float value in src/ (standard-library check)"
+python3 -I tools/check_std_float.py --self-test
+python3 -I tools/check_std_float.py src
+
 step "retired macOS runners (macos-13, macos-14) are not named in workflows"
 # GitHub retired these runners; a workflow that names them never gets a runner.
 retired=$(grep -n -E 'macos-1[34]' .github/workflows/*.yml 2>/dev/null || true)

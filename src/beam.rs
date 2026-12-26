@@ -242,7 +242,7 @@ pub fn mode_overlap<T: Float>(q1: Complex<T>, q2: Complex<T>) -> Result<T, Error
     };
     let scale = difference.abs().max(im1).max(im2);
     let (x, a, b) = (difference / scale, im1 / scale, im2 / scale);
-    let norm = x.hypot(a + b);
+    let norm = Float::hypot(x, a + b);
     let result = (T::TWO * a / norm) * (T::TWO * b / norm);
     fields(&[result])?;
     Ok(result.min(T::ONE))

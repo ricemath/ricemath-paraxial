@@ -135,7 +135,7 @@ fn gouy_core<T: Float>(
     } else {
         let root = g.p.sqrt();
         let signed = if g.g1.v < 0.0 { -root } else { root };
-        g.q.sqrt().atan2(signed)
+        D::atan2(g.q.sqrt(), signed)
     };
     let ctx = Ctx {
         x: xf,

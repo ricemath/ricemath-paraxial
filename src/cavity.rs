@@ -327,7 +327,7 @@ pub fn gouy_phase_one_pass<T: Float>(
     let t = terms(length, curvature_1, curvature_2)?;
     let root = t.p.sqrt();
     let signed = if t.g1 < T::ZERO { -root } else { root };
-    value(t.q.sqrt().atan2(signed))
+    value(Float::atan2(t.q.sqrt(), signed))
 }
 
 /// Checks whether a full circuit of an optical cavity confines rays.
@@ -396,7 +396,7 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
     let t = round_trip_stability(m)?;
     let s = ((T::ONE - t) * (T::ONE + t)).sqrt();
     let h = m.d * T::HALF - m.a * T::HALF;
-    let norm = h.hypot(s);
+    let norm = Float::hypot(h, s);
     let re = (m.b / norm) * (h / norm);
     let im = (m.b.abs() / norm) * (s / norm);
     fields(&[re, im])?;
@@ -439,7 +439,7 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
 /// [Gouy phase](https://en.wikipedia.org/wiki/Gouy_phase) on English Wikipedia.
 pub fn round_trip_gouy<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     let t = round_trip_stability(m)?;
-    let phase = ((T::ONE - t) * (T::ONE + t)).sqrt().atan2(t);
+    let phase = Float::atan2(((T::ONE - t) * (T::ONE + t)).sqrt(), t);
     Ok(if m.b > T::ZERO {
         phase
     } else {

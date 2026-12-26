@@ -42,7 +42,7 @@ fn transform_q_core<T: Float>(
         edge: [0.0; 6],
         pole: Some(|v| {
             let (dr, di) = (v[2] * v[4] + v[3], v[2] * v[5]);
-            let h = dr.hypot(di);
+            let h = libm::hypot(dr, di);
             // gradient of hypot(dr, di) with respect to a, b, c, d, q.re, q.im
             let (gr, gi) = if h > 0.0 {
                 (dr / h, di / h)

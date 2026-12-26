@@ -142,7 +142,7 @@ pub fn beam_radius<T: Float>(waist_radius: T, rayleigh_range: T, z: T) -> Result
     check_positive("waist_radius", waist_radius)?;
     check_positive("rayleigh_range", rayleigh_range)?;
     check_finite("z", z)?;
-    value(waist_radius * T::ONE.hypot(z / rayleigh_range))
+    value(waist_radius * Float::hypot(T::ONE, z / rayleigh_range))
 }
 
 /// Finds how strongly a Gaussian beam's wavefront bends at a chosen plane.
@@ -183,7 +183,7 @@ pub fn beam_radius<T: Float>(waist_radius: T, rayleigh_range: T, z: T) -> Result
 pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error> {
     check_positive("rayleigh_range", rayleigh_range)?;
     check_finite("z", z)?;
-    let h = z.hypot(rayleigh_range);
+    let h = Float::hypot(z, rayleigh_range);
     value((z / h) / h)
 }
 
@@ -225,7 +225,7 @@ pub fn wavefront_curvature<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error
 pub fn gouy_phase<T: Float>(rayleigh_range: T, z: T) -> Result<T, Error> {
     check_positive("rayleigh_range", rayleigh_range)?;
     check_finite("z", z)?;
-    value(z.atan2(rayleigh_range))
+    value(Float::atan2(z, rayleigh_range))
 }
 
 /// Finds the angle between the beam axis and the beam's edge far from its narrowest point.
@@ -327,7 +327,7 @@ pub fn waist_from_beam<T: Float>(
     check_positive("index", index)?;
     let k = T::PI * index;
     let b = (wavelength / (k * beam_radius)) / beam_radius;
-    let h = curvature.hypot(b);
+    let h = Float::hypot(curvature, b);
     let zq = (curvature / h) / h;
     let zr = (b / h) / h;
     let radius = (wavelength / k).sqrt() * zr.sqrt();

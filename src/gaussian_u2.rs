@@ -158,7 +158,7 @@ fn waist_core<T: Float>(
             let [w, c, l, n] = v;
             let k = l / (core::f64::consts::PI * n);
             let b = k / (w * w);
-            let h = c.hypot(b);
+            let h = libm::hypot(c, b);
             let h2 = h * h;
             let h4 = h2 * h2;
             let zr = b / h2;
@@ -476,7 +476,7 @@ pub fn divergence_half_angle_m2_propagate<T: Float>(
 
 /// The slope of the Gouy phase times `k`: the gradient of `k * atan(z / zr)`.
 fn gouy_gradient(v: [f64; 2], k: f64) -> [[f64; 2]; 1] {
-    let h = v[0].hypot(v[1]);
+    let h = libm::hypot(v[0], v[1]);
     [[-k * (v[1] / h) / h, k * (v[0] / h) / h]]
 }
 
