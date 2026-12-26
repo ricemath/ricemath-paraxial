@@ -128,7 +128,8 @@ hermite_gauss_amplitude l:u,m:u,x:f,y:f,z:f,waist_radius:f,wavelength:f,index:f 
 hermite_gauss_intensity l:u,m:u,x:f,y:f,z:f,waist_radius:f,wavelength:f,index:f f
 laguerre_gauss_amplitude p:u,l:i,r:f,phi:f,z:f,waist_radius:f,wavelength:f,index:f Complex
 laguerre_gauss_intensity p:u,l:i,r:f,phi:f,z:f,waist_radius:f,wavelength:f,index:f f
-elliptical_gauss_amplitude x:f,y:f,z:f,waist_x:f,waist_y:f,z0_x:f,z0_y:f,wavelength:f,index:f Complex
+elliptical_gauss_amplitude x:f,y:f,z:f,waist_x:f,waist_y:f,z0_x:f,z0_y:f,wavelength:f,index:f \
+Complex
 """
 # The mode functions have no measured form (docs/expansion/mode-amplitudes.md).
 NO_MEASURED = {
