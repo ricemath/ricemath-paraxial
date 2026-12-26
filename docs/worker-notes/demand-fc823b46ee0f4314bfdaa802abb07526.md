@@ -1,3 +1,0 @@
-- Plan: fix 4 refurb FURB115 findings in tools/check_std_float.py (replace '== []' with 'not ...'). Then run that script's tests only.
-- Fixed 4 FURB115 lines; ran self-test.
-- Last: committed; self-test passes, refurb not installed here (checked by factory).
