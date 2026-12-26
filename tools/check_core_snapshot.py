@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the vendored copy of ricemath-core against its SNAPSHOT file (standard library only).
 
 Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
@@ -9,12 +8,14 @@ extra, changed or linked file fails, and the message names the file.
 import hashlib
 import shutil
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 DEFAULT = "vendor/generated/num-core"
 
 
-def read_snapshot(snap, problems):
+def read_snapshot(snap: Path, problems: list[str]) -> dict[str, str]:
+    """Read the `file <sha256> <path>` lines of SNAPSHOT."""
     expected = {}
     for line in snap.read_text(encoding="utf-8").splitlines():
         parts = line.split(" ", 2)
@@ -25,7 +26,8 @@ def read_snapshot(snap, problems):
     return expected
 
 
-def scan(folder, problems):
+def scan(folder: Path, problems: list[str]) -> set[str]:
+    """Give the regular files of the folder; note each link."""
     found = set()
     for path in sorted(folder.rglob("*")):
         rel = path.relative_to(folder).as_posix()
@@ -36,7 +38,8 @@ def scan(folder, problems):
     return found
 
 
-def check(folder):
+def check(folder: str | Path) -> list[str]:
+    """Give the list of problems of a folder against its SNAPSHOT."""
     folder = Path(folder)
     snap = folder / "SNAPSHOT"
     if not snap.is_file() or snap.is_symlink():
@@ -55,18 +58,20 @@ def check(folder):
     return problems
 
 
-def mutate_linked(d):
+def mutate_linked(d: Path) -> None:
+    """Change measured.rs of a copy into a link."""
     target = d / "src/measured.rs"
     target.unlink()
     target.symlink_to("float.rs")
 
 
-def mutate_changed(d):
+def mutate_changed(d: Path) -> None:
+    """Change one byte of measured.rs of a copy."""
     with (d / "src/measured.rs").open("ab") as fh:
         fh.write(b"x")
 
 
-MUTATIONS = {
+MUTATIONS: dict[str, Callable[[Path], None]] = {
     "changed": mutate_changed,
     "missing": lambda d: (d / "src/measured.rs").unlink(),
     "extra": lambda d: (d / "src/extra.rs").write_text(""),
@@ -74,7 +79,8 @@ MUTATIONS = {
 }
 
 
-def self_test():
+def self_test() -> bool:
+    """Check that each kind of change to a copy is found."""
     base = Path("target/check_core_snapshot_selftest")
     shutil.rmtree(base, ignore_errors=True)
     base.mkdir(parents=True)
@@ -98,7 +104,8 @@ def self_test():
     return ok
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check or the self-test."""
     if argv[1:] == ["--self-test"]:
         return 0 if self_test() else 1
     problems = check(argv[1] if len(argv) > 1 else DEFAULT)
