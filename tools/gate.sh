@@ -455,6 +455,8 @@ step "Go: every C uncertainty form has a U and a Propagate form (coverage test)"
 python3 -I tools/go_uncertain_coverage.py
 
 step "Ada: optional toolchain and AUnit checks"
+# gnatcheck lives in a folder that is not on the default PATH; use it when it exists.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 bash ada/check.sh
 
 step "Ada: every uncertainty form of the C header has an Ada form (coverage test)"
