@@ -4937,26 +4937,6 @@ The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricema
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-paraxial/issues).
 
-## Technical notes
-
-Use these relations for rays close to the optical axis and small angles.
-They do not model full lens design, glass dispersion tables, or large-angle beam propagation.
-`RealRefract` and `RealTransfer` trace a real ray with a tangent slope.
-The Gaussian and Seidel calculations still use their stated approximations.
-
-Go uses its standard `math` package.
-Products that feed a sum use `T(x*y) + z` to round the product before the sum.
-This prevents a fused multiply-add operation (FMA) from changing that rounding.
-
-The optional package `ricemath.com/paraxial/cgo` calls the Rust C library.
-Use it when you need the Rust result for a function that the C library provides.
-It needs a C compiler, the static library, and the `ricemath_capi` build tag.
-See the [Go build guide](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/go.md).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
 
 ### `SystemImageU`
 
@@ -5815,5 +5795,26 @@ fmt.Printf("%.6g %.6g\n", r.Slope.Value, r.Slope.StdDev)
 ```
 
 **Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+## Technical notes
+
+Use these relations for rays close to the optical axis and small angles.
+They do not model full lens design, glass dispersion tables, or large-angle beam propagation.
+`RealRefract` and `RealTransfer` trace a real ray with a tangent slope.
+The Gaussian and Seidel calculations still use their stated approximations.
+
+Go uses its standard `math` package.
+Products that feed a sum use `T(x*y) + z` to round the product before the sum.
+This prevents a fused multiply-add operation (FMA) from changing that rounding.
+
+The optional package `ricemath.com/paraxial/cgo` calls the Rust C library.
+Use it when you need the Rust result for a function that the C library provides.
+It needs a C compiler, the static library, and the `ricemath_capi` build tag.
+See the [Go build guide](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/go.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->

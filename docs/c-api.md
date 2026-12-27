@@ -2581,73 +2581,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-paraxial/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-## Technical notes
-
-These notes are for people who work on the library.
-
-### Build for a microcontroller
-From the repository root, build the static and shared host libraries:
-
-```sh
-cargo build --release -p ricemath-paraxial-capi
-```
-
-For a no_std static library, with the Rust target installed:
-
-```sh
-cargo rustc --release -p ricemath-paraxial-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
-```
-
-The archive is `target/thumbv7em-none-eabihf/release/libricemath_paraxial_capi.a`;
-link it using the microcontroller application's linker configuration.
-
-On Linux, include `ricemath_paraxial.h` in `prog.c` and link the host static library:
-
-```sh
-cc -std=c99 -I capi/include prog.c target/release/libricemath_paraxial_capi.a -ldl -lpthread -lm -o prog
-./prog
-```
-
-Or link the shared library:
-
-```sh
-cc -std=c99 -I capi/include prog.c -L target/release -lricemath_paraxial_capi -lm -o prog
-LD_LIBRARY_PATH=target/release ./prog
-```
-
-The header `capi/include/ricemath_paraxial.h` is generated from the C boundary:
-
-```sh
-python3 -I tools/gen_capi.py
-```
-
-The gate checks it with `python3 -I tools/gen_capi.py --check`, and compiles it as
-C and C++. Include the generated header rather than declaring functions yourself.
-
-The gate checks the header with `python3 -I tools/gen_capi.py --check` and compiles it as C and C++. `python3 -I tools/gen_capi.py` makes the header from the C boundary. Do not edit it by hand.
-
-The design conventions are in [PLAN.md](https://github.com/ricemath/ricemath-paraxial/blob/main/PLAN.md#design-points) (point C2). The Rust [specifications](https://github.com/ricemath/ricemath-paraxial/tree/main/spec) give the domains and bounds. The C layer applies the same checks.
-
-`system_seidel` takes three non-null array pointers, each with a length. Indices hold one more value than curvatures. Gaps hold one fewer. Each array byte length must fit `isize::MAX`. A longer length gives invalid input at its length argument before any array is read. An empty system gives zero sums.
-
-The gate builds `capi/examples/example.c` against both host libraries and compares its output with the block below. It also runs `capi/tests/check_page_examples.py`. That script compiles and runs every example of this page and compares the printed result.
-
-<!-- expected output of capi/examples/example.c -->
-```text
-system_matrix: 0 0.5 -2 0
-rayleigh_range: 4.9630215696521223
-cavity_waist: 0.00029537738183635283 0.25
-cardinal_points: 0.019999666666666666 49.999166652777546
-rayleigh_range_f32: 4.96302223
-thin_lens error: 257 1 1 invalid_input focal_length
-```
 
 ## Numbers with an uncertainty
 
@@ -2771,3 +2704,71 @@ Printed:
 Rayleigh range: 4.96302157 +/- 0.09926
 gradient: 9926.04 -7.84048e+06 4.96302
 ```
+
+### Build for a microcontroller
+From the repository root, build the static and shared host libraries:
+
+```sh
+cargo build --release -p ricemath-paraxial-capi
+```
+
+For a no_std static library, with the Rust target installed:
+
+```sh
+cargo rustc --release -p ricemath-paraxial-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
+```
+
+The archive is `target/thumbv7em-none-eabihf/release/libricemath_paraxial_capi.a`;
+link it using the microcontroller application's linker configuration.
+
+On Linux, include `ricemath_paraxial.h` in `prog.c` and link the host static library:
+
+```sh
+cc -std=c99 -I capi/include prog.c target/release/libricemath_paraxial_capi.a -ldl -lpthread -lm -o prog
+./prog
+```
+
+Or link the shared library:
+
+```sh
+cc -std=c99 -I capi/include prog.c -L target/release -lricemath_paraxial_capi -lm -o prog
+LD_LIBRARY_PATH=target/release ./prog
+```
+
+## Technical notes
+
+These notes are for people who work on the library.
+
+The header `capi/include/ricemath_paraxial.h` is generated from the C boundary:
+
+```sh
+python3 -I tools/gen_capi.py
+```
+
+The gate checks it with `python3 -I tools/gen_capi.py --check`, and compiles it as
+C and C++. Include the generated header rather than declaring functions yourself.
+
+The gate checks the header with `python3 -I tools/gen_capi.py --check` and compiles it as C and C++. `python3 -I tools/gen_capi.py` makes the header from the C boundary. Do not edit it by hand.
+
+The design conventions are in [PLAN.md](https://github.com/ricemath/ricemath-paraxial/blob/main/PLAN.md#design-points) (point C2). The Rust [specifications](https://github.com/ricemath/ricemath-paraxial/tree/main/spec) give the domains and bounds. The C layer applies the same checks.
+
+`system_seidel` takes three non-null array pointers, each with a length. Indices hold one more value than curvatures. Gaps hold one fewer. Each array byte length must fit `isize::MAX`. A longer length gives invalid input at its length argument before any array is read. An empty system gives zero sums.
+
+The gate builds `capi/examples/example.c` against both host libraries and compares its output with the block below. It also runs `capi/tests/check_page_examples.py`. That script compiles and runs every example of this page and compares the printed result.
+
+<!-- expected output of capi/examples/example.c -->
+```text
+system_matrix: 0 0.5 -2 0
+rayleigh_range: 4.9630215696521223
+cavity_waist: 0.00029537738183635283 0.25
+cardinal_points: 0.019999666666666666 49.999166652777546
+rayleigh_range_f32: 4.96302223
+thin_lens error: 257 1 1 invalid_input focal_length
+```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

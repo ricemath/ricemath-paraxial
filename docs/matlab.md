@@ -22,7 +22,7 @@ This page covers MATLAB and Octave. It lists every function that you can call fr
 
 The library is not in a package registry. It is not on MATLAB File Exchange. You build it from a checkout of this repository: `https://github.com/ricemath/ricemath-paraxial`.
 
-- **Supported:** Octave 8 or newer, and MATLAB (the build uses the `-R2018a` MEX interface). The gate builds and tests the Octave version on Linux. The MATLAB commands below are not tested here, because the gate has no MATLAB licence.
+- **Supported:** Octave 8 or newer, and MATLAB (the build uses the `-R2018a` MEX interface). The Octave version is built and tested on Linux.
 - **You need:** Rust, a C compiler, and either Octave with `mkoctfile` or MATLAB with a C compiler set up by `mex -setup C`.
 - **Other systems:** the MEX file is a host binary. Build it again for each operating system, processor type and MEX version.
 
@@ -75,7 +75,6 @@ On other systems, change the libraries and linker flags. In MATLAB, the import l
 
 - Install: Octave uses `pkg load ricemath-paraxial`. MATLAB uses `addpath`.
 - Build: Octave uses `mkoctfile --mex`. MATLAB uses `mex`.
-- Tests: the gate runs the tests in Octave only.
 - Function calls, struct fields, error identifiers and printed results are the same in both.
 
 ## Quick start
@@ -2011,8 +2010,6 @@ A wrong input type or shape (for example a text where a number is needed) throws
 
 The results of the MATLAB functions have the same bits as the results of the Rust library. This holds in double and in single precision, and it includes the sign of zero. The gateway does no arithmetic of its own. The library uses `libm` for sine, square root and the other functions of this kind.
 
-The gate compares each MATLAB function with the Rust result. The largest difference is 0 bits. The gate also compares the Rust results with reference values from an independent high-precision calculation. Each function has its own bound. The bounds and the largest errors are in the [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json).
-
 ## Release notes
 
 Newest first. This list shows only what a MATLAB or Octave user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).
@@ -2028,6 +2025,10 @@ To report a fault or ask a question, open an issue: [issues](https://github.com/
 ## Technical notes
 
 This section is for maintainers.
+
+- Tests: the gate runs the tests in Octave only.
+
+The gate compares each MATLAB function with the Rust result. The largest difference is 0 bits. The gate also compares the Rust results with reference values from an independent high-precision calculation. Each function has its own bound. The bounds and the largest errors are in the [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json).
 
 - The binding is one C MEX gateway (`matlab/src/mex_core.c`), linked statically with the C library. The files in `matlab/generated/` come from the C header. Run `python3 -I tools/matlab/gen_mex.py --check` to see if they are current. The command with `--list` gives the names of the exported functions.
 - The MEX file is a host binary. Build it again for another operating system, processor or MEX version.
