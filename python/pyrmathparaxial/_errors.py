@@ -25,6 +25,11 @@ class ParaxialError(Exception):
     name: str
     reason: str
     position: int | None
+    expected: int | None
+    found: int | None
+    index: int | None
+    expected_value: float | None
+    found_value: float | None
 
     def __init__(self, status: int, detail: Detail) -> None:
         """Copy caller-owned detail so later calls cannot change this error."""
@@ -32,8 +37,11 @@ class ParaxialError(Exception):
         self.kind_name = LIB.rm_paraxial_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >> 8 else None
-        for bit, name in enumerate(["expected", "found", "index", "expected_value", "found_value"]):
-            setattr(self, name, getattr(detail, name) if detail.set & (1 << bit) else None)
+        self.expected = detail.expected if detail.set & 1 else None
+        self.found = detail.found if detail.set & 2 else None
+        self.index = detail.index if detail.set & 4 else None
+        self.expected_value = detail.expected_value if detail.set & 8 else None
+        self.found_value = detail.found_value if detail.set & 16 else None
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 

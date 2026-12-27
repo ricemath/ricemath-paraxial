@@ -1,1 +1,4 @@
 - Plan: fix vulture 'unused' findings in python/pyrmathparaxial/_errors.py and _native.py without changing public names; run vulture + focused check.
+- Edited _errors.py: explicit detail attrs replace setattr loop (same bits). Next: vulture + verifytypes + import check.
+- verifytypes: added class annotations for 5 detail attrs; rechecking. Remaining vulture: ErrorKind members, kind/position, EXCEPTIONS, check, PUBLIC_TYPES (public API never read internally).
+- Last line: verifytypes 100%; vulture left only public-API names; NEEDS_OWNER written; stopping.
