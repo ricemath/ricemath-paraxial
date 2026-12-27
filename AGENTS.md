@@ -59,6 +59,8 @@
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the
    row that makes it.
+8. The folders `kotlin/`, `php/`, `swift/` and `vb/` each have a package, its tests, its page and its own
+   `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
 7. Start with the failing test. A new test must fail without the code of its row.
 8. Unit tests inside `src/` also run in the no_std mode: they use the `Float` trait or `libm`, not the
    float methods of `std` (`powi`, `sqrt`, `abs` of a concrete float). Test files in `tests/` may use `std`.

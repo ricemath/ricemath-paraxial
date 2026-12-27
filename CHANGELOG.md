@@ -3,6 +3,7 @@
 Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
+- Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links to them. No result changes.
 - C archives: the shared library names itself (SONAME `lib<name>.so` on Linux, install name `@rpath/lib<name>.dylib` on macOS), so a program that is linked with it finds it where it is installed, not in the build folder of the release machine. No result changes.
 - Licences: `NOTICE` has the licence text of each crate that a compiled package contains (`tools/third_party_notices.py`, checked by the gate); the wheel, the npm package and the C archive carry `NOTICE` with the licence files, and `go/NOTICE` is a copy of the root file (`go/notice_copy_test.go`). The `libm` licence is MIT only. No result changes.
 - Package tests: `tests/bibliography/**` (which runs `tools/bibliography.py`) is left out of the crate, so `cargo test` in the unpacked crate needs no python3; the checkout still runs it. The gate and the platform runs (`release-ci.yml`) test the crate package as a user gets it; `include` in `Cargo.toml` leaves out the tests of the repository itself (documents, lint, other languages), so `cargo test` in the unpacked crate is green. No result changes.
