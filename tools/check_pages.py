@@ -221,7 +221,7 @@ def self_test() -> int:
         assert found, case
         assert all(f.startswith("p.md:") for f in found), case
     prep = good.replace("## RafterLength", PREP + "\n\n## Other")
-    assert check_page("php/README.md", prep, funcs, ref) == [], "in preparation"
+    assert not check_page("php/README.md", prep, funcs, ref), "in preparation"
     assert check_page("php/README.md", prep.replace(PREP, ""), funcs, ref), "no line, all checks"
     tech = good.replace("New.", "x\n\n## Technical notes\n\nPLAN.md")
     assert check_page("p.md", tech, funcs, ref) == [], "banned text is allowed in notes"
