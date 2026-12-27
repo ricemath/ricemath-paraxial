@@ -1,0 +1,2 @@
+- Plan: add pyright --verifytypes gate step to tools/gate.sh, fix reported public-type gaps in python/ generators/stubs, no behaviour change.
+- Started: reading AGENTS.md, gate.sh, python layout.
