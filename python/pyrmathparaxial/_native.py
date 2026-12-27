@@ -7,6 +7,7 @@ import os
 import sys
 from dataclasses import make_dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from ._library import LibraryNotFoundError
 
@@ -37,36 +38,52 @@ STRUCTS: dict[tuple[str, str], type[ct.Structure]] = {
 }
 
 
-Detail = type(
-    "Detail",
-    (ct.Structure,),
-    {
-        "_fields_": list(
-            zip(
-                [
-                    "code",
-                    "set",
-                    "expected",
-                    "found",
-                    "index",
-                    "expected_value",
-                    "found_value",
-                    "field",
-                    "reason",
-                ],
-                [
-                    ct.c_int32,
-                    ct.c_uint32,
-                    *[ct.c_uint64] * 3,
-                    *[ct.c_double] * 2,
-                    ct.c_char * 32,
-                    ct.c_char * 128,
-                ],
-                strict=True,
+if TYPE_CHECKING:
+
+    class Detail(ct.Structure):
+        """Typing view of the C detail record; the runtime class is built in the else branch."""
+
+        code: int
+        set: int
+        expected: int
+        found: int
+        index: int
+        expected_value: float
+        found_value: float
+        field: bytes
+        reason: bytes
+
+else:
+    Detail = type(
+        "Detail",
+        (ct.Structure,),
+        {
+            "_fields_": list(
+                zip(
+                    [
+                        "code",
+                        "set",
+                        "expected",
+                        "found",
+                        "index",
+                        "expected_value",
+                        "found_value",
+                        "field",
+                        "reason",
+                    ],
+                    [
+                        ct.c_int32,
+                        ct.c_uint32,
+                        *[ct.c_uint64] * 3,
+                        *[ct.c_double] * 2,
+                        ct.c_char * 32,
+                        ct.c_char * 128,
+                    ],
+                    strict=True,
+                ),
             ),
-        ),
-    },
-)
+        },
+    )
 
 
 MEASURED_OUT = {
@@ -154,15 +171,11 @@ for line in TABLE.splitlines():
             "size": ct.c_size_t,
             **{n: ct.POINTER(STRUCTS[n, suffix]) for n in FIELDS},
         }
-        outputs = [
-            scalar if n == "f" else STRUCTS[n, suffix] for n in returns.split(",")
-        ]
+        outputs = [scalar if n == "f" else STRUCTS[n, suffix] for n in returns.split(",")]
         FUNCTIONS[base + suffix] = (inputs, outputs, suffix)
         PROTOTYPES[base + suffix] = (
             ct.c_int32,
-            [kinds[k] for _, k in inputs]
-            + [ct.POINTER(t) for t in outputs]
-            + [ct.POINTER(Detail)],
+            [kinds[k] for _, k in inputs] + [ct.POINTER(t) for t in outputs] + [ct.POINTER(Detail)],
         )
         if (
             "size" not in parameters and base not in NO_MEASURED
@@ -225,9 +238,7 @@ def load() -> ct.CDLL:
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_paraxial_" + name)
         for attribute, value in (("restype", result), ("argtypes", arguments)):
-            setattr(
-                function, attribute, value
-            )  # ctypes reads these attributes at call time.
+            setattr(function, attribute, value)  # ctypes reads these attributes at call time.
     return library
 
 
