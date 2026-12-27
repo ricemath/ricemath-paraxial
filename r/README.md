@@ -24,7 +24,7 @@ cargo build --release -p ricemath-paraxial-capi
 RICEMATH_CAPI_INCLUDE="$PWD/capi/include" RICEMATH_CAPI_LIBDIR="$PWD/target/release" R CMD INSTALL r
 ```
 
-Keep the folder `target/release` in its place. The package loads the C library from there.
+The C library is linked into the package at install time, so you can delete the folder `target/release` after the install.
 
 ## Example
 

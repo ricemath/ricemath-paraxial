@@ -472,8 +472,7 @@ write("src/wrappers.c", "\n".join(c_parts))
 write("src/Makevars", f"""# {NOTE}
 # RICEMATH_CAPI_INCLUDE and RICEMATH_CAPI_LIBDIR name the folders of the built C library.
 PKG_CPPFLAGS = -I"$(RICEMATH_CAPI_INCLUDE)"
-PKG_LIBS = -L"$(RICEMATH_CAPI_LIBDIR)" -Wl,-rpath,"$(RICEMATH_CAPI_LIBDIR)" \
--lricemath_paraxial_capi""")
+PKG_LIBS = "$(RICEMATH_CAPI_LIBDIR)/libricemath_paraxial_capi.a" -ldl -lpthread -lm""")
 write("R/functions.R", "\n".join(r_parts))
 write("NAMESPACE", f'# {NOTE}\nuseDynLib(ricemath.paraxial, .registration = TRUE, .fixes = "C_")\n'
       + "".join(f"export({e})\n" for e in exports)
