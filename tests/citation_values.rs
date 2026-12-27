@@ -1,5 +1,8 @@
 //! Checks of the starting equations of the derivations in `docs/methods/` (paraxial wave equation, ABCD law, cavity self-consistency).
 
+#[cfg(test)]
+mod common;
+
 use core::f64::consts::PI;
 use ricemath_paraxial::modes::{
     elliptical_gauss_amplitude, hermite_gauss_amplitude, laguerre_gauss_amplitude,
