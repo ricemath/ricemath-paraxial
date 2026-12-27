@@ -1,3 +1,0 @@
-- Plan: fix vulture 'unused' findings in python/pyrmathparaxial/_errors.py (lines 12-27) for the bloat finding. Check whether names are used; keep public names; minimal edit.
-- Edited _errors.py: enum members used via _RAISED tuple; kind/position annotated in __init__. Vulture rechecked.
-- Vulture on package+tests: no _errors findings. Committing; whole gate not run (budget).
