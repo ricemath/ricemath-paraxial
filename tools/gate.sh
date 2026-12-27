@@ -505,6 +505,7 @@ done
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
 tar -cf - go | tar -xf - -C "$tmp"
+cp NOTICE "$tmp/NOTICE"
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
