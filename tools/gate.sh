@@ -25,7 +25,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint dotnet java javac javadoc \
   aarch64-linux-gnu-gcc cobc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
-  python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  python3 pyright qemu-aarch64 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -604,6 +604,8 @@ PY_PYO3
   "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$REPO/python/tests/test_replay.py")
 step "Python: keep.rs is current (tools/gen_keep.py --check)"
 python3 -I tools/gen_keep.py --check
+step "Python: public names have complete types (pyright --verifytypes, 100 percent)"
+PYTHONPATH=python pyright --verifytypes pyrmathparaxial --ignoreexternal
 step "Python: free-threaded feature checks with the normal Python (python/pyo3)"
 cargo check --offline --locked $J --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 step "Python: source package holds no built library, installs with no C library, replays"

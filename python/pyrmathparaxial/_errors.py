@@ -5,11 +5,26 @@ from enum import IntEnum
 
 from ._native import LIB, Detail
 
-ErrorKind = IntEnum("ErrorKind", "INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR")
+
+class ErrorKind(IntEnum):
+    """The kind of a native failure: the low byte of its status code."""
+
+    INVALID_INPUT = 1
+    NO_VALUE = 2
+    NULL_POINTER = 3
+    PANIC = 4
+    UNKNOWN_ERROR = 5
 
 
 class ParaxialError(Exception):
     """A native failure with its code, argument position, and available numbers."""
+
+    status: int
+    kind: ErrorKind
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
 
     def __init__(self, status: int, detail: Detail) -> None:
         """Copy caller-owned detail so later calls cannot change this error."""
