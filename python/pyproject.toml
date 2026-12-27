@@ -10,7 +10,7 @@ version = "0.1.2"
 description = "Calculate paraxial optics: ray matrices, Gaussian beams, laser cavities, lenses and Seidel aberrations."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 # The pyo3 module uses the stable ABI of CPython 3.11 (pyo3 feature abi3-py311).
 requires-python = ">=3.11"
 dependencies = []

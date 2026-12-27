@@ -3,3 +3,4 @@
 - Keep changes small; run only focused tests.
 - 23:36 wrote tools/third_party_notices.py; running --write
 - 23:36 NOTICE --write done (377 lines). next: libm line, gate step, wheel copies, go test
+- 23:37 NOTICE libm fixed, gate notice step, go/NOTICE copied, wheel copy lines edited; next: wheel dist-info compare, go test, CHANGELOG
