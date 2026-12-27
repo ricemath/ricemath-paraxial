@@ -323,7 +323,7 @@ test('Given ci.yml, when the steps are read, then no step installs a tool or lan
   assert.doesNotMatch(ci, /apt-get|rustup|setup-node|setup-go|setup-python|pip install|npm install|go install|cargo install/);
 });
 test('Given gate-setup.sh, when read, then it installs no tool', () => {
-  assert.doesNotMatch(setup, /apt-get|apt |rustup|sudo|pip|npm|go install|cargo install|install -y|curl|wget/);
+  assert.doesNotMatch(setup, /\b(apt-get|apt|rustup|sudo|pip3?|npm|install|curl|wget)\b|go install|cargo install/);
   assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
   assert.match(setup, /git ls-files '\*Cargo\.lock'/);
 });
