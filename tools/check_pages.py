@@ -10,7 +10,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MARKER = "<!-- user-page -->"
 BASE = "https://github.com/ricemath/ricemath-paraxial/blob/main/"
-UC = BASE + "docs/pages/under-construction.md#"
 LANGUAGES = "**Languages:** " + " | ".join(
     f"[{name}]({url})"
     for name, url in [
@@ -23,14 +22,14 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Perl", BASE + "docs/perl.md"),
         ("Java", BASE + "java/README.md"),
         ("Ada", BASE + "docs/ada.md"),
-        ("Kotlin (under construction)", UC + "kotlin"),
+        ("Kotlin", BASE + "kotlin/README.md"),
         ("Fortran", BASE + "fortran/README.md"),
         ("MATLAB and Octave", BASE + "docs/matlab.md"),
         ("C# and .NET", BASE + "csharp/README.md"),
         ("Excel", BASE + "docs/excel-xll.md"),
-        ("PHP (under construction)", UC + "php"),
-        ("Swift (under construction)", UC + "swift"),
-        ("Visual Basic (under construction)", UC + "vb"),
+        ("PHP", BASE + "php/README.md"),
+        ("Swift", BASE + "swift/README.md"),
+        ("Visual Basic", BASE + "vb/README.md"),
         ("COBOL", BASE + "cobol/README.md"),
     ]
 )
@@ -45,6 +44,8 @@ FOOTER = (
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 SPECIAL = ("functions.md", "under-construction.md")
+PREP = "<!-- package: in preparation -->"
+PREP_PAGES = ["kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"]
 PLAIN = "**In plain words:**"
 # Pages that name every function but have no user-page marker, footer or release notes.
 FUNCTION_PAGES = ["fortran/README.md"]
@@ -143,6 +144,8 @@ def check_page(label: str, text: str, funcs: list[str], reference: str) -> list[
     faults += [f"{label}: banned text '{w}'" for w in BANNED if w in body]
     if base == "under-construction.md":
         return faults
+    if PREP in text and label in PREP_PAGES:
+        return faults
     return faults + check_functions(label, text, funcs, reference)
 
 
@@ -173,7 +176,8 @@ def run() -> int:
     """Check functions.md and every user page. Give 1 if a fault is found."""
     funcs = public_functions()
     reference = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
-    paths = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+    paths = ["kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
+             "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
              "java/README.md", "csharp/README.md", "cobol/README.md"]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         paths += sorted(str(p.relative_to(ROOT)) for p in ROOT.glob(pattern))
@@ -216,6 +220,9 @@ def self_test() -> int:
         found = check_page("p.md", page, funcs, ref)
         assert found, case
         assert all(f.startswith("p.md:") for f in found), case
+    prep = good.replace("## RafterLength", PREP + "\n\n## Other")
+    assert check_page("php/README.md", prep, funcs, ref) == [], "in preparation"
+    assert check_page("php/README.md", prep.replace(PREP, ""), funcs, ref), "no line, all checks"
     tech = good.replace("New.", "x\n\n## Technical notes\n\nPLAN.md")
     assert check_page("p.md", tech, funcs, ref) == [], "banned text is allowed in notes"
     skip = good.replace("## RafterLength", "Not in this language: rafterLength\n\n## Other")
