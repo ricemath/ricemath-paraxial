@@ -9,6 +9,11 @@ import (
 // TestNoticeCopyEqualsRoot checks that go/NOTICE is the same file as the root NOTICE.
 func TestNoticeCopyEqualsRoot(t *testing.T) {
 	root, err := os.ReadFile("../NOTICE")
+	if os.IsNotExist(err) {
+		// The module alone (a copy of go/ outside the repository) has no root NOTICE;
+		// the repository gate compares the two files instead.
+		t.Skip("root NOTICE is not beside go/ in this copy")
+	}
 	if err != nil {
 		t.Fatalf("root NOTICE: %v", err)
 	}
