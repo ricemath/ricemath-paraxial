@@ -11,19 +11,29 @@ const SHORT: &str = "libricemath_paraxial_capi.so";
 fn shared_library() -> Result<PathBuf, String> {
     let target = match std::env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => PathBuf::from(dir),
-        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        None => Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("target"),
     };
     ["debug", "release"]
         .iter()
         .map(|profile| target.join(profile).join(SHORT))
         .find(|p| p.is_file())
-        .ok_or_else(|| "shared library not built: run cargo build -p ricemath-paraxial-capi first".to_string())
+        .ok_or_else(|| {
+            "shared library not built: run cargo build -p ricemath-paraxial-capi first".to_string()
+        })
 }
 
 fn run(program: &str, args: &[&str]) -> Result<String, String> {
-    let out = Command::new(program).args(args).output().map_err(|e| format!("{program}: {e}"))?;
+    let out = Command::new(program)
+        .args(args)
+        .output()
+        .map_err(|e| format!("{program}: {e}"))?;
     if !out.status.success() {
-        return Err(format!("{program} failed: {}", String::from_utf8_lossy(&out.stderr)));
+        return Err(format!(
+            "{program} failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        ));
     }
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
@@ -82,6 +92,9 @@ fn program_linked_by_full_path_needs_only_short_name() -> Result<(), String> {
     let needed = needed_of(&exe)?;
     let _ = std::fs::remove_dir_all(&out_dir);
     assert!(needed.iter().any(|n| n == SHORT), "NEEDED is {needed:?}");
-    assert!(needed.iter().all(|n| !n.contains('/')), "NEEDED has a path: {needed:?}");
+    assert!(
+        needed.iter().all(|n| !n.contains('/')),
+        "NEEDED has a path: {needed:?}"
+    );
     Ok(())
 }
