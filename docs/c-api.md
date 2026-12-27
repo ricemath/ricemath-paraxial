@@ -2563,6 +2563,8 @@ A program stops on a processor below the level of its archive (illegal instructi
 
 Each archive has `include/ricemath_paraxial.h`, the shared library and the static library in `lib/`, and the licence files.
 
+The shared library names itself, not the build folder. A program finds it in the folder where it is installed or in the folder given by an rpath, so you can move the `lib/` folder.
+
 Each release also has the file `SHA256SUMS.txt`. Put it in the folder of the archives. Then run this command:
 
 ```sh

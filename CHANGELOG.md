@@ -3,6 +3,7 @@
 Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
+- C archives: the shared library names itself (SONAME `lib<name>.so` on Linux, install name `@rpath/lib<name>.dylib` on macOS), so a program that is linked with it finds it where it is installed, not in the build folder of the release machine. No result changes.
 - Licences: `NOTICE` has the licence text of each crate that a compiled package contains (`tools/third_party_notices.py`, checked by the gate); the wheel, the npm package and the C archive carry `NOTICE` with the licence files, and `go/NOTICE` is a copy of the root file (`go/notice_copy_test.go`). The `libm` licence is MIT only. No result changes.
 - Package tests: `tests/bibliography/**` (which runs `tools/bibliography.py`) is left out of the crate, so `cargo test` in the unpacked crate needs no python3; the checkout still runs it. The gate and the platform runs (`release-ci.yml`) test the crate package as a user gets it; `include` in `Cargo.toml` leaves out the tests of the repository itself (documents, lint, other languages), so `cargo test` in the unpacked crate is green. No result changes.
 - Ada: the `gnatcheck` step of the gate uses `$HOME/.local/opt/gnatcheck/gate-bin` when it exists, fails on each non-zero exit code (it prints the findings or the tool messages), and `ada/gnatcheck.rules` has the four rules `Goto_Statements`, `Abort_Statements`, `Recursive_Subprograms` and `Metrics_Cyclomatic_Complexity:20`; the codebase has no finding. No result changes.
