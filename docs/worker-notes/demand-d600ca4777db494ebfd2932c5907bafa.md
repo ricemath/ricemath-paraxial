@@ -1,0 +1,1 @@
+- Plan: fix vulture 'unused' findings in python/pyrmathparaxial/_errors.py (lines 12-27) for the bloat finding. Check whether names are used; keep public names; minimal edit.

@@ -20,11 +20,9 @@ class ParaxialError(Exception):
     """A native failure with its code, argument position, and available numbers."""
 
     status: int
-    kind: ErrorKind
     kind_name: str
     name: str
     reason: str
-    position: int | None
     expected: int | None
     found: int | None
     index: int | None
@@ -33,10 +31,11 @@ class ParaxialError(Exception):
 
     def __init__(self, status: int, detail: Detail) -> None:
         """Copy caller-owned detail so later calls cannot change this error."""
-        self.status, self.kind = status, ErrorKind(status & 255)
+        self.status = status
+        self.kind: ErrorKind = ErrorKind(status & 255)
         self.kind_name = LIB.rm_paraxial_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >> 8 else None
+        self.position: int | None = (status >> 8) - 1 if status >> 8 else None
         self.expected = detail.expected if detail.set & 1 else None
         self.found = detail.found if detail.set & 2 else None
         self.index = detail.index if detail.set & 4 else None
@@ -84,9 +83,17 @@ EXCEPTIONS = {
 }
 
 
+# Each kind names the class raised for it; the tuple is indexed by kind - 1.
+_RAISED = (
+    (ErrorKind.INVALID_INPUT, InvalidInputError),
+    (ErrorKind.NO_VALUE, NoValueError),
+    (ErrorKind.NULL_POINTER, NullPointerError),
+    (ErrorKind.PANIC, PanicError),
+    (ErrorKind.UNKNOWN_ERROR, UnknownError),
+)
+
+
 def check(code: int, detail: Detail) -> None:
     """Raise the exception corresponding to a nonzero C status."""
     if code:
-        raise (InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError)[
-            (code & 255) - 1
-        ](code, detail)
+        raise _RAISED[(code & 255) - 1][1](code, detail)
