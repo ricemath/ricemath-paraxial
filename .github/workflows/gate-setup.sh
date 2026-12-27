@@ -7,7 +7,7 @@ sudo apt-get install -y build-essential gcc-aarch64-linux-gnu qemu-user clang-ti
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy python3-venv r-base-dev r-cran-testthat wine wine64 openjdk-22-jdk dotnet-sdk-10.0
 rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
-python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 maturin==1.16.0
+python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 maturin==1.16.0 pyright==1.1.414
 python3 -m pip install --user --break-system-packages miss_hit==0.9.44
 go install mvdan.cc/gofumpt@v0.8.0
 go install golang.org/x/tools/cmd/goimports@v0.31.0

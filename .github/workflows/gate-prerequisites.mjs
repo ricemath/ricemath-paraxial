@@ -361,7 +361,7 @@ function checkSetup(contents, gateText = gate, workflow = ci) {
         || commands.includes(`<${provider}@`), `setup must provide ${tool} (${provider})`);
     }
   }
-  for (const name of ['ruff', 'miss_hit']) pythonPin(name);
+  for (const name of ['ruff', 'miss_hit', 'pyright']) pythonPin(name);
   for (const match of gateText.matchAll(/python3 -c 'import (\w+)'/g)) pythonPin(match[1]);
   // venv needs ensurepip, which Ubuntu packages separately from Python.
   has('python3-venv');
@@ -387,7 +387,7 @@ function checkSetup(contents, gateText = gate, workflow = ci) {
 test('Given all gate prerequisites, when setup runs, then tools are pinned and both locks are fetched', () => {
   checkSetup(setup);
 });
-for (const name of new Set(['maturin', 'pytest', 'ruff', 'miss_hit', 'python3-venv',
+for (const name of new Set(['maturin', 'pytest', 'ruff', 'miss_hit', 'pyright', 'python3-venv',
   'libffi-platypus-perl', 'libtest2-suite-perl', 'r-cran-testthat', ...targets, ...Object.values(providers)])) {
   test(`Given ${name} removed from setup, when coverage is checked, then it fails and names the tool`, () => {
     assert.throws(() => checkSetup(setup.replaceAll(name, 'removed-provider')),
@@ -417,7 +417,7 @@ test('Given a new Python module, when setup coverage is checked, then it names t
     /setup must pin missing_module/);
 });
 
-for (const name of ['maturin', 'pytest', 'ruff', 'miss_hit']) {
+for (const name of ['maturin', 'pytest', 'ruff', 'miss_hit', 'pyright']) {
   test(`Given unpinned ${name}, when setup coverage is checked, then it names the missing pin`, () => {
     assert.throws(() => checkSetup(setup.replace(new RegExp(`${name}==[0-9.]+`), name)),
       (error) => error.message.includes(`setup must pin ${name}`)
