@@ -177,8 +177,7 @@ pub fn g_parameter<T: Float>(length: T, curvature: T) -> Result<T, Error> {
 /// [`mirror_spot_radii`] gives mirror radii; [`gouy_phase_one_pass`] gives mode phase.
 ///
 /// # References
-/// Method: `docs/methods/cavity.md#cavity_waist` (kind: published).
-/// Source not complete yet: published formula; no source was read, locator missing.
+/// Method: `docs/methods/cavity.md#cavity_waist` (kind: derived).
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
@@ -244,8 +243,7 @@ pub fn cavity_waist<T: Float>(
 /// [`cavity_waist`] gives waist radius and position; [`g_parameter`] characterizes one mirror.
 ///
 /// # References
-/// Method: `docs/methods/cavity.md#mirror_spot_radii` (kind: published).
-/// Source not complete yet: published formula; no source was read, locator missing.
+/// Method: `docs/methods/cavity.md#mirror_spot_radii` (kind: derived).
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
@@ -307,8 +305,7 @@ pub fn mirror_spot_radii<T: Float>(
 /// [`crate::gouy_phase`] gives beam phase at z; [`cavity_waist`] finds the cavity waist.
 ///
 /// # References
-/// Method: `docs/methods/cavity.md#gouy_phase_one_pass` (kind: published).
-/// Source not complete yet: published formula; no source was read, locator missing.
+/// Method: `docs/methods/cavity.md#gouy_phase_one_pass` (kind: derived).
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.
@@ -428,8 +425,7 @@ pub fn round_trip_q<T: Float>(m: RayMatrix<T>) -> Result<Complex<T>, Error> {
 /// [`round_trip_q`] gives the mode; [`gouy_phase_one_pass`] gives the two-mirror one-pass phase.
 ///
 /// # References
-/// Method: `docs/methods/cavity.md#round_trip_gouy` (kind: published).
-/// Source not complete yet: published formula; no source was read, locator missing.
+/// Method: `docs/methods/cavity.md#round_trip_gouy` (kind: derived).
 /// - Kogelnik, H.; Li, T. (1966). Laser Beams and Resonators. Applied Optics 5(10), 1550.
 ///   doi:10.1364/ao.5.001550 Locator: missing; not read.
 /// - Siegman, A. E. (1986). Lasers. University Science Books. Locator: missing; not read.

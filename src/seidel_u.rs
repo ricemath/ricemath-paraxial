@@ -334,7 +334,6 @@ pub fn surface_seidel_propagate<T: Float>(
 ///
 /// # References
 /// Same method and sources as `stop_shift_seidel`.
-/// Source not complete yet: same as `stop_shift_seidel`, which is in this list.
 ///
 /// # Further reading
 ///
@@ -375,7 +374,6 @@ pub fn stop_shift_seidel_u<T: Float>(
 ///
 /// # References
 /// Same method and sources as `stop_shift_seidel`.
-/// Source not complete yet: same as `stop_shift_seidel`, which is in this list.
 ///
 /// # Further reading
 ///

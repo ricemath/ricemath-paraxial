@@ -14,29 +14,29 @@ method = "docs/methods/batch.md#batch_kernel"
 refs = []
 
 ["transform_q"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/beam.md#transform_q"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "formula"}, {work = "siegman1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["waist_after_system"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/beam.md#waist_after_system"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "algorithm"}, {work = "siegman1986", locator = "missing", read = "none", role = "algorithm"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["mode_overlap"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/beam.md#mode_overlap"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "formula"}, {work = "siegman1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["mode_matching_distances"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/beam.md#mode_matching_distances"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "algorithm"}, {work = "siegman1986", locator = "missing", read = "none", role = "algorithm"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["cardinal_points"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/cardinal.md#cardinal_points"
-refs = [{work = "born1959", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "born1959", locator = "missing", read = "none", role = "see-also"}]
 
 ["system_image"]
 kind = "derived"
@@ -44,9 +44,9 @@ method = "docs/methods/cardinal.md#system_image"
 refs = [{work = "born1959", locator = "missing", read = "none", role = "see-also"}]
 
 ["matrix_from_cardinal"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/cardinal.md#matrix_from_cardinal"
-refs = [{work = "born1959", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "born1959", locator = "missing", read = "none", role = "see-also"}]
 
 ["g_parameter"]
 kind = "definition"
@@ -54,19 +54,19 @@ method = "docs/methods/cavity.md#g_parameter"
 refs = []
 
 ["cavity_waist"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/cavity.md#cavity_waist"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "formula"}, {work = "siegman1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["mirror_spot_radii"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/cavity.md#mirror_spot_radii"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "formula"}, {work = "siegman1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["gouy_phase_one_pass"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/cavity.md#gouy_phase_one_pass"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "formula"}, {work = "siegman1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["round_trip_stability"]
 kind = "definition"
@@ -79,9 +79,9 @@ method = "docs/methods/cavity.md#round_trip_q"
 refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["round_trip_gouy"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/cavity.md#round_trip_gouy"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "formula"}, {work = "siegman1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["rayleigh_range"]
 kind = "definition"
@@ -89,9 +89,9 @@ method = "docs/methods/gaussian.md#rayleigh_range"
 refs = []
 
 ["beam_radius"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/gaussian.md#beam_radius"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "formula"}, {work = "siegman1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["wavefront_curvature"]
 kind = "derived"
@@ -99,9 +99,9 @@ method = "docs/methods/gaussian.md#wavefront_curvature"
 refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["gouy_phase"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/gaussian.md#gouy_phase"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "formula"}, {work = "siegman1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["divergence_half_angle"]
 kind = "derived"
@@ -114,24 +114,24 @@ method = "docs/methods/gaussian.md#waist_from_beam"
 refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["rayleigh_range_m2"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/gaussian.md#rayleigh_range_m2"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "formula"}, {work = "siegman1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["divergence_half_angle_m2"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/gaussian.md#divergence_half_angle_m2"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "formula"}, {work = "siegman1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["gouy_phase_hermite_gauss"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/gaussian.md#gouy_phase_hermite_gauss"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "formula"}, {work = "siegman1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["gouy_phase_laguerre_gauss"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/gaussian.md#gouy_phase_laguerre_gauss"
-refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "formula"}, {work = "siegman1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "kogelnik1966", locator = "missing", read = "none", role = "see-also"}, {work = "siegman1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["thick_lens_matrix"]
 kind = "derived"
@@ -219,7 +219,7 @@ method = "docs/methods/matrix.md#trace_ray"
 refs = []
 
 ["real_refract"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/matrix.md#real_refract"
 refs = []
 
@@ -234,29 +234,29 @@ method = "docs/methods/matrix.md#determinant"
 refs = []
 
 ["hermite_gauss_amplitude"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/modes.md#hermite_gauss_amplitude"
-refs = [{work = "wikipedia2026gaussianbeam", locator = "sections Hermite-Gaussian modes and Laguerre-Gaussian modes", read = "via", via = "taskrow2026modes", role = "formula"}]
+refs = []
 
 ["hermite_gauss_intensity"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/modes.md#hermite_gauss_intensity"
-refs = [{work = "wikipedia2026gaussianbeam", locator = "sections Hermite-Gaussian modes and Laguerre-Gaussian modes", read = "via", via = "taskrow2026modes", role = "formula"}]
+refs = []
 
 ["laguerre_gauss_amplitude"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/modes.md#laguerre_gauss_amplitude"
-refs = [{work = "wikipedia2026gaussianbeam", locator = "sections Hermite-Gaussian modes and Laguerre-Gaussian modes", read = "via", via = "taskrow2026modes", role = "formula"}]
+refs = []
 
 ["laguerre_gauss_intensity"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/modes.md#laguerre_gauss_intensity"
-refs = [{work = "wikipedia2026gaussianbeam", locator = "sections Hermite-Gaussian modes and Laguerre-Gaussian modes", read = "via", via = "taskrow2026modes", role = "formula"}]
+refs = []
 
 ["elliptical_gauss_amplitude"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/modes.md#elliptical_gauss_amplitude"
-refs = [{work = "wikipedia2026gaussianbeam", locator = "sections Hermite-Gaussian modes and Laguerre-Gaussian modes", read = "via", via = "taskrow2026modes", role = "formula"}]
+refs = []
 
 ["surface_seidel"]
 kind = "textbook"
@@ -269,9 +269,9 @@ method = "docs/methods/seidel.md#system_seidel"
 refs = [{work = "welford1986", locator = "missing", read = "none", role = "algorithm"}]
 
 ["stop_shift_seidel"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/seidel.md#stop_shift_seidel"
-refs = [{work = "welford1986", locator = "missing", read = "none", role = "formula"}]
+refs = [{work = "welford1986", locator = "missing", read = "none", role = "see-also"}]
 
 ["thin_lens_seidel"]
 kind = "textbook"

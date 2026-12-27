@@ -91,8 +91,16 @@ refraction, and the new slope `dy / dz`.
 Steps: errors (`NoValue`) for a ray that misses the near branch, for total internal reflection or no forward
 incidence, and for a refracted ray with `dz <= 0`.
 
-Source: no source was read and the vector form of Snell's law is not derived here. The function stays in
-the gap list.
+**Derivation.** The exact ray through the point `y` of the vertex plane has the unit direction
+`(l, m) = (t, 1) / sqrt(1 + t^2)`. The sphere of curvature `c` is `x^2 + z^2 - 2 z / c = 0`, in the
+meridian plane `c (py^2 + pz^2) - 2 pz = 0`. With `py = y + s l` and `pz = s m`:
+`c s^2 - 2 s (m - c y l) + c y^2 = 0`. The small root is
+`s = c y^2 / (b + sqrt(b^2 - c^2 y^2))`, `b = m - c y l` (the form without cancellation; it is right also
+for `c = 0`). The unit normal is `(-c py, 1 - c pz)` (its length is 1 by the equation of the sphere).
+Snell's law in vector form: `e = n1 / n2`, `ci = d . N`, `ct = sqrt(1 - e^2 (1 - ci^2))`, and
+`d' = e d + (ct - e ci) N`: the tangential part is multiplied by `e`, the normal part is set so that the
+length stays 1. A negative number under the root is total reflection (`NoValue`). The new slope is
+`d'_y / d'_z`. Test: `real_refract_obeys_snell_in_vector_form` in `tests/citation_values.rs`.
 
 ## real_transfer
 
