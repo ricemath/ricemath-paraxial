@@ -604,7 +604,7 @@ PY_PYO3
   "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$REPO/python/tests/test_replay.py")
 step "Python: keep.rs is current (tools/gen_keep.py --check)"
 python3 -I tools/gen_keep.py --check
-step "Python: public names have complete types (pyright --verifytypes, 100 percent)"
+step "Python: public typing completeness (pyright --verifytypes, 100 percent)"
 PYTHONPATH=python pyright --verifytypes pyrmathparaxial --ignoreexternal
 step "Python: free-threaded feature checks with the normal Python (python/pyo3)"
 cargo check --offline --locked $J --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
