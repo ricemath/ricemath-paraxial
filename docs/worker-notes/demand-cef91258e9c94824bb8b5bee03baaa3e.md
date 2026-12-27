@@ -1,0 +1,5 @@
+# Worker notes: PARAXIAL-PACKAGES-CARRY-LICENCE-TEXTS
+- Plan: add tools/third_party_notices.py (from task text), run --write to build NOTICE last section, fix libm licence line in NOTICE, add gate --check step, copy NOTICE to go/fortran, copy license files into python/ for wheel, add tests.
+- Keep changes small; run only focused tests.
+- 23:36 wrote tools/third_party_notices.py; running --write
+- 23:36 NOTICE --write done (377 lines). next: libm line, gate step, wheel copies, go test
