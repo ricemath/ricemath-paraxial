@@ -1,3 +1,0 @@
-- Plan: add tools/third_party_notices.py, run --write, add gate step --check, copy NOTICE to go/ and fortran/, fix libm licence line, wheel/npm LICENSE+NOTICE copies.
-- Review failed: gate exit 1 from Go test TestNoticeCopyEqualsRoot (../NOTICE missing in go module copy).
-- Keep edits minimal; run focused checks only (not whole gate).
