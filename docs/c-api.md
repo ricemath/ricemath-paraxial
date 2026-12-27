@@ -2705,7 +2705,7 @@ Rayleigh range: 4.96302157 +/- 0.09926
 gradient: 9926.04 -7.84048e+06 4.96302
 ```
 
-### Build for a microcontroller
+## Build for a microcontroller
 From the repository root, build the static and shared host libraries:
 
 ```sh
