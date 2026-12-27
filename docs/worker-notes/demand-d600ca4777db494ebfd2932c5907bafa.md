@@ -1,0 +1,1 @@
+- Plan: fix vulture 'unused' findings in python/pyrmathparaxial/_errors.py and _native.py without changing public names; run vulture + focused check.
