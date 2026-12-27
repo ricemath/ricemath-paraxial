@@ -20,10 +20,10 @@ This page covers Excel. It lists every function that you can call from a cell. E
 The add-in is not in a package registry. It is not on Microsoft AppSource. You build it from a checkout of this repository: `https://github.com/ricemath/ricemath-paraxial`.
 
 - **Supported:** 64-bit Excel for Windows only. A 32-bit Excel does not load the add-in. Excel on the web and on Mac does not load an XLL.
-- **You need:** Rust with the target `x86_64-pc-windows-gnu`, and the MinGW-w64 compiler `x86_64-w64-mingw32-gcc`. The gate also uses wine to run the tests.
+- **You need:** Rust with the target `x86_64-pc-windows-gnu`, and the MinGW-w64 compiler `x86_64-w64-mingw32-gcc`.
 - **Which add-in to choose:** the XLL (this page) runs in Windows desktop Excel. It needs no web server. An Office add-in (Office.js) would run in Excel on the web, on Mac and on Windows, but this repository does not have one yet. Both would use the same names `PARAXIAL.<ID>`. Load only one of them in a workbook.
 
-Build the XLL from the root of the checkout. The command `tools/gate.sh` runs the whole build and every test. The command stops if a required build or test tool is missing. The XLL is `target/xll/ricemath_paraxial.xll`.
+Build the XLL from the root of the checkout. The XLL is `target/xll/ricemath_paraxial.xll`.
 
 Load the add-in with these steps. The build produces an unsigned add-in.
 
@@ -1534,6 +1534,8 @@ The XLL is a native add-in that calls the C library of `capi/` (see [c-api.md](h
 Enum numbers used by the add-in: value types `xltypeNum` 1, `xltypeStr` 2, `xltypeErr` 16, `xltypeMulti` 64; error codes `xlerrValue` 15 and `xlerrNum` 36. The XLL registers each function with the Excel type string of its shape (`Q` for a value or range, `B` for a double, `$` for thread-safe).
 
 ### Build checks
+
+The gate also uses wine to run the tests. The command `tools/gate.sh` runs the whole build and every test. The command stops if a required build or test tool is missing.
 
 Run `tools/gate.sh`. The XLL steps need mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust target `x86_64-pc-windows-gnu` and, for the harness, wine. A missing required tool stops the gate. The build has no signing step and no certificate placeholder.
 

@@ -4879,85 +4879,6 @@ fmt.Printf("%.6g %.6g\n", r.Value, r.StdDev)
 
 **Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
 
-## Errors
-
-A computing function returns its result and an error. The error is nil when the call worked. Read the result only when the error is nil.
-
-- `ErrInvalidInput` is the error for an input that is not finite or is out of its range. The concrete type is `*paraxial.InvalidInputError`. Its fields are `Name` (the input name, in the spelling of the Rust crate, for example `focal_length`) and `Reason`. The function checks the inputs in argument order and reports the first fault.
-- `ErrNoValue` means the function cannot return a finite result. `StopShiftSeidel` also uses this error for nonfinite input sums. The concrete type is `*paraxial.NoValueError`. Its field is `Reason`.
-
-Test an error with `errors.Is`, also through wrapped errors:
-
-```go
-if errors.Is(err, paraxial.ErrInvalidInput) {
-	// an input is wrong
-}
-```
-
-Read the details with `errors.As`:
-
-```go
-var detail *paraxial.InvalidInputError
-if errors.As(err, &detail) {
-	fmt.Println(detail.Name, detail.Reason)
-}
-```
-
-The error text is `invalid input {name}: {reason}` or `no value: {reason}`.
-
-## Number types
-
-- `Float` is the set of supported types: `float32`, `float64` and named types of them. Each function takes a type argument `T`. Go infers it from the arguments. Name it when Go cannot infer it, for example `paraxial.RayMatrixIdentity[float32]()`.
-- Plain numbers such as `0.5` are `float64`. Write `float32(0.5)` or use typed variables to work in single precision. Stored intermediate values and results use type `T`. Single precision has less range and precision than double precision.
-- Go computes `float32` transcendental operations (for example `sin` and `exp`) in `float64` and rounds the result back to `float32`.
-- Whole-number inputs have the types `uint32` (for `n`, `m`, `p`) and `int32` (for `l`).
-- The value types are `RayMatrix[T]` (fields `A`, `B`, `C`, `D`), `Ray[T]` (`Height`, `Slope`), `Complex[T]` (`Re`, `Im`), `Waist[T]` (`Radius`, `Position`), `Image[T]` (`Distance`, `Magnification`), `CardinalPoints[T]` and `SeidelSums[T]`. Their fields are exported.
-- Make values with `NewRayMatrix`, `RayMatrixIdentity`, `NewRay`, `NewComplex` and `NewWaist`. They do no checks and give no error.
-- Units: choose one length unit. Curvature, gradient and optical power are 1 per length. Indices, magnification, overlap, Abbe numbers, partial dispersions and the shape and position factors have no unit. In a ray matrix, `A` and `D` have no unit, `B` is a length and `C` is 1 per length.
-- `Version` is the version string of the Rust crate.
-
-## Accuracy
-
-The Go functions follow the steps of the Rust code. The `math` functions of Go are not the `libm` functions of Rust, so results can differ in the last bits. They are not bit-identical.
-
-The Go tests compare every result with a reference value that mpmath (60 digits) calculated, for 1,136 `float64` rows and 1,120 `float32` rows of value tests, and they check every error row. Each result must be inside the bound of its row: |y − o| ≤ 16 eps scale, where y is the result and o is the reference value. The value eps is 2⁻⁵² for `float64` and 2⁻²³ for `float32`. The scale includes the sensitivity to the inputs.
-
-The largest error that the validation report of the Rust core shows is 0.927 of the bound for `float64` and 0.770 for `float32`. The Go tests do not record a separate largest value. They only check that each result is inside its bound. This is not a promise of one relative error for all inputs.
-
-## Release notes
-
-The newest entry is first. See the module [change list](CHANGELOG.md) for Go release details.
-
-- **0.1.1 (2026-12-12), repository:** the Go package is in the repository. It has ray transfer matrices, ray tracing and system matrices. It has Gaussian beam functions, the q law and mode matching. It has two-mirror cavity functions, thick and thin lens, cardinal point and imaging functions, chromatic functions and Seidel sums. The errors work with `errors.Is` and `errors.As`. Build it from a checkout, as the Install section shows.
-- **0.1.0 (2026-12-08), Rust crate:** the first release of the crate on crates.io, with 25 functions in `f32` and `f64`. The Go package has these 25 functions and 24 more.
-
-The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).
-
-## Help
-
-Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-paraxial/issues).
-
-## Technical notes
-
-Use these relations for rays close to the optical axis and small angles.
-They do not model full lens design, glass dispersion tables, or large-angle beam propagation.
-`RealRefract` and `RealTransfer` trace a real ray with a tangent slope.
-The Gaussian and Seidel calculations still use their stated approximations.
-
-Go uses its standard `math` package.
-Products that feed a sum use `T(x*y) + z` to round the product before the sum.
-This prevents a fused multiply-add operation (FMA) from changing that rounding.
-
-The optional package `ricemath.com/paraxial/cgo` calls the Rust C library.
-Use it when you need the Rust result for a function that the C library provides.
-It needs a C compiler, the static library, and the `ricemath_capi` build tag.
-See the [Go build guide](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/go.md).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
-
 ### `SystemImageU`
 
 **In plain words:** The uncertain form of [`system_image`](#system_image); it gives the result and its standard deviation. Use it when the inputs are measured.
@@ -5815,5 +5736,86 @@ fmt.Printf("%.6g %.6g\n", r.Slope.Value, r.Slope.StdDev)
 ```
 
 **Method:** The derivatives are exact. The standard deviation is the square root of the sum of the products of two gradient entries, two standard deviations and their correlation.
+
+
+## Errors
+
+A computing function returns its result and an error. The error is nil when the call worked. Read the result only when the error is nil.
+
+- `ErrInvalidInput` is the error for an input that is not finite or is out of its range. The concrete type is `*paraxial.InvalidInputError`. Its fields are `Name` (the input name, in the spelling of the Rust crate, for example `focal_length`) and `Reason`. The function checks the inputs in argument order and reports the first fault.
+- `ErrNoValue` means the function cannot return a finite result. `StopShiftSeidel` also uses this error for nonfinite input sums. The concrete type is `*paraxial.NoValueError`. Its field is `Reason`.
+
+Test an error with `errors.Is`, also through wrapped errors:
+
+```go
+if errors.Is(err, paraxial.ErrInvalidInput) {
+	// an input is wrong
+}
+```
+
+Read the details with `errors.As`:
+
+```go
+var detail *paraxial.InvalidInputError
+if errors.As(err, &detail) {
+	fmt.Println(detail.Name, detail.Reason)
+}
+```
+
+The error text is `invalid input {name}: {reason}` or `no value: {reason}`.
+
+## Number types
+
+- `Float` is the set of supported types: `float32`, `float64` and named types of them. Each function takes a type argument `T`. Go infers it from the arguments. Name it when Go cannot infer it, for example `paraxial.RayMatrixIdentity[float32]()`.
+- Plain numbers such as `0.5` are `float64`. Write `float32(0.5)` or use typed variables to work in single precision. Stored intermediate values and results use type `T`. Single precision has less range and precision than double precision.
+- Go computes `float32` transcendental operations (for example `sin` and `exp`) in `float64` and rounds the result back to `float32`.
+- Whole-number inputs have the types `uint32` (for `n`, `m`, `p`) and `int32` (for `l`).
+- The value types are `RayMatrix[T]` (fields `A`, `B`, `C`, `D`), `Ray[T]` (`Height`, `Slope`), `Complex[T]` (`Re`, `Im`), `Waist[T]` (`Radius`, `Position`), `Image[T]` (`Distance`, `Magnification`), `CardinalPoints[T]` and `SeidelSums[T]`. Their fields are exported.
+- Make values with `NewRayMatrix`, `RayMatrixIdentity`, `NewRay`, `NewComplex` and `NewWaist`. They do no checks and give no error.
+- Units: choose one length unit. Curvature, gradient and optical power are 1 per length. Indices, magnification, overlap, Abbe numbers, partial dispersions and the shape and position factors have no unit. In a ray matrix, `A` and `D` have no unit, `B` is a length and `C` is 1 per length.
+- `Version` is the version string of the Rust crate.
+
+## Accuracy
+
+The Go functions follow the steps of the Rust code. The `math` functions of Go are not the `libm` functions of Rust, so results can differ in the last bits. They are not bit-identical.
+
+The Go tests compare every result with a reference value that mpmath (60 digits) calculated, for 1,136 `float64` rows and 1,120 `float32` rows of value tests, and they check every error row. Each result must be inside the bound of its row: |y − o| ≤ 16 eps scale, where y is the result and o is the reference value. The value eps is 2⁻⁵² for `float64` and 2⁻²³ for `float32`. The scale includes the sensitivity to the inputs.
+
+The largest error that the validation report of the Rust core shows is 0.927 of the bound for `float64` and 0.770 for `float32`. The Go tests do not record a separate largest value. They only check that each result is inside its bound. This is not a promise of one relative error for all inputs.
+
+## Release notes
+
+The newest entry is first. See the module [change list](CHANGELOG.md) for Go release details.
+
+- **0.1.1 (2026-12-12), repository:** the Go package is in the repository. It has ray transfer matrices, ray tracing and system matrices. It has Gaussian beam functions, the q law and mode matching. It has two-mirror cavity functions, thick and thin lens, cardinal point and imaging functions, chromatic functions and Seidel sums. The errors work with `errors.Is` and `errors.As`. Build it from a checkout, as the Install section shows.
+- **0.1.0 (2026-12-08), Rust crate:** the first release of the crate on crates.io, with 25 functions in `f32` and `f64`. The Go package has these 25 functions and 24 more.
+
+The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-paraxial/issues).
+
+
+## Technical notes
+
+Use these relations for rays close to the optical axis and small angles.
+They do not model full lens design, glass dispersion tables, or large-angle beam propagation.
+`RealRefract` and `RealTransfer` trace a real ray with a tangent slope.
+The Gaussian and Seidel calculations still use their stated approximations.
+
+Go uses its standard `math` package.
+Products that feed a sum use `T(x*y) + z` to round the product before the sum.
+This prevents a fused multiply-add operation (FMA) from changing that rounding.
+
+The optional package `ricemath.com/paraxial/cgo` calls the Rust C library.
+Use it when you need the Rust result for a function that the C library provides.
+It needs a C compiler, the static library, and the `ricemath_capi` build tag.
+See the [Go build guide](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/go.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->

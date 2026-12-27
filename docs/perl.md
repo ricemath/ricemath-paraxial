@@ -2337,7 +2337,7 @@ FFI::Platypus calls the shared C library without a separate Perl extension. The 
 
 The functions `achromat_powers`, `matrix_power` and `system_seidel` have no Perl binding. The same is true of their `_f32` twins.
 
-## Lint and tests
+### Lint and tests
 
 Run the repository gate from its root:
 
