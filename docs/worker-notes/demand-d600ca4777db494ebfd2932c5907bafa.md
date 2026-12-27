@@ -4,3 +4,4 @@
 - Edited _native.py (TYPE_CHECKING Detail), _errors.py (ErrorKind class, annotations), gate.sh (pyright tool + verifytypes step). Next: verify pyright 100%, ruff, pytest python/tests.
 - pyright 100% OK, ruff OK. Attempting C lib build for pytest smoke (timeout 5min).
 - pytest python/tests: 6398 passed. Committing now; last line next.
+- Final: pyright verifytypes 100% (279/279 known); ruff clean on edited files; pytest 6398 passed. Stopping.
