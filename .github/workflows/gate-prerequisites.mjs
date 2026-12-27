@@ -327,7 +327,7 @@ const providers = {
   'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user',
   R: 'r-base-dev', Rscript: 'r-base-dev',
   mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
-  ruff: 'ruff', tsc: 'typescript', gofumpt: 'mvdan.cc/gofumpt',
+  ruff: 'ruff', pyright: 'pyright', tsc: 'typescript', gofumpt: 'mvdan.cc/gofumpt',
   goimports: 'golang.org/x/tools/cmd/goimports', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
   'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
   dotnet: 'dotnet-sdk-10.0', java: 'openjdk-22-jdk', javac: 'openjdk-22-jdk', javadoc: 'openjdk-22-jdk',
