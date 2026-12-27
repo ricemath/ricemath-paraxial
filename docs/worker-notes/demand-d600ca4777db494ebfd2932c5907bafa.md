@@ -3,3 +3,4 @@
 - Findings: _errors.py hand-written (no generator); pyright gaps are ParaxialError attrs + Detail from type(). Fix: class IntEnum, annotations, TYPE_CHECKING Detail class in _native.py; add pyright step after keep.rs step in gate.sh.
 - Edited _native.py (TYPE_CHECKING Detail), _errors.py (ErrorKind class, annotations), gate.sh (pyright tool + verifytypes step). Next: verify pyright 100%, ruff, pytest python/tests.
 - pyright 100% OK, ruff OK. Attempting C lib build for pytest smoke (timeout 5min).
+- pytest python/tests: 6398 passed. Committing now; last line next.
