@@ -52,6 +52,24 @@ python3 -I tools/check_core_snapshot.py
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "NOTICE: the licence texts of the compiled crates are current (third_party_notices --check)"
+python3 -I tools/third_party_notices.py --check
+python3 -I - <<'PY_NOTICE'
+import pathlib
+import sys
+
+errors = []
+for path, text in (("wasm/build-npm.sh", None), ("wasm/js/package.json", None),
+                   (".github/workflows/c-release.yml", None)):
+    if "NOTICE" not in pathlib.Path(path).read_text(encoding="utf-8"):
+        errors.append(path + " does not carry NOTICE")
+if pathlib.Path("go/NOTICE").read_bytes() != pathlib.Path("NOTICE").read_bytes():
+    errors.append("go/NOTICE differs from the root NOTICE")
+for error in errors:
+    print("gate: ERROR: " + error, file=sys.stderr)
+sys.exit(1 if errors else 0)
+PY_NOTICE
+
 step "workflow actions are pinned by full commit hash"
 # An absent workflow directory or an empty glob needs no action pins.
 for workflow in .github/workflows/*.yml; do
@@ -487,6 +505,7 @@ done
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
 tar -cf - go | tar -xf - -C "$tmp"
+cp NOTICE "$tmp/NOTICE"
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -557,7 +576,7 @@ step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay t
 # Both copies are ignored by git (python/.gitignore).
 mkdir -p python/pyrmathparaxial/_lib
 cp target/release/libricemath_paraxial_capi.so python/pyrmathparaxial/_lib/
-cp LICENSE-MIT LICENSE-APACHE python/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 # The wheel name is fixed, so a new build replaces the wheel of an earlier run.
 (cd python && CARGO_BUILD_JOBS=2 run_maturin build --release --offline --locked --quiet \
   --target-dir ../target/pyo3 --out ../target/pyo3-wheels)
@@ -579,6 +598,15 @@ if not any(n.startswith("pyrmathparaxial/_lib/") and "ricemath_paraxial_capi" in
   sys.exit(f"{sys.argv[1]}: no C library in pyrmathparaxial/_lib/")
 if any(n.startswith(("pyrmathparaxial/tests", "tests/", "pyo3/")) for n in names):
   sys.exit(f"{sys.argv[1]}: holds files that are not in the package")
+# The licence files of the wheel are equal to the root files (the dist-info licences folder).
+archive = zipfile.ZipFile(sys.argv[1])
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+  inside = [n for n in names if n.endswith("/" + name) and ".dist-info/" in n]
+  if len(inside) != 1:
+    sys.exit(f"{sys.argv[1]}: expected one {name} in the dist-info, found {inside}")
+  with open(name, "rb") as root:
+    if archive.read(inside[0]) != root.read():
+      sys.exit(f"{sys.argv[1]}: {inside[0]} differs from the root {name}")
 PY_WHEEL
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index --force-reinstall --quiet "$WHEEL"
@@ -610,7 +638,7 @@ step "Python: free-threaded feature checks with the normal Python (python/pyo3)"
 cargo check --offline --locked $J --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 step "Python: source package holds no built library, installs with no C library, replays"
 # maturin adds the licence files of the root crate; copies in python/ would be added twice.
-rm -f python/LICENSE-MIT python/LICENSE-APACHE
+rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
 rm -rf target/sdist-out
 (cd python && CARGO_BUILD_JOBS=2 run_maturin sdist --out ../target/sdist-out)
 python3 -I - target/sdist-out <<'PY_SDIST'
