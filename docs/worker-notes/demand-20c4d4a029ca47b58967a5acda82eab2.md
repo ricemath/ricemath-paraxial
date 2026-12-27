@@ -1,0 +1,3 @@
+- Plan: rewrite .github/workflows/ci.yml gate job to run in the pinned ricemath-gate image with fetch-depth 0 checkout and safe.directory; trim gate-setup.sh to crate fetch only; same for other gate-running workflow jobs; update gate-prerequisites.mjs cases; run node --test on it.
+- Why: GitHub gate red at 'Install gate tools'; image has all tools.
+- Rewrote ci.yml, gate-setup.sh; replaced setup-coverage cases in gate-prerequisites.mjs with image/fetch-depth/safe.directory/no-install cases; ran node --test.

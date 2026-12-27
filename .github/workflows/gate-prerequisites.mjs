@@ -303,124 +303,27 @@ test('Given release.yml, when read, then the trigger, permissions, jobs and pins
   for (const line of uses) assert.match(line, /uses: [\w.\/-]+@[0-9a-f]{40} # \S+$/);
 });
 
-// Record setup commands without downloads or changes to the host.
-function setupCommands(contents) {
-  return temporary((dir) => {
-    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'cargo']) {
-      writeFileSync(join(dir, tool), '#!/bin/bash\nprintf "%s" "${0##*/}"\nprintf " <%s>" "$@"\nprintf "\\n"\n', { mode: 0o755 });
-    }
-    const result = spawnSync('/bin/bash', ['-c', contents], {
-      env: { PATH: dir }, encoding: 'utf8', timeout: 5000,
-    });
-    assert.ifError(result.error);
-    assert.equal(result.status, 0, result.stderr);
-    return result.stdout;
-  });
-}
-const setup = readFileSync(resolve('.github/workflows/gate-setup.sh'), 'utf8');
+// The gate job runs in the shared tool image, so the workflow and setup script must not install tools.
 const ci = readFileSync(resolve('.github/workflows/ci.yml'), 'utf8');
-const providers = {
-  'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
-  'clang-tidy': 'clang-tidy', cobc: 'gnucobol', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
-  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', wine: 'wine',
-  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-  'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user',
-  R: 'r-base-dev', Rscript: 'r-base-dev',
-  mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit',
-  ruff: 'ruff', pyright: 'pyright', tsc: 'typescript', gofumpt: 'mvdan.cc/gofumpt',
-  goimports: 'golang.org/x/tools/cmd/goimports', staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
-  'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
-  dotnet: 'dotnet-sdk-10.0', java: 'openjdk-22-jdk', javac: 'openjdk-22-jdk', javadoc: 'openjdk-22-jdk',
-};
-// These commands come from Ubuntu 24.04, not from language package installers.
-const runnerTools = new Set([
-  'awk', 'basename', 'bash', 'cat', 'cmp', 'cp', 'cut', 'diff', 'dirname', 'env', 'find',
-  'git', 'grep', 'mkdir', 'mktemp', 'nice', 'perl', 'podchecker', 'printf', 'prove',
-  'python3', 'rm', 'sed', 'sort', 'tail', 'tar', 'test',
-]);
+const setup = readFileSync(resolve('.github/workflows/gate-setup.sh'), 'utf8');
+const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
 
-function checkSetup(contents, gateText = gate, workflow = ci) {
-  const commands = setupCommands(contents);
-  const has = (name) => assert.ok(commands.includes(`<${name}>`), `setup must provide ${name}`);
-  const pythonPin = (name) => assert.match(commands,
-    new RegExp(`<${name}==[0-9]+\\.[0-9]+\\.[0-9]+>`), `setup must pin ${name}`);
-  const toolBlock = gateText.match(/for tool in ([\s\S]*?); do\n  require_tool/);
-  assert.ok(toolBlock, 'gate declares its required tools');
-  for (const tool of toolBlock[1].replaceAll('\\\n', ' ').trim().split(/\s+/)) {
-    if (runnerTools.has(tool)) continue;
-    if (tool === 'cargo' || tool === 'rustup') {
-      assert.match(workflow, /rustup toolchain install \d+\.\d+\.\d+ .*--component clippy,rustfmt/,
-        `workflow must provide ${tool}`);
-    } else if (tool === 'node' || tool === 'go') {
-      assert.match(workflow, new RegExp(`${tool}-version: ['"]?\\d+\\.\\d+\\.\\d+`),
-        `workflow must pin ${tool}`);
-    } else {
-      assert.ok(providers[tool], `no setup provider for ${tool}`);
-      const provider = providers[tool];
-      assert.ok(commands.includes(`<${provider}>`) || commands.includes(`<${provider}==`)
-        || commands.includes(`<${provider}@`), `setup must provide ${tool} (${provider})`);
-    }
-  }
-  for (const name of ['ruff', 'miss_hit', 'pyright']) pythonPin(name);
-  for (const match of gateText.matchAll(/python3 -c 'import (\w+)'/g)) pythonPin(match[1]);
-  // venv needs ensurepip, which Ubuntu packages separately from Python.
-  has('python3-venv');
-  has('libffi-platypus-perl');
-  has('libtest2-suite-perl');
-  has('r-cran-testthat');
-  for (const target of gateText.match(/for target in ([^;]+); do/)[1].split(/\s+/)) has(target);
-  for (const component of ['clippy', 'rustfmt']) assert.ok(workflow.includes(component), component);
-  for (const name of ['typescript', ...Object.values(providers).filter((value) => value.includes('/'))]) {
-    assert.match(commands, new RegExp(`<${name.replaceAll('.', '\\.')}@v?\\d+\\.\\d+\\.\\d+>`),
-      `setup must pin ${name}`);
-  }
-  // The root lock covers capi and wasm. pyo3 is excluded from that workspace.
-  for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
-    const lock = manifest.replace('Cargo.toml', 'Cargo.lock');
-    assert.ok(readFileSync(resolve(lock), 'utf8').includes('version ='), lock);
-    assert.ok(commands.split('\n').some((line) => line.startsWith('cargo <fetch> <--locked>')
-      && (manifest === 'Cargo.toml' ? !line.includes('<--manifest-path>')
-        : line.includes(`<--manifest-path> <${manifest}>`))), `setup must fetch ${lock}`);
-  }
-}
-
-test('Given all gate prerequisites, when setup runs, then tools are pinned and both locks are fetched', () => {
-  checkSetup(setup);
+test('Given ci.yml, when the gate job is read, then it runs in the gate image by sha256 digest', () => {
+  assert.match(ci, /^ {4}container:\n {6}image: (\S+)$/m);
+  assert.equal(ci.match(/^ {6}image: (\S+)$/m)[1], gateImage);
+  assert.match(gateImage, /@sha256:[0-9a-f]{64}$/);
 });
-for (const name of new Set(['maturin', 'pytest', 'ruff', 'miss_hit', 'pyright', 'python3-venv',
-  'libffi-platypus-perl', 'libtest2-suite-perl', 'r-cran-testthat', ...targets, ...Object.values(providers)])) {
-  test(`Given ${name} removed from setup, when coverage is checked, then it fails and names the tool`, () => {
-    assert.throws(() => checkSetup(setup.replaceAll(name, 'removed-provider')),
-      (error) => {
-        assert.ok(error.message.includes(name), error.message);
-        return true;
-      });
-  });
-}
-test('Given the pyo3 fetch removed, when coverage is checked, then it names its lockfile', () => {
-  assert.throws(() => checkSetup(setup.split('\n').filter((line) => !line.includes('python/pyo3')).join('\n')),
-    /setup must fetch python\/pyo3\/Cargo.lock/);
+test('Given ci.yml, when the checkout is read, then it uses fetch-depth 0', () => {
+  assert.match(ci, /uses: actions\/checkout@[0-9a-f]{40} # v\S+\n {8}with:\n {10}fetch-depth: 0\n/);
 });
-test('Given a new gate tool, when setup coverage is checked, then it names the missing provider', () => {
-  assert.throws(() => checkSetup(setup, gate.replace('for tool in c++', 'for tool in new-tool c++')),
-    /no setup provider for new-tool/);
+test('Given ci.yml, when the steps are read, then safe.directory is set for the workspace', () => {
+  assert.match(ci, /^ {6}- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
 });
-
-// release.yml is not checked here: its check job runs no gate, so it needs no gate setup.
-for (const workflow of ['ci.yml']) {
-  test(`Given ${workflow}, when gate setup is checked, then it supplies all prerequisites`, () => {
-    checkSetup(setup, gate, readFileSync(resolve('.github/workflows', workflow), 'utf8'));
-  });
-}
-test('Given a new Python module, when setup coverage is checked, then it names the missing pin', () => {
-  assert.throws(() => checkSetup(setup, gate + "\npython3 -c 'import missing_module'\n"),
-    /setup must pin missing_module/);
+test('Given ci.yml, when the steps are read, then no step installs a tool or language', () => {
+  assert.doesNotMatch(ci, /apt-get|rustup|setup-node|setup-go|setup-python|pip install|npm install|go install|cargo install/);
 });
-
-for (const name of ['maturin', 'pytest', 'ruff', 'miss_hit', 'pyright']) {
-  test(`Given unpinned ${name}, when setup coverage is checked, then it names the missing pin`, () => {
-    assert.throws(() => checkSetup(setup.replace(new RegExp(`${name}==[0-9.]+`), name)),
-      (error) => error.message.includes(`setup must pin ${name}`)
-        || error.message.includes(`(${name})`));
-  });
-}
+test('Given gate-setup.sh, when read, then it installs no tool', () => {
+  assert.doesNotMatch(setup, /apt-get|apt |rustup|sudo|pip|npm|go install|cargo install|install -y|curl|wget/);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+});
