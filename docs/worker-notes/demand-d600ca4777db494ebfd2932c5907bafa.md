@@ -1,2 +1,3 @@
 - Plan: add pyright --verifytypes gate step to tools/gate.sh, fix reported public-type gaps in python/ generators/stubs, no behaviour change.
 - Started: reading AGENTS.md, gate.sh, python layout.
+- Findings: _errors.py hand-written (no generator); pyright gaps are ParaxialError attrs + Detail from type(). Fix: class IntEnum, annotations, TYPE_CHECKING Detail class in _native.py; add pyright step after keep.rs step in gate.sh.
