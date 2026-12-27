@@ -54,6 +54,6 @@ Steps: check that the three values are finite, the indices finite and `> 0`; `po
 
 **Derivation.** Invert the relations of `cardinal_points`: `power = -n_out C` gives `C = -power / n_out`;
 `h_back = (1 - A) / C` gives `A = 1 - C h_back`; `h_front = (D - r) / C` gives `D = r + C h_front`; and
-the determinant `A D - B C = r` gives `B = (A D - r) / C`. `power = 0` has no finite `C`, so it is
-`NoValue`. Test: `cardinal_points_formulas_and_inverse` (the round trip of the matrix).
+the determinant `A D - B C = r` gives `B = (A D - r) / C`. `power = 0` gives `C = 0`, so division by `C` cannot determine `B` from these data and the
+code returns `NoValue`. Test: `cardinal_points_formulas_and_inverse` (the round trip of the matrix).
 

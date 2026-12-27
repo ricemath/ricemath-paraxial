@@ -107,9 +107,10 @@ Calculates `(m + n + 1) psi(z)` with `psi` from `gouy_phase`; orders `m`, `n` ar
 formed in `f64`.
 
 **Derivation.** The equation of `beam_radius` separates: `u = X(x, z) Y(y, z)` with `X_xx = 2 i k X_z`
-and the same for `Y`. In one dimension put `X = w^(-1/2) h(s) exp(-i k x^2 / (2 q)) exp(i l psi)` with
+and the same for `Y`. In one dimension put `X = w^(-1/2) h(s) exp(-i k x^2 / (2 q)) exp(i (l + 1/2) psi)` with
 `s = sqrt(2) x / w` and `psi` the Gouy phase. With `psi' = zR / (z^2 + zR^2) = 2 / (k w^2)` the equation
-becomes `h'' - 2 s h' + 2 l h = 0`, the Hermite equation, so `h = H_l`. The factor `w^(-1/2)` comes
+becomes `h'' - 2 s h' + 2 l h = 0`, the Hermite equation, so `h = H_l`; the derivative steps are in
+`docs/methods/modes.md#hermite_gauss_amplitude`. The factor `w^(-1/2)` comes
 with the half of the fundamental Gouy phase (`A^(1/2)` in one dimension). So the phase of the axis
 factor is `(l + 1/2) psi` and that of `Y` is `(m + 1/2) psi`. The total is `(l + m + 1) psi`. The
 code forms the factor `m + n + 1` in `f64` and multiplies it with `psi` of `gouy_phase`. Test:

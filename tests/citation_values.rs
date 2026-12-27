@@ -164,6 +164,37 @@ fn q_law_of_elementary_steps_and_waist_after_system() {
     let inv = (q.re / n2 - 1.0 / f, -q.im / n2);
     let m = inv.0 * inv.0 + inv.1 * inv.1;
     assert!(near(r.re, inv.0 / m, 1e-12) && near(r.im, -inv.1 / m, 1e-12));
+    // Across a curved interface, k2/q2 = k1/q1 - (k2-k1)c.
+    let (n1, n2, curvature) = (1.0, 1.5, 0.4);
+    let e = n1 / n2;
+    let interface = RayMatrix {
+        a: 1.0,
+        b: 0.0,
+        c: (e - 1.0) * curvature,
+        d: e,
+    };
+    let out = transform_q(interface, q).unwrap();
+    let out_norm = out.re * out.re + out.im * out.im;
+    let in_norm = q.re * q.re + q.im * q.im;
+    assert!(near(
+        n2 * out.re / out_norm,
+        n1 * q.re / in_norm - (n2 - n1) * curvature,
+        1e-13
+    ));
+    assert!(near(n2 * out.im / out_norm, n1 * q.im / in_norm, 1e-13));
+    // The waist after the system is where Re(q + z) vanishes.
+    let lambda = 0.5;
+    let input = ricemath_paraxial::Waist {
+        radius: (lambda * q.im / (PI * n1)).sqrt(),
+        position: -q.re,
+    };
+    let waist = ricemath_paraxial::waist_after_system(interface, input, lambda, n1, n2).unwrap();
+    assert!(near(waist.position, -out.re, 1e-13));
+    assert!(near(
+        PI * n2 * waist.radius * waist.radius / lambda,
+        out.im,
+        1e-13
+    ));
 }
 
 #[test]

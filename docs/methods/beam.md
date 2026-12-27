@@ -21,8 +21,14 @@ not rejected here.
 give the same law. Free space of length `d`: `q' = q + d` (from `q' = 1` in `beam_radius`). A thin lens or
 curved surface multiplies the field by a phase quadratic in `r`: `1 / q' = 1 / q - 1 / f`. Both are
 linear fractional maps of `q`, with the matrices `[[1, d], [0, 1]]` and `[[1, 0], [-1 / f, 1]]`. The
-composition of linear fractional maps is the product of the matrices, and every ray matrix of the
-crate is such a product, so `q' = (A q + B) / (C q + D)`. The code evaluates this with Smith's division
+composition follows directly: substituting `(A1 q + B1)/(C1 q + D1)` into the second map gives
+numerator `(A2 A1 + B2 C1) q + A2 B1 + B2 D1` and denominator
+`(C2 A1 + D2 C1) q + C2 B1 + D2 D1`, the entries of `M2 M1`.
+For a refracting interface, the wave number changes. At its paraxial sag `z_s = c r^2/2`, continuity
+of the full field `u exp(-i k z)` gives `u2 = u1 exp(i (k2-k1) z_s)`. Comparing quadratic phases gives
+`k2/q2 = k1/q1 - (k2-k1)c`, or `1/q2 = e/q1 + (e-1)c`, `e = n1/n2`.
+This is exactly the map of `[[1, 0], [(e-1)c, e]]`, including the flat interface `q2 = q1/e`.
+Thus the elementary optical matrices, including changes of index, and their products obey `q' = (A q + B) / (C q + D)`. The code evaluates this with Smith's division
 (see the steps). Test: `q_law_of_elementary_steps_and_waist_after_system` in `tests/citation_values.rs`.
 
 ## waist_after_system

@@ -22,12 +22,21 @@ built by the recurrence `F_0 = (2/pi)^(1/4) e^(-s^2/2)`, `F_1 = sqrt2 s F_0`,
 
 **Derivation.** Start from the paraxial equation `u_xx + u_yy - 2 i k u_z = 0` and the solution of
 `beam_radius`, `q = z + i zR`. The equation separates, `u = X(x, z) Y(y, z)`, each with
-`X_xx = 2 i k X_z`. With `X = w^(-1/2) h(s) exp(-i k x^2 / (2 q)) exp(i l psi)`, `s = sqrt(2) x / w`
-and `psi' = 2 / (k w^2)` it becomes the Hermite equation `h'' - 2 s h' + 2 l h = 0`, so `h = H_l`. The
+`X_xx = 2 i k X_z`. With `X = w^(-1/2) h(s) exp(-i k x^2 / (2 q)) exp(i (l + 1/2) psi)`, `s = sqrt(2) x / w`
+and `psi' = 2 / (k w^2)`, set `alpha = w'/w = Re(1/q)` and `gamma = psi' = -Im(1/q)`.
+Then `s_z = -alpha s`, `s_x = sqrt(2)/w`, and the logarithmic derivative of the prefactor is
+`-alpha/2 + i (l + 1/2) gamma`. On substitution, the quadratic terms cancel because `q' = 1`;
+the coefficients of `h''`, `h'`, `h` are respectively `2/w^2`, `-4s/w^2`, `4l/w^2`.
+Dividing by `2/w^2` gives the Hermite equation `h'' - 2 s h' + 2 l h = 0`, so `h = H_l`. The
 total Gouy phase is `(l + 1/2) psi + (m + 1/2) psi = (l + m + 1) psi`. The norm is
 `integral H_l^2 exp(-s^2) ds = 2^l l! sqrt(pi)`; it gives the functions `F_l` of the code (the factor
 `(2/pi)^(1/4) / sqrt(2^l l!)` times `H_l e^(-s^2/2)`) and, with `dx = w ds / sqrt(2)`, the factor
-`sqrt(2) / w` for the two axes together, so that the integral of the intensity over the plane is 1. The
+`1 / w` multiplying the code's two `F` functions. In detail, `integral F_l^2 ds = sqrt(2)`,
+so each axis has `integral F_l(sqrt(2) x/w)^2 dx = w`, and the two-axis factor `1/w` normalises
+power to 1. Equivalently, Hermite functions normalised to unit integral in `s` need `sqrt(2)/w`.
+The polynomial norm follows from Rodrigues' identity
+`H_l exp(-s^2) = (-1)^l (d/ds)^l exp(-s^2)`: integrate by parts `l` times; boundary terms vanish,
+`(d/ds)^l H_l = 2^l l!`, and the remaining Gaussian integral is `sqrt(pi)`. The
 recurrence in the steps is the three-term rule of the Hermite polynomials for `F_l`. Test:
 `tests/citation_values.rs` (`hermite_gauss_solves_the_paraxial_equation`,
 `hermite_and_laguerre_intensity_integrate_to_one`).
@@ -53,11 +62,19 @@ and 0 when `t = 0`. Then `G_1 = (1 + a - t) G_0 / sqrt(1 + a)` and
 **Derivation.** Start from the equation of `beam_radius` in polar coordinates. Put
 `u = (1 / w) t^(a / 2) L(t) exp(-i k r^2 / (2 q)) exp(-i l phi) exp(i N psi)` with `t = 2 r^2 / w^2`,
 `a = |l|`, `N = 2 p + a + 1` and `psi' = 2 / (k w^2)`. The equation becomes
-`t L'' + (a + 1 - t) L' + p L = 0`, the associated Laguerre equation, so `L = L_p^a`. The norm is
+`t L'' + (a + 1 - t) L' + ((N - a - 1)/2) L = 0`: use `t_r = 4r/w^2`,
+`t_z = -2 (w'/w) t`, and `u_phiphi = -l^2 u`. The `l^2/r^2` term cancels the singular term from
+`t^(a/2)` since `a^2 = l^2`; the quadratic phase terms cancel by `q' = 1`.
+Choosing `N = 2p + a + 1` gives the associated Laguerre equation, so `L = L_p^a`. The norm is
 `integral t^a exp(-t) (L_p^a)^2 dt = (p + a)! / p!` and `r dr = w^2 dt / 4`, so the squared constant
 over the plane (`2 pi` from `phi`) is `2 p! / (pi (p + a)!)`: the factor `sqrt(2 / pi) / w` times the
 normalised Laguerre function `G_p^a` (with `t^(a/2) e^(-t/2)` inside), computed by the recurrence of the
-steps. The phase is `-k r^2 / (2 R) - l phi + (2 p + a + 1) psi`. Test: `tests/citation_values.rs`
+steps. To verify the polynomial norm, use
+`t^a exp(-t) L_p^a(t) = (1/p!) (d/dt)^p (exp(-t) t^(p+a))`.
+After `p` integrations by parts, the leading coefficient `(-1)^p/p!` gives
+`(d/dt)^p L_p^a = (-1)^p`; hence the norm is
+`(1/p!) integral exp(-t) t^(p+a) dt = (p+a)!/p!`. Boundary terms vanish at both ends for integer
+`a >= 0`. The phase is `-k r^2 / (2 R) - l phi + (2 p + a + 1) psi`. Test: `tests/citation_values.rs`
 (`laguerre_gauss_solves_the_paraxial_equation`, `hermite_and_laguerre_intensity_integrate_to_one`).
 
 ## laguerre_gauss_intensity
