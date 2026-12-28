@@ -19,9 +19,10 @@ final class ErrorTests: XCTestCase {
         }
     }
 
-    func testAnEmptyListOfElementsThrows() {
-        XCTAssertThrowsError(try Paraxial.systemMatrix(elements: [RayMatrix]())) { error in
-            XCTAssertNotNil(error as? ParaxialError)
+    func testAnElementThatIsNotANumberThrows() {
+        let bad = RayMatrix(a: Double.nan, b: 0.0, c: 0.0, d: 1.0)
+        XCTAssertThrowsError(try Paraxial.systemMatrix(elements: [bad])) { error in
+            XCTAssertEqual((error as? ParaxialError)?.kind, .invalidInput)
         }
     }
 

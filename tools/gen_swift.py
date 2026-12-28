@@ -171,12 +171,16 @@ def group_key(short: str) -> str:
     return short
 
 
-def swift_name(func: Func) -> str:
-    """Give the Swift name of a function."""
-    base = base_short(func)
+def call_name(base: str) -> str:
+    """Give the Swift name of a function from its name without the float mark."""
     if base.endswith("_u"):
         return camel(base.removesuffix("_u")) + "Uncertain"
     return camel(base)
+
+
+def swift_name(func: Func) -> str:
+    """Give the Swift name of a function."""
+    return call_name(base_short(func))
 
 
 def is_wrapped(func: Func) -> bool:
@@ -627,8 +631,7 @@ def table(shorts: list[str], docs: dict[str, dict[str, str]]) -> str:
         groups.setdefault(group_key(short), []).append(short)
     rows = ["| Function | Inputs | Result |", "| --- | --- | --- |"]
     for key, names in groups.items():
-        calls = ", ".join(f"`{camel(n.removesuffix('_u'))}"
-                          + ("Uncertain" if n.endswith("_u") else "") + "`" for n in names)
+        calls = ", ".join(f"`{call_name(n)}`" for n in names)
         block = docs.get(key, {})
         ins = input_cell(block["inputs"]) if "inputs" in block else "see the signature"
         res = "see the signature"
@@ -653,8 +656,8 @@ def page(model: Model) -> str:
     shorts = [base_short(f) for f in model.funcs if is_wrapped(f)]
     shorts = list(dict.fromkeys(shorts))
     docs = blocks()
-    keys = {group_key(s) for s in shorts}
-    body = "\n".join(f"### `{camel(n)}`\n\n{b['plain']}\n" for n, b in docs.items() if n in keys)
+    keys = set(shorts)
+    body = "\n".join(f"### `{call_name(n)}`\n\n{b['plain']}\n" for n, b in docs.items() if n in keys)
     missing = [n for n in docs if n not in keys]
     text = replace_between(README.read_text(encoding="utf-8"), TABLE, table(shorts, docs))
     tail = "Not in this language: " + ", ".join(missing)
