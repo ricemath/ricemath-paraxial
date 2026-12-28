@@ -306,7 +306,7 @@ test('Given release.yml, when read, then the trigger, permissions, jobs and pins
 // The gate job runs in the shared tool image, so the workflow and setup script must not install tools.
 const ci = readFileSync(resolve('.github/workflows/ci.yml'), 'utf8');
 const setup = readFileSync(resolve('.github/workflows/gate-setup.sh'), 'utf8');
-const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9';
 
 test('Given ci.yml, when the gate job is read, then it runs in the gate image by sha256 digest', () => {
   assert.match(ci, /^ {4}container:\n {6}image: (\S+)$/m);
