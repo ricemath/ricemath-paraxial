@@ -66,191 +66,191 @@ object Calls {
     fun call64(name: String, a: DoubleArray): DoubleArray = when (name) {
         "propagation" -> {
             val r = Paraxial.propagation(a[0])
-            doubleArrayOf(r.a().toDouble(), r.b().toDouble(), r.c().toDouble(), r.d().toDouble())
+            doubleArrayOf(r.a(), r.b(), r.c(), r.d())
         }
         "thin_lens" -> {
             val r = Paraxial.thinLens(a[0])
-            doubleArrayOf(r.a().toDouble(), r.b().toDouble(), r.c().toDouble(), r.d().toDouble())
+            doubleArrayOf(r.a(), r.b(), r.c(), r.d())
         }
         "curved_mirror" -> {
             val r = Paraxial.curvedMirror(a[0])
-            doubleArrayOf(r.a().toDouble(), r.b().toDouble(), r.c().toDouble(), r.d().toDouble())
+            doubleArrayOf(r.a(), r.b(), r.c(), r.d())
         }
         "curved_interface" -> {
             val r = Paraxial.curvedInterface(a[0], a[1], a[2])
-            doubleArrayOf(r.a().toDouble(), r.b().toDouble(), r.c().toDouble(), r.d().toDouble())
+            doubleArrayOf(r.a(), r.b(), r.c(), r.d())
         }
         "compose" -> {
             val r = Paraxial.compose(RayMatrix(a[0], a[1], a[2], a[3]), RayMatrix(a[4], a[5], a[6], a[7]))
-            doubleArrayOf(r.a().toDouble(), r.b().toDouble(), r.c().toDouble(), r.d().toDouble())
+            doubleArrayOf(r.a(), r.b(), r.c(), r.d())
         }
         "trace_ray" -> {
             val r = Paraxial.traceRay(RayMatrix(a[0], a[1], a[2], a[3]), Ray(a[4], a[5]))
-            doubleArrayOf(r.height().toDouble(), r.slope().toDouble())
+            doubleArrayOf(r.height(), r.slope())
         }
         "determinant" -> {
             val r = Paraxial.determinant(RayMatrix(a[0], a[1], a[2], a[3]))
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "rayleigh_range" -> {
             val r = Paraxial.rayleighRange(a[0], a[1], a[2])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "beam_radius" -> {
             val r = Paraxial.beamRadius(a[0], a[1], a[2])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "wavefront_curvature" -> {
             val r = Paraxial.wavefrontCurvature(a[0], a[1])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "gouy_phase" -> {
             val r = Paraxial.gouyPhase(a[0], a[1])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "divergence_half_angle" -> {
             val r = Paraxial.divergenceHalfAngle(a[0], a[1], a[2])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "waist_from_beam" -> {
             val r = Paraxial.waistFromBeam(a[0], a[1], a[2], a[3])
-            doubleArrayOf(r.radius().toDouble(), r.position().toDouble())
+            doubleArrayOf(r.radius(), r.position())
         }
         "transform_q" -> {
             val r = Paraxial.transformQ(RayMatrix(a[0], a[1], a[2], a[3]), Complex(a[4], a[5]))
-            doubleArrayOf(r.re().toDouble(), r.im().toDouble())
+            doubleArrayOf(r.re(), r.im())
         }
         "waist_after_system" -> {
             val r = Paraxial.waistAfterSystem(RayMatrix(a[0], a[1], a[2], a[3]), Waist(a[4], a[5]), a[6], a[7], a[8])
-            doubleArrayOf(r.radius().toDouble(), r.position().toDouble())
+            doubleArrayOf(r.radius(), r.position())
         }
         "g_parameter" -> {
             val r = Paraxial.gParameter(a[0], a[1])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "cavity_waist" -> {
             val r = Paraxial.cavityWaist(a[0], a[1], a[2], a[3])
-            doubleArrayOf(r.radius().toDouble(), r.position().toDouble())
+            doubleArrayOf(r.radius(), r.position())
         }
         "gouy_phase_one_pass" -> {
             val r = Paraxial.gouyPhaseOnePass(a[0], a[1], a[2])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "thick_lens_matrix" -> {
             val r = Paraxial.thickLensMatrix(a[0], a[1], a[2], a[3], a[4])
-            doubleArrayOf(r.a().toDouble(), r.b().toDouble(), r.c().toDouble(), r.d().toDouble())
+            doubleArrayOf(r.a(), r.b(), r.c(), r.d())
         }
         "thick_lens_focal_length" -> {
             val r = Paraxial.thickLensFocalLength(a[0], a[1], a[2], a[3], a[4])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "thin_lens_image" -> {
             val r = Paraxial.thinLensImage(a[0], a[1])
-            doubleArrayOf(r.distance().toDouble(), r.magnification().toDouble())
+            doubleArrayOf(r.distance(), r.magnification())
         }
         "cardinal_points" -> {
             val r = Paraxial.cardinalPoints(RayMatrix(a[0], a[1], a[2], a[3]), a[4], a[5])
-            doubleArrayOf(r.power().toDouble(), r.frontFocalPoint().toDouble(), r.backFocalPoint().toDouble(), r.frontPrincipalPoint().toDouble(), r.backPrincipalPoint().toDouble(), r.frontNodalPoint().toDouble(), r.backNodalPoint().toDouble())
+            doubleArrayOf(r.power(), r.frontFocalPoint(), r.backFocalPoint(), r.frontPrincipalPoint(), r.backPrincipalPoint(), r.frontNodalPoint(), r.backNodalPoint())
         }
         "surface_seidel" -> {
             val r = Paraxial.surfaceSeidel(a[0], a[1], a[2], Ray(a[3], a[4]), Ray(a[5], a[6]))
-            doubleArrayOf(r.spherical().toDouble(), r.coma().toDouble(), r.astigmatism().toDouble(), r.petzval().toDouble(), r.distortion().toDouble())
+            doubleArrayOf(r.spherical(), r.coma(), r.astigmatism(), r.petzval(), r.distortion())
         }
         "grin_medium" -> {
             val r = Paraxial.grinMedium(a[0], a[1])
-            doubleArrayOf(r.a().toDouble(), r.b().toDouble(), r.c().toDouble(), r.d().toDouble())
+            doubleArrayOf(r.a(), r.b(), r.c(), r.d())
         }
         "real_refract" -> {
             val r = Paraxial.realRefract(a[0], a[1], a[2], Ray(a[3], a[4]))
-            doubleArrayOf(r.height().toDouble(), r.slope().toDouble())
+            doubleArrayOf(r.height(), r.slope())
         }
         "real_transfer" -> {
             val r = Paraxial.realTransfer(a[0], Ray(a[1], a[2]))
-            doubleArrayOf(r.height().toDouble(), r.slope().toDouble())
+            doubleArrayOf(r.height(), r.slope())
         }
         "abbe_number" -> {
             val r = Paraxial.abbeNumber(a[0], a[1], a[2])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "partial_dispersion" -> {
             val r = Paraxial.partialDispersion(a[0], a[1], a[2], a[3])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "axial_colour" -> {
             val r = Paraxial.axialColour(a[0], a[1])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "secondary_spectrum" -> {
             val r = Paraxial.secondarySpectrum(a[0], a[1], a[2], a[3], a[4])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "stop_shift_seidel" -> {
             val r = Paraxial.stopShiftSeidel(SeidelSums(a[0], a[1], a[2], a[3], a[4]), a[5])
-            doubleArrayOf(r.spherical().toDouble(), r.coma().toDouble(), r.astigmatism().toDouble(), r.petzval().toDouble(), r.distortion().toDouble())
+            doubleArrayOf(r.spherical(), r.coma(), r.astigmatism(), r.petzval(), r.distortion())
         }
         "thin_lens_seidel" -> {
             val r = Paraxial.thinLensSeidel(a[0], a[1], a[2], a[3], a[4], a[5])
-            doubleArrayOf(r.spherical().toDouble(), r.coma().toDouble(), r.astigmatism().toDouble(), r.petzval().toDouble(), r.distortion().toDouble())
+            doubleArrayOf(r.spherical(), r.coma(), r.astigmatism(), r.petzval(), r.distortion())
         }
         "best_form_shape" -> {
             val r = Paraxial.bestFormShape(a[0], a[1])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "mode_overlap" -> {
             val r = Paraxial.modeOverlap(Complex(a[0], a[1]), Complex(a[2], a[3]))
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "system_image" -> {
             val r = Paraxial.systemImage(RayMatrix(a[0], a[1], a[2], a[3]), a[4])
-            doubleArrayOf(r.distance().toDouble(), r.magnification().toDouble())
+            doubleArrayOf(r.distance(), r.magnification())
         }
         "matrix_from_cardinal" -> {
             val r = Paraxial.matrixFromCardinal(a[0], a[1], a[2], a[3], a[4])
-            doubleArrayOf(r.a().toDouble(), r.b().toDouble(), r.c().toDouble(), r.d().toDouble())
+            doubleArrayOf(r.a(), r.b(), r.c(), r.d())
         }
         "round_trip_stability" -> {
             val r = Paraxial.roundTripStability(RayMatrix(a[0], a[1], a[2], a[3]))
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "round_trip_q" -> {
             val r = Paraxial.roundTripQ(RayMatrix(a[0], a[1], a[2], a[3]))
-            doubleArrayOf(r.re().toDouble(), r.im().toDouble())
+            doubleArrayOf(r.re(), r.im())
         }
         "round_trip_gouy" -> {
             val r = Paraxial.roundTripGouy(RayMatrix(a[0], a[1], a[2], a[3]))
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "rayleigh_range_m2" -> {
             val r = Paraxial.rayleighRangeM2(a[0], a[1], a[2], a[3])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "divergence_half_angle_m2" -> {
             val r = Paraxial.divergenceHalfAngleM2(a[0], a[1], a[2], a[3])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "gouy_phase_hermite_gauss" -> {
             val r = Paraxial.gouyPhaseHermiteGauss(a[0], a[1], a[2].toInt(), a[3].toInt())
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "gouy_phase_laguerre_gauss" -> {
             val r = Paraxial.gouyPhaseLaguerreGauss(a[0], a[1], a[2].toInt(), a[3].toInt())
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "matrix_power" -> {
             val r = Paraxial.matrixPower(RayMatrix(a[0], a[1], a[2], a[3]), a[4].toInt())
-            doubleArrayOf(r.a().toDouble(), r.b().toDouble(), r.c().toDouble(), r.d().toDouble())
+            doubleArrayOf(r.a(), r.b(), r.c(), r.d())
         }
         "mirror_spot_radii" -> {
             val r = Paraxial.mirrorSpotRadii(a[0], a[1], a[2], a[3])
-            doubleArrayOf(r.mirror1().toDouble(), r.mirror2().toDouble())
+            doubleArrayOf(r.mirror1(), r.mirror2())
         }
         "mode_matching_distances" -> {
             val r = Paraxial.modeMatchingDistances(a[0], a[1], a[2], a[3], a[4])
-            doubleArrayOf(r.distanceIn().toDouble(), r.distanceOut().toDouble())
+            doubleArrayOf(r.distanceIn(), r.distanceOut())
         }
         "achromat_powers" -> {
             val r = Paraxial.achromatPowers(a[0], a[1], a[2])
-            doubleArrayOf(r.power1().toDouble(), r.power2().toDouble())
+            doubleArrayOf(r.power1(), r.power2())
         }
         "system_seidel" -> {
         val n = (a.size - 4) / 3
@@ -258,31 +258,31 @@ object Calls {
         val ix = DoubleArray(n + 1) { a[n + it] }
         val gp = DoubleArray(n - 1) { a[2 * n + 1 + it] }
         val r = Paraxial.systemSeidel(cs, ix, gp, Ray(a[a.size - 4], a[a.size - 3]), Ray(a[a.size - 2], a[a.size - 1]))
-        doubleArrayOf(r.spherical().toDouble(), r.coma().toDouble(), r.astigmatism().toDouble(), r.petzval().toDouble(), r.distortion().toDouble())
+        doubleArrayOf(r.spherical(), r.coma(), r.astigmatism(), r.petzval(), r.distortion())
         }
         "system_matrix" -> {
         val r = Paraxial.systemMatrix(Array(a.size / 4) { k -> RayMatrix(a[4 * k], a[4 * k + 1], a[4 * k + 2], a[4 * k + 3]) })
-        doubleArrayOf(r.a().toDouble(), r.b().toDouble(), r.c().toDouble(), r.d().toDouble())
+        doubleArrayOf(r.a(), r.b(), r.c(), r.d())
         }
         "hermite_gauss_amplitude" -> {
             val r = Paraxial.hermiteGaussAmplitude(a[0].toInt(), a[1].toInt(), a[2], a[3], a[4], a[5], a[6], a[7])
-            doubleArrayOf(r.re().toDouble(), r.im().toDouble())
+            doubleArrayOf(r.re(), r.im())
         }
         "hermite_gauss_intensity" -> {
             val r = Paraxial.hermiteGaussIntensity(a[0].toInt(), a[1].toInt(), a[2], a[3], a[4], a[5], a[6], a[7])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "laguerre_gauss_amplitude" -> {
             val r = Paraxial.laguerreGaussAmplitude(a[0].toInt(), a[1].toInt(), a[2], a[3], a[4], a[5], a[6], a[7])
-            doubleArrayOf(r.re().toDouble(), r.im().toDouble())
+            doubleArrayOf(r.re(), r.im())
         }
         "laguerre_gauss_intensity" -> {
             val r = Paraxial.laguerreGaussIntensity(a[0].toInt(), a[1].toInt(), a[2], a[3], a[4], a[5], a[6], a[7])
-            doubleArrayOf(r.toDouble())
+            doubleArrayOf(r)
         }
         "elliptical_gauss_amplitude" -> {
             val r = Paraxial.ellipticalGaussAmplitude(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8])
-            doubleArrayOf(r.re().toDouble(), r.im().toDouble())
+            doubleArrayOf(r.re(), r.im())
         }
         else -> throw IllegalArgumentException("no function " + name)
     }

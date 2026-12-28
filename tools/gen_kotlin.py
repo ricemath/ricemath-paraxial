@@ -183,11 +183,12 @@ def scalar_args(params: list[tuple[str, str]], records: dict[str, list[tuple[str
     return args
 
 
-def flatten(ret: str, records: dict[str, list[tuple[str, str]]]) -> str:
+def flatten(ret: str, records: dict[str, list[tuple[str, str]]], single: bool) -> str:
     """Give the Kotlin expression that makes a DoubleArray of a result `r`."""
+    conv = ".toDouble()" if single else ""
     if ret in records:
-        return "doubleArrayOf(" + ", ".join(f"r.{n}().toDouble()" for _, n in records[ret]) + ")"
-    return "doubleArrayOf(r.toDouble())"
+        return "doubleArrayOf(" + ", ".join(f"r.{n}(){conv}" for _, n in records[ret]) + ")"
+    return f"doubleArrayOf(r{conv})"
 
 
 SPECIAL = {
@@ -213,10 +214,10 @@ def branch(method: Method, records: dict[str, list[tuple[str, str]]], single: bo
         text = SPECIAL[name].format(T="Float" if single else "Double", C=".toFloat()" if single
                                     else "", R="RayF32" if single else "Ray",
                                     M="RayMatrixF32" if single else "RayMatrix")
-        return f'        "{key}" -> {{\n{text}        {flatten(str(method["ret"]), records)}\n        }}\n'
+        return f'        "{key}" -> {{\n{text}        {flatten(str(method["ret"]), records, single)}\n        }}\n'
     args = ", ".join(scalar_args(params, records, single))
     return (f'        "{key}" -> {{\n            val r = Paraxial.{name}({args})\n'
-            f'            {flatten(str(method["ret"]), records)}\n        }}\n')
+            f'            {flatten(str(method["ret"]), records, single)}\n        }}\n')
 
 
 def is_numeric(method: Method) -> bool:
