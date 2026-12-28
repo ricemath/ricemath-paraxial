@@ -135,6 +135,7 @@ object Paraxial {
 
     /**
      * Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
+     * Default values: index = 1.0.
      * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
      * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
      * @param index refractive index of the medium. Finite and above 0.
@@ -145,6 +146,7 @@ object Paraxial {
 
     /**
      * Tells you how far a laser beam stays narrow after its waist. Use it to decide how long a focus lasts.
+     * Default values: index = 1.0f.
      * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
      * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
      * @param index refractive index of the medium. Finite and above 0.
@@ -211,6 +213,7 @@ object Paraxial {
 
     /**
      * Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
+     * Default values: index = 1.0.
      * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
      * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
      * @param index refractive index. Finite and above 0.
@@ -221,6 +224,7 @@ object Paraxial {
 
     /**
      * Tells you how fast a laser beam spreads out far from its waist. Use it to find the size of a spot far away.
+     * Default values: index = 1.0f.
      * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
      * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
      * @param index refractive index. Finite and above 0.
@@ -231,6 +235,7 @@ object Paraxial {
 
     /**
      * Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
+     * Default values: index = 1.0.
      * @param beamRadius radius at the measured place, in your length unit. Finite and above 0.
      * @param curvature wave front curvature there, in 1 per your length unit. Finite.
      * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
@@ -242,6 +247,7 @@ object Paraxial {
 
     /**
      * Finds the waist of a beam when you know its radius and wave front curvature at one place. Use it when you measure a beam and want to know where it focuses.
+     * Default values: index = 1.0f.
      * @param beamRadius radius at the measured place, in your length unit. Finite and above 0.
      * @param curvature wave front curvature there, in 1 per your length unit. Finite.
      * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
@@ -271,6 +277,7 @@ object Paraxial {
 
     /**
      * Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
+     * Default values: indexIn = 1.0, indexOut = 1.0.
      * @param m the system matrix. All elements are finite.
      * @param waist the waist before the system: its radius and its position.
      * @param wavelength vacuum wavelength, in your length unit. Finite and above 0.
@@ -283,6 +290,7 @@ object Paraxial {
 
     /**
      * Tells you where a beam focuses and how wide the new waist is after a lens system. Use it to place a sample at the focus.
+     * Default values: indexIn = 1.0f, indexOut = 1.0f.
      * @param m the system matrix. All elements are finite.
      * @param waist the waist before the system: its radius and its position.
      * @param wavelength vacuum wavelength, in your length unit. Finite and above 0.
@@ -355,6 +363,7 @@ object Paraxial {
 
     /**
      * Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
+     * Default values: mediumIndex = 1.0.
      * @param curvature1 curvature of the first face, in 1 per your length unit. Finite.
      * @param curvature2 curvature of the second face, in 1 per your length unit. Finite.
      * @param thickness thickness on the axis, in your length unit. Finite.
@@ -367,6 +376,7 @@ object Paraxial {
 
     /**
      * Gives the matrix for a lens that has a real thickness. Use it when a thin lens is not accurate enough.
+     * Default values: mediumIndex = 1.0f.
      * @param curvature1 curvature of the first face, in 1 per your length unit. Finite.
      * @param curvature2 curvature of the second face, in 1 per your length unit. Finite.
      * @param thickness thickness on the axis, in your length unit. Finite.
@@ -379,6 +389,7 @@ object Paraxial {
 
     /**
      * Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
+     * Default values: mediumIndex = 1.0.
      * @param curvature1 curvature of the first face, in 1 per your length unit. Finite.
      * @param curvature2 curvature of the second face, in 1 per your length unit. Finite.
      * @param thickness thickness on the axis, in your length unit. Finite.
@@ -391,6 +402,7 @@ object Paraxial {
 
     /**
      * Tells you the focal length of a lens that has a real thickness. Use it to choose a lens.
+     * Default values: mediumIndex = 1.0f.
      * @param curvature1 curvature of the first face, in 1 per your length unit. Finite.
      * @param curvature2 curvature of the second face, in 1 per your length unit. Finite.
      * @param thickness thickness on the axis, in your length unit. Finite.
@@ -421,6 +433,7 @@ object Paraxial {
 
     /**
      * Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
+     * Default values: indexIn = 1.0, indexOut = 1.0.
      * @param m the system matrix. All elements are finite.
      * @param indexIn index in front of the system. Finite and above 0.
      * @param indexOut index behind the system. Finite and above 0.
@@ -431,6 +444,7 @@ object Paraxial {
 
     /**
      * Finds the special points of a lens system: the focal points, the principal points and the nodal points. Use it to treat a complex system like one thin lens.
+     * Default values: indexIn = 1.0f, indexOut = 1.0f.
      * @param m the system matrix. All elements are finite.
      * @param indexIn index in front of the system. Finite and above 0.
      * @param indexOut index behind the system. Finite and above 0.
@@ -705,6 +719,7 @@ object Paraxial {
 
     /**
      * Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
+     * Default values: indexIn = 1.0, indexOut = 1.0.
      * @param power the power of the system, in 1 per your length unit. Finite and not 0.
      * @param frontPrincipalPoint place of the front principal point, in your length unit. Finite.
      * @param backPrincipalPoint place of the back principal point, in the same unit. Finite.
@@ -717,6 +732,7 @@ object Paraxial {
 
     /**
      * Builds the matrix of a system from its power and principal points. Use it when you know these values and you need a matrix.
+     * Default values: indexIn = 1.0f, indexOut = 1.0f.
      * @param power the power of the system, in 1 per your length unit. Finite and not 0.
      * @param frontPrincipalPoint place of the front principal point, in your length unit. Finite.
      * @param backPrincipalPoint place of the back principal point, in the same unit. Finite.
@@ -777,6 +793,7 @@ object Paraxial {
 
     /**
      * Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+     * Default values: index = 1.0, m2 = 1.0.
      * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
      * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
      * @param index refractive index. Finite and above 0.
@@ -788,6 +805,7 @@ object Paraxial {
 
     /**
      * Works like `rayleigh_range` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+     * Default values: index = 1.0f, m2 = 1.0f.
      * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
      * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
      * @param index refractive index. Finite and above 0.
@@ -799,6 +817,7 @@ object Paraxial {
 
     /**
      * Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+     * Default values: index = 1.0, m2 = 1.0.
      * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
      * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
      * @param index refractive index. Finite and above 0.
@@ -810,6 +829,7 @@ object Paraxial {
 
     /**
      * Works like `divergence_half_angle` for a real laser beam that is not perfect. Use it when the maker of the laser gives an M squared value.
+     * Default values: index = 1.0f, m2 = 1.0f.
      * @param waistRadius radius of the waist, in your length unit. Finite and above 0.
      * @param wavelength vacuum wavelength, in the same unit. Finite and above 0.
      * @param index refractive index. Finite and above 0.
@@ -905,6 +925,7 @@ object Paraxial {
 
     /**
      * Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
+     * Default values: index = 1.0.
      * @param waistIn radius of the first waist, in your length unit. Above 0.
      * @param waistOut radius of the wanted waist, in the same unit. Above 0.
      * @param focalLength focal length of the lens, in the same unit. Above 0.
@@ -917,6 +938,7 @@ object Paraxial {
 
     /**
      * Tells you where to put a lens so that one beam waist is turned into another. Use it to feed a beam into a cavity or a fibre.
+     * Default values: index = 1.0f.
      * @param waistIn radius of the first waist, in your length unit. Above 0.
      * @param waistOut radius of the wanted waist, in the same unit. Above 0.
      * @param focalLength focal length of the lens, in the same unit. Above 0.
@@ -989,6 +1011,7 @@ object Paraxial {
 
     /**
      * Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. Use it to add modes or to compare a mode with a measured beam.
+     * Default values: index = 1.0.
      * @param l the order along x (the azimuthal order for Laguerre-Gauss).
      * @param m the order along y.
      * @param x position along x.
@@ -1004,6 +1027,7 @@ object Paraxial {
 
     /**
      * Gives the field of a Hermite-Gauss beam at one point: the real and the imaginary part. Use it to add modes or to compare a mode with a measured beam.
+     * Default values: index = 1.0f.
      * @param l the order along x (the azimuthal order for Laguerre-Gauss).
      * @param m the order along y.
      * @param x position along x.
@@ -1019,6 +1043,7 @@ object Paraxial {
 
     /**
      * Gives the intensity of a Hermite-Gauss beam at one point. Use it to plot the pattern of a mode.
+     * Default values: index = 1.0.
      * @param l the order along x (the azimuthal order for Laguerre-Gauss).
      * @param m the order along y.
      * @param x position along x.
@@ -1034,6 +1059,7 @@ object Paraxial {
 
     /**
      * Gives the intensity of a Hermite-Gauss beam at one point. Use it to plot the pattern of a mode.
+     * Default values: index = 1.0f.
      * @param l the order along x (the azimuthal order for Laguerre-Gauss).
      * @param m the order along y.
      * @param x position along x.
@@ -1049,6 +1075,7 @@ object Paraxial {
 
     /**
      * Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. Use it for beams with a ring pattern or a twisting phase.
+     * Default values: index = 1.0.
      * @param p the radial order.
      * @param l the order along x (the azimuthal order for Laguerre-Gauss).
      * @param r distance from the axis.
@@ -1064,6 +1091,7 @@ object Paraxial {
 
     /**
      * Gives the field of a Laguerre-Gauss beam at one point: the real and the imaginary part. Use it for beams with a ring pattern or a twisting phase.
+     * Default values: index = 1.0f.
      * @param p the radial order.
      * @param l the order along x (the azimuthal order for Laguerre-Gauss).
      * @param r distance from the axis.
@@ -1079,6 +1107,7 @@ object Paraxial {
 
     /**
      * Gives the intensity of a Laguerre-Gauss beam at one point. Use it to plot the rings of a mode.
+     * Default values: index = 1.0.
      * @param p the radial order.
      * @param l the order along x (the azimuthal order for Laguerre-Gauss).
      * @param r distance from the axis.
@@ -1094,6 +1123,7 @@ object Paraxial {
 
     /**
      * Gives the intensity of a Laguerre-Gauss beam at one point. Use it to plot the rings of a mode.
+     * Default values: index = 1.0f.
      * @param p the radial order.
      * @param l the order along x (the azimuthal order for Laguerre-Gauss).
      * @param r distance from the axis.
@@ -1109,6 +1139,7 @@ object Paraxial {
 
     /**
      * Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. Use it when the two axes have different waists or waist positions.
+     * Default values: index = 1.0.
      * @param x position along x.
      * @param y position along y.
      * @param z position along the axis.
@@ -1125,6 +1156,7 @@ object Paraxial {
 
     /**
      * Gives the field of an elliptical Gaussian beam at one point: the real and the imaginary part. Use it when the two axes have different waists or waist positions.
+     * Default values: index = 1.0f.
      * @param x position along x.
      * @param y position along y.
      * @param z position along the axis.
@@ -1214,6 +1246,7 @@ object Paraxial {
     /**
      * Calls rayleighRange with numbers that have an uncertainty, in the order of the plain method.
      * Use [Measured#exact(double)] for an exact input.
+     * Default values: index = Measured.exact(1.0).
      * @param waistRadius the input waist_radius
      * @param wavelength the input wavelength
      * @param index the input index
@@ -1256,6 +1289,7 @@ object Paraxial {
     /**
      * Calls divergenceHalfAngle with numbers that have an uncertainty, in the order of the plain method.
      * Use [Measured#exact(double)] for an exact input.
+     * Default values: index = Measured.exact(1.0).
      * @param waistRadius the input waist_radius
      * @param wavelength the input wavelength
      * @param index the input index
@@ -1267,6 +1301,7 @@ object Paraxial {
     /**
      * Calls waistFromBeam with numbers that have an uncertainty, in the order of the plain method.
      * Use [Measured#exact(double)] for an exact input.
+     * Default values: index = Measured.exact(1.0).
      * @param beamRadius the input beam_radius
      * @param curvature the input curvature
      * @param wavelength the input wavelength
@@ -1279,6 +1314,7 @@ object Paraxial {
     /**
      * Calls rayleighRangeM2 with numbers that have an uncertainty, in the order of the plain method.
      * Use [Measured#exact(double)] for an exact input.
+     * Default values: index = Measured.exact(1.0), m2 = Measured.exact(1.0).
      * @param waistRadius the input waist_radius
      * @param wavelength the input wavelength
      * @param index the input index
@@ -1291,6 +1327,7 @@ object Paraxial {
     /**
      * Calls divergenceHalfAngleM2 with numbers that have an uncertainty, in the order of the plain method.
      * Use [Measured#exact(double)] for an exact input.
+     * Default values: index = Measured.exact(1.0), m2 = Measured.exact(1.0).
      * @param waistRadius the input waist_radius
      * @param wavelength the input wavelength
      * @param index the input index
@@ -1327,6 +1364,7 @@ object Paraxial {
     /**
      * Calls waistAfterSystem with numbers that have an uncertainty, in the order of the plain method.
      * Use [Measured#exact(double)] for an exact input.
+     * Default values: indexIn = Measured.exact(1.0), indexOut = Measured.exact(1.0).
      * @param mA the input m.a
      * @param mB the input m.b
      * @param mC the input m.c
@@ -1344,6 +1382,7 @@ object Paraxial {
     /**
      * Calls modeMatchingDistances with numbers that have an uncertainty, in the order of the plain method.
      * Use [Measured#exact(double)] for an exact input.
+     * Default values: index = Measured.exact(1.0).
      * @param waistIn the input waist_in
      * @param waistOut the input waist_out
      * @param focalLength the input focal_length
@@ -1370,6 +1409,7 @@ object Paraxial {
     /**
      * Calls cardinalPoints with numbers that have an uncertainty, in the order of the plain method.
      * Use [Measured#exact(double)] for an exact input.
+     * Default values: indexIn = Measured.exact(1.0), indexOut = Measured.exact(1.0).
      * @param mA the input m.a
      * @param mB the input m.b
      * @param mC the input m.c
@@ -1384,6 +1424,7 @@ object Paraxial {
     /**
      * Calls matrixFromCardinal with numbers that have an uncertainty, in the order of the plain method.
      * Use [Measured#exact(double)] for an exact input.
+     * Default values: indexIn = Measured.exact(1.0), indexOut = Measured.exact(1.0).
      * @param power the input power
      * @param frontPrincipalPoint the input front_principal_point
      * @param backPrincipalPoint the input back_principal_point
@@ -1442,6 +1483,7 @@ object Paraxial {
     /**
      * Calls thickLensMatrix with numbers that have an uncertainty, in the order of the plain method.
      * Use [Measured#exact(double)] for an exact input.
+     * Default values: mediumIndex = Measured.exact(1.0).
      * @param curvature1 the input curvature_1
      * @param curvature2 the input curvature_2
      * @param thickness the input thickness
@@ -1455,6 +1497,7 @@ object Paraxial {
     /**
      * Calls thickLensFocalLength with numbers that have an uncertainty, in the order of the plain method.
      * Use [Measured#exact(double)] for an exact input.
+     * Default values: mediumIndex = Measured.exact(1.0).
      * @param curvature1 the input curvature_1
      * @param curvature2 the input curvature_2
      * @param thickness the input thickness

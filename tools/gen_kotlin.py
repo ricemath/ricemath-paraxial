@@ -40,10 +40,14 @@ def camel(snake: str) -> str:
     return parts[0] + "".join(p.capitalize() for p in parts[1:])
 
 
-def snake(name: str, digits: bool) -> str:
+def snake(name: str) -> str:
     """Give the snake case form of a camel case name."""
-    out = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name).lower()
-    return re.sub(r"(?<=[a-z])(?=[0-9])", "_", out) if digits else out
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name).lower()
+
+
+def snake_field(name: str) -> str:
+    """Give the snake case form of a field name, with `_` before a number."""
+    return re.sub(r"(?<=[a-z])(?=[0-9])", "_", snake(name))
 
 
 def kdoc(text: str) -> str:
@@ -116,21 +120,21 @@ def default_of(kind: str, name: str) -> str | None:
 def function_text(method: Method, owner: str) -> str:
     """Give the Kotlin text of one wrapper function."""
     params = method["params"]
-    assert isinstance(params, list)  # noqa: S101
+    assert isinstance(params, list)
     sig, call, tags = [], [], []
     for kind, name in params:
         default = "null" if name == "correlation" else default_of(kind, name)
         shown = kotlin_type(kind) + ("?" if name == "correlation" else "")
         sig.append(f"{name}: {shown}" + (f" = {default}" if default else ""))
         call.append(name)
-        tags.append(f"@param {name} the value {snake(name, True).replace('_', ' ')}"
+        tags.append(f"@param {name} the value {snake_field(name).replace('_', ' ')}"
                     + (f" (default {default})" if default else ""))
     doc = [ln for ln in method["doc"] if not ln.startswith("@")]  # type: ignore[attr-defined]
     own = [ln for ln in method["doc"] if ln.startswith("@")]  # type: ignore[attr-defined]
-    tag_lines = own if own else tags
-    tag_lines = [t + (f" (default {default_of(k, n)})" if default_of(k, n)
-                      and "default" not in t else "") for t, (k, n) in zip(
-        tag_lines, params, strict=False)] if own and len(own) == len(params) else tag_lines
+    tag_lines = own or tags
+    given = [f"{n} = {default_of(k, n)}" for k, n in params if default_of(k, n)]
+    if given:
+        doc = [*doc, "Default values: " + ", ".join(given) + "."]
     body = "\n".join(f"     * {ln}" for ln in (doc or ["Calls the Java method."]) + tag_lines)
     ret = kotlin_type(str(method["ret"]))
     return (f"    /**\n{body}\n     */\n"
@@ -166,9 +170,10 @@ def types_file(records: dict[str, list[tuple[str, str]]]) -> str:
 
 
 def scalar_args(params: list[tuple[str, str]], records: dict[str, list[tuple[str, str]]],
-                single: bool) -> list[str]:
+                width: str) -> list[str]:
     """Give the Kotlin argument texts that read a flat array `a` in order."""
     args, i = [], 0
+    single = width == "f32"
     for kind, _ in params:
         if kind in records:
             n = len(records[kind])
@@ -183,9 +188,9 @@ def scalar_args(params: list[tuple[str, str]], records: dict[str, list[tuple[str
     return args
 
 
-def flatten(ret: str, records: dict[str, list[tuple[str, str]]], single: bool) -> str:
+def flatten(ret: str, records: dict[str, list[tuple[str, str]]], width: str) -> str:
     """Give the Kotlin expression that makes a DoubleArray of a result `r`."""
-    conv = ".toDouble()" if single else ""
+    conv = ".toDouble()" if width == "f32" else ""
     if ret in records:
         return "doubleArrayOf(" + ", ".join(f"r.{n}(){conv}" for _, n in records[ret]) + ")"
     return f"doubleArrayOf(r{conv})"
@@ -204,20 +209,22 @@ SPECIAL = {
 }
 
 
-def branch(method: Method, records: dict[str, list[tuple[str, str]]], single: bool) -> str:
+def branch(method: Method, records: dict[str, list[tuple[str, str]]], width: str) -> str:
     """Give the `when` branch text of one method in one width."""
     name = str(method["name"])
     params = method["params"]
-    assert isinstance(params, list)  # noqa: S101
-    key = snake(name, False)
+    assert isinstance(params, list)
+    key = snake(name)
+    single = width == "f32"
     if name in SPECIAL:
         text = SPECIAL[name].format(T="Float" if single else "Double", C=".toFloat()" if single
                                     else "", R="RayF32" if single else "Ray",
                                     M="RayMatrixF32" if single else "RayMatrix")
-        return f'        "{key}" -> {{\n{text}        {flatten(str(method["ret"]), records, single)}\n        }}\n'
-    args = ", ".join(scalar_args(params, records, single))
+        flat = flatten(str(method["ret"]), records, width)
+        return f'        "{key}" -> {{\n{text}        {flat}\n        }}\n'
+    args = ", ".join(scalar_args(params, records, width))
     return (f'        "{key}" -> {{\n            val r = Paraxial.{name}({args})\n'
-            f'            {flatten(str(method["ret"]), records, single)}\n        }}\n')
+            f'            {flatten(str(method["ret"]), records, width)}\n        }}\n')
 
 
 def is_numeric(method: Method) -> bool:
@@ -234,18 +241,19 @@ def calls_file(methods: list[Method], records: dict[str, list[tuple[str, str]]])
     fields = []
     for m in wide:
         ret = str(m["ret"])
-        names = [snake(n, True) for _, n in records[ret]] if ret in records else ["-"]
+        names = [snake_field(n) for _, n in records[ret]] if ret in records else ["-"]
         quoted = ", ".join(f'"{n}"' for n in names)
-        fields.append(f'    "{snake(str(m["name"]), False)}" to listOf({quoted}),\n')
+        fields.append(f'    "{snake(str(m["name"]))}" to listOf({quoted}),\n')
     out = [BANNER + "package com.ricemath.paraxial.kotlin\n\n",
            "/** Calls each function of the Kotlin package with a flat array of numbers. */\n"
            "object Calls {\n    /** The result field names of each function. */\n"
            "    val FIELDS: Map<String, List<String>> = mapOf(\n" + "".join(fields) + "    )\n\n"]
-    for single, group in ((False, wide), (True, narrow)):
+    for width, group in (("f64", wide), ("f32", narrow)):
+        single = width == "f32"
         label = "call32" if single else "call64"
         out.append(f"    /** Calls a function in {'single' if single else 'double'} width. */\n"
                    f"    fun {label}(name: String, a: DoubleArray): DoubleArray = when (name) {{\n")
-        out.extend(branch(m, records, single) for m in group)
+        out.extend(branch(m, records, width) for m in group)
         out.append('        else -> throw IllegalArgumentException("no function " + name)\n'
                    "    }\n\n")
     out.append("    /** Calls a function in the width that `single` names. */\n"
@@ -291,7 +299,7 @@ def reason_of(c_name: str) -> str:
         return "the error kind is ParaxialException.kind(); a status code never reaches you"
     if c_name.endswith("_f32_u"):
         return "an uncertain input is a Measured value in double; there is no single form"
-    if c_name.endswith("_note_text") or c_name.endswith("note_text"):
+    if c_name.endswith("note_text"):
         return "the notes of an uncertain result are in Propagated.warnings()"
     return "the Java package has no method for this function"
 
@@ -341,7 +349,7 @@ def public_functions() -> list[str]:
     return names
 
 
-def call_text(name: str, plain: list[Method], uncertain: list[Method]) -> str:
+def call_text(name: str, plain: list[Method]) -> str:
     """Give the Kotlin call of a function for the table."""
     if name.endswith("_propagate"):
         return f"ParaxialUncertain.{camel(name)}(values, stdDevs, correlation)"
@@ -354,7 +362,12 @@ def call_text(name: str, plain: list[Method], uncertain: list[Method]) -> str:
     raise SystemExit(missing)
 
 
-def table_text(plain: list[Method], uncertain: list[Method]) -> str:
+def cell(info: dict[str, str], key: str) -> str:
+    """Give a table cell text of a function, with no bar character."""
+    return info.get(key, "").replace("|", "/")
+
+
+def table_text(plain: list[Method]) -> str:
     """Give the function table and the function sections of the page."""
     reference = functions_reference()
     skip = omitted_names()
@@ -364,24 +377,24 @@ def table_text(plain: list[Method], uncertain: list[Method]) -> str:
         if name in skip:
             continue
         info = reference.get(name, {})
-        call = call_text(name, plain, uncertain)
-        extra = " (`Float` and `Measured` forms too)" if name == camel(name) else ""
-        cell = lambda key: info.get(key, "").replace("|", "/")  # noqa: E731
-        rows.append(f"| `{name}` | `{call}`{extra} | {cell('Inputs')} | {cell('Result')} |\n")
+        call = call_text(name, plain)
+        extra = "" if name.endswith("_propagate") else " (`Float` and `Measured` forms too)"
+        cells = f"{cell(info, 'Inputs')} | {cell(info, 'Result')}"
+        rows.append(f"| `{name}` | `{call}`{extra} | {cells} |\n")
         sections.append(f"### {name}\n\n**In plain words:** {info.get('In plain words', '')}\n\n"
                         f"**Kotlin call:** `{call}`\n\n")
     note = "Not in this language: " + ", ".join(sorted(skip)) + "\n\n"
     return "".join(rows) + "\n" + "".join(sections) + note
 
 
-def page_text(plain: list[Method], uncertain: list[Method]) -> str:
+def page_text(plain: list[Method]) -> str:
     """Give the page text with the generated block in place."""
     text = PAGE.read_text(encoding="utf-8")
     start, stop = text.find(BEGIN), text.find(END)
     if start < 0 or stop < 0:
         error = "kotlin/README.md has no function table markers"
         raise SystemExit(error)
-    return text[: start + len(BEGIN)] + "\n\n" + table_text(plain, uncertain) + text[stop:]
+    return text[: start + len(BEGIN)] + "\n\n" + table_text(plain) + text[stop:]
 
 
 def outputs() -> dict[Path, str]:
@@ -395,7 +408,7 @@ def outputs() -> dict[Path, str]:
                                                     uncertain),
         KTEST / "Calls.kt": calls_file(plain, records),
         TSV: tsv_text(plain, uncertain),
-        PAGE: page_text(plain, uncertain),
+        PAGE: page_text(plain),
     }
 
 
@@ -405,7 +418,7 @@ def main(argv: list[str]) -> int:
     for path, text in outputs().items():
         if "--check" in argv:
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                print(f"gen_kotlin: {path.relative_to(ROOT)} is not up to date")  # noqa: T201
+                print(f"gen_kotlin: {path.relative_to(ROOT)} is not up to date")
                 bad = 1
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
