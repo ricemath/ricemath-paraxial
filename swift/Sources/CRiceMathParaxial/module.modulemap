@@ -1,0 +1,6 @@
+module CRiceMathParaxial [system] {
+    header "../../../capi/include/ricemath_paraxial.h"
+    header "../../../capi/include/ricemath_paraxial_uncertain.h"
+    link "ricemath_paraxial_capi"
+    export *
+}

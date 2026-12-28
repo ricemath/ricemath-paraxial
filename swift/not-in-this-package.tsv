@@ -1,0 +1,4 @@
+# DO NOT EDIT: written by tools/gen_swift.py from the C headers. Function, tab, reason.
+rm_paraxial_error_kind	the error kind is the property kind of ParaxialError
+rm_paraxial_error_kind_name	the error kind is the property kind of ParaxialError
+rm_paraxial_note_text	the note of a result is read with MeasuredOut.report
