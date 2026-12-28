@@ -3,6 +3,52 @@
 The module `ricemath_paraxial` calls the C library of `ricemath-paraxial` through `iso_c_binding`.
 Build and test it with `bash fortran/check.sh` after `cargo build --release -p ricemath-paraxial-capi`.
 
+## Example
+
+This complete program calls three functions and shows how one error is read. Copy it to
+`paraxial_example.f90`.
+
+```fortran
+program paraxial_example
+  use, intrinsic :: iso_c_binding
+  use ricemath_paraxial
+  implicit none
+  real(c_double) :: zr, w, phi
+  integer(c_int32_t) :: status
+  type(rm_paraxial_error_detail) :: detail
+  call rayleigh_range(1.0e-3_c_double, 1.0e-6_c_double, 1.0_c_double, zr, status)
+  write (*, '(a, f10.4)') 'Rayleigh range (m): ', zr
+  call beam_radius(1.0e-3_c_double, zr, 1.0_c_double, w, status)
+  write (*, '(a, f10.6)') 'Beam radius at 1 m (m): ', w
+  call gouy_phase(zr, 1.0_c_double, phi, status)
+  write (*, '(a, f10.6)') 'Gouy phase at 1 m (rad): ', phi
+  call rayleigh_range(0.0_c_double, 1.0e-6_c_double, 1.0_c_double, zr, status, detail)
+  if (status /= 0) then
+    write (*, '(a, i0, a, a)') 'Error ', status, ': ', error_kind_name(status)
+    write (*, '(a, a)') 'Reason: ', detail_reason(detail)
+  end if
+end program paraxial_example
+```
+
+The output of this program is:
+
+```text
+Rayleigh range (m):     3.1416
+Beam radius at 1 m (m):   0.001049
+Gouy phase at 1 m (rad):   0.308169
+Error 257: invalid_input
+Reason: must be greater than 0
+```
+
+Compile and run it with the module file `ricemath_paraxial.f90` from `fortran/src/` and the C library
+built by `cargo build --release -p ricemath-paraxial-capi` (in `target/release/`):
+
+```sh
+gfortran -std=f2018 fortran/src/ricemath_paraxial.f90 paraxial_example.f90 \
+  -Ltarget/release -lricemath_paraxial_capi -o paraxial_example
+LD_LIBRARY_PATH=target/release ./paraxial_example
+```
+
 ## Plain calls
 
 Each procedure gives an `out` value, a `status` (0 is success) and an optional `detail`.
