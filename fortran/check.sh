@@ -13,3 +13,4 @@ export LD_LIBRARY_PATH="$root/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH
 export RICEMATH_FIXTURES="$root/tests/fixtures"
 # Optional first argument: the name of one test program (for example check_uncertain).
 fpm test ${1:+"$1"} --flag "-std=f2018 -Wall -Wextra -Werror -fcheck=all" --link-flag "-L$root/target/release"
+bash "$root/fortran/test/check_readme_example.sh"
