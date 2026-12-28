@@ -512,11 +512,11 @@ final class ParaxialUncertain
     }
 
     /** Call the C function rm_paraxial_gouy_phase_hermite_gauss_propagate. */
-    public static function gouyPhaseHermiteGaussPropagate(array $values, array $stdDev, ?array $corr = null, ?array &$gradient = null, int $m, int $n): MeasuredOut
+    public static function gouyPhaseHermiteGaussPropagate(array $values, array $stdDev, int $m, int $n, ?array $corr = null, ?array &$gradient = null): MeasuredOut
     {
         $f = Native::ffi();
         $d = $f->new('rm_paraxial_error_detail');
-        $want = func_num_args() > 3;
+        $want = func_num_args() > 5;
         $valuesC = Native::floats($f, 'double', $values, 'values', 2);
         $stdDevC = Native::floats($f, 'double', $stdDev, 'stdDev', 2);
         $corrC = $corr === null ? null : Native::matrix($f, 'double', $corr, 2);
@@ -548,11 +548,11 @@ final class ParaxialUncertain
     }
 
     /** Call the C function rm_paraxial_gouy_phase_laguerre_gauss_propagate. */
-    public static function gouyPhaseLaguerreGaussPropagate(array $values, array $stdDev, ?array $corr = null, ?array &$gradient = null, int $p, int $l): MeasuredOut
+    public static function gouyPhaseLaguerreGaussPropagate(array $values, array $stdDev, int $p, int $l, ?array $corr = null, ?array &$gradient = null): MeasuredOut
     {
         $f = Native::ffi();
         $d = $f->new('rm_paraxial_error_detail');
-        $want = func_num_args() > 3;
+        $want = func_num_args() > 5;
         $valuesC = Native::floats($f, 'double', $values, 'values', 2);
         $stdDevC = Native::floats($f, 'double', $stdDev, 'stdDev', 2);
         $corrC = $corr === null ? null : Native::matrix($f, 'double', $corr, 2);
@@ -1285,7 +1285,7 @@ final class ParaxialUncertain
     public static function noteText(int $note): string
     {
         $f = Native::ffi();
-        return \FFI::string($f->rm_paraxial_note_text($note));
+        return (string) $f->rm_paraxial_note_text($note);
     }
 
     /** Call the C function rm_paraxial_compose_u. */
@@ -1397,11 +1397,11 @@ final class ParaxialUncertain
     }
 
     /** Call the C function rm_paraxial_matrix_power_propagate. */
-    public static function matrixPowerPropagate(array $values, array $stdDev, ?array $corr = null, ?array &$gradient = null, int $n): MeasuredOutRayMatrix
+    public static function matrixPowerPropagate(array $values, array $stdDev, int $n, ?array $corr = null, ?array &$gradient = null): MeasuredOutRayMatrix
     {
         $f = Native::ffi();
         $d = $f->new('rm_paraxial_error_detail');
-        $want = func_num_args() > 3;
+        $want = func_num_args() > 4;
         $valuesC = Native::floats($f, 'double', $values, 'values', 4);
         $stdDevC = Native::floats($f, 'double', $stdDev, 'stdDev', 4);
         $corrC = $corr === null ? null : Native::matrix($f, 'double', $corr, 4);
@@ -2078,11 +2078,11 @@ final class ParaxialUncertain
     }
 
     /** Call the C function rm_paraxial_gouy_phase_hermite_gauss_f32_propagate. */
-    public static function gouyPhaseHermiteGaussF32Propagate(array $values, array $stdDev, ?array $corr = null, ?array &$gradient = null, int $m, int $n): MeasuredOut
+    public static function gouyPhaseHermiteGaussF32Propagate(array $values, array $stdDev, int $m, int $n, ?array $corr = null, ?array &$gradient = null): MeasuredOut
     {
         $f = Native::ffi();
         $d = $f->new('rm_paraxial_error_detail');
-        $want = func_num_args() > 3;
+        $want = func_num_args() > 5;
         $valuesC = Native::floats($f, 'float', $values, 'values', 2);
         $stdDevC = Native::floats($f, 'float', $stdDev, 'stdDev', 2);
         $corrC = $corr === null ? null : Native::matrix($f, 'float', $corr, 2);
@@ -2114,11 +2114,11 @@ final class ParaxialUncertain
     }
 
     /** Call the C function rm_paraxial_gouy_phase_laguerre_gauss_f32_propagate. */
-    public static function gouyPhaseLaguerreGaussF32Propagate(array $values, array $stdDev, ?array $corr = null, ?array &$gradient = null, int $p, int $l): MeasuredOut
+    public static function gouyPhaseLaguerreGaussF32Propagate(array $values, array $stdDev, int $p, int $l, ?array $corr = null, ?array &$gradient = null): MeasuredOut
     {
         $f = Native::ffi();
         $d = $f->new('rm_paraxial_error_detail');
-        $want = func_num_args() > 3;
+        $want = func_num_args() > 5;
         $valuesC = Native::floats($f, 'float', $values, 'values', 2);
         $stdDevC = Native::floats($f, 'float', $stdDev, 'stdDev', 2);
         $corrC = $corr === null ? null : Native::matrix($f, 'float', $corr, 2);
@@ -2956,11 +2956,11 @@ final class ParaxialUncertain
     }
 
     /** Call the C function rm_paraxial_matrix_power_f32_propagate. */
-    public static function matrixPowerF32Propagate(array $values, array $stdDev, ?array $corr = null, ?array &$gradient = null, int $n): MeasuredOutRayMatrix
+    public static function matrixPowerF32Propagate(array $values, array $stdDev, int $n, ?array $corr = null, ?array &$gradient = null): MeasuredOutRayMatrix
     {
         $f = Native::ffi();
         $d = $f->new('rm_paraxial_error_detail');
-        $want = func_num_args() > 3;
+        $want = func_num_args() > 4;
         $valuesC = Native::floats($f, 'float', $values, 'values', 4);
         $stdDevC = Native::floats($f, 'float', $stdDev, 'stdDev', 4);
         $corrC = $corr === null ? null : Native::matrix($f, 'float', $corr, 4);

@@ -1593,8 +1593,8 @@ public static function gouyPhaseHermiteGaussF32U(Measured $rayleighRange, Measur
 **PHP:**
 
 ```php
-public static function gouyPhaseHermiteGaussPropagate(array $values, array $stdDev, ?array $corr = null, ?array &$gradient = null, int $m, int $n): MeasuredOut
-public static function gouyPhaseHermiteGaussF32Propagate(array $values, array $stdDev, ?array $corr = null, ?array &$gradient = null, int $m, int $n): MeasuredOut
+public static function gouyPhaseHermiteGaussPropagate(array $values, array $stdDev, int $m, int $n, ?array $corr = null, ?array &$gradient = null): MeasuredOut
+public static function gouyPhaseHermiteGaussF32Propagate(array $values, array $stdDev, int $m, int $n, ?array $corr = null, ?array &$gradient = null): MeasuredOut
 ```
 
 **Inputs:** `rayleigh_range, z (m and n stay plain integers, after the real inputs)`: as in the plain call, each real input with a standard deviation in the unit of the input.
@@ -1627,8 +1627,8 @@ public static function gouyPhaseLaguerreGaussF32U(Measured $rayleighRange, Measu
 **PHP:**
 
 ```php
-public static function gouyPhaseLaguerreGaussPropagate(array $values, array $stdDev, ?array $corr = null, ?array &$gradient = null, int $p, int $l): MeasuredOut
-public static function gouyPhaseLaguerreGaussF32Propagate(array $values, array $stdDev, ?array $corr = null, ?array &$gradient = null, int $p, int $l): MeasuredOut
+public static function gouyPhaseLaguerreGaussPropagate(array $values, array $stdDev, int $p, int $l, ?array $corr = null, ?array &$gradient = null): MeasuredOut
+public static function gouyPhaseLaguerreGaussF32Propagate(array $values, array $stdDev, int $p, int $l, ?array $corr = null, ?array &$gradient = null): MeasuredOut
 ```
 
 **Inputs:** `rayleigh_range, z (p and l stay plain integers, after the real inputs)`: as in the plain call, each real input with a standard deviation in the unit of the input.
@@ -2375,8 +2375,8 @@ public static function matrixPowerF32U(MeasuredRayMatrix $m, int $n): MeasuredOu
 **PHP:**
 
 ```php
-public static function matrixPowerPropagate(array $values, array $stdDev, ?array $corr = null, ?array &$gradient = null, int $n): MeasuredOutRayMatrix
-public static function matrixPowerF32Propagate(array $values, array $stdDev, ?array $corr = null, ?array &$gradient = null, int $n): MeasuredOutRayMatrix
+public static function matrixPowerPropagate(array $values, array $stdDev, int $n, ?array $corr = null, ?array &$gradient = null): MeasuredOutRayMatrix
+public static function matrixPowerF32Propagate(array $values, array $stdDev, int $n, ?array $corr = null, ?array &$gradient = null): MeasuredOutRayMatrix
 ```
 
 **Inputs:** `m: each of the 4 elements; n stays an exact integer`, each real input with a standard deviation in the unit of the input.

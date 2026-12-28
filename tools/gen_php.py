@@ -263,10 +263,8 @@ def propagate_inputs(plan: Plan) -> None:
     count, rows = int(match.group(1)), int(match.group(2))
     plan.grad = (rows, count)
     ctype = func.params[0].ctype
-    plan.sig += ["array $values", "array $stdDev", "?array $corr = null",
-                 "?array &$gradient = null"]
+    plan.sig += ["array $values", "array $stdDev"]
     plan.setup += [
-        "$want = func_num_args() > 3;",
         f"$valuesC = Native::floats($f, '{ctype}', $values, 'values', {count});",
         f"$stdDevC = Native::floats($f, '{ctype}', $stdDev, 'stdDev', {count});",
         f"$corrC = $corr === null ? null : Native::matrix($f, '{ctype}', $corr, {count});",
@@ -297,6 +295,9 @@ def make_plan(func: Func, model: Model) -> Plan:
             skip = add_input(plan, param, nxt, model)
             i += 2 if skip else 1
     plan.call.append("\\FFI::addr($d)")
+    if plan.grad:
+        plan.sig += ["?array $corr = null", "?array &$gradient = null"]
+        plan.setup.insert(0, f"$want = func_num_args() > {len(plan.sig) - 1};")
     return plan
 
 
@@ -330,8 +331,7 @@ def emit_method(func: Func, model: Model) -> tuple[str, list[str], dict[str, lis
     lines = ["        $f = Native::ffi();", "        $d = $f->new('rm_paraxial_error_detail');"]
     lines += [f"        {s}" for s in plan.setup]
     for out in plan.outs:
-        count = ""
-        lines.append(f"        ${camel(out.cname)} = $f->new('{out.ctype}{count}');")
+        lines.append(f"        ${camel(out.cname)} = $f->new('{out.ctype}');")
     args = ", ".join(plan.call)
     lines.append(f"        $code = $f->{func.name}({args});")
     lines.append("        Native::check($f, $code, $d);")
@@ -353,7 +353,7 @@ def emit_query(func: Func, method: str) -> str:
     if func.ret == "int32_t":
         ret, expr = "int", f"$f->{func.name}({args})"
     else:
-        ret, expr = "string", f"\\FFI::string($f->{func.name}({args}))"
+        ret, expr = "string", f"(string) $f->{func.name}({args})"
     return (f"    /** Call the C function {func.name}. */\n"
             f"    public static function {method}({sig}): {ret}\n    {{\n"
             f"        $f = Native::ffi();\n        return {expr};\n    }}\n")

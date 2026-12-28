@@ -1294,13 +1294,13 @@ final class Paraxial
     public static function errorKindName(int $code): string
     {
         $f = Native::ffi();
-        return \FFI::string($f->rm_paraxial_error_kind_name($code));
+        return (string) $f->rm_paraxial_error_kind_name($code);
     }
 
     /** Call the C function rm_paraxial_version. */
     public static function version(): string
     {
         $f = Native::ffi();
-        return \FFI::string($f->rm_paraxial_version());
+        return (string) $f->rm_paraxial_version();
     }
 }
