@@ -1,0 +1,13 @@
+{
+    "name": "ricemath/paraxial",
+    "description": "Paraxial optics and Gaussian beams for PHP. It calls the ricemath-paraxial C library with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "files": ["src/autoload.php"]
+    }
+}
