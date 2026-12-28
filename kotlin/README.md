@@ -2,7 +2,132 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-paraxial/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-paraxial/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-paraxial/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-paraxial/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-paraxial/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP](https://github.com/ricemath/ricemath-paraxial/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-paraxial/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-paraxial/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-paraxial/blob/main/cobol/README.md)
 
+`com.ricemath.paraxial.kotlin` is the Kotlin package of the library `ricemath-paraxial`. It does the maths of light that travels close to a straight line through lenses and mirrors.
+It tells you where a lens makes an image.
+It tells you how wide a laser beam is at a given distance.
+It tells you if a laser cavity (two mirrors that face each other) can hold a steady beam.
+For example, you have a lens with a focal length of 0.1 metres and an object 0.2 metres in front of it.
+The function `Paraxial.thinLensImage` tells you where the image forms and how big it is.
+
+The package is a thin layer over the Java package of this repository. It adds named arguments, default values and result types with field names.
+It does no calculation. The Java package calls the C library of the same repository.
+
+## Install
+
+You need a desktop or server JVM with Java 22 or later. The package does not run on Android.
+You also need the Kotlin compiler `kotlinc`.
+
+The package is not on Maven Central. Build it from the source. Use a copy of this repository:
+
+1. Build the C library: `cargo build --release -p ricemath-paraxial-capi`. The library is in `target/release/`.
+2. Compile the Java files: `javac --release 22 -d target/kotlin/java $(find java/src/main/java -name '*.java')`.
+3. Compile the Kotlin files: `kotlinc -jvm-target 22 -cp target/kotlin/java -d target/kotlin/main $(find kotlin/src/main/kotlin -name '*.kt')`.
+4. Compile your program with `kotlinc -jvm-target 22 -cp target/kotlin/java:target/kotlin/main -d out MyProgram.kt`.
+5. Run it: `java --enable-native-access=ALL-UNNAMED -Dricemath.paraxial.lib=/absolute/path/to/libricemath_paraxial_capi.so -cp target/kotlin/java:target/kotlin/main:out:/path/to/kotlin-stdlib.jar MyProgramKt`.
+
+The file `kotlin-stdlib.jar` is in the folder `lib` of your Kotlin compiler.
+
+## Quick start
+
+This program sends a beam with q parameter `i` metres through a lens with focal length 0.1 metres.
+At the input plane, the beam is at its waist and its Rayleigh range is 1 metre.
+The program prints the new q parameter in metres.
+
+```kotlin
+import com.ricemath.paraxial.kotlin.Complex
+import com.ricemath.paraxial.kotlin.Paraxial
+import com.ricemath.paraxial.kotlin.RayMatrix
+
+fun main() {
+    val lens = RayMatrix(1.0, 0.0, -10.0, 1.0)
+    val q = Paraxial.transformQ(m = lens, q = Complex(0.0, 1.0))
+    println("transformQ: %.10g %.10g".format(q.re, q.im))
+}
+```
+
+```text
+transformQ: -0.09900990099 0.009900990099
+```
+
+A result has field names: `q.re` and `q.im`. A function has a `Double` form and a `Float` form. Give `1.0` for the `Double` form and `1.0f` for the `Float` form.
+Some inputs have a default value: `index` (the refractive index) is 1.0 when you do not give it.
+
+## How to read an error
+
+A function throws `ParaxialException` when the C library rejects the input or has no value.
+The exception is unchecked. The program does not stop: you can catch it and go on.
+The exception has these parts:
+
+- `kind()`: the error kind. The type `ErrorKind` has the values `INVALID_INPUT`, `NO_VALUE`, `NULL_POINTER`, `PANIC`, `UNKNOWN_ERROR`, `INVALID_STD_DEV` and `LIBRARY_NOT_FOUND`.
+- `field()`: the name of the input that is not valid.
+- `reason()`: a short text that says why.
+- `position()`: the place of the argument in the call, counted from 0, or -1.
+
+This program shows an error. A gap of NaN (not a number) is not valid.
+
+```kotlin
+import com.ricemath.paraxial.kotlin.Paraxial
+import com.ricemath.paraxial.kotlin.ParaxialException
+
+fun main() {
+    try {
+        Paraxial.propagation(Double.NaN)
+    } catch (e: ParaxialException) {
+        println("kind: ${e.kind()}")
+        println("field: ${e.field()}; reason: ${e.reason()}")
+        println("position: ${e.position()}")
+        println("error: ${e.message}")
+    }
+}
+```
+
+```text
+kind: INVALID_INPUT
+field: distance; reason: must be finite
+position: 0
+error: INVALID_INPUT distance: must be finite
+```
+
+## Numbers with an uncertainty
+
+Use this section when your inputs are measured numbers with a standard deviation (the usual size of the error of a measured number).
+Plain calls do not change. Each function has a second form with the same name. It takes one `Measured` (a value and a standard deviation) for each real input, in the order of the plain call, and gives a `Propagated`.
+`Measured.exact(x)` is an input with no uncertainty. `Propagated.value(i)` and `Propagated.stdDev(i)` give output `i` and its standard deviation.
+`Propagated.warnings()` is the note of the result: it lists the `near_limit` warnings and the outputs that have no value. `Propagated.isAvailable()` is `true` when every output has a value.
+To give a correlation matrix, call the `Propagate` function of `ParaxialUncertain` with the values, the standard deviations and the matrix. The default of the matrix is `null`, the identity.
+
+```kotlin
+import com.ricemath.paraxial.kotlin.Measured
+import com.ricemath.paraxial.kotlin.Paraxial
+import com.ricemath.paraxial.kotlin.ParaxialUncertain
+
+fun main() {
+    val plain = Paraxial.thinLensImage(focalLength = 0.1, objectDistance = 0.2)
+    val r = Paraxial.thinLensImage(Measured(0.1, 0.001), Measured(0.2, 0.002))
+    println("plain distance: %.6g".format(plain.distance))
+    println("uncertain distance: %.6g +- %.3g".format(r.value(0), r.stdDev(0)))
+    println("same bits: ${plain.distance.toRawBits() == r.value(0).toRawBits()}")
+    val correlation = arrayOf(doubleArrayOf(1.0, 0.5), doubleArrayOf(0.5, 1.0))
+    val c = ParaxialUncertain.thinLensImagePropagate(
+        doubleArrayOf(0.1, 0.2), doubleArrayOf(0.001, 0.002), correlation,
+    )
+    println("correlated: %.3g".format(c.stdDev(0)))
+    println("warnings: ${r.warnings()}, available: ${r.isAvailable()}")
+}
+```
+
+```text
+plain distance: 0.200000
+uncertain distance: 0.200000 +- 0.00447
+same bits: true
+correlated: 0.00346
+warnings: [], available: true
+```
+
 ## Functions
+
+The table has one line for each function. The `Float` form and the `Measured` form (a value with a standard deviation) of a function have the same name as the `Double` form, so they share its line. The inputs and the result have units: a length is in your length unit, a power is the inverse of it, a slope and a magnification have no unit.
+The call `Paraxial.rayleighRange(waistRadius, wavelength, index)` is an example of the call form that the table shows.
 
 <!-- function table begin (tools/gen_kotlin.py) -->
 
@@ -722,7 +847,12 @@ Not in this language: abbe_number_u, achromat_powers_u, axial_colour_u, batch_ke
 
 ## Release notes
 
-No release yet.
+The newest entry is first.
+
+- **0.1.2 (2026-12-27), repository:** the Kotlin package is in the repository. It is a layer over the Java package with named and default arguments, result types with field names and KDoc. Build it from a checkout, as the Install section shows.
+
+The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).
+The sources of this package are at [github.com/ricemath/ricemath-paraxial/tree/main/kotlin](https://github.com/ricemath/ricemath-paraxial/tree/main/kotlin).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
