@@ -9,6 +9,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools/java"))
+from check_pages import public_functions  # noqa: E402
+from gen_uncertain import camel  # noqa: E402
+
 JAVA = ROOT / "java/src/main/java/com/ricemath/paraxial"
 KDIR = ROOT / "kotlin/src/main/kotlin/com/ricemath/paraxial/kotlin"
 KTEST = ROOT / "kotlin/src/test/kotlin"
@@ -29,15 +34,8 @@ SCALAR = {"double": "Double", "float": "Float", "int": "Int", "String": "String"
 DEFAULTS = {"index": 1.0, "indexIn": 1.0, "indexOut": 1.0, "mediumIndex": 1.0, "m2": 1.0}
 METHOD = re.compile(r"^    public static (\S+) (\w+)\((.*)\) \{$")
 RECORD = re.compile(r"^    public record (\w+)\((.*)\) \{$")
-NAME_ARG = re.compile(r"[\w.\[\]]+ (\w+)")
 
 Method = dict[str, object]
-
-
-def camel(snake: str) -> str:
-    """Give the lower camel case form of a snake case name."""
-    parts = snake.split("_")
-    return parts[0] + "".join(p.capitalize() for p in parts[1:])
 
 
 def snake(name: str) -> str:
@@ -338,14 +336,6 @@ def omitted_names() -> set[str]:
     names: set[str] = set()
     for line in re.findall(r"^Not in this language:(.*)$", text, re.MULTILINE):
         names |= {n for n in re.split(r"[,\s]+", line.replace("`", "")) if n}
-    return names
-
-
-def public_functions() -> list[str]:
-    """Give the name of each public function of the crate."""
-    names: list[str] = []
-    for path in sorted((ROOT / "src").glob("*.rs")):
-        names += re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
     return names
 
 
