@@ -192,21 +192,21 @@ def sw_scalar(func: Func) -> str:
 def struct_text(ctype: str, fields: list[tuple[str, str]]) -> str:
     """Give the Swift source of one struct."""
     name = struct_name(ctype)
-    rows = [(camel(n), swift_type(t), t in SCALARS) for t, n in fields]
+    rows = [(camel(n), swift_type(t), t in SCALARS, n) for t, n in fields]
     out = [f"/// The C type `{ctype}` as a value.", f"public struct {name}: Sendable, Equatable {{"]
-    out += [f"    public var {n}: {t}" for n, t, _ in rows]
-    labels = ", ".join(f"{n}: {t}" for n, t, _ in rows)
+    out += [f"    public var {n}: {t}" for n, t, _, _ in rows]
+    labels = ", ".join(f"{n}: {t}" for n, t, _, _ in rows)
     out += [f"    public init({labels}) {{"]
-    out += [f"        self.{n} = {n}" for n, _, _ in rows]
+    out += [f"        self.{n} = {n}" for n, _, _, _ in rows]
     out += ["    }", f"    init(_ c: {ctype}) {{"]
-    out += [f"        self.{n} = " + (f"c.{n}" if s else f"{t}(c.{n})") for n, t, s in rows]
+    out += [f"        self.{n} = " + (f"c.{r}" if s else f"{t}(c.{r})") for n, t, s, r in rows]
     out += ["    }", f"    var cValue: {ctype} {{"]
-    items = ", ".join(f"{n}: " + (n if s else f"{n}.cValue") for n, _, s in rows)
+    items = ", ".join(f"{r}: " + (n if s else f"{n}.cValue") for n, _, s, r in rows)
     out += [f"        {ctype}({items})", "    }"]
     out += ["    /// The numbers of the fields in order, for the replay of data files.",
             "    var flat: [Double] {",
             "        var all: [Double] = []"]
-    for n, _, s in rows:
+    for n, _, s, _ in rows:
         out.append(f"        all.append(Double({n}))" if s else f"        all += {n}.flat")
     out += ["        return all", "    }", "}"]
     return "\n".join(out) + "\n"

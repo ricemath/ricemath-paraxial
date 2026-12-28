@@ -277,15 +277,15 @@ public struct CardinalPointsResult: Sendable, Equatable {
     }
     init(_ c: rm_paraxial_cardinal_points_result) {
         self.power = c.power
-        self.frontFocalPoint = c.frontFocalPoint
-        self.backFocalPoint = c.backFocalPoint
-        self.frontPrincipalPoint = c.frontPrincipalPoint
-        self.backPrincipalPoint = c.backPrincipalPoint
-        self.frontNodalPoint = c.frontNodalPoint
-        self.backNodalPoint = c.backNodalPoint
+        self.frontFocalPoint = c.front_focal_point
+        self.backFocalPoint = c.back_focal_point
+        self.frontPrincipalPoint = c.front_principal_point
+        self.backPrincipalPoint = c.back_principal_point
+        self.frontNodalPoint = c.front_nodal_point
+        self.backNodalPoint = c.back_nodal_point
     }
     var cValue: rm_paraxial_cardinal_points_result {
-        rm_paraxial_cardinal_points_result(power: power, frontFocalPoint: frontFocalPoint, backFocalPoint: backFocalPoint, frontPrincipalPoint: frontPrincipalPoint, backPrincipalPoint: backPrincipalPoint, frontNodalPoint: frontNodalPoint, backNodalPoint: backNodalPoint)
+        rm_paraxial_cardinal_points_result(power: power, front_focal_point: frontFocalPoint, back_focal_point: backFocalPoint, front_principal_point: frontPrincipalPoint, back_principal_point: backPrincipalPoint, front_nodal_point: frontNodalPoint, back_nodal_point: backNodalPoint)
     }
     /// The numbers of the fields in order, for the replay of data files.
     var flat: [Double] {
@@ -321,15 +321,15 @@ public struct CardinalPointsResultF32: Sendable, Equatable {
     }
     init(_ c: rm_paraxial_cardinal_points_result_f32) {
         self.power = c.power
-        self.frontFocalPoint = c.frontFocalPoint
-        self.backFocalPoint = c.backFocalPoint
-        self.frontPrincipalPoint = c.frontPrincipalPoint
-        self.backPrincipalPoint = c.backPrincipalPoint
-        self.frontNodalPoint = c.frontNodalPoint
-        self.backNodalPoint = c.backNodalPoint
+        self.frontFocalPoint = c.front_focal_point
+        self.backFocalPoint = c.back_focal_point
+        self.frontPrincipalPoint = c.front_principal_point
+        self.backPrincipalPoint = c.back_principal_point
+        self.frontNodalPoint = c.front_nodal_point
+        self.backNodalPoint = c.back_nodal_point
     }
     var cValue: rm_paraxial_cardinal_points_result_f32 {
-        rm_paraxial_cardinal_points_result_f32(power: power, frontFocalPoint: frontFocalPoint, backFocalPoint: backFocalPoint, frontPrincipalPoint: frontPrincipalPoint, backPrincipalPoint: backPrincipalPoint, frontNodalPoint: frontNodalPoint, backNodalPoint: backNodalPoint)
+        rm_paraxial_cardinal_points_result_f32(power: power, front_focal_point: frontFocalPoint, back_focal_point: backFocalPoint, front_principal_point: frontPrincipalPoint, back_principal_point: backPrincipalPoint, front_nodal_point: frontNodalPoint, back_nodal_point: backNodalPoint)
     }
     /// The numbers of the fields in order, for the replay of data files.
     var flat: [Double] {
@@ -427,10 +427,10 @@ public struct Measured: Sendable, Equatable {
     }
     init(_ c: rm_measured) {
         self.value = c.value
-        self.stdDev = c.stdDev
+        self.stdDev = c.std_dev
     }
     var cValue: rm_measured {
-        rm_measured(value: value, stdDev: stdDev)
+        rm_measured(value: value, std_dev: stdDev)
     }
     /// The numbers of the fields in order, for the replay of data files.
     var flat: [Double] {
@@ -453,11 +453,11 @@ public struct MeasuredOut: Sendable, Equatable {
     }
     init(_ c: rm_measured_out) {
         self.value = c.value
-        self.stdDev = c.stdDev
+        self.stdDev = c.std_dev
         self.note = c.note
     }
     var cValue: rm_measured_out {
-        rm_measured_out(value: value, stdDev: stdDev, note: note)
+        rm_measured_out(value: value, std_dev: stdDev, note: note)
     }
     /// The numbers of the fields in order, for the replay of data files.
     var flat: [Double] {
@@ -479,10 +479,10 @@ public struct MeasuredF32: Sendable, Equatable {
     }
     init(_ c: rm_measured_f32) {
         self.value = c.value
-        self.stdDev = c.stdDev
+        self.stdDev = c.std_dev
     }
     var cValue: rm_measured_f32 {
-        rm_measured_f32(value: value, stdDev: stdDev)
+        rm_measured_f32(value: value, std_dev: stdDev)
     }
     /// The numbers of the fields in order, for the replay of data files.
     var flat: [Double] {
@@ -505,11 +505,11 @@ public struct MeasuredOutF32: Sendable, Equatable {
     }
     init(_ c: rm_measured_out_f32) {
         self.value = c.value
-        self.stdDev = c.stdDev
+        self.stdDev = c.std_dev
         self.note = c.note
     }
     var cValue: rm_measured_out_f32 {
-        rm_measured_out_f32(value: value, stdDev: stdDev, note: note)
+        rm_measured_out_f32(value: value, std_dev: stdDev, note: note)
     }
     /// The numbers of the fields in order, for the replay of data files.
     var flat: [Double] {
@@ -869,15 +869,15 @@ public struct MeasuredOutCardinalPoints: Sendable, Equatable {
     }
     init(_ c: rm_paraxial_measured_out_cardinal_points) {
         self.power = MeasuredOut(c.power)
-        self.frontFocalPoint = MeasuredOut(c.frontFocalPoint)
-        self.backFocalPoint = MeasuredOut(c.backFocalPoint)
-        self.frontPrincipalPoint = MeasuredOut(c.frontPrincipalPoint)
-        self.backPrincipalPoint = MeasuredOut(c.backPrincipalPoint)
-        self.frontNodalPoint = MeasuredOut(c.frontNodalPoint)
-        self.backNodalPoint = MeasuredOut(c.backNodalPoint)
+        self.frontFocalPoint = MeasuredOut(c.front_focal_point)
+        self.backFocalPoint = MeasuredOut(c.back_focal_point)
+        self.frontPrincipalPoint = MeasuredOut(c.front_principal_point)
+        self.backPrincipalPoint = MeasuredOut(c.back_principal_point)
+        self.frontNodalPoint = MeasuredOut(c.front_nodal_point)
+        self.backNodalPoint = MeasuredOut(c.back_nodal_point)
     }
     var cValue: rm_paraxial_measured_out_cardinal_points {
-        rm_paraxial_measured_out_cardinal_points(power: power.cValue, frontFocalPoint: frontFocalPoint.cValue, backFocalPoint: backFocalPoint.cValue, frontPrincipalPoint: frontPrincipalPoint.cValue, backPrincipalPoint: backPrincipalPoint.cValue, frontNodalPoint: frontNodalPoint.cValue, backNodalPoint: backNodalPoint.cValue)
+        rm_paraxial_measured_out_cardinal_points(power: power.cValue, front_focal_point: frontFocalPoint.cValue, back_focal_point: backFocalPoint.cValue, front_principal_point: frontPrincipalPoint.cValue, back_principal_point: backPrincipalPoint.cValue, front_nodal_point: frontNodalPoint.cValue, back_nodal_point: backNodalPoint.cValue)
     }
     /// The numbers of the fields in order, for the replay of data files.
     var flat: [Double] {
@@ -1241,15 +1241,15 @@ public struct MeasuredOutCardinalPointsF32: Sendable, Equatable {
     }
     init(_ c: rm_paraxial_measured_out_cardinal_points_f32) {
         self.power = MeasuredOutF32(c.power)
-        self.frontFocalPoint = MeasuredOutF32(c.frontFocalPoint)
-        self.backFocalPoint = MeasuredOutF32(c.backFocalPoint)
-        self.frontPrincipalPoint = MeasuredOutF32(c.frontPrincipalPoint)
-        self.backPrincipalPoint = MeasuredOutF32(c.backPrincipalPoint)
-        self.frontNodalPoint = MeasuredOutF32(c.frontNodalPoint)
-        self.backNodalPoint = MeasuredOutF32(c.backNodalPoint)
+        self.frontFocalPoint = MeasuredOutF32(c.front_focal_point)
+        self.backFocalPoint = MeasuredOutF32(c.back_focal_point)
+        self.frontPrincipalPoint = MeasuredOutF32(c.front_principal_point)
+        self.backPrincipalPoint = MeasuredOutF32(c.back_principal_point)
+        self.frontNodalPoint = MeasuredOutF32(c.front_nodal_point)
+        self.backNodalPoint = MeasuredOutF32(c.back_nodal_point)
     }
     var cValue: rm_paraxial_measured_out_cardinal_points_f32 {
-        rm_paraxial_measured_out_cardinal_points_f32(power: power.cValue, frontFocalPoint: frontFocalPoint.cValue, backFocalPoint: backFocalPoint.cValue, frontPrincipalPoint: frontPrincipalPoint.cValue, backPrincipalPoint: backPrincipalPoint.cValue, frontNodalPoint: frontNodalPoint.cValue, backNodalPoint: backNodalPoint.cValue)
+        rm_paraxial_measured_out_cardinal_points_f32(power: power.cValue, front_focal_point: frontFocalPoint.cValue, back_focal_point: backFocalPoint.cValue, front_principal_point: frontPrincipalPoint.cValue, back_principal_point: backPrincipalPoint.cValue, front_nodal_point: frontNodalPoint.cValue, back_nodal_point: backNodalPoint.cValue)
     }
     /// The numbers of the fields in order, for the replay of data files.
     var flat: [Double] {
