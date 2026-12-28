@@ -7,7 +7,10 @@ import re
 import sys
 from pathlib import Path
 
-TRIGGERS = r"on:\n  push:\n    tags: \['v\*'\]\n    branches: \['nuget/\*\*'\]\n  workflow_dispatch:"
+TRIGGERS = (
+    r"on:\n  push:\n    tags: \['v\*'\]\n    branches: \['nuget/\*\*'\]"
+    r"\n  workflow_dispatch:"
+)
 FORBIDDEN = ("dotnet nuget push", "NUGET_API_KEY", "secrets.", "id-token")
 
 
