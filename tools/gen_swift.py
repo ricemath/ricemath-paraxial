@@ -181,7 +181,7 @@ def swift_name(func: Func) -> str:
 
 def is_wrapped(func: Func) -> bool:
     """Tell if the function has a wrapper."""
-    return func.name not in SKIPPED
+    return func.name not in SKIPPED and func.name != "rm_paraxial_version"
 
 
 def sw_scalar(func: Func) -> str:
@@ -281,6 +281,11 @@ extension MeasuredOut {{
 extension MeasuredOutF32 {{
     /// The report of this number, or nil when the library has nothing to report.
     public var report: MeasuredReport? {{ reportOf(note) }}
+}}
+
+/// The version text of the C library.
+public func libraryVersion() -> String {{
+    String(cString: rm_paraxial_version())
 }}
 
 func text<T>(of tuple: T) -> String {{
@@ -394,8 +399,9 @@ def result_parts(plan: Plan) -> tuple[str, str]:
         _, ctype, var = plan.outs[0]
         return swift_type(ctype), out_expr(ctype, var)
     labels = [camel(n.removeprefix("out_")) for n, _, _ in plan.outs]
-    kinds = ", ".join(f"{lab}: {swift_type(c)}" for lab, (_, c, _) in zip(labels, plan.outs, strict=True))
-    values = ", ".join(f"{lab}: {out_expr(c, v)}" for lab, (_, c, v) in zip(labels, plan.outs, strict=True))
+    pairs = list(zip(labels, plan.outs, strict=True))
+    kinds = ", ".join(f"{lab}: {swift_type(o[1])}" for lab, o in pairs)
+    values = ", ".join(f"{lab}: {out_expr(o[1], o[2])}" for lab, o in pairs)
     return f"({kinds})", f"({values})"
 
 
