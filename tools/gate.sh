@@ -537,7 +537,9 @@ RICEMATH_PARAXIAL_LIB="$PWD/target/release/libricemath_paraxial_capi.so" \
   dotnet target/csharp/bin/RiceMath.Paraxial.Tests/Release/net10.0/RiceMath.Paraxial.Tests.dll
 rmdir "$csharp_empty"
 python3 -I tools/csharp/gen_uncertain.py --check
-step "C#: pack for this platform into target/, replay against the package only (csharp/pack.sh)"
+step "C#: pack for this platform into target/, replay against the package only (csharp/check.sh)"
+bash csharp/check.sh
+step "C#: pack the NuGet package and replay the fixtures from it (csharp/pack.sh)"
 bash csharp/pack.sh
 
 step "Go: every C uncertainty form has a U and a Propagate form (coverage test)"
