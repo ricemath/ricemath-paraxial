@@ -1,2 +1,0 @@
-- Plan: replace ricemath-gate digests in .github/workflows/ with fixed digest; run node --test on gate-prerequisites.mjs; commit.
-- replaced digest in ci.yml + gate-prerequisites.mjs const; ran node test
