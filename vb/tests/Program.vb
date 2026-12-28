@@ -37,10 +37,10 @@ Module Tests
     End Function
 
     ' The rows of a data file of the C# tests: function, variant, args, error, oracle, ..., scale, k, ...
-    Private Function Rows(file As String, fn As String) As List(Of String())
+    Private Function Rows(dataFile As String, fn As String) As List(Of String())
         Dim result As New List(Of String())
         Dim header As Boolean = True
-        For Each line As String In File.ReadAllLines(Path.Combine(Root(), file))
+        For Each line As String In File.ReadAllLines(Path.Combine(Root(), dataFile))
             If line.Length = 0 OrElse line(0) = "#"c Then Continue For
             If header Then
                 header = False
