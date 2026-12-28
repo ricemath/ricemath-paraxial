@@ -5,3 +5,4 @@ Design done: Types.php/Paraxial.php/ParaxialUncertain.php generated + Native/Exc
 - 2026-12-28T00:59:07Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-7c0fe4f35e35467f9dabeabe67a043f8.md.
 gen_php.py + Native etc written, generator runs; next: smoke test, tests, gate.sh, page
 tests+gate.sh written, replay green; next: ruff on gen_php, README page text
+page+gate green; final commit

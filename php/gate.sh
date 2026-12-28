@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The gate of the PHP package. It works alone in a new clone.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+case "${BASH_SOURCE[0]}" in */*) here="${BASH_SOURCE[0]%/*}" ;; *) here=. ;; esac
+cd "$here/.."
 
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "ERROR: PHP is older than 8.2"; exit 1; }
