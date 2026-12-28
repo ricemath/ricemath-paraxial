@@ -24,6 +24,7 @@ The package is not on NuGet yet. Until then, build it from the source. Use a cop
 3. Add a reference to the project in your own project: `dotnet add reference path/to/csharp/src/RiceMath.Paraxial.csproj`.
 4. Set the environment variable `RICEMATH_PARAXIAL_LIB` to the full path of the C library file (the file names are below).
 
+The repository builds and tests the package with `bash csharp/pack.sh`; the package is not published by this repository.
 When the package is on NuGet, this command installs it:
 
 ```sh
