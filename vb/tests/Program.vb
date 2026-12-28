@@ -161,7 +161,7 @@ Module Tests
     Private Sub TestPage()
         Dim page As String = File.ReadAllText(Path.Combine(Root(), "vb/README.md"))
         Dim names As New HashSet(Of String)(
-            GetType(Paraxial).GetMethods(BindingFlags.Public Or BindingFlags.Static).Select(Function(m) m.Name))
+            GetType(Paraxial).GetMethods(BindingFlags.Public Or BindingFlags.Static).Concat(GetType(ParaxialUncertain).GetMethods(BindingFlags.Public Or BindingFlags.Static)).Select(Function(m) m.Name))
         Dim seen As Integer = 0
         For Each m As Match In Regex.Matches(page, "^### `(\w+)`", RegexOptions.Multiline)
             seen += 1
