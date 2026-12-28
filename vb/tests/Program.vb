@@ -96,7 +96,7 @@ Module Tests
               Math.Abs(both.C - composed.C) < 1.0E-9 AndAlso Math.Abs(both.D - composed.D) < 1.0E-12, "SystemMatrix equals Compose")
         Dim threw As Boolean = False
         Try
-            Paraxial.SystemMatrix(New RayMatrix() {})
+            Paraxial.SystemMatrix(ReadOnlySpan(Of RayMatrix).Empty)
         Catch e As ParaxialException
             threw = True
         End Try
