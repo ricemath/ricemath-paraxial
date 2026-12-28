@@ -17,6 +17,6 @@ do {
 }
 
 // A focal length with a standard deviation gives a power with a standard deviation.
-let power = try ParaxialUncertain.thinLensUncertain(
+let power = try ParaxialUncertain.thinLensU(
     focalLength: Measured(value: 0.1, stdDev: 0.001))
 print(String(format: "c: %.6g +- %.6g note %d", power.c.value, power.c.stdDev, power.c.note))

@@ -61,7 +61,7 @@ do {
 }
 
 // A focal length with a standard deviation gives a power with a standard deviation.
-let power = try ParaxialUncertain.thinLensUncertain(
+let power = try ParaxialUncertain.thinLensU(
     focalLength: Measured(value: 0.1, stdDev: 0.001))
 print(String(format: "c: %.6g +- %.6g note %d", power.c.value, power.c.stdDev, power.c.note))
 ```
@@ -94,7 +94,7 @@ Use `do` and `catch`, as the example above does. The function `libraryVersion()`
 
 ## How to read a result with a standard deviation
 
-A function whose name ends with `Uncertain` takes numbers with a standard deviation and gives numbers with a standard deviation.
+A function whose name ends with `U` takes numbers with a standard deviation and gives numbers with a standard deviation.
 An input is a `Measured` struct: `Measured(value: 0.1, stdDev: 0.001)`. A result number is a `MeasuredOut` struct with three parts: `value`, `stdDev` and `note`. The `Float` form uses `MeasuredF32` and `MeasuredOutF32`.
 These functions are in the enum `ParaxialUncertain`.
 
@@ -108,65 +108,65 @@ When an array has the wrong size, the function throws an error of kind `invalidI
 
 ## Functions
 
-Each line lists the calls of one function. The form with a standard deviation (`Uncertain`) and the form with a correlation matrix (`Propagate`) share the line of the function. The `Float` form has the same name as the `Double` form.
+Each line lists the calls of one function. The form with a standard deviation (`U`) and the form with a correlation matrix (`Propagate`) share the line of the function. The `Float` form has the same name as the `Double` form.
 Lengths share one unit. Angles are in radians. Curvature is 1 divided by the radius.
 
 <!-- function table begin (tools/gen_swift.py) -->
 
 | Function | Inputs | Result |
 | --- | --- | --- |
-| `propagation`, `propagationUncertain`, `propagationPropagate` | `distance`: length of the gap, in your length unit | A ray matrix |
-| `thinLens`, `thinLensUncertain`, `thinLensPropagate` | `focalLength`: focal length, in your length unit | A ray matrix |
-| `curvedMirror`, `curvedMirrorUncertain`, `curvedMirrorPropagate` | `curvature`: one divided by the mirror radius, in 1 per your length unit | A ray matrix |
-| `curvedInterface`, `curvedInterfaceUncertain`, `curvedInterfacePropagate` | `curvature`: one divided by the radius, in 1 per your length unit; `indexBefore`: refractive index in front of the surface, above 0; `indexAfter`: refractive index behind the surface, above 0 | A ray matrix |
-| `compose`, `composeUncertain`, `composePropagate` | `second`: the matrix of the part that light meets second; `first`: the matrix of the part that light meets first | A ray matrix |
-| `traceRay`, `traceRayUncertain`, `traceRayPropagate` | `m`: the system matrix, with finite elements; `ray`: the start height, in your length unit, and the start slope, in <abbr title="Angle unit for which a half turn is pi.">[radians](https://en.wikipedia.org/wiki/Radian)</abbr> | A ray with the new height and slope |
-| `determinant`, `determinantUncertain`, `determinantPropagate` | `m`: a matrix with finite elements | One number |
-| `rayleighRange`, `rayleighRangeUncertain`, `rayleighRangePropagate` | `waistRadius`: radius of the waist, in your length unit; `wavelength`: vacuum wavelength, in the same unit; `index`: refractive index of the medium | The Rayleigh range, in your length unit |
-| `beamRadius`, `beamRadiusUncertain`, `beamRadiusPropagate` | `waistRadius`: radius at the waist, in your length unit; `rayleighRange`: the Rayleigh range, in the same unit; `z`: distance from the waist, in the same unit | The beam radius at `z`, in your length unit |
-| `wavefrontCurvature`, `wavefrontCurvatureUncertain`, `wavefrontCurvaturePropagate` | `rayleighRange`: the Rayleigh range, in your length unit; `z`: distance from the waist, in the same unit | The curvature, in 1 per your length unit |
-| `gouyPhase`, `gouyPhaseUncertain`, `gouyPhasePropagate` | `rayleighRange`: the Rayleigh range, in your length unit; `z`: distance from the waist, in the same unit | The phase, in radians |
-| `divergenceHalfAngle`, `divergenceHalfAngleUncertain`, `divergenceHalfAnglePropagate` | `waistRadius`: radius of the waist, in your length unit; `wavelength`: vacuum wavelength, in the same unit; `index`: refractive index | The half angle, in radians |
-| `waistFromBeam`, `waistFromBeamUncertain`, `waistFromBeamPropagate` | `beamRadius`: radius at the measured place, in your length unit; `curvature`: wave front curvature there, in 1 per your length unit; `wavelength`: vacuum wavelength, in the same unit; `index`: refractive index | A waist: its radius and its distance from the measured place |
-| `transformQ`, `transformQUncertain`, `transformQPropagate` | `m`: the system matrix; `q`: the q parameter of the beam before the system, a complex number with finite parts | The q parameter after the system |
-| `waistAfterSystem`, `waistAfterSystemUncertain`, `waistAfterSystemPropagate` | `m`: the system matrix; `waist`: the waist before the system: its radius and its position; `wavelength`: vacuum wavelength, in your length unit; `indexIn`: index before the system, above 0; `indexOut`: index after the system, above 0 | The new waist: its radius and its position |
-| `gParameter`, `gParameterUncertain`, `gParameterPropagate` | `length`: distance between the mirrors, in your length unit; `curvature`: mirror curvature, in 1 per your length unit | The g number |
-| `cavityWaist`, `cavityWaistUncertain`, `cavityWaistPropagate` | `length`: distance between the mirrors, in your length unit; `curvature1`: curvature of the first mirror, in 1 per your length unit; `curvature2`: curvature of the second mirror, in 1 per your length unit; `wavelength`: wavelength in the cavity, in the same length unit | A waist: its radius and its distance from the first mirror |
-| `gouyPhaseOnePass`, `gouyPhaseOnePassUncertain`, `gouyPhaseOnePassPropagate` | `length`: distance between the mirrors, in your length unit; `curvature1`: curvature of the first mirror, in 1 per your length unit; `curvature2`: curvature of the second mirror, in 1 per your length unit | The phase, in radians |
-| `thickLensMatrix`, `thickLensMatrixUncertain`, `thickLensMatrixPropagate` | `curvature1`: curvature of the first face, in 1 per your length unit; `curvature2`: curvature of the second face, in 1 per your length unit; `thickness`: thickness on the axis, in your length unit; `lensIndex`: index of the glass, above 0; `mediumIndex`: index around the lens, above 0 | A ray matrix |
-| `thickLensFocalLength`, `thickLensFocalLengthUncertain`, `thickLensFocalLengthPropagate` | `curvature1`: curvature of the first face, in 1 per your length unit; `curvature2`: curvature of the second face, in 1 per your length unit; `thickness`: thickness on the axis, in your length unit; `lensIndex`: index of the glass, above 0; `mediumIndex`: index around the lens, above 0 | The focal length, in your length unit |
-| `thinLensImage`, `thinLensImageUncertain`, `thinLensImagePropagate` | `focalLength`: focal length, in your length unit; `objectDistance`: distance from the object to the lens, in the same unit | An image: its distance behind the lens and its magnification |
-| `cardinalPoints`, `cardinalPointsUncertain`, `cardinalPointsPropagate` | `m`: the system matrix; `indexIn`: index in front of the system; `indexOut`: index behind the system | The power and the places of the focal, principal and <abbr title="A ray directed toward the first leaves the second at the same angle.">[nodal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics))</abbr> |
-| `surfaceSeidel`, `surfaceSeidelUncertain`, `surfaceSeidelPropagate` | `curvature`: curvature of the surface, in 1 per your length unit; `indexBefore`: index before the surface, above 0; `indexAfter`: index after the surface, above 0; `marginal`: the marginal ray (a ray from the axis point at the edge of the opening), as height and slope; `chief`: the chief ray (a ray through the centre of the opening), as height and slope | The five Seidel sums for the surface |
-| `grinMedium`, `grinMediumUncertain`, `grinMediumPropagate` | `length`: length of the rod, in your length unit; `gradient`: strength of the index change, in 1 per your length unit | A ray matrix |
-| `realRefract`, `realRefractUncertain`, `realRefractPropagate` | `curvature`: one divided by the radius, in 1 per your length unit; `indexBefore`: index before the surface, above 0; `indexAfter`: index after the surface, above 0; `ray`: the height and the tangent of the slope angle | A ray after the surface |
-| `realTransfer`, `realTransferUncertain`, `realTransferPropagate` | `distance`: length of the gap, in your length unit; `ray`: the height and the tangent of the slope angle | A ray at the end of the gap |
-| `abbeNumber`, `abbeNumberUncertain`, `abbeNumberPropagate` | `indexD`: index at the yellow d line; `indexF`: index at the blue F line; `indexC`: index at the red C line | The Abbe number |
-| `partialDispersion`, `partialDispersionUncertain`, `partialDispersionPropagate` | `indexShort`: index at the shorter wavelength; `indexLong`: index at the longer wavelength; `indexF`: index at the F line; `indexC`: index at the C line | The partial dispersion, a number without a unit |
-| `axialColour`, `axialColourUncertain`, `axialColourPropagate` | `focalLength`: focal length, in your length unit; `abbe`: Abbe number of the glass | The focus shift, in your length unit |
-| `secondarySpectrum`, `secondarySpectrumUncertain`, `secondarySpectrumPropagate` | `focalLength`: focal length of the pair, in your length unit; `partial1`: partial dispersion of the first glass; `abbe1`: Abbe number of the first glass; `partial2`: partial dispersion of the second glass; `abbe2`: Abbe number of the second glass | The focus shift that stays, in your length unit |
-| `stopShiftSeidel`, `stopShiftSeidelUncertain`, `stopShiftSeidelPropagate` | `sums`: the five Seidel sums for the first stop place; `e`: the stop shift, a number without a unit | The five Seidel sums for the new stop place |
-| `thinLensSeidel`, `thinLensSeidelUncertain`, `thinLensSeidelPropagate` | `power`: power of the lens, in 1 per your length unit; `lensIndex`: index of the glass; `shape`: the shape factor of the lens; `position`: the object position factor; `height`: marginal ray height at the lens, in your length unit; `lagrange`: the Lagrange invariant of the system | The five Seidel sums for the lens |
-| `bestFormShape`, `bestFormShapeUncertain`, `bestFormShapePropagate` | `lensIndex`: index of the glass; `position`: the object position factor | The shape factor of the best lens |
-| `modeOverlap`, `modeOverlapUncertain`, `modeOverlapPropagate` | `q1`: the q parameter of the first beam; `q2`: the q parameter of the second beam | A number from 0 to 1 |
-| `systemImage`, `systemImageUncertain`, `systemImagePropagate` | `m`: the system matrix, from the object plane to the image plane; `objectDistance`: distance from the front of the system to the object, in your length unit | An image: its distance and its magnification |
-| `matrixFromCardinal`, `matrixFromCardinalUncertain`, `matrixFromCardinalPropagate` | `power`: the power of the system, in 1 per your length unit; `frontPrincipalPoint`: place of the front principal point, in your length unit; `backPrincipalPoint`: place of the back principal point, in the same unit; `indexIn`: index in front; `indexOut`: index behind | A ray matrix |
-| `roundTripStability`, `roundTripStabilityUncertain`, `roundTripStabilityPropagate` | `m`: the matrix of one full round trip | A number |
-| `roundTripQ`, `roundTripQUncertain`, `roundTripQPropagate` | `m`: the matrix of one full round trip | The q parameter of the repeating beam, a complex number |
-| `roundTripGouy`, `roundTripGouyUncertain`, `roundTripGouyPropagate` | `m`: the matrix of one full round trip | The phase, in radians |
-| `rayleighRangeM2`, `rayleighRangeM2Uncertain`, `rayleighRangeM2Propagate` | `waistRadius`: radius of the waist, in your length unit; `wavelength`: vacuum wavelength, in the same unit; `index`: refractive index; `m2`: the M squared value | The Rayleigh range, in your length unit |
-| `divergenceHalfAngleM2`, `divergenceHalfAngleM2Uncertain`, `divergenceHalfAngleM2Propagate` | `waistRadius`: radius of the waist, in your length unit; `wavelength`: vacuum wavelength, in the same unit; `index`: refractive index; `m2`: the M squared value | The half angle, in radians |
-| `gouyPhaseHermiteGauss`, `gouyPhaseHermiteGaussUncertain`, `gouyPhaseHermiteGaussPropagate` | `rayleighRange`: the Rayleigh range, in your length unit; `z`: distance from the waist, in the same unit; `m`: mode number across, a whole number of 0 or more; `n`: mode number up and down, a whole number of 0 or more | The phase, in radians |
-| `gouyPhaseLaguerreGauss`, `gouyPhaseLaguerreGaussUncertain`, `gouyPhaseLaguerreGaussPropagate` | `rayleighRange`: the Rayleigh range, in your length unit; `z`: distance from the waist, in the same unit; `p`: ring number, a whole number of 0 or more; `l`: twist number, any whole number | The phase, in radians |
-| `matrixPower`, `matrixPowerUncertain`, `matrixPowerPropagate` | `m`: the matrix of one pass, with finite elements; `n`: the number of passes, a whole number of 0 or more | A ray matrix |
+| `propagation`, `propagationU`, `propagationPropagate` | `distance`: length of the gap, in your length unit | A ray matrix |
+| `thinLens`, `thinLensU`, `thinLensPropagate` | `focalLength`: focal length, in your length unit | A ray matrix |
+| `curvedMirror`, `curvedMirrorU`, `curvedMirrorPropagate` | `curvature`: one divided by the mirror radius, in 1 per your length unit | A ray matrix |
+| `curvedInterface`, `curvedInterfaceU`, `curvedInterfacePropagate` | `curvature`: one divided by the radius, in 1 per your length unit; `indexBefore`: refractive index in front of the surface, above 0; `indexAfter`: refractive index behind the surface, above 0 | A ray matrix |
+| `compose`, `composeU`, `composePropagate` | `second`: the matrix of the part that light meets second; `first`: the matrix of the part that light meets first | A ray matrix |
+| `traceRay`, `traceRayU`, `traceRayPropagate` | `m`: the system matrix, with finite elements; `ray`: the start height, in your length unit, and the start slope, in <abbr title="Angle unit for which a half turn is pi.">[radians](https://en.wikipedia.org/wiki/Radian)</abbr> | A ray with the new height and slope |
+| `determinant`, `determinantU`, `determinantPropagate` | `m`: a matrix with finite elements | One number |
+| `rayleighRange`, `rayleighRangeU`, `rayleighRangePropagate` | `waistRadius`: radius of the waist, in your length unit; `wavelength`: vacuum wavelength, in the same unit; `index`: refractive index of the medium | The Rayleigh range, in your length unit |
+| `beamRadius`, `beamRadiusU`, `beamRadiusPropagate` | `waistRadius`: radius at the waist, in your length unit; `rayleighRange`: the Rayleigh range, in the same unit; `z`: distance from the waist, in the same unit | The beam radius at `z`, in your length unit |
+| `wavefrontCurvature`, `wavefrontCurvatureU`, `wavefrontCurvaturePropagate` | `rayleighRange`: the Rayleigh range, in your length unit; `z`: distance from the waist, in the same unit | The curvature, in 1 per your length unit |
+| `gouyPhase`, `gouyPhaseU`, `gouyPhasePropagate` | `rayleighRange`: the Rayleigh range, in your length unit; `z`: distance from the waist, in the same unit | The phase, in radians |
+| `divergenceHalfAngle`, `divergenceHalfAngleU`, `divergenceHalfAnglePropagate` | `waistRadius`: radius of the waist, in your length unit; `wavelength`: vacuum wavelength, in the same unit; `index`: refractive index | The half angle, in radians |
+| `waistFromBeam`, `waistFromBeamU`, `waistFromBeamPropagate` | `beamRadius`: radius at the measured place, in your length unit; `curvature`: wave front curvature there, in 1 per your length unit; `wavelength`: vacuum wavelength, in the same unit; `index`: refractive index | A waist: its radius and its distance from the measured place |
+| `transformQ`, `transformQU`, `transformQPropagate` | `m`: the system matrix; `q`: the q parameter of the beam before the system, a complex number with finite parts | The q parameter after the system |
+| `waistAfterSystem`, `waistAfterSystemU`, `waistAfterSystemPropagate` | `m`: the system matrix; `waist`: the waist before the system: its radius and its position; `wavelength`: vacuum wavelength, in your length unit; `indexIn`: index before the system, above 0; `indexOut`: index after the system, above 0 | The new waist: its radius and its position |
+| `gParameter`, `gParameterU`, `gParameterPropagate` | `length`: distance between the mirrors, in your length unit; `curvature`: mirror curvature, in 1 per your length unit | The g number |
+| `cavityWaist`, `cavityWaistU`, `cavityWaistPropagate` | `length`: distance between the mirrors, in your length unit; `curvature1`: curvature of the first mirror, in 1 per your length unit; `curvature2`: curvature of the second mirror, in 1 per your length unit; `wavelength`: wavelength in the cavity, in the same length unit | A waist: its radius and its distance from the first mirror |
+| `gouyPhaseOnePass`, `gouyPhaseOnePassU`, `gouyPhaseOnePassPropagate` | `length`: distance between the mirrors, in your length unit; `curvature1`: curvature of the first mirror, in 1 per your length unit; `curvature2`: curvature of the second mirror, in 1 per your length unit | The phase, in radians |
+| `thickLensMatrix`, `thickLensMatrixU`, `thickLensMatrixPropagate` | `curvature1`: curvature of the first face, in 1 per your length unit; `curvature2`: curvature of the second face, in 1 per your length unit; `thickness`: thickness on the axis, in your length unit; `lensIndex`: index of the glass, above 0; `mediumIndex`: index around the lens, above 0 | A ray matrix |
+| `thickLensFocalLength`, `thickLensFocalLengthU`, `thickLensFocalLengthPropagate` | `curvature1`: curvature of the first face, in 1 per your length unit; `curvature2`: curvature of the second face, in 1 per your length unit; `thickness`: thickness on the axis, in your length unit; `lensIndex`: index of the glass, above 0; `mediumIndex`: index around the lens, above 0 | The focal length, in your length unit |
+| `thinLensImage`, `thinLensImageU`, `thinLensImagePropagate` | `focalLength`: focal length, in your length unit; `objectDistance`: distance from the object to the lens, in the same unit | An image: its distance behind the lens and its magnification |
+| `cardinalPoints`, `cardinalPointsU`, `cardinalPointsPropagate` | `m`: the system matrix; `indexIn`: index in front of the system; `indexOut`: index behind the system | The power and the places of the focal, principal and <abbr title="A ray directed toward the first leaves the second at the same angle.">[nodal points](https://en.wikipedia.org/wiki/Cardinal_point_(optics))</abbr> |
+| `surfaceSeidel`, `surfaceSeidelU`, `surfaceSeidelPropagate` | `curvature`: curvature of the surface, in 1 per your length unit; `indexBefore`: index before the surface, above 0; `indexAfter`: index after the surface, above 0; `marginal`: the marginal ray (a ray from the axis point at the edge of the opening), as height and slope; `chief`: the chief ray (a ray through the centre of the opening), as height and slope | The five Seidel sums for the surface |
+| `grinMedium`, `grinMediumU`, `grinMediumPropagate` | `length`: length of the rod, in your length unit; `gradient`: strength of the index change, in 1 per your length unit | A ray matrix |
+| `realRefract`, `realRefractU`, `realRefractPropagate` | `curvature`: one divided by the radius, in 1 per your length unit; `indexBefore`: index before the surface, above 0; `indexAfter`: index after the surface, above 0; `ray`: the height and the tangent of the slope angle | A ray after the surface |
+| `realTransfer`, `realTransferU`, `realTransferPropagate` | `distance`: length of the gap, in your length unit; `ray`: the height and the tangent of the slope angle | A ray at the end of the gap |
+| `abbeNumber`, `abbeNumberU`, `abbeNumberPropagate` | `indexD`: index at the yellow d line; `indexF`: index at the blue F line; `indexC`: index at the red C line | The Abbe number |
+| `partialDispersion`, `partialDispersionU`, `partialDispersionPropagate` | `indexShort`: index at the shorter wavelength; `indexLong`: index at the longer wavelength; `indexF`: index at the F line; `indexC`: index at the C line | The partial dispersion, a number without a unit |
+| `axialColour`, `axialColourU`, `axialColourPropagate` | `focalLength`: focal length, in your length unit; `abbe`: Abbe number of the glass | The focus shift, in your length unit |
+| `secondarySpectrum`, `secondarySpectrumU`, `secondarySpectrumPropagate` | `focalLength`: focal length of the pair, in your length unit; `partial1`: partial dispersion of the first glass; `abbe1`: Abbe number of the first glass; `partial2`: partial dispersion of the second glass; `abbe2`: Abbe number of the second glass | The focus shift that stays, in your length unit |
+| `stopShiftSeidel`, `stopShiftSeidelU`, `stopShiftSeidelPropagate` | `sums`: the five Seidel sums for the first stop place; `e`: the stop shift, a number without a unit | The five Seidel sums for the new stop place |
+| `thinLensSeidel`, `thinLensSeidelU`, `thinLensSeidelPropagate` | `power`: power of the lens, in 1 per your length unit; `lensIndex`: index of the glass; `shape`: the shape factor of the lens; `position`: the object position factor; `height`: marginal ray height at the lens, in your length unit; `lagrange`: the Lagrange invariant of the system | The five Seidel sums for the lens |
+| `bestFormShape`, `bestFormShapeU`, `bestFormShapePropagate` | `lensIndex`: index of the glass; `position`: the object position factor | The shape factor of the best lens |
+| `modeOverlap`, `modeOverlapU`, `modeOverlapPropagate` | `q1`: the q parameter of the first beam; `q2`: the q parameter of the second beam | A number from 0 to 1 |
+| `systemImage`, `systemImageU`, `systemImagePropagate` | `m`: the system matrix, from the object plane to the image plane; `objectDistance`: distance from the front of the system to the object, in your length unit | An image: its distance and its magnification |
+| `matrixFromCardinal`, `matrixFromCardinalU`, `matrixFromCardinalPropagate` | `power`: the power of the system, in 1 per your length unit; `frontPrincipalPoint`: place of the front principal point, in your length unit; `backPrincipalPoint`: place of the back principal point, in the same unit; `indexIn`: index in front; `indexOut`: index behind | A ray matrix |
+| `roundTripStability`, `roundTripStabilityU`, `roundTripStabilityPropagate` | `m`: the matrix of one full round trip | A number |
+| `roundTripQ`, `roundTripQU`, `roundTripQPropagate` | `m`: the matrix of one full round trip | The q parameter of the repeating beam, a complex number |
+| `roundTripGouy`, `roundTripGouyU`, `roundTripGouyPropagate` | `m`: the matrix of one full round trip | The phase, in radians |
+| `rayleighRangeM2`, `rayleighRangeM2U`, `rayleighRangeM2Propagate` | `waistRadius`: radius of the waist, in your length unit; `wavelength`: vacuum wavelength, in the same unit; `index`: refractive index; `m2`: the M squared value | The Rayleigh range, in your length unit |
+| `divergenceHalfAngleM2`, `divergenceHalfAngleM2U`, `divergenceHalfAngleM2Propagate` | `waistRadius`: radius of the waist, in your length unit; `wavelength`: vacuum wavelength, in the same unit; `index`: refractive index; `m2`: the M squared value | The half angle, in radians |
+| `gouyPhaseHermiteGauss`, `gouyPhaseHermiteGaussU`, `gouyPhaseHermiteGaussPropagate` | `rayleighRange`: the Rayleigh range, in your length unit; `z`: distance from the waist, in the same unit; `m`: mode number across, a whole number of 0 or more; `n`: mode number up and down, a whole number of 0 or more | The phase, in radians |
+| `gouyPhaseLaguerreGauss`, `gouyPhaseLaguerreGaussU`, `gouyPhaseLaguerreGaussPropagate` | `rayleighRange`: the Rayleigh range, in your length unit; `z`: distance from the waist, in the same unit; `p`: ring number, a whole number of 0 or more; `l`: twist number, any whole number | The phase, in radians |
+| `matrixPower`, `matrixPowerU`, `matrixPowerPropagate` | `m`: the matrix of one pass, with finite elements; `n`: the number of passes, a whole number of 0 or more | A ray matrix |
 | `hermiteGaussAmplitude` | `l`, `m`: whole mode orders, 0 to 10000; `x`, `y`: transverse offsets, finite; `waistRadius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0; `z`: distance from the waist, finite | Two numbers: the real and the imaginary part, in 1 per length unit |
 | `hermiteGaussIntensity` | `l`, `m`: whole mode orders, 0 to 10000; `x`, `y`: transverse offsets, finite; `waistRadius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0; `z`: distance from the waist, finite | The intensity, in 1 per square length unit |
 | `laguerreGaussAmplitude` | `p`: ring number, 0 to 10000; `l`: twist number, whole, size at most 10000; `r`: radius, 0 or more; `phi`: angle in radians, finite; `waistRadius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0; `z`: distance from the waist, finite | Two numbers: the real and the imaginary part, in 1 per length unit |
 | `laguerreGaussIntensity` | `p`: ring number, 0 to 10000; `l`: twist number, whole, size at most 10000; `r`: radius, 0 or more; `phi`: angle in radians, finite; `waistRadius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0; `z`: distance from the waist, finite | The intensity, in 1 per square length unit |
 | `ellipticalGaussAmplitude` | `x`, `y`: transverse offsets, finite; `z`: distance on the beam axis, finite; `waistX`, `waistY`: waist radii, above 0; `z0X`, `z0Y`: focus positions, finite; `wavelength`, `index`: above 0 and finite | Two numbers: the real and the imaginary part, in 1 per length unit |
-| `mirrorSpotRadii`, `mirrorSpotRadiiUncertain`, `mirrorSpotRadiiPropagate` | `length`: distance between the mirrors, in your length unit; `curvature1`: curvature of the first mirror, in 1 per your length unit; `curvature2`: curvature of the second mirror, in 1 per your length unit; `wavelength`: wavelength in the cavity, in the same length unit | Two radii: on the first mirror and on the second mirror |
-| `modeMatchingDistances`, `modeMatchingDistancesUncertain`, `modeMatchingDistancesPropagate` | `waistIn`: radius of the first waist, in your length unit; `waistOut`: radius of the wanted waist, in the same unit; `focalLength`: focal length of the lens, in the same unit; `wavelength`: vacuum wavelength, in the same unit; `index`: refractive index | Two distances: from the first waist to the lens, and from the lens to the new waist |
-| `achromatPowers`, `achromatPowersUncertain`, `achromatPowersPropagate` | `power`: the wanted power of the pair, in 1 per your length unit; `abbe1`: Abbe number of the first glass; `abbe2`: Abbe number of the second glass | Two powers: one for each lens |
+| `mirrorSpotRadii`, `mirrorSpotRadiiU`, `mirrorSpotRadiiPropagate` | `length`: distance between the mirrors, in your length unit; `curvature1`: curvature of the first mirror, in 1 per your length unit; `curvature2`: curvature of the second mirror, in 1 per your length unit; `wavelength`: wavelength in the cavity, in the same length unit | Two radii: on the first mirror and on the second mirror |
+| `modeMatchingDistances`, `modeMatchingDistancesU`, `modeMatchingDistancesPropagate` | `waistIn`: radius of the first waist, in your length unit; `waistOut`: radius of the wanted waist, in the same unit; `focalLength`: focal length of the lens, in the same unit; `wavelength`: vacuum wavelength, in the same unit; `index`: refractive index | Two distances: from the first waist to the lens, and from the lens to the new waist |
+| `achromatPowers`, `achromatPowersU`, `achromatPowersPropagate` | `power`: the wanted power of the pair, in 1 per your length unit; `abbe1`: Abbe number of the first glass; `abbe2`: Abbe number of the second glass | Two powers: one for each lens |
 | `systemSeidel` | `curvatures`: a list with the curvature of each surface, in 1 per your length unit; `indices`: a list with the index after each surface; `gaps`: a list with the distance from each surface to the next one, in your length unit; `marginal`: the marginal ray at the first surface; `chief`: the chief ray at the first surface | The five Seidel sums for the whole system |
 | `systemMatrix` | `elements`: a list of matrices in the order that the light meets them | A ray matrix |
 
@@ -390,7 +390,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
 
-### `rayleighRangeUncertain`
+### `rayleighRangeU`
 
 **In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -398,7 +398,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`rayleigh_range`](#rayleigh_range); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `beamRadiusUncertain`
+### `beamRadiusU`
 
 **In plain words:** The uncertain form of [`beam_radius`](#beam_radius); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -406,7 +406,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`beam_radius`](#beam_radius); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `wavefrontCurvatureUncertain`
+### `wavefrontCurvatureU`
 
 **In plain words:** The uncertain form of [`wavefront_curvature`](#wavefront_curvature); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -414,7 +414,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`wavefront_curvature`](#wavefront_curvature); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `gouyPhaseUncertain`
+### `gouyPhaseU`
 
 **In plain words:** The uncertain form of [`gouy_phase`](#gouy_phase); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -422,7 +422,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`gouy_phase`](#gouy_phase); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `waistAfterSystemUncertain`
+### `waistAfterSystemU`
 
 **In plain words:** The uncertain form of [`waist_after_system`](#waist_after_system); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -430,7 +430,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`waist_after_system`](#waist_after_system); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `modeMatchingDistancesUncertain`
+### `modeMatchingDistancesU`
 
 **In plain words:** The uncertain form of [`mode_matching_distances`](#mode_matching_distances); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -438,7 +438,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`mode_matching_distances`](#mode_matching_distances); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `systemImageUncertain`
+### `systemImageU`
 
 **In plain words:** The uncertain form of [`system_image`](#system_image); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -446,7 +446,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`system_image`](#system_image); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `cardinalPointsUncertain`
+### `cardinalPointsU`
 
 **In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -454,7 +454,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`cardinal_points`](#cardinal_points); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `matrixFromCardinalUncertain`
+### `matrixFromCardinalU`
 
 **In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -462,7 +462,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`matrix_from_cardinal`](#matrix_from_cardinal); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `gParameterUncertain`
+### `gParameterU`
 
 **In plain words:** The uncertain form of [`g_parameter`](#g_parameter); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -470,7 +470,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`g_parameter`](#g_parameter); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `gouyPhaseOnePassUncertain`
+### `gouyPhaseOnePassU`
 
 **In plain words:** The uncertain form of [`gouy_phase_one_pass`](#gouy_phase_one_pass); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -478,7 +478,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`gouy_phase_one_pass`](#gouy_phase_one_pass); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `cavityWaistUncertain`
+### `cavityWaistU`
 
 **In plain words:** The uncertain form of [`cavity_waist`](#cavity_waist); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -486,7 +486,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`cavity_waist`](#cavity_waist); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `mirrorSpotRadiiUncertain`
+### `mirrorSpotRadiiU`
 
 **In plain words:** The uncertain form of [`mirror_spot_radii`](#mirror_spot_radii); it gives the result and its standard deviation. Use it when the inputs are measured.
 
@@ -494,7 +494,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`mirror_spot_radii`](#mirror_spot_radii); it gives the result, its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `divergenceHalfAngleUncertain`
+### `divergenceHalfAngleU`
 
 **In plain words:** The uncertain form of [`divergence_half_angle`](#divergence_half_angle); it gives the half angle of the beam spread and its standard deviation. Use it when the inputs are measured.
 
@@ -502,7 +502,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`divergence_half_angle`](#divergence_half_angle); it gives the half angle of the beam spread and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `waistFromBeamUncertain`
+### `waistFromBeamU`
 
 **In plain words:** The uncertain form of [`waist_from_beam`](#waist_from_beam); it gives the waist radius and its position, as two outputs and its standard deviation. Use it when the inputs are measured.
 
@@ -510,7 +510,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`waist_from_beam`](#waist_from_beam); it gives the waist radius and its position, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `rayleighRangeM2Uncertain`
+### `rayleighRangeM2U`
 
 **In plain words:** The uncertain form of [`rayleigh_range_m2`](#rayleigh_range_m2); it gives the Rayleigh range of a real beam and its standard deviation. Use it when the inputs are measured.
 
@@ -518,7 +518,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`rayleigh_range_m2`](#rayleigh_range_m2); it gives the Rayleigh range of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `divergenceHalfAngleM2Uncertain`
+### `divergenceHalfAngleM2U`
 
 **In plain words:** The uncertain form of [`divergence_half_angle_m2`](#divergence_half_angle_m2); it gives the half angle of a real beam and its standard deviation. Use it when the inputs are measured.
 
@@ -526,7 +526,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`divergence_half_angle_m2`](#divergence_half_angle_m2); it gives the half angle of a real beam and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `gouyPhaseHermiteGaussUncertain`
+### `gouyPhaseHermiteGaussU`
 
 **In plain words:** The uncertain form of [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss); it gives the Gouy phase of a Hermite-Gauss mode and its standard deviation. Use it when the inputs are measured.
 
@@ -534,7 +534,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`gouy_phase_hermite_gauss`](#gouy_phase_hermite_gauss); it gives the Gouy phase of a Hermite-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `gouyPhaseLaguerreGaussUncertain`
+### `gouyPhaseLaguerreGaussU`
 
 **In plain words:** The uncertain form of [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss); it gives the Gouy phase of a Laguerre-Gauss mode and its standard deviation. Use it when the inputs are measured.
 
@@ -542,7 +542,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`gouy_phase_laguerre_gauss`](#gouy_phase_laguerre_gauss); it gives the Gouy phase of a Laguerre-Gauss mode and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `thickLensMatrixUncertain`
+### `thickLensMatrixU`
 
 **In plain words:** The uncertain form of [`thick_lens_matrix`](#thick_lens_matrix); it gives the four matrix elements, as four outputs and its standard deviation. Use it when the inputs are measured.
 
@@ -550,7 +550,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`thick_lens_matrix`](#thick_lens_matrix); it gives the four matrix elements, as four outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `thickLensFocalLengthUncertain`
+### `thickLensFocalLengthU`
 
 **In plain words:** The uncertain form of [`thick_lens_focal_length`](#thick_lens_focal_length); it gives the focal length of a thick lens and its standard deviation. Use it when the inputs are measured.
 
@@ -558,7 +558,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`thick_lens_focal_length`](#thick_lens_focal_length); it gives the focal length of a thick lens and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `thinLensImageUncertain`
+### `thinLensImageU`
 
 **In plain words:** The uncertain form of [`thin_lens_image`](#thin_lens_image); it gives the image distance and the magnification, as two outputs and its standard deviation. Use it when the inputs are measured.
 
@@ -566,7 +566,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`thin_lens_image`](#thin_lens_image); it gives the image distance and the magnification, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `abbeNumberUncertain`
+### `abbeNumberU`
 
 **In plain words:** The uncertain form of [`abbe_number`](#abbe_number); it gives the Abbe number and its standard deviation. Use it when the inputs are measured.
 
@@ -574,7 +574,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`abbe_number`](#abbe_number); it gives the Abbe number and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `partialDispersionUncertain`
+### `partialDispersionU`
 
 **In plain words:** The uncertain form of [`partial_dispersion`](#partial_dispersion); it gives the partial dispersion and its standard deviation. Use it when the inputs are measured.
 
@@ -582,7 +582,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`partial_dispersion`](#partial_dispersion); it gives the partial dispersion and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `axialColourUncertain`
+### `axialColourU`
 
 **In plain words:** The uncertain form of [`axial_colour`](#axial_colour); it gives the axial colour and its standard deviation. Use it when the inputs are measured.
 
@@ -590,7 +590,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`axial_colour`](#axial_colour); it gives the axial colour and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `achromatPowersUncertain`
+### `achromatPowersU`
 
 **In plain words:** The uncertain form of [`achromat_powers`](#achromat_powers); it gives the two powers of the pair, as two outputs and its standard deviation. Use it when the inputs are measured.
 
@@ -598,7 +598,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`achromat_powers`](#achromat_powers); it gives the two powers of the pair, as two outputs and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `secondarySpectrumUncertain`
+### `secondarySpectrumU`
 
 **In plain words:** The uncertain form of [`secondary_spectrum`](#secondary_spectrum); it gives the secondary spectrum of a lens pair and its standard deviation. Use it when the inputs are measured.
 
@@ -606,7 +606,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`secondary_spectrum`](#secondary_spectrum); it gives the secondary spectrum of a lens pair and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `propagationUncertain`
+### `propagationU`
 
 **In plain words:** The uncertain form of [`propagation`](#propagation); it gives the ray matrix of free space and its standard deviation. Use it when the inputs are measured.
 
@@ -614,7 +614,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`propagation`](#propagation); it gives the ray matrix of free space and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `thinLensUncertain`
+### `thinLensU`
 
 **In plain words:** The uncertain form of [`thin_lens`](#thin_lens); it gives the ray matrix of a thin lens and its standard deviation. Use it when the inputs are measured.
 
@@ -622,7 +622,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`thin_lens`](#thin_lens); it gives the ray matrix of a thin lens and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `curvedMirrorUncertain`
+### `curvedMirrorU`
 
 **In plain words:** The uncertain form of [`curved_mirror`](#curved_mirror); it gives the ray matrix of a curved mirror and its standard deviation. Use it when the inputs are measured.
 
@@ -630,7 +630,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`curved_mirror`](#curved_mirror); it gives the ray matrix of a curved mirror and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `curvedInterfaceUncertain`
+### `curvedInterfaceU`
 
 **In plain words:** The uncertain form of [`curved_interface`](#curved_interface); it gives the ray matrix of a curved interface and its standard deviation. Use it when the inputs are measured.
 
@@ -638,7 +638,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`curved_interface`](#curved_interface); it gives the ray matrix of a curved interface and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `grinMediumUncertain`
+### `grinMediumU`
 
 **In plain words:** The uncertain form of [`grin_medium`](#grin_medium); it gives the ray matrix of a gradient-index medium and its standard deviation. Use it when the inputs are measured.
 
@@ -646,7 +646,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`grin_medium`](#grin_medium); it gives the ray matrix of a gradient-index medium and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `realRefractUncertain`
+### `realRefractU`
 
 **In plain words:** The uncertain form of [`real_refract`](#real_refract); it gives the refracted ray at a curved surface and its standard deviation. Use it when the inputs are measured.
 
@@ -654,7 +654,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`real_refract`](#real_refract); it gives the refracted ray at a curved surface and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `realTransferUncertain`
+### `realTransferU`
 
 **In plain words:** The uncertain form of [`real_transfer`](#real_transfer); it gives the ray after a straight step through free space and its standard deviation. Use it when the inputs are measured.
 
@@ -662,7 +662,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`real_transfer`](#real_transfer); it gives the ray after a straight step through free space and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `surfaceSeidelUncertain`
+### `surfaceSeidelU`
 
 **In plain words:** The uncertain form of [`surface_seidel`](#surface_seidel); it gives the Seidel sums of one surface and its standard deviation. Use it when the inputs are measured.
 
@@ -670,7 +670,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`surface_seidel`](#surface_seidel); it gives the Seidel sums of one surface and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `stopShiftSeidelUncertain`
+### `stopShiftSeidelU`
 
 **In plain words:** The uncertain form of [`stop_shift_seidel`](#stop_shift_seidel); it gives the Seidel sums after a shift of the stop and its standard deviation. Use it when the inputs are measured.
 
@@ -678,7 +678,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`stop_shift_seidel`](#stop_shift_seidel); it gives the Seidel sums after a shift of the stop and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `thinLensSeidelUncertain`
+### `thinLensSeidelU`
 
 **In plain words:** The uncertain form of [`thin_lens_seidel`](#thin_lens_seidel); it gives the Seidel sums of a thin lens and its standard deviation. Use it when the inputs are measured.
 
@@ -686,7 +686,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`thin_lens_seidel`](#thin_lens_seidel); it gives the Seidel sums of a thin lens and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `bestFormShapeUncertain`
+### `bestFormShapeU`
 
 **In plain words:** The uncertain form of [`best_form_shape`](#best_form_shape); it gives the lens shape of least spherical aberration and its standard deviation. Use it when the inputs are measured.
 
@@ -694,7 +694,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`best_form_shape`](#best_form_shape); it gives the lens shape of least spherical aberration and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `composeUncertain`
+### `composeU`
 
 **In plain words:** The uncertain form of [`compose`](#compose); it gives the product of two ray matrices and its standard deviation. Use it when the inputs are measured.
 
@@ -702,7 +702,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`compose`](#compose); it gives the product of two ray matrices and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `determinantUncertain`
+### `determinantU`
 
 **In plain words:** The uncertain form of [`determinant`](#determinant); it gives the determinant of a ray matrix and its standard deviation. Use it when the inputs are measured.
 
@@ -710,7 +710,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`determinant`](#determinant); it gives the determinant of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `matrixPowerUncertain`
+### `matrixPowerU`
 
 **In plain words:** The uncertain form of [`matrix_power`](#matrix_power); it gives the n-th power of a ray matrix and its standard deviation. Use it when the inputs are measured.
 
@@ -718,7 +718,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`matrix_power`](#matrix_power); it gives the n-th power of a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `traceRayUncertain`
+### `traceRayU`
 
 **In plain words:** The uncertain form of [`trace_ray`](#trace_ray); it gives the ray after a ray matrix and its standard deviation. Use it when the inputs are measured.
 
@@ -726,7 +726,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`trace_ray`](#trace_ray); it gives the ray after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `transformQUncertain`
+### `transformQU`
 
 **In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new complex beam parameter after a ray matrix and its standard deviation. Use it when the inputs are measured.
 
@@ -734,7 +734,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`transform_q`](#transform_q); it gives the new complex beam parameter after a ray matrix and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `modeOverlapUncertain`
+### `modeOverlapU`
 
 **In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power overlap of two beams and its standard deviation. Use it when the inputs are measured.
 
@@ -742,7 +742,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`mode_overlap`](#mode_overlap); it gives the power overlap of two beams and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `roundTripQUncertain`
+### `roundTripQU`
 
 **In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the complex beam parameter of the cavity mode and its standard deviation. Use it when the inputs are measured.
 
@@ -750,7 +750,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`round_trip_q`](#round_trip_q); it gives the complex beam parameter of the cavity mode and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `roundTripGouyUncertain`
+### `roundTripGouyU`
 
 **In plain words:** The uncertain form of [`round_trip_gouy`](#round_trip_gouy); it gives the round-trip Gouy phase and its standard deviation. Use it when the inputs are measured.
 
@@ -758,15 +758,13 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`round_trip_gouy`](#round_trip_gouy); it gives the round-trip Gouy phase and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-### `roundTripStabilityUncertain`
+### `roundTripStabilityU`
 
 **In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the round-trip stability parameter and its standard deviation. Use it when the inputs are measured.
 
 ### `roundTripStabilityPropagate`
 
 **In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the round-trip stability parameter and its standard deviation and the full gradient. Use it when the inputs are measured.
-
-Not in this language: 
 
 <!-- function sections end -->
 

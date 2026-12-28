@@ -28,7 +28,7 @@ final class ErrorTests: XCTestCase {
 
     func testANegativeStandardDeviationNamesStdDev() {
         let bad = Measured(value: 0.1, stdDev: -1.0)
-        XCTAssertThrowsError(try ParaxialUncertain.thinLensUncertain(focalLength: bad)) { error in
+        XCTAssertThrowsError(try ParaxialUncertain.thinLensU(focalLength: bad)) { error in
             let e = error as? ParaxialError
             XCTAssertEqual(e?.kind, .invalidInput)
             XCTAssertEqual(e?.field, "std_dev")
@@ -43,7 +43,7 @@ final class ErrorTests: XCTestCase {
     }
 
     func testAResultWithAStandardDeviation() throws {
-        let c = try ParaxialUncertain.thinLensUncertain(focalLength: Measured(value: 0.1, stdDev: 0.001)).c
+        let c = try ParaxialUncertain.thinLensU(focalLength: Measured(value: 0.1, stdDev: 0.001)).c
         XCTAssertEqual(c.value, -10.0, accuracy: 1e-9)
         XCTAssertEqual(c.stdDev, 0.1, accuracy: 1e-9)
         XCTAssertNil(c.report)

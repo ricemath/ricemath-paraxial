@@ -5,7 +5,7 @@ import CRiceMathParaxial
 public enum ParaxialUncertain {
     /// Free propagation matrix with measured distance.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func propagationUncertain(distance: Measured) throws -> MeasuredOutRayMatrix {
+    public static func propagationU(distance: Measured) throws -> MeasuredOutRayMatrix {
         var oOut = rm_paraxial_measured_out_ray_matrix()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_propagation_u(distance.cValue, &oOut, &detail)
@@ -29,7 +29,7 @@ public enum ParaxialUncertain {
 
     /// Thin lens matrix with measured focal length.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func thinLensUncertain(focalLength: Measured) throws -> MeasuredOutRayMatrix {
+    public static func thinLensU(focalLength: Measured) throws -> MeasuredOutRayMatrix {
         var oOut = rm_paraxial_measured_out_ray_matrix()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_thin_lens_u(focalLength.cValue, &oOut, &detail)
@@ -53,7 +53,7 @@ public enum ParaxialUncertain {
 
     /// Curved mirror matrix with measured curvature.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func curvedMirrorUncertain(curvature: Measured) throws -> MeasuredOutRayMatrix {
+    public static func curvedMirrorU(curvature: Measured) throws -> MeasuredOutRayMatrix {
         var oOut = rm_paraxial_measured_out_ray_matrix()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_curved_mirror_u(curvature.cValue, &oOut, &detail)
@@ -77,7 +77,7 @@ public enum ParaxialUncertain {
 
     /// Refracting interface matrix with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func curvedInterfaceUncertain(curvature: Measured, indexBefore: Measured, indexAfter: Measured) throws -> MeasuredOutRayMatrix {
+    public static func curvedInterfaceU(curvature: Measured, indexBefore: Measured, indexAfter: Measured) throws -> MeasuredOutRayMatrix {
         var oOut = rm_paraxial_measured_out_ray_matrix()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_curved_interface_u(curvature.cValue, indexBefore.cValue, indexAfter.cValue, &oOut, &detail)
@@ -101,7 +101,7 @@ public enum ParaxialUncertain {
 
     /// Graded-index medium matrix with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func grinMediumUncertain(length: Measured, gradient: Measured) throws -> MeasuredOutRayMatrix {
+    public static func grinMediumU(length: Measured, gradient: Measured) throws -> MeasuredOutRayMatrix {
         var oOut = rm_paraxial_measured_out_ray_matrix()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_grin_medium_u(length.cValue, gradient.cValue, &oOut, &detail)
@@ -125,7 +125,7 @@ public enum ParaxialUncertain {
 
     /// Real ray after a straight path, measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func realTransferUncertain(distance: Measured, ray: MeasuredRay) throws -> MeasuredOutRay {
+    public static func realTransferU(distance: Measured, ray: MeasuredRay) throws -> MeasuredOutRay {
         var rayC = ray.cValue
         var oOut = rm_paraxial_measured_out_ray()
         var detail = rm_paraxial_error_detail()
@@ -150,7 +150,7 @@ public enum ParaxialUncertain {
 
     /// Refracted real ray, measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func realRefractUncertain(curvature: Measured, indexBefore: Measured, indexAfter: Measured, ray: MeasuredRay) throws -> MeasuredOutRay {
+    public static func realRefractU(curvature: Measured, indexBefore: Measured, indexAfter: Measured, ray: MeasuredRay) throws -> MeasuredOutRay {
         var rayC = ray.cValue
         var oOut = rm_paraxial_measured_out_ray()
         var detail = rm_paraxial_error_detail()
@@ -175,7 +175,7 @@ public enum ParaxialUncertain {
 
     /// Rayleigh range with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func rayleighRangeUncertain(waistRadius: Measured, wavelength: Measured, index: Measured) throws -> MeasuredOut {
+    public static func rayleighRangeU(waistRadius: Measured, wavelength: Measured, index: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_rayleigh_range_u(waistRadius.cValue, wavelength.cValue, index.cValue, &oOut, &detail)
@@ -199,7 +199,7 @@ public enum ParaxialUncertain {
 
     /// Beam radius with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func beamRadiusUncertain(waistRadius: Measured, rayleighRange: Measured, z: Measured) throws -> MeasuredOut {
+    public static func beamRadiusU(waistRadius: Measured, rayleighRange: Measured, z: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_beam_radius_u(waistRadius.cValue, rayleighRange.cValue, z.cValue, &oOut, &detail)
@@ -223,7 +223,7 @@ public enum ParaxialUncertain {
 
     /// Wavefront curvature with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func wavefrontCurvatureUncertain(rayleighRange: Measured, z: Measured) throws -> MeasuredOut {
+    public static func wavefrontCurvatureU(rayleighRange: Measured, z: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_wavefront_curvature_u(rayleighRange.cValue, z.cValue, &oOut, &detail)
@@ -247,7 +247,7 @@ public enum ParaxialUncertain {
 
     /// Gouy phase with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func gouyPhaseUncertain(rayleighRange: Measured, z: Measured) throws -> MeasuredOut {
+    public static func gouyPhaseU(rayleighRange: Measured, z: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_gouy_phase_u(rayleighRange.cValue, z.cValue, &oOut, &detail)
@@ -271,7 +271,7 @@ public enum ParaxialUncertain {
 
     /// Divergence half-angle with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func divergenceHalfAngleUncertain(waistRadius: Measured, wavelength: Measured, index: Measured) throws -> MeasuredOut {
+    public static func divergenceHalfAngleU(waistRadius: Measured, wavelength: Measured, index: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_divergence_half_angle_u(waistRadius.cValue, wavelength.cValue, index.cValue, &oOut, &detail)
@@ -295,7 +295,7 @@ public enum ParaxialUncertain {
 
     /// Waist from beam radius and curvature, measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func waistFromBeamUncertain(beamRadius: Measured, curvature: Measured, wavelength: Measured, index: Measured) throws -> MeasuredOutWaist {
+    public static func waistFromBeamU(beamRadius: Measured, curvature: Measured, wavelength: Measured, index: Measured) throws -> MeasuredOutWaist {
         var oOut = rm_paraxial_measured_out_waist()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_waist_from_beam_u(beamRadius.cValue, curvature.cValue, wavelength.cValue, index.cValue, &oOut, &detail)
@@ -319,7 +319,7 @@ public enum ParaxialUncertain {
 
     /// M-squared Rayleigh range with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func rayleighRangeM2Uncertain(waistRadius: Measured, wavelength: Measured, index: Measured, m2: Measured) throws -> MeasuredOut {
+    public static func rayleighRangeM2U(waistRadius: Measured, wavelength: Measured, index: Measured, m2: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_rayleigh_range_m2_u(waistRadius.cValue, wavelength.cValue, index.cValue, m2.cValue, &oOut, &detail)
@@ -343,7 +343,7 @@ public enum ParaxialUncertain {
 
     /// M-squared divergence half-angle with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func divergenceHalfAngleM2Uncertain(waistRadius: Measured, wavelength: Measured, index: Measured, m2: Measured) throws -> MeasuredOut {
+    public static func divergenceHalfAngleM2U(waistRadius: Measured, wavelength: Measured, index: Measured, m2: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_divergence_half_angle_m2_u(waistRadius.cValue, wavelength.cValue, index.cValue, m2.cValue, &oOut, &detail)
@@ -367,7 +367,7 @@ public enum ParaxialUncertain {
 
     /// Hermite-Gauss Gouy phase with measured inputs; orders are exact.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func gouyPhaseHermiteGaussUncertain(rayleighRange: Measured, z: Measured, m: UInt32, n: UInt32) throws -> MeasuredOut {
+    public static func gouyPhaseHermiteGaussU(rayleighRange: Measured, z: Measured, m: UInt32, n: UInt32) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_gouy_phase_hermite_gauss_u(rayleighRange.cValue, z.cValue, m, n, &oOut, &detail)
@@ -391,7 +391,7 @@ public enum ParaxialUncertain {
 
     /// Laguerre-Gauss Gouy phase with measured inputs; orders are exact.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func gouyPhaseLaguerreGaussUncertain(rayleighRange: Measured, z: Measured, p: UInt32, l: Int32) throws -> MeasuredOut {
+    public static func gouyPhaseLaguerreGaussU(rayleighRange: Measured, z: Measured, p: UInt32, l: Int32) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_gouy_phase_laguerre_gauss_u(rayleighRange.cValue, z.cValue, p, l, &oOut, &detail)
@@ -415,7 +415,7 @@ public enum ParaxialUncertain {
 
     /// Output waist with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func waistAfterSystemUncertain(m: MeasuredRayMatrix, waist: MeasuredWaist, wavelength: Measured, indexIn: Measured, indexOut: Measured) throws -> MeasuredOutWaist {
+    public static func waistAfterSystemU(m: MeasuredRayMatrix, waist: MeasuredWaist, wavelength: Measured, indexIn: Measured, indexOut: Measured) throws -> MeasuredOutWaist {
         var mC = m.cValue
         var waistC = waist.cValue
         var oOut = rm_paraxial_measured_out_waist()
@@ -441,7 +441,7 @@ public enum ParaxialUncertain {
 
     /// Mode matching distances with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func modeMatchingDistancesUncertain(waistIn: Measured, waistOut: Measured, focalLength: Measured, wavelength: Measured, index: Measured) throws -> (distanceIn: MeasuredOut, distanceOut: MeasuredOut) {
+    public static func modeMatchingDistancesU(waistIn: Measured, waistOut: Measured, focalLength: Measured, wavelength: Measured, index: Measured) throws -> (distanceIn: MeasuredOut, distanceOut: MeasuredOut) {
         var oOutDistanceIn = rm_measured_out()
         var oOutDistanceOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
@@ -467,7 +467,7 @@ public enum ParaxialUncertain {
 
     /// System image with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func systemImageUncertain(m: MeasuredRayMatrix, objectDistance: Measured) throws -> MeasuredOutImage {
+    public static func systemImageU(m: MeasuredRayMatrix, objectDistance: Measured) throws -> MeasuredOutImage {
         var mC = m.cValue
         var oOut = rm_paraxial_measured_out_image()
         var detail = rm_paraxial_error_detail()
@@ -492,7 +492,7 @@ public enum ParaxialUncertain {
 
     /// Cardinal points with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func cardinalPointsUncertain(m: MeasuredRayMatrix, indexIn: Measured, indexOut: Measured) throws -> MeasuredOutCardinalPoints {
+    public static func cardinalPointsU(m: MeasuredRayMatrix, indexIn: Measured, indexOut: Measured) throws -> MeasuredOutCardinalPoints {
         var mC = m.cValue
         var oOut = rm_paraxial_measured_out_cardinal_points()
         var detail = rm_paraxial_error_detail()
@@ -517,7 +517,7 @@ public enum ParaxialUncertain {
 
     /// Matrix from cardinal points with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func matrixFromCardinalUncertain(power: Measured, frontPrincipalPoint: Measured, backPrincipalPoint: Measured, indexIn: Measured, indexOut: Measured) throws -> MeasuredOutRayMatrix {
+    public static func matrixFromCardinalU(power: Measured, frontPrincipalPoint: Measured, backPrincipalPoint: Measured, indexIn: Measured, indexOut: Measured) throws -> MeasuredOutRayMatrix {
         var oOut = rm_paraxial_measured_out_ray_matrix()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_matrix_from_cardinal_u(power.cValue, frontPrincipalPoint.cValue, backPrincipalPoint.cValue, indexIn.cValue, indexOut.cValue, &oOut, &detail)
@@ -541,7 +541,7 @@ public enum ParaxialUncertain {
 
     /// Cavity g parameter with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func gParameterUncertain(length: Measured, curvature: Measured) throws -> MeasuredOut {
+    public static func gParameterU(length: Measured, curvature: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_g_parameter_u(length.cValue, curvature.cValue, &oOut, &detail)
@@ -565,7 +565,7 @@ public enum ParaxialUncertain {
 
     /// One-pass cavity Gouy phase with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func gouyPhaseOnePassUncertain(length: Measured, curvature1: Measured, curvature2: Measured) throws -> MeasuredOut {
+    public static func gouyPhaseOnePassU(length: Measured, curvature1: Measured, curvature2: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_gouy_phase_one_pass_u(length.cValue, curvature1.cValue, curvature2.cValue, &oOut, &detail)
@@ -589,7 +589,7 @@ public enum ParaxialUncertain {
 
     /// Cavity waist with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func cavityWaistUncertain(length: Measured, curvature1: Measured, curvature2: Measured, wavelength: Measured) throws -> MeasuredOutWaist {
+    public static func cavityWaistU(length: Measured, curvature1: Measured, curvature2: Measured, wavelength: Measured) throws -> MeasuredOutWaist {
         var oOut = rm_paraxial_measured_out_waist()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_cavity_waist_u(length.cValue, curvature1.cValue, curvature2.cValue, wavelength.cValue, &oOut, &detail)
@@ -613,7 +613,7 @@ public enum ParaxialUncertain {
 
     /// Mirror spot radii with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func mirrorSpotRadiiUncertain(length: Measured, curvature1: Measured, curvature2: Measured, wavelength: Measured) throws -> (mirror1: MeasuredOut, mirror2: MeasuredOut) {
+    public static func mirrorSpotRadiiU(length: Measured, curvature1: Measured, curvature2: Measured, wavelength: Measured) throws -> (mirror1: MeasuredOut, mirror2: MeasuredOut) {
         var oOutMirror1 = rm_measured_out()
         var oOutMirror2 = rm_measured_out()
         var detail = rm_paraxial_error_detail()
@@ -639,7 +639,7 @@ public enum ParaxialUncertain {
 
     /// Thick lens matrix with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func thickLensMatrixUncertain(curvature1: Measured, curvature2: Measured, thickness: Measured, lensIndex: Measured, mediumIndex: Measured) throws -> MeasuredOutRayMatrix {
+    public static func thickLensMatrixU(curvature1: Measured, curvature2: Measured, thickness: Measured, lensIndex: Measured, mediumIndex: Measured) throws -> MeasuredOutRayMatrix {
         var oOut = rm_paraxial_measured_out_ray_matrix()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_thick_lens_matrix_u(curvature1.cValue, curvature2.cValue, thickness.cValue, lensIndex.cValue, mediumIndex.cValue, &oOut, &detail)
@@ -663,7 +663,7 @@ public enum ParaxialUncertain {
 
     /// Thick lens focal length with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func thickLensFocalLengthUncertain(curvature1: Measured, curvature2: Measured, thickness: Measured, lensIndex: Measured, mediumIndex: Measured) throws -> MeasuredOut {
+    public static func thickLensFocalLengthU(curvature1: Measured, curvature2: Measured, thickness: Measured, lensIndex: Measured, mediumIndex: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_thick_lens_focal_length_u(curvature1.cValue, curvature2.cValue, thickness.cValue, lensIndex.cValue, mediumIndex.cValue, &oOut, &detail)
@@ -687,7 +687,7 @@ public enum ParaxialUncertain {
 
     /// Thin lens image with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func thinLensImageUncertain(focalLength: Measured, objectDistance: Measured) throws -> MeasuredOutImage {
+    public static func thinLensImageU(focalLength: Measured, objectDistance: Measured) throws -> MeasuredOutImage {
         var oOut = rm_paraxial_measured_out_image()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_thin_lens_image_u(focalLength.cValue, objectDistance.cValue, &oOut, &detail)
@@ -711,7 +711,7 @@ public enum ParaxialUncertain {
 
     /// Abbe number with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func abbeNumberUncertain(indexD: Measured, indexF: Measured, indexC: Measured) throws -> MeasuredOut {
+    public static func abbeNumberU(indexD: Measured, indexF: Measured, indexC: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_abbe_number_u(indexD.cValue, indexF.cValue, indexC.cValue, &oOut, &detail)
@@ -735,7 +735,7 @@ public enum ParaxialUncertain {
 
     /// Partial dispersion with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func partialDispersionUncertain(indexShort: Measured, indexLong: Measured, indexF: Measured, indexC: Measured) throws -> MeasuredOut {
+    public static func partialDispersionU(indexShort: Measured, indexLong: Measured, indexF: Measured, indexC: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_partial_dispersion_u(indexShort.cValue, indexLong.cValue, indexF.cValue, indexC.cValue, &oOut, &detail)
@@ -759,7 +759,7 @@ public enum ParaxialUncertain {
 
     /// Axial colour with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func axialColourUncertain(focalLength: Measured, abbe: Measured) throws -> MeasuredOut {
+    public static func axialColourU(focalLength: Measured, abbe: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_axial_colour_u(focalLength.cValue, abbe.cValue, &oOut, &detail)
@@ -783,7 +783,7 @@ public enum ParaxialUncertain {
 
     /// Achromat powers with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func achromatPowersUncertain(power: Measured, abbe1: Measured, abbe2: Measured) throws -> (power1: MeasuredOut, power2: MeasuredOut) {
+    public static func achromatPowersU(power: Measured, abbe1: Measured, abbe2: Measured) throws -> (power1: MeasuredOut, power2: MeasuredOut) {
         var oOutPower1 = rm_measured_out()
         var oOutPower2 = rm_measured_out()
         var detail = rm_paraxial_error_detail()
@@ -809,7 +809,7 @@ public enum ParaxialUncertain {
 
     /// Secondary spectrum with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func secondarySpectrumUncertain(focalLength: Measured, partial1: Measured, abbe1: Measured, partial2: Measured, abbe2: Measured) throws -> MeasuredOut {
+    public static func secondarySpectrumU(focalLength: Measured, partial1: Measured, abbe1: Measured, partial2: Measured, abbe2: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_secondary_spectrum_u(focalLength.cValue, partial1.cValue, abbe1.cValue, partial2.cValue, abbe2.cValue, &oOut, &detail)
@@ -833,7 +833,7 @@ public enum ParaxialUncertain {
 
     /// Surface Seidel sums with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func surfaceSeidelUncertain(curvature: Measured, indexBefore: Measured, indexAfter: Measured, marginal: MeasuredRay, chief: MeasuredRay) throws -> MeasuredOutSeidelSums {
+    public static func surfaceSeidelU(curvature: Measured, indexBefore: Measured, indexAfter: Measured, marginal: MeasuredRay, chief: MeasuredRay) throws -> MeasuredOutSeidelSums {
         var marginalC = marginal.cValue
         var chiefC = chief.cValue
         var oOut = rm_paraxial_measured_out_seidel_sums()
@@ -859,7 +859,7 @@ public enum ParaxialUncertain {
 
     /// Stop-shifted Seidel sums with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func stopShiftSeidelUncertain(sums: MeasuredSeidelSums, e: Measured) throws -> MeasuredOutSeidelSums {
+    public static func stopShiftSeidelU(sums: MeasuredSeidelSums, e: Measured) throws -> MeasuredOutSeidelSums {
         var sumsC = sums.cValue
         var oOut = rm_paraxial_measured_out_seidel_sums()
         var detail = rm_paraxial_error_detail()
@@ -884,7 +884,7 @@ public enum ParaxialUncertain {
 
     /// Thin lens Seidel sums with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func thinLensSeidelUncertain(power: Measured, lensIndex: Measured, shape: Measured, position: Measured, height: Measured, lagrange: Measured) throws -> MeasuredOutSeidelSums {
+    public static func thinLensSeidelU(power: Measured, lensIndex: Measured, shape: Measured, position: Measured, height: Measured, lagrange: Measured) throws -> MeasuredOutSeidelSums {
         var oOut = rm_paraxial_measured_out_seidel_sums()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_thin_lens_seidel_u(power.cValue, lensIndex.cValue, shape.cValue, position.cValue, height.cValue, lagrange.cValue, &oOut, &detail)
@@ -908,7 +908,7 @@ public enum ParaxialUncertain {
 
     /// Best-form shape with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func bestFormShapeUncertain(lensIndex: Measured, position: Measured) throws -> MeasuredOut {
+    public static func bestFormShapeU(lensIndex: Measured, position: Measured) throws -> MeasuredOut {
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_best_form_shape_u(lensIndex.cValue, position.cValue, &oOut, &detail)
@@ -932,7 +932,7 @@ public enum ParaxialUncertain {
 
     /// Compose matrices with measured elements.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func composeUncertain(second: MeasuredRayMatrix, first: MeasuredRayMatrix) throws -> MeasuredOutRayMatrix {
+    public static func composeU(second: MeasuredRayMatrix, first: MeasuredRayMatrix) throws -> MeasuredOutRayMatrix {
         var secondC = second.cValue
         var firstC = first.cValue
         var oOut = rm_paraxial_measured_out_ray_matrix()
@@ -958,7 +958,7 @@ public enum ParaxialUncertain {
 
     /// Trace a ray with measured matrix and ray.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func traceRayUncertain(m: MeasuredRayMatrix, ray: MeasuredRay) throws -> MeasuredOutRay {
+    public static func traceRayU(m: MeasuredRayMatrix, ray: MeasuredRay) throws -> MeasuredOutRay {
         var mC = m.cValue
         var rayC = ray.cValue
         var oOut = rm_paraxial_measured_out_ray()
@@ -984,7 +984,7 @@ public enum ParaxialUncertain {
 
     /// Determinant of a ray matrix with measured elements.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func determinantUncertain(m: MeasuredRayMatrix) throws -> MeasuredOut {
+    public static func determinantU(m: MeasuredRayMatrix) throws -> MeasuredOut {
         var mC = m.cValue
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
@@ -1009,7 +1009,7 @@ public enum ParaxialUncertain {
 
     /// Matrix power with measured elements; the power is exact.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func matrixPowerUncertain(m: MeasuredRayMatrix, n: UInt32) throws -> MeasuredOutRayMatrix {
+    public static func matrixPowerU(m: MeasuredRayMatrix, n: UInt32) throws -> MeasuredOutRayMatrix {
         var mC = m.cValue
         var oOut = rm_paraxial_measured_out_ray_matrix()
         var detail = rm_paraxial_error_detail()
@@ -1034,7 +1034,7 @@ public enum ParaxialUncertain {
 
     /// Transform q with measured matrix and q.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func transformQUncertain(m: MeasuredRayMatrix, q: MeasuredComplex) throws -> MeasuredOutComplex {
+    public static func transformQU(m: MeasuredRayMatrix, q: MeasuredComplex) throws -> MeasuredOutComplex {
         var mC = m.cValue
         var qC = q.cValue
         var oOut = rm_paraxial_measured_out_complex()
@@ -1060,7 +1060,7 @@ public enum ParaxialUncertain {
 
     /// Mode overlap with measured q parameters.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func modeOverlapUncertain(q1: MeasuredComplex, q2: MeasuredComplex) throws -> MeasuredOut {
+    public static func modeOverlapU(q1: MeasuredComplex, q2: MeasuredComplex) throws -> MeasuredOut {
         var q1C = q1.cValue
         var q2C = q2.cValue
         var oOut = rm_measured_out()
@@ -1086,7 +1086,7 @@ public enum ParaxialUncertain {
 
     /// Round-trip q with measured matrix.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func roundTripQUncertain(m: MeasuredRayMatrix) throws -> MeasuredOutComplex {
+    public static func roundTripQU(m: MeasuredRayMatrix) throws -> MeasuredOutComplex {
         var mC = m.cValue
         var oOut = rm_paraxial_measured_out_complex()
         var detail = rm_paraxial_error_detail()
@@ -1111,7 +1111,7 @@ public enum ParaxialUncertain {
 
     /// Round-trip Gouy phase with measured matrix.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func roundTripGouyUncertain(m: MeasuredRayMatrix) throws -> MeasuredOut {
+    public static func roundTripGouyU(m: MeasuredRayMatrix) throws -> MeasuredOut {
         var mC = m.cValue
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
@@ -1136,7 +1136,7 @@ public enum ParaxialUncertain {
 
     /// Round-trip stability with measured matrix.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func roundTripStabilityUncertain(m: MeasuredRayMatrix) throws -> MeasuredOut {
+    public static func roundTripStabilityU(m: MeasuredRayMatrix) throws -> MeasuredOut {
         var mC = m.cValue
         var oOut = rm_measured_out()
         var detail = rm_paraxial_error_detail()
@@ -1161,7 +1161,7 @@ public enum ParaxialUncertain {
 
     /// Free propagation matrix with measured distance.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func propagationUncertain(distance: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
+    public static func propagationU(distance: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
         var oOut = rm_paraxial_measured_out_ray_matrix_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_propagation_f32_u(distance.cValue, &oOut, &detail)
@@ -1185,7 +1185,7 @@ public enum ParaxialUncertain {
 
     /// Thin lens matrix with measured focal length.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func thinLensUncertain(focalLength: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
+    public static func thinLensU(focalLength: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
         var oOut = rm_paraxial_measured_out_ray_matrix_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_thin_lens_f32_u(focalLength.cValue, &oOut, &detail)
@@ -1209,7 +1209,7 @@ public enum ParaxialUncertain {
 
     /// Curved mirror matrix with measured curvature.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func curvedMirrorUncertain(curvature: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
+    public static func curvedMirrorU(curvature: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
         var oOut = rm_paraxial_measured_out_ray_matrix_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_curved_mirror_f32_u(curvature.cValue, &oOut, &detail)
@@ -1233,7 +1233,7 @@ public enum ParaxialUncertain {
 
     /// Refracting interface matrix with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func curvedInterfaceUncertain(curvature: MeasuredF32, indexBefore: MeasuredF32, indexAfter: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
+    public static func curvedInterfaceU(curvature: MeasuredF32, indexBefore: MeasuredF32, indexAfter: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
         var oOut = rm_paraxial_measured_out_ray_matrix_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_curved_interface_f32_u(curvature.cValue, indexBefore.cValue, indexAfter.cValue, &oOut, &detail)
@@ -1257,7 +1257,7 @@ public enum ParaxialUncertain {
 
     /// Graded-index medium matrix with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func grinMediumUncertain(length: MeasuredF32, gradient: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
+    public static func grinMediumU(length: MeasuredF32, gradient: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
         var oOut = rm_paraxial_measured_out_ray_matrix_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_grin_medium_f32_u(length.cValue, gradient.cValue, &oOut, &detail)
@@ -1281,7 +1281,7 @@ public enum ParaxialUncertain {
 
     /// Real ray after a straight path, measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func realTransferUncertain(distance: MeasuredF32, ray: MeasuredRayF32) throws -> MeasuredOutRayF32 {
+    public static func realTransferU(distance: MeasuredF32, ray: MeasuredRayF32) throws -> MeasuredOutRayF32 {
         var rayC = ray.cValue
         var oOut = rm_paraxial_measured_out_ray_f32()
         var detail = rm_paraxial_error_detail()
@@ -1306,7 +1306,7 @@ public enum ParaxialUncertain {
 
     /// Refracted real ray, measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func realRefractUncertain(curvature: MeasuredF32, indexBefore: MeasuredF32, indexAfter: MeasuredF32, ray: MeasuredRayF32) throws -> MeasuredOutRayF32 {
+    public static func realRefractU(curvature: MeasuredF32, indexBefore: MeasuredF32, indexAfter: MeasuredF32, ray: MeasuredRayF32) throws -> MeasuredOutRayF32 {
         var rayC = ray.cValue
         var oOut = rm_paraxial_measured_out_ray_f32()
         var detail = rm_paraxial_error_detail()
@@ -1331,7 +1331,7 @@ public enum ParaxialUncertain {
 
     /// Rayleigh range with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func rayleighRangeUncertain(waistRadius: MeasuredF32, wavelength: MeasuredF32, index: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func rayleighRangeU(waistRadius: MeasuredF32, wavelength: MeasuredF32, index: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_rayleigh_range_f32_u(waistRadius.cValue, wavelength.cValue, index.cValue, &oOut, &detail)
@@ -1355,7 +1355,7 @@ public enum ParaxialUncertain {
 
     /// Beam radius with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func beamRadiusUncertain(waistRadius: MeasuredF32, rayleighRange: MeasuredF32, z: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func beamRadiusU(waistRadius: MeasuredF32, rayleighRange: MeasuredF32, z: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_beam_radius_f32_u(waistRadius.cValue, rayleighRange.cValue, z.cValue, &oOut, &detail)
@@ -1379,7 +1379,7 @@ public enum ParaxialUncertain {
 
     /// Wavefront curvature with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func wavefrontCurvatureUncertain(rayleighRange: MeasuredF32, z: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func wavefrontCurvatureU(rayleighRange: MeasuredF32, z: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_wavefront_curvature_f32_u(rayleighRange.cValue, z.cValue, &oOut, &detail)
@@ -1403,7 +1403,7 @@ public enum ParaxialUncertain {
 
     /// Gouy phase with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func gouyPhaseUncertain(rayleighRange: MeasuredF32, z: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func gouyPhaseU(rayleighRange: MeasuredF32, z: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_gouy_phase_f32_u(rayleighRange.cValue, z.cValue, &oOut, &detail)
@@ -1427,7 +1427,7 @@ public enum ParaxialUncertain {
 
     /// Divergence half-angle with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func divergenceHalfAngleUncertain(waistRadius: MeasuredF32, wavelength: MeasuredF32, index: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func divergenceHalfAngleU(waistRadius: MeasuredF32, wavelength: MeasuredF32, index: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_divergence_half_angle_f32_u(waistRadius.cValue, wavelength.cValue, index.cValue, &oOut, &detail)
@@ -1451,7 +1451,7 @@ public enum ParaxialUncertain {
 
     /// Waist from beam radius and curvature, measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func waistFromBeamUncertain(beamRadius: MeasuredF32, curvature: MeasuredF32, wavelength: MeasuredF32, index: MeasuredF32) throws -> MeasuredOutWaistF32 {
+    public static func waistFromBeamU(beamRadius: MeasuredF32, curvature: MeasuredF32, wavelength: MeasuredF32, index: MeasuredF32) throws -> MeasuredOutWaistF32 {
         var oOut = rm_paraxial_measured_out_waist_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_waist_from_beam_f32_u(beamRadius.cValue, curvature.cValue, wavelength.cValue, index.cValue, &oOut, &detail)
@@ -1475,7 +1475,7 @@ public enum ParaxialUncertain {
 
     /// M-squared Rayleigh range with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func rayleighRangeM2Uncertain(waistRadius: MeasuredF32, wavelength: MeasuredF32, index: MeasuredF32, m2: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func rayleighRangeM2U(waistRadius: MeasuredF32, wavelength: MeasuredF32, index: MeasuredF32, m2: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_rayleigh_range_m2_f32_u(waistRadius.cValue, wavelength.cValue, index.cValue, m2.cValue, &oOut, &detail)
@@ -1499,7 +1499,7 @@ public enum ParaxialUncertain {
 
     /// M-squared divergence half-angle with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func divergenceHalfAngleM2Uncertain(waistRadius: MeasuredF32, wavelength: MeasuredF32, index: MeasuredF32, m2: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func divergenceHalfAngleM2U(waistRadius: MeasuredF32, wavelength: MeasuredF32, index: MeasuredF32, m2: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_divergence_half_angle_m2_f32_u(waistRadius.cValue, wavelength.cValue, index.cValue, m2.cValue, &oOut, &detail)
@@ -1523,7 +1523,7 @@ public enum ParaxialUncertain {
 
     /// Hermite-Gauss Gouy phase with measured inputs; orders are exact.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func gouyPhaseHermiteGaussUncertain(rayleighRange: MeasuredF32, z: MeasuredF32, m: UInt32, n: UInt32) throws -> MeasuredOutF32 {
+    public static func gouyPhaseHermiteGaussU(rayleighRange: MeasuredF32, z: MeasuredF32, m: UInt32, n: UInt32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_gouy_phase_hermite_gauss_f32_u(rayleighRange.cValue, z.cValue, m, n, &oOut, &detail)
@@ -1547,7 +1547,7 @@ public enum ParaxialUncertain {
 
     /// Laguerre-Gauss Gouy phase with measured inputs; orders are exact.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func gouyPhaseLaguerreGaussUncertain(rayleighRange: MeasuredF32, z: MeasuredF32, p: UInt32, l: Int32) throws -> MeasuredOutF32 {
+    public static func gouyPhaseLaguerreGaussU(rayleighRange: MeasuredF32, z: MeasuredF32, p: UInt32, l: Int32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_gouy_phase_laguerre_gauss_f32_u(rayleighRange.cValue, z.cValue, p, l, &oOut, &detail)
@@ -1571,7 +1571,7 @@ public enum ParaxialUncertain {
 
     /// Output waist with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func waistAfterSystemUncertain(m: MeasuredRayMatrixF32, waist: MeasuredWaistF32, wavelength: MeasuredF32, indexIn: MeasuredF32, indexOut: MeasuredF32) throws -> MeasuredOutWaistF32 {
+    public static func waistAfterSystemU(m: MeasuredRayMatrixF32, waist: MeasuredWaistF32, wavelength: MeasuredF32, indexIn: MeasuredF32, indexOut: MeasuredF32) throws -> MeasuredOutWaistF32 {
         var mC = m.cValue
         var waistC = waist.cValue
         var oOut = rm_paraxial_measured_out_waist_f32()
@@ -1597,7 +1597,7 @@ public enum ParaxialUncertain {
 
     /// Mode matching distances with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func modeMatchingDistancesUncertain(waistIn: MeasuredF32, waistOut: MeasuredF32, focalLength: MeasuredF32, wavelength: MeasuredF32, index: MeasuredF32) throws -> (distanceIn: MeasuredOutF32, distanceOut: MeasuredOutF32) {
+    public static func modeMatchingDistancesU(waistIn: MeasuredF32, waistOut: MeasuredF32, focalLength: MeasuredF32, wavelength: MeasuredF32, index: MeasuredF32) throws -> (distanceIn: MeasuredOutF32, distanceOut: MeasuredOutF32) {
         var oOutDistanceIn = rm_measured_out_f32()
         var oOutDistanceOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
@@ -1623,7 +1623,7 @@ public enum ParaxialUncertain {
 
     /// System image with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func systemImageUncertain(m: MeasuredRayMatrixF32, objectDistance: MeasuredF32) throws -> MeasuredOutImageF32 {
+    public static func systemImageU(m: MeasuredRayMatrixF32, objectDistance: MeasuredF32) throws -> MeasuredOutImageF32 {
         var mC = m.cValue
         var oOut = rm_paraxial_measured_out_image_f32()
         var detail = rm_paraxial_error_detail()
@@ -1648,7 +1648,7 @@ public enum ParaxialUncertain {
 
     /// Cardinal points with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func cardinalPointsUncertain(m: MeasuredRayMatrixF32, indexIn: MeasuredF32, indexOut: MeasuredF32) throws -> MeasuredOutCardinalPointsF32 {
+    public static func cardinalPointsU(m: MeasuredRayMatrixF32, indexIn: MeasuredF32, indexOut: MeasuredF32) throws -> MeasuredOutCardinalPointsF32 {
         var mC = m.cValue
         var oOut = rm_paraxial_measured_out_cardinal_points_f32()
         var detail = rm_paraxial_error_detail()
@@ -1673,7 +1673,7 @@ public enum ParaxialUncertain {
 
     /// Matrix from cardinal points with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func matrixFromCardinalUncertain(power: MeasuredF32, frontPrincipalPoint: MeasuredF32, backPrincipalPoint: MeasuredF32, indexIn: MeasuredF32, indexOut: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
+    public static func matrixFromCardinalU(power: MeasuredF32, frontPrincipalPoint: MeasuredF32, backPrincipalPoint: MeasuredF32, indexIn: MeasuredF32, indexOut: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
         var oOut = rm_paraxial_measured_out_ray_matrix_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_matrix_from_cardinal_f32_u(power.cValue, frontPrincipalPoint.cValue, backPrincipalPoint.cValue, indexIn.cValue, indexOut.cValue, &oOut, &detail)
@@ -1697,7 +1697,7 @@ public enum ParaxialUncertain {
 
     /// Cavity g parameter with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func gParameterUncertain(length: MeasuredF32, curvature: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func gParameterU(length: MeasuredF32, curvature: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_g_parameter_f32_u(length.cValue, curvature.cValue, &oOut, &detail)
@@ -1721,7 +1721,7 @@ public enum ParaxialUncertain {
 
     /// One-pass cavity Gouy phase with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func gouyPhaseOnePassUncertain(length: MeasuredF32, curvature1: MeasuredF32, curvature2: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func gouyPhaseOnePassU(length: MeasuredF32, curvature1: MeasuredF32, curvature2: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_gouy_phase_one_pass_f32_u(length.cValue, curvature1.cValue, curvature2.cValue, &oOut, &detail)
@@ -1745,7 +1745,7 @@ public enum ParaxialUncertain {
 
     /// Cavity waist with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func cavityWaistUncertain(length: MeasuredF32, curvature1: MeasuredF32, curvature2: MeasuredF32, wavelength: MeasuredF32) throws -> MeasuredOutWaistF32 {
+    public static func cavityWaistU(length: MeasuredF32, curvature1: MeasuredF32, curvature2: MeasuredF32, wavelength: MeasuredF32) throws -> MeasuredOutWaistF32 {
         var oOut = rm_paraxial_measured_out_waist_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_cavity_waist_f32_u(length.cValue, curvature1.cValue, curvature2.cValue, wavelength.cValue, &oOut, &detail)
@@ -1769,7 +1769,7 @@ public enum ParaxialUncertain {
 
     /// Mirror spot radii with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func mirrorSpotRadiiUncertain(length: MeasuredF32, curvature1: MeasuredF32, curvature2: MeasuredF32, wavelength: MeasuredF32) throws -> (mirror1: MeasuredOutF32, mirror2: MeasuredOutF32) {
+    public static func mirrorSpotRadiiU(length: MeasuredF32, curvature1: MeasuredF32, curvature2: MeasuredF32, wavelength: MeasuredF32) throws -> (mirror1: MeasuredOutF32, mirror2: MeasuredOutF32) {
         var oOutMirror1 = rm_measured_out_f32()
         var oOutMirror2 = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
@@ -1795,7 +1795,7 @@ public enum ParaxialUncertain {
 
     /// Thick lens matrix with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func thickLensMatrixUncertain(curvature1: MeasuredF32, curvature2: MeasuredF32, thickness: MeasuredF32, lensIndex: MeasuredF32, mediumIndex: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
+    public static func thickLensMatrixU(curvature1: MeasuredF32, curvature2: MeasuredF32, thickness: MeasuredF32, lensIndex: MeasuredF32, mediumIndex: MeasuredF32) throws -> MeasuredOutRayMatrixF32 {
         var oOut = rm_paraxial_measured_out_ray_matrix_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_thick_lens_matrix_f32_u(curvature1.cValue, curvature2.cValue, thickness.cValue, lensIndex.cValue, mediumIndex.cValue, &oOut, &detail)
@@ -1819,7 +1819,7 @@ public enum ParaxialUncertain {
 
     /// Thick lens focal length with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func thickLensFocalLengthUncertain(curvature1: MeasuredF32, curvature2: MeasuredF32, thickness: MeasuredF32, lensIndex: MeasuredF32, mediumIndex: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func thickLensFocalLengthU(curvature1: MeasuredF32, curvature2: MeasuredF32, thickness: MeasuredF32, lensIndex: MeasuredF32, mediumIndex: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_thick_lens_focal_length_f32_u(curvature1.cValue, curvature2.cValue, thickness.cValue, lensIndex.cValue, mediumIndex.cValue, &oOut, &detail)
@@ -1843,7 +1843,7 @@ public enum ParaxialUncertain {
 
     /// Thin lens image with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func thinLensImageUncertain(focalLength: MeasuredF32, objectDistance: MeasuredF32) throws -> MeasuredOutImageF32 {
+    public static func thinLensImageU(focalLength: MeasuredF32, objectDistance: MeasuredF32) throws -> MeasuredOutImageF32 {
         var oOut = rm_paraxial_measured_out_image_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_thin_lens_image_f32_u(focalLength.cValue, objectDistance.cValue, &oOut, &detail)
@@ -1867,7 +1867,7 @@ public enum ParaxialUncertain {
 
     /// Abbe number with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func abbeNumberUncertain(indexD: MeasuredF32, indexF: MeasuredF32, indexC: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func abbeNumberU(indexD: MeasuredF32, indexF: MeasuredF32, indexC: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_abbe_number_f32_u(indexD.cValue, indexF.cValue, indexC.cValue, &oOut, &detail)
@@ -1891,7 +1891,7 @@ public enum ParaxialUncertain {
 
     /// Partial dispersion with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func partialDispersionUncertain(indexShort: MeasuredF32, indexLong: MeasuredF32, indexF: MeasuredF32, indexC: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func partialDispersionU(indexShort: MeasuredF32, indexLong: MeasuredF32, indexF: MeasuredF32, indexC: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_partial_dispersion_f32_u(indexShort.cValue, indexLong.cValue, indexF.cValue, indexC.cValue, &oOut, &detail)
@@ -1915,7 +1915,7 @@ public enum ParaxialUncertain {
 
     /// Axial colour with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func axialColourUncertain(focalLength: MeasuredF32, abbe: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func axialColourU(focalLength: MeasuredF32, abbe: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_axial_colour_f32_u(focalLength.cValue, abbe.cValue, &oOut, &detail)
@@ -1939,7 +1939,7 @@ public enum ParaxialUncertain {
 
     /// Achromat powers with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func achromatPowersUncertain(power: MeasuredF32, abbe1: MeasuredF32, abbe2: MeasuredF32) throws -> (power1: MeasuredOutF32, power2: MeasuredOutF32) {
+    public static func achromatPowersU(power: MeasuredF32, abbe1: MeasuredF32, abbe2: MeasuredF32) throws -> (power1: MeasuredOutF32, power2: MeasuredOutF32) {
         var oOutPower1 = rm_measured_out_f32()
         var oOutPower2 = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
@@ -1965,7 +1965,7 @@ public enum ParaxialUncertain {
 
     /// Secondary spectrum with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func secondarySpectrumUncertain(focalLength: MeasuredF32, partial1: MeasuredF32, abbe1: MeasuredF32, partial2: MeasuredF32, abbe2: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func secondarySpectrumU(focalLength: MeasuredF32, partial1: MeasuredF32, abbe1: MeasuredF32, partial2: MeasuredF32, abbe2: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_secondary_spectrum_f32_u(focalLength.cValue, partial1.cValue, abbe1.cValue, partial2.cValue, abbe2.cValue, &oOut, &detail)
@@ -1989,7 +1989,7 @@ public enum ParaxialUncertain {
 
     /// Surface Seidel sums with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func surfaceSeidelUncertain(curvature: MeasuredF32, indexBefore: MeasuredF32, indexAfter: MeasuredF32, marginal: MeasuredRayF32, chief: MeasuredRayF32) throws -> MeasuredOutSeidelSumsF32 {
+    public static func surfaceSeidelU(curvature: MeasuredF32, indexBefore: MeasuredF32, indexAfter: MeasuredF32, marginal: MeasuredRayF32, chief: MeasuredRayF32) throws -> MeasuredOutSeidelSumsF32 {
         var marginalC = marginal.cValue
         var chiefC = chief.cValue
         var oOut = rm_paraxial_measured_out_seidel_sums_f32()
@@ -2015,7 +2015,7 @@ public enum ParaxialUncertain {
 
     /// Stop-shifted Seidel sums with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func stopShiftSeidelUncertain(sums: MeasuredSeidelSumsF32, e: MeasuredF32) throws -> MeasuredOutSeidelSumsF32 {
+    public static func stopShiftSeidelU(sums: MeasuredSeidelSumsF32, e: MeasuredF32) throws -> MeasuredOutSeidelSumsF32 {
         var sumsC = sums.cValue
         var oOut = rm_paraxial_measured_out_seidel_sums_f32()
         var detail = rm_paraxial_error_detail()
@@ -2040,7 +2040,7 @@ public enum ParaxialUncertain {
 
     /// Thin lens Seidel sums with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func thinLensSeidelUncertain(power: MeasuredF32, lensIndex: MeasuredF32, shape: MeasuredF32, position: MeasuredF32, height: MeasuredF32, lagrange: MeasuredF32) throws -> MeasuredOutSeidelSumsF32 {
+    public static func thinLensSeidelU(power: MeasuredF32, lensIndex: MeasuredF32, shape: MeasuredF32, position: MeasuredF32, height: MeasuredF32, lagrange: MeasuredF32) throws -> MeasuredOutSeidelSumsF32 {
         var oOut = rm_paraxial_measured_out_seidel_sums_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_thin_lens_seidel_f32_u(power.cValue, lensIndex.cValue, shape.cValue, position.cValue, height.cValue, lagrange.cValue, &oOut, &detail)
@@ -2064,7 +2064,7 @@ public enum ParaxialUncertain {
 
     /// Best-form shape with measured inputs.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func bestFormShapeUncertain(lensIndex: MeasuredF32, position: MeasuredF32) throws -> MeasuredOutF32 {
+    public static func bestFormShapeU(lensIndex: MeasuredF32, position: MeasuredF32) throws -> MeasuredOutF32 {
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
         let code: Int32 = rm_paraxial_best_form_shape_f32_u(lensIndex.cValue, position.cValue, &oOut, &detail)
@@ -2088,7 +2088,7 @@ public enum ParaxialUncertain {
 
     /// Compose matrices with measured elements.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func composeUncertain(second: MeasuredRayMatrixF32, first: MeasuredRayMatrixF32) throws -> MeasuredOutRayMatrixF32 {
+    public static func composeU(second: MeasuredRayMatrixF32, first: MeasuredRayMatrixF32) throws -> MeasuredOutRayMatrixF32 {
         var secondC = second.cValue
         var firstC = first.cValue
         var oOut = rm_paraxial_measured_out_ray_matrix_f32()
@@ -2114,7 +2114,7 @@ public enum ParaxialUncertain {
 
     /// Trace a ray with measured matrix and ray.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func traceRayUncertain(m: MeasuredRayMatrixF32, ray: MeasuredRayF32) throws -> MeasuredOutRayF32 {
+    public static func traceRayU(m: MeasuredRayMatrixF32, ray: MeasuredRayF32) throws -> MeasuredOutRayF32 {
         var mC = m.cValue
         var rayC = ray.cValue
         var oOut = rm_paraxial_measured_out_ray_f32()
@@ -2140,7 +2140,7 @@ public enum ParaxialUncertain {
 
     /// Determinant of a ray matrix with measured elements.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func determinantUncertain(m: MeasuredRayMatrixF32) throws -> MeasuredOutF32 {
+    public static func determinantU(m: MeasuredRayMatrixF32) throws -> MeasuredOutF32 {
         var mC = m.cValue
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
@@ -2165,7 +2165,7 @@ public enum ParaxialUncertain {
 
     /// Matrix power with measured elements; the power is exact.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func matrixPowerUncertain(m: MeasuredRayMatrixF32, n: UInt32) throws -> MeasuredOutRayMatrixF32 {
+    public static func matrixPowerU(m: MeasuredRayMatrixF32, n: UInt32) throws -> MeasuredOutRayMatrixF32 {
         var mC = m.cValue
         var oOut = rm_paraxial_measured_out_ray_matrix_f32()
         var detail = rm_paraxial_error_detail()
@@ -2190,7 +2190,7 @@ public enum ParaxialUncertain {
 
     /// Transform q with measured matrix and q.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func transformQUncertain(m: MeasuredRayMatrixF32, q: MeasuredComplexF32) throws -> MeasuredOutComplexF32 {
+    public static func transformQU(m: MeasuredRayMatrixF32, q: MeasuredComplexF32) throws -> MeasuredOutComplexF32 {
         var mC = m.cValue
         var qC = q.cValue
         var oOut = rm_paraxial_measured_out_complex_f32()
@@ -2216,7 +2216,7 @@ public enum ParaxialUncertain {
 
     /// Mode overlap with measured q parameters.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func modeOverlapUncertain(q1: MeasuredComplexF32, q2: MeasuredComplexF32) throws -> MeasuredOutF32 {
+    public static func modeOverlapU(q1: MeasuredComplexF32, q2: MeasuredComplexF32) throws -> MeasuredOutF32 {
         var q1C = q1.cValue
         var q2C = q2.cValue
         var oOut = rm_measured_out_f32()
@@ -2242,7 +2242,7 @@ public enum ParaxialUncertain {
 
     /// Round-trip q with measured matrix.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func roundTripQUncertain(m: MeasuredRayMatrixF32) throws -> MeasuredOutComplexF32 {
+    public static func roundTripQU(m: MeasuredRayMatrixF32) throws -> MeasuredOutComplexF32 {
         var mC = m.cValue
         var oOut = rm_paraxial_measured_out_complex_f32()
         var detail = rm_paraxial_error_detail()
@@ -2267,7 +2267,7 @@ public enum ParaxialUncertain {
 
     /// Round-trip Gouy phase with measured matrix.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func roundTripGouyUncertain(m: MeasuredRayMatrixF32) throws -> MeasuredOutF32 {
+    public static func roundTripGouyU(m: MeasuredRayMatrixF32) throws -> MeasuredOutF32 {
         var mC = m.cValue
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()
@@ -2292,7 +2292,7 @@ public enum ParaxialUncertain {
 
     /// Round-trip stability with measured matrix.
     /// Throws `ParaxialError` when the library rejects an input or has no value.
-    public static func roundTripStabilityUncertain(m: MeasuredRayMatrixF32) throws -> MeasuredOutF32 {
+    public static func roundTripStabilityU(m: MeasuredRayMatrixF32) throws -> MeasuredOutF32 {
         var mC = m.cValue
         var oOut = rm_measured_out_f32()
         var detail = rm_paraxial_error_detail()

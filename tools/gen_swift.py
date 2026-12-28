@@ -173,8 +173,6 @@ def group_key(short: str) -> str:
 
 def call_name(base: str) -> str:
     """Give the Swift name of a function from its name without the float mark."""
-    if base.endswith("_u"):
-        return camel(base.removesuffix("_u")) + "Uncertain"
     return camel(base)
 
 
@@ -660,7 +658,7 @@ def page(model: Model) -> str:
     body = "\n".join(f"### `{call_name(n)}`\n\n{b['plain']}\n" for n, b in docs.items() if n in keys)
     missing = [n for n in docs if n not in keys]
     text = replace_between(README.read_text(encoding="utf-8"), TABLE, table(shorts, docs))
-    tail = "Not in this language: " + ", ".join(missing)
+    tail = ("Not in this language: " + ", ".join(missing)) if missing else ""
     return replace_between(text, SECTIONS, body + "\n" + tail)
 
 

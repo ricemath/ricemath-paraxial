@@ -5,3 +5,4 @@ turn ~10: design = header-driven gen_swift.py (wrappers, replay table, tsv, page
 turn~17: gen_swift.py written; next Package.swift, modulemap, build
 turn~22: library compiles; next: tests, example, gate.sh, README
 - 2026-12-28T02:07:56Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: docs/worker-notes/demand-14ac9b347c9b47988aedb6d8bce2e4cb.md, swift/Package.swift, swift/Sources/CRiceMathParaxial/module.modulemap, swift/Sources/RiceMathParaxial/Paraxial.swift, swift/Sources/RiceMathParaxial/ParaxialUncertain.swift, swift/Sources/RiceMathParaxial/Support.swift, swift/Sources/RiceMathParaxial/Types.swift, swift/Sources/RiceMathParaxialExample/main.swift, swift/not-in-this-package.tsv, swift/tests/RiceMathParaxialTests/ReplayTable.swift, tools/gen_swift.py.
+turn~30: tests+README+gate.sh written; running gate next
