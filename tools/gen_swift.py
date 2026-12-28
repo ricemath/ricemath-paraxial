@@ -11,6 +11,17 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from gen_php import (
+    camel,
+    first_sentence,
+    input_cell,
+    pascal,
+    php_words,
+    replace_between,
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 INC = ROOT / "capi/include"
 HEADERS = (INC / "ricemath_paraxial.h", INC / "ricemath_paraxial_uncertain.h")
@@ -50,7 +61,6 @@ class Param:
     ctype: str
     name: str
     ptr: bool
-    const: bool
 
 
 @dataclass
@@ -92,17 +102,6 @@ class Plan:
     grad: tuple[int, int] | None = None
 
 
-def camel(snake: str) -> str:
-    """Give the lower camel case form of a snake case name."""
-    parts = snake.split("_")
-    return parts[0] + "".join(p[:1].upper() + p[1:] for p in parts[1:])
-
-
-def pascal(snake: str) -> str:
-    """Give the upper camel case form of a snake case name."""
-    return "".join(p[:1].upper() + p[1:] for p in snake.split("_"))
-
-
 def struct_name(ctype: str) -> str:
     """Give the Swift name of a C struct type."""
     f32 = ctype.endswith("_f32")
@@ -126,8 +125,7 @@ def parse_params(text: str) -> list[Param]:
         if match is None:
             message = "unknown parameter " + raw
             raise SystemExit(message)
-        found.append(Param(match.group(2), match.group(4), match.group(3) is not None,
-                           match.group(1) is not None))
+        found.append(Param(match.group(2), match.group(4), match.group(3) is not None))
     return found
 
 
@@ -599,27 +597,9 @@ def blocks() -> dict[str, dict[str, str]]:
     return found
 
 
-def swift_words(text: str) -> str:
-    """Rewrite the names of inputs in the Swift form."""
-    return re.sub(r"`([a-z]\w*_\w+)`", lambda m: "`" + camel(m.group(1)) + "`", text)
-
-
-def first_sentence(text: str) -> str:
-    """Give the text up to the first full stop that ends a sentence."""
-    match = re.search(r"\.(?= |$)", text)
-    return text[: match.start()] if match else text
-
-
 def cell(text: str) -> str:
     """Give the text as a safe table cell."""
-    return swift_words(text).replace("|", "/").strip()
-
-
-def input_cell(line: str) -> str:
-    """Give the inputs of a function as a table cell."""
-    body = line.removeprefix("**Inputs:**").strip()
-    segments = re.split(r"(?<=\.) (?=`)", body)
-    return "; ".join(cell(first_sentence(s)) for s in segments)
+    return php_words(text).replace("|", "/").strip()
 
 
 def table(shorts: list[str], docs: dict[str, dict[str, str]]) -> str:
@@ -637,16 +617,6 @@ def table(shorts: list[str], docs: dict[str, dict[str, str]]) -> str:
             res = cell(first_sentence(block["result"].removeprefix("**Result:**")))
         rows.append(f"| {calls} | {ins} | {res} |")
     return "\n".join(rows)
-
-
-def replace_between(text: str, marks: tuple[str, str], body: str) -> str:
-    """Replace the text between two marker lines."""
-    start = text.find(marks[0])
-    end = text.find(marks[1])
-    if start < 0 or end < start:
-        message = "marker missing in swift/README.md: " + marks[0]
-        raise SystemExit(message)
-    return text[: start + len(marks[0])] + "\n\n" + body.strip("\n") + "\n\n" + text[end:]
 
 
 def page(model: Model) -> str:
@@ -675,19 +645,22 @@ def build() -> dict[Path, str]:
     return files
 
 
+def stale(files: dict[Path, str]) -> list[Path]:
+    """Give the paths whose text on disk is not the generated text."""
+    return [p for p, t in files.items() if not p.is_file() or p.read_text(encoding="utf-8") != t]
+
+
 def main(argv: list[str]) -> int:
     """Write the files, or with --check compare them. Give the exit status."""
     files = build()
-    bad = 0
+    if "--check" in argv:
+        for path in stale(files):
+            sys.stderr.write(f"gen_swift: {path.relative_to(ROOT)} is not current\n")
+        return 1 if stale(files) else 0
     for path, text in files.items():
-        if "--check" in argv:
-            if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                sys.stderr.write(f"gen_swift: {path.relative_to(ROOT)} is not current\n")
-                bad = 1
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-    return bad
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
