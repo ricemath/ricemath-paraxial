@@ -2,9 +2,156 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-paraxial/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-paraxial/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-paraxial/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-paraxial/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-paraxial/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP](https://github.com/ricemath/ricemath-paraxial/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-paraxial/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-paraxial/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-paraxial/blob/main/cobol/README.md)
 
-<!-- package: in preparation -->
+`RiceMath\Paraxial` is the PHP package of the library `ricemath-paraxial`. It does the maths of light that travels close to a straight line through lenses and mirrors.
+It tells you where a lens makes an image.
+It tells you how wide a laser beam is at a given distance.
+It tells you if a laser cavity (two mirrors that face each other) can hold a steady beam.
+For example, you have a lens with a focal length of 0.1 metres and an object 0.2 metres in front of it.
+The method `Paraxial::thinLensImage` tells you where the image forms and how big it is.
+
+The package calls the C library of the same repository with the FFI extension of PHP.
+It needs PHP 8.2 or later and `ext-ffi`. It has no other package.
+
+## Install
+
+The package is not in a package index. Do these steps:
+
+1. Copy the folder `php/` of the repository to your project.
+2. Build the C library with cargo: `cargo build --release -p ricemath-paraxial-capi`.
+   This makes `target/release/libricemath_paraxial_capi.so` (the name is `.dylib` on macOS and `.dll` on Windows).
+3. Add the folder as a Composer path repository in your `composer.json`, then require the package by name `ricemath/paraxial`:
+
+```json
+{
+    "repositories": [{"type": "path", "url": "php"}],
+    "require": {"ricemath/paraxial": "*"}
+}
+```
+
+4. Tell the package where the library is. The package looks in this order:
+   1. The environment variable `RICEMATH_PARAXIAL_LIB`: the full path of the library file.
+   2. The folder `php/lib/`: put the library file there.
+   3. The system search of your computer (for example `LD_LIBRARY_PATH`).
+
+   When no place works, the package throws a `ParaxialException` of kind `LibraryNotFound`. The message lists what it tried.
+
+### The setting `ffi.enable`
+
+PHP allows FFI in a command line program only when `ffi.enable` is `1` or `true`. Run a program like this:
+
+```text
+php -d ffi.enable=1 program.php
+```
+
+For a web server (PHP-FPM or Apache), the default value `preload` allows FFI only in a preload script.
+You have two choices:
+
+- Set `ffi.enable=1` in `php.ini`. This allows FFI in every script of that server. Do this only when you trust all the scripts.
+- Keep `ffi.enable=preload`, and name a preload script in `opcache.preload`. The script loads the library one time when the server starts. For example, it has these lines: `require '/path/to/php/src/autoload.php';` and `RiceMath\Paraxial\Paraxial::version();`.
+  Opcache must be on. The preload script runs as the server user, and the library file must be readable by it.
+
+## Quick start
+
+This program sends a beam with q parameter `i` metres through a lens with focal length 0.1 metres.
+At the input plane, the beam is at its waist and its Rayleigh range is 1 metre.
+The program prints the new q parameter in metres.
+
+```php
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use RiceMath\Paraxial\Complex;
+use RiceMath\Paraxial\Paraxial;
+use RiceMath\Paraxial\RayMatrix;
+
+$lens = new RayMatrix(1.0, 0.0, -10.0, 1.0);
+$q = Paraxial::transformQ($lens, new Complex(0.0, 1.0));
+printf("transformQ: %.10g %.10g\n", $q->re, $q->im);
+```
+
+```text
+transformQ: -0.09900990099 0.009900990099
+```
+
+Each function is a static method of the class `Paraxial`. A method that has a `float` form has the same name with `F32` at the end.
+A result is a read-only object. A method with one number as result gives a PHP `float`.
+
+## How to read an error
+
+A method throws `ParaxialException` when the C library rejects the input or has no value.
+The exception has these parts:
+
+- `kind`: the error kind, a case of the enum `ErrorKind`: `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError` or `LibraryNotFound`.
+- `field`: the name of the input that is not valid.
+- `reason`: a short text that says why.
+- `position`: the place of the argument in the call, counted from 0, or `null`.
+- `expected`, `found`, `index`: whole numbers that the library gives for some errors. Each one is `null` when the library gives none.
+- `expectedValue`, `foundValue`: the same for numbers with a fraction.
+
+The package never gives you a status code as a number.
+This program shows an error. A gap of NaN (not a number) is not valid.
+
+```php
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use RiceMath\Paraxial\Paraxial;
+use RiceMath\Paraxial\ParaxialException;
+
+try {
+    Paraxial::propagation(NAN);
+} catch (ParaxialException $e) {
+    printf("kind: %s\n", $e->kind->value);
+    printf("field: %s; reason: %s\n", $e->field, $e->reason);
+    printf("position: %d\n", $e->position);
+    printf("error: %s\n", $e->getMessage());
+}
+```
+
+```text
+kind: INVALID_INPUT
+field: distance; reason: must be finite
+position: 0
+error: INVALID_INPUT distance: must be finite
+```
+
+## How to read a result with a standard deviation
+
+A call whose name ends with `U` takes numbers with a standard deviation and gives numbers with a standard deviation.
+An input is a `Measured` object: `new Measured($value, $stdDev)`. A result number is a `MeasuredOut` object with three parts: `value`, `stdDev` and `note`.
+
+Read `note` after every call. A `note` of 0 means the library has nothing to report.
+Any other number is a report, not an error: the call still gives a result.
+`ParaxialUncertain::noteText($note)` gives the text of the report.
+
+```php
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use RiceMath\Paraxial\Measured;
+use RiceMath\Paraxial\ParaxialUncertain;
+
+$m = ParaxialUncertain::thinLensU(new Measured(0.1, 0.001));
+printf("c: %.6g +- %.6g note %d\n", $m->c->value, $m->c->stdDev, $m->c->note);
+```
+
+```text
+c: -10 +- 0.1 note 0
+```
+
+A call whose name ends with `Propagate` takes the lists `$values` and `$stdDev`, and an optional correlation matrix `$corr` (a list of rows, or `null`).
+When you pass a variable as the last argument, the call writes the gradient of each output by each input into it, as a list of rows.
 
 ## Functions
+
+Each line lists the calls of one function. The forms `F32` (numbers of type `float`), `U` (with a standard deviation) and `Propagate` (with correlation) share the line of the function.
+Lengths share one unit. Angles are in radians. Curvature is 1 divided by the radius.
 
 <!-- function table begin (tools/gen_php.py) -->
 
@@ -2592,3 +2739,14 @@ public static function roundTripStabilityF32Propagate(array $values, array $stdD
 Not in this language: 
 
 <!-- function sections end -->
+
+## Release notes
+
+No release yet.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
