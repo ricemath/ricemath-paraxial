@@ -347,8 +347,8 @@ def emit_method(func: Func, model: Model) -> tuple[str, list[str], Classes]:
     for out in plan.outs:
         lines.append(f"        ${camel(out.cname)} = $f->new('{out.ctype}');")
     args = ", ".join(plan.call)
-    lines.append(f"        $code = $f->{func.name}({args});")
-    lines.append("        Native::check($f, $code, $d);")
+    call = f"        $code = $f->{func.name}({args});"
+    lines.extend((call, "        Native::check($f, $code, $d);"))
     if plan.grad:
         rows, cols = plan.grad
         call = f"Native::rows($gradC, {rows}, {cols})"
@@ -517,15 +517,6 @@ def table(sigs: dict[str, str], docs: dict[str, dict[str, str]]) -> str:
     return "\n".join(rows)
 
 
-def forms(short: str, sigs: dict[str, str]) -> list[str]:
-    """Give the signatures of the float and double forms of one function."""
-    stem, tail = short, ""
-    for suffix in ("_u", "_propagate"):
-        if short.endswith(suffix):
-            stem, tail = short.removesuffix(suffix), suffix
-    return [sigs[n] for n in (short, stem + "_f32" + tail) if n in sigs]
-
-
 def sections(sigs: dict[str, str], docs: dict[str, dict[str, str]]) -> tuple[str, list[str]]:
     """Give the function sections of the page and the names that have no call."""
     out, missing = [], []
@@ -533,10 +524,7 @@ def sections(sigs: dict[str, str], docs: dict[str, dict[str, str]]) -> tuple[str
         if name not in sigs:
             missing.append(name)
             continue
-        code = "\n".join("public static function " + s for s in forms(name, sigs))
-        out.append(f"### `{camel(name)}`\n\n{block['plain']}\n\n**PHP:**\n\n```php\n{code}\n```\n")
-        for key in ("inputs", "result", "fails"):
-            out.extend(php_words(block[key]) + "\n" for _ in [0] if key in block)
+        out.append(f"### `{camel(name)}`\n\n{block['plain']}\n")
     return "\n".join(out), missing
 
 
