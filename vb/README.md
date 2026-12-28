@@ -108,7 +108,7 @@ The `double` form takes `double` arguments and gives `double` results.
 The `float` form takes `float` arguments and gives `float` results.
 Give a number with a point, such as `1.0`. A whole number such as `1` picks the `float` form.
 A result with more than one number is a structure, such as `RayMatrix`. The `float` form has its own struct, such as `RayMatrixF32`.
-A list of numbers is a `ReadOnlySpan<double>` or a `ReadOnlySpan<float>`.
+A list of numbers is a `ReadOnlySpan(Of Double)` or a `ReadOnlySpan(Of Single)`. Visual Basic cannot write that type name in a variable, so give an array: `New RayMatrix() {gap, lens}`.
 No function takes a callback, so no exception has to cross a C call.
 The method `Paraxial.Version()` gives the version of the C library.
 

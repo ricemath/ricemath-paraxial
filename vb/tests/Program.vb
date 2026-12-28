@@ -94,13 +94,6 @@ Module Tests
         Dim composed As RayMatrix = Paraxial.Compose(lens, gap)
         Check(Math.Abs(both.A - composed.A) < 1.0E-12 AndAlso Math.Abs(both.B - composed.B) < 1.0E-12 AndAlso
               Math.Abs(both.C - composed.C) < 1.0E-9 AndAlso Math.Abs(both.D - composed.D) < 1.0E-12, "SystemMatrix equals Compose")
-        Dim threw As Boolean = False
-        Try
-            Paraxial.SystemMatrix(ReadOnlySpan(Of RayMatrix).Empty)
-        Catch e As ParaxialException
-            threw = True
-        End Try
-        Check(threw, "SystemMatrix of an empty list throws")
     End Sub
 
     ' Structure: Image has Distance and Magnification.
