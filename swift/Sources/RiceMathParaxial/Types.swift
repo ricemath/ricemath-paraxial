@@ -22,8 +22,8 @@ public struct RayMatrix: Sendable, Equatable {
     var cValue: rm_paraxial_ray_matrix {
         rm_paraxial_ray_matrix(a: a, b: b, c: c, d: d)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(a))
         all.append(Double(b))
@@ -54,8 +54,8 @@ public struct RayMatrixF32: Sendable, Equatable {
     var cValue: rm_paraxial_ray_matrix_f32 {
         rm_paraxial_ray_matrix_f32(a: a, b: b, c: c, d: d)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(a))
         all.append(Double(b))
@@ -80,8 +80,8 @@ public struct Ray: Sendable, Equatable {
     var cValue: rm_paraxial_ray {
         rm_paraxial_ray(height: height, slope: slope)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(height))
         all.append(Double(slope))
@@ -104,8 +104,8 @@ public struct RayF32: Sendable, Equatable {
     var cValue: rm_paraxial_ray_f32 {
         rm_paraxial_ray_f32(height: height, slope: slope)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(height))
         all.append(Double(slope))
@@ -128,8 +128,8 @@ public struct Complex: Sendable, Equatable {
     var cValue: rm_paraxial_complex {
         rm_paraxial_complex(re: re, im: im)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(re))
         all.append(Double(im))
@@ -152,8 +152,8 @@ public struct ComplexF32: Sendable, Equatable {
     var cValue: rm_paraxial_complex_f32 {
         rm_paraxial_complex_f32(re: re, im: im)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(re))
         all.append(Double(im))
@@ -176,8 +176,8 @@ public struct Waist: Sendable, Equatable {
     var cValue: rm_paraxial_waist {
         rm_paraxial_waist(radius: radius, position: position)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(radius))
         all.append(Double(position))
@@ -200,8 +200,8 @@ public struct WaistF32: Sendable, Equatable {
     var cValue: rm_paraxial_waist_f32 {
         rm_paraxial_waist_f32(radius: radius, position: position)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(radius))
         all.append(Double(position))
@@ -224,8 +224,8 @@ public struct Image: Sendable, Equatable {
     var cValue: rm_paraxial_image {
         rm_paraxial_image(distance: distance, magnification: magnification)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(distance))
         all.append(Double(magnification))
@@ -248,8 +248,8 @@ public struct ImageF32: Sendable, Equatable {
     var cValue: rm_paraxial_image_f32 {
         rm_paraxial_image_f32(distance: distance, magnification: magnification)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(distance))
         all.append(Double(magnification))
@@ -287,8 +287,8 @@ public struct CardinalPointsResult: Sendable, Equatable {
     var cValue: rm_paraxial_cardinal_points_result {
         rm_paraxial_cardinal_points_result(power: power, front_focal_point: frontFocalPoint, back_focal_point: backFocalPoint, front_principal_point: frontPrincipalPoint, back_principal_point: backPrincipalPoint, front_nodal_point: frontNodalPoint, back_nodal_point: backNodalPoint)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(power))
         all.append(Double(frontFocalPoint))
@@ -331,8 +331,8 @@ public struct CardinalPointsResultF32: Sendable, Equatable {
     var cValue: rm_paraxial_cardinal_points_result_f32 {
         rm_paraxial_cardinal_points_result_f32(power: power, front_focal_point: frontFocalPoint, back_focal_point: backFocalPoint, front_principal_point: frontPrincipalPoint, back_principal_point: backPrincipalPoint, front_nodal_point: frontNodalPoint, back_nodal_point: backNodalPoint)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(power))
         all.append(Double(frontFocalPoint))
@@ -369,8 +369,8 @@ public struct SeidelSums: Sendable, Equatable {
     var cValue: rm_paraxial_seidel_sums {
         rm_paraxial_seidel_sums(spherical: spherical, coma: coma, astigmatism: astigmatism, petzval: petzval, distortion: distortion)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(spherical))
         all.append(Double(coma))
@@ -405,8 +405,8 @@ public struct SeidelSumsF32: Sendable, Equatable {
     var cValue: rm_paraxial_seidel_sums_f32 {
         rm_paraxial_seidel_sums_f32(spherical: spherical, coma: coma, astigmatism: astigmatism, petzval: petzval, distortion: distortion)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(spherical))
         all.append(Double(coma))
@@ -432,8 +432,8 @@ public struct Measured: Sendable, Equatable {
     var cValue: rm_measured {
         rm_measured(value: value, std_dev: stdDev)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(value))
         all.append(Double(stdDev))
@@ -459,8 +459,8 @@ public struct MeasuredOut: Sendable, Equatable {
     var cValue: rm_measured_out {
         rm_measured_out(value: value, std_dev: stdDev, note: note)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(value))
         all.append(Double(stdDev))
@@ -484,8 +484,8 @@ public struct MeasuredF32: Sendable, Equatable {
     var cValue: rm_measured_f32 {
         rm_measured_f32(value: value, std_dev: stdDev)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(value))
         all.append(Double(stdDev))
@@ -511,8 +511,8 @@ public struct MeasuredOutF32: Sendable, Equatable {
     var cValue: rm_measured_out_f32 {
         rm_measured_out_f32(value: value, std_dev: stdDev, note: note)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all.append(Double(value))
         all.append(Double(stdDev))
@@ -542,8 +542,8 @@ public struct MeasuredRayMatrix: Sendable, Equatable {
     var cValue: rm_paraxial_measured_ray_matrix {
         rm_paraxial_measured_ray_matrix(a: a.cValue, b: b.cValue, c: c.cValue, d: d.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += a.flat
         all += b.flat
@@ -568,8 +568,8 @@ public struct MeasuredComplex: Sendable, Equatable {
     var cValue: rm_paraxial_measured_complex {
         rm_paraxial_measured_complex(re: re.cValue, im: im.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += re.flat
         all += im.flat
@@ -592,8 +592,8 @@ public struct MeasuredRay: Sendable, Equatable {
     var cValue: rm_paraxial_measured_ray {
         rm_paraxial_measured_ray(height: height.cValue, slope: slope.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += height.flat
         all += slope.flat
@@ -616,8 +616,8 @@ public struct MeasuredWaist: Sendable, Equatable {
     var cValue: rm_paraxial_measured_waist {
         rm_paraxial_measured_waist(radius: radius.cValue, position: position.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += radius.flat
         all += position.flat
@@ -649,8 +649,8 @@ public struct MeasuredSeidelSums: Sendable, Equatable {
     var cValue: rm_paraxial_measured_seidel_sums {
         rm_paraxial_measured_seidel_sums(spherical: spherical.cValue, coma: coma.cValue, astigmatism: astigmatism.cValue, petzval: petzval.cValue, distortion: distortion.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += spherical.flat
         all += coma.flat
@@ -682,8 +682,8 @@ public struct MeasuredOutRayMatrix: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_ray_matrix {
         rm_paraxial_measured_out_ray_matrix(a: a.cValue, b: b.cValue, c: c.cValue, d: d.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += a.flat
         all += b.flat
@@ -708,8 +708,8 @@ public struct MeasuredOutComplex: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_complex {
         rm_paraxial_measured_out_complex(re: re.cValue, im: im.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += re.flat
         all += im.flat
@@ -732,8 +732,8 @@ public struct MeasuredOutRay: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_ray {
         rm_paraxial_measured_out_ray(height: height.cValue, slope: slope.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += height.flat
         all += slope.flat
@@ -756,8 +756,8 @@ public struct MeasuredOutWaist: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_waist {
         rm_paraxial_measured_out_waist(radius: radius.cValue, position: position.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += radius.flat
         all += position.flat
@@ -780,8 +780,8 @@ public struct MeasuredOutImage: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_image {
         rm_paraxial_measured_out_image(distance: distance.cValue, magnification: magnification.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += distance.flat
         all += magnification.flat
@@ -804,8 +804,8 @@ public struct MeasuredOutPair: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_pair {
         rm_paraxial_measured_out_pair(first: first.cValue, second: second.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += first.flat
         all += second.flat
@@ -837,8 +837,8 @@ public struct MeasuredOutSeidelSums: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_seidel_sums {
         rm_paraxial_measured_out_seidel_sums(spherical: spherical.cValue, coma: coma.cValue, astigmatism: astigmatism.cValue, petzval: petzval.cValue, distortion: distortion.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += spherical.flat
         all += coma.flat
@@ -879,8 +879,8 @@ public struct MeasuredOutCardinalPoints: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_cardinal_points {
         rm_paraxial_measured_out_cardinal_points(power: power.cValue, front_focal_point: frontFocalPoint.cValue, back_focal_point: backFocalPoint.cValue, front_principal_point: frontPrincipalPoint.cValue, back_principal_point: backPrincipalPoint.cValue, front_nodal_point: frontNodalPoint.cValue, back_nodal_point: backNodalPoint.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += power.flat
         all += frontFocalPoint.flat
@@ -914,8 +914,8 @@ public struct MeasuredRayMatrixF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_ray_matrix_f32 {
         rm_paraxial_measured_ray_matrix_f32(a: a.cValue, b: b.cValue, c: c.cValue, d: d.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += a.flat
         all += b.flat
@@ -940,8 +940,8 @@ public struct MeasuredComplexF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_complex_f32 {
         rm_paraxial_measured_complex_f32(re: re.cValue, im: im.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += re.flat
         all += im.flat
@@ -964,8 +964,8 @@ public struct MeasuredRayF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_ray_f32 {
         rm_paraxial_measured_ray_f32(height: height.cValue, slope: slope.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += height.flat
         all += slope.flat
@@ -988,8 +988,8 @@ public struct MeasuredWaistF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_waist_f32 {
         rm_paraxial_measured_waist_f32(radius: radius.cValue, position: position.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += radius.flat
         all += position.flat
@@ -1021,8 +1021,8 @@ public struct MeasuredSeidelSumsF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_seidel_sums_f32 {
         rm_paraxial_measured_seidel_sums_f32(spherical: spherical.cValue, coma: coma.cValue, astigmatism: astigmatism.cValue, petzval: petzval.cValue, distortion: distortion.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += spherical.flat
         all += coma.flat
@@ -1054,8 +1054,8 @@ public struct MeasuredOutRayMatrixF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_ray_matrix_f32 {
         rm_paraxial_measured_out_ray_matrix_f32(a: a.cValue, b: b.cValue, c: c.cValue, d: d.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += a.flat
         all += b.flat
@@ -1080,8 +1080,8 @@ public struct MeasuredOutComplexF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_complex_f32 {
         rm_paraxial_measured_out_complex_f32(re: re.cValue, im: im.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += re.flat
         all += im.flat
@@ -1104,8 +1104,8 @@ public struct MeasuredOutRayF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_ray_f32 {
         rm_paraxial_measured_out_ray_f32(height: height.cValue, slope: slope.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += height.flat
         all += slope.flat
@@ -1128,8 +1128,8 @@ public struct MeasuredOutWaistF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_waist_f32 {
         rm_paraxial_measured_out_waist_f32(radius: radius.cValue, position: position.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += radius.flat
         all += position.flat
@@ -1152,8 +1152,8 @@ public struct MeasuredOutImageF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_image_f32 {
         rm_paraxial_measured_out_image_f32(distance: distance.cValue, magnification: magnification.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += distance.flat
         all += magnification.flat
@@ -1176,8 +1176,8 @@ public struct MeasuredOutPairF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_pair_f32 {
         rm_paraxial_measured_out_pair_f32(first: first.cValue, second: second.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += first.flat
         all += second.flat
@@ -1209,8 +1209,8 @@ public struct MeasuredOutSeidelSumsF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_seidel_sums_f32 {
         rm_paraxial_measured_out_seidel_sums_f32(spherical: spherical.cValue, coma: coma.cValue, astigmatism: astigmatism.cValue, petzval: petzval.cValue, distortion: distortion.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += spherical.flat
         all += coma.flat
@@ -1251,8 +1251,8 @@ public struct MeasuredOutCardinalPointsF32: Sendable, Equatable {
     var cValue: rm_paraxial_measured_out_cardinal_points_f32 {
         rm_paraxial_measured_out_cardinal_points_f32(power: power.cValue, front_focal_point: frontFocalPoint.cValue, back_focal_point: backFocalPoint.cValue, front_principal_point: frontPrincipalPoint.cValue, back_principal_point: backPrincipalPoint.cValue, front_nodal_point: frontNodalPoint.cValue, back_nodal_point: backNodalPoint.cValue)
     }
-    /// The numbers of the fields in order, for the replay of data files.
-    var flat: [Double] {
+    /// The numbers of the fields in order.
+    public var flat: [Double] {
         var all: [Double] = []
         all += power.flat
         all += frontFocalPoint.flat

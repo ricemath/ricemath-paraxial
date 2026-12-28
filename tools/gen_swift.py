@@ -203,8 +203,8 @@ def struct_text(ctype: str, fields: list[tuple[str, str]]) -> str:
     out += ["    }", f"    var cValue: {ctype} {{"]
     items = ", ".join(f"{r}: " + (n if s else f"{n}.cValue") for n, _, s, r in rows)
     out += [f"        {ctype}({items})", "    }"]
-    out += ["    /// The numbers of the fields in order, for the replay of data files.",
-            "    var flat: [Double] {",
+    out += ["    /// The numbers of the fields in order.",
+            "    public var flat: [Double] {",
             "        var all: [Double] = []"]
     for n, _, s, _ in rows:
         out.append(f"        all.append(Double({n}))" if s else f"        all += {n}.flat")
