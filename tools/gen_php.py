@@ -25,8 +25,14 @@ SECTIONS = (
     "<!-- function sections end -->",
 )
 PREFIX = "rm_paraxial_"
-SCALARS = {"double": "float", "float": "float", "int32_t": "int", "uint32_t": "int",
-           "uint64_t": "int", "size_t": "int"}
+SCALARS = {
+    "double": "float",
+    "float": "float",
+    "int32_t": "int",
+    "uint32_t": "int",
+    "uint64_t": "int",
+    "size_t": "int",
+}
 COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
 STRUCT = re.compile(r"typedef struct (\w+) \{([^}]*)\} \w+;")
 FUNC = re.compile(r"^((?:const char \*|int32_t )) ?(rm_paraxial_\w+)\((.*)\);$")
@@ -59,7 +65,7 @@ class Func:
     @property
     def short(self) -> str:
         """Give the name without the prefix."""
-        return self.name[len(PREFIX):]
+        return self.name[len(PREFIX) :]
 
 
 @dataclass
@@ -320,8 +326,11 @@ def result_type(plan: Plan) -> tuple[str, str]:
     args = []
     for out in outs:
         key = camel(out.cname.removeprefix("out_"))
-        read = f"${camel(out.cname)}->cdata" if out.is_scalar else (
-            f"{class_of(out.ctype)}::fromC(${camel(out.cname)})")
+        read = (
+            f"${camel(out.cname)}->cdata"
+            if out.is_scalar
+            else (f"{class_of(out.ctype)}::fromC(${camel(out.cname)})")
+        )
         args.append(f"{key}: {read}")
     return name, f"new {name}(" + ", ".join(args) + ")"
 
@@ -346,9 +355,12 @@ def emit_method(func: Func, model: Model) -> tuple[str, list[str], Classes]:
         lines.append(f"        if ($want) {{\n            $gradient = {call};\n        }}")
     lines.append(f"        return {expr};")
     sig = ", ".join(plan.sig)
-    text = (f"    /** Call the C function {func.name}. */\n"
-            f"    public static function {method}({sig}): {ret}\n    {{\n"
-            + "\n".join(lines) + "\n    }\n")
+    text = (
+        f"    /** Call the C function {func.name}. */\n"
+        f"    public static function {method}({sig}): {ret}\n    {{\n"
+        + "\n".join(lines)
+        + "\n    }\n"
+    )
     return text, [f"{method}({sig}): {ret}"], plan.classes
 
 
@@ -360,9 +372,11 @@ def emit_query(func: Func, method: str) -> str:
         ret, expr = "int", f"$f->{func.name}({args})"
     else:
         ret, expr = "string", f"(string) $f->{func.name}({args})"
-    return (f"    /** Call the C function {func.name}. */\n"
-            f"    public static function {method}({sig}): {ret}\n    {{\n"
-            f"        $f = Native::ffi();\n        return {expr};\n    }}\n")
+    return (
+        f"    /** Call the C function {func.name}. */\n"
+        f"    public static function {method}({sig}): {ret}\n    {{\n"
+        f"        $f = Native::ffi();\n        return {expr};\n    }}\n"
+    )
 
 
 def header_php(extra: str = "") -> str:
@@ -393,8 +407,10 @@ def types_file(model: Model, extra: dict[str, list[tuple[str, str]]]) -> str:
         parts.append(struct_class(name, fields))
     for name, members in extra.items():
         props = ", ".join(f"public {php_type(t)} ${camel(n)}" for n, t in members)
-        parts.append(f"\n/** Result with more than one value. */\nfinal readonly class {name}\n"
-                     f"{{\n    public function __construct({props})\n    {{\n    }}\n}}\n")
+        parts.append(
+            f"\n/** Result with more than one value. */\nfinal readonly class {name}\n"
+            f"{{\n    public function __construct({props})\n    {{\n    }}\n}}\n"
+        )
     return "".join(parts)
 
 
@@ -414,8 +430,10 @@ def catalog_file(model: Model) -> str:
         spec = ", ".join(repr(s) for s in plan.specs)
         flist = ", ".join(repr(s) for s in fields)
         twin = "true" if func.short + "_f32" in names else "false"
-        rows.append(f"    '{func.short}' => ['m' => '{camel(func.short)}', 'twin' => {twin}, "
-                    f"'p' => [{spec}], 'r' => [{flist}]],")
+        rows.append(
+            f"    '{func.short}' => ['m' => '{camel(func.short)}', 'twin' => {twin}, "
+            f"'p' => [{spec}], 'r' => [{flist}]],"
+        )
     return header_php("\nreturn [\n") + "\n".join(rows).replace('"', "'") + "\n];\n"
 
 
@@ -430,14 +448,17 @@ def blocks() -> dict[str, dict[str, str]]:
             current = found.setdefault(match.group(1), {})
         elif line.startswith("**In plain words:**"):
             para = [line]
-            for more in lines[i + 1:]:
+            for more in lines[i + 1 :]:
                 if not more.strip():
                     break
                 para.append(more)
             current["plain"] = "\n".join(para)
         else:
-            for key, label in (("inputs", "Inputs"), ("result", "Result"),
-                               ("fails", "It fails when")):
+            for key, label in (
+                ("inputs", "Inputs"),
+                ("result", "Result"),
+                ("fails", "It fails when"),
+            ):
                 if line.startswith(f"**{label}:**"):
                     current[key] = line
     return found
@@ -485,8 +506,11 @@ def table(sigs: dict[str, str], docs: dict[str, dict[str, str]]) -> str:
         calls = ", ".join(f"`{camel(s)}`" for s in shorts)
         block = docs.get(key, {})
         ins = input_cell(block["inputs"]) if "inputs" in block else "see the signature"
-        res = cell(first_sentence(block["result"].removeprefix("**Result:**"))) if (
-            "result" in block) else "text or whole number"
+        res = (
+            cell(first_sentence(block["result"].removeprefix("**Result:**")))
+            if ("result" in block)
+            else "text or whole number"
+        )
         rows.append(f"| {calls} | {ins} | {res} |")
     return "\n".join(rows)
 
