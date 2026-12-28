@@ -1,0 +1,99 @@
+# DO NOT EDIT. Made by tools/gen_kotlin.py. Function, tab, reason.
+# Each C function without a Kotlin call is one line.
+rm_paraxial_error_kind	the error kind is ParaxialException.kind(); a status code never reaches you
+rm_paraxial_error_kind_name	the error kind is ParaxialException.kind(); a status code never reaches you
+rm_paraxial_note_text	the notes of an uncertain result are in Propagated.warnings()
+rm_paraxial_propagation_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_propagation_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_thin_lens_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_thin_lens_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_curved_mirror_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_curved_mirror_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_curved_interface_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_curved_interface_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_grin_medium_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_grin_medium_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_real_transfer_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_real_transfer_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_real_refract_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_real_refract_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_rayleigh_range_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_rayleigh_range_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_beam_radius_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_beam_radius_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_wavefront_curvature_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_wavefront_curvature_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_gouy_phase_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_gouy_phase_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_divergence_half_angle_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_divergence_half_angle_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_waist_from_beam_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_waist_from_beam_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_rayleigh_range_m2_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_rayleigh_range_m2_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_divergence_half_angle_m2_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_divergence_half_angle_m2_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_gouy_phase_hermite_gauss_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_gouy_phase_hermite_gauss_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_gouy_phase_laguerre_gauss_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_gouy_phase_laguerre_gauss_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_waist_after_system_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_waist_after_system_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_mode_matching_distances_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_mode_matching_distances_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_system_image_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_system_image_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_cardinal_points_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_cardinal_points_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_matrix_from_cardinal_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_matrix_from_cardinal_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_g_parameter_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_g_parameter_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_gouy_phase_one_pass_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_gouy_phase_one_pass_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_cavity_waist_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_cavity_waist_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_mirror_spot_radii_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_mirror_spot_radii_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_thick_lens_matrix_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_thick_lens_matrix_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_thick_lens_focal_length_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_thick_lens_focal_length_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_thin_lens_image_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_thin_lens_image_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_abbe_number_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_abbe_number_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_partial_dispersion_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_partial_dispersion_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_axial_colour_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_axial_colour_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_achromat_powers_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_achromat_powers_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_secondary_spectrum_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_secondary_spectrum_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_surface_seidel_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_surface_seidel_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_stop_shift_seidel_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_stop_shift_seidel_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_thin_lens_seidel_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_thin_lens_seidel_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_best_form_shape_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_best_form_shape_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_compose_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_compose_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_trace_ray_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_trace_ray_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_determinant_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_determinant_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_matrix_power_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_matrix_power_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_transform_q_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_transform_q_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_mode_overlap_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_mode_overlap_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_round_trip_q_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_round_trip_q_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_round_trip_gouy_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_round_trip_gouy_f32_propagate	the correlation call takes double values; there is no single form
+rm_paraxial_round_trip_stability_f32_u	an uncertain input is a Measured value in double; there is no single form
+rm_paraxial_round_trip_stability_f32_propagate	the correlation call takes double values; there is no single form
