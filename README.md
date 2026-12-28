@@ -2869,7 +2869,7 @@ The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/
 - The formulas are the textbook relations for ABCD matrices, Gaussian beams, the q law, two-mirror resonators, lenses, cardinal points and Seidel sums.
 - The code is written new from the mathematics. No code of another optics library is copied.
 - The books and the paper that name these relations are A. E. Siegman, *Lasers*; H. Kogelnik and T. Li, *Laser beams and resonators*; M. Born and E. Wolf, *Principles of Optics*; and W. T. Welford, *Aberrations of Optical Systems*. No source text was read for the formulas. The authors give them as references for the user.
-- mpmath and numpy give reference values for the tests only. Neither is a dependency of the crate. The Rust crate has two dependencies: `libm` for elementary functions and `ricemath-core` for the shared number and measured-value types used by uncertainty calls.
+- mpmath and numpy give reference values for the tests only. Neither is a dependency of the crate. The Rust crate has two dependencies: `libm` for elementary functions and `ricemath-core` for shared number and measured-value types.
 
 <!-- bibliography-counts --> Sources: 146 of 156 public functions have a complete source entry; see [the bibliography](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/bibliography.md).
 
