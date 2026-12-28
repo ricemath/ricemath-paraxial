@@ -27,11 +27,14 @@ SECTIONS = (
 PREFIX = "rm_paraxial_"
 SCALARS = {"double": "float", "float": "float", "int32_t": "int", "uint32_t": "int",
            "uint64_t": "int", "size_t": "int"}
-COMMENT = re.compile(r"/\*.*?\*/", re.S)
+COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
 STRUCT = re.compile(r"typedef struct (\w+) \{([^}]*)\} \w+;")
 FUNC = re.compile(r"^((?:const char \*|int32_t )) ?(rm_paraxial_\w+)\((.*)\);$")
 PARAM = re.compile(r"^(const )?(\w+) (\*)?(\w+)$")
 GRAD = re.compile(r"values\[(\d+)\].*out_grad \(NULL or (\d+)x(\d+)")
+
+
+Classes = dict[str, list[tuple[str, str]]]
 
 
 @dataclass
@@ -239,7 +242,9 @@ def add_input(plan: Plan, param: Param, nxt: Param | None, model: Model) -> bool
     if nxt is not None and nxt.name == param.name + "_len":
         plan.sig.append(f"array ${pname}")
         if ctype in SCALARS:
-            plan.setup.append(f"${pname}C = Native::floats($f, '{ctype}', ${pname}, '{param.name}');")
+            plan.setup.append(
+                f"${pname}C = Native::floats($f, '{ctype}', ${pname}, '{param.name}');"
+            )
             plan.specs.append("A:f")
         else:
             plan.setup.append(f"${pname}C = Native::structs($f, '{ctype}', ${pname});")
@@ -321,7 +326,7 @@ def result_type(plan: Plan) -> tuple[str, str]:
     return name, f"new {name}(" + ", ".join(args) + ")"
 
 
-def emit_method(func: Func, model: Model) -> tuple[str, list[str], dict[str, list[tuple[str, str]]]]:
+def emit_method(func: Func, model: Model) -> tuple[str, list[str], Classes]:
     """Give the PHP source of one method, its signature text and the result classes."""
     method = camel(func.short)
     if not any(p.name == "detail" for p in func.params):
@@ -337,7 +342,8 @@ def emit_method(func: Func, model: Model) -> tuple[str, list[str], dict[str, lis
     lines.append("        Native::check($f, $code, $d);")
     if plan.grad:
         rows, cols = plan.grad
-        lines.append(f"        if ($want) {{\n            $gradient = Native::rows($gradC, {rows}, {cols});\n        }}")
+        call = f"Native::rows($gradC, {rows}, {cols})"
+        lines.append(f"        if ($want) {{\n            $gradient = {call};\n        }}")
     lines.append(f"        return {expr};")
     sig = ", ".join(plan.sig)
     text = (f"    /** Call the C function {func.name}. */\n"
@@ -373,8 +379,8 @@ def class_file(name: str, funcs: list[Func], model: Model) -> tuple[str, dict, d
         sigs[func.short] = sig[0]
         classes.update(extra)
     body = "\n".join(methods)
-    source = (header_php("\nnamespace RiceMath\\Paraxial;\n")
-              + f"\n/** Static methods that call the C library. */\nfinal class {name}\n{{\n{body}}}\n")
+    intro = f"\n/** Static methods that call the C library. */\nfinal class {name}\n{{\n"
+    source = header_php("\nnamespace RiceMath\\Paraxial;\n") + intro + body + "}\n"
     return source, sigs, classes
 
 
@@ -382,7 +388,7 @@ def types_file(model: Model, extra: dict[str, list[tuple[str, str]]]) -> str:
     """Give the text of Types.php."""
     parts = [header_php("\nnamespace RiceMath\\Paraxial;\n")]
     for name, fields in model.structs.items():
-        if name.endswith("_f32") or name.endswith("error_detail"):
+        if name.endswith(("_f32", "error_detail")):
             continue
         parts.append(struct_class(name, fields))
     for name, members in extra.items():
@@ -504,8 +510,7 @@ def sections(sigs: dict[str, str], docs: dict[str, dict[str, str]]) -> tuple[str
         code = "\n".join("public static function " + s for s in forms(name, sigs))
         out.append(f"### `{camel(name)}`\n\n{block['plain']}\n\n**PHP:**\n\n```php\n{code}\n```\n")
         for key in ("inputs", "result", "fails"):
-            if key in block:
-                out.append(php_words(block[key]) + "\n")
+            out.extend(php_words(block[key]) + "\n" for _ in [0] if key in block)
     return "\n".join(out), missing
 
 
@@ -530,8 +535,7 @@ def page(sigs: dict[str, str]) -> str:
     docs = blocks()
     body, missing = sections(sigs, docs)
     text = replace_between(text, TABLE, table(sigs, docs))
-    text = replace_between(text, SECTIONS, body + "\n" + not_in_line(missing))
-    return text
+    return replace_between(text, SECTIONS, body + "\n" + not_in_line(missing))
 
 
 def build() -> dict[Path, str]:
