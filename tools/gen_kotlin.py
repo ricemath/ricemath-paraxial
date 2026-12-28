@@ -4,15 +4,26 @@ The input is the Java sources, the C headers and docs/pages/functions.md.
 Run `python3 -I tools/gen_kotlin.py` to write, or add `--check` to compare without writing.
 """
 
+import importlib.util
 import re
 import sys
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load(name: str, path: Path) -> ModuleType:
+    """Load a tool module from its path."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    return mod
+
+
 sys.path.insert(0, str(ROOT / "tools"))
-sys.path.insert(0, str(ROOT / "tools/java"))
-from check_pages import public_functions  # noqa: E402
-from gen_uncertain import camel  # noqa: E402
+public_functions = _load("check_pages", ROOT / "tools/check_pages.py").public_functions
+camel = _load("gen_uncertain", ROOT / "tools/java/gen_uncertain.py").camel
 
 JAVA = ROOT / "java/src/main/java/com/ricemath/paraxial"
 KDIR = ROOT / "kotlin/src/main/kotlin/com/ricemath/paraxial/kotlin"
