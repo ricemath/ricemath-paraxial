@@ -655,7 +655,9 @@ def page(model: Model) -> str:
     shorts = list(dict.fromkeys(shorts))
     docs = blocks()
     keys = set(shorts)
-    body = "\n".join(f"### `{call_name(n)}`\n\n{b['plain']}\n" for n, b in docs.items() if n in keys)
+    body = "\n".join(
+        f"### `{call_name(n)}`\n\n{b['plain']}\n" for n, b in docs.items() if n in keys
+    )
     missing = [n for n in docs if n not in keys]
     text = replace_between(README.read_text(encoding="utf-8"), TABLE, table(shorts, docs))
     tail = ("Not in this language: " + ", ".join(missing)) if missing else ""
