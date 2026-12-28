@@ -27,4 +27,8 @@
   <ItemGroup Condition="'$(NativeDir)' != ''">
     <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <!-- NativeStage (used by csharp/check.sh) is a folder that holds runtimes/<rid>/native/<library file>. -->
+  <ItemGroup Condition="'$(NativeStage)' != ''">
+    <None Include="$(NativeStage)/runtimes/**" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>
