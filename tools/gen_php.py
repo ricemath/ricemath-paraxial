@@ -445,7 +445,9 @@ def blocks() -> dict[str, dict[str, str]]:
     for i, line in enumerate(lines):
         match = re.match(r"### `?(\w+)`?$", line)
         if match:
-            current = found.setdefault(match.group(1), {})
+            current = {} if match.group(1) in found else found.setdefault(match.group(1), {})
+        elif line.startswith("#"):
+            current = {}
         elif line.startswith("**In plain words:**"):
             para = [line]
             for more in lines[i + 1 :]:

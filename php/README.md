@@ -189,7 +189,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 | `secondarySpectrum`, `secondarySpectrumF32`, `secondarySpectrumU`, `secondarySpectrumPropagate`, `secondarySpectrumF32U`, `secondarySpectrumF32Propagate` | `focalLength`: focal length of the pair, in your length unit; `partial1`: partial dispersion of the first glass; `abbe1`: Abbe number of the first glass; `partial2`: partial dispersion of the second glass; `abbe2`: Abbe number of the second glass | The focus shift that stays, in your length unit |
 | `stopShiftSeidel`, `stopShiftSeidelF32`, `stopShiftSeidelU`, `stopShiftSeidelPropagate`, `stopShiftSeidelF32U`, `stopShiftSeidelF32Propagate` | `sums`: the five Seidel sums for the first stop place; `e`: the stop shift, a number without a unit | The five Seidel sums for the new stop place |
 | `thinLensSeidel`, `thinLensSeidelF32`, `thinLensSeidelU`, `thinLensSeidelPropagate`, `thinLensSeidelF32U`, `thinLensSeidelF32Propagate` | `power`: power of the lens, in 1 per your length unit; `lensIndex`: index of the glass; `shape`: the shape factor of the lens; `position`: the object position factor; `height`: marginal ray height at the lens, in your length unit; `lagrange`: the Lagrange invariant of the system | The five Seidel sums for the lens |
-| `bestFormShape`, `bestFormShapeF32`, `bestFormShapeU`, `bestFormShapePropagate`, `bestFormShapeF32U`, `bestFormShapeF32Propagate` | None | The static method name `scalar`, `avx2` or `neon` |
+| `bestFormShape`, `bestFormShapeF32`, `bestFormShapeU`, `bestFormShapePropagate`, `bestFormShapeF32U`, `bestFormShapeF32Propagate` | `lensIndex`: index of the glass; `position`: the object position factor | The shape factor of the best lens |
 | `modeOverlap`, `modeOverlapF32`, `modeOverlapU`, `modeOverlapPropagate`, `modeOverlapF32U`, `modeOverlapF32Propagate` | `q1`: the q parameter of the first beam; `q2`: the q parameter of the second beam | A number from 0 to 1 |
 | `systemImage`, `systemImageF32`, `systemImageU`, `systemImagePropagate`, `systemImageF32U`, `systemImageF32Propagate` | `m`: the system matrix, from the object plane to the image plane; `objectDistance`: distance from the front of the system to the object, in your length unit | An image: its distance and its magnification |
 | `matrixFromCardinal`, `matrixFromCardinalF32`, `matrixFromCardinalU`, `matrixFromCardinalPropagate`, `matrixFromCardinalF32U`, `matrixFromCardinalF32Propagate` | `power`: the power of the system, in 1 per your length unit; `frontPrincipalPoint`: place of the front principal point, in your length unit; `backPrincipalPoint`: place of the back principal point, in the same unit; `indexIn`: index in front; `indexOut`: index behind | A ray matrix |
@@ -1123,7 +1123,7 @@ public static function thinLensSeidelF32(float $power, float $lensIndex, float $
 
 ### `bestFormShape`
 
-**In plain words:** Get the name of the method that runs the batch functions.
+**In plain words:** Tells you the lens shape that gives the least spherical error. Use it to choose the curves of a simple lens.
 
 **PHP:**
 
@@ -1132,11 +1132,11 @@ public static function bestFormShape(float $lensIndex, float $position): float
 public static function bestFormShapeF32(float $lensIndex, float $position): float
 ```
 
-**Inputs:** None.
+**Inputs:** `lensIndex`: index of the glass. Finite and above 1. `position`: the object position factor. Finite.
 
-**Result:** The static method name `scalar`, `avx2` or `neon`.
+**Result:** The shape factor of the best lens.
 
-**It fails when:** Never.
+**It fails when:** an input is not finite, `lensIndex` is not above 1, or the result is not finite.
 
 ### `rayleighRangeU`
 
