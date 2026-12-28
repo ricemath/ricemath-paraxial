@@ -1,4 +1,4 @@
-"""Check .github/workflows/nuget.yml: only a v* tag publishes, actions are pinned.
+"""Check .github/workflows/nuget.yml: builds only (no publish, no key), actions are pinned.
 
 Usage: check_workflow.py <nuget.yml>
 """
@@ -7,14 +7,8 @@ import re
 import sys
 from pathlib import Path
 
-TRIGGERS = r"on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:"
-TAG_ONLY = "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
-PUBLISH_NEEDS = (
-    (TAG_ONLY, "the publish job does not need a v* tag push"),
-    ("environment: nuget", "the publish job does not use the environment nuget"),
-    ("NUGET_API_KEY is not set", "the publish job has no clear message for a missing secret"),
-    ("already on NuGet", "the publish job does not skip a version that is on NuGet"),
-)
+TRIGGERS = r"on:\n  push:\n    tags: \['v\*'\]\n    branches: \['nuget/\*\*'\]\n  workflow_dispatch:"
+FORBIDDEN = ("dotnet nuget push", "NUGET_API_KEY", "secrets.", "id-token")
 
 
 def _check_uses(text: str) -> list[str]:
@@ -30,13 +24,12 @@ def _check_uses(text: str) -> list[str]:
     return errors
 
 
-def _check_publish(text: str) -> list[str]:
-    publish = text.partition("\n  publish:")[2]
-    if not publish:
-        return ["no publish job"]
-    errors = [msg for needle, msg in PUBLISH_NEEDS if needle not in publish]
-    if text.count("dotnet nuget push") != 1 or "dotnet nuget push" not in publish:
-        errors.append("dotnet nuget push must appear once, in the publish job")
+def _check_no_publish(text: str) -> list[str]:
+    errors = [f"forbidden text in the workflow: {w}" for w in FORBIDDEN if w in text]
+    if "\n  publish:" in text:
+        errors.append("a publish job is not allowed")
+    if "name: nuget-package" not in text:
+        errors.append("the artifact nuget-package is not uploaded")
     return errors
 
 
@@ -45,8 +38,8 @@ def main(path: str) -> int:
     text = Path(path).read_text(encoding="utf-8")
     errors = _check_uses(text)
     if not re.search(TRIGGERS, text):
-        errors.append("the triggers are not exactly a v* tag and a manual start")
-    errors += _check_publish(text)
+        errors.append("the triggers are not exactly a v* tag, nuget/** branches and a manual start")
+    errors += _check_no_publish(text)
     for error in errors:
         print(f"{path}: {error}")
     return 1 if errors else 0

@@ -539,6 +539,8 @@ rmdir "$csharp_empty"
 python3 -I tools/csharp/gen_uncertain.py --check
 step "C#: pack for this platform into target/, replay against the package only (csharp/check.sh)"
 bash csharp/check.sh
+step "C#: pack the NuGet package and replay the fixtures from it (csharp/pack.sh)"
+bash csharp/pack.sh
 
 step "Go: every C uncertainty form has a U and a Propagate form (coverage test)"
 python3 -I tools/go_uncertain_coverage.py

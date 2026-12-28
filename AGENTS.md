@@ -127,9 +127,9 @@
 
 14. The C# assembly `csharp/` (`RiceMath.Paraxial`) is also a NuGet package that holds the C library in
     `runtimes/<rid>/native`. C# rows edit only `csharp/` (the package row also `.github/workflows/nuget.yml`
-    and `tools/gate.sh`). `csharp/check.sh` packs for this platform into `target/csharp/`, checks the
+    and `tools/gate.sh`). `csharp/pack.sh` packs for this platform into `target/csharp/`, checks the
     metadata and the version of `Cargo.toml`, and runs the replay against that package only, with no
-    library variable. Never publish or tag; `nuget.yml` publishes only on a `v*` tag.
+    library variable. Never publish or tag; `nuget.yml` only builds and tests; ricemath/ricemath-publish uploads the artifact `nuget-package`.
 
 ## 7. Where things are
 
