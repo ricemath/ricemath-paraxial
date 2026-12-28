@@ -18,8 +18,10 @@
 //!
 //! Scalar and batch functions are available at the crate root and through their function modules.
 //!
-//! The crate is `no_std` without the default feature `std`. It allocates nothing. All
-//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! The crate is `no_std` without the default feature `std`. It allocates nothing. Its two
+//! dependencies are `libm` for elementary functions and `ricemath-core` for shared number and
+//! measured-value types used by uncertainty calls. Transcendental math goes through `libm`, so
+//! results are the same bits on every platform.
 //!
 //! ```
 //! use ricemath_paraxial::{Ray, propagation, system_matrix, thin_lens, trace_ray};
