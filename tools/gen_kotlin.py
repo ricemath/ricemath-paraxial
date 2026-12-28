@@ -119,8 +119,9 @@ def function_text(method: Method, owner: str) -> str:
     assert isinstance(params, list)  # noqa: S101
     sig, call, tags = [], [], []
     for kind, name in params:
-        default = default_of(kind, name)
-        sig.append(f"{name}: {kotlin_type(kind)}" + (f" = {default}" if default else ""))
+        default = "null" if name == "correlation" else default_of(kind, name)
+        shown = kotlin_type(kind) + ("?" if name == "correlation" else "")
+        sig.append(f"{name}: {shown}" + (f" = {default}" if default else ""))
         call.append(name)
         tags.append(f"@param {name} the value {snake(name, True).replace('_', ' ')}"
                     + (f" (default {default})" if default else ""))
@@ -155,6 +156,8 @@ def types_file(records: dict[str, list[tuple[str, str]]]) -> str:
     for name, text in simple.items():
         out.append(f"/** The Java type `{name}`: {text}. */\n"
                    f"typealias {name} = com.ricemath.paraxial.{name}\n\n")
+    out.append("/** The kind of an error: `ParaxialException.kind()` gives one of these. */\n"
+               "typealias ErrorKind = com.ricemath.paraxial.ParaxialException.Kind\n\n")
     for name, fields in sorted(records.items()):
         names = ", ".join(n for _, n in fields)
         out.append(f"/** Result record `{name}` with the fields {names}. */\n"
@@ -281,6 +284,8 @@ def has_wrapper(c_name: str, plain: list[Method], uncertain: list[Method]) -> bo
 
 def reason_of(c_name: str) -> str:
     """Give the reason that a C function has no Kotlin call."""
+    if c_name.endswith("_f32_propagate"):
+        return "the correlation call takes double values; there is no single form"
     if c_name.startswith("rm_paraxial_error_kind"):
         return "the error kind is ParaxialException.kind(); a status code never reaches you"
     if c_name.endswith("_f32_u"):

@@ -13,7 +13,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun propagationPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun propagationPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.propagationPropagate(values, stdDevs, correlation)
 
     /**
@@ -23,7 +23,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun thinLensPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun thinLensPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.thinLensPropagate(values, stdDevs, correlation)
 
     /**
@@ -33,7 +33,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun curvedMirrorPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun curvedMirrorPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.curvedMirrorPropagate(values, stdDevs, correlation)
 
     /**
@@ -43,7 +43,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun curvedInterfacePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun curvedInterfacePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.curvedInterfacePropagate(values, stdDevs, correlation)
 
     /**
@@ -53,7 +53,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun grinMediumPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun grinMediumPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.grinMediumPropagate(values, stdDevs, correlation)
 
     /**
@@ -63,7 +63,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun realTransferPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun realTransferPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.realTransferPropagate(values, stdDevs, correlation)
 
     /**
@@ -73,7 +73,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun realRefractPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun realRefractPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.realRefractPropagate(values, stdDevs, correlation)
 
     /**
@@ -83,7 +83,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun rayleighRangePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun rayleighRangePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.rayleighRangePropagate(values, stdDevs, correlation)
 
     /**
@@ -93,7 +93,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun beamRadiusPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun beamRadiusPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.beamRadiusPropagate(values, stdDevs, correlation)
 
     /**
@@ -103,7 +103,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun wavefrontCurvaturePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun wavefrontCurvaturePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.wavefrontCurvaturePropagate(values, stdDevs, correlation)
 
     /**
@@ -113,7 +113,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun gouyPhasePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun gouyPhasePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.gouyPhasePropagate(values, stdDevs, correlation)
 
     /**
@@ -123,7 +123,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun divergenceHalfAnglePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun divergenceHalfAnglePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.divergenceHalfAnglePropagate(values, stdDevs, correlation)
 
     /**
@@ -133,7 +133,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun waistFromBeamPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun waistFromBeamPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.waistFromBeamPropagate(values, stdDevs, correlation)
 
     /**
@@ -143,7 +143,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun rayleighRangeM2Propagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun rayleighRangeM2Propagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.rayleighRangeM2Propagate(values, stdDevs, correlation)
 
     /**
@@ -153,7 +153,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun divergenceHalfAngleM2Propagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun divergenceHalfAngleM2Propagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.divergenceHalfAngleM2Propagate(values, stdDevs, correlation)
 
     /**
@@ -165,7 +165,7 @@ object ParaxialUncertain {
      * @param n an exact integer input
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun gouyPhaseHermiteGaussPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>, m: Int, n: Int): Propagated =
+    fun gouyPhaseHermiteGaussPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null, m: Int, n: Int): Propagated =
         JavaParaxialUncertain.gouyPhaseHermiteGaussPropagate(values, stdDevs, correlation, m, n)
 
     /**
@@ -177,7 +177,7 @@ object ParaxialUncertain {
      * @param l an exact integer input
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun gouyPhaseLaguerreGaussPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>, p: Int, l: Int): Propagated =
+    fun gouyPhaseLaguerreGaussPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null, p: Int, l: Int): Propagated =
         JavaParaxialUncertain.gouyPhaseLaguerreGaussPropagate(values, stdDevs, correlation, p, l)
 
     /**
@@ -187,7 +187,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun waistAfterSystemPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun waistAfterSystemPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.waistAfterSystemPropagate(values, stdDevs, correlation)
 
     /**
@@ -197,7 +197,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun modeMatchingDistancesPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun modeMatchingDistancesPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.modeMatchingDistancesPropagate(values, stdDevs, correlation)
 
     /**
@@ -207,7 +207,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun systemImagePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun systemImagePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.systemImagePropagate(values, stdDevs, correlation)
 
     /**
@@ -217,7 +217,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun cardinalPointsPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun cardinalPointsPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.cardinalPointsPropagate(values, stdDevs, correlation)
 
     /**
@@ -227,7 +227,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun matrixFromCardinalPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun matrixFromCardinalPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.matrixFromCardinalPropagate(values, stdDevs, correlation)
 
     /**
@@ -237,7 +237,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun gParameterPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun gParameterPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.gParameterPropagate(values, stdDevs, correlation)
 
     /**
@@ -247,7 +247,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun gouyPhaseOnePassPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun gouyPhaseOnePassPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.gouyPhaseOnePassPropagate(values, stdDevs, correlation)
 
     /**
@@ -257,7 +257,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun cavityWaistPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun cavityWaistPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.cavityWaistPropagate(values, stdDevs, correlation)
 
     /**
@@ -267,7 +267,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun mirrorSpotRadiiPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun mirrorSpotRadiiPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.mirrorSpotRadiiPropagate(values, stdDevs, correlation)
 
     /**
@@ -277,7 +277,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun thickLensMatrixPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun thickLensMatrixPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.thickLensMatrixPropagate(values, stdDevs, correlation)
 
     /**
@@ -287,7 +287,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun thickLensFocalLengthPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun thickLensFocalLengthPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.thickLensFocalLengthPropagate(values, stdDevs, correlation)
 
     /**
@@ -297,7 +297,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun thinLensImagePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun thinLensImagePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.thinLensImagePropagate(values, stdDevs, correlation)
 
     /**
@@ -307,7 +307,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun abbeNumberPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun abbeNumberPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.abbeNumberPropagate(values, stdDevs, correlation)
 
     /**
@@ -317,7 +317,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun partialDispersionPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun partialDispersionPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.partialDispersionPropagate(values, stdDevs, correlation)
 
     /**
@@ -327,7 +327,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun axialColourPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun axialColourPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.axialColourPropagate(values, stdDevs, correlation)
 
     /**
@@ -337,7 +337,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun achromatPowersPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun achromatPowersPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.achromatPowersPropagate(values, stdDevs, correlation)
 
     /**
@@ -347,7 +347,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun secondarySpectrumPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun secondarySpectrumPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.secondarySpectrumPropagate(values, stdDevs, correlation)
 
     /**
@@ -357,7 +357,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun surfaceSeidelPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun surfaceSeidelPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.surfaceSeidelPropagate(values, stdDevs, correlation)
 
     /**
@@ -367,7 +367,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun stopShiftSeidelPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun stopShiftSeidelPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.stopShiftSeidelPropagate(values, stdDevs, correlation)
 
     /**
@@ -377,7 +377,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun thinLensSeidelPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun thinLensSeidelPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.thinLensSeidelPropagate(values, stdDevs, correlation)
 
     /**
@@ -387,7 +387,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun bestFormShapePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun bestFormShapePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.bestFormShapePropagate(values, stdDevs, correlation)
 
     /**
@@ -397,7 +397,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun composePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun composePropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.composePropagate(values, stdDevs, correlation)
 
     /**
@@ -407,7 +407,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun traceRayPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun traceRayPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.traceRayPropagate(values, stdDevs, correlation)
 
     /**
@@ -417,7 +417,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun determinantPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun determinantPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.determinantPropagate(values, stdDevs, correlation)
 
     /**
@@ -428,7 +428,7 @@ object ParaxialUncertain {
      * @param n an exact integer input
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun matrixPowerPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>, n: Int): Propagated =
+    fun matrixPowerPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null, n: Int): Propagated =
         JavaParaxialUncertain.matrixPowerPropagate(values, stdDevs, correlation, n)
 
     /**
@@ -438,7 +438,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun transformQPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun transformQPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.transformQPropagate(values, stdDevs, correlation)
 
     /**
@@ -448,7 +448,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun modeOverlapPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun modeOverlapPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.modeOverlapPropagate(values, stdDevs, correlation)
 
     /**
@@ -458,7 +458,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun roundTripQPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun roundTripQPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.roundTripQPropagate(values, stdDevs, correlation)
 
     /**
@@ -468,7 +468,7 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun roundTripGouyPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun roundTripGouyPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.roundTripGouyPropagate(values, stdDevs, correlation)
 
     /**
@@ -478,6 +478,6 @@ object ParaxialUncertain {
      * @param correlation the correlation matrix, or null for the identity
      * @return the outputs with standard deviations, the gradient and the warnings
      */
-    fun roundTripStabilityPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>): Propagated =
+    fun roundTripStabilityPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): Propagated =
         JavaParaxialUncertain.roundTripStabilityPropagate(values, stdDevs, correlation)
 }

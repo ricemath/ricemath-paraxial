@@ -11,6 +11,9 @@ typealias Propagated = com.ricemath.paraxial.Propagated
 /** The Java type `ParaxialException`: the error that a rejected input gives. */
 typealias ParaxialException = com.ricemath.paraxial.ParaxialException
 
+/** The kind of an error: `ParaxialException.kind()` gives one of these. */
+typealias ErrorKind = com.ricemath.paraxial.ParaxialException.Kind
+
 /** Result record `AchromatPowers` with the fields power1, power2. */
 typealias AchromatPowers = com.ricemath.paraxial.Paraxial.AchromatPowers
 

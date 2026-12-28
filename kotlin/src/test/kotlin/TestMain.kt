@@ -81,10 +81,10 @@ private fun checkError(at: String, want: String, e: ParaxialException?) {
     if (e == null) {
         check(false, "$at expected error $want")
     } else if (want == "NoValue") {
-        check(e.kind() == ParaxialException.Kind.NO_VALUE, "$at expected NoValue, got ${e.message}")
+        check(e.kind() == ErrorKind.NO_VALUE, "$at expected NoValue, got ${e.message}")
     } else {
         val field = want.substring(want.indexOf(':') + 1)
-        check(e.kind() == ParaxialException.Kind.INVALID_INPUT && e.field() == field, "$at expected $want, got ${e.message}")
+        check(e.kind() == ErrorKind.INVALID_INPUT && e.field() == field, "$at expected $want, got ${e.message}")
     }
 }
 
@@ -174,11 +174,11 @@ private fun errors() {
     val e = runCatching { Paraxial.propagation(Double.NaN) }.exceptionOrNull() as? ParaxialException
     check(e != null, "NaN as a gap is not rejected")
     if (e != null) {
-        check(e.kind() == ParaxialException.Kind.INVALID_INPUT, "kind ${e.kind()}")
+        check(e.kind() == ErrorKind.INVALID_INPUT, "kind ${e.kind()}")
         check(e.field() == "distance" && e.position() == 0, "field ${e.field()} position ${e.position()}")
     }
     val m = runCatching { Measured(1.0, -1.0) }.exceptionOrNull() as? ParaxialException
-    check(m?.kind() == ParaxialException.Kind.INVALID_STD_DEV, "a negative standard deviation is not rejected")
+    check(m?.kind() == ErrorKind.INVALID_STD_DEV, "a negative standard deviation is not rejected")
     val named = Paraxial.rayleighRange(wavelength = 1e-6, waistRadius = 0.001)
     check(named == Paraxial.rayleighRange(0.001, 1e-6, 1.0), "the default index is 1.0")
     val single = Paraxial.thinLensImage(0.1f, 0.2f)
