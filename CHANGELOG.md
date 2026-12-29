@@ -3,6 +3,7 @@
 Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
+- The GitHub check runs with corrected tool versions in the shared gate image.
 - GitHub gate setup fetches the published `ricemath-core` version declared by the root package before offline package tests.
 - Fortran: the README has a complete example program with its output and the compile command. `fortran/test/check_readme_example.sh` (run by `fortran/check.sh`) compiles it, runs it and compares the output. No result changes.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links to them. No result changes.
