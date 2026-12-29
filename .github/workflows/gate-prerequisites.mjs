@@ -326,4 +326,9 @@ test('Given gate-setup.sh, when read, then it installs no tool', () => {
   assert.doesNotMatch(setup, /\b(apt-get|apt|rustup|sudo|pip3?|npm|install|curl|wget)\b|go install|cargo install/);
   assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
   assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+  assert.match(setup, /core_version=\$\(sed -n .*ricemath-core.*Cargo\.toml\)/);
+  assert.match(setup, /mktemp -d/);
+  assert.match(setup, /ricemath-core = "%s"/);
+  assert.match(setup, /cargo fetch --manifest-path "\$fetch_dir\/Cargo\.toml"/);
+  assert.match(setup, /trap 'rm -rf "\$fetch_dir"' EXIT/);
 });

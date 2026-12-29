@@ -3,6 +3,7 @@
 Release notes for users of `ricemath-paraxial`.
 
 ## Unreleased
+- GitHub gate setup fetches the published `ricemath-core` version declared by the root package before offline package tests.
 - Fortran: the README has a complete example program with its output and the compile command. `fortran/test/check_readme_example.sh` (run by `fortran/check.sh`) compiles it, runs it and compares the output. No result changes.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links to them. No result changes.
 - C archives: the shared library names itself (SONAME `lib<name>.so` on Linux, install name `@rpath/lib<name>.dylib` on macOS), so a program that is linked with it finds it where it is installed, not in the build folder of the release machine. No result changes.
