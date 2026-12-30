@@ -16,11 +16,10 @@ KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constan
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
-README_MARK = "<!-- bibliography-counts -->"
-BASE = "https://github.com/ricemath/ricemath-paraxial/blob/main/"
 FN = re.compile(r"^(\s*)pub\s+(?:const\s+)?(?:unsafe\s+)?fn\s+(\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)")
 HEAD = re.compile(r"#{2,6}\s+(.*)$")
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 GAP_HINT = "docs/missing-citations.txt"
 Data = dict[str, Any]
 
@@ -437,15 +436,6 @@ def rewrite_functions_page(data: Data, text: str) -> str:
     return "\n".join(lines)
 
 
-def counts_line(data: Data, src: dict, root: Path) -> str:
-    """Give the README line with the true counts."""
-    done = sum(1 for n in src if is_complete(data, root, n))
-    return (
-        f"{README_MARK} Sources: {done} of {len(src)} public functions have a complete "
-        f"source entry; see [the bibliography]({BASE}docs/pages/bibliography.md)."
-    )
-
-
 def expected(root: Path, src: dict, data: Data) -> dict[Path, str]:
     """Give {path: text} of every file that --write makes."""
     files = {
@@ -456,13 +446,6 @@ def expected(root: Path, src: dict, data: Data) -> dict[Path, str]:
     page = root / "docs/pages/functions.md"
     if page.exists():
         files[page] = rewrite_functions_page(data, page.read_text(encoding="utf-8"))
-    readme = root / "README.md"
-    if readme.exists():
-        lines = readme.read_text(encoding="utf-8").split("\n")
-        mark = [i for i, t in enumerate(lines) if t.startswith(README_MARK)]
-        if mark:
-            lines[mark[0]] = counts_line(data, src, root)
-            files[readme] = "\n".join(lines)
     return files
 
 
@@ -482,7 +465,7 @@ def main(argv: list[str]) -> int:
         return 1
     for path, text in expected(root, src, data).items():
         same = path.exists() and path.read_text(encoding="utf-8") == text
-        if "--write" in argv and not same:
+        if (path.relative_to(root).as_posix() in MADE or "--write" in argv) and not same:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
         elif "--check" in argv and not same:

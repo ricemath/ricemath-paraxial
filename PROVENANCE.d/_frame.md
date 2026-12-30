@@ -10,6 +10,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | M. Born and E. Wolf, Principles of Optics (book) | as published | book (cite) | text | the lens relations and the cardinal points; not read for the seed (`read: none`) |
 | W. T. Welford, Aberrations of Optical Systems (book) | as published | book (cite) | text | the Seidel surface sums; not read for the seed (`read: none`) |
 | rayoptics (Python package) | - | BSD-3-Clause | not read | named in the plan row as a source; not installed, not read, not run |
+<!-- parts -->
 
 The Rust code is written new from the mathematical relations. The stable forms of the methods (`hypot`
 in the beam relations, Smith's division in the q law, `1 - g1 g2 = u1 + u2 - u1 u2` and the `atan2` Gouy
