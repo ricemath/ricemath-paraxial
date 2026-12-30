@@ -227,7 +227,10 @@ fn made_file_is_written_by_check_not_compared() {
     let s = Sample::new("differs");
     s.put("docs/pages/bibliography.md", "edited by hand\n");
     assert_eq!(s.run("--check"), (0, String::new()));
-    assert!(s.get("docs/pages/bibliography.md").starts_with("# Bibliography"));
+    assert!(
+        s.get("docs/pages/bibliography.md")
+            .starts_with("# Bibliography")
+    );
 }
 
 #[test]
