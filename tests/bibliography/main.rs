@@ -220,11 +220,22 @@ fn read_direct_with_locator_makes_a_function_complete() {
 }
 
 #[test]
-fn written_file_that_differs_fails() {
+fn made_file_is_written_by_check_not_compared() {
     if !python_present() {
         return;
     }
     let s = Sample::new("differs");
     s.put("docs/pages/bibliography.md", "edited by hand\n");
-    s.fails_with(&["docs/pages/bibliography.md: differs from what --write gives"]);
+    assert_eq!(s.run("--check"), (0, String::new()));
+    assert!(s.get("docs/pages/bibliography.md").starts_with("# Bibliography"));
+}
+
+#[test]
+fn source_file_that_differs_fails() {
+    if !python_present() {
+        return;
+    }
+    let s = Sample::new("srcdiffers");
+    s.put("src/demo.rs", "/// Alpha.\n///\n/// # References\n///\n/// by hand\npub fn alpha() {}\n\n/// Beta.\npub fn beta() {}\n");
+    s.fails_with(&["src/demo.rs: differs from what --write gives"]);
 }
