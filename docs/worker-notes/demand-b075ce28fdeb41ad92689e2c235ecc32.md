@@ -16,3 +16,4 @@ PLAN: add tools/gate_scope.py (text from task), hook into tools/gate.sh after cd
 - 2026-12-30T16:47:27Z launcher: no commit for 60 s; 1065 s elapsed. Files changed so far: CHANGELOG.d/gate-scope.md, docs/worker-notes/demand-b075ce28fdeb41ad92689e2c235ecc32.md, perl/lib/Math/RiceMath/Paraxial.pm, tests/gate_scope.rs, tools/gate.sh, tools/gate_scope.py.
 - 2026-12-30T16:48:28Z launcher: no commit for 60 s; 1126 s elapsed. Files changed so far: CHANGELOG.d/gate-scope.md, docs/worker-notes/demand-b075ce28fdeb41ad92689e2c235ecc32.md, perl/lib/Math/RiceMath/Paraxial.pm, tests/gate_scope.rs, tools/gate.sh, tools/gate_scope.py.
 - turn: rebuilt branch clean (single code commit), temp proof run5 done and temp commit reset
+- turn: retry perl temp change with inserted blank line (trailing-space version failed perltidy -st); scoped run in background /tmp/scoped-run6.log
