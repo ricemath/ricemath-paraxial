@@ -22,6 +22,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-paraxial-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl modules
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build the tarball
@@ -68,16 +73,17 @@ jobs:
         run: |
           set -euo pipefail
           tag_ver="${TAG#perl-}"
-          tag_ver="${tag_ver#v}"
+          tag_ver="v${tag_ver#v}"
           files=(dist/Math-RiceMath-Paraxial-*.tar.gz)
-          file="${files[0]}"
-          file_ver="${file#dist/Math-RiceMath-Paraxial-}"
+          file="$(basename "${files[0]}")"
+          file_ver="${file#Math-RiceMath-Paraxial-}"
           file_ver="${file_ver%.tar.gz}"
+          file_ver="v${file_ver#v}"
           if [ "$tag_ver" != "$file_ver" ]; then
             echo "Tag version $tag_ver does not match tarball version $file_ver" >&2
             exit 1
           fi
-          echo "VERSION=$tag_ver" >> "$GITHUB_ENV"
+          echo "VERSION=$file_ver" >> "$GITHUB_ENV"
       - name: Check MetaCPAN for this version
         id: metacpan
         run: |
@@ -91,6 +97,12 @@ jobs:
             echo "MetaCPAN answered ${code}. Version ${VERSION} is new."
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Install cpanm
+        if: steps.metacpan.outputs.exists != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN::Uploader
         if: steps.metacpan.outputs.exists != 'true'
         run: cpanm --notest CPAN::Uploader

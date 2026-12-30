@@ -82,11 +82,11 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: java/target/native-resources
-      - name: Select runner JDK 25
-        run: |
-          test -n "$JAVA_HOME_25_X64" || { echo 'Runner JDK 25 is required' >&2; exit 1; }
-          echo "JAVA_HOME=$JAVA_HOME_25_X64" >> "$GITHUB_ENV"
-          echo "$JAVA_HOME_25_X64/bin" >> "$GITHUB_PATH"
+      - name: Set up JDK 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build one jar with all native libraries, sources and javadoc
         run: |
           test "$(find java/target/native-resources/native -type f | wc -l)" -eq 5
@@ -114,12 +114,11 @@ jobs:
         with:
           name: java-jars
           path: jars
-      - name: Select runner JDK 25
-        run: |
-          if [[ '${{ matrix.platform }}' == *aarch64 ]]; then jdk="${JAVA_HOME_25_ARM64:-}"; else jdk="${JAVA_HOME_25_X64:-}"; fi
-          test -n "$jdk" || { echo 'Runner JDK 25 is required' >&2; exit 1; }
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          echo "$jdk/bin" >> "$GITHUB_PATH"
+      - name: Set up JDK 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay the combined jar without a library override
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
@@ -180,6 +179,12 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: java/target/native-resources
+      - name: Set up JDK 25
+        if: steps.version.outputs.exists == 'false'
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Sign and publish the tested version
         if: steps.version.outputs.exists == 'false'
         env:
@@ -190,8 +195,6 @@ jobs:
         run: |
           mkdir -p java/target/native-resources/META-INF
           cp LICENSE-MIT LICENSE-APACHE NOTICE java/target/native-resources/META-INF/
-          export JAVA_HOME="$JAVA_HOME_25_X64"
-          export PATH="$JAVA_HOME/bin:$PATH"
           # Pass settings through a pipe; no credentials are written to a settings file.
           mvn --batch-mode --no-transfer-progress --settings <(python3 - <<'PY'
           import os
