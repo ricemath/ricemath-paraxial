@@ -2752,7 +2752,7 @@ C and C++. Include the generated header rather than declaring functions yourself
 
 The gate checks the header with `python3 -I tools/gen_capi.py --check` and compiles it as C and C++. `python3 -I tools/gen_capi.py` makes the header from the C boundary. Do not edit it by hand.
 
-The design conventions are in [PLAN.md](https://github.com/ricemath/ricemath-paraxial/blob/main/PLAN.md#design-points) (point C2). The Rust [specifications](https://github.com/ricemath/ricemath-paraxial/tree/main/spec) give the domains and bounds. The C layer applies the same checks.
+The Rust [specifications](https://github.com/ricemath/ricemath-paraxial/tree/main/spec) give the domains and bounds. The C layer applies the same checks.
 
 `system_seidel` takes three non-null array pointers, each with a length. Indices hold one more value than curvatures. Gaps hold one fewer. Each array byte length must fit `isize::MAX`. A longer length gives invalid input at its length argument before any array is read. An empty system gives zero sums.
 
