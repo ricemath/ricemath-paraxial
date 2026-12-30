@@ -9,6 +9,10 @@
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_paraxial::batch::{divergence_half_angle_batch, rayleigh_range_batch};
+use ricemath_paraxial::lens::{
+    abbe_number, achromat_powers, axial_colour, partial_dispersion, secondary_spectrum,
+    thick_lens_focal_length, thick_lens_matrix, thin_lens_image,
+};
 use ricemath_paraxial::matrix::{
     compose, curved_interface, curved_mirror, determinant, grin_medium, matrix_power, propagation,
     real_refract, real_transfer, system_matrix, thin_lens, trace_ray,
@@ -19,10 +23,6 @@ use ricemath_paraxial::modes::{
 };
 use ricemath_paraxial::seidel::{
     best_form_shape, stop_shift_seidel, surface_seidel, system_seidel, thin_lens_seidel,
-};
-use ricemath_paraxial::lens::{
-    abbe_number, achromat_powers, axial_colour, partial_dispersion, secondary_spectrum,
-    thick_lens_focal_length, thick_lens_matrix, thin_lens_image,
 };
 use ricemath_paraxial::{
     Complex, Ray, RayMatrix, SeidelSums, Waist, beam::*, cardinal::*, cavity::*, gaussian::*,
@@ -276,7 +276,9 @@ fn empty_lists_and_lists_of_a_wrong_length() {
     assert!(divergence_half_angle_batch::<f64>(&[], &[], &[], &mut []).is_ok());
     let matrices: [RayMatrix<f64>; 0] = [];
     assert_eq!(system_matrix(&matrices), Ok(RayMatrix::identity()));
-    run("system_matrix", &[], || system_matrix(&[m(f64::NAN, 0.0, 0.0, 1.0)]));
+    run("system_matrix", &[], || {
+        system_matrix(&[m(f64::NAN, 0.0, 0.0, 1.0)])
+    });
     for (c, n, g) in [
         (&[][..], &[][..], &[][..]),
         (&[0.1][..], &[1.0][..], &[][..]),
