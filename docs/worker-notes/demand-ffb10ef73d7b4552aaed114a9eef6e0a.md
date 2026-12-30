@@ -1,3 +1,0 @@
-- Checked: gate_scope self-test ok; bash -n gate.sh ok; perl scope leaves out 57 steps; tests/gate_scope.rs passes; rustfmt and ruff clean on new files.
-- Blocked: tools/lint/check_lints.py reads tools/lint/baseline.txt, which the baseline.d split removed. Not changed: tools/lint is protected.
-- Nothing new to commit; the branch head already holds the change.
