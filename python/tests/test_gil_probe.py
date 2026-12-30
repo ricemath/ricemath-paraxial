@@ -9,23 +9,28 @@ from pathlib import Path
 
 from gil_probe import agrees
 
-PROBE = Path(__file__).with_name("gil_probe.py")
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_import_keeps_the_gil_state() -> None:
     """A fresh process shows the same state before and after the import."""
-    done = subprocess.run(
-        [sys.executable, "-I", str(PROBE)], capture_output=True, text=True, check=True
+    done = subprocess.run(  # Run only the probe file of this repository with this interpreter.
+        [sys.executable, "-I", "python/tests/gil_probe.py"],
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+        text=True,
+        timeout=20,
     )
     seen = json.loads(done.stdout)
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
-    assert agrees(seen["before"], seen["after"], free), seen
+    assert agrees((seen["before"], seen["after"]), free_threaded=free), seen
 
 
 def test_compare_rejects_a_wrong_pair() -> None:
     """The compare function says no to a pair that changed, or to a lock in a free-threaded run."""
-    assert not agrees(False, True, False)
-    assert not agrees(True, True, True)
-    assert not agrees(False, True, True)
-    assert agrees(True, True, False)
-    assert agrees(False, False, True)
+    assert not agrees((False, True), free_threaded=False)
+    assert not agrees((True, True), free_threaded=True)
+    assert not agrees((False, True), free_threaded=True)
+    assert agrees((True, True), free_threaded=False)
+    assert agrees((False, False), free_threaded=True)

@@ -14,11 +14,11 @@ def state() -> bool | None:
     return check() if check else None
 
 
-def agrees(before: object, after: object, free_threaded: bool) -> bool:
+def agrees(pair: tuple[object, object], *, free_threaded: bool) -> bool:
     """Return True when the import did not change the GIL, and a free-threaded Python has it off."""
     if free_threaded:
-        return before is False and after is False
-    return before == after
+        return pair == (False, False)
+    return pair[0] == pair[1]
 
 
 def main() -> None:
