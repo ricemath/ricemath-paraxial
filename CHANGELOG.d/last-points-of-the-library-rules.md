@@ -1,0 +1,1 @@
+- The Fortran page has the Languages line, the release notes, the footer and the user-page mark, like the pages of the other languages. `tools/check_pages.py` checks it as a full user page. No result changes.

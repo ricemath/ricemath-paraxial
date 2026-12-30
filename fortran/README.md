@@ -1,5 +1,7 @@
 # ricemath-paraxial for Fortran
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-paraxial/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-paraxial/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-paraxial/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-paraxial/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-paraxial/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-paraxial/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-paraxial/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-paraxial/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-paraxial/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/excel-xll.md) | [PHP](https://github.com/ricemath/ricemath-paraxial/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-paraxial/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-paraxial/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-paraxial/blob/main/cobol/README.md)
+
 The module `ricemath_paraxial` calls the C library of `ricemath-paraxial` through `iso_c_binding`.
 Build and test it with `bash fortran/check.sh` after `cargo build --release -p ricemath-paraxial-capi`.
 
@@ -120,7 +122,7 @@ type(measured_result) :: r(4)
 call thin_lens(measured(0.1_c_double, 0.001_c_double), r, status)
 ```
 
-`fortran/test/check_uncertain_forms.f90` replays the reference rows of `tests/fixtures` and `tests/data`
+`fortran/test/check_uncertain_forms.f90` replays the reference rows of the test data folders
 through these calls with exact inputs, and gives one negative `std_dev` to each function.
 `tests/fortran_uncertain_coverage.rs` reads the C header and fails with the name of a function that is not here.
 The mode orders must fit in 32 bits with a sign, as in the plain procedures.
@@ -1428,3 +1430,18 @@ type(rm_paraxial_error_detail), intent(out), optional :: detail
 The batch functions are in the Rust library only. The uncertain forms (`_u` and `_propagate`) are not separate subroutines: they are the second form under the plain name (see "More functions with an uncertainty").
 
 Not in this language: `rayleigh_range_batch`, `divergence_half_angle_batch`, `batch_kernel`, `waist_after_system_u`, `waist_after_system_propagate`, `mode_matching_distances_u`, `mode_matching_distances_propagate`, `system_image_u`, `system_image_propagate`, `cardinal_points_u`, `cardinal_points_propagate`, `matrix_from_cardinal_u`, `matrix_from_cardinal_propagate`, `g_parameter_u`, `g_parameter_propagate`, `gouy_phase_one_pass_u`, `gouy_phase_one_pass_propagate`, `cavity_waist_u`, `cavity_waist_propagate`, `mirror_spot_radii_u`, `mirror_spot_radii_propagate`, `rayleigh_range_u`, `rayleigh_range_propagate`, `beam_radius_u`, `beam_radius_propagate`, `wavefront_curvature_u`, `wavefront_curvature_propagate`, `gouy_phase_u`, `gouy_phase_propagate`, `divergence_half_angle_u`, `divergence_half_angle_propagate`, `waist_from_beam_u`, `waist_from_beam_propagate`, `rayleigh_range_m2_u`, `rayleigh_range_m2_propagate`, `divergence_half_angle_m2_u`, `divergence_half_angle_m2_propagate`, `gouy_phase_hermite_gauss_u`, `gouy_phase_hermite_gauss_propagate`, `gouy_phase_laguerre_gauss_u`, `gouy_phase_laguerre_gauss_propagate`, `thick_lens_matrix_u`, `thick_lens_matrix_propagate`, `thick_lens_focal_length_u`, `thick_lens_focal_length_propagate`, `thin_lens_image_u`, `thin_lens_image_propagate`, `abbe_number_u`, `abbe_number_propagate`, `partial_dispersion_u`, `partial_dispersion_propagate`, `axial_colour_u`, `axial_colour_propagate`, `achromat_powers_u`, `achromat_powers_propagate`, `secondary_spectrum_u`, `secondary_spectrum_propagate`, `compose_u`, `compose_propagate`, `determinant_u`, `determinant_propagate`, `trace_ray_u`, `trace_ray_propagate`, `matrix_power_u`, `matrix_power_propagate`, `propagation_u`, `propagation_propagate`, `thin_lens_u`, `thin_lens_propagate`, `curved_mirror_u`, `curved_mirror_propagate`, `curved_interface_u`, `curved_interface_propagate`, `grin_medium_u`, `grin_medium_propagate`, `real_transfer_u`, `real_transfer_propagate`, `real_refract_u`, `real_refract_propagate`, `transform_q_u`, `transform_q_propagate`, `mode_overlap_u`, `mode_overlap_propagate`, `round_trip_q_u`, `round_trip_q_propagate`, `round_trip_gouy_u`, `round_trip_gouy_propagate`, `round_trip_stability_u`, `round_trip_stability_propagate`, `surface_seidel_u`, `surface_seidel_propagate`, `stop_shift_seidel_u`, `stop_shift_seidel_propagate`, `thin_lens_seidel_u`, `thin_lens_seidel_propagate`, `best_form_shape_u`, `best_form_shape_propagate`.
+
+## Release notes
+
+The newest entry is first.
+
+- **0.1.1 (2026-12-12), repository:** the Fortran module `ricemath_paraxial` is in the repository. It calls the C library through `iso_c_binding`.
+
+The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-paraxial/blob/main/CHANGELOG.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
