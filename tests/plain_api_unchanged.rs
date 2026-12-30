@@ -146,3 +146,23 @@ fn snapshot_has_three_points_per_scalar_and_precision() {
         }
     }
 }
+
+/// Given the manifest, when the `libm` line is read, then the version is exactly `=0.2.16`.
+#[test]
+fn libm_version_is_exact() {
+    let manifest = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"))
+        .unwrap_or_default();
+    let line = manifest
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .unwrap_or_default();
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be pinned to =0.2.16: {line}"
+    );
+}
+
+// not here: error_kind: C helper that reads an error value and gives a code; it has no number argument
+// not here: error_kind_name: C helper that gives a text from a code; it has no number argument
+// not here: note_text: C helper that gives a text; it has no number argument
+// not here: identity: RayMatrix::identity has no argument
