@@ -70,6 +70,15 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
     call: impl Fn([f64; N]) -> Result<R, E>,
 ) {
     assert!(call(good).is_ok(), "{name}: the good input fails");
+    sweep_open(name, good, call);
+}
+
+/// The same sweep, but the good input may fail (a whole-number argument is at its limit).
+fn sweep_open<const N: usize, R: Debug, E: Debug>(
+    name: &str,
+    good: [f64; N],
+    call: impl Fn([f64; N]) -> Result<R, E>,
+) {
     for i in 0..N {
         for j in i..N {
             for x in SPECIAL {
@@ -87,6 +96,12 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
 macro_rules! sweeps {
     ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
         $(sweep(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
+    };
+}
+
+macro_rules! open_sweeps {
+    ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
+        $(sweep_open(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
     };
 }
 
@@ -110,12 +125,12 @@ fn gaussian_beams() {
     }
     for p in UNSIGNED {
         for n in UNSIGNED {
-            sweeps! {
+            open_sweeps! {
                 gouy_phase_hermite_gauss(a = 1.0, b = 0.5) => gouy_phase_hermite_gauss(a, b, p, n);
             }
         }
         for l in SIGNED {
-            sweeps! {
+            open_sweeps! {
                 gouy_phase_laguerre_gauss(a = 1.0, b = 0.5) => gouy_phase_laguerre_gauss(a, b, p, l);
             }
         }
@@ -131,7 +146,7 @@ fn beams_and_cavities() {
             => waist_after_system(m(a, b, c, d), Waist::new(r, p), w, i, o);
         mode_overlap(a = 0.1, b = 1.0, c = 0.2, d = 1.5)
             => mode_overlap(Complex::new(a, b), Complex::new(c, d));
-        mode_matching_distances(a = 1e-3, b = 2e-3, c = 0.5, d = 1e-6, e = 1.0)
+        mode_matching_distances(a = 1e-3, b = 2e-3, c = 10.0, d = 1e-6, e = 1.0)
             => mode_matching_distances(a, b, c, d, e);
         g_parameter(a = 1.0, b = 0.5) => g_parameter(a, b);
         cavity_waist(a = 1.0, b = 0.5, c = 0.5, d = 1e-6) => cavity_waist(a, b, c, d);
@@ -186,7 +201,7 @@ fn matrices_and_rays() {
         determinant(a = 1.0, b = 0.1, c = -1.0, d = 0.9) => determinant(m(a, b, c, d));
     }
     for n in UNSIGNED {
-        sweeps! {
+        open_sweeps! {
             matrix_power(a = 1.0, b = 0.1, c = -1.0, d = 0.9) => matrix_power(m(a, b, c, d), n);
         }
     }
@@ -211,7 +226,7 @@ fn seidel_sums() {
 fn modes() {
     for l in UNSIGNED {
         for k in UNSIGNED {
-            sweeps! {
+            open_sweeps! {
                 hermite_gauss_amplitude(x = 1e-4, y = 1e-4, z = 0.1, w = 1e-3, v = 1e-6, i = 1.0)
                     => hermite_gauss_amplitude(l, k, x, y, z, w, v, i);
                 hermite_gauss_intensity(x = 1e-4, y = 1e-4, z = 0.1, w = 1e-3, v = 1e-6, i = 1.0)
@@ -219,7 +234,7 @@ fn modes() {
             }
         }
         for n in SIGNED {
-            sweeps! {
+            open_sweeps! {
                 laguerre_gauss_amplitude(x = 1e-4, y = 0.5, z = 0.1, w = 1e-3, v = 1e-6, i = 1.0)
                     => laguerre_gauss_amplitude(l, n, x, y, z, w, v, i);
                 laguerre_gauss_intensity(x = 1e-4, y = 0.5, z = 0.1, w = 1e-3, v = 1e-6, i = 1.0)
@@ -238,11 +253,13 @@ fn batch_functions() {
     sweeps! {
         rayleigh_range_batch(a = 1e-3, b = 1e-6, c = 1.0) => {
             let mut out = [Ok(0.0); 1];
-            rayleigh_range_batch(&[a], &[b], &[c], &mut out).map(|()| out)
+            rayleigh_range_batch(&[a], &[b], &[c], &mut out).map_err(|_| ())?;
+            out[0].map(|v| [v]).map_err(|_| ())
         };
         divergence_half_angle_batch(a = 1e-3, b = 1e-6, c = 1.0) => {
             let mut out = [Ok(0.0); 1];
-            divergence_half_angle_batch(&[a], &[b], &[c], &mut out).map(|()| out)
+            divergence_half_angle_batch(&[a], &[b], &[c], &mut out).map_err(|_| ())?;
+            out[0].map(|v| [v]).map_err(|_| ())
         };
     }
     // `batch_kernel` has no number argument and gives a text; it is only listed here.
