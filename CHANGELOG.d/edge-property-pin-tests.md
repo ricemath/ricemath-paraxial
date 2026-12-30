@@ -1,0 +1,2 @@
+- `libm` is pinned to `=0.2.16` in `Cargo.toml`; a test in `tests/plain_api_unchanged.rs` fails for another version. No result changes.
+- New tests: `tests/edge_inputs.rs` (NaN, infinity, -0.0, subnormal and largest numbers in each argument of each plain function: an error or a value with no NaN, never a panic), `tests/properties.rs` (laws with a fixed seed for each calculating module) and `tests/api_names.rs` (each plain function is in the pins, the edge test and the validation report or `docs/validation-gaps.tsv`). The edge test found no fault, so no behaviour changes.
