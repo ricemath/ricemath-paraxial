@@ -1,10 +1,9 @@
 //! Edge inputs: NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function,
 //! and wrong lengths. The result is an error or a value without NaN, never a panic. The message names the function.
-//!
-//! not here: error_kind: reads an error and gives a code, no number argument
-//! not here: error_kind_name: gives a text from a code, no number argument
-//! not here: note_text: gives a text, no number argument
-//! not here: version: gives a text, no argument
+// not here: error_kind: reads an error and gives a code, no number argument
+// not here: error_kind_name: gives a text from a code, no number argument
+// not here: note_text: gives a text, no number argument
+// not here: version: gives a text, no argument
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
@@ -293,3 +292,5 @@ fn empty_lists_and_lists_of_a_wrong_length() {
     assert!(system_seidel(&[0.1, 0.1], &[1.0, 1.5, 1.0], &[], ray, ray).is_err());
     assert!(system_seidel(&[], &[1.0], &[], ray, ray).is_ok());
 }
+
+// not here: identity: RayMatrix::identity has no argument

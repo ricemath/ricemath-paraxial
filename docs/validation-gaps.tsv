@@ -4,3 +4,4 @@ error_kind	gives a code from an error value: no number result
 error_kind_name	gives a text from a code: no number result
 note_text	gives a text: no number result
 version	gives a text: the crate version, no number result
+identity	constructor of the unit matrix: no argument, no number to vary

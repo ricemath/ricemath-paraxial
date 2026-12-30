@@ -259,13 +259,13 @@ fn the_round_trip_stability_is_half_the_trace() {
     law(14, [(0.5, 1.5), (-1.0, 1.0), (-1.0, 1.0)], |[a, b, c]| {
         let d = (1.0 + b * c) / a;
         let m = RayMatrix::new(a, b, c, d);
-        if (0.5 * (a + d)).abs() >= 0.99 {
+        if f64::midpoint(a, d).abs() >= 0.99 {
             return; // an unstable or marginal round trip has no mode
         }
         near(
             "stability",
             round_trip_stability(m).unwrap(),
-            0.5 * (a + d),
+            f64::midpoint(a, d),
             2.0,
             CHAIN,
         );

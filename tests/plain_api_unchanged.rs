@@ -165,3 +165,4 @@ fn libm_version_is_exact() {
 // not here: error_kind: C helper that reads an error value and gives a code; it has no number argument
 // not here: error_kind_name: C helper that gives a text from a code; it has no number argument
 // not here: note_text: C helper that gives a text; it has no number argument
+// not here: identity: RayMatrix::identity has no argument
