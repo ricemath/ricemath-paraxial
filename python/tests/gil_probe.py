@@ -4,6 +4,7 @@
 import importlib
 import json
 import sys
+from pathlib import Path
 
 PACKAGE = "pyrmathparaxial"
 
@@ -23,6 +24,7 @@ def agrees(pair: tuple[object, object], *, free_threaded: bool) -> bool:
 
 def main() -> None:
     """Import the package and print both states."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # -I drops PYTHONPATH
     before = state()
     importlib.import_module(PACKAGE)
     print(json.dumps({"before": before, "after": state()}))
