@@ -50,9 +50,13 @@ fn lib_names(text: &str) -> Vec<String> {
     let mut v = Vec::new();
     let mut i = 0;
     while i + 4 <= b.len() {
-        if &b[i..i + 4] == b"LIB_" && (i == 0 || !(b[i - 1].is_ascii_alphanumeric() || b[i - 1] == b'_')) {
+        if &b[i..i + 4] == b"LIB_"
+            && (i == 0 || !(b[i - 1].is_ascii_alphanumeric() || b[i - 1] == b'_'))
+        {
             let mut j = i + 4;
-            while j < b.len() && (b[j].is_ascii_uppercase() || b[j].is_ascii_digit() || b[j] == b'_') {
+            while j < b.len()
+                && (b[j].is_ascii_uppercase() || b[j].is_ascii_digit() || b[j] == b'_')
+            {
                 j += 1;
             }
             v.push(text[i..j].to_string());
@@ -64,13 +68,11 @@ fn lib_names(text: &str) -> Vec<String> {
     v
 }
 
-/// Names used but not defined: a definition is `NAME:` or `NAME=` (env block or GITHUB_ENV).
+/// Names used but not defined: a definition is `NAME:` or `NAME=` (env block or `GITHUB_ENV`).
 fn undefined_libs(text: &str) -> Vec<String> {
     let mut bad: Vec<String> = lib_names(text)
         .into_iter()
-        .filter(|n| {
-            !text.contains(&format!("{n}:")) && !text.contains(&format!("{n}="))
-        })
+        .filter(|n| !text.contains(&format!("{n}:")) && !text.contains(&format!("{n}=")))
         .collect();
     bad.sort();
     bad.dedup();
@@ -131,7 +133,10 @@ fn tools_are_installed_in_the_job() {
                     body[..first].contains("actions/setup-java@"),
                     "{name}/{job}: no setup-java step before the first Java use"
                 );
-                assert!(!body.contains("JAVA_HOME_25"), "{name}/{job}: runner JDK name used");
+                assert!(
+                    !body.contains("JAVA_HOME_25"),
+                    "{name}/{job}: runner JDK name used"
+                );
             }
         }
     }
@@ -170,8 +175,7 @@ fn run_tag_step(script: &str, tag: &str) -> bool {
         .env("GITHUB_ENV", &envf)
         .current_dir(&base)
         .status()
-        .map(|s| s.success())
-        .unwrap_or(false);
+        .is_ok_and(|s| s.success());
     let _ = std::fs::remove_dir_all(&base);
     ok
 }
@@ -190,6 +194,9 @@ fn cpan_tag_check_passes_and_fails() {
     let text = std::fs::read_to_string(&path).expect("read cpan.yml");
     let script = tag_step_script(&text);
     assert!(run_tag_step(&script, "v0.2.0"), "v0.2.0 must pass");
-    assert!(run_tag_step(&script, "perl-v0.2.0"), "perl-v0.2.0 must pass");
+    assert!(
+        run_tag_step(&script, "perl-v0.2.0"),
+        "perl-v0.2.0 must pass"
+    );
     assert!(!run_tag_step(&script, "v0.2.1"), "v0.2.1 must fail");
 }
