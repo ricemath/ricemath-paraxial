@@ -296,7 +296,7 @@ test('Given release.yml, when read, then the trigger, permissions, jobs and pins
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write\n {4}steps:\n/m);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write\n {6}attestations: write\n {4}steps:\n/m);
   checkReleaseToken(text);
   const uses = text.split('\n').filter((line) => /^\s*-?\s*uses:/.test(line));
   assert.ok(uses.length > 0);
