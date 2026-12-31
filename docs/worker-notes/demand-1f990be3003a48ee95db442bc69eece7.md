@@ -12,3 +12,4 @@ Generated examples exposed the complex amplitude ABI shape; corrected it to pres
 All 126 generated C examples and 16 existing C fixture tests pass. The merged head deleted capi/README.md; preserve that deletion and put Number types additions in its replacement, docs/c-api.md.
 Cross-language indexed coverage now passes: 381 functions across 13 languages. Generator drift checks and focused lint/test runs are in progress.
 Generated examples, fixture replay, PHP and Java coverage pass. Clippy found only raw-pointer syntax in new tests; correcting it, with no lint exceptions.
+All generated example and plain fixture checks remain green. Running final workspace lint, downstream coverage and documented C example checks; whole gate remains reserved for merge tests.
