@@ -2,8 +2,65 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
 
-use ricemath_paraxial::{self as optics, Error, Fraction, Ray, Waist};
+use ricemath_paraxial::{self as optics, Error, ExactNumber, Fraction, Ray, Waist};
+
+/// Given an integer at the exact limit, when converted, then only exactly held values succeed.
+#[test]
+fn integers_that_f64_cannot_hold_are_refused() {
+    let limit = 9_007_199_254_740_992_i64;
+    assert_eq!(limit.to_f64().unwrap().to_bits(), 9_007_199_254_740_992.0_f64.to_bits());
+    assert!(9_007_199_254_740_993_i64.to_f64().is_none());
+    assert!(u64::MAX.to_f64().is_none());
+    assert_eq!(i32::MIN.to_f64().unwrap().to_bits(), (-2_147_483_648.0_f64).to_bits());
+    assert_eq!(7_u32.to_f64().unwrap().to_bits(), 7.0_f64.to_bits());
+    assert_eq!((1_i64, 3_i64).to_f64(), Fraction::new(1, 3).and_then(Fraction::to_float));
+    assert!((1_i64, 0_i64).to_f64().is_none());
+}
+
+fn run_tool(root: &std::path::Path, args: &[&str]) -> (bool, String) {
+    let output = std::process::Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/gen_number_forms.py"))
+        .args(args)
+        .output()
+        .unwrap();
+    let text = [output.stdout, output.stderr].concat();
+    (output.status.success(), String::from_utf8(text).unwrap())
+}
+
+/// Given the form checker, when a function or cell is added, then it reports the required update.
+#[test]
+fn the_check_finds_a_new_function_and_an_open_cell() {
+    let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !tool_present::tool_present("python3", "--version") || !here.join("tools").is_dir() {
+        return;
+    }
+    let root = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
+    let _ = std::fs::remove_dir_all(&root);
+    for folder in ["src", "tools"] {
+        std::fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    let script = "tools/gen_number_forms.py";
+    std::fs::copy(here.join(script), root.join(script)).unwrap();
+    let source = root.join("src/a.rs");
+    let one = "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n";
+    std::fs::write(&source, one).unwrap();
+    assert!(run_tool(&root, &["--write", "a"]).0);
+    assert_eq!(
+        run_tool(&root, &["--check"]),
+        (true, "number forms: ok, 1 modules; without a list: none\n".into())
+    );
+    let text = std::fs::read_to_string(&source).unwrap();
+    std::fs::write(&source, format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n")).unwrap();
+    let (ok, message) = run_tool(&root, &["--check"]);
+    assert!(!ok && message.contains("a.tsv: is old"), "{message}");
+    assert!(run_tool(&root, &["--write", "a"]).0);
+    let (ok, message) = run_tool(&root, &["--check"]);
+    assert!(!ok && message.contains("twice: replace the `?`"), "{message}");
+    let _ = std::fs::remove_dir_all(&root);
+}
 
 /// Given mixed integer widths and ratios, when evaluated, then rational results stay exact.
 #[test]
