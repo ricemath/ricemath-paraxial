@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+surface_seidel	yes	native	yes	rounded	yes		0.02_f64, 1.0, 1.5, Ray::new(10.0, 0.0), Ray::new(0.0, 0.1)	all forms available
+system_seidel	yes	native	-	rounded	yes		&[0.02, -0.02], &[1.0, 1.5, 1.0], &[0.1], Ray::new(0.01, 0.0), Ray::new(0.0, 0.01)	uncertain: to do
+stop_shift_seidel	yes	native	yes	rounded	yes		SeidelSums { spherical: 1.0_f64, coma: 0.0, astigmatism: 0.0, petzval: 0.0, distortion: 0.0 }, 0.5	all forms available
+thin_lens_seidel	yes	native	yes	rounded	yes		1.0_f64, 1.5, 0.0, 0.0, 1.0, 1.0	all forms available
+best_form_shape	yes	native	yes	exact	yes	(0 - (lens_index - 1)) * (lens_index + 1) / (lens_index + 2) * position * 2	1.5_f64, 1.0	all forms available

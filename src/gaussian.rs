@@ -527,3 +527,8 @@ pub fn gouy_phase_laguerre_gauss<T: Float>(
     let phase = gouy_phase(rayleigh_range, z)?;
     value(T::from_f64(2.0 * f64::from(p) + f64::from(l.unsigned_abs()) + 1.0) * phase)
 }
+
+#[rustfmt::skip]
+#[path = "generated/gaussian.rs"]
+mod forms;
+pub use forms::*;

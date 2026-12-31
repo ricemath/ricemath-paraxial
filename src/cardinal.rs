@@ -198,3 +198,8 @@ pub fn matrix_from_cardinal<T: Float>(
     let d = r + c * front_principal_point;
     matrix_value(RayMatrix::new(a, (a * d - r) / c, c, d))
 }
+
+#[rustfmt::skip]
+#[path = "generated/cardinal.rs"]
+mod forms;
+pub use forms::*;

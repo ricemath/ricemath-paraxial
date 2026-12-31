@@ -413,3 +413,8 @@ pub fn elliptical_gauss_amplitude<T: Float>(
         + f64::midpoint(bx.psi, by.psi);
     to_pair(mag, phase)
 }
+
+#[rustfmt::skip]
+#[path = "generated/modes.rs"]
+mod forms;
+pub use forms::*;

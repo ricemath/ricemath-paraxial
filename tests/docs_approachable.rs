@@ -15,6 +15,8 @@ import runpy
 lint = runpy.run_path('tools/lint/check_fn_docs.py')
 count = 0
 for path in sorted(Path('src').rglob('*.rs')):
+    if 'generated' in path.parts:
+        continue
     source = path.read_text()
     code = lint['code_only'](source)
     for match in lint['FUNCTION'].finditer(code):
