@@ -1,0 +1,47 @@
+How far does light travel through this empty gap?	propagation
+How do I represent a very thin focusing lens?	thin_lens
+What matrix describes reflection from a concave mirror?	curved_mirror
+What matrix describes light crossing a curved glass boundary?	curved_interface
+How do I multiply the matrices for two optical parts?	compose
+How do I combine all the lenses and gaps on my optical bench?	system_matrix
+Where does this ray emerge and in which direction?	trace_ray
+How can I check the index ratio of my ray matrix?	determinant
+How long does a laser focus stay narrow before its area doubles?	rayleigh_range
+How wide is my laser beam two metres past its focus?	beam_radius
+How much does the wavefront bend at this distance from the focus?	wavefront_curvature
+What extra phase does my beam pick up near its focus?	gouy_phase
+What is the far field angular spread of my laser?	divergence_half_angle
+Where is the smallest spot if I measure beam width and wavefront bending?	waist_from_beam
+What is the complex beam parameter after my lens?	transform_q
+Where will my laser focus and how small will it be after this system?	waist_after_system
+What is the geometry factor for one mirror in my resonator?	g_parameter
+Where is the narrowest beam inside my two mirror resonator?	cavity_waist
+How large are the beam spots on both cavity mirrors?	mirror_spot_radii
+How much extra phase occurs in a single pass between cavity mirrors?	gouy_phase_one_pass
+How do I include both glass faces and lens thickness in a matrix?	thick_lens_matrix
+What is the focal length of this thick glass lens?	thick_lens_focal_length
+Where is the image of an object in front of one thin lens and how large is it?	thin_lens_image
+Where are the focal principal and nodal planes of my lens system?	cardinal_points
+What spherical coma and distortion errors come from this one glass surface?	surface_seidel
+What matrix describes a graded index rod?	grin_medium
+How does a ray bend at glass when the small angle approximation fails?	real_refract
+Where does a ray go across a gap between spherical vertices using exact geometry?	real_transfer
+How much colour dispersion does this glass have from its three reference indices?	abbe_number
+What is the relative colour spread between these two chosen wavelengths?	partial_dispersion
+How far apart are the red and blue focal positions of one lens?	axial_colour
+How much residual colour error remains after combining two glasses?	secondary_spectrum
+How do the image error coefficients change when I move the aperture stop?	stop_shift_seidel
+What are the five third order aberrations of a thin lens?	thin_lens_seidel
+How should I bend my lens to minimize spherical aberration?	best_form_shape
+What fraction of power couples between these two aligned Gaussian beams?	mode_overlap
+Where should I place a lens to match two laser waists?	mode_matching_distances
+Where does my complete multi lens system form an image?	system_image
+How can I reconstruct an optical matrix from power and principal planes?	matrix_from_cardinal
+Can this round trip optical matrix hold a stable cavity beam?	round_trip_stability
+What repeating beam fits this resonator round trip matrix?	round_trip_q
+What extra phase accumulates during a complete resonator round trip?	round_trip_gouy
+What is the complex field for a laser pattern with rectangular bright spots?	hermite_gauss_amplitude
+What is the brightness of a rectangular transverse laser mode?	hermite_gauss_intensity
+What is the complex field of a ring shaped vortex laser mode?	laguerre_gauss_amplitude
+What is the brightness of a ring shaped laser mode?	laguerre_gauss_intensity
+What is the field when the beam has different horizontal and vertical waists?	elliptical_gauss_amplitude

@@ -80,7 +80,8 @@
      "index_d": 1.5168,
      "index_f": 1.5224,
      "index_c": 1.5143
-    }
+    },
+    "result": 63.80246913580249
    },
    "source": "definition"
   },
@@ -119,7 +120,8 @@
     "arguments": {
      "focal_length": 0.1,
      "abbe": 64.0
-    }
+    },
+    "result": 0.0015625
    },
    "source": "derivation"
   },
@@ -129,7 +131,9 @@
    "other_names": [
     "spot size",
     "beam width",
-    "Gaussian radius"
+    "Gaussian radius",
+    "how wide laser beam",
+    "beam width past focus"
    ],
    "group": "gaussian-beams",
    "whole_task": true,
@@ -165,7 +169,8 @@
      "waist_radius": 0.001,
      "rayleigh_range": 4.963,
      "z": 2.0
-    }
+    },
+    "result": 0.0010781440286732444
    },
    "source": "derivation"
   },
@@ -204,7 +209,8 @@
     "arguments": {
      "lens_index": 1.5,
      "position": 0.0
-    }
+    },
+    "result": -0.0
    },
    "source": "welford1986"
   },
@@ -284,6 +290,15 @@
      },
      "index_in": 1.0,
      "index_out": 1.0
+    },
+    "result": {
+     "power": 10.0,
+     "front_focal_point": -0.1,
+     "back_focal_point": 0.1,
+     "front_principal_point": -0.0,
+     "back_principal_point": -0.0,
+     "front_nodal_point": -0.0,
+     "back_nodal_point": -0.0
     }
    },
    "source": "derivation"
@@ -340,6 +355,10 @@
      "curvature_1": 1.0,
      "curvature_2": 1.0,
      "wavelength": 6.33e-07
+    },
+    "result": {
+     "radius": 0.00029537738183635283,
+     "position": 0.25
     }
    },
    "source": "derivation"
@@ -405,6 +424,12 @@
       "c": 0.0,
       "d": 1.0
      }
+    },
+    "result": {
+     "a": 1.0,
+     "b": 0.1,
+     "c": -10.0,
+     "d": 0.0
     }
    },
    "source": "definition"
@@ -465,6 +490,12 @@
      "curvature": 10.0,
      "index_before": 1.0,
      "index_after": 1.5
+    },
+    "result": {
+     "a": 1.0,
+     "b": 0.0,
+     "c": -3.3333333333333335,
+     "d": 0.6666666666666666
     }
    },
    "source": "derivation"
@@ -513,6 +544,12 @@
    "example": {
     "arguments": {
      "curvature": 2.0
+    },
+    "result": {
+     "a": 1.0,
+     "b": 0.0,
+     "c": -4.0,
+     "d": 1.0
     }
    },
    "source": "derivation"
@@ -551,7 +588,8 @@
       "c": -10.0,
       "d": 1.0
      }
-    }
+    },
+    "result": 1.0
    },
    "source": "definition"
   },
@@ -596,7 +634,8 @@
      "waist_radius": 0.001,
      "wavelength": 6.33e-07,
      "index": 1.0
-    }
+    },
+    "result": 0.0002014901579543395
    },
    "source": "derivation"
   },
@@ -682,6 +721,10 @@
      "z0_y": 0.0,
      "wavelength": 1e-06,
      "index": 1.0
+    },
+    "result": {
+     "re": 171.85132076718781,
+     "im": -19.851367815714212
     }
    },
    "source": "derivation"
@@ -721,7 +764,8 @@
     "arguments": {
      "length": 0.5,
      "curvature": 1.0
-    }
+    },
+    "result": 0.5
    },
    "source": "definition"
   },
@@ -760,7 +804,8 @@
     "arguments": {
      "rayleigh_range": 4.963,
      "z": 2.0
-    }
+    },
+    "result": 0.3830744783554574
    },
    "source": "derivation"
   },
@@ -805,7 +850,8 @@
      "length": 0.5,
      "curvature_1": 1.0,
      "curvature_2": 1.0
-    }
+    },
+    "result": 1.0471975511965976
    },
    "source": "derivation"
   },
@@ -859,6 +905,12 @@
     "arguments": {
      "length": 0.1,
      "gradient": 4.0
+    },
+    "result": {
+     "a": 0.9210609940028851,
+     "b": 0.09735458557716263,
+     "c": -1.557673369234602,
+     "d": 0.9210609940028851
     }
    },
    "source": "derivation"
@@ -939,6 +991,10 @@
      "waist_radius": 0.001,
      "wavelength": 1e-06,
      "index": 1.0
+    },
+    "result": {
+     "re": 797.8845608028653,
+     "im": 0.0
     }
    },
    "source": "derivation"
@@ -1014,7 +1070,8 @@
      "waist_radius": 0.001,
      "wavelength": 1e-06,
      "index": 1.0
-    }
+    },
+    "result": 636619.7723675813
    },
    "source": "derivation"
   },
@@ -1094,6 +1151,10 @@
      "waist_radius": 0.001,
      "wavelength": 1e-06,
      "index": 1.0
+    },
+    "result": {
+     "re": 797.8845608028654,
+     "im": 0.0
     }
    },
    "source": "derivation"
@@ -1169,7 +1230,8 @@
      "waist_radius": 0.001,
      "wavelength": 1e-06,
      "index": 1.0
-    }
+    },
+    "result": 636619.7723675814
    },
    "source": "derivation"
   },
@@ -1241,6 +1303,12 @@
      "back_principal_point": 0.0,
      "index_in": 1.0,
      "index_out": 1.0
+    },
+    "result": {
+     "a": 1.0,
+     "b": -0.0,
+     "c": -10.0,
+     "d": 1.0
     }
    },
    "source": "derivation"
@@ -1297,7 +1365,11 @@
      "curvature_1": 1.0,
      "curvature_2": 1.0,
      "wavelength": 6.33e-07
-    }
+    },
+    "result": [
+     0.00034107242183149036,
+     0.00034107242183149036
+    ]
    },
    "source": "derivation"
   },
@@ -1359,7 +1431,11 @@
      "focal_length": 30.0,
      "wavelength": 6.33e-07,
      "index": 1.0
-    }
+    },
+    "result": [
+     44.15515513511483,
+     86.62062054045933
+    ]
    },
    "source": "derivation"
   },
@@ -1404,7 +1480,8 @@
       "re": 0.5,
       "im": 1.0
      }
-    }
+    },
+    "result": 0.9411764705882353
    },
    "source": "derivation"
   },
@@ -1455,7 +1532,8 @@
      "index_long": 1.5168,
      "index_f": 1.5224,
      "index_c": 1.5143
-    }
+    },
+    "result": 0.6913580246913644
    },
    "source": "definition"
   },
@@ -1503,6 +1581,12 @@
    "example": {
     "arguments": {
      "distance": 0.1
+    },
+    "result": {
+     "a": 1.0,
+     "b": 0.1,
+     "c": 0.0,
+     "d": 1.0
     }
    },
    "source": "definition"
@@ -1549,7 +1633,8 @@
      "waist_radius": 0.001,
      "wavelength": 6.33e-07,
      "index": 1.0
-    }
+    },
+    "result": 4.963021569652122
    },
    "source": "definition"
   },
@@ -1558,7 +1643,9 @@
    "summary": "Ray height and direction after exact refraction at a spherical surface",
    "other_names": [
     "Snell law",
-    "nonparaxial surface tracing"
+    "nonparaxial surface tracing",
+    "ray bending beyond small angle approximation",
+    "exact glass refraction"
    ],
    "group": "ray-traces",
    "whole_task": true,
@@ -1608,6 +1695,10 @@
       "height": 0.01,
       "slope": 0.0
      }
+    },
+    "result": {
+     "height": 0.01001677391792208,
+     "slope": -0.033463755525606244
     }
    },
    "source": "derivation"
@@ -1655,6 +1746,10 @@
       "height": 0.01,
       "slope": 0.1
      }
+    },
+    "result": {
+     "height": 0.020000000000000004,
+     "slope": 0.1
     }
    },
    "source": "definition"
@@ -1693,7 +1788,8 @@
       "c": -2.0,
       "d": -1.0
      }
-    }
+    },
+    "result": 2.0943951023931957
    },
    "source": "derivation"
   },
@@ -1736,6 +1832,10 @@
       "c": -2.0,
       "d": -1.0
      }
+    },
+    "result": {
+     "re": -0.2500000000000001,
+     "im": 0.43301270189221946
     }
    },
    "source": "derivation"
@@ -1774,7 +1874,8 @@
       "c": -2.0,
       "d": -1.0
      }
-    }
+    },
+    "result": -0.5
    },
    "source": "definition"
   },
@@ -1831,7 +1932,8 @@
      "abbe_1": 64.0,
      "partial_2": 0.35,
      "abbe_2": 36.0
-    }
+    },
+    "result": -0.00017857142857142854
    },
    "source": "derivation"
   },
@@ -1896,6 +1998,13 @@
       "distortion": 0.05
      },
      "e": 0.3
+    },
+    "result": {
+     "spherical": 1.0,
+     "coma": 0.8,
+     "astigmatism": 0.59,
+     "petzval": 0.1,
+     "distortion": 0.42200000000000004
     }
    },
    "source": "derivation"
@@ -1979,6 +2088,13 @@
       "height": 0.0,
       "slope": 0.1
      }
+    },
+    "result": {
+     "spherical": 2.222222222222223e-06,
+     "coma": 2.222222222222223e-06,
+     "astigmatism": 2.222222222222223e-06,
+     "petzval": 3.333333333333333e-06,
+     "distortion": 5.5555555555555575e-06
     }
    },
    "source": "welford1986"
@@ -2028,6 +2144,10 @@
       "d": 1.0
      },
      "object_distance": 0.2
+    },
+    "result": {
+     "distance": 0.2,
+     "magnification": -1.0
     }
    },
    "source": "derivation"
@@ -2089,6 +2209,12 @@
        "d": 1.0
       }
      ]
+    },
+    "result": {
+     "a": 1.0,
+     "b": 0.1,
+     "c": -10.0,
+     "d": 0.0
     }
    },
    "source": "definition"
@@ -2146,7 +2272,8 @@
      "thickness": 0.01,
      "lens_index": 1.5,
      "medium_index": 1.0
-    }
+    },
+    "result": 0.10169491525423728
    },
    "source": "derivation"
   },
@@ -2218,6 +2345,12 @@
      "thickness": 0.01,
      "lens_index": 1.5,
      "medium_index": 1.0
+    },
+    "result": {
+     "a": 0.9666666666666667,
+     "b": 0.006666666666666667,
+     "c": -9.833333333333334,
+     "d": 0.9666666666666667
     }
    },
    "source": "derivation"
@@ -2266,6 +2399,12 @@
    "example": {
     "arguments": {
      "focal_length": 0.1
+    },
+    "result": {
+     "a": 1.0,
+     "b": 0.0,
+     "c": -10.0,
+     "d": 1.0
     }
    },
    "source": "definition"
@@ -2311,6 +2450,10 @@
     "arguments": {
      "focal_length": 0.1,
      "object_distance": 0.2
+    },
+    "result": {
+     "distance": 0.2,
+     "magnification": -1.0
     }
    },
    "source": "derivation"
@@ -2394,6 +2537,13 @@
      "position": 0.0,
      "height": 0.01,
      "lagrange": 0.001
+    },
+    "result": {
+     "spherical": 2.2499999999999998e-05,
+     "coma": 0.0,
+     "astigmatism": 9.999999999999999e-06,
+     "petzval": 6.666666666666666e-06,
+     "distortion": 0.0
     }
    },
    "source": "welford1986"
@@ -2446,6 +2596,10 @@
       "height": 0.002,
       "slope": 0.0
      }
+    },
+    "result": {
+     "height": 0.002,
+     "slope": -0.02
     }
    },
    "source": "definition"
@@ -2498,6 +2652,10 @@
       "re": 0.0,
       "im": 1.0
      }
+    },
+    "result": {
+     "re": -0.09900990099009901,
+     "im": 0.009900990099009901
     }
    },
    "source": "derivation"
@@ -2568,6 +2726,10 @@
      "wavelength": 6.33e-07,
      "index_in": 1.0,
      "index_out": 1.0
+    },
+    "result": {
+     "radius": 2.0112305668980405e-05,
+     "position": 0.09987864854820326
     }
    },
    "source": "derivation"
@@ -2624,6 +2786,10 @@
      "curvature": 0.5,
      "wavelength": 6.33e-07,
      "index": 1.0
+    },
+    "result": {
+     "radius": 0.0002004753569737918,
+     "position": -1.9799048156231152
     }
    },
    "source": "derivation"
@@ -2663,7 +2829,8 @@
     "arguments": {
      "rayleigh_range": 4.963,
      "z": 2.0
-    }
+    },
+    "result": 0.06985345339232645
    },
    "source": "derivation"
   }
