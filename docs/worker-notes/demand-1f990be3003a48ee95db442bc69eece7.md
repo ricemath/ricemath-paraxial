@@ -5,3 +5,4 @@ Run focused checks through mw-test; whole gate is reserved for merge tests.
 Initial check: native C f32 forms exist; ratio and integer forms need generation. CodeGraph has no indexed symbols, so direct source reads are required.
 - 2026-12-31T19:23:29Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: CHANGELOG.d/assistant.md, capi/tests/number_forms.rs, docs/assistant/functions.json, docs/assistant/questions.tsv, docs/worker-notes/demand-1f990be3003a48ee95db442bc69eece7.md, python/pyproject.toml, python/pyrmathparaxial/assistant.json, python/tests/test_assistant.py, tools/check_assistant.py, tools/gate.d/50-assistant.sh.
 Initial mw-test selected unrelated Python tests; retrying with explicit --full and task base. Generator and boundary helpers are now written.
+Added full-text exports, main-header declarations, and exclusions for Kotlin, PHP and Swift. Focused C package compilation is running; native Rust tests already pass.
