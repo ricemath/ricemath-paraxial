@@ -9,3 +9,4 @@ Added full-text exports, main-header declarations, and exclusions for Kotlin, PH
 C boundary tests pass. Added generated example tests for every supported ratio, i64 and f32 form; checking unchanged fixture replay next.
 Added example coverage and language exceptions; fixed tuple/complex output mapping found during compilation. Checking full generated example set and existing C fixture replay.
 Generated examples exposed the complex amplitude ABI shape; corrected it to preserve both components. Updating downstream coverage checks and removing lint findings without exceptions.
+All 126 generated C examples and 16 existing C fixture tests pass. The merged head deleted capi/README.md; preserve that deletion and put Number types additions in its replacement, docs/c-api.md.
