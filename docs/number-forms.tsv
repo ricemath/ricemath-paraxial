@@ -1,0 +1,58 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	rayleigh_range_batch	yes	native	-	-	-		&[0.001_f64], &[1e-6], &[1.0], &mut [Ok(0.0)]	ratio and integer: batch results are not scalar values
+batch	divergence_half_angle_batch	yes	native	-	-	-		&[0.001_f64], &[1e-6], &[1.0], &mut [Ok(0.0)]	ratio and integer: batch results are not scalar values
+batch	batch_kernel	-	-	-	-	-			no real number
+beam	transform_q	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
+beam	waist_after_system	yes	native	yes	rounded	yes		crate::propagation(0.5_f64).unwrap(), Waist::new(0.001, 0.0), 1e-6, 1.0, 1.0	all forms available
+beam	mode_overlap	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
+beam	mode_matching_distances	yes	native	yes	rounded	yes		0.001_f64, 0.001, 4.0, 1e-6, 1.0	all forms available
+cardinal	cardinal_points	yes	native	yes	rounded	yes		crate::thin_lens(0.5_f64).unwrap(), 1.0, 1.0	all forms available
+cardinal	system_image	yes	native	yes	rounded	yes		crate::thin_lens(0.5_f64).unwrap(), 1.0	all forms available
+cardinal	matrix_from_cardinal	yes	native	yes	rounded	yes		2.0_f64, 0.0, 0.0, 1.0, 1.0	all forms available
+cavity	g_parameter	yes	native	yes	exact	yes	1 - length * curvature	1.0_f64, 0.5	all forms available
+cavity	cavity_waist	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1e-6	all forms available
+cavity	mirror_spot_radii	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1e-6	all forms available
+cavity	gouy_phase_one_pass	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	all forms available
+cavity	round_trip_stability	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
+cavity	round_trip_q	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
+cavity	round_trip_gouy	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
+gaussian	rayleigh_range	yes	native	yes	rounded	yes		0.001_f64, 1e-6, 1.0	all forms available
+gaussian	beam_radius	yes	native	yes	rounded	yes		0.001_f64, 1.0, 0.0	all forms available
+gaussian	wavefront_curvature	yes	native	yes	exact	yes	z / (z**2 + rayleigh_range**2)	1.0, 1.0	all forms available
+gaussian	gouy_phase	yes	native	yes	rounded	yes		1.0_f64, 1.0	all forms available
+gaussian	divergence_half_angle	yes	native	yes	rounded	yes		0.001_f64, 1e-6, 1.0	all forms available
+gaussian	waist_from_beam	yes	native	yes	rounded	yes		0.001_f64, 0.0, 1e-6, 1.0	all forms available
+gaussian	rayleigh_range_m2	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 2.0	all forms available
+gaussian	divergence_half_angle_m2	yes	native	yes	rounded	yes		1.0_f64, 1e-6, 1.0, 2.0	all forms available
+gaussian	gouy_phase_hermite_gauss	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1, 0	all forms available
+gaussian	gouy_phase_laguerre_gauss	yes	native	yes	rounded	yes		1.0_f64, 1.0, 0, -1	all forms available
+lens	thick_lens_matrix	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.75, 1.5, 1.0	all forms available
+lens	thick_lens_focal_length	yes	native	yes	exact	yes	medium_index / ((lens_index - medium_index) * curvature_1 + (medium_index - lens_index) * curvature_2 - thickness * (lens_index - medium_index) * curvature_1 * (medium_index - lens_index) * curvature_2 / lens_index)	1.0_f64, -1.0, 0.0, 1.5, 1.0	all forms available
+lens	thin_lens_image	yes	native	yes	rounded	yes		0.5_f64, 1.0	all forms available
+lens	abbe_number	yes	native	yes	exact	yes	(index_d - 1) / (index_f - index_c)	1.5_f64, 1.75, 1.25	all forms available
+lens	partial_dispersion	yes	native	yes	exact	yes	(index_short - index_long) / (index_f - index_c)	1.75_f64, 1.25, 1.75, 1.25	all forms available
+lens	axial_colour	yes	native	yes	exact	yes	focal_length / abbe	100.0_f64, 50.0	all forms available
+lens	achromat_powers	yes	native	yes	rounded	yes		1.0_f64, 60.0, 30.0	all forms available
+lens	secondary_spectrum	yes	native	yes	exact	yes	focal_length * (partial_1 - partial_2) / (abbe_1 - abbe_2)	120.0_f64, 0.75, 60.0, 0.25, 30.0	all forms available
+matrix	propagation	yes	native	yes	rounded	yes		0.25_f64	all forms available
+matrix	thin_lens	yes	native	yes	rounded	yes		0.5_f64	all forms available
+matrix	curved_mirror	yes	native	yes	rounded	yes		0.5_f64	all forms available
+matrix	curved_interface	yes	native	yes	rounded	yes		0.02_f64, 1.0, 1.5	all forms available
+matrix	compose	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
+matrix	grin_medium	yes	native	yes	rounded	yes		2.0_f64, 0.0	all forms available
+matrix	matrix_power	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
+matrix	system_matrix	yes	native	-	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input; uncertain: to do
+matrix	trace_ray	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
+matrix	real_refract	yes	native	yes	rounded	yes		0.0_f64, 1.0, 1.5, Ray::new(0.0, 1.0)	all forms available
+matrix	real_transfer	yes	native	yes	rounded	yes		2.0_f64, Ray::new(1.0, 0.5)	all forms available
+matrix	determinant	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
+modes	hermite_gauss_amplitude	yes	native	-	rounded	yes		0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0	uncertain: to do
+modes	hermite_gauss_intensity	yes	native	-	rounded	yes		0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0	uncertain: to do
+modes	laguerre_gauss_amplitude	yes	native	-	rounded	yes		0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0	uncertain: to do
+modes	laguerre_gauss_intensity	yes	native	-	rounded	yes		0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0	uncertain: to do
+modes	elliptical_gauss_amplitude	yes	native	-	-	-		0.0_f64, 0.0, 0.0, 1e-3, 2e-3, 0.0, 0.0, 1e-6, 1.0	ratio and integer: generated nine-argument wrapper needs a lint exception, but the lint baseline may only shrink; uncertain: to do
+seidel	surface_seidel	yes	native	yes	rounded	yes		0.02_f64, 1.0, 1.5, Ray::new(10.0, 0.0), Ray::new(0.0, 0.1)	all forms available
+seidel	system_seidel	yes	native	-	rounded	yes		&[0.02, -0.02], &[1.0, 1.5, 1.0], &[0.1], Ray::new(0.01, 0.0), Ray::new(0.0, 0.01)	uncertain: to do
+seidel	stop_shift_seidel	yes	native	yes	rounded	yes		SeidelSums { spherical: 1.0_f64, coma: 0.0, astigmatism: 0.0, petzval: 0.0, distortion: 0.0 }, 0.5	all forms available
+seidel	thin_lens_seidel	yes	native	yes	rounded	yes		1.0_f64, 1.5, 0.0, 0.0, 1.0, 1.0	all forms available
+seidel	best_form_shape	yes	native	yes	exact	yes	(0 - (lens_index - 1)) * (lens_index + 1) / (lens_index + 2) * position * 2	1.5_f64, 1.0	all forms available

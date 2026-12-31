@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rayleigh_range_batch	yes	native	-	-	-		&[0.001_f64], &[1e-6], &[1.0], &mut [Ok(0.0)]	ratio and integer: batch results are not scalar values
+divergence_half_angle_batch	yes	native	-	-	-		&[0.001_f64], &[1e-6], &[1.0], &mut [Ok(0.0)]	ratio and integer: batch results are not scalar values
+batch_kernel	-	-	-	-	-			no real number
