@@ -139,7 +139,7 @@ fn null_outputs_precede_conversion_and_details_are_caller_owned() {
     // SAFETY: every call initializes a non-null detail.
     let detail = unsafe { detail.assume_init() };
     assert_eq!(detail.code, code);
-    assert_eq!(detail.field[0], i8::try_from(b'o').unwrap());
+    assert_eq!(detail.field[0].to_ne_bytes(), [b'o']);
 }
 
 #[test]

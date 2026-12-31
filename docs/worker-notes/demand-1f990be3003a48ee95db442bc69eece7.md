@@ -14,3 +14,4 @@ Cross-language indexed coverage now passes: 381 functions across 13 languages. G
 Generated examples, fixture replay, PHP and Java coverage pass. Clippy found only raw-pointer syntax in new tests; correcting it, with no lint exceptions.
 All generated example and plain fixture checks remain green. Running final workspace lint, downstream coverage and documented C example checks; whole gate remains reserved for merge tests.
 Java, PHP and C# coverage pass; compiled C documentation produces all expected outputs. Root API name, plain API snapshot and number-form tests pass. Finishing generated-test literal style fixes.
+Kotlin coverage passes (747 checks), C# coverage passes (194 checks), and MATLAB header coverage passes. Final generated-test lint fixes are written; awaiting final verification outputs.
