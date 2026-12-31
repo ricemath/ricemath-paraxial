@@ -18,6 +18,9 @@ def load_generator() -> ModuleType:
     """Load the authorized generator, including its independent X definitions."""
     path = ROOT / "tools/oracle/gen_fixtures.py"
     spec = importlib.util.spec_from_file_location("sverif_x_generator", path)
+    if spec is None or spec.loader is None:
+        msg = "cannot load oracle generator tools/oracle/gen_fixtures.py"
+        raise ImportError(msg)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
@@ -47,6 +50,7 @@ def check_decision(gen: ModuleType, specs: dict, row: list[str], *, fresh: bool)
     keep = x is not None and math.isfinite(x) and abs(x - oracle) <= 1e-6 * max(scale, 1)
     assert (stored != "-") == keep, (name, variant, raw, stored, x)
     if keep:
+        assert x is not None
         assert float(stored).hex() == float(x).hex(), (name, stored, x)
     return "kept" if keep else "dropped" if available else "unavailable"
 
