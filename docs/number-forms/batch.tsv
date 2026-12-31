@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-rayleigh_range_batch	yes	native	-	rounded	yes	3.141592653589793 * index * waist_radius**2 / wavelength	&[0.001_f64], &[1e-6], &[1.0], &mut [Ok(0.0)]	all forms available
-divergence_half_angle_batch	yes	native	-	rounded	yes	wavelength / (3.141592653589793 * waist_radius * index)	&[0.001_f32], &[1e-6], &[1.0], &mut [Ok(0.0)]	all forms available
+rayleigh_range_batch	yes	native	-	rounded	yes		&[0.001_f64], &[1e-6], &[1.0], &mut [Ok(0.0)]	uncertain: to do
+divergence_half_angle_batch	yes	native	-	rounded	yes		&[0.001_f32], &[1e-6], &[1.0], &mut [Ok(0.0)]	uncertain: to do
 batch_kernel	-	-	-	-	-			no real number
