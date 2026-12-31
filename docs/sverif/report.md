@@ -190,3 +190,8 @@ The focused-test wrapper was tried but supplied pytest's `--collect-only` to
 cargo, which failed before collection. Direct focused cargo commands are used
 for this repair. The full gate is reserved for merge tests by the session rules;
 no current-head GATE GREEN claim is made here.
+
+Final focused verification: the 16 spec-module test targets, `replay_guard` and
+`sverif` all passed. The additional no-default-features `sverif` run passed
+40 tests with zero ignored. Focused Clippy, Python audit lint, fixture manifest,
+spec consistency and lint-baseline checks passed.

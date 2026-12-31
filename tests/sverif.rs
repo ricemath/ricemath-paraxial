@@ -1,7 +1,7 @@
 //! SVERIF checks: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, none of them in
 //! `tests/fixtures/`) replayed with the route tolerances of `tests/common/mod.rs`, and the
-//! tests of statements of `docs/sverif/dod.md` that had no test. Ignored tests name a finding
-//! of `docs/sverif/report.md`.
+//! tests of statements of `docs/sverif/dod.md` that had no test. Remaining proof limits
+//! are recorded in `docs/sverif/report.md`; no tests are ignored.
 
 //!
 // The original D5/D6 audit described gaps that later repairs closed. Current
@@ -228,7 +228,7 @@ fn call_extension<T: Float>(name: &str, v: &str, a: &[T], raw: &str) -> Result<T
     }
 }
 
-/// Replays the rows of one type of the generated file; returns the failures and the row count.
+/// Checks one success row against O and any retained X without widening the O bound.
 fn check_fresh_value<T: Float>(
     at: &str,
     cells: &[&str],
@@ -296,6 +296,7 @@ fn d2_19_missing_x_does_not_skip_route_o() {
     assert_eq!(failures.len(), 0, "{failures:?}");
 }
 
+/// Replays one type of generated rows and returns the failures and row count.
 fn fresh<T: Float>(kind: &str, only: Option<&str>) -> (Vec<String>, usize) {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),

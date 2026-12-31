@@ -38,3 +38,5 @@ The per-spec evidence and limitations are in [repair-audit.md](repair-audit.md).
 Focused proof: `cargo test --offline --locked -j 2 --test sverif` gives
 40 passed, 0 failed, 0 ignored. The mw-test wrapper failed before test collection
 by passing pytest options to cargo; direct focused Rust commands supply the proof.
+The same 40 SVERIF tests also pass with `--no-default-features`. The 16
+spec-module targets and `replay_guard` pass in the focused default-feature run.
