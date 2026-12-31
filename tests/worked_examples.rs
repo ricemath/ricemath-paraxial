@@ -36,7 +36,10 @@ fn worked_examples_block_3() -> Result<String, Error> {
     let g1 = g_parameter(length, curvature)?;
     let g2 = g_parameter(length, curvature)?;
     let product = g1 * g2;
-    let report = format!("g1 = {g1:.3}, g2 = {g2:.3}\ng1 * g2 = {product:.3}, stable = {}", (0.0..=1.0).contains(&product));
+    let report = format!(
+        "g1 = {g1:.3}, g2 = {g2:.3}\ng1 * g2 = {product:.3}, stable = {}",
+        (0.0..=1.0).contains(&product)
+    );
     Ok(report)
 }
 
@@ -46,7 +49,11 @@ fn worked_examples_block_4() -> Result<String, Error> {
     let focal_length = 0.2_f64; // m
     let system = system_matrix(&[thin_lens(focal_length)?, propagation(0.1)?])?;
     let out = trace_ray(system, Ray::new(0.001, 0.0))?; // height m, slope rad
-    let report = format!("height = {:.4} mm\nslope = {:.4} rad", out.height * 1000.0, out.slope);
+    let report = format!(
+        "height = {:.4} mm\nslope = {:.4} rad",
+        out.height * 1000.0,
+        out.slope
+    );
     Ok(report)
 }
 

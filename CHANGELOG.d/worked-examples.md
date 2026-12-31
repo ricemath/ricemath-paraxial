@@ -1,0 +1,1 @@
+- New page `docs/pages/examples.md`: four worked examples (lens image, laser spot size, cavity stability, ray trace). Each Rust block is checked against its printed result by `tests/worked_examples.rs`.
