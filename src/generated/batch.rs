@@ -48,4 +48,9 @@ mod tests {
     fn rayleigh_range_batch_forms() {
         assert_eq!(rayleigh_range_batch_ratio(&[(1, 1_000)], &[(1, 1_000_000)], &[1_i64], &mut [Ok(0.0)], &mut [0.0; 64]), super::super::rayleigh_range_batch(&[0.001], &[1.0e-6], &[1.0], &mut [Ok(0.0)]));
     }
+
+    #[test]
+    fn divergence_half_angle_batch_forms() {
+        assert_eq!(divergence_half_angle_batch_ratio(&[(1, 1_000)], &[(1, 1_000_000)], &[1_i64], &mut [Ok(0.0)], &mut [0.0; 64]), super::super::divergence_half_angle_batch(&[0.001], &[1.0e-6], &[1.0], &mut [Ok(0.0)]));
+    }
 }
