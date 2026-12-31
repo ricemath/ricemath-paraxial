@@ -54,7 +54,11 @@ def words(value: object) -> list[str]:
 
 def public(package: ModuleType) -> dict[str, Function]:
     """Return the plain public functions of the Python package."""
-    every = {n: f for n, f in vars(package).items() if inspect.isfunction(f) and n[0] != "_"}
+    every = {
+        n: f
+        for n, f in vars(package).items()
+        if (inspect.isfunction(f) or inspect.isbuiltin(f)) and n[0] != "_"
+    }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
     return {n: f for n, f in every.items() if bases[n] not in every}
 
@@ -92,7 +96,13 @@ def same(a: object, b: object) -> bool:
 
 def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
-    kinds = typing.get_type_hints(function)
+    # The compiled backend has signatures but no annotations. Its ctypes counterpart
+    # carries the same public input types; the example still calls the selected backend.
+    annotated = function
+    if inspect.isbuiltin(function):
+        module = importlib.import_module(function.__module__.split(".")[0] + "._functions")
+        annotated = module.FUNCTIONS[entry["function"]]
+    kinds = typing.get_type_hints(annotated)
     arguments = entry["example"]["arguments"]
     return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
 
