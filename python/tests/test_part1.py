@@ -54,7 +54,7 @@ def test_exports() -> None:
     for base in re.findall("rm_paraxial_(\\w+)_propagate\\(", extra):
         if base not in deferred:
             names.add(base + "_propagate")
-    require(deferred <= set(names))
+    require(deferred <= names.copy())
     require({name for name in names if name not in deferred} == set(_native.PROTOTYPES))
     stub = ast.parse((ROOT / "python/pyrmathparaxial/__init__.pyi").read_text())
     signatures = {node.name: node for node in stub.body if isinstance(node, ast.FunctionDef)}
