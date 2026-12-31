@@ -33,6 +33,7 @@ ricemath-paraxial = "0.1"
 - **SIMD (optional):** turn on the feature `simd`: `ricemath-paraxial = { version = "0.1", features = ["simd"] }`. This enables AVX2 kernels on x86-64 and NEON kernels on ARM64 for `rayleigh_range_batch` and `divergence_half_angle_batch`. The feature is off by default. With `std`, the crate picks the kernel at run time; `batch_kernel` names it. Results do not change: each lane has the same bits as the scalar function. See the [measured gains](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/benchmarks.md). ARM64 speed has not been measured.
 - **Perl:** run `cpanm Math::RiceMath::Paraxial`. See [docs/perl.md](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/perl.md).
 - [Excel add-in](docs/excel.md)
+- [Worked examples](docs/pages/examples.md): daily lens, laser beam, cavity and ray trace calculations with their results.
 - **Import:** `use ricemath_paraxial::thin_lens;`. The crate root has 25 scalar functions, two batch functions, and `batch_kernel`. The other functions are in the modules `matrix`, `gaussian`, `beam`, `cavity`, `lens`, `cardinal`, `seidel` and `batch`. The section of each function shows its `use` line.
 
 What else the crate gives:
