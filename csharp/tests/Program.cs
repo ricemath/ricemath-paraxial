@@ -77,6 +77,13 @@ internal static class Program
         {
             string c = m.Groups[1].Value;
             seen++;
+            // The forms of this language come with its own task, as the README records.
+            if (c.EndsWith("_ratio", StringComparison.Ordinal) || c.EndsWith("_i64", StringComparison.Ordinal))
+            {
+                Check(readme.Contains($"`{c}`"), $"{c} has no named reason in csharp/README.md");
+                continue;
+            }
+
             if (NotCallable.Contains(c))
             {
                 Check(readme.Contains($"`{c}`"), $"{c} has no named reason in csharp/README.md");

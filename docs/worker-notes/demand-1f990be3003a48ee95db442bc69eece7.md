@@ -7,3 +7,5 @@ Initial check: native C f32 forms exist; ratio and integer forms need generation
 Initial mw-test selected unrelated Python tests; retrying with explicit --full and task base. Generator and boundary helpers are now written.
 Added full-text exports, main-header declarations, and exclusions for Kotlin, PHP and Swift. Focused C package compilation is running; native Rust tests already pass.
 C boundary tests pass. Added generated example tests for every supported ratio, i64 and f32 form; checking unchanged fixture replay next.
+Added example coverage and language exceptions; fixed tuple/complex output mapping found during compilation. Checking full generated example set and existing C fixture replay.
+Generated examples exposed the complex amplitude ABI shape; corrected it to preserve both components. Updating downstream coverage checks and removing lint findings without exceptions.
