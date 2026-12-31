@@ -50,6 +50,8 @@ spec-module targets and `replay_guard` pass in the focused default-feature run.
   `tests/sverif_audit.rs::missing_generator_spec_or_loader_has_an_explicit_error`
   first failed with AttributeError, then passed with the repair. It covers both
   a missing spec and a spec without a loader, requiring an explicit ImportError.
+  The packaged crate omits `tools/`; this repository-only regression prints that
+  reason there, while `RICEMATH_REPO_TESTS=1` makes missing tools a failure.
   `python3 -I tools/sverif/audit_x.py` still reports the D2.19 counts above.
   `mw-test --full tests/sverif_audit.rs tests/sverif.rs` exits 0: the two targets
   report 2 and 40 passed respectively, with no failures or ignored tests.
