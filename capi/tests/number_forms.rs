@@ -39,3 +39,93 @@ fn exact_ratio_and_invalid_denominator() {
     assert_eq!(rm_paraxial_error_kind(code), RM_PARAXIAL_INVALID_INPUT);
     assert_eq!(out, RmRatio { num: 2, den: 1 });
 }
+
+#[test]
+fn exact_integer_preserves_large_value_and_reports_ratio_overflow() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: output is writable and aligned; null detail is allowed.
+    let code = unsafe {
+        rm_paraxial_axial_colour_i64(9_007_199_254_740_993, 1, &mut out, ptr::null_mut())
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out, RmRatio { num: 9_007_199_254_740_993, den: 1 });
+    // SAFETY: the same output remains valid. This exact quotient exceeds i64.
+    let code = unsafe {
+        rm_paraxial_axial_colour_ratio(
+            RmRatio { num: i64::MAX, den: 1 }, RmRatio { num: 1, den: 2 },
+            &mut out, ptr::null_mut(),
+        )
+    };
+    assert_eq!(rm_paraxial_error_kind(code), RM_PARAXIAL_NO_VALUE);
+    assert_eq!(out.num, 9_007_199_254_740_993);
+}
+
+#[test]
+fn rounded_ratio_rejects_large_integer_and_accepts_negative_denominator() {
+    let mut out = 42.0;
+    // SAFETY: output is writable and aligned; null detail is allowed.
+    let code = unsafe {
+        rm_paraxial_gouy_phase_ratio(
+            RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 },
+            &mut out, ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, RM_PARAXIAL_INVALID_INPUT + 256);
+    assert_eq!(out.to_bits(), 42.0_f64.to_bits());
+    // SAFETY: output is writable and aligned; null detail is allowed.
+    let code = unsafe {
+        rm_paraxial_gouy_phase_ratio(
+            RmRatio { num: -1, den: -1 }, RmRatio { num: 1, den: 1 },
+            &mut out, ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out.to_bits(), ricemath_paraxial::gouy_phase(1.0_f64, 1.0).unwrap().to_bits());
+}
+
+#[test]
+fn single_precision_overflow_preserves_output() {
+    let mut out = 42.0_f32;
+    // SAFETY: output is writable and aligned; null detail is allowed.
+    let code = unsafe {
+        rm_paraxial_rayleigh_range_f32(f32::MAX, 1.0, 1.0, &mut out, ptr::null_mut())
+    };
+    assert_ne!(code, 0);
+    assert_eq!(out.to_bits(), 42.0_f32.to_bits());
+    // SAFETY: same valid output; infinity represents an input beyond the float range.
+    let code = unsafe {
+        rm_paraxial_gouy_phase_f32(f32::INFINITY, 1.0, &mut out, ptr::null_mut())
+    };
+    assert_eq!(rm_paraxial_error_kind(code), RM_PARAXIAL_INVALID_INPUT);
+    assert_eq!(out.to_bits(), 42.0_f32.to_bits());
+}
+
+#[test]
+fn null_outputs_precede_conversion_and_details_are_caller_owned() {
+    let mut detail = core::mem::MaybeUninit::<RmParaxialErrorDetail>::uninit();
+    // SAFETY: detail is disjoint writable storage; a null output is checked by the API.
+    let code = unsafe {
+        rm_paraxial_axial_colour_ratio(
+            RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 },
+            ptr::null_mut(), detail.as_mut_ptr(),
+        )
+    };
+    assert_eq!(code, RM_PARAXIAL_NULL_POINTER + 3 * 256);
+    // SAFETY: every call initializes a non-null detail.
+    let detail = unsafe { detail.assume_init() };
+    assert_eq!(detail.code, code);
+    assert_eq!(detail.field[0], i8::try_from(b'o').unwrap());
+}
+
+#[test]
+fn generated_forms_cover_index_or_document_exclusion() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    for script in ["gen_c_number_forms.py", "gen_capi.py"] {
+        let output = std::process::Command::new("python3")
+            .args(["-I", &format!("tools/{script}"), "--check"])
+            .current_dir(std::path::Path::new(root).parent().unwrap())
+            .output().unwrap();
+        assert!(output.status.success(), "{script}: {}{}",
+            String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    }
+}
