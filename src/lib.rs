@@ -16,6 +16,8 @@
 //! determinant `n1 / n2`; a curvature is `1 / R` (0 for a flat surface); lengths are in one unit
 //! of the caller; a wavelength is the vacuum wavelength in the same unit.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! Scalar and batch functions are available at the crate root and through their function modules.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. Its two
@@ -65,6 +67,7 @@ mod simd;
 mod dual;
 mod error;
 mod float;
+mod number;
 mod types;
 
 pub mod batch;
@@ -91,6 +94,7 @@ mod uncertain_many;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use types::{CardinalPoints, Complex, Image, Ray, RayMatrix, SeidelSums, Waist};
 
 // Root-level re-exports of every function module.

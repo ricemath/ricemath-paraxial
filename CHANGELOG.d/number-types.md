@@ -1,0 +1,1 @@
+- Input types: the `_ratio` forms take integers of 32 and 64 bits, exact ratios, and pairs of integers, and refuse an integer that `f64` cannot hold instead of rounding it.
