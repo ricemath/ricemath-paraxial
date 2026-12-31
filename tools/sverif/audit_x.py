@@ -24,7 +24,7 @@ def load_generator() -> ModuleType:
     return module
 
 
-def check_decision(gen: ModuleType, specs: dict, row: list[str], fresh: bool) -> str | None:
+def check_decision(gen: ModuleType, specs: dict, row: list[str], *, fresh: bool) -> str | None:
     """Recompute one X value and require the documented accept/drop decision."""
     name, variant, raw = row[1:4] if fresh else row[:3]
     error, oracle, scale, stored = (row[4], row[5], row[6], row[8]) if fresh else (
@@ -55,7 +55,7 @@ def check_threshold_edges(gen: ModuleType, specs: dict) -> None:
     """Exercise the generator's inclusive threshold, invalid X and absent routes."""
     original = gen.F.x_value
     probe = gen.Gen(gen.Typ(gen.np.float64))
-    spec = specs["thin_lens"]
+    spec = specs["compose"]
     try:
         # With o=0, scale=1, the subtraction is exact. Check adjacent f64s
         # so replacing <= with <, widening, or accepting nonfinite X fails.
@@ -64,13 +64,13 @@ def check_threshold_edges(gen: ModuleType, specs: dict) -> None:
                         (math.nextafter(-1e-6, -math.inf), False),
                         (math.inf, False), (-math.inf, False), (math.nan, False)):
             gen.F.x_value = lambda *_args, x=x: x
-            result = probe.route_x("thin_lens", spec, "a", [0.0], (gen.mp.mpf(0), gen.mp.mpf(1)))
+            result = probe.route_x("compose", spec, "a", [0.0], (gen.mp.mpf(0), gen.mp.mpf(1)))
             assert (result is not None) == keep, (x, result)
         for error in (ValueError, ZeroDivisionError, OverflowError, KeyError):
             def raises(*_args: object, error: type[Exception] = error) -> None:
                 raise error
             gen.F.x_value = raises
-            assert probe.route_x("thin_lens", spec, "a", [0.0], (0, 1)) is None
+            assert probe.route_x("compose", spec, "a", [0.0], (0, 1)) is None
         assert probe.route_x("no_route", spec, "a", [], (0, 1)) is None
         assert probe.x_dropped == 9, probe.x_dropped
     finally:
@@ -91,7 +91,7 @@ def main() -> None:
         for line in (ROOT / relative).read_text(encoding="utf-8").splitlines():
             if line.startswith(("#", "function\t", "type\t")):
                 continue
-            result = check_decision(gen, specs, line.split("\t"), fresh)
+            result = check_decision(gen, specs, line.split("\t"), fresh=fresh)
             if result is not None:
                 counts[result] += 1
     assert counts["kept"] > 0, counts
