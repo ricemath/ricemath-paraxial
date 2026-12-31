@@ -320,6 +320,11 @@ fn check_fresh_value<T: Float>(
                 failures.push(format!("{at}: route O: got {y:e}, oracle {o:e}, bound {bound:e}"));
             }
             if let Some(x) = opt(cells[3]) {
+                // PLAN C8: X is a coarse textbook diagnostic; only O sets
+                // the library tolerance. Reject a bad X before using its gap.
+                if !within((x - o).abs(), 1e-6 * num(cells[1]).max(1.0)) {
+                    failures.push(format!("{at}: X exceeds the coarse oracle bound"));
+                }
                 if !within((y - x).abs(), bound + (x - o).abs()) {
                     failures.push(format!("{at}: route X: got {y:e}, x {x:e}"));
                 }
