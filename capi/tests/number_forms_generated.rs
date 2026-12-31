@@ -159,11 +159,11 @@ fn mode_matching_distances_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.0.into();
+            let expected: f64 = value.0;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f64 = value.1.into();
+            let expected: f64 = value.1;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -207,11 +207,11 @@ fn mode_matching_distances_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.0.into();
+            let expected: f64 = value.0;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f64 = value.1.into();
+            let expected: f64 = value.1;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -254,11 +254,11 @@ fn mode_matching_distances_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.0.into();
+            let expected: f32 = value.0;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f32 = value.1.into();
+            let expected: f32 = value.1;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -619,7 +619,7 @@ fn g_parameter_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -746,11 +746,11 @@ fn mirror_spot_radii_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.0.into();
+            let expected: f64 = value.0;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f64 = value.1.into();
+            let expected: f64 = value.1;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -785,11 +785,11 @@ fn mirror_spot_radii_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.0.into();
+            let expected: f64 = value.0;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f64 = value.1.into();
+            let expected: f64 = value.1;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -824,11 +824,11 @@ fn mirror_spot_radii_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.0.into();
+            let expected: f32 = value.0;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f32 = value.1.into();
+            let expected: f32 = value.1;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -860,7 +860,7 @@ fn gouy_phase_one_pass_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -889,7 +889,7 @@ fn gouy_phase_one_pass_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -912,7 +912,7 @@ fn gouy_phase_one_pass_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -944,7 +944,7 @@ fn rayleigh_range_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -967,7 +967,7 @@ fn rayleigh_range_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -990,7 +990,7 @@ fn rayleigh_range_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1019,7 +1019,7 @@ fn beam_radius_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1042,7 +1042,7 @@ fn beam_radius_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1065,7 +1065,7 @@ fn beam_radius_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1142,7 +1142,7 @@ fn wavefront_curvature_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1167,7 +1167,7 @@ fn gouy_phase_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1186,7 +1186,7 @@ fn gouy_phase_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1205,7 +1205,7 @@ fn gouy_phase_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1234,7 +1234,7 @@ fn divergence_half_angle_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1263,7 +1263,7 @@ fn divergence_half_angle_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1292,7 +1292,7 @@ fn divergence_half_angle_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1415,7 +1415,7 @@ fn rayleigh_range_m2_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1446,7 +1446,7 @@ fn rayleigh_range_m2_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1476,7 +1476,7 @@ fn rayleigh_range_m2_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1509,7 +1509,7 @@ fn divergence_half_angle_m2_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1540,7 +1540,7 @@ fn divergence_half_angle_m2_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1570,7 +1570,7 @@ fn divergence_half_angle_m2_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1600,7 +1600,7 @@ fn gouy_phase_hermite_gauss_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1627,7 +1627,7 @@ fn gouy_phase_hermite_gauss_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1654,7 +1654,7 @@ fn gouy_phase_hermite_gauss_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1681,7 +1681,7 @@ fn gouy_phase_laguerre_gauss_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1708,7 +1708,7 @@ fn gouy_phase_laguerre_gauss_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1735,7 +1735,7 @@ fn gouy_phase_laguerre_gauss_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -1979,7 +1979,7 @@ fn thick_lens_focal_length_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -2140,7 +2140,7 @@ fn abbe_number_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -2240,7 +2240,7 @@ fn partial_dispersion_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -2316,7 +2316,7 @@ fn axial_colour_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -2344,11 +2344,11 @@ fn achromat_powers_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.0.into();
+            let expected: f64 = value.0;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f64 = value.1.into();
+            let expected: f64 = value.1;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -2376,11 +2376,11 @@ fn achromat_powers_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.0.into();
+            let expected: f64 = value.0;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f64 = value.1.into();
+            let expected: f64 = value.1;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -2408,11 +2408,11 @@ fn achromat_powers_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.0.into();
+            let expected: f32 = value.0;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f32 = value.1.into();
+            let expected: f32 = value.1;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -2523,7 +2523,7 @@ fn secondary_spectrum_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -3031,8 +3031,7 @@ fn real_transfer_f32_example() {
 
 #[test]
 fn hermite_gauss_amplitude_ratio_example() {
-    let mut out_0 = MaybeUninit::<f64>::uninit();
-    let mut out_1 = MaybeUninit::<f64>::uninit();
+    let mut out_0 = MaybeUninit::<RmParaxialComplex<f64>>::uninit();
     let expected =
         ricemath_paraxial::modes::hermite_gauss_amplitude(0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0);
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
@@ -3050,20 +3049,18 @@ fn hermite_gauss_amplitude_ratio_example() {
             },
             RmRatio { num: 1, den: 1 },
             out_0.as_mut_ptr(),
-            out_1.as_mut_ptr(),
             ptr::null_mut(),
         )
     };
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.0.into();
+            let expected: RmParaxialComplex<f64> = RmParaxialComplex {
+                re: value.0,
+                im: value.1,
+            };
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
-            assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f64 = value.1.into();
-            // SAFETY: a successful call initialized this output.
-            let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
         }
         Err(error) => assert_eq!(
@@ -3087,8 +3084,7 @@ fn hermite_gauss_amplitude_ratio_example() {
 
 #[test]
 fn hermite_gauss_amplitude_i64_example() {
-    let mut out_0 = MaybeUninit::<f64>::uninit();
-    let mut out_1 = MaybeUninit::<f64>::uninit();
+    let mut out_0 = MaybeUninit::<RmParaxialComplex<f64>>::uninit();
     let expected = ricemath_paraxial::modes::hermite_gauss_amplitude(
         0, 0, 0.0_f64, 0.0_f64, 0.0_f64, 1.0_f64, 1.0_f64, 1.0_f64,
     );
@@ -3104,20 +3100,18 @@ fn hermite_gauss_amplitude_i64_example() {
             1_i64,
             1_i64,
             out_0.as_mut_ptr(),
-            out_1.as_mut_ptr(),
             ptr::null_mut(),
         )
     };
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.0.into();
+            let expected: RmParaxialComplex<f64> = RmParaxialComplex {
+                re: value.0,
+                im: value.1,
+            };
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
-            assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f64 = value.1.into();
-            // SAFETY: a successful call initialized this output.
-            let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
         }
         Err(error) => assert_eq!(
@@ -3141,8 +3135,7 @@ fn hermite_gauss_amplitude_i64_example() {
 
 #[test]
 fn hermite_gauss_amplitude_f32_example() {
-    let mut out_0 = MaybeUninit::<f32>::uninit();
-    let mut out_1 = MaybeUninit::<f32>::uninit();
+    let mut out_0 = MaybeUninit::<RmParaxialComplex<f32>>::uninit();
     let expected =
         ricemath_paraxial::modes::hermite_gauss_amplitude(0, 0, 0.0_f32, 0.0, 0.0, 1e-3, 1e-6, 1.0);
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
@@ -3157,20 +3150,18 @@ fn hermite_gauss_amplitude_f32_example() {
             1e-6,
             1.0,
             out_0.as_mut_ptr(),
-            out_1.as_mut_ptr(),
             ptr::null_mut(),
         )
     };
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.0.into();
+            let expected: RmParaxialComplex<f32> = RmParaxialComplex {
+                re: value.0,
+                im: value.1,
+            };
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
-            assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f32 = value.1.into();
-            // SAFETY: a successful call initialized this output.
-            let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
         }
         Err(error) => assert_eq!(
@@ -3218,7 +3209,7 @@ fn hermite_gauss_intensity_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -3266,7 +3257,7 @@ fn hermite_gauss_intensity_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -3313,7 +3304,7 @@ fn hermite_gauss_intensity_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -3339,8 +3330,7 @@ fn hermite_gauss_intensity_f32_example() {
 
 #[test]
 fn laguerre_gauss_amplitude_ratio_example() {
-    let mut out_0 = MaybeUninit::<f64>::uninit();
-    let mut out_1 = MaybeUninit::<f64>::uninit();
+    let mut out_0 = MaybeUninit::<RmParaxialComplex<f64>>::uninit();
     let expected = ricemath_paraxial::modes::laguerre_gauss_amplitude(
         0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0,
     );
@@ -3359,20 +3349,18 @@ fn laguerre_gauss_amplitude_ratio_example() {
             },
             RmRatio { num: 1, den: 1 },
             out_0.as_mut_ptr(),
-            out_1.as_mut_ptr(),
             ptr::null_mut(),
         )
     };
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.0.into();
+            let expected: RmParaxialComplex<f64> = RmParaxialComplex {
+                re: value.0,
+                im: value.1,
+            };
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
-            assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f64 = value.1.into();
-            // SAFETY: a successful call initialized this output.
-            let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
         }
         Err(error) => assert_eq!(
@@ -3396,8 +3384,7 @@ fn laguerre_gauss_amplitude_ratio_example() {
 
 #[test]
 fn laguerre_gauss_amplitude_i64_example() {
-    let mut out_0 = MaybeUninit::<f64>::uninit();
-    let mut out_1 = MaybeUninit::<f64>::uninit();
+    let mut out_0 = MaybeUninit::<RmParaxialComplex<f64>>::uninit();
     let expected = ricemath_paraxial::modes::laguerre_gauss_amplitude(
         0, 0, 0.0_f64, 0.0_f64, 0.0_f64, 1.0_f64, 1.0_f64, 1.0_f64,
     );
@@ -3413,20 +3400,18 @@ fn laguerre_gauss_amplitude_i64_example() {
             1_i64,
             1_i64,
             out_0.as_mut_ptr(),
-            out_1.as_mut_ptr(),
             ptr::null_mut(),
         )
     };
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.0.into();
+            let expected: RmParaxialComplex<f64> = RmParaxialComplex {
+                re: value.0,
+                im: value.1,
+            };
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
-            assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f64 = value.1.into();
-            // SAFETY: a successful call initialized this output.
-            let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
         }
         Err(error) => assert_eq!(
@@ -3450,8 +3435,7 @@ fn laguerre_gauss_amplitude_i64_example() {
 
 #[test]
 fn laguerre_gauss_amplitude_f32_example() {
-    let mut out_0 = MaybeUninit::<f32>::uninit();
-    let mut out_1 = MaybeUninit::<f32>::uninit();
+    let mut out_0 = MaybeUninit::<RmParaxialComplex<f32>>::uninit();
     let expected = ricemath_paraxial::modes::laguerre_gauss_amplitude(
         0, 0, 0.0_f32, 0.0, 0.0, 1e-3, 1e-6, 1.0,
     );
@@ -3467,20 +3451,18 @@ fn laguerre_gauss_amplitude_f32_example() {
             1e-6,
             1.0,
             out_0.as_mut_ptr(),
-            out_1.as_mut_ptr(),
             ptr::null_mut(),
         )
     };
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.0.into();
+            let expected: RmParaxialComplex<f32> = RmParaxialComplex {
+                re: value.0,
+                im: value.1,
+            };
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
-            assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
-            let expected: f32 = value.1.into();
-            // SAFETY: a successful call initialized this output.
-            let actual = unsafe { out_1.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
         }
         Err(error) => assert_eq!(
@@ -3529,7 +3511,7 @@ fn laguerre_gauss_intensity_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -3577,7 +3559,7 @@ fn laguerre_gauss_intensity_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f64 = value.into();
+            let expected: f64 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -3625,7 +3607,7 @@ fn laguerre_gauss_intensity_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
@@ -4101,7 +4083,7 @@ fn best_form_shape_f32_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let expected: f32 = value.into();
+            let expected: f32 = value;
             // SAFETY: a successful call initialized this output.
             let actual = unsafe { out_0.assume_init() };
             assert_eq!(format!("{actual:?}"), format!("{expected:?}"));

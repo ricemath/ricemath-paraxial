@@ -2,7 +2,11 @@
 
 //! C exact-number forms generated from the shared number-form index.
 pub use super::RmRatio;
-use super::*;
+use super::{
+    RmParaxialCardinalPoints, RmParaxialComplex, RmParaxialErrorDetail, RmParaxialImage,
+    RmParaxialRay, RmParaxialRayMatrix, RmParaxialSeidelSums, RmParaxialWaist, boundary, fault_of,
+    finish, narrow, pointer, validate,
+};
 
 /// `waist_after_system` with ratio inputs.
 ///
@@ -125,9 +129,9 @@ pub unsafe extern "C" fn rm_paraxial_mode_matching_distances_ratio(
             )
         })?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out_distance_in.write(value.0.into()) };
+        unsafe { out_distance_in.write(value.0) };
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out_distance_out.write(value.1.into()) };
+        unsafe { out_distance_out.write(value.1) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -173,9 +177,9 @@ pub unsafe extern "C" fn rm_paraxial_mode_matching_distances_i64(
             )
         })?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out_distance_in.write(value.0.into()) };
+        unsafe { out_distance_in.write(value.0) };
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out_distance_out.write(value.1.into()) };
+        unsafe { out_distance_out.write(value.1) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -418,7 +422,7 @@ pub unsafe extern "C" fn rm_paraxial_g_parameter_ratio(
         .map_err(|e| fault_of(&e, &["length", "curvature"]))?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -443,7 +447,7 @@ pub unsafe extern "C" fn rm_paraxial_g_parameter_i64(
             .map_err(|e| fault_of(&e, &["length", "curvature"]))?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -546,9 +550,9 @@ pub unsafe extern "C" fn rm_paraxial_mirror_spot_radii_ratio(
         )
         .map_err(|e| fault_of(&e, &["length", "curvature_1", "curvature_2", "wavelength"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out_mirror_1.write(value.0.into()) };
+        unsafe { out_mirror_1.write(value.0) };
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out_mirror_2.write(value.1.into()) };
+        unsafe { out_mirror_2.write(value.1) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -581,9 +585,9 @@ pub unsafe extern "C" fn rm_paraxial_mirror_spot_radii_i64(
         )
         .map_err(|e| fault_of(&e, &["length", "curvature_1", "curvature_2", "wavelength"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out_mirror_1.write(value.0.into()) };
+        unsafe { out_mirror_1.write(value.0) };
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out_mirror_2.write(value.1.into()) };
+        unsafe { out_mirror_2.write(value.1) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -615,7 +619,7 @@ pub unsafe extern "C" fn rm_paraxial_gouy_phase_one_pass_ratio(
         )
         .map_err(|e| fault_of(&e, &["length", "curvature_1", "curvature_2"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -641,7 +645,7 @@ pub unsafe extern "C" fn rm_paraxial_gouy_phase_one_pass_i64(
             ricemath_paraxial::cavity::gouy_phase_one_pass_ratio(length, curvature_1, curvature_2)
                 .map_err(|e| fault_of(&e, &["length", "curvature_1", "curvature_2"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -673,7 +677,7 @@ pub unsafe extern "C" fn rm_paraxial_rayleigh_range_ratio(
         )
         .map_err(|e| fault_of(&e, &["waist_radius", "wavelength", "index"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -699,7 +703,7 @@ pub unsafe extern "C" fn rm_paraxial_rayleigh_range_i64(
             ricemath_paraxial::gaussian::rayleigh_range_ratio(waist_radius, wavelength, index)
                 .map_err(|e| fault_of(&e, &["waist_radius", "wavelength", "index"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -731,7 +735,7 @@ pub unsafe extern "C" fn rm_paraxial_beam_radius_ratio(
         )
         .map_err(|e| fault_of(&e, &["waist_radius", "rayleigh_range", "z"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -756,7 +760,7 @@ pub unsafe extern "C" fn rm_paraxial_beam_radius_i64(
         let value = ricemath_paraxial::gaussian::beam_radius_ratio(waist_radius, rayleigh_range, z)
             .map_err(|e| fault_of(&e, &["waist_radius", "rayleigh_range", "z"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -786,7 +790,7 @@ pub unsafe extern "C" fn rm_paraxial_wavefront_curvature_ratio(
         .map_err(|e| fault_of(&e, &["rayleigh_range", "z"]))?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -811,7 +815,7 @@ pub unsafe extern "C" fn rm_paraxial_wavefront_curvature_i64(
             .map_err(|e| fault_of(&e, &["rayleigh_range", "z"]))?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -840,7 +844,7 @@ pub unsafe extern "C" fn rm_paraxial_gouy_phase_ratio(
         )
         .map_err(|e| fault_of(&e, &["rayleigh_range", "z"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -864,7 +868,7 @@ pub unsafe extern "C" fn rm_paraxial_gouy_phase_i64(
         let value = ricemath_paraxial::gaussian::gouy_phase_ratio(rayleigh_range, z)
             .map_err(|e| fault_of(&e, &["rayleigh_range", "z"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -896,7 +900,7 @@ pub unsafe extern "C" fn rm_paraxial_divergence_half_angle_ratio(
         )
         .map_err(|e| fault_of(&e, &["waist_radius", "wavelength", "index"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -925,7 +929,7 @@ pub unsafe extern "C" fn rm_paraxial_divergence_half_angle_i64(
         )
         .map_err(|e| fault_of(&e, &["waist_radius", "wavelength", "index"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1026,7 +1030,7 @@ pub unsafe extern "C" fn rm_paraxial_rayleigh_range_m2_ratio(
         )
         .map_err(|e| fault_of(&e, &["waist_radius", "wavelength", "index", "m2"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1057,7 +1061,7 @@ pub unsafe extern "C" fn rm_paraxial_rayleigh_range_m2_i64(
         )
         .map_err(|e| fault_of(&e, &["waist_radius", "wavelength", "index", "m2"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1092,7 +1096,7 @@ pub unsafe extern "C" fn rm_paraxial_divergence_half_angle_m2_ratio(
         )
         .map_err(|e| fault_of(&e, &["waist_radius", "wavelength", "index", "m2"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1123,7 +1127,7 @@ pub unsafe extern "C" fn rm_paraxial_divergence_half_angle_m2_i64(
         )
         .map_err(|e| fault_of(&e, &["waist_radius", "wavelength", "index", "m2"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1156,7 +1160,7 @@ pub unsafe extern "C" fn rm_paraxial_gouy_phase_hermite_gauss_ratio(
         )
         .map_err(|e| fault_of(&e, &["rayleigh_range", "z", "m", "n"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1183,7 +1187,7 @@ pub unsafe extern "C" fn rm_paraxial_gouy_phase_hermite_gauss_i64(
             ricemath_paraxial::gaussian::gouy_phase_hermite_gauss_ratio(rayleigh_range, z, m, n)
                 .map_err(|e| fault_of(&e, &["rayleigh_range", "z", "m", "n"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1216,7 +1220,7 @@ pub unsafe extern "C" fn rm_paraxial_gouy_phase_laguerre_gauss_ratio(
         )
         .map_err(|e| fault_of(&e, &["rayleigh_range", "z", "p", "l"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1243,7 +1247,7 @@ pub unsafe extern "C" fn rm_paraxial_gouy_phase_laguerre_gauss_i64(
             ricemath_paraxial::gaussian::gouy_phase_laguerre_gauss_ratio(rayleigh_range, z, p, l)
                 .map_err(|e| fault_of(&e, &["rayleigh_range", "z", "p", "l"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1386,7 +1390,7 @@ pub unsafe extern "C" fn rm_paraxial_thick_lens_focal_length_ratio(
         })?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1431,7 +1435,7 @@ pub unsafe extern "C" fn rm_paraxial_thick_lens_focal_length_i64(
         })?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1517,7 +1521,7 @@ pub unsafe extern "C" fn rm_paraxial_abbe_number_ratio(
         .map_err(|e| fault_of(&e, &["index_d", "index_f", "index_c"]))?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1543,7 +1547,7 @@ pub unsafe extern "C" fn rm_paraxial_abbe_number_i64(
             .map_err(|e| fault_of(&e, &["index_d", "index_f", "index_c"]))?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1579,7 +1583,7 @@ pub unsafe extern "C" fn rm_paraxial_partial_dispersion_ratio(
         .map_err(|e| fault_of(&e, &["index_short", "index_long", "index_f", "index_c"]))?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1611,7 +1615,7 @@ pub unsafe extern "C" fn rm_paraxial_partial_dispersion_i64(
         .map_err(|e| fault_of(&e, &["index_short", "index_long", "index_f", "index_c"]))?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1641,7 +1645,7 @@ pub unsafe extern "C" fn rm_paraxial_axial_colour_ratio(
         .map_err(|e| fault_of(&e, &["focal_length", "abbe"]))?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1666,7 +1670,7 @@ pub unsafe extern "C" fn rm_paraxial_axial_colour_i64(
             .map_err(|e| fault_of(&e, &["focal_length", "abbe"]))?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1700,9 +1704,9 @@ pub unsafe extern "C" fn rm_paraxial_achromat_powers_ratio(
         )
         .map_err(|e| fault_of(&e, &["power", "abbe_1", "abbe_2"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out_power_1.write(value.0.into()) };
+        unsafe { out_power_1.write(value.0) };
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out_power_2.write(value.1.into()) };
+        unsafe { out_power_2.write(value.1) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1729,9 +1733,9 @@ pub unsafe extern "C" fn rm_paraxial_achromat_powers_i64(
         let value = ricemath_paraxial::lens::achromat_powers_ratio(power, abbe_1, abbe_2)
             .map_err(|e| fault_of(&e, &["power", "abbe_1", "abbe_2"]))?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out_power_1.write(value.0.into()) };
+        unsafe { out_power_1.write(value.0) };
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out_power_2.write(value.1.into()) };
+        unsafe { out_power_2.write(value.1) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1775,7 +1779,7 @@ pub unsafe extern "C" fn rm_paraxial_secondary_spectrum_ratio(
         })?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -1814,7 +1818,7 @@ pub unsafe extern "C" fn rm_paraxial_secondary_spectrum_i64(
         })?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -2216,7 +2220,7 @@ pub unsafe extern "C" fn rm_paraxial_hermite_gauss_amplitude_ratio(
     waist_radius: RmRatio,
     wavelength: RmRatio,
     index: RmRatio,
-    out: *mut f64,
+    out: *mut RmParaxialComplex<f64>,
     detail: *mut RmParaxialErrorDetail,
 ) -> i32 {
     let result = boundary(|| {
@@ -2252,8 +2256,12 @@ pub unsafe extern "C" fn rm_paraxial_hermite_gauss_amplitude_ratio(
                 ],
             )
         })?;
+        let value = RmParaxialComplex {
+            re: value.0,
+            im: value.1,
+        };
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.0.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -2275,7 +2283,7 @@ pub unsafe extern "C" fn rm_paraxial_hermite_gauss_amplitude_i64(
     waist_radius: i64,
     wavelength: i64,
     index: i64,
-    out: *mut f64,
+    out: *mut RmParaxialComplex<f64>,
     detail: *mut RmParaxialErrorDetail,
 ) -> i32 {
     let result = boundary(|| {
@@ -2305,8 +2313,12 @@ pub unsafe extern "C" fn rm_paraxial_hermite_gauss_amplitude_i64(
                 ],
             )
         })?;
+        let value = RmParaxialComplex {
+            re: value.0,
+            im: value.1,
+        };
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.0.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -2365,7 +2377,7 @@ pub unsafe extern "C" fn rm_paraxial_hermite_gauss_intensity_ratio(
             )
         })?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -2418,7 +2430,7 @@ pub unsafe extern "C" fn rm_paraxial_hermite_gauss_intensity_i64(
             )
         })?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -2440,7 +2452,7 @@ pub unsafe extern "C" fn rm_paraxial_laguerre_gauss_amplitude_ratio(
     waist_radius: RmRatio,
     wavelength: RmRatio,
     index: RmRatio,
-    out: *mut f64,
+    out: *mut RmParaxialComplex<f64>,
     detail: *mut RmParaxialErrorDetail,
 ) -> i32 {
     let result = boundary(|| {
@@ -2476,8 +2488,12 @@ pub unsafe extern "C" fn rm_paraxial_laguerre_gauss_amplitude_ratio(
                 ],
             )
         })?;
+        let value = RmParaxialComplex {
+            re: value.0,
+            im: value.1,
+        };
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.0.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -2499,7 +2515,7 @@ pub unsafe extern "C" fn rm_paraxial_laguerre_gauss_amplitude_i64(
     waist_radius: i64,
     wavelength: i64,
     index: i64,
-    out: *mut f64,
+    out: *mut RmParaxialComplex<f64>,
     detail: *mut RmParaxialErrorDetail,
 ) -> i32 {
     let result = boundary(|| {
@@ -2529,8 +2545,12 @@ pub unsafe extern "C" fn rm_paraxial_laguerre_gauss_amplitude_i64(
                 ],
             )
         })?;
+        let value = RmParaxialComplex {
+            re: value.0,
+            im: value.1,
+        };
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.0.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -2589,7 +2609,7 @@ pub unsafe extern "C" fn rm_paraxial_laguerre_gauss_intensity_ratio(
             )
         })?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -2642,7 +2662,7 @@ pub unsafe extern "C" fn rm_paraxial_laguerre_gauss_intensity_i64(
             )
         })?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -2925,7 +2945,7 @@ pub unsafe extern "C" fn rm_paraxial_best_form_shape_ratio(
         .map_err(|e| fault_of(&e, &["lens_index", "position"]))?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
@@ -2950,7 +2970,7 @@ pub unsafe extern "C" fn rm_paraxial_best_form_shape_i64(
             .map_err(|e| fault_of(&e, &["lens_index", "position"]))?;
         let value = narrow(value)?;
         // SAFETY: outputs checked; caller supplies writable aligned storage.
-        unsafe { out.write(value.into()) };
+        unsafe { out.write(value) };
         Ok(())
     });
     // SAFETY: caller supplies a disjoint writable detail, or null.
