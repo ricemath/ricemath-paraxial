@@ -295,3 +295,8 @@ pub fn mode_matching_distances<T: Float>(
     fields(&[d1, d2])?;
     Ok((d1, d2))
 }
+
+#[rustfmt::skip]
+#[path = "generated/beam.rs"]
+mod forms;
+pub use forms::*;

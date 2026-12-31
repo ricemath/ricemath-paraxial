@@ -442,3 +442,8 @@ pub fn round_trip_gouy<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
         T::TWO * T::PI - phase
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/cavity.rs"]
+mod forms;
+pub use forms::*;

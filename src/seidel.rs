@@ -436,3 +436,8 @@ fn check_lens_index<T: Float>(n: T) -> Result<(), Error> {
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/seidel.rs"]
+mod forms;
+pub use forms::*;

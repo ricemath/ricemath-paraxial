@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+hermite_gauss_amplitude	yes	native	-	rounded	yes		0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0	?
+hermite_gauss_intensity	yes	native	-	rounded	yes		0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0	?
+laguerre_gauss_amplitude	yes	native	-	rounded	yes		0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0	?
+laguerre_gauss_intensity	yes	native	-	rounded	yes		0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0	?
+elliptical_gauss_amplitude	yes	native	-	rounded	yes		0.0_f64, 0.0, 0.0, 1e-3, 2e-3, 0.0, 0.0, 1e-6, 1.0	?

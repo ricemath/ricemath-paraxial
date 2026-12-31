@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+g_parameter	yes	native	yes	rounded	yes		1.0_f64, 0.5	
+cavity_waist	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1e-6	
+mirror_spot_radii	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1e-6	
+gouy_phase_one_pass	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+round_trip_stability	yes	native	yes	-	-			?
+round_trip_q	yes	native	yes	-	-			?
+round_trip_gouy	yes	native	yes	-	-			?

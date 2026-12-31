@@ -422,3 +422,8 @@ pub fn secondary_spectrum<T: Float>(
     }
     value(focal_length * (partial_1 - partial_2) / (abbe_1 - abbe_2))
 }
+
+#[rustfmt::skip]
+#[path = "generated/lens.rs"]
+mod forms;
+pub use forms::*;

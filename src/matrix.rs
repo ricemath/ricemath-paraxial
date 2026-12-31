@@ -707,6 +707,11 @@ pub fn determinant<T: Float>(m: RayMatrix<T>) -> Result<T, Error> {
     value(m.a * m.d - m.b * m.c)
 }
 
+#[rustfmt::skip]
+#[path = "generated/matrix.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{compose, curved_mirror, product, system_matrix, thin_lens};
