@@ -537,7 +537,7 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
 def render(
     module: str, functions: list[Function], rows: list[dict[str, str]], notes: list[str]
 ) -> str:
-    """Return generated forms, with a valid empty module when no form applies."""
+    """Return the text of src/generated/MODULE.rs, or an empty text when the module has no form."""
     forms, tests = [], []
     for f, row in zip(functions, rows, strict=True):
         if row["f32"] == "rounded":
@@ -547,7 +547,7 @@ def render(
         if (row["f32"] == "rounded" or row["ratio"] != "-") and row["example"] != "?":
             tests.append(tests_of(f, row))
     if not forms:
-        return "//! This module has no generated number forms.\n"
+        return ""
     text = "\n".join(forms)
     code = re.sub(r"//[^\n]*", "", text)
     names = {
