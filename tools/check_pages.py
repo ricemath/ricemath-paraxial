@@ -259,7 +259,7 @@ def self_test() -> int:
     assert "fortran/README.md" not in FUNCTION_PAGES, "the Fortran page is a full user page"
     bad_reg = check_registry_absence("p.md", "The package is not on NuGet yet.")
     assert bad_reg and "p.md" in bad_reg[0], "registry absence must fail and name the page"
-    assert check_registry_absence("p.md", "If the registry does not have this version, build it from the source:") == []
+    assert not check_registry_absence("p.md", "If the registry does not have this version, build it from the source:")
     print("check_pages: self-test passed")
     return 0
 
