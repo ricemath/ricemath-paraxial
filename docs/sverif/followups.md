@@ -40,3 +40,22 @@ Focused proof: `cargo test --offline --locked -j 2 --test sverif` gives
 by passing pytest options to cargo; direct focused Rust commands supply the proof.
 The same 40 SVERIF tests also pass with `--no-default-features`. The 16
 spec-module targets and `replay_guard` pass in the focused default-feature run.
+
+## Author post-check repair
+
+- `audit_x.py` optional import spec, loader and X value: repaired with explicit
+  guards, without a type suppression or a changed numerical bound.
+  `pyright tools/sverif/audit_x.py` reports 0 errors, 0 warnings, 0 informations;
+  `ruff check tools/sverif/audit_x.py` reports all checks passed.
+  `tests/sverif_audit.rs::missing_generator_spec_or_loader_has_an_explicit_error`
+  first failed with AttributeError, then passed with the repair. It covers both
+  a missing spec and a spec without a loader, requiring an explicit ImportError.
+  `python3 -I tools/sverif/audit_x.py` still reports the D2.19 counts above.
+  `mw-test --full tests/sverif_audit.rs tests/sverif.rs` exits 0: the two targets
+  report 2 and 40 passed respectively, with no failures or ignored tests.
+  `--full` disables the wrapper's affected-file selection while keeping these
+  two explicitly selected targets; the default selection injected Python paths
+  into the cargo command and failed before running tests.
+
+The full gate on this changed head remains reserved for merge tests, as required
+by this run's instructions; the focused results do not certify D7.7.
