@@ -39,20 +39,18 @@ fn readme_has_sections_root_functions_and_matching_examples() {
     }
     let root = include_str!("../src/lib.rs");
     // Generated forms follow their plain function's documentation.
-    let generated: std::collections::BTreeSet<String> = std::fs::read_dir(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/src/generated"
-    ))
-    .unwrap()
-    .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
-    .flat_map(|source| {
-        source
-            .lines()
-            .filter_map(|line| line.strip_prefix("pub fn "))
-            .map(|rest| rest.split(['<', '(']).next().unwrap().to_owned())
-            .collect::<Vec<_>>()
-    })
-    .collect();
+    let generated: std::collections::BTreeSet<String> =
+        std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src/generated"))
+            .unwrap()
+            .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
+            .flat_map(|source| {
+                source
+                    .lines()
+                    .filter_map(|line| line.strip_prefix("pub fn "))
+                    .map(|rest| rest.split(['<', '(']).next().unwrap().to_owned())
+                    .collect::<Vec<_>>()
+            })
+            .collect();
     let mut count = 0;
     for export in root.split("pub use ").skip(1) {
         let (module, names) = export.split_once("::{").unwrap_or(("", ""));
