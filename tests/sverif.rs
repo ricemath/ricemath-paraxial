@@ -317,7 +317,9 @@ fn check_fresh_value<T: Float>(
         Ok(y) => {
             let y = y.to_f64();
             if !within((y - o).abs(), bound) {
-                failures.push(format!("{at}: route O: got {y:e}, oracle {o:e}, bound {bound:e}"));
+                failures.push(format!(
+                    "{at}: route O: got {y:e}, oracle {o:e}, bound {bound:e}"
+                ));
             }
             if let Some(x) = opt(cells[3]) {
                 // PLAN C8: X is a coarse textbook diagnostic; only O sets
@@ -336,19 +338,37 @@ fn check_fresh_value<T: Float>(
 #[test]
 fn d2_19_fresh_replay_rejects_an_x_outside_the_coarse_bound() {
     let mut failures = Vec::new();
-    check_fresh_value::<f64>("coarse X guard", &["1", "1", "16", "2"], Ok(1.0), &mut failures);
-    assert!(!failures.is_empty(), "an arbitrary X discrepancy must not widen its own bound");
+    check_fresh_value::<f64>(
+        "coarse X guard",
+        &["1", "1", "16", "2"],
+        Ok(1.0),
+        &mut failures,
+    );
+    assert!(
+        !failures.is_empty(),
+        "an arbitrary X discrepancy must not widen its own bound"
+    );
 }
 
 #[test]
 fn d2_19_missing_x_does_not_skip_route_o() {
     for result in [Ok(2.0), Err(Error::NoValue { reason: "probe" })] {
         let mut failures = Vec::new();
-        check_fresh_value::<f64>("missing X guard", &["1", "1", "16", "-"], result, &mut failures);
+        check_fresh_value::<f64>(
+            "missing X guard",
+            &["1", "1", "16", "-"],
+            result,
+            &mut failures,
+        );
         assert!(!failures.is_empty());
     }
     let mut failures = Vec::new();
-    check_fresh_value::<f32>("valid O only", &["1", "1", "16", "-"], Ok(1.0), &mut failures);
+    check_fresh_value::<f32>(
+        "valid O only",
+        &["1", "1", "16", "-"],
+        Ok(1.0),
+        &mut failures,
+    );
     assert!(failures.is_empty());
 }
 
