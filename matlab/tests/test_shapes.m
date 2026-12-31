@@ -46,7 +46,6 @@ end
 %! missing = {};
 %! for k = 1:numel(names)
 %!     name = names{k}{1};
-%!     if isempty(regexp(name, '_f32$', 'once')) && ~strcmp(name, 'error_kind') && ...
 %!             isempty(which(['ricemath.paraxial.' name]))
 %!         missing{end + 1} = name;
 %!     end

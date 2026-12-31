@@ -268,6 +268,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
     files = {"miss_hit.cfg": "enable: false\n"}
     adapters, entries, skipped = [], [], []
     for name, signature in re.findall(r"int32_t rm_paraxial_(\w+)\(([^;]+)\);", header):
+        if name.endswith(("_ratio", "_i64")):
+            continue  # The forms of this language come with its own task.
         if name.endswith("_f32") or name == "error_kind":
             continue
         if name == "system_matrix":

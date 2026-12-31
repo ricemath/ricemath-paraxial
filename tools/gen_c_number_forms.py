@@ -2,6 +2,7 @@
 
 import csv
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -66,9 +67,11 @@ def wrapper(row, function, declaration, integer):
                       f"        let {cname} = unsafe {{ {cname}.read() }}.into();"]
             calls.append(cname)
         params.append(f"    {cname}: {kind},")
-    tuple_result = "(f64, f64)" in function.result
-    kind = output_type(function, exact) if not tuple_result else "f64"
     outputs = [p[1].lstrip("*") for p in parts[len(function.params):-1]]
+    tuple_result = "(f64, f64)" in function.result
+    complex_result = tuple_result and len(outputs) == 1
+    kind = output_type(function, exact) if not tuple_result else (
+        "RmParaxialComplex<f64>" if complex_result else "f64")
     for index, out in enumerate(outputs, len(function.params) + 1):
         params.append(f"    {out}: *mut {kind},")
         checks.append(f"        pointer({out}.is_null(), {index}, \"{out}\")?;")
@@ -78,10 +81,14 @@ def wrapper(row, function, declaration, integer):
     body = [f"        let value = {call}.map_err(|e| fault_of(&e, &[{names}]))?;"]
     if exact:
         body.append("        let value = narrow(value)?;")
+    if complex_result:
+        body.append("        let value = RmParaxialComplex { re: value.0, im: value.1 };")
     for i, out in enumerate(outputs):
-        value = f"value.{i}" if tuple_result else "value"
+        value = f"value.{i}" if tuple_result and not complex_result else "value"
+        if kind.startswith("RmParaxial") and not complex_result:
+            value += ".into()"
         body += ["        // SAFETY: outputs checked; caller supplies writable aligned storage.",
-                 f"        unsafe {{ {out}.write({value}.into()) }};"]
+                 f"        unsafe {{ {out}.write({value}) }};"]
     return "\n".join([
         f"/// `{function.name}` with {'integer' if integer else 'ratio'} inputs.", "///",
         "/// # Safety", "/// Pointers must be aligned and valid. Outputs writable; inputs readable.",
@@ -96,7 +103,10 @@ def wrapper(row, function, declaration, integer):
 def generate():
     """Build wrappers and the table of available or excluded forms."""
     source = [BANNER, "//! C exact-number forms generated from the shared number-form index.",
-              "use super::*;", "pub use super::RmRatio;", ""]
+              "use super::{RmParaxialRayMatrix, RmParaxialWaist, RmParaxialErrorDetail,",
+              "RmParaxialCardinalPoints, RmParaxialImage, RmParaxialRay, RmParaxialSeidelSums,",
+              "RmParaxialComplex, boundary, pointer, validate, fault_of, finish, narrow};",
+              "pub use super::RmRatio;", ""]
     rows = ["function\tf32\tratio\ti64\treason"]
     for row, function, declaration in entries():
         why = reason(row, function, declaration)
@@ -121,7 +131,8 @@ def generate():
 
 def rustfmt(text):
     """Use the workspace Rust formatter so checks compare formatted generated text."""
-    return subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"],
+    return subprocess.run([shutil.which("rustfmt") or "/usr/bin/rustfmt",
+                           "--edition", "2024", "--emit", "stdout"],
                           input=text, text=True, capture_output=True, check=True).stdout
 
 
@@ -161,10 +172,13 @@ def example(row, function, form):
             cargs.append("&" + p.name)
             expected.append(expression(arg, single))
     tuple_result = "(f64, f64)" in function.result
+    complex_result = tuple_result and "amplitude" in function.name
     kind = output_type(function, exact).replace("f64", "f32" if single else "f64")
-    if tuple_result:
+    if complex_result:
+        kind = "RmParaxialComplex<f32>" if single else "RmParaxialComplex<f64>"
+    elif tuple_result:
         kind = "f32" if single else "f64"
-    count = 2 if tuple_result else 1
+    count = 2 if tuple_result and not complex_result else 1
     setup += [f"    let mut out_{i} = MaybeUninit::<{kind}>::uninit();" for i in range(count)]
     cargs += [f"out_{i}.as_mut_ptr()" for i in range(count)] + ["ptr::null_mut()"]
     core_name = function.name + ("_ratio" if exact else "")
@@ -173,13 +187,16 @@ def example(row, function, form):
             f"    let code = unsafe {{ rm_paraxial_{function.name}_{form}({', '.join(cargs)}) }};",
             "    match expected {", "        Ok(value) => {", "            assert_eq!(code, 0);"]
     for i in range(count):
-        value = f"value.{i}" if tuple_result else "value"
+        value = f"value.{i}" if tuple_result and not complex_result else "value"
         if exact:
             body += [f"            let value = {value};", "            let expected = RmRatio {",
                      "                num: i64::try_from(value.numer()).unwrap(),",
                      "                den: i64::try_from(value.denom()).unwrap(),", "            };"]
+        elif complex_result:
+            body.append(f"            let expected: {kind} = RmParaxialComplex {{ re: value.0, im: value.1 }};")
         else:
-            body.append(f"            let expected: {kind} = {value}.into();")
+            conversion = ".into()" if kind.startswith("RmParaxial") else ""
+            body.append(f"            let expected: {kind} = {value}{conversion};")
         body += ["            // SAFETY: a successful call initialized this output.",
                  f"            let actual = unsafe {{ out_{i}.assume_init() }};",
                  '            assert_eq!(format!("{actual:?}"), format!("{expected:?}"));']

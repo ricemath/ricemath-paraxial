@@ -1,5 +1,6 @@
 //! Allocation-free conversion at the exact-number C boundary.
-use super::*;
+use super::{Fault, RM_PARAXIAL_NULL_POINTER, RM_PARAXIAL_INVALID_INPUT,
+            RM_PARAXIAL_NO_VALUE, RM_PARAXIAL_PANIC};
 use ricemath_paraxial::{ExactNumber, Fraction};
 
 /// Signed exact ratio. Zero denominator is invalid; negative denominators are accepted.
