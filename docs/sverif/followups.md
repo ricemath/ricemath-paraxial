@@ -28,8 +28,9 @@ No implementation repair or fixture regeneration was made by this recheck.
   focused passing tests and old gate results do not certify the current head.
   The DOD structure check passes (117 unique rows, 131 lines).
 
-F2's XLL documentation repair and F3's boundary coverage are closed with the
-source and command evidence in report.md. D2.19 and D7.4 are closed for the
+F2's XLL documentation repair is confirmed by the focused Windows decoder
+(exit 0, xll status decoder: OK). F3's boundary coverage is also closed with
+the command evidence in report.md. D2.19 and D7.4 are closed for the
 DOD's original 16-spec audit surface. Newer APIs are outside that numerical audit.
 
 Optional tool evidence remains limited: cargo-public-api is unavailable; the

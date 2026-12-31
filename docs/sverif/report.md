@@ -14,7 +14,7 @@ This report supersedes the earlier recheck narratives. The statement inventory i
   optics source copy is supplied, and PROVENANCE.md records rayoptics as not read.
   Numpy comparisons cannot establish upstream API coverage. No unavailable
   source was read, run or downloaded.
-- F2 (previously grade B): the last open XLL documentation defect is closed by
+- F2 (previously grade B, closed): the last open XLL documentation defect is closed by
   `docs/excel-xll.md:67`, which explicitly maps NULL_POINTER, PANIC and
   UNKNOWN_ERROR to `#VALUE!`. Runtime decoder recheck is recorded below.
   Deferred binding extensions remain explicitly unavailable surfaces rather
@@ -87,6 +87,24 @@ numerical grade solely for a pending binding surface. Grade A is not established
   coverage execution is reserved for merge tests. Earlier SKIPPED tool claims
   are not treated as passing results.
 
+The focused XLL decoder also passed: exit 0, `xll status decoder: OK`.
+It checks INVALID_INPUT/NO_VALUE as `#NUM!` and all three rare statuses as
+`#VALUE!`, each at positions 0, 1, 2 and 7, plus a successful numeric result.
+This independently confirms the repaired sentence in `docs/excel-xll.md:67`.
+Commands (Wine used a caller-supplied writable runtime, with debug output disabled):
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release   -p ricemath-paraxial-capi --target x86_64-pc-windows-gnu
+nice -n 10 cargo rustc --offline --locked -j 2 --release   --target x86_64-pc-windows-gnu -p ricemath-paraxial-capi   --lib --crate-type staticlib -- --print native-static-libs
+nice -n 10 x86_64-w64-mingw32-gcc -std=c11 -O2   -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow   -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2   -Wundef -Wnull-dereference -Wdouble-promotion -Wvla   -Icapi/include -Iexcel-xll/src -static-libgcc capi/tests/xll_status.c   target/x86_64-pc-windows-gnu/release/libricemath_paraxial_capi.a   -lkernel32 -lntdll -luserenv -lws2_32 -ldbghelp -lsynchronization   -o target/sverif-recheck/xll_status.exe
+nice -n 10 wine target/sverif-recheck/xll_status.exe
+```
+
+The first manual link used the gate's fallback native libraries and failed on
+Windows synchronization symbols; its subsequent Wine invocation had no executable.
+The successful retry used the actual native-static-libs reported by cargo rustc.
+No link flags, checks or implementation files were changed in the repository.
+
 ## Table of statements
 
 Unless a command is explicitly listed above or in the final recheck evidence,
@@ -133,7 +151,7 @@ not a passing comparison. No Rust test is ignored.
 | D5.8 | yes | `go/cgo/rare_status_test.go` `TestRareStatusDecode`: NULL_POINTER, PANIC and UNKNOWN_ERROR, unpositioned and positioned, decode to the kind and name of the C header defines and to a non-core error |
 | D5.9 | yes | Python replays all available base functions; deferred exports are explicitly asserted |
 | D5.10 | yes | Python fixture errors plus `test_rare_status_codes_decode` preserve exception type, status, kind, position and detail |
-| D5.11 | yes | recheck 4: `docs/excel-xll.md` now names `#VALUE!` as the cell error of NULL_POINTER, PANIC and UNKNOWN_ERROR (checked by `capi/tests/xll_status.c`). Earlier: recheck 3: wasm part closed (no pointer argument; a panic aborts the module). Open: `docs/excel-xll.md` does not name the cell error of the rare statuses. Earlier evidence: | scoped binding replays pass; named wasm member parity and wasm BAD_CALL now replay (D5.3, D5.4); Perl/MATLAB decode all three rare statuses; `capi/tests/xll_status.c` (gate, under wine) maps INVALID_INPUT/NO_VALUE to #NUM! and NULL_POINTER, PANIC, UNKNOWN_ERROR to #VALUE!. Open: wasm NULL_POINTER and PANIC are checked as decoded names only (D5.4), and `docs/excel-xll.md` does not name the cell error of the rare statuses |
+| D5.11 | yes | XLL rare-status documentation at docs/excel-xll.md:67 matches the focused decoder: xll status decoder: OK (exit 0); earlier binding replay audit and pending surfaces remain scoped as above |
 | D5.12 | yes | audit explicitly records absent surfaces and extension functions as pending |
 | D6.1 | yes | matrix_power and abbe_number docs have a Units section |
 | D6.2 | yes | grin_medium and matrix_power examples are compiled doctests |
