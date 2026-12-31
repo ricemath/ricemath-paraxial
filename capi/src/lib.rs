@@ -1,6 +1,10 @@
 //! Stateless C interface. Value outputs are written only on success; details are caller-owned.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
+mod ratio;
+pub mod number_forms;
+pub use ratio::RmRatio;
+use ratio::{narrow, pointer, validate};
 mod uncertain;
 pub mod uncertain_f32;
 pub mod uncertain_f64;
