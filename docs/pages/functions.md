@@ -1398,7 +1398,7 @@ Their per-value results follow the scalar functions.
 
 Each function `name` takes `f64`; `name_f32` takes `f32` and rounds the result once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its rational value fits in the shared `Fraction` type; otherwise the call returns an error. An integer that `f64` cannot hold exactly is also an error, not a rounded input.
 
-For example, `propagation(0.5_f64)` returns a matrix with `b = 0.5`; `propagation_f32(0.5_f32)` returns `b = 0.5_f32`; `thin_lens_u(Measured::new(0.5, 0.01)?)` returns a measured result; and `g_parameter_ratio(3, (1, 6))` returns the exact fraction `1/2`.
+For example, `propagation(0.5_f64)` returns a matrix with `b = 0.5`; `propagation_f32(0.5_f32)` returns `b = 0.5_f32`; `thin_lens_u(Measured::new(0.5, 0.01)?)` returns a matrix entry `c = -2 ± 0.04`; and `g_parameter_ratio(3, (1, 6))` returns the exact fraction `1/2`.
 
 The full list of forms is in `docs/number-forms.tsv`.
 
