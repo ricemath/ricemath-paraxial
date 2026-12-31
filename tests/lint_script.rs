@@ -2,6 +2,7 @@
 //! The crate file has no tools/ folder: then the test prints a message and passes.
 
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -34,13 +35,15 @@ fn make_fixture(script: &Path, tag: &str) -> Fixture {
     let _ = fs::remove_dir_all(&root);
     let bin = root.join("fakebin");
     fs::create_dir_all(&bin).unwrap();
-    for tool in ["git", "grep", "sort", "cut", "mktemp", "rm", "touch", "cat", "printf", "dirname", "tee", "sed"] {
+    for tool in [
+        "git", "grep", "sort", "cut", "mktemp", "rm", "touch", "cat", "printf", "dirname", "tee",
+        "sed",
+    ] {
         std::os::unix::fs::symlink(find_tool(tool), bin.join(tool)).unwrap();
     }
     // The false linter: it answers with the status in FAKE_STATUS, one program for each tool of the two languages.
     let fake = bin.join("fake");
     fs::write(&fake, "#!/bin/sh\nexit \"${FAKE_STATUS:-0}\"\n").unwrap();
-    use std::os::unix::fs::PermissionsExt;
     fs::set_permissions(&fake, fs::Permissions::from_mode(0o755)).unwrap();
     for tool in ["cc", "c++", "gfortran"] {
         std::os::unix::fs::symlink(&fake, bin.join(tool)).unwrap();
@@ -55,11 +58,24 @@ fn make_fixture(script: &Path, tag: &str) -> Fixture {
     fs::write(root.join("fortran/src/a.f90"), "end\n").unwrap();
     let git = |args: &[&str]| {
         let out = run(&root, &bin, "git", args, "0");
-        assert!(out.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            out.status.success(),
+            "git {args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     };
     git(&["init", "-q"]);
     git(&["add", "-A"]);
-    git(&["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "base"]);
+    git(&[
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@example.invalid",
+        "commit",
+        "-q",
+        "-m",
+        "base",
+    ]);
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
     Fixture { root, bin }
 }
@@ -68,7 +84,11 @@ fn lint(f: &Fixture, args: &[&str], status: &str) -> (i32, String) {
     let mut all = vec!["tools/lint.sh"];
     all.extend_from_slice(args);
     let out = run(&f.root, &f.bin, "sh", &all, status);
-    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
     (out.status.code().unwrap_or(-1), text)
 }
 
@@ -88,7 +108,10 @@ fn clean_branch_names_no_language() {
     let f = make_fixture(&s, "clean");
     let (code, text) = lint(&f, &[], "0");
     assert_eq!(code, 0, "{text}");
-    assert!(!text.contains("lint: capi") && !text.contains("lint: fortran"), "{text}");
+    assert!(
+        !text.contains("lint: capi") && !text.contains("lint: fortran"),
+        "{text}"
+    );
 }
 
 #[test]
