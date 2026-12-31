@@ -1,0 +1,1 @@
+- Add `_u` forms with a standard deviation for `hermite_gauss_amplitude`, `hermite_gauss_intensity`, `laguerre_gauss_amplitude`, `laguerre_gauss_intensity` and `elliptical_gauss_amplitude` (central-difference slopes; the value is the plain result).
