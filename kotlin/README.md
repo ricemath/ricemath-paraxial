@@ -17,7 +17,23 @@ It does no calculation. The Java package calls the C library of the same reposit
 You need a desktop or server JVM with Java 22 or later. The package does not run on Android.
 You also need the Kotlin compiler `kotlinc`.
 
-The package is not on Maven Central. Build it from the source. Use a copy of this repository:
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-paraxial-kotlin</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation("com.ricemath:ricemath-paraxial-kotlin:0.1.2")
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library: `cargo build --release -p ricemath-paraxial-capi`. The library is in `target/release/`.
 2. Compile the Java files: `javac --release 22 -d target/kotlin/java $(find java/src/main/java -name '*.java')`.

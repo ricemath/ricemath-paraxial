@@ -172,6 +172,21 @@ def check_guide(rel: str) -> list[str]:
     return faults
 
 
+REGISTRY_ABSENCE = re.compile(
+    r"\b(?:not on|not yet on|not in)\b[^.\n]*\b(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
+
+
+def check_registry_absence(label: str, text: str) -> list[str]:
+    """Fail when a user page says a package is not on/in a registry."""
+    if label == "docs/release-checklist-0.1.md":
+        return []
+    if REGISTRY_ABSENCE.search(text):
+        return [f"{label}: says package is not on/in a registry"]
+    return []
+
+
 def run() -> int:
     """Check functions.md and every user page. Give 1 if a fault is found."""
     funcs = public_functions()
@@ -189,6 +204,7 @@ def run() -> int:
         if (ROOT / rel).is_file():
             text = (ROOT / rel).read_text(encoding="utf-8")
             faults += check_page(rel, text, funcs, reference)
+            faults += check_registry_absence(rel, text)
     faults += check_guide("docs/guide/numbers-with-an-uncertainty.md")
     for fault in faults:
         print(f"check_pages: {fault}", file=sys.stderr)
@@ -241,6 +257,12 @@ def self_test() -> int:
     )
     assert not check_function_page("f.md", "Not in this language: rafter_length\n", funcs, ref)
     assert "fortran/README.md" not in FUNCTION_PAGES, "the Fortran page is a full user page"
+    bad_reg = check_registry_absence("p.md", "The package is not on NuGet yet.")
+    assert bad_reg, "registry absence must fail"
+    assert "p.md" in bad_reg[0], "registry absence must name the page"
+    assert not check_registry_absence(
+        "p.md", "If the registry does not have this version, build it from the source:"
+    )
     print("check_pages: self-test passed")
     return 0
 
