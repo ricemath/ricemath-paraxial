@@ -33,7 +33,7 @@ is
          Re := (NR * R + NI) / Den;
          Im := (NI * R - NR) / Den;
       end if;
-      if not (Is_Finite (Re) and Is_Finite (Im)) then
+      if not (Is_Finite (Re) and then Is_Finite (Im)) then
          return Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, (Re, Im));
@@ -46,7 +46,7 @@ is
       if E.Reason_Length > 0 then
          return Fail (E);
       end if;
-      if not (Is_Finite (Q.Re) and Is_Finite (Q.Im)) then
+      if not (Is_Finite (Q.Re) and then Is_Finite (Q.Im)) then
          return Fail (Invalid ("q", "both parts must be finite"));
       end if;
       if Q.Im <= Zero then
@@ -82,7 +82,7 @@ is
          end if;
          Radius :=
            Math.Sqrt (Wavelength / (Pi * Index_Out)) * Math.Sqrt (Q.Value.Im);
-         if not (Is_Finite (Radius) and Is_Finite (-Q.Value.Re)) then
+         if not (Is_Finite (Radius) and then Is_Finite (-Q.Value.Re)) then
             return Fail (Nonfinite);
          end if;
          return (True, No_Value, 0, 0, (Radius, -Q.Value.Re));
@@ -91,13 +91,13 @@ is
    function Mode_Overlap (Q1, Q2 : Complex) return Scalar_Results.Result is
       Difference, Im1, Im2, Scale, X, A, B, Norm, V : Real;
    begin
-      if not Is_Finite (Q1.Re) or not Is_Finite (Q1.Im) or Q1.Im <= Zero then
+      if not Is_Finite (Q1.Re) or else not Is_Finite (Q1.Im) or else Q1.Im <= Zero then
          return
            Fail
              (Invalid
                 ("q1", "finite parts and positive imaginary part required"));
       end if;
-      if not Is_Finite (Q2.Re) or not Is_Finite (Q2.Im) or Q2.Im <= Zero then
+      if not Is_Finite (Q2.Re) or else not Is_Finite (Q2.Im) or else Q2.Im <= Zero then
          return
            Fail
              (Invalid
@@ -150,7 +150,7 @@ is
         * Math.Sqrt (One + F0 / Focal_Length);
       D1 := Focal_Length + (Waist_In / Waist_Out) * X;
       D2 := Focal_Length + (Waist_Out / Waist_In) * X;
-      if not (Is_Finite (D1) and Is_Finite (D2)) then
+      if not (Is_Finite (D1) and then Is_Finite (D2)) then
          return Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, (D1, D2));

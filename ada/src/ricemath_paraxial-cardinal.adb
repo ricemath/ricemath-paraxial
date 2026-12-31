@@ -37,12 +37,12 @@ is
          (M.D - One) / M.C,
          (R - M.A) / M.C);
       if not (Is_Finite (V.Power)
-              and Is_Finite (V.Front_Focal_Point)
-              and Is_Finite (V.Back_Focal_Point)
-              and Is_Finite (V.Front_Principal_Point)
-              and Is_Finite (V.Back_Principal_Point)
-              and Is_Finite (V.Front_Nodal_Point)
-              and Is_Finite (V.Back_Nodal_Point))
+              and then Is_Finite (V.Front_Focal_Point)
+              and then Is_Finite (V.Back_Focal_Point)
+              and then Is_Finite (V.Front_Principal_Point)
+              and then Is_Finite (V.Back_Principal_Point)
+              and then Is_Finite (V.Front_Nodal_Point)
+              and then Is_Finite (V.Back_Nodal_Point))
       then
          return Fail (Nonfinite);
       end if;
@@ -65,7 +65,7 @@ is
       end if;
       V :=
         (-(M.A * Object_Distance + M.B) / Den, (M.A * M.D - M.B * M.C) / Den);
-      if not (Is_Finite (V.Distance) and Is_Finite (V.Magnification)) then
+      if not (Is_Finite (V.Distance) and then Is_Finite (V.Magnification)) then
          return Fail (Nonfinite);
       end if;
       return (True, No_Value, 0, 0, V);

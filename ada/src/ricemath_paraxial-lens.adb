@@ -81,7 +81,7 @@ is
          else Object_Distance / (Object_Distance / Focal_Length - One));
       V.Magnification := Focal_Length / (Focal_Length - Object_Distance);
       return
-        (if Is_Finite (V.Distance) and Is_Finite (V.Magnification)
+        (if Is_Finite (V.Distance) and then Is_Finite (V.Magnification)
          then (True, No_Value, 0, 0, V)
          else Fail (Nonfinite));
    end Thin_Lens_Image;
@@ -141,7 +141,7 @@ is
         (Power * Abbe_1 / (Abbe_1 - Abbe_2),
          -Power * Abbe_2 / (Abbe_1 - Abbe_2));
       return
-        (if Is_Finite (V.P1) and Is_Finite (V.P2)
+        (if Is_Finite (V.P1) and then Is_Finite (V.P2)
          then (True, No_Value, 0, 0, V)
          else Fail (Nonfinite));
    end Achromat_Powers;
