@@ -75,12 +75,12 @@ not a passing comparison. No Rust test is ignored.
 | D1.19 | yes | `RayMatrix`, `Ray`, `Waist`, `Complex` built in `tests/sverif.rs` helpers |
 | D1.20 | yes | `Error::InvalidInput {name,..}` and `Error::NoValue` matched in `fresh` |
 | D1.21 | yes | stub grep finds nothing; every spec function name is a `pub fn` |
-| D1.22 | SKIPPED | upstream coverage accounting not read |
+| D1.22 | SKIPPED | rechecked PROVENANCE.md: rayoptics explicitly not read; no authorized upstream API copy supplied (F1 limit) |
 | D1.23 | yes | recheck 3 crosswalk: every present extension is identified, exclusions keep PLAN reasons; outdated PLAN.md "Later" text is F4 |
 | D2.1-D2.7 | yes | fresh points, f64 and f32 |
 | D2.8-D2.16 | yes | `extension_points_cover_each_function_and_are_fresh` passes |
 | D2.17 | yes | `d2_17_unequal_indices_independent_trace`: independent slope and complex division, determinant, positive-z and mirror sign, both types |
-| D2.18 | SKIPPED | no upstream source path given |
+| D2.18 | SKIPPED in part | base numpy route rechecked by audit_x.py; upstream/book comparisons unavailable, and GRIN SciPy source lacks provenance (F1/F6 limits) |
 | D2.19 | yes | `tools/sverif/audit_x.py` recomputes 2,903 base X decisions and probes threshold/error branches; fresh replay now enforces the coarse threshold and tests O with X absent; see repair-audit.md |
 | D3.1-D3.7 | yes | fresh points near the ends of the fixture inputs |
 | D3.8-D3.16 | yes | extension fresh points, same test as D2.8-D2.16 |
@@ -113,14 +113,14 @@ not a passing comparison. No Rust test is ignored.
 | D6.4 | yes | read of src/lib.rs, src/types.rs, README (units, conventions) |
 | D6.5 | yes | read of waist, cardinal, thin lens and cavity docs (sign conventions) |
 | D6.6 | yes | PROVENANCE.md and spec citations disclose unread sources |
-| D6.7 | yes | src/lib.rs and PLAN.md state 49 functions |
+| D6.7 | yes | DOD extension crosswalk reconciles the original 16-spec surface; PLAN later wording remains F4. Current check_specs counts 18 specs / 57 implemented functions; src/lib.rs no longer claims 25 or 49 functions |
 | D7.1 | yes | `tools/check_fixtures.py` passes for the manifest entries |
-| D7.2 | no | correction: gen_grin_power.py imports scipy.linalg.expm, disclosed by spec/header but missing from the provenance register; see repair-audit.md for the offline source limit |
-| D7.3 | no | replay bounds audited against specs/headers; F5 records missing pre-measurement property-bound derivations in repair-audit.md |
+| D7.2 | no | rechecked gen_grin_power.py:14 imports scipy.linalg.expm and PROVENANCE.md has no SciPy entry; generator not executed; F6 source/provenance limit |
+| D7.3 | no | rechecked historical property constants in beam/grin_power/thin_lens_seidel/sverif tests; no pre-measurement derivations supplied; F5 remains an explicit proof limit |
 | D7.4 | yes | spec-named O/X/P tests and labels reviewed in repair-audit.md; no ignored Rust tests; packaged-source skips name their absent tool/file |
 | D7.5 | yes | `fresh_points_are_not_fixture_rows` passes; header names script, date, mpmath |
-| D7.6 | yes | Cargo.toml holds only libm; src/lib.rs forbids unsafe; gate builds no_std targets |
-| D7.7 | yes | recheck 3 ran the gate with run-local temporary and cache folders: exit 0, last line GATE GREEN; dod.md has 117 unique rows, 131 lines |
+| D7.6 | yes | Cargo.toml declares libm plus owner-approved num_core (AGENTS.md exception); core forbids unsafe by default; focused no-default-features SVERIF run listed below |
+| D7.7 | SKIPPED in part | structure check passes: 117 unique D1-D7 rows, 131 lines; current full gate reserved for merge tests, no current GATE GREEN claim (F7) |
 
 
 SVERIF: B 2026-12-31 721715f45dd70fe017476e6fc35b799dcee54db4

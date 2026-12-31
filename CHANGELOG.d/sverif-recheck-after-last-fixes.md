@@ -1,0 +1,1 @@
+- Verification: independently recheck the repaired SVERIF findings, close the XLL documentation finding with source and decoder evidence, and retain grade B with explicit source, tolerance-history, plan and gate limits.
