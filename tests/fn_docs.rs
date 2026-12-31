@@ -20,6 +20,10 @@ fn public_function_docs_require_sections() {
 import runpy
 check = runpy.run_path('tools/lint/check_fn_docs.py')['check_source']
 docs = '/// # Usage\n/// # Examples\n/// # See also\n'
+assert check('pub fn sample_ratio() {}', 'src/generated/sample.rs') == []
+assert check('pub fn sample_f32() {}', 'src/generated/sample.rs') == []
+assert check('pub fn sample_ratio() {}', 'src/sample.rs')
+assert check('pub fn sample_f32() {}', 'src/sample.rs')
 assert check(docs + 'pub fn ok() {}', 'sample.rs') == []
 assert check('pub fn missing() {}', 'sample.rs') == [
     'sample.rs:1: missing: missing # Usage, # Examples, # See also']

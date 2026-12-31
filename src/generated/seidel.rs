@@ -107,7 +107,7 @@ mod tests {
 
     #[test]
     fn system_seidel_forms() {
-        assert_eq!(system_seidel_ratio(&[(1, 50)], &[(1, 1), (3, 2), (1, 1)], &[(1, 10)], Ray::new(0.01, 0.0), Ray::new(0.0, 0.01), &mut [0.0; 64]), super::super::system_seidel(&[0.02], &[1.0, 1.5, 1.0], &[0.1], Ray::new(0.01, 0.0), Ray::new(0.0, 0.01)));
+        assert_eq!(system_seidel_ratio(&[(1, 50), (-1, 50)], &[(1, 1), (3, 2), (1, 1)], &[(1, 10)], Ray::new(0.01, 0.0), Ray::new(0.0, 0.01), &mut [0.0; 64]), super::super::system_seidel(&[0.02, -0.02], &[1.0, 1.5, 1.0], &[0.1], Ray::new(0.01, 0.0), Ray::new(0.0, 0.01)));
     }
 
     #[test]

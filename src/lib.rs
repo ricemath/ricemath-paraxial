@@ -115,14 +115,34 @@ pub use matrix::{
 pub use seidel::surface_seidel;
 
 // Generated number forms, also available through their function modules.
-pub use beam::{waist_after_system_ratio, mode_matching_distances_ratio};
-pub use cardinal::{cardinal_points_ratio, system_image_ratio, matrix_from_cardinal_ratio};
-pub use cavity::{g_parameter_ratio, cavity_waist_ratio, mirror_spot_radii_ratio, gouy_phase_one_pass_ratio};
-pub use gaussian::{rayleigh_range_ratio, beam_radius_ratio, wavefront_curvature_ratio, gouy_phase_ratio, divergence_half_angle_ratio, waist_from_beam_ratio, rayleigh_range_m2_ratio, divergence_half_angle_m2_ratio, gouy_phase_hermite_gauss_ratio, gouy_phase_laguerre_gauss_ratio};
-pub use lens::{thick_lens_matrix_ratio, thick_lens_focal_length_ratio, thin_lens_image_ratio, abbe_number_ratio, partial_dispersion_ratio, axial_colour_ratio, achromat_powers_ratio, secondary_spectrum_ratio};
-pub use matrix::{propagation_ratio, thin_lens_ratio, curved_mirror_ratio, curved_interface_ratio, grin_medium_ratio, real_refract_ratio, real_transfer_ratio};
-pub use modes::{hermite_gauss_amplitude_ratio, hermite_gauss_intensity_ratio, laguerre_gauss_amplitude_ratio, laguerre_gauss_intensity_ratio, elliptical_gauss_amplitude_ratio};
-pub use seidel::{surface_seidel_ratio, system_seidel_ratio, stop_shift_seidel_ratio, thin_lens_seidel_ratio, best_form_shape_ratio};
+pub use beam::{mode_matching_distances_ratio, waist_after_system_ratio};
+pub use cardinal::{cardinal_points_ratio, matrix_from_cardinal_ratio, system_image_ratio};
+pub use cavity::{
+    cavity_waist_ratio, g_parameter_ratio, gouy_phase_one_pass_ratio, mirror_spot_radii_ratio,
+};
+pub use gaussian::{
+    beam_radius_ratio, divergence_half_angle_m2_ratio, divergence_half_angle_ratio,
+    gouy_phase_hermite_gauss_ratio, gouy_phase_laguerre_gauss_ratio, gouy_phase_ratio,
+    rayleigh_range_m2_ratio, rayleigh_range_ratio, waist_from_beam_ratio,
+    wavefront_curvature_ratio,
+};
+pub use lens::{
+    abbe_number_ratio, achromat_powers_ratio, axial_colour_ratio, partial_dispersion_ratio,
+    secondary_spectrum_ratio, thick_lens_focal_length_ratio, thick_lens_matrix_ratio,
+    thin_lens_image_ratio,
+};
+pub use matrix::{
+    curved_interface_ratio, curved_mirror_ratio, grin_medium_ratio, propagation_ratio,
+    real_refract_ratio, real_transfer_ratio, thin_lens_ratio,
+};
+pub use modes::{
+    elliptical_gauss_amplitude_ratio, hermite_gauss_amplitude_ratio, hermite_gauss_intensity_ratio,
+    laguerre_gauss_amplitude_ratio, laguerre_gauss_intensity_ratio,
+};
+pub use seidel::{
+    best_form_shape_ratio, stop_shift_seidel_ratio, surface_seidel_ratio, system_seidel_ratio,
+    thin_lens_seidel_ratio,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
