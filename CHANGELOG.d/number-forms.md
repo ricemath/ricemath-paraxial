@@ -1,0 +1,1 @@
+- Number forms: `tools/gen_number_forms.py` writes the `_f32` and `_ratio` forms of each public function from `docs/number-forms/MODULE.tsv`; the gate step `--check` finds a stale or missing form.
