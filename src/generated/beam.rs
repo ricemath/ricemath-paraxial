@@ -38,8 +38,8 @@ mod tests {
 
     #[test]
     fn waist_after_system_forms() {
-        assert_eq!(waist_after_system_ratio(propagation(0.5_f64).unwrap(), Waist::new(0.001, 0.0), (1, 1_000_000), 1_i64, 1_i64), super::super::waist_after_system(propagation(0.5_f64).unwrap(), Waist::new(0.001, 0.0), 1.0e-6, 1.0, 1.0));
-        let big = waist_after_system_ratio(propagation(0.5_f64).unwrap(), Waist::new(0.001, 0.0), 9_007_199_254_740_993_i64, 1_i64, 1_i64);
+        assert_eq!(waist_after_system_ratio(crate::propagation(0.5_f64).unwrap(), Waist::new(0.001, 0.0), (1, 1_000_000), 1_i64, 1_i64), super::super::waist_after_system(crate::propagation(0.5_f64).unwrap(), Waist::new(0.001, 0.0), 1.0e-6, 1.0, 1.0));
+        let big = waist_after_system_ratio(crate::propagation(0.5_f64).unwrap(), Waist::new(0.001, 0.0), 9_007_199_254_740_993_i64, 1_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("wavelength")));
     }
 

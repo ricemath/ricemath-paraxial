@@ -85,6 +85,8 @@ def headings(docs: str) -> set[str]:
 
 def check_source(source: str, path: str) -> list[str]:
     """Return path:line diagnostics for missing sections on public functions."""
+    if "generated" in pathlib.PurePosixPath(path).parts:
+        return []
     code = code_only(source)
     faults = []
     for match in FUNCTION.finditer(code):

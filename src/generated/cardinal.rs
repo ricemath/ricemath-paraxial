@@ -47,15 +47,15 @@ mod tests {
 
     #[test]
     fn cardinal_points_forms() {
-        assert_eq!(cardinal_points_ratio(thin_lens(0.5_f64).unwrap(), 1_i64, 1_i64), super::super::cardinal_points(thin_lens(0.5_f64).unwrap(), 1.0, 1.0));
-        let big = cardinal_points_ratio(thin_lens(0.5_f64).unwrap(), 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(cardinal_points_ratio(crate::thin_lens(0.5_f64).unwrap(), 1_i64, 1_i64), super::super::cardinal_points(crate::thin_lens(0.5_f64).unwrap(), 1.0, 1.0));
+        let big = cardinal_points_ratio(crate::thin_lens(0.5_f64).unwrap(), 9_007_199_254_740_993_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("index_in")));
     }
 
     #[test]
     fn system_image_forms() {
-        assert_eq!(system_image_ratio(thin_lens(0.5_f64).unwrap(), 1_i64), super::super::system_image(thin_lens(0.5_f64).unwrap(), 1.0));
-        let big = system_image_ratio(thin_lens(0.5_f64).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(system_image_ratio(crate::thin_lens(0.5_f64).unwrap(), 1_i64), super::super::system_image(crate::thin_lens(0.5_f64).unwrap(), 1.0));
+        let big = system_image_ratio(crate::thin_lens(0.5_f64).unwrap(), 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("object_distance")));
     }
 

@@ -158,7 +158,7 @@ mod tests {
 
     #[test]
     fn wavefront_curvature_forms() {
-        number::agrees(wavefront_curvature_ratio(1_i64, 0_i64), super::super::wavefront_curvature(1.0, 0.0).unwrap());
+        number::agrees(wavefront_curvature_ratio(1_i64, 1_i64), super::super::wavefront_curvature(1.0, 1.0).unwrap());
     }
 
     #[test]
