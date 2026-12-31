@@ -64,6 +64,8 @@ The block below holds real results. A test runs each call in the add-in code and
 =PARAXIAL.RAYLEIGH_RANGE(-0.001, 1.064e-06, 1) -> #NUM!
 ```
 
+A call can also end with the status NULL_POINTER, PANIC or UNKNOWN_ERROR. These are faults of the add-in, not of your input. Each of the three shows `#VALUE!` in the cell, as `capi/tests/xll_status.c` checks.
+
 ## Functions
 
 ### Words to know
