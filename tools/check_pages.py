@@ -48,7 +48,7 @@ PREP = "<!-- package: in preparation -->"
 PREP_PAGES = ["kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"]
 PLAIN = "**In plain words:**"
 # Pages that name every function but have no user-page marker, footer or release notes.
-FUNCTION_PAGES = ["fortran/README.md"]
+FUNCTION_PAGES: list[str] = []
 
 
 def norm(name: str) -> str:
@@ -178,7 +178,7 @@ def run() -> int:
     reference = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     paths = ["kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
              "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-             "java/README.md", "csharp/README.md", "cobol/README.md"]
+             "java/README.md", "csharp/README.md", "cobol/README.md", "fortran/README.md"]
     for pattern in ("docs/*.md", "docs/pages/*.md"):
         paths += sorted(str(p.relative_to(ROOT)) for p in ROOT.glob(pattern))
     faults: list[str] = []
@@ -240,7 +240,7 @@ def self_test() -> int:
         "a function page must name each function"
     )
     assert not check_function_page("f.md", "Not in this language: rafter_length\n", funcs, ref)
-    assert "fortran/README.md" in FUNCTION_PAGES, "the Fortran page is checked"
+    assert "fortran/README.md" not in FUNCTION_PAGES, "the Fortran page is a full user page"
     print("check_pages: self-test passed")
     return 0
 
