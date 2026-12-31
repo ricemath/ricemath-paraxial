@@ -52,6 +52,12 @@ internal static class Program
 #endif
 
         Coverage();
+        if (args.Length == 1 && args[0] == "coverage")
+        {
+            Console.WriteLine($"coverage: {checks} checks, {failures} failures");
+            return failures == 0 ? 0 : 1;
+        }
+
         Replay("tests/fixtures/values.tsv", false);
         Replay("tests/fixtures/values_f32.tsv", true);
         ModesReplay();

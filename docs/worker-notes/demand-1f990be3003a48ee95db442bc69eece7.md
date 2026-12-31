@@ -10,3 +10,5 @@ C boundary tests pass. Added generated example tests for every supported ratio, 
 Added example coverage and language exceptions; fixed tuple/complex output mapping found during compilation. Checking full generated example set and existing C fixture replay.
 Generated examples exposed the complex amplitude ABI shape; corrected it to preserve both components. Updating downstream coverage checks and removing lint findings without exceptions.
 All 126 generated C examples and 16 existing C fixture tests pass. The merged head deleted capi/README.md; preserve that deletion and put Number types additions in its replacement, docs/c-api.md.
+Cross-language indexed coverage now passes: 381 functions across 13 languages. Generator drift checks and focused lint/test runs are in progress.
+Generated examples, fixture replay, PHP and Java coverage pass. Clippy found only raw-pointer syntax in new tests; correcting it, with no lint exceptions.

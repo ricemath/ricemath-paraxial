@@ -20,8 +20,8 @@ fn waist_after_system_ratio_example() {
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
         rm_paraxial_waist_after_system_ratio(
-            &m,
-            &waist,
+            &raw const m,
+            &raw const waist,
             RmRatio {
                 num: 1,
                 den: 1000000,
@@ -65,8 +65,8 @@ fn waist_after_system_i64_example() {
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
         rm_paraxial_waist_after_system_i64(
-            &m,
-            &waist,
+            &raw const m,
+            &raw const waist,
             1_i64,
             1_i64,
             1_i64,
@@ -107,8 +107,8 @@ fn waist_after_system_f32_example() {
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
         rm_paraxial_waist_after_system_f32(
-            &m,
-            &waist,
+            &raw const m,
+            &raw const waist,
             1e-6,
             1.0,
             1.0,
@@ -291,7 +291,7 @@ fn cardinal_points_ratio_example() {
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
         rm_paraxial_cardinal_points_ratio(
-            &m,
+            &raw const m,
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 1 },
             out_0.as_mut_ptr(),
@@ -321,7 +321,13 @@ fn cardinal_points_i64_example() {
     );
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
-        rm_paraxial_cardinal_points_i64(&m, 1_i64, 1_i64, out_0.as_mut_ptr(), ptr::null_mut())
+        rm_paraxial_cardinal_points_i64(
+            &raw const m,
+            1_i64,
+            1_i64,
+            out_0.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     match expected {
         Ok(value) => {
@@ -346,7 +352,7 @@ fn cardinal_points_f32_example() {
     );
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
-        rm_paraxial_cardinal_points_f32(&m, 1.0, 1.0, out_0.as_mut_ptr(), ptr::null_mut())
+        rm_paraxial_cardinal_points_f32(&raw const m, 1.0, 1.0, out_0.as_mut_ptr(), ptr::null_mut())
     };
     match expected {
         Ok(value) => {
@@ -371,7 +377,7 @@ fn system_image_ratio_example() {
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
         rm_paraxial_system_image_ratio(
-            &m,
+            &raw const m,
             RmRatio { num: 1, den: 1 },
             out_0.as_mut_ptr(),
             ptr::null_mut(),
@@ -398,8 +404,9 @@ fn system_image_i64_example() {
         1.0_f64,
     );
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
-    let code =
-        unsafe { rm_paraxial_system_image_i64(&m, 1_i64, out_0.as_mut_ptr(), ptr::null_mut()) };
+    let code = unsafe {
+        rm_paraxial_system_image_i64(&raw const m, 1_i64, out_0.as_mut_ptr(), ptr::null_mut())
+    };
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
@@ -421,8 +428,9 @@ fn system_image_f32_example() {
         1.0,
     );
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
-    let code =
-        unsafe { rm_paraxial_system_image_f32(&m, 1.0, out_0.as_mut_ptr(), ptr::null_mut()) };
+    let code = unsafe {
+        rm_paraxial_system_image_f32(&raw const m, 1.0, out_0.as_mut_ptr(), ptr::null_mut())
+    };
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
@@ -2874,7 +2882,7 @@ fn real_refract_ratio_example() {
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 3, den: 2 },
-            &ray,
+            &raw const ray,
             out_0.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2910,7 +2918,7 @@ fn real_refract_i64_example() {
             0_i64,
             1_i64,
             3_i64,
-            &ray,
+            &raw const ray,
             out_0.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2942,7 +2950,14 @@ fn real_refract_f32_example() {
     );
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
-        rm_paraxial_real_refract_f32(0.0_f32, 1.0, 1.5, &ray, out_0.as_mut_ptr(), ptr::null_mut())
+        rm_paraxial_real_refract_f32(
+            0.0_f32,
+            1.0,
+            1.5,
+            &raw const ray,
+            out_0.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     match expected {
         Ok(value) => {
@@ -2969,7 +2984,7 @@ fn real_transfer_ratio_example() {
     let code = unsafe {
         rm_paraxial_real_transfer_ratio(
             RmRatio { num: 2, den: 1 },
-            &ray,
+            &raw const ray,
             out_0.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2993,8 +3008,9 @@ fn real_transfer_i64_example() {
     let expected =
         ricemath_paraxial::matrix::real_transfer(2.0_f64, ricemath_paraxial::Ray::new(1.0, 0.5));
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
-    let code =
-        unsafe { rm_paraxial_real_transfer_i64(2_i64, &ray, out_0.as_mut_ptr(), ptr::null_mut()) };
+    let code = unsafe {
+        rm_paraxial_real_transfer_i64(2_i64, &raw const ray, out_0.as_mut_ptr(), ptr::null_mut())
+    };
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
@@ -3015,7 +3031,7 @@ fn real_transfer_f32_example() {
         ricemath_paraxial::matrix::real_transfer(2.0_f32, ricemath_paraxial::Ray::new(1.0, 0.5));
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
-        rm_paraxial_real_transfer_f32(2.0_f32, &ray, out_0.as_mut_ptr(), ptr::null_mut())
+        rm_paraxial_real_transfer_f32(2.0_f32, &raw const ray, out_0.as_mut_ptr(), ptr::null_mut())
     };
     match expected {
         Ok(value) => {
@@ -3649,8 +3665,8 @@ fn surface_seidel_ratio_example() {
             RmRatio { num: 1, den: 50 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 3, den: 2 },
-            &marginal,
-            &chief,
+            &raw const marginal,
+            &raw const chief,
             out_0.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3697,8 +3713,8 @@ fn surface_seidel_i64_example() {
             1_i64,
             1_i64,
             3_i64,
-            &marginal,
-            &chief,
+            &raw const marginal,
+            &raw const chief,
             out_0.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3745,8 +3761,8 @@ fn surface_seidel_f32_example() {
             0.02_f32,
             1.0,
             1.5,
-            &marginal,
-            &chief,
+            &raw const marginal,
+            &raw const chief,
             out_0.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3799,7 +3815,7 @@ fn stop_shift_seidel_ratio_example() {
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
         rm_paraxial_stop_shift_seidel_ratio(
-            &sums,
+            &raw const sums,
             RmRatio { num: 1, den: 2 },
             out_0.as_mut_ptr(),
             ptr::null_mut(),
@@ -3840,7 +3856,12 @@ fn stop_shift_seidel_i64_example() {
     );
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
-        rm_paraxial_stop_shift_seidel_i64(&sums, 1_i64, out_0.as_mut_ptr(), ptr::null_mut())
+        rm_paraxial_stop_shift_seidel_i64(
+            &raw const sums,
+            1_i64,
+            out_0.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     match expected {
         Ok(value) => {
@@ -3877,7 +3898,7 @@ fn stop_shift_seidel_f32_example() {
     );
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
-        rm_paraxial_stop_shift_seidel_f32(&sums, 0.5, out_0.as_mut_ptr(), ptr::null_mut())
+        rm_paraxial_stop_shift_seidel_f32(&raw const sums, 0.5, out_0.as_mut_ptr(), ptr::null_mut())
     };
     match expected {
         Ok(value) => {

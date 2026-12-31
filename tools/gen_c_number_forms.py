@@ -241,7 +241,7 @@ def example(row: dict[str, str], function: forms.Function, form: str) -> str:
         else:
             kind = "RmParaxial" + p.type.replace("f64", "f32" if single else "f64")
             setup.append(f"    let {p.name}: {kind} = ({expression(arg, single=single)}).into();")
-            cargs.append("&" + p.name)
+            cargs.append("&raw const " + p.name)
             expected.append(expression(arg, single=single))
     tuple_result = "(f64, f64)" in function.result
     complex_result = tuple_result and "amplitude" in function.name

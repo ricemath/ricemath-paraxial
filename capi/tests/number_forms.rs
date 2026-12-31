@@ -7,8 +7,9 @@ use ricemath_paraxial_capi::*;
 fn rounded_integer_rejects_loss_above_two_to_53() {
     let mut out = 42.0;
     // SAFETY: output is aligned and writable; null detail is allowed.
-    let code =
-        unsafe { rm_paraxial_gouy_phase_i64(9_007_199_254_740_993, 1, &mut out, ptr::null_mut()) };
+    let code = unsafe {
+        rm_paraxial_gouy_phase_i64(9_007_199_254_740_993, 1, &raw mut out, ptr::null_mut())
+    };
     assert_eq!(rm_paraxial_error_kind(code), RM_PARAXIAL_INVALID_INPUT);
     assert_eq!(out.to_bits(), 42.0_f64.to_bits());
 }
@@ -21,7 +22,7 @@ fn exact_ratio_and_invalid_denominator() {
         rm_paraxial_axial_colour_ratio(
             RmRatio { num: 100, den: 1 },
             RmRatio { num: 50, den: 1 },
-            &mut out,
+            &raw mut out,
             ptr::null_mut(),
         )
     };
@@ -32,7 +33,7 @@ fn exact_ratio_and_invalid_denominator() {
         rm_paraxial_axial_colour_ratio(
             RmRatio { num: 100, den: 0 },
             RmRatio { num: 50, den: 1 },
-            &mut out,
+            &raw mut out,
             ptr::null_mut(),
         )
     };
@@ -45,7 +46,7 @@ fn exact_integer_preserves_large_value_and_reports_ratio_overflow() {
     let mut out = RmRatio { num: 0, den: 1 };
     // SAFETY: output is writable and aligned; null detail is allowed.
     let code = unsafe {
-        rm_paraxial_axial_colour_i64(9_007_199_254_740_993, 1, &mut out, ptr::null_mut())
+        rm_paraxial_axial_colour_i64(9_007_199_254_740_993, 1, &raw mut out, ptr::null_mut())
     };
     assert_eq!(code, 0);
     assert_eq!(
@@ -63,7 +64,7 @@ fn exact_integer_preserves_large_value_and_reports_ratio_overflow() {
                 den: 1,
             },
             RmRatio { num: 1, den: 2 },
-            &mut out,
+            &raw mut out,
             ptr::null_mut(),
         )
     };
@@ -82,7 +83,7 @@ fn rounded_ratio_rejects_large_integer_and_accepts_negative_denominator() {
                 den: 1,
             },
             RmRatio { num: 1, den: 1 },
-            &mut out,
+            &raw mut out,
             ptr::null_mut(),
         )
     };
@@ -93,7 +94,7 @@ fn rounded_ratio_rejects_large_integer_and_accepts_negative_denominator() {
         rm_paraxial_gouy_phase_ratio(
             RmRatio { num: -1, den: -1 },
             RmRatio { num: 1, den: 1 },
-            &mut out,
+            &raw mut out,
             ptr::null_mut(),
         )
     };
@@ -110,12 +111,14 @@ fn rounded_ratio_rejects_large_integer_and_accepts_negative_denominator() {
 fn single_precision_overflow_preserves_output() {
     let mut out = 42.0_f32;
     // SAFETY: output is writable and aligned; null detail is allowed.
-    let code =
-        unsafe { rm_paraxial_rayleigh_range_f32(f32::MAX, 1.0, 1.0, &mut out, ptr::null_mut()) };
+    let code = unsafe {
+        rm_paraxial_rayleigh_range_f32(f32::MAX, 1.0, 1.0, &raw mut out, ptr::null_mut())
+    };
     assert_ne!(code, 0);
     assert_eq!(out.to_bits(), 42.0_f32.to_bits());
     // SAFETY: same valid output; infinity represents an input beyond the float range.
-    let code = unsafe { rm_paraxial_gouy_phase_f32(f32::INFINITY, 1.0, &mut out, ptr::null_mut()) };
+    let code =
+        unsafe { rm_paraxial_gouy_phase_f32(f32::INFINITY, 1.0, &raw mut out, ptr::null_mut()) };
     assert_eq!(rm_paraxial_error_kind(code), RM_PARAXIAL_INVALID_INPUT);
     assert_eq!(out.to_bits(), 42.0_f32.to_bits());
 }
