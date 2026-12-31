@@ -91,13 +91,19 @@ is
    function Mode_Overlap (Q1, Q2 : Complex) return Scalar_Results.Result is
       Difference, Im1, Im2, Scale, X, A, B, Norm, V : Real;
    begin
-      if not Is_Finite (Q1.Re) or else not Is_Finite (Q1.Im) or else Q1.Im <= Zero then
+      if not Is_Finite (Q1.Re)
+        or else not Is_Finite (Q1.Im)
+        or else Q1.Im <= Zero
+      then
          return
            Fail
              (Invalid
                 ("q1", "finite parts and positive imaginary part required"));
       end if;
-      if not Is_Finite (Q2.Re) or else not Is_Finite (Q2.Im) or else Q2.Im <= Zero then
+      if not Is_Finite (Q2.Re)
+        or else not Is_Finite (Q2.Im)
+        or else Q2.Im <= Zero
+      then
          return
            Fail
              (Invalid
