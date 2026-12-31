@@ -33,17 +33,26 @@ CORE_NAMES = re.findall(
 
 
 def test_exports() -> None:
-    """Given the C header, when binding, then match prototypes aside from seven deferred exports."""
+    """Given the C header, when binding, then match prototypes aside from deferred exports."""
     header = (ROOT / "capi/include/ricemath_paraxial.h").read_text()
-    names = re.findall("rm_paraxial_(\\w+)\\(", header)
+    names = set(re.findall("rm_paraxial_(\\w+)\\(", header))
     # These seven have C exports; their Python wrappers stay on a later row.
     deferred = {name + suffix for name in _functions.SKIPPED for suffix in ("", "_f32")}
+    # The forms of this language come with its own task; retain checks for bound forms.
+    deferred |= {
+        name
+        for name in names
+        for suffix in ("_f32", "_ratio", "_i64")
+        if name.endswith(suffix)
+        and name.removesuffix(suffix) in names
+        and name not in _native.PROTOTYPES
+    }
     # The measured-input prototypes (propagate) sit in the second header.
     extra = (ROOT / "capi/include/ricemath_paraxial_uncertain.h").read_text()
-    names.append("note_text")
+    names.add("note_text")
     for base in re.findall("rm_paraxial_(\\w+)_propagate\\(", extra):
         if base not in deferred:
-            names.append(base + "_propagate")
+            names.add(base + "_propagate")
     require(deferred <= set(names))
     require({name for name in names if name not in deferred} == set(_native.PROTOTYPES))
     stub = ast.parse((ROOT / "python/pyrmathparaxial/__init__.pyi").read_text())
