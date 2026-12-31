@@ -19,7 +19,7 @@ is
       DI             : constant Real := M.C * Q.Im;
       R, Den, Re, Im : Real;
    begin
-      if abs DR <= Zero and abs DI <= Zero then
+      if abs DR <= Zero and then abs DI <= Zero then
          return Fail (None ("C q + D is zero"));
       end if;
       if abs DR >= abs DI then
