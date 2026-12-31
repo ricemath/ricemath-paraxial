@@ -46,7 +46,10 @@ python-source = "."
 python-packages = ["pyrmathparaxial"]
 locked = true
 # The C library of the ctypes layer is ignored by git, so maturin needs an explicit include.
-include = [{ path = "pyrmathparaxial/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathparaxial/_lib/*", format = "wheel" },
+    { path = "pyrmathparaxial/assistant.json", format = "wheel" },
+]
 # Only the package goes into the wheel: not tests/, examples/ or the pyo3 sources.
 exclude = [
     { path = "tests/**", format = "wheel" },
