@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-cardinal_points	yes	native	yes	rounded	yes		crate::thin_lens(0.5_f64).unwrap(), 1.0, 1.0	
-system_image	yes	native	yes	rounded	yes		crate::thin_lens(0.5_f64).unwrap(), 1.0	
-matrix_from_cardinal	yes	native	yes	rounded	yes		2.0_f64, 0.0, 0.0, 1.0, 1.0	
+cardinal_points	yes	native	yes	rounded	yes		crate::thin_lens(0.5_f64).unwrap(), 1.0, 1.0	all forms available
+system_image	yes	native	yes	rounded	yes		crate::thin_lens(0.5_f64).unwrap(), 1.0	all forms available
+matrix_from_cardinal	yes	native	yes	rounded	yes		2.0_f64, 0.0, 0.0, 1.0, 1.0	all forms available

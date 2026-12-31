@@ -1,11 +1,11 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-rayleigh_range	yes	native	yes	rounded	yes		0.001_f64, 1e-6, 1.0	
-beam_radius	yes	native	yes	rounded	yes		0.001_f64, 1.0, 0.0	
-wavefront_curvature	yes	native	yes	exact	yes	z / (z**2 + rayleigh_range**2)	1.0, 1.0	
-gouy_phase	yes	native	yes	rounded	yes		1.0_f64, 1.0	
-divergence_half_angle	yes	native	yes	rounded	yes		0.001_f64, 1e-6, 1.0	
-waist_from_beam	yes	native	yes	rounded	yes		0.001_f64, 0.0, 1e-6, 1.0	
-rayleigh_range_m2	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 2.0	
-divergence_half_angle_m2	yes	native	yes	rounded	yes		1.0_f64, 1e-6, 1.0, 2.0	
-gouy_phase_hermite_gauss	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1, 0	
-gouy_phase_laguerre_gauss	yes	native	yes	rounded	yes		1.0_f64, 1.0, 0, -1	
+rayleigh_range	yes	native	yes	rounded	yes		0.001_f64, 1e-6, 1.0	all forms available
+beam_radius	yes	native	yes	rounded	yes		0.001_f64, 1.0, 0.0	all forms available
+wavefront_curvature	yes	native	yes	exact	yes	z / (z**2 + rayleigh_range**2)	1.0, 1.0	all forms available
+gouy_phase	yes	native	yes	rounded	yes		1.0_f64, 1.0	all forms available
+divergence_half_angle	yes	native	yes	rounded	yes		0.001_f64, 1e-6, 1.0	all forms available
+waist_from_beam	yes	native	yes	rounded	yes		0.001_f64, 0.0, 1e-6, 1.0	all forms available
+rayleigh_range_m2	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 2.0	all forms available
+divergence_half_angle_m2	yes	native	yes	rounded	yes		1.0_f64, 1e-6, 1.0, 2.0	all forms available
+gouy_phase_hermite_gauss	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1, 0	all forms available
+gouy_phase_laguerre_gauss	yes	native	yes	rounded	yes		1.0_f64, 1.0, 0, -1	all forms available

@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 transform_q	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
-waist_after_system	yes	native	yes	rounded	yes		crate::propagation(0.5_f64).unwrap(), Waist::new(0.001, 0.0), 1e-6, 1.0, 1.0	
+waist_after_system	yes	native	yes	rounded	yes		crate::propagation(0.5_f64).unwrap(), Waist::new(0.001, 0.0), 1e-6, 1.0, 1.0	all forms available
 mode_overlap	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
-mode_matching_distances	yes	native	yes	rounded	yes		0.001_f64, 0.001, 4.0, 1e-6, 1.0	
+mode_matching_distances	yes	native	yes	rounded	yes		0.001_f64, 0.001, 4.0, 1e-6, 1.0	all forms available
