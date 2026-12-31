@@ -106,7 +106,7 @@ is
             S1 := Sqrt (K * Sqrt (T.G2 / (T.G1 * T.Q)));
             S2 := Sqrt (K * Sqrt (T.G1 / (T.G2 * T.Q)));
          end if;
-         if not (Is_Finite (S1) and Is_Finite (S2)) then
+         if not (Is_Finite (S1) and then Is_Finite (S2)) then
             return Spot_Results.Fail (None (Nonfinite_Text));
          end if;
          return (True, No_Value, 0, 0, (S1, S2));
@@ -165,7 +165,7 @@ is
          Re   : constant Real := (M.B / Norm) * (H / Norm);
          Im   : constant Real := (abs M.B / Norm) * (S / Norm);
       begin
-         if not (Is_Finite (Re) and Is_Finite (Im)) then
+         if not (Is_Finite (Re) and then Is_Finite (Im)) then
             return Complex_Results.Fail (None (Nonfinite_Text));
          end if;
          if Im <= Zero then

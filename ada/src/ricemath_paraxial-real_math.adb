@@ -13,16 +13,16 @@ is
          Scalar_Results.Fail
            (None ("the result is not a finite value of the type")));
    function Value (V : Types.Waist) return Waist_Results.Result
-   is (if Is_Finite (V.Radius) and Is_Finite (V.Position)
+   is (if Is_Finite (V.Radius) and then Is_Finite (V.Position)
        then (True, No_Value, 0, 0, V)
        else
          Waist_Results.Fail
            (None ("a field of the result is not a finite value of the type")));
    function Finite (M : Ray_Matrix) return Boolean
    is (Is_Finite (M.A)
-       and Is_Finite (M.B)
-       and Is_Finite (M.C)
-       and Is_Finite (M.D));
+       and then Is_Finite (M.B)
+       and then Is_Finite (M.C)
+       and then Is_Finite (M.D));
    function Check_Matrix (M : Ray_Matrix) return Error
    is (if Finite (M)
        then None ("")
@@ -31,11 +31,11 @@ is
      (Name : String; V : Real; Positive : Boolean := True) return Error
    is (if not Is_Finite (V)
        then Invalid (Name, "must be finite")
-       elsif Positive and V <= Zero
+       elsif Positive and then V <= Zero
        then Invalid (Name, "must be greater than 0")
        else None (""));
    function Check_Waist (W : Waist) return Error
-   is (if not (Is_Finite (W.Radius) and W.Radius > Zero)
+   is (if not (Is_Finite (W.Radius) and then W.Radius > Zero)
        then Invalid ("waist", "the radius must be finite and greater than 0")
        elsif not Is_Finite (W.Position)
        then Invalid ("waist", "the position must be finite")
