@@ -1,0 +1,1 @@
+- Docs: `docs/excel-xll.md` names `#VALUE!` as the cell error of the NULL_POINTER, PANIC and UNKNOWN_ERROR statuses. No code change.

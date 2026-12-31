@@ -19,3 +19,9 @@ CRITERIA:
 2. Given each test assertion, when its bound is compared with the spec and oracle header, then no bound is wider, or a finding names it.
 3. Given each test label, when its body is read, then it checks the named behavior, and every ignore or skip has a reason.
 4. Given docs/sverif/report.md, when it is read, then D2.19, D7.3 and D7.4 are yes, or a finding with evidence names the defect.
+
+STATUS OF FINDINGS (this row):
+- F2 (D5.11): repaired. `docs/excel-xll.md` names #VALUE! for NULL_POINTER, PANIC and UNKNOWN_ERROR; `capi/tests/xll_status.c` is the check.
+- F4 (D1.23): not repaired here. PLAN.md (repository root) is outside the allowed paths of this row, so its adjustment 2 and "Later, not in 0.1" list are unchanged. Row SVERIF-FIX-R4-1 above covers it.
+- D2.19, D7.3, D7.4: not closed here. They need the audit of row SVERIF-FIX-R4-2; no fresh independent points were added in this run.
+- D1.22, D2.18: cannot be closed in this repository: no authorized upstream source is available (PROVENANCE.md).
