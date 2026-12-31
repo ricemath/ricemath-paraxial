@@ -2,6 +2,7 @@
 
 #[cfg(test)]
 mod common;
+#[path = "tool_present/mod.rs"]
 mod tool_present;
 
 use ricemath_paraxial::{self as optics, Error, ExactNumber, Fraction, Ray, Waist};
@@ -43,7 +44,11 @@ fn run_tool(root: &std::path::Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !tool_present::tool_present("python3", "--version") || !here.join("tools").is_dir() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
+    if !here.join("tools").is_dir() {
+        eprintln!("SKIP: tools/ is not in the packaged crate");
         return;
     }
     let root = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");

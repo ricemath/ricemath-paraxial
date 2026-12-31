@@ -32,7 +32,7 @@ include = [
     "!/tests/validation_report_coverage.rs",
     "!/tests/bibliography/**",
     # Support files that only these tests and the Python tests of the repository use.
-    "!/tests/tool_present/**", "!/tests/features/**", "!/tests/test_*.py",
+    "!/tests/features/**", "!/tests/test_*.py",
 ]
 
 [lib]
