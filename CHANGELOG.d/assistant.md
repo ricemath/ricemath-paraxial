@@ -1,0 +1,1 @@
+- Add an assistant catalog for all plain Python functions, with units, executable examples and search synonyms; ship it as `pyrmathparaxial/assistant.json` and check natural-language questions and installed wheel resources in the gate.

@@ -182,6 +182,21 @@ def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Func
     ]
 
 
+def render(data: Entry) -> str:
+    """Keep each field on one line so both shipped catalogs fit the repository row size."""
+    header = {k: v for k, v in data.items() if k != "functions"}
+    start = json.dumps(header, ensure_ascii=False)[:-1] + ', "functions": [\n'
+    entries = [
+        " {\n"
+        + ",\n".join(
+            f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in entry.items()
+        )
+        + "\n }"
+        for entry in data["functions"]
+    ]
+    return start + ",\n".join(entries) + "\n]}\n"
+
+
 def main() -> None:
     """Run the check that the arguments name."""
     package = importlib.import_module(sys.argv[1])
@@ -193,7 +208,7 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = render(data)
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)

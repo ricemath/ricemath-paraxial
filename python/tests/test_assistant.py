@@ -16,7 +16,9 @@ class AssistantResourceTests(unittest.TestCase):
     def test_resource_matches_documentation(self) -> None:
         """Given an installed package, reading its resource gives the documented catalog."""
         resource = importlib.resources.files("pyrmathparaxial").joinpath("assistant.json")
-        self.assertEqual(resource.read_bytes(), (ROOT / "docs/assistant/functions.json").read_bytes())
+        self.assertEqual(
+            resource.read_bytes(), (ROOT / "docs/assistant/functions.json").read_bytes()
+        )
 
     def test_records_are_objects(self) -> None:
         """Given record examples, their results have named fields rather than repr strings."""
@@ -24,8 +26,9 @@ class AssistantResourceTests(unittest.TestCase):
         data = json.loads(resource.read_text(encoding="utf-8"))
         entries = {e["function"]: e for e in data["functions"]}
         self.assertEqual(set(entries["thin_lens"]["example"]["result"]), {"a", "b", "c", "d"})
-        self.assertEqual(set(entries["thin_lens_image"]["example"]["result"]),
-                         {"distance", "magnification"})
+        self.assertEqual(
+            set(entries["thin_lens_image"]["example"]["result"]), {"distance", "magnification"}
+        )
         self.assertEqual(set(entries["transform_q"]["example"]["result"]), {"re", "im"})
         for entry in data["functions"]:
             self.assertTrue(callable(getattr(rp, entry["function"])))
