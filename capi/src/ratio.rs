@@ -42,3 +42,13 @@ pub(super) fn narrow(value: Fraction) -> Result<RmRatio, Fault> {
         den: i64::try_from(value.denom()).map_err(|_| overflow())?,
     })
 }
+
+pub(super) fn boundary(call: impl FnOnce() -> Result<(), Fault>) -> Result<(), Fault> {
+    #[cfg(feature = "std")]
+    {
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call))
+            .unwrap_or_else(|_| Err(Fault::new(RM_PARAXIAL_PANIC, "", "internal error")))
+    }
+    #[cfg(not(feature = "std"))]
+    call()
+}

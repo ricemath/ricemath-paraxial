@@ -4,7 +4,7 @@ use core::ffi::c_char;
 mod ratio;
 pub mod number_forms;
 pub use ratio::RmRatio;
-use ratio::{narrow, pointer, validate};
+use ratio::{boundary, narrow, pointer, validate};
 mod uncertain;
 pub mod uncertain_f32;
 pub mod uncertain_f64;

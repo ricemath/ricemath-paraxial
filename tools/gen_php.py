@@ -115,11 +115,15 @@ def parse_header(path: Path, model: Model, target: list[Func]) -> None:
     for line in path.read_text(encoding="utf-8").split("\n"):
         clean = COMMENT.sub("", line).strip()
         match = STRUCT.fullmatch(clean)
+        if match and match.group(1) == "rm_ratio":
+            continue
         if match and match.group(1) not in model.structs:
             fields = re.findall(r"(\w+) (\w+(?:\[\d+\])?);", match.group(2))
             model.structs[match.group(1)] = fields
         fmatch = FUNC.match(clean)
         if fmatch:
+            if fmatch.group(2).endswith(("_ratio", "_i64")):
+                continue
             ret = fmatch.group(1).strip()
             params = parse_params(fmatch.group(3))
             target.append(Func(fmatch.group(2), ret, params, previous, clean))
@@ -567,6 +571,9 @@ def build() -> dict[Path, str]:
         src / "ParaxialUncertain.php": uncertain,
         PHP / "tests/catalog.php": catalog_file(model),
     }
+    omitted = re.findall(r"\b(rm_paraxial_\w+(?:_ratio|_i64))\(", PLAIN_H.read_text())
+    files[PHP / "not-in-this-package.tsv"] = "# function\treason\n" + "".join(
+        f"{name}\tthe forms of this language come with its own task\n" for name in omitted)
     if README.is_file():
         files[README] = page(sigs)
     return files

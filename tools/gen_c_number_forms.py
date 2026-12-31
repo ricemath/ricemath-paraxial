@@ -86,7 +86,7 @@ def wrapper(row, function, declaration, integer):
         "/// # Safety", "/// Pointers must be aligned and valid. Outputs writable; inputs readable.",
         "/// Inputs may overlap outputs. Detail is null or disjoint writable storage.",
         '#[unsafe(no_mangle)]', f'pub unsafe extern "C" fn rm_paraxial_{name}(', *params,
-        ") -> i32 {", "    let result = (|| {", *checks, *reads, *body, "        Ok(())", "    })();",
+        ") -> i32 {", "    let result = boundary(|| {", *checks, *reads, *body, "        Ok(())", "    });",
         "    // SAFETY: caller supplies a disjoint writable detail, or null.",
         "    unsafe { finish(result, detail) }", "}", "",
     ])

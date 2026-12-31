@@ -10,7 +10,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = ("ricemath_paraxial.h", "ricemath_paraxial_uncertain.h")
-SOURCES = ("lib.rs", "uncertain_f32.rs", "uncertain_f64.rs")
+SOURCES = ("lib.rs", "uncertain_f32.rs", "uncertain_f64.rs", "number_forms.rs")
 OUTPUT = ROOT / "python/pyo3/src/keep.rs"
 CRATE = "ricemath_paraxial_capi"
 
