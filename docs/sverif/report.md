@@ -120,7 +120,7 @@ No code was found wrong.
 | D2.8-D2.16 | yes | `extension_points_cover_each_function_and_are_fresh` passes |
 | D2.17 | yes | `d2_17_unequal_indices_independent_trace`: independent slope and complex division, determinant, positive-z and mirror sign, both types |
 | D2.18 | SKIPPED | no upstream source path given |
-| D2.19 | SKIPPED | route O is checked when X is omitted (`fresh` in `tests/sverif.rs`); the omission threshold in `tools/oracle/` is not audited |
+| D2.19 | yes | `tools/sverif/audit_x.py` recomputes 2,903 base X decisions and probes threshold/error branches; fresh replay now enforces the coarse threshold and tests O with X absent; see repair-audit.md |
 | D3.1-D3.7 | yes | fresh points near the ends of the fixture inputs |
 | D3.8-D3.16 | yes | extension fresh points, same test as D2.8-D2.16 |
 | D3.17 | yes | `d3_17_nonfinite_every_field_both_types`, `d3_17_finite_extremes_every_field_both_types`; documented sums exception above |
@@ -154,9 +154,9 @@ No code was found wrong.
 | D6.6 | yes | PROVENANCE.md and spec citations disclose unread sources |
 | D6.7 | yes | src/lib.rs and PLAN.md state 49 functions |
 | D7.1 | yes | `tools/check_fixtures.py` passes for the manifest entries |
-| D7.2 | yes | import scan of `tools/oracle/*.py` finds only numpy, mpmath and the standard library, no crate or binding; versions 1.4.1 / 2.5.5 named by the generator. Upstream package comparison stays unavailable |
-| D7.3 | SKIPPED | tolerances of the other tests not compared with the oracle header |
-| D7.4 | SKIPPED | test labels not audited |
+| D7.2 | no | correction: gen_grin_power.py imports scipy.linalg.expm, disclosed by spec/header but missing from the provenance register; see repair-audit.md for the offline source limit |
+| D7.3 | no | replay bounds audited against specs/headers; F5 records missing pre-measurement property-bound derivations in repair-audit.md |
+| D7.4 | yes | spec-named O/X/P tests and labels reviewed in repair-audit.md; no ignored Rust tests; packaged-source skips name their absent tool/file |
 | D7.5 | yes | `fresh_points_are_not_fixture_rows` passes; header names script, date, mpmath |
 | D7.6 | yes | Cargo.toml holds only libm; src/lib.rs forbids unsafe; gate builds no_std targets |
 | D7.7 | yes | recheck 3 ran the gate with run-local temporary and cache folders: exit 0, last line GATE GREEN; dod.md has 117 unique rows, 131 lines |
@@ -164,3 +164,29 @@ No code was found wrong.
 SVERIF: B 2026-12-06 77c512059e1ac5f59c56c02b8459c57d6f58f4be (recheck 2)
 
 SVERIF: B 2026-12-07 4f1139b803b23535a4dd6eb3a641df2c4b11d9be
+
+## Open-finding repair evidence
+
+This section supersedes the older audit status, without assigning a new grade.
+`docs/sverif/repair-audit.md` records the X decisions, per-module tolerance and
+label review, and precise limits of the available evidence. F2's XLL document
+item remains repaired. F4's PLAN wording remains protected and unchanged.
+D1.22 and upstream D2.18 remain unavailable with reasons.
+
+D2.19 is repaired: the new coarse-X regression failed before the fresh replay
+check, then passed after it. Missing X still cannot skip O or mask NoValue.
+`cargo test --offline --locked -j 2 --test sverif` passed all 40 tests, zero
+ignored. `python3 -I tools/sverif/audit_x.py` reports 2,357 kept X values, 62
+dropped and 484 unavailable; threshold branches are checked too. No generated
+reference values or library numerical results changed.
+
+D7.4's review is complete for the 16 DOD specs and their tests. F5 names the
+remaining D7.3 proof limitation: property bounds lack pre-measurement derivations;
+passing these properties is not proof of that historical requirement. D7.2's
+incorrect dependency statement is corrected, with the unavailable SciPy
+provenance evidence recorded explicitly. No upstream comparison is claimed.
+
+The focused-test wrapper was tried but supplied pytest's `--collect-only` to
+cargo, which failed before collection. Direct focused cargo commands are used
+for this repair. The full gate is reserved for merge tests by the session rules;
+no current-head GATE GREEN claim is made here.
