@@ -59,6 +59,34 @@ numerical grade solely for a pending binding surface. Grade A is not established
   1.3.0 / 2.3.5. No fallback interpreter was needed. Existing fixture headers
   retain their original versions; pinned-version regeneration is not claimed.
 
+- `nice -n 10 mw-test --full tests/matrix.rs tests/gaussian.rs tests/beam.rs tests/cavity.rs tests/lens.rs tests/cardinal.rs tests/seidel.rs tests/mode_matching.rs tests/system_image.rs tests/round_trip.rs tests/m2_beam.rs tests/chromatic.rs tests/grin_power.rs tests/real_ray.rs tests/system_seidel.rs tests/thin_lens_seidel.rs tests/replay_guard.rs`:
+  exit 0; all 17 selected targets passed. The first attempt also named
+  `capi/tests/replay.rs`; mw-test selected it in the wrong default package and
+  failed before collection. The separate package command below supplies that proof.
+- `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-paraxial-capi --test replay`:
+  16 passed, zero failed/ignored, including both null-pointer sweeps and rare-status decoding.
+- `nice -n 10 cargo test --offline --locked -j 2 --no-default-features --test sverif`:
+  40 passed, zero failed/ignored. This rechecks no_std configuration on the host.
+- `nice -n 10 cargo test --offline --locked -j 2 --doc grin_medium`, then the
+  same command with `matrix_power` and `abbe_number`: each gives 3 passed,
+  zero failed/ignored, including the repaired scalar example and its measured forms.
+  The scalar Units/Precision sections were read against their implementations:
+  GRIN sin/cos evaluate through f64 libm and round; power/Abbe arithmetic uses the caller type.
+- In `go/`, `nice -n 10 go test -count=1 -run '^TestReplayErrorRowsReasonAndOrder$' ./...`:
+  exit 0; numerical reason/order target passed. The cgo package was not enabled
+  in this command; it is not evidence for its rare-status test.
+- `python3 -I tools/check_fixtures.py`: 5 manifest files match.
+- `python3 -I tools/check_specs.py`: 18 specs, 57 functions, 57 implemented,
+  all consistent. These counts exceed the original 16-spec numerical audit;
+  no coverage of newer APIs is inferred from the older SVERIF rows.
+- `python3 -I tools/lint/check_fn_docs.py`: `public function rustdoc sections: ok`.
+- DOD structure: a Python assertion on numbered table rows and line count gives
+  `DOD structure: 117 unique rows, 131 lines: ok`. This checks the document part
+  of D7.7 only. The full gate has not run in this recheck.
+- `cargo-public-api` is absent from PATH. `cargo-llvm-cov` is installed but
+  coverage execution is reserved for merge tests. Earlier SKIPPED tool claims
+  are not treated as passing results.
+
 ## Table of statements
 
 Unless a command is explicitly listed above or in the final recheck evidence,
