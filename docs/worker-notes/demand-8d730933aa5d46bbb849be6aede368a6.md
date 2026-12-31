@@ -3,3 +3,5 @@
 - Check them with the page checker that exists (tools/document_examples.py or tests/doc_examples.rs).
 - Add one README line after ## Install, and a CHANGELOG.d or CHANGELOG.md line.
 - Run only the focused tests and fmt/clippy, not the whole gate.
+- Decided: each Rust block returns Ok(report); tests/worked_examples.rs runs them and compares to the page's text result block (CARGO_MANIFEST_DIR, skip when docs/pages absent).
+- Page has no user-page marker, so check_pages/check_basics skip it. Python blocks cannot run here (no built module): will say so.
