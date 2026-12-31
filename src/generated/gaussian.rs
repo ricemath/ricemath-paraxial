@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `gaussian`.
 
 use super::{Waist};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`rayleigh_range`](super::rayleigh_range) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
@@ -28,15 +28,26 @@ pub fn beam_radius_ratio(
     super::beam_radius(number::real(waist_radius, "waist_radius")?, number::real(rayleigh_range, "rayleigh_range")?, number::real(z, "z")?)
 }
 
-/// [`wavefront_curvature`](super::wavefront_curvature) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`wavefront_curvature`](super::wavefront_curvature) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn wavefront_curvature_ratio(
     rayleigh_range: impl ExactNumber,
     z: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::wavefront_curvature(number::real(rayleigh_range, "rayleigh_range")?, number::real(z, "z")?)
+) -> Result<Fraction, Error> {
+    let rayleigh_range = number::ratio(rayleigh_range, "rayleigh_range")?;
+    let z = number::ratio(z, "z")?;
+    // The plain form checks the range of the inputs.
+    super::wavefront_curvature(number::nearest(rayleigh_range), number::nearest(z))?;
+    let value = || {
+        let t0 = z.checked_mul(z)?;
+        let t1 = rayleigh_range.checked_mul(rayleigh_range)?;
+        let t2 = t0.checked_add(t1)?;
+        let t3 = z.checked_div(t2)?;
+        Some(t3)
+    };
+    number::exact(value())
 }
 
 /// [`gouy_phase`](super::gouy_phase) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -147,9 +158,7 @@ mod tests {
 
     #[test]
     fn wavefront_curvature_forms() {
-        assert_eq!(wavefront_curvature_ratio(1_i64, 0_i64), super::super::wavefront_curvature(1.0, 0.0));
-        let big = wavefront_curvature_ratio(9_007_199_254_740_993_i64, 0_i64);
-        assert_eq!(big.err(), Some(number::refused("rayleigh_range")));
+        number::agrees(wavefront_curvature_ratio(1_i64, 0_i64), super::super::wavefront_curvature(1.0, 0.0).unwrap());
     }
 
     #[test]

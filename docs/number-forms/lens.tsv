@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 thick_lens_matrix	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.75, 1.5, 1.0	
-thick_lens_focal_length	yes	native	yes	rounded	yes		1.0_f64, -1.0, 0.0, 1.5, 1.0	
+thick_lens_focal_length	yes	native	yes	exact	yes	medium_index / ((lens_index - medium_index) * curvature_1 + (medium_index - lens_index) * curvature_2 - thickness * (lens_index - medium_index) * curvature_1 * (medium_index - lens_index) * curvature_2 / lens_index)	1.0_f64, -1.0, 0.0, 1.5, 1.0	
 thin_lens_image	yes	native	yes	rounded	yes		0.5_f64, 1.0	
-abbe_number	yes	native	yes	rounded	yes		1.5_f64, 1.75, 1.25	
-partial_dispersion	yes	native	yes	rounded	yes		1.75_f64, 1.25, 1.75, 1.25	
-axial_colour	yes	native	yes	rounded	yes		100.0_f64, 50.0	
+abbe_number	yes	native	yes	exact	yes	(index_d - 1) / (index_f - index_c)	1.5_f64, 1.75, 1.25	
+partial_dispersion	yes	native	yes	exact	yes	(index_short - index_long) / (index_f - index_c)	1.75_f64, 1.25, 1.75, 1.25	
+axial_colour	yes	native	yes	exact	yes	focal_length / abbe	100.0_f64, 50.0	
 achromat_powers	yes	native	yes	rounded	yes		1.0_f64, 60.0, 30.0	
-secondary_spectrum	yes	native	yes	rounded	yes		120.0_f64, 0.75, 60.0, 0.25, 30.0	
+secondary_spectrum	yes	native	yes	exact	yes	focal_length * (partial_1 - partial_2) / (abbe_1 - abbe_2)	120.0_f64, 0.75, 60.0, 0.25, 30.0	

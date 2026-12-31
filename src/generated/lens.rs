@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `lens`.
 
 use super::{Image, RayMatrix};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`thick_lens_matrix`](super::thick_lens_matrix) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
@@ -18,18 +18,42 @@ pub fn thick_lens_matrix_ratio(
     super::thick_lens_matrix(number::real(curvature_1, "curvature_1")?, number::real(curvature_2, "curvature_2")?, number::real(thickness, "thickness")?, number::real(lens_index, "lens_index")?, number::real(medium_index, "medium_index")?)
 }
 
-/// [`thick_lens_focal_length`](super::thick_lens_focal_length) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`thick_lens_focal_length`](super::thick_lens_focal_length) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn thick_lens_focal_length_ratio(
     curvature_1: impl ExactNumber,
     curvature_2: impl ExactNumber,
     thickness: impl ExactNumber,
     lens_index: impl ExactNumber,
     medium_index: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::thick_lens_focal_length(number::real(curvature_1, "curvature_1")?, number::real(curvature_2, "curvature_2")?, number::real(thickness, "thickness")?, number::real(lens_index, "lens_index")?, number::real(medium_index, "medium_index")?)
+) -> Result<Fraction, Error> {
+    let curvature_1 = number::ratio(curvature_1, "curvature_1")?;
+    let curvature_2 = number::ratio(curvature_2, "curvature_2")?;
+    let thickness = number::ratio(thickness, "thickness")?;
+    let lens_index = number::ratio(lens_index, "lens_index")?;
+    let medium_index = number::ratio(medium_index, "medium_index")?;
+    // The plain form checks the range of the inputs.
+    super::thick_lens_focal_length(number::nearest(curvature_1), number::nearest(curvature_2), number::nearest(thickness), number::nearest(lens_index), number::nearest(medium_index))?;
+    let value = || {
+        let t0 = lens_index.checked_sub(medium_index)?;
+        let t1 = t0.checked_mul(curvature_1)?;
+        let t2 = medium_index.checked_sub(lens_index)?;
+        let t3 = t2.checked_mul(curvature_2)?;
+        let t4 = t1.checked_add(t3)?;
+        let t5 = lens_index.checked_sub(medium_index)?;
+        let t6 = thickness.checked_mul(t5)?;
+        let t7 = t6.checked_mul(curvature_1)?;
+        let t8 = medium_index.checked_sub(lens_index)?;
+        let t9 = t7.checked_mul(t8)?;
+        let t10 = t9.checked_mul(curvature_2)?;
+        let t11 = t10.checked_div(lens_index)?;
+        let t12 = t4.checked_sub(t11)?;
+        let t13 = medium_index.checked_div(t12)?;
+        Some(t13)
+    };
+    number::exact(value())
 }
 
 /// [`thin_lens_image`](super::thin_lens_image) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -43,40 +67,72 @@ pub fn thin_lens_image_ratio(
     super::thin_lens_image(number::real(focal_length, "focal_length")?, number::real(object_distance, "object_distance")?)
 }
 
-/// [`abbe_number`](super::abbe_number) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`abbe_number`](super::abbe_number) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn abbe_number_ratio(
     index_d: impl ExactNumber,
     index_f: impl ExactNumber,
     index_c: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::abbe_number(number::real(index_d, "index_d")?, number::real(index_f, "index_f")?, number::real(index_c, "index_c")?)
+) -> Result<Fraction, Error> {
+    let index_d = number::ratio(index_d, "index_d")?;
+    let index_f = number::ratio(index_f, "index_f")?;
+    let index_c = number::ratio(index_c, "index_c")?;
+    // The plain form checks the range of the inputs.
+    super::abbe_number(number::nearest(index_d), number::nearest(index_f), number::nearest(index_c))?;
+    let value = || {
+        let t0 = number::whole(1_i64)?;
+        let t1 = index_d.checked_sub(t0)?;
+        let t2 = index_f.checked_sub(index_c)?;
+        let t3 = t1.checked_div(t2)?;
+        Some(t3)
+    };
+    number::exact(value())
 }
 
-/// [`partial_dispersion`](super::partial_dispersion) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`partial_dispersion`](super::partial_dispersion) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn partial_dispersion_ratio(
     index_short: impl ExactNumber,
     index_long: impl ExactNumber,
     index_f: impl ExactNumber,
     index_c: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::partial_dispersion(number::real(index_short, "index_short")?, number::real(index_long, "index_long")?, number::real(index_f, "index_f")?, number::real(index_c, "index_c")?)
+) -> Result<Fraction, Error> {
+    let index_short = number::ratio(index_short, "index_short")?;
+    let index_long = number::ratio(index_long, "index_long")?;
+    let index_f = number::ratio(index_f, "index_f")?;
+    let index_c = number::ratio(index_c, "index_c")?;
+    // The plain form checks the range of the inputs.
+    super::partial_dispersion(number::nearest(index_short), number::nearest(index_long), number::nearest(index_f), number::nearest(index_c))?;
+    let value = || {
+        let t0 = index_short.checked_sub(index_long)?;
+        let t1 = index_f.checked_sub(index_c)?;
+        let t2 = t0.checked_div(t1)?;
+        Some(t2)
+    };
+    number::exact(value())
 }
 
-/// [`axial_colour`](super::axial_colour) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`axial_colour`](super::axial_colour) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn axial_colour_ratio(
     focal_length: impl ExactNumber,
     abbe: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::axial_colour(number::real(focal_length, "focal_length")?, number::real(abbe, "abbe")?)
+) -> Result<Fraction, Error> {
+    let focal_length = number::ratio(focal_length, "focal_length")?;
+    let abbe = number::ratio(abbe, "abbe")?;
+    // The plain form checks the range of the inputs.
+    super::axial_colour(number::nearest(focal_length), number::nearest(abbe))?;
+    let value = || {
+        let t0 = focal_length.checked_div(abbe)?;
+        Some(t0)
+    };
+    number::exact(value())
 }
 
 /// [`achromat_powers`](super::achromat_powers) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -91,18 +147,32 @@ pub fn achromat_powers_ratio(
     super::achromat_powers(number::real(power, "power")?, number::real(abbe_1, "abbe_1")?, number::real(abbe_2, "abbe_2")?)
 }
 
-/// [`secondary_spectrum`](super::secondary_spectrum) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`secondary_spectrum`](super::secondary_spectrum) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn secondary_spectrum_ratio(
     focal_length: impl ExactNumber,
     partial_1: impl ExactNumber,
     abbe_1: impl ExactNumber,
     partial_2: impl ExactNumber,
     abbe_2: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::secondary_spectrum(number::real(focal_length, "focal_length")?, number::real(partial_1, "partial_1")?, number::real(abbe_1, "abbe_1")?, number::real(partial_2, "partial_2")?, number::real(abbe_2, "abbe_2")?)
+) -> Result<Fraction, Error> {
+    let focal_length = number::ratio(focal_length, "focal_length")?;
+    let partial_1 = number::ratio(partial_1, "partial_1")?;
+    let abbe_1 = number::ratio(abbe_1, "abbe_1")?;
+    let partial_2 = number::ratio(partial_2, "partial_2")?;
+    let abbe_2 = number::ratio(abbe_2, "abbe_2")?;
+    // The plain form checks the range of the inputs.
+    super::secondary_spectrum(number::nearest(focal_length), number::nearest(partial_1), number::nearest(abbe_1), number::nearest(partial_2), number::nearest(abbe_2))?;
+    let value = || {
+        let t0 = partial_1.checked_sub(partial_2)?;
+        let t1 = focal_length.checked_mul(t0)?;
+        let t2 = abbe_1.checked_sub(abbe_2)?;
+        let t3 = t1.checked_div(t2)?;
+        Some(t3)
+    };
+    number::exact(value())
 }
 
 #[cfg(test)]
@@ -118,9 +188,7 @@ mod tests {
 
     #[test]
     fn thick_lens_focal_length_forms() {
-        assert_eq!(thick_lens_focal_length_ratio(1_i64, -1_i64, 0_i64, (3, 2), 1_i64), super::super::thick_lens_focal_length(1.0, -1.0, 0.0, 1.5, 1.0));
-        let big = thick_lens_focal_length_ratio(9_007_199_254_740_993_i64, -1_i64, 0_i64, (3, 2), 1_i64);
-        assert_eq!(big.err(), Some(number::refused("curvature_1")));
+        number::agrees(thick_lens_focal_length_ratio(1_i64, -1_i64, 0_i64, (3, 2), 1_i64), super::super::thick_lens_focal_length(1.0, -1.0, 0.0, 1.5, 1.0).unwrap());
     }
 
     #[test]
@@ -132,23 +200,17 @@ mod tests {
 
     #[test]
     fn abbe_number_forms() {
-        assert_eq!(abbe_number_ratio((3, 2), (7, 4), (5, 4)), super::super::abbe_number(1.5, 1.75, 1.25));
-        let big = abbe_number_ratio(9_007_199_254_740_993_i64, (7, 4), (5, 4));
-        assert_eq!(big.err(), Some(number::refused("index_d")));
+        number::agrees(abbe_number_ratio((3, 2), (7, 4), (5, 4)), super::super::abbe_number(1.5, 1.75, 1.25).unwrap());
     }
 
     #[test]
     fn partial_dispersion_forms() {
-        assert_eq!(partial_dispersion_ratio((7, 4), (5, 4), (7, 4), (5, 4)), super::super::partial_dispersion(1.75, 1.25, 1.75, 1.25));
-        let big = partial_dispersion_ratio(9_007_199_254_740_993_i64, (5, 4), (7, 4), (5, 4));
-        assert_eq!(big.err(), Some(number::refused("index_short")));
+        number::agrees(partial_dispersion_ratio((7, 4), (5, 4), (7, 4), (5, 4)), super::super::partial_dispersion(1.75, 1.25, 1.75, 1.25).unwrap());
     }
 
     #[test]
     fn axial_colour_forms() {
-        assert_eq!(axial_colour_ratio(100_i64, 50_i64), super::super::axial_colour(100.0, 50.0));
-        let big = axial_colour_ratio(9_007_199_254_740_993_i64, 50_i64);
-        assert_eq!(big.err(), Some(number::refused("focal_length")));
+        number::agrees(axial_colour_ratio(100_i64, 50_i64), super::super::axial_colour(100.0, 50.0).unwrap());
     }
 
     #[test]
@@ -160,8 +222,6 @@ mod tests {
 
     #[test]
     fn secondary_spectrum_forms() {
-        assert_eq!(secondary_spectrum_ratio(120_i64, (3, 4), 60_i64, (1, 4), 30_i64), super::super::secondary_spectrum(120.0, 0.75, 60.0, 0.25, 30.0));
-        let big = secondary_spectrum_ratio(9_007_199_254_740_993_i64, (3, 4), 60_i64, (1, 4), 30_i64);
-        assert_eq!(big.err(), Some(number::refused("focal_length")));
+        number::agrees(secondary_spectrum_ratio(120_i64, (3, 4), 60_i64, (1, 4), 30_i64), super::super::secondary_spectrum(120.0, 0.75, 60.0, 0.25, 30.0).unwrap());
     }
 }

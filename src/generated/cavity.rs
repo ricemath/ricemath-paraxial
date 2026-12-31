@@ -2,17 +2,27 @@
 //! The `_f32` and `_ratio` forms of the module `cavity`.
 
 use super::{Waist};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
-/// [`g_parameter`](super::g_parameter) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`g_parameter`](super::g_parameter) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn g_parameter_ratio(
     length: impl ExactNumber,
     curvature: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::g_parameter(number::real(length, "length")?, number::real(curvature, "curvature")?)
+) -> Result<Fraction, Error> {
+    let length = number::ratio(length, "length")?;
+    let curvature = number::ratio(curvature, "curvature")?;
+    // The plain form checks the range of the inputs.
+    super::g_parameter(number::nearest(length), number::nearest(curvature))?;
+    let value = || {
+        let t0 = number::whole(1_i64)?;
+        let t1 = length.checked_mul(curvature)?;
+        let t2 = t0.checked_sub(t1)?;
+        Some(t2)
+    };
+    number::exact(value())
 }
 
 /// [`cavity_waist`](super::cavity_waist) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -59,9 +69,7 @@ mod tests {
 
     #[test]
     fn g_parameter_forms() {
-        assert_eq!(g_parameter_ratio(1_i64, (1, 2)), super::super::g_parameter(1.0, 0.5));
-        let big = g_parameter_ratio(9_007_199_254_740_993_i64, (1, 2));
-        assert_eq!(big.err(), Some(number::refused("length")));
+        number::agrees(g_parameter_ratio(1_i64, (1, 2)), super::super::g_parameter(1.0, 0.5).unwrap());
     }
 
     #[test]

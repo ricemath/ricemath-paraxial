@@ -3,11 +3,11 @@ propagation	yes	native	yes	rounded	yes		0.25_f64
 thin_lens	yes	native	yes	rounded	yes		0.5_f64	
 curved_mirror	yes	native	yes	rounded	yes		0.5_f64	
 curved_interface	yes	native	yes	rounded	yes		0.02_f64, 1.0, 1.5	
-compose	yes	native	yes	-	-			?
+compose	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
 grin_medium	yes	native	yes	rounded	yes		2.0_f64, 0.0	
-matrix_power	yes	native	yes	-	-			?
-system_matrix	yes	native	-	-	-			?
-trace_ray	yes	native	yes	-	-			?
+matrix_power	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
+system_matrix	yes	native	-	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input; uncertain: to do
+trace_ray	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
 real_refract	yes	native	yes	rounded	yes		0.0_f64, 1.0, 1.5, Ray::new(0.0, 1.0)	
 real_transfer	yes	native	yes	rounded	yes		2.0_f64, Ray::new(1.0, 0.5)	
-determinant	yes	native	yes	-	-			?
+determinant	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input

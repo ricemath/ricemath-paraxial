@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `seidel`.
 
 use super::{Ray, SeidelSums};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`surface_seidel`](super::surface_seidel) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
@@ -63,15 +63,35 @@ pub fn thin_lens_seidel_ratio(
     super::thin_lens_seidel(number::real(power, "power")?, number::real(lens_index, "lens_index")?, number::real(shape, "shape")?, number::real(position, "position")?, number::real(height, "height")?, number::real(lagrange, "lagrange")?)
 }
 
-/// [`best_form_shape`](super::best_form_shape) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`best_form_shape`](super::best_form_shape) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn best_form_shape_ratio(
     lens_index: impl ExactNumber,
     position: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::best_form_shape(number::real(lens_index, "lens_index")?, number::real(position, "position")?)
+) -> Result<Fraction, Error> {
+    let lens_index = number::ratio(lens_index, "lens_index")?;
+    let position = number::ratio(position, "position")?;
+    // The plain form checks the range of the inputs.
+    super::best_form_shape(number::nearest(lens_index), number::nearest(position))?;
+    let value = || {
+        let t0 = number::whole(0_i64)?;
+        let t1 = number::whole(1_i64)?;
+        let t2 = lens_index.checked_sub(t1)?;
+        let t3 = t0.checked_sub(t2)?;
+        let t4 = number::whole(1_i64)?;
+        let t5 = lens_index.checked_add(t4)?;
+        let t6 = t3.checked_mul(t5)?;
+        let t7 = number::whole(2_i64)?;
+        let t8 = lens_index.checked_add(t7)?;
+        let t9 = t6.checked_div(t8)?;
+        let t10 = t9.checked_mul(position)?;
+        let t11 = number::whole(2_i64)?;
+        let t12 = t10.checked_mul(t11)?;
+        Some(t12)
+    };
+    number::exact(value())
 }
 
 #[cfg(test)]
@@ -91,6 +111,13 @@ mod tests {
     }
 
     #[test]
+    fn stop_shift_seidel_forms() {
+        assert_eq!(stop_shift_seidel_ratio(SeidelSums { spherical: 1.0_f64, coma: 0.0, astigmatism: 0.0, petzval: 0.0, distortion: 0.0 }, (1, 2)), super::super::stop_shift_seidel(SeidelSums { spherical: 1.0_f64, coma: 0.0, astigmatism: 0.0, petzval: 0.0, distortion: 0.0 }, 0.5));
+        let big = stop_shift_seidel_ratio(SeidelSums { spherical: 1.0_f64, coma: 0.0, astigmatism: 0.0, petzval: 0.0, distortion: 0.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("e")));
+    }
+
+    #[test]
     fn thin_lens_seidel_forms() {
         assert_eq!(thin_lens_seidel_ratio(1_i64, (3, 2), 0_i64, 0_i64, 1_i64, 1_i64), super::super::thin_lens_seidel(1.0, 1.5, 0.0, 0.0, 1.0, 1.0));
         let big = thin_lens_seidel_ratio(9_007_199_254_740_993_i64, (3, 2), 0_i64, 0_i64, 1_i64, 1_i64);
@@ -99,8 +126,6 @@ mod tests {
 
     #[test]
     fn best_form_shape_forms() {
-        assert_eq!(best_form_shape_ratio((3, 2), 1_i64), super::super::best_form_shape(1.5, 1.0));
-        let big = best_form_shape_ratio(9_007_199_254_740_993_i64, 1_i64);
-        assert_eq!(big.err(), Some(number::refused("lens_index")));
+        number::agrees(best_form_shape_ratio((3, 2), 1_i64), super::super::best_form_shape(1.5, 1.0).unwrap());
     }
 }
