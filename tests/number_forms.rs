@@ -10,28 +10,24 @@ use ricemath_paraxial::{self as optics, Error, Fraction, Ray, Waist};
 fn rational_results_and_mixed_integer_inputs() {
     assert_eq!(
         optics::g_parameter_ratio(3_i32, (1, 6)),
-        Fraction::new(1, 2).ok_or_else(error)
+        Ok(Fraction::new(1, 2).unwrap())
     );
     assert_eq!(
         optics::axial_colour_ratio(7_u64, 3_u32),
-        Fraction::new(7, 3).ok_or_else(error)
+        Ok(Fraction::new(7, 3).unwrap())
     );
     assert_eq!(
         optics::abbe_number_ratio((3, 2), (7, 4), (5, 4)),
-        Fraction::new(1, 1).ok_or_else(error)
+        Ok(Fraction::new(1, 1).unwrap())
     );
     assert_eq!(
         optics::wavefront_curvature_ratio(2_i64, -1_i32),
-        Fraction::new(-1, 5).ok_or_else(error)
+        Ok(Fraction::new(-1, 5).unwrap())
     );
     assert_eq!(
         optics::wavefront_curvature_ratio(2_i64, 0_i32),
-        Fraction::new(0, 1).ok_or_else(error)
+        Ok(Fraction::new(0, 1).unwrap())
     );
-}
-
-fn error() -> Error {
-    optics::axial_colour_ratio((1, 0), 1).unwrap_err()
 }
 
 /// Given invalid or overflowing exact inputs, when evaluated, then the call returns an error.
@@ -68,7 +64,7 @@ fn rounded_forms_preserve_inputs_and_errors() {
         optics::propagation_ratio(big),
         Err(Error::InvalidInput { .. })
     ));
-    let expected = optics::rayleigh_range(0.001, 0.000_001, 1.0).unwrap();
+    let expected = optics::rayleigh_range(0.001_f64, 0.000_001, 1.0).unwrap();
     assert_eq!(
         optics::rayleigh_range_ratio((1, 1000), (1, 1_000_000), 1)
             .unwrap()
