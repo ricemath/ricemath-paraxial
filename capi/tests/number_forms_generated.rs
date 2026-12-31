@@ -24,7 +24,7 @@ fn waist_after_system_ratio_example() {
             &raw const waist,
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 1 },
@@ -143,12 +143,12 @@ fn mode_matching_distances_ratio_example() {
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
         rm_paraxial_mode_matching_distances_ratio(
-            RmRatio { num: 1, den: 1000 },
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio { num: 4, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             RmRatio { num: 1, den: 1 },
             out_0.as_mut_ptr(),
@@ -581,7 +581,6 @@ fn g_parameter_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -604,7 +603,6 @@ fn g_parameter_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -648,7 +646,7 @@ fn cavity_waist_ratio_example() {
             RmRatio { num: 1, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_0.as_mut_ptr(),
             ptr::null_mut(),
@@ -744,7 +742,7 @@ fn mirror_spot_radii_ratio_example() {
             RmRatio { num: 1, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_0.as_mut_ptr(),
             out_1.as_mut_ptr(),
@@ -939,10 +937,10 @@ fn rayleigh_range_ratio_example() {
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
         rm_paraxial_rayleigh_range_ratio(
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             RmRatio { num: 1, den: 1 },
             out_0.as_mut_ptr(),
@@ -1017,7 +1015,7 @@ fn beam_radius_ratio_example() {
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
         rm_paraxial_beam_radius_ratio(
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 0, den: 1 },
             out_0.as_mut_ptr(),
@@ -1102,7 +1100,6 @@ fn wavefront_curvature_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -1126,7 +1123,6 @@ fn wavefront_curvature_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -1229,10 +1225,10 @@ fn divergence_half_angle_ratio_example() {
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
         rm_paraxial_divergence_half_angle_ratio(
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             RmRatio { num: 1, den: 1 },
             out_0.as_mut_ptr(),
@@ -1319,11 +1315,11 @@ fn waist_from_beam_ratio_example() {
     // SAFETY: all pointers refer to live aligned inputs or writable outputs.
     let code = unsafe {
         rm_paraxial_waist_from_beam_ratio(
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio { num: 0, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             RmRatio { num: 1, den: 1 },
             out_0.as_mut_ptr(),
@@ -1506,7 +1502,7 @@ fn divergence_half_angle_m2_ratio_example() {
             RmRatio { num: 1, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 2, den: 1 },
@@ -1898,7 +1894,6 @@ fn thick_lens_focal_length_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -1943,7 +1938,6 @@ fn thick_lens_focal_length_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -2100,7 +2094,6 @@ fn abbe_number_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -2124,7 +2117,6 @@ fn abbe_number_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -2180,7 +2172,6 @@ fn partial_dispersion_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -2214,7 +2205,6 @@ fn partial_dispersion_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -2276,7 +2266,6 @@ fn axial_colour_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -2300,7 +2289,6 @@ fn axial_colour_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -2454,7 +2442,6 @@ fn secondary_spectrum_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -2493,7 +2480,6 @@ fn secondary_spectrum_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -3058,10 +3044,10 @@ fn hermite_gauss_amplitude_ratio_example() {
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             RmRatio { num: 1, den: 1 },
             out_0.as_mut_ptr(),
@@ -3212,10 +3198,10 @@ fn hermite_gauss_intensity_ratio_example() {
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             RmRatio { num: 1, den: 1 },
             out_0.as_mut_ptr(),
@@ -3358,10 +3344,10 @@ fn laguerre_gauss_amplitude_ratio_example() {
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             RmRatio { num: 1, den: 1 },
             out_0.as_mut_ptr(),
@@ -3514,10 +3500,10 @@ fn laguerre_gauss_intensity_ratio_example() {
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 0, den: 1 },
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             RmRatio { num: 1, den: 1 },
             out_0.as_mut_ptr(),
@@ -4056,7 +4042,6 @@ fn best_form_shape_ratio_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),
@@ -4080,7 +4065,6 @@ fn best_form_shape_i64_example() {
     match expected {
         Ok(value) => {
             assert_eq!(code, 0);
-            let value = value;
             let expected = RmRatio {
                 num: i64::try_from(value.numer()).unwrap(),
                 den: i64::try_from(value.denom()).unwrap(),

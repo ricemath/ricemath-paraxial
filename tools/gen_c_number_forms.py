@@ -213,13 +213,13 @@ def real_example(arg: str, form: str, *, exact: bool) -> tuple[str, str]:
     value = forms.number(arg)
     if form == "ratio":
         return (
-            f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}",
-            f"({value.numerator}_i64, {value.denominator}_i64)" if exact else expression(arg),
+            f"RmRatio {{ num: {value.numerator:_}, den: {value.denominator:_} }}",
+            f"({value.numerator:_}_i64, {value.denominator:_}_i64)" if exact else expression(arg),
         )
     if form == "i64":
         return (
-            f"{value.numerator}_i64",
-            f"{value.numerator}_i64" if exact else f"{value.numerator}.0_f64",
+            f"{value.numerator:_}_i64",
+            f"{value.numerator:_}_i64" if exact else f"{value.numerator:_}.0_f64",
         )
     return expression(arg, single=True), expression(arg, single=True)
 
@@ -269,7 +269,6 @@ def example(row: dict[str, str], function: forms.Function, form: str) -> str:
         value = f"value.{i}" if tuple_result and not complex_result else "value"
         if exact:
             body += [
-                f"            let value = {value};",
                 "            let expected = RmRatio {",
                 "                num: i64::try_from(value.numer()).unwrap(),",
                 "                den: i64::try_from(value.denom()).unwrap(),",
