@@ -226,7 +226,6 @@ transform_q_f32_propagate: ada cobol csharp excel excel-xll fortran go java matl
 transform_q_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 transform_q_propagate: ada excel matlab perl
 transform_q_u: ada csharp java matlab perl r wasm
-version: excel-xll
 waist_after_system_f32: ada cobol excel excel-xll matlab wasm
 waist_after_system_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
 waist_after_system_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
