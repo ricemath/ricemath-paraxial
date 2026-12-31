@@ -1394,6 +1394,14 @@ Their per-value results follow the scalar functions.
 
 **Method:** Report the compiled and available batch implementation.
 
+## Number types
+
+Each function `name` takes `f64`; `name_f32` takes `f32` and rounds the result once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its rational value fits in the shared `Fraction` type; otherwise the call returns an error. An integer that `f64` cannot hold exactly is also an error, not a rounded input.
+
+For example, `propagation(0.5_f64)` returns a matrix with `b = 0.5`; `propagation_f32(0.5_f32)` returns `b = 0.5_f32`; `thin_lens_u(Measured::new(0.5, 0.01)?)` returns a measured result; and `g_parameter_ratio(3, (1, 6))` returns the exact fraction `1/2`.
+
+The full list of forms is in `docs/number-forms.tsv`.
+
 ## Numbers with an uncertainty
 
 Use these calls when each input is a measured number with a standard deviation. The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side. The plain calls above do not change. Each `_u` call takes one `Measured` (value, standard deviation) for each real input, in the order of the plain call, and gives the same value as the plain call with its standard deviation. A result near the limit of an input (within 2 standard deviations) carries a `near_limit` warning that names the input. Each `_propagate` call takes arrays of values and standard deviations and an optional correlation matrix, and also gives the full gradient. The gaussian functions have no jump and no corner; an input at or below 0 is an error, as in the plain call.

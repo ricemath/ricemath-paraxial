@@ -2850,8 +2850,9 @@ All functions return the non-exhaustive [`Error`](https://github.com/ricemath/ri
 
 ## Number types
 
-- Select the number type with an input suffix such as `0.1_f32` or `0.1_f64`. There is no implicit type conversion.
-- `f32` and `f64` give the same functions with the same rules.
+- Each function `name` takes `f64`; `name_f32` takes `f32` and rounds the result once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its rational value fits in the shared `Fraction` type; otherwise the call returns an error. An integer that `f64` cannot hold exactly is also an error, not a rounded input.
+- For example, `propagation(0.5_f64)` returns a matrix with `b = 0.5`; `propagation_f32(0.5_f32)` returns `b = 0.5_f32`; `thin_lens_u(Measured::new(0.5, 0.01)?)` returns a measured result; and `g_parameter_ratio(3, (1, 6))` returns the exact fraction `1/2`.
+- The full list of forms is in `docs/number-forms.tsv`.
 - The crate allocates nothing. Transcendental operations use `libm` through `Float`, with and without `std`.
 
 ## Accuracy
