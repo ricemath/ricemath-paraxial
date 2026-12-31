@@ -1,0 +1,3 @@
+- Docs: `docs/excel-xll.md` names `#VALUE!` as the cell error of the NULL_POINTER, PANIC and UNKNOWN_ERROR statuses. No code change.
+- Verification: fresh replay now rejects X values outside the documented coarse oracle bound; a regression first failed on an arbitrary X value that previously widened its own comparison allowance. Route O stays mandatory when X is absent. Library numerical results are unchanged.
+- Verification: add an independent recomputation of base X-omission decisions and document the tolerance/label audit, protected plan text, unavailable upstream sources and historical property-budget limits.
