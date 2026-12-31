@@ -1,6 +1,6 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
-batch	rayleigh_range_batch	yes	native	-	rounded	yes		&[0.001_f64], &[1e-6], &[1.0], &mut [Ok(0.0)]	uncertain: to do
-batch	divergence_half_angle_batch	yes	native	-	rounded	yes		&[0.001_f64], &[1e-6], &[1.0], &mut [Ok(0.0)]	uncertain: to do
+batch	rayleigh_range_batch	yes	native	-	-	-		&[0.001_f64], &[1e-6], &[1.0], &mut [Ok(0.0)]	ratio and integer: batch results are not scalar values
+batch	divergence_half_angle_batch	yes	native	-	-	-		&[0.001_f64], &[1e-6], &[1.0], &mut [Ok(0.0)]	ratio and integer: batch results are not scalar values
 batch	batch_kernel	-	-	-	-	-			no real number
 beam	transform_q	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
 beam	waist_after_system	yes	native	yes	rounded	yes		crate::propagation(0.5_f64).unwrap(), Waist::new(0.001, 0.0), 1e-6, 1.0, 1.0	all forms available
