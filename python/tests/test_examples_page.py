@@ -44,7 +44,7 @@ def split_examples(page: str) -> list[tuple[str, str]]:
 def test_every_example_prints_the_page_result() -> None:
     """Given the worked examples page, when each Python block runs, then it prints its result."""
     if not (ROOT / "docs").is_dir():
-        print("docs/ is not in this package; the worked examples page is not checked")
+        sys.stdout.write("docs/ is not in this package; the worked examples page is not checked\n")
         return
     require(PAGE_PATH.is_file(), "docs/ is present but docs/pages/examples.md is missing")
     examples = split_examples(PAGE_PATH.read_text(encoding="utf-8"))

@@ -1,0 +1,1 @@
+- The worked examples page runs its Python blocks: `python/tests/test_examples_page.py` checks each printed result against the page, and the Python blocks now import `pyrmathparaxial`.
