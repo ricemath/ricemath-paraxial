@@ -151,7 +151,7 @@ def generate() -> dict[Path, str]:
                     "yes" if declaration and row["f32"] != "-" else "-",
                     "-" if why else "yes",
                     "-" if why else "yes",
-                    why,
+                    why or "all listed forms available",
                 ]
             )
         )

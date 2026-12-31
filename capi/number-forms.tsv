@@ -4,56 +4,56 @@ rayleigh_range_batch	-	-	-	the present C binding has no plain function
 divergence_half_angle_batch	-	-	-	the present C binding has no plain function
 batch_kernel	-	-	-	the present C binding has no plain function
 transform_q	yes	-	-	ratio and integer: inputs are floating-point structures; no scalar exact-number input
-waist_after_system	yes	yes	yes	
+waist_after_system	yes	yes	yes	all listed forms available
 mode_overlap	yes	-	-	ratio and integer: inputs are floating-point structures; no scalar exact-number input
-mode_matching_distances	yes	yes	yes	
-cardinal_points	yes	yes	yes	
-system_image	yes	yes	yes	
-matrix_from_cardinal	yes	yes	yes	
-g_parameter	yes	yes	yes	
-cavity_waist	yes	yes	yes	
-mirror_spot_radii	yes	yes	yes	
-gouy_phase_one_pass	yes	yes	yes	
+mode_matching_distances	yes	yes	yes	all listed forms available
+cardinal_points	yes	yes	yes	all listed forms available
+system_image	yes	yes	yes	all listed forms available
+matrix_from_cardinal	yes	yes	yes	all listed forms available
+g_parameter	yes	yes	yes	all listed forms available
+cavity_waist	yes	yes	yes	all listed forms available
+mirror_spot_radii	yes	yes	yes	all listed forms available
+gouy_phase_one_pass	yes	yes	yes	all listed forms available
 round_trip_stability	yes	-	-	ratio and integer: inputs are floating-point structures; no scalar exact-number input
 round_trip_q	yes	-	-	ratio and integer: inputs are floating-point structures; no scalar exact-number input
 round_trip_gouy	yes	-	-	ratio and integer: inputs are floating-point structures; no scalar exact-number input
-rayleigh_range	yes	yes	yes	
-beam_radius	yes	yes	yes	
-wavefront_curvature	yes	yes	yes	
-gouy_phase	yes	yes	yes	
-divergence_half_angle	yes	yes	yes	
-waist_from_beam	yes	yes	yes	
-rayleigh_range_m2	yes	yes	yes	
-divergence_half_angle_m2	yes	yes	yes	
-gouy_phase_hermite_gauss	yes	yes	yes	
-gouy_phase_laguerre_gauss	yes	yes	yes	
-thick_lens_matrix	yes	yes	yes	
-thick_lens_focal_length	yes	yes	yes	
-thin_lens_image	yes	yes	yes	
-abbe_number	yes	yes	yes	
-partial_dispersion	yes	yes	yes	
-axial_colour	yes	yes	yes	
-achromat_powers	yes	yes	yes	
-secondary_spectrum	yes	yes	yes	
-propagation	yes	yes	yes	
-thin_lens	yes	yes	yes	
-curved_mirror	yes	yes	yes	
-curved_interface	yes	yes	yes	
+rayleigh_range	yes	yes	yes	all listed forms available
+beam_radius	yes	yes	yes	all listed forms available
+wavefront_curvature	yes	yes	yes	all listed forms available
+gouy_phase	yes	yes	yes	all listed forms available
+divergence_half_angle	yes	yes	yes	all listed forms available
+waist_from_beam	yes	yes	yes	all listed forms available
+rayleigh_range_m2	yes	yes	yes	all listed forms available
+divergence_half_angle_m2	yes	yes	yes	all listed forms available
+gouy_phase_hermite_gauss	yes	yes	yes	all listed forms available
+gouy_phase_laguerre_gauss	yes	yes	yes	all listed forms available
+thick_lens_matrix	yes	yes	yes	all listed forms available
+thick_lens_focal_length	yes	yes	yes	all listed forms available
+thin_lens_image	yes	yes	yes	all listed forms available
+abbe_number	yes	yes	yes	all listed forms available
+partial_dispersion	yes	yes	yes	all listed forms available
+axial_colour	yes	yes	yes	all listed forms available
+achromat_powers	yes	yes	yes	all listed forms available
+secondary_spectrum	yes	yes	yes	all listed forms available
+propagation	yes	yes	yes	all listed forms available
+thin_lens	yes	yes	yes	all listed forms available
+curved_mirror	yes	yes	yes	all listed forms available
+curved_interface	yes	yes	yes	all listed forms available
 compose	yes	-	-	ratio and integer: inputs are floating-point structures; no scalar exact-number input
-grin_medium	yes	yes	yes	
+grin_medium	yes	yes	yes	all listed forms available
 matrix_power	yes	-	-	ratio and integer: inputs are floating-point structures; no scalar exact-number input
 system_matrix	yes	-	-	the present C list binding has no exact-number array representation
 trace_ray	yes	-	-	ratio and integer: inputs are floating-point structures; no scalar exact-number input
-real_refract	yes	yes	yes	
-real_transfer	yes	yes	yes	
+real_refract	yes	yes	yes	all listed forms available
+real_transfer	yes	yes	yes	all listed forms available
 determinant	yes	-	-	ratio and integer: inputs are floating-point structures; no scalar exact-number input
-hermite_gauss_amplitude	yes	yes	yes	
-hermite_gauss_intensity	yes	yes	yes	
-laguerre_gauss_amplitude	yes	yes	yes	
-laguerre_gauss_intensity	yes	yes	yes	
+hermite_gauss_amplitude	yes	yes	yes	all listed forms available
+hermite_gauss_intensity	yes	yes	yes	all listed forms available
+laguerre_gauss_amplitude	yes	yes	yes	all listed forms available
+laguerre_gauss_intensity	yes	yes	yes	all listed forms available
 elliptical_gauss_amplitude	yes	-	-	ratio and integer: generated nine-argument wrapper needs a lint exception, but the lint baseline may only shrink; uncertain: to do
-surface_seidel	yes	yes	yes	
+surface_seidel	yes	yes	yes	all listed forms available
 system_seidel	yes	-	-	the present C list binding has no exact-number array representation
-stop_shift_seidel	yes	yes	yes	
-thin_lens_seidel	yes	yes	yes	
-best_form_shape	yes	yes	yes	
+stop_shift_seidel	yes	yes	yes	all listed forms available
+thin_lens_seidel	yes	yes	yes	all listed forms available
+best_form_shape	yes	yes	yes	all listed forms available

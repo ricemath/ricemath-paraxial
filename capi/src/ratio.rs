@@ -1,8 +1,5 @@
 //! Allocation-free conversion at the exact-number C boundary.
-use super::{
-    Fault, RM_PARAXIAL_INVALID_INPUT, RM_PARAXIAL_NO_VALUE, RM_PARAXIAL_NULL_POINTER,
-    RM_PARAXIAL_PANIC,
-};
+use super::{Fault, RM_PARAXIAL_INVALID_INPUT, RM_PARAXIAL_NO_VALUE, RM_PARAXIAL_NULL_POINTER};
 use ricemath_paraxial::{ExactNumber, Fraction};
 
 /// Signed exact ratio. Zero denominator is invalid; negative denominators are accepted.
@@ -73,7 +70,7 @@ pub(super) fn boundary(call: impl FnOnce() -> Result<(), Fault>) -> Result<(), F
     #[cfg(feature = "std")]
     {
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(call))
-            .unwrap_or_else(|_| Err(Fault::new(RM_PARAXIAL_PANIC, "", "internal error")))
+            .unwrap_or_else(|_| Err(Fault::new(super::RM_PARAXIAL_PANIC, "", "internal error")))
     }
     #[cfg(not(feature = "std"))]
     call()

@@ -15,3 +15,5 @@ Generated examples, fixture replay, PHP and Java coverage pass. Clippy found onl
 All generated example and plain fixture checks remain green. Running final workspace lint, downstream coverage and documented C example checks; whole gate remains reserved for merge tests.
 Java, PHP and C# coverage pass; compiled C documentation produces all expected outputs. Root API name, plain API snapshot and number-form tests pass. Finishing generated-test literal style fixes.
 Kotlin coverage passes (747 checks), C# coverage passes (194 checks), and MATLAB header coverage passes. Final generated-test lint fixes are written; awaiting final verification outputs.
+Workspace Clippy, cargo fmt, Ruff, lint baseline, Kotlin, Swift, PHP, Java, C# and MATLAB coverage all pass. Checking no_std imports before final handoff. Gate was not run, per worker instruction.
+Final review found a std-only import in the no_std configuration and trailing empty TSV cells. Fixed both; rerunning the boundary tests and no_std check with aborting panics.
