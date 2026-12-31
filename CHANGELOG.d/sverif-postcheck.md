@@ -1,0 +1,1 @@
+- Verification: guard missing generator specs and loaders with an explicit ImportError, and narrow an optional X value before its numeric conversion. The X audit retains its existing decisions and numerical bounds; its six reported type errors are repaired. A Rust-driven regression covers both missing-loader cases.
