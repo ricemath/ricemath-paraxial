@@ -305,6 +305,48 @@ fn call_extension<T: Float>(name: &str, v: &str, a: &[T], raw: &str) -> Result<T
 }
 
 /// Replays the rows of one type of the generated file; returns the failures and the row count.
+fn check_fresh_value<T: Float>(
+    at: &str,
+    cells: &[&str],
+    got: Result<T, Error>,
+    failures: &mut Vec<String>,
+) {
+    let (o, bound) = (num(cells[0]), num(cells[2]) * eps::<T>() * num(cells[1]));
+    match got {
+        Err(e) => failures.push(format!("{at}: expected {o:e}, got the error {e:?}")),
+        Ok(y) => {
+            let y = y.to_f64();
+            if !within((y - o).abs(), bound) {
+                failures.push(format!("{at}: route O: got {y:e}, oracle {o:e}, bound {bound:e}"));
+            }
+            if let Some(x) = opt(cells[3]) {
+                if !within((y - x).abs(), bound + (x - o).abs()) {
+                    failures.push(format!("{at}: route X: got {y:e}, x {x:e}"));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn d2_19_fresh_replay_rejects_an_x_outside_the_coarse_bound() {
+    let mut failures = Vec::new();
+    check_fresh_value::<f64>("coarse X guard", &["1", "1", "16", "2"], Ok(1.0), &mut failures);
+    assert!(!failures.is_empty(), "an arbitrary X discrepancy must not widen its own bound");
+}
+
+#[test]
+fn d2_19_missing_x_does_not_skip_route_o() {
+    for result in [Ok(2.0), Err(Error::NoValue { reason: "probe" })] {
+        let mut failures = Vec::new();
+        check_fresh_value::<f64>("missing X guard", &["1", "1", "16", "-"], result, &mut failures);
+        assert!(!failures.is_empty());
+    }
+    let mut failures = Vec::new();
+    check_fresh_value::<f32>("valid O only", &["1", "1", "16", "-"], Ok(1.0), &mut failures);
+    assert!(failures.is_empty());
+}
+
 fn fresh<T: Float>(kind: &str, only: Option<&str>) -> (Vec<String>, usize) {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -340,23 +382,7 @@ fn fresh<T: Float>(kind: &str, only: Option<&str>) -> (Vec<String>, usize) {
             }
             continue;
         }
-        let (o, bound) = (num(f[5]), num(f[7]) * eps::<T>() * num(f[6]));
-        match got {
-            Err(e) => failures.push(format!("{at}: expected {o:e}, got the error {e:?}")),
-            Ok(y) => {
-                let y = y.to_f64();
-                if !within((y - o).abs(), bound) {
-                    failures.push(format!(
-                        "{at}: route O: got {y:e}, oracle {o:e}, bound {bound:e}"
-                    ));
-                }
-                if let Some(x) = opt(f[8]) {
-                    if !within((y - x).abs(), bound + (x - o).abs()) {
-                        failures.push(format!("{at}: route X: got {y:e}, x {x:e}"));
-                    }
-                }
-            }
-        }
+        check_fresh_value::<T>(&at, &f[5..9], got, &mut failures);
     }
     (failures, n)
 }
