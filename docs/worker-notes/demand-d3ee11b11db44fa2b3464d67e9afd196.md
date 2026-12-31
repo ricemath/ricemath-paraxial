@@ -4,3 +4,4 @@ Preserve existing C signatures and generated fixtures; run focused tests through
 Leave the full project gate to merge tests as required by this run.
 Located strict Python export comparison; defer only unbound numeric forms with an existing plain C export, preserving checks for all current Python prototypes. Focused pre-change test submitted through mw-test.
 Updated Python export policy and formatted the touched test file; mw-test routes Python selections into cargo in this project and reports zero tests. Building native prerequisites and checking existing C boundary/example tests through mw-test.
+C numeric boundary and generated example tests passed through mw-test (126 generated examples plus boundary checks). Ruff and formatting checks pass on the changed Python test; preparing its native replay prerequisites.
