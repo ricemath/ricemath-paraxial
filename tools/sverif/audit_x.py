@@ -38,7 +38,7 @@ def check_decision(gen: ModuleType, specs: dict, row: list[str], *, fresh: bool)
     assert scale >= 0, row
     # The threshold is a coarse diagnostic of textbook cancellation/overflow.
     # It does not replace k*eps*scale for the library's mandatory O assertion.
-    assert specs[name].xtol == 1e-6, name
+    assert abs(specs[name].xtol - 1e-6) <= 0, name
     available = name in gen.F.ROUTE_X
     try:
         x = gen.F.x_value(name, variant, args) if available else None
@@ -47,7 +47,7 @@ def check_decision(gen: ModuleType, specs: dict, row: list[str], *, fresh: bool)
     keep = x is not None and math.isfinite(x) and abs(x - oracle) <= 1e-6 * max(scale, 1)
     assert (stored != "-") == keep, (name, variant, raw, stored, x)
     if keep:
-        assert float(stored) == float(x), (name, stored, x)
+        assert float(stored).hex() == float(x).hex(), (name, stored, x)
     return "kept" if keep else "dropped" if available else "unavailable"
 
 
