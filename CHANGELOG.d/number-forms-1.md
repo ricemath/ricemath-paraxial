@@ -1,0 +1,1 @@
+- Add exact ratio and integer input forms for beam, cardinal, cavity, Gaussian, lens, matrix, mode and Seidel functions, with per-function examples and reasons for unavailable forms. Preserve native f32 calls and existing result bits; keep generated rustdoc separate from handwritten documentation checks.

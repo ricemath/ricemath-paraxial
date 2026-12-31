@@ -136,8 +136,8 @@ pub use matrix::{
     real_refract_ratio, real_transfer_ratio, thin_lens_ratio,
 };
 pub use modes::{
-    elliptical_gauss_amplitude_ratio, hermite_gauss_amplitude_ratio, hermite_gauss_intensity_ratio,
-    laguerre_gauss_amplitude_ratio, laguerre_gauss_intensity_ratio,
+    hermite_gauss_amplitude_ratio, hermite_gauss_intensity_ratio, laguerre_gauss_amplitude_ratio,
+    laguerre_gauss_intensity_ratio,
 };
 pub use seidel::{
     best_form_shape_ratio, stop_shift_seidel_ratio, surface_seidel_ratio, system_seidel_ratio,

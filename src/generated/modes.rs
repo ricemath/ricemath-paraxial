@@ -71,25 +71,6 @@ pub fn laguerre_gauss_intensity_ratio(
     super::laguerre_gauss_intensity(p, l, number::real(r, "r")?, number::real(phi, "phi")?, number::real(z, "z")?, number::real(waist_radius, "waist_radius")?, number::real(wavelength, "wavelength")?, number::real(index, "index")?)
 }
 
-/// [`elliptical_gauss_amplitude`](super::elliptical_gauss_amplitude) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-#[expect(clippy::too_many_arguments, reason = "the plain form has the same inputs")]
-pub fn elliptical_gauss_amplitude_ratio(
-    x: impl ExactNumber,
-    y: impl ExactNumber,
-    z: impl ExactNumber,
-    waist_x: impl ExactNumber,
-    waist_y: impl ExactNumber,
-    z0_x: impl ExactNumber,
-    z0_y: impl ExactNumber,
-    wavelength: impl ExactNumber,
-    index: impl ExactNumber,
-) -> Result<(f64, f64), Error> {
-    super::elliptical_gauss_amplitude(number::real(x, "x")?, number::real(y, "y")?, number::real(z, "z")?, number::real(waist_x, "waist_x")?, number::real(waist_y, "waist_y")?, number::real(z0_x, "z0_x")?, number::real(z0_y, "z0_y")?, number::real(wavelength, "wavelength")?, number::real(index, "index")?)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -120,12 +101,5 @@ mod tests {
         assert_eq!(laguerre_gauss_intensity_ratio(0, 0, 0_i64, 0_i64, 0_i64, (1, 1_000), (1, 1_000_000), 1_i64), super::super::laguerre_gauss_intensity(0, 0, 0.0, 0.0, 0.0, 0.001, 1.0e-6, 1.0));
         let big = laguerre_gauss_intensity_ratio(0, 0, 9_007_199_254_740_993_i64, 0_i64, 0_i64, (1, 1_000), (1, 1_000_000), 1_i64);
         assert_eq!(big.err(), Some(number::refused("r")));
-    }
-
-    #[test]
-    fn elliptical_gauss_amplitude_forms() {
-        assert_eq!(elliptical_gauss_amplitude_ratio(0_i64, 0_i64, 0_i64, (1, 1_000), (1, 500), 0_i64, 0_i64, (1, 1_000_000), 1_i64), super::super::elliptical_gauss_amplitude(0.0, 0.0, 0.0, 0.001, 0.002, 0.0, 0.0, 1.0e-6, 1.0));
-        let big = elliptical_gauss_amplitude_ratio(9_007_199_254_740_993_i64, 0_i64, 0_i64, (1, 1_000), (1, 500), 0_i64, 0_i64, (1, 1_000_000), 1_i64);
-        assert_eq!(big.err(), Some(number::refused("x")));
     }
 }
