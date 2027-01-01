@@ -1,0 +1,1 @@
+- Add generated C ratio and signed-integer forms with checked exact outputs, example coverage, and documented language exclusions.
