@@ -9,3 +9,4 @@ The unchanged plain-function replay passes: 7306 fixture rows and 6234 named-mem
 All 59 number-form tests pass in 0.25 seconds; declaration parity and plain fixture replay pass. Splitting generated dispatch handlers to satisfy clippy without lint exceptions.
 Excel replay passes all six tests, including wrapper coverage. All number forms and existing measured/mode checks pass; the duplicate documentation section has been merged into its original position.
 Final lint cleanup removes the last long Python line; workspace clippy has passed with -D warnings. Whole-gate execution remains reserved for the factory under the session rule.
+Finished: 59 generated-form tests, 50 Excel tests, wasm/C focused Rust tests, fixture bit replay, declarations, generator checks, rustfmt, workspace clippy, ruff and lint baseline checks pass. The dedicated wasm number-form gate step also passes; full gate is left to factory as instructed.
