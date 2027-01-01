@@ -197,7 +197,11 @@ def test_pyo3_module_is_used_when_present() -> None:
     try:
         package = reload_package(NATIVE)
         for name in _functions.FUNCTIONS:
-            require(getattr(package, name) is getattr(NATIVE, name), name)
+            require(
+                getattr(getattr(package, name), "__wrapped__", getattr(package, name))
+                is getattr(NATIVE, name),
+                name,
+            )
         for name in (*_native.PUBLIC_TYPES, *_errors.EXCEPTIONS):
             require(getattr(package, name) is getattr(NATIVE, name), name)
         require(package.__version__ == _native.LIB.rm_paraxial_version().decode())
@@ -212,7 +216,10 @@ def test_ctypes_fallback_when_pyo3_is_absent() -> None:
     try:
         package = reload_package(None)
         for name, function in _functions.FUNCTIONS.items():
-            require(getattr(package, name) is function, name)
+            require(
+                getattr(getattr(package, name), "__wrapped__", getattr(package, name)) is function,
+                name,
+            )
         require(package.InvalidInputError is _errors.InvalidInputError)
     finally:
         sys.modules[NAME] = NATIVE
@@ -237,3 +244,22 @@ def test_stubs_match_the_module() -> None:
             params = list(inspect.signature(value).parameters)
             require(stubs.get(name) == params, f"stub {name}: {stubs.get(name)} != {params}")
     require(set(_native.PUBLIC_TYPES) <= classes)
+
+
+def test_public_number_forms_on_pyo3() -> None:
+    """Given the compiled backend, when using exact inputs, then select the C ratio form."""
+    try:
+        package = reload_package(NATIVE)
+        result = package.g_parameter(1, 2)
+        require(type(result).__name__ == "Fraction")
+        require(result.numerator == -1 and result.denominator == 1)
+        require(package.g_parameter(2**53 + 1, 1).numerator == -(2**53))
+        with pytest.raises(ValueError, match="exact"):
+            package.propagation(2**53 + 1)
+        with pytest.raises(package.InvalidInputError):
+            package.thin_lens(0)
+        with pytest.raises(TypeError):
+            package.propagation(distance=True)
+    finally:
+        reload_package(None)
+        sys.modules[NAME] = NATIVE

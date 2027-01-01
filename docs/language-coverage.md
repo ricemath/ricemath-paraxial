@@ -7,8 +7,6 @@ have is in this page with the reason, or in the list `tools/language_gaps.txt`, 
 | language | function | reason |
 | --- | --- | --- |
 | excel-xll | version | the add-in lists worksheet functions that calculate; the version of the library is the version of the add-in file |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |

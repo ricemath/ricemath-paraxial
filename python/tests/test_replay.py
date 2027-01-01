@@ -239,12 +239,13 @@ def test_backend_is_pyo3_when_required() -> None:
         return
     require(backend is not None, "the pyo3 module pyrmathparaxial._native_pyo3 is not in use")
     require(backend.__spec__.name == "pyrmathparaxial._native_pyo3", backend.__spec__.name)
-    # Every public function of the replay is the pyo3 function, not a ctypes wrapper.
+    # Dispatch wrappers must retain the pyo3 callable for the plain fixture route.
     for name, (twins, _, _) in FUNCTIONS.items():
         for function in twins:
             if function is not None:
-                require(function is getattr(backend, function.__name__), name)
-                require(type(function).__name__ == "builtin_function_or_method", name)
+                original = getattr(function, "__wrapped__", function)
+                require(original is getattr(backend, original.__name__), name)
+                require(type(original).__name__ == "builtin_function_or_method", name)
 
 
 def test_every_function_covered() -> None:
@@ -327,8 +328,8 @@ def test_rare_status_codes_decode() -> None:
                 )
                 require(error.position == (position - 1 if position else None))
                 require((error.name, error.reason) == ("out", "synthetic failure"))
-                require(error.expected is None and error.found is None and error.index is None)
-                require(error.expected_value is None and error.found_value is None)
+                require(error.expected is error.found is error.index is None)
+                require(error.expected_value is error.found_value is None)
             else:
                 message = f"{constant} did not raise"
                 raise AssertionError(message)

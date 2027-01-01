@@ -2,6 +2,7 @@
 """Paraxial optics through the pyo3 module, or else the standard-library ctypes interface."""
 
 from ._library import LibraryNotFoundError as LibraryNotFoundError
+from ._number_forms import install as _install
 
 try:
     from . import _native_pyo3 as _backend
@@ -22,6 +23,8 @@ else:
 
     __version__ = LIB.rm_paraxial_version().decode()
     _PUBLIC = PUBLIC_TYPES | FUNCTIONS | _errors.EXCEPTIONS
+
+_PUBLIC = _install(_PUBLIC)
 
 # The names are built at import time; __init__.pyi lists them for type checkers.
 __all__ = list(_PUBLIC)  # pyright: ignore[reportUnsupportedDunderAll]

@@ -93,11 +93,7 @@ def correlation(values: list[object], std: list[float]) -> list[float] | None:
     for i in range(n):
         for j in range(i + 1, n):
             a, b = values[i], values[j]
-            if (
-                std[i] <= 0.0
-                or std[j] <= 0.0
-                or not (is_measured(a) and is_measured(b))
-            ):
+            if std[i] <= 0.0 or std[j] <= 0.0 or not (is_measured(a) and is_measured(b)):
                 continue
             if a is b:
                 r = 1.0
