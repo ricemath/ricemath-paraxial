@@ -1788,3 +1788,26 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+<!-- number-form-exclusions -->
+- `rayleigh_range_batch`: no plain binding in the present Python package.
+- `divergence_half_angle_batch`: no plain binding in the present Python package.
+- `batch_kernel`: no plain binding in the present Python package.
+- `transform_q`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `mode_overlap`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `round_trip_stability`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `round_trip_q`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `round_trip_gouy`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `rayleigh_range_m2`: no plain binding in the present Python package.
+- `divergence_half_angle_m2`: no plain binding in the present Python package.
+- `gouy_phase_hermite_gauss`: no plain binding in the present Python package.
+- `gouy_phase_laguerre_gauss`: no plain binding in the present Python package.
+- `achromat_powers`: no plain binding in the present Python package.
+- `compose`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `matrix_power`: no plain binding in the present Python package.
+- `system_matrix`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `trace_ray`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `determinant`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `elliptical_gauss_amplitude`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `system_seidel`: no plain binding in the present Python package.
+<!-- /number-form-exclusions -->
