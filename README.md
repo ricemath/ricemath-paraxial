@@ -2832,6 +2832,63 @@ It prints:
 - **Method:** The shape that sets the spherical sum to its smallest value. --- **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library. Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option. <!-- user-page -->
 - **Import:** `use ricemath_paraxial::seidel::best_form_shape;` (the crate root does not re-export this function).
 
+## Errors
+
+All functions return the non-exhaustive [`Error`](https://github.com/ricemath/ricemath-paraxial/blob/main/src/error.rs) type when they fail. It has two variants:
+
+| Variant | Fields | Meaning |
+|---|---|---|
+| `Error::InvalidInput { name, reason }` | `name`: the argument name, as in the signature (`&'static str`). `reason`: what is wrong (`&'static str`). | An input is not valid. The error names the first invalid argument in signature order. |
+| `Error::NoValue { reason }` | `reason`: why there is no value (`&'static str`). | The inputs are valid, but the result has no finite value. |
+
+- All numeric inputs must be finite. Radii, wavelengths, Rayleigh ranges, indices and cavity lengths must be positive.
+- Focal lengths must be nonzero. Lens thickness must be nonnegative.
+- `transform_q` requires a finite q with a positive imaginary part. Structured inputs use their argument name in errors.
+- `Error::NoValue` examples: an afocal focal length or afocal cardinal points, an object in the focal plane, an unstable cavity, a zero q-law denominator, a nonpositive output Im q in `waist_after_system`, or a nonfinite computed result. The [specifications](https://github.com/ricemath/ricemath-paraxial/blob/main/spec/) give the rules of each function.
+- A cavity is stable for `0 < g1 g2 < 1`. Other boundary cases return `NoValue`, except the symmetric confocal limit at exactly `g1 = g2 = 0`.
+- `Error` implements `Display`. The quick start shows the message of an `InvalidInput` error.
+
+## Number types
+
+- Each function `name` takes `f64`; `name_f32` takes `f32` and rounds the result once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its rational value fits in the shared `Fraction` type; otherwise the call returns an error. An integer that `f64` cannot hold exactly is also an error, not a rounded input.
+- For example, `propagation(0.5_f64)` returns a matrix with `b = 0.5`; `propagation_f32(0.5_f32)` returns `b = 0.5_f32`; `thin_lens_u(Measured::new(0.5, 0.01)?)` returns a matrix entry `c = -2 ± 0.04`; and `g_parameter_ratio(3, (1, 6))` returns the exact fraction `1/2`.
+- The full list of forms is in `docs/number-forms.tsv`.
+- The crate allocates nothing. Transcendental operations use `libm` through `Float`, with and without `std`.
+
+## Accuracy
+
+The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json) has an entry for each function that has reference data. A function that is checked only by a property is not in it. For each entry the report gives the rows, the error rows and the largest error. The numbers in the next list are for the 25 functions of release 0.1.0: 1,335 `f64` cases (199 of them error cases) and 1,324 `f32` cases (204 error cases).
+
+- Each successful result was compared with the same calculation in mpmath at 60 digits (mpmath is a Python maths library).
+- A second, independent calculation checked the reference relations, some with higher precision.
+- numpy (a Python maths library) in `float64` gave a third check for 938 `f64` cases and 934 `f32` cases. This check leaves out the cases where no reference value exists or where the reference value is too sensitive to its inputs.
+- The Rust tests check identities and physical properties. The report does not count these checks.
+- The allowed error is |y − o| ≤ 16 eps scale. Here y is the result of the crate and o is the reference value. eps is 2⁻⁵² for `f64` and 2⁻²³ for `f32`. Scale includes the sensitivity of the result to its inputs.
+- The largest error found is 0.927 of the allowed error for `f64` and 0.770 for `f32`. These are results for the reference cases. They are not a guarantee of the relative error for all inputs.
+
+## Sources
+
+- The formulas are the textbook relations for ABCD matrices, Gaussian beams, the q law, two-mirror resonators, lenses, cardinal points and Seidel sums.
+- The code is written new from the mathematics. No code of another optics library is copied.
+- The books and the paper that name these relations are A. E. Siegman, *Lasers*; H. Kogelnik and T. Li, *Laser beams and resonators*; M. Born and E. Wolf, *Principles of Optics*; and W. T. Welford, *Aberrations of Optical Systems*. No source text was read for the formulas. The authors give them as references for the user.
+- mpmath and numpy give reference values for the tests only. Neither is a dependency of the crate. The Rust crate has two dependencies: `libm` for elementary functions and `ricemath-core` for shared number and measured-value types.
+
+The [bibliography](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/bibliography.md) names the source of each function.
+
+[PROVENANCE.md](https://github.com/ricemath/ricemath-paraxial/blob/main/PROVENANCE.md) gives the details and the citation table with its "Read" column. The [NOTICE](https://github.com/ricemath/ricemath-paraxial/blob/main/NOTICE) file lists the third-party notices.
+
+## Numbers with an uncertainty (optional)
+
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are the shared types of `ricemath-core`, the same in each ricemath library; `ricemath_paraxial::uncertain` exports them again at the same paths, with `Fraction` for `Measured::from_fraction`.
+
+If your inputs are measured, the same call can take a value and a standard deviation for each input. The value of the result has the same bits as the plain result.
+
+| Plain | With uncertainty |
+| --- | --- |
+| `thin_lens(0.1_f64)?` | `thin_lens_u(Measured::new(0.1_f64, 0.001)?)?` |
+
+The result holds the value, its standard deviation and an optional `near_limit` warning. Plain calls do not change. See [the guide](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ### hermite_gauss_amplitude_u
 
 **In plain words:** Gives the Hermite-Gauss field and its standard deviation for independent measured inputs.
@@ -2931,63 +2988,6 @@ It prints:
 **Availability:** Rust only. The C form and language bindings come with their own tasks.
 
 **Sources:** Same method and sources as `elliptical_gauss_amplitude`.
-
-## Errors
-
-All functions return the non-exhaustive [`Error`](https://github.com/ricemath/ricemath-paraxial/blob/main/src/error.rs) type when they fail. It has two variants:
-
-| Variant | Fields | Meaning |
-|---|---|---|
-| `Error::InvalidInput { name, reason }` | `name`: the argument name, as in the signature (`&'static str`). `reason`: what is wrong (`&'static str`). | An input is not valid. The error names the first invalid argument in signature order. |
-| `Error::NoValue { reason }` | `reason`: why there is no value (`&'static str`). | The inputs are valid, but the result has no finite value. |
-
-- All numeric inputs must be finite. Radii, wavelengths, Rayleigh ranges, indices and cavity lengths must be positive.
-- Focal lengths must be nonzero. Lens thickness must be nonnegative.
-- `transform_q` requires a finite q with a positive imaginary part. Structured inputs use their argument name in errors.
-- `Error::NoValue` examples: an afocal focal length or afocal cardinal points, an object in the focal plane, an unstable cavity, a zero q-law denominator, a nonpositive output Im q in `waist_after_system`, or a nonfinite computed result. The [specifications](https://github.com/ricemath/ricemath-paraxial/blob/main/spec/) give the rules of each function.
-- A cavity is stable for `0 < g1 g2 < 1`. Other boundary cases return `NoValue`, except the symmetric confocal limit at exactly `g1 = g2 = 0`.
-- `Error` implements `Display`. The quick start shows the message of an `InvalidInput` error.
-
-## Number types
-
-- Each function `name` takes `f64`; `name_f32` takes `f32` and rounds the result once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its rational value fits in the shared `Fraction` type; otherwise the call returns an error. An integer that `f64` cannot hold exactly is also an error, not a rounded input.
-- For example, `propagation(0.5_f64)` returns a matrix with `b = 0.5`; `propagation_f32(0.5_f32)` returns `b = 0.5_f32`; `thin_lens_u(Measured::new(0.5, 0.01)?)` returns a matrix entry `c = -2 ± 0.04`; and `g_parameter_ratio(3, (1, 6))` returns the exact fraction `1/2`.
-- The full list of forms is in `docs/number-forms.tsv`.
-- The crate allocates nothing. Transcendental operations use `libm` through `Float`, with and without `std`.
-
-## Accuracy
-
-The [validation report](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/validation-report.json) has an entry for each function that has reference data. A function that is checked only by a property is not in it. For each entry the report gives the rows, the error rows and the largest error. The numbers in the next list are for the 25 functions of release 0.1.0: 1,335 `f64` cases (199 of them error cases) and 1,324 `f32` cases (204 error cases).
-
-- Each successful result was compared with the same calculation in mpmath at 60 digits (mpmath is a Python maths library).
-- A second, independent calculation checked the reference relations, some with higher precision.
-- numpy (a Python maths library) in `float64` gave a third check for 938 `f64` cases and 934 `f32` cases. This check leaves out the cases where no reference value exists or where the reference value is too sensitive to its inputs.
-- The Rust tests check identities and physical properties. The report does not count these checks.
-- The allowed error is |y − o| ≤ 16 eps scale. Here y is the result of the crate and o is the reference value. eps is 2⁻⁵² for `f64` and 2⁻²³ for `f32`. Scale includes the sensitivity of the result to its inputs.
-- The largest error found is 0.927 of the allowed error for `f64` and 0.770 for `f32`. These are results for the reference cases. They are not a guarantee of the relative error for all inputs.
-
-## Sources
-
-- The formulas are the textbook relations for ABCD matrices, Gaussian beams, the q law, two-mirror resonators, lenses, cardinal points and Seidel sums.
-- The code is written new from the mathematics. No code of another optics library is copied.
-- The books and the paper that name these relations are A. E. Siegman, *Lasers*; H. Kogelnik and T. Li, *Laser beams and resonators*; M. Born and E. Wolf, *Principles of Optics*; and W. T. Welford, *Aberrations of Optical Systems*. No source text was read for the formulas. The authors give them as references for the user.
-- mpmath and numpy give reference values for the tests only. Neither is a dependency of the crate. The Rust crate has two dependencies: `libm` for elementary functions and `ricemath-core` for shared number and measured-value types.
-
-The [bibliography](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/pages/bibliography.md) names the source of each function.
-
-[PROVENANCE.md](https://github.com/ricemath/ricemath-paraxial/blob/main/PROVENANCE.md) gives the details and the citation table with its "Read" column. The [NOTICE](https://github.com/ricemath/ricemath-paraxial/blob/main/NOTICE) file lists the third-party notices.
-
-## Numbers with an uncertainty (optional)
-
-The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are the shared types of `ricemath-core`, the same in each ricemath library; `ricemath_paraxial::uncertain` exports them again at the same paths, with `Fraction` for `Measured::from_fraction`.
-
-If your inputs are measured, the same call can take a value and a standard deviation for each input. The value of the result has the same bits as the plain result.
-
-| Plain | With uncertainty |
-| --- | --- |
-| `thin_lens(0.1_f64)?` | `thin_lens_u(Measured::new(0.1_f64, 0.001)?)?` |
-
-The result holds the value, its standard deviation and an optional `near_limit` warning. Plain calls do not change. See [the guide](https://github.com/ricemath/ricemath-paraxial/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Release notes
 
