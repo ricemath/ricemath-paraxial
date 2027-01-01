@@ -28,7 +28,7 @@ std::thread_local! {
 
 /// Allocate the signed 64-bit ratio input slots. Returns zero for an excessive count.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_paraxial_wasm_ratios(count: u32) -> u32 {
+pub(super) extern "C" fn rm_paraxial_wasm_ratios(count: u32) -> u32 {
     let Some(count) = usize::try_from(count).ok().filter(|c| *c <= MAX_VALUES) else { return 0; };
     RATIOS.with(|cell| {
         let mut values = cell.borrow_mut();
@@ -40,7 +40,7 @@ pub extern "C" fn rm_paraxial_wasm_ratios(count: u32) -> u32 {
 
 /// Call a ratio form. Exact output is UTF-8 numerator and denominator in the note buffer.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_paraxial_wasm_call_ratio(function: u32) -> i32 {
+pub(super) extern "C" fn rm_paraxial_wasm_call_ratio(function: u32) -> i32 {
     STATE.with(|cell| {
         let mut state = cell.borrow_mut();
         let State { args, result, notes, detail, .. } = &mut *state;

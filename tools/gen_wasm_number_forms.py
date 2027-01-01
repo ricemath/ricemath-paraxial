@@ -2,8 +2,6 @@
 
 import json
 import re
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -19,7 +17,10 @@ FIELDS = {
     "Ray": "height slope",
     "Complex": "re im",
     "Image": "distance magnification",
-    "CardinalPoints": "power front_focal_point back_focal_point front_principal_point back_principal_point front_nodal_point back_nodal_point",
+    "CardinalPoints": (
+        "power front_focal_point back_focal_point front_principal_point "
+        "back_principal_point front_nodal_point back_nodal_point"
+    ),
     "SeidelSums": "spherical coma astigmatism petzval distortion",
 }
 
@@ -107,7 +108,7 @@ def generate() -> dict[Path, str]:
         + '\n        _ => return Err(Fault::BadCall("no ratio form")),\n    }\n    if r.reader.bad { return Err(Fault::BadCall("invalid whole argument")); }\n    Ok(())\n}\n'
     )
     rust = subprocess.run(
-        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
+        ["rustfmt", "--edition", "2024"],
         input=rust,
         text=True,
         capture_output=True,
