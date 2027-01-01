@@ -137,6 +137,12 @@ def factory(name: str, public: dict, *, single: bool = False) -> Callable:
             convert_mixed(bound, real_names, values)
         return original(*bound.args, **bound.kwargs)
 
+    annotations = {
+        n: float if k == "f" else int if k in {"i", "u"} else public[k]
+        for n, k in inputs
+        if k != "size"
+    }
+    setattr(call, "__annotations__", annotations)
     return call
 
 

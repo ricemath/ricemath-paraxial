@@ -203,11 +203,7 @@ def test_pyo3_module_is_used_when_present() -> None:
                 name,
             )
         for name in (*_native.PUBLIC_TYPES, *_errors.EXCEPTIONS):
-            require(
-                getattr(getattr(package, name), "__wrapped__", getattr(package, name))
-                is getattr(NATIVE, name),
-                name,
-            )
+            require(getattr(package, name) is getattr(NATIVE, name), name)
         require(package.__version__ == _native.LIB.rm_paraxial_version().decode())
         require(sorted(package.__all__) == sorted(reload_package(None).__all__))
     finally:
