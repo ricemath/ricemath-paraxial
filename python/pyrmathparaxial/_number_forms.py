@@ -89,6 +89,26 @@ def ratio_call(name: str, arguments: dict, public: dict) -> object:
     return results[0] if len(results) == 1 else tuple(results)
 
 
+def check_single(values: list) -> None:
+    """Refuse f32 overflow and inexact integers before calling either backend."""
+    for value in values:
+        if isinstance(value, (int, Fraction)):
+            checked_float(value)
+        if (
+            isinstance(value, (int, float, Fraction))
+            and abs(value) > ct.c_float(3.4028234663852886e38).value
+        ):
+            msg = "value exceeds the f32 range"
+            raise ValueError(msg)
+
+
+def convert_mixed(bound: inspect.BoundArguments, names: list, values: list) -> None:
+    """Use binary64 for mixed real arguments after checking integer precision."""
+    for parameter, value in zip(names, values, strict=True):
+        if isinstance(value, (int, Fraction)):
+            bound.arguments[parameter] = checked_float(value)
+
+
 def factory(name: str, public: dict, *, single: bool = False) -> Callable:
     """Build one dispatch wrapper while retaining the existing signature and plain backend."""
     inputs, _, mode, has_f32 = FORMS[name]
@@ -112,18 +132,11 @@ def factory(name: str, public: dict, *, single: bool = False) -> Callable:
         if not single and values and all(isinstance(v, float32) for v in values) and has_f32:
             return f32(*bound.args, **bound.kwargs)
         if single:
-            for value in values:
-                if isinstance(value, (int, Fraction)):
-                    checked_float(value)
-                if isinstance(value, (int, float, Fraction)) and abs(value) > 3.4028234663852886e38:
-                    msg = "value exceeds the f32 range"
-                    raise ValueError(msg)
+            check_single(values)
         elif values and any(isinstance(v, (int, Fraction)) for v in values):
             if all(isinstance(v, (int, Fraction)) for v in values) and mode != "-":
                 return ratio_call(name, bound.arguments, public)
-            for parameter, value in zip(real_names, values, strict=True):
-                if isinstance(value, (int, Fraction)):
-                    bound.arguments[parameter] = checked_float(value)
+            convert_mixed(bound, real_names, values)
         return original(*bound.args, **bound.kwargs)
 
     return call

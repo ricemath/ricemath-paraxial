@@ -22,4 +22,4 @@ def test_large_rounded_integer() -> None:
 def test_bool_refused() -> None:
     """Given a bool real argument, when called, then refuse it."""
     with pytest.raises(TypeError):
-        rp.propagation(True)
+        rp.propagation(distance=True)

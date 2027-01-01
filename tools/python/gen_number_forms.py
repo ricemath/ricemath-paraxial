@@ -47,7 +47,7 @@ def formatted(text: str) -> str:
             "--config",
             str(ROOT / "tools/lint/ruff.toml"),
             "--stdin-filename",
-            "generated.py",
+            "generated.pyi" if "class Float32" in text else "generated.py",
         ],
         input=text,
         text=True,
@@ -75,7 +75,8 @@ def generate() -> dict[Path, str]:
             examples[name] = example(row["example"])
         if ratio == "-":
             excluded.append(
-                f"- `{name}`: ratio and integer forms have no scalar exact-number input representation in the present binding."
+                f"- `{name}`: ratio and integer forms have no scalar exact-number input "
+                "representation in the present binding."
             )
         if ratio != "-":
             params = ", ".join(
@@ -106,8 +107,8 @@ def generate() -> dict[Path, str]:
         + repr(tuple(n + "_i64" for n, v in metadata.items() if v[2] != "-"))
         + "\n"
     )
-    stub = BANNER + '"""Number overloads; Float32 is structural and does not import numpy."""\n\n'
-    stub += "from fractions import Fraction\nfrom typing import Protocol, TypeAlias\nfrom . import CardinalPoints, Complex, Image, Ray, RayMatrix, SeidelSums, Waist\n\n"
+    stub = BANNER
+    stub += "from fractions import Fraction\nfrom typing import Protocol, TypeAlias\n\nfrom . import CardinalPoints, Complex, Image, Ray, RayMatrix, SeidelSums, Waist\n\n"
     stub += "class Float32(Protocol):\n    @property\n    def dtype(self) -> object: ...\n    def __float__(self) -> float: ...\n\nNumber: TypeAlias = float | int | Fraction | Float32\n\n"
     stub += "\n".join(overloads) + "\n"
     page = (ROOT / "python/README.md").read_text()
