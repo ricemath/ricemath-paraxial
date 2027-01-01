@@ -1,0 +1,19 @@
+["hermite_gauss_amplitude_u"]
+kind = "same-as"
+of = "hermite_gauss_amplitude"
+
+["hermite_gauss_intensity_u"]
+kind = "same-as"
+of = "hermite_gauss_intensity"
+
+["laguerre_gauss_amplitude_u"]
+kind = "same-as"
+of = "laguerre_gauss_amplitude"
+
+["laguerre_gauss_intensity_u"]
+kind = "same-as"
+of = "laguerre_gauss_intensity"
+
+["elliptical_gauss_amplitude_u"]
+kind = "same-as"
+of = "elliptical_gauss_amplitude"

@@ -14,9 +14,9 @@
 //! result is the same on every platform. The functions allocate nothing: the polynomials are
 //! summed by a recurrence on the normalised functions, so orders up to 10000 do not overflow.
 //!
-//! Left out: `_u` and `_propagate` versions (the field oscillates with a phase of many radians, so
-//! a first-order rule over the inputs says little) and a separate `_f32` name (every function
-//! takes `f32` and `f64`).
+//! The `_u` forms (measured inputs, first-order standard deviation by central differences) are in
+//! `modes_u`. Left out: `_propagate` versions (a mode has no short analytic gradient) and a
+//! separate `_f32` name (every function takes `f32` and `f64`).
 
 use crate::error::{Error, check_finite, check_positive, fields, invalid, no_value};
 use crate::float::Float;
@@ -413,6 +413,11 @@ pub fn elliptical_gauss_amplitude<T: Float>(
         + f64::midpoint(bx.psi, by.psi);
     to_pair(mag, phase)
 }
+
+pub use crate::modes_u::{
+    elliptical_gauss_amplitude_u, hermite_gauss_amplitude_u, hermite_gauss_intensity_u,
+    laguerre_gauss_amplitude_u, laguerre_gauss_intensity_u,
+};
 
 #[rustfmt::skip]
 #[path = "generated/modes.rs"]

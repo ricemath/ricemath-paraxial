@@ -3169,3 +3169,103 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Method:** The standard deviation is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with exact derivatives g.
 
 **Sources:** Same method and sources as `round_trip_stability`.
+
+### hermite_gauss_amplitude_u
+
+**In plain words:** Gives the Hermite-Gauss field and its standard deviation for independent measured inputs.
+
+**More detail:** The value has exactly the bits of the plain result. Each output has its own standard deviation and an optional warning. Separate real and imaginary standard deviations do not describe their correlation.
+
+**How it fits:** Use [`hermite_gauss_amplitude`](#hermite_gauss_amplitude) for plain inputs. The Rust API documentation includes a measured-input example.
+
+**Inputs:** `l`, `m` as plain orders; measured `x`, `y`, `z`, `waist_radius`, `wavelength`, `index`.
+
+**Result:** Two uncertain values `[re, im]`.
+
+**It fails when:** The plain call refuses an input or a varied output has no single finite slope. Constructing a measured input refuses a negative or nonfinite standard deviation.
+
+**Method:** Checked central differences give the partial derivatives. Independent contributions add in quadrature. An input within two standard deviations of its domain boundary can produce a `NearLimit` warning.
+
+**Availability:** Rust only. The C form and language bindings come with their own tasks.
+
+**Sources:** Same method and sources as `hermite_gauss_amplitude`.
+
+### hermite_gauss_intensity_u
+
+**In plain words:** Gives the Hermite-Gauss intensity and its standard deviation for independent measured inputs.
+
+**More detail:** The value has exactly the bits of the plain result. Each output has its own standard deviation and an optional warning. Separate real and imaginary standard deviations do not describe their correlation.
+
+**How it fits:** Use [`hermite_gauss_intensity`](#hermite_gauss_intensity) for plain inputs. The Rust API documentation includes a measured-input example.
+
+**Inputs:** `l`, `m` as plain orders; measured `x`, `y`, `z`, `waist_radius`, `wavelength`, `index`.
+
+**Result:** One uncertain intensity.
+
+**It fails when:** The plain call refuses an input or a varied output has no single finite slope. Constructing a measured input refuses a negative or nonfinite standard deviation.
+
+**Method:** Checked central differences give the partial derivatives. Independent contributions add in quadrature. An input within two standard deviations of its domain boundary can produce a `NearLimit` warning.
+
+**Availability:** Rust only. The C form and language bindings come with their own tasks.
+
+**Sources:** Same method and sources as `hermite_gauss_intensity`.
+
+### laguerre_gauss_amplitude_u
+
+**In plain words:** Gives the Laguerre-Gauss field and its standard deviation for independent measured inputs.
+
+**More detail:** The value has exactly the bits of the plain result. Each output has its own standard deviation and an optional warning. Separate real and imaginary standard deviations do not describe their correlation.
+
+**How it fits:** Use [`laguerre_gauss_amplitude`](#laguerre_gauss_amplitude) for plain inputs. The Rust API documentation includes a measured-input example.
+
+**Inputs:** `p`, `l` as plain orders; measured `r`, `phi`, `z`, `waist_radius`, `wavelength`, `index`.
+
+**Result:** Two uncertain values `[re, im]`.
+
+**It fails when:** The plain call refuses an input or a varied output has no single finite slope. Constructing a measured input refuses a negative or nonfinite standard deviation.
+
+**Method:** Checked central differences give the partial derivatives. Independent contributions add in quadrature. An input within two standard deviations of its domain boundary can produce a `NearLimit` warning.
+
+**Availability:** Rust only. The C form and language bindings come with their own tasks.
+
+**Sources:** Same method and sources as `laguerre_gauss_amplitude`.
+
+### laguerre_gauss_intensity_u
+
+**In plain words:** Gives the Laguerre-Gauss intensity and its standard deviation for independent measured inputs.
+
+**More detail:** The value has exactly the bits of the plain result. Each output has its own standard deviation and an optional warning. Separate real and imaginary standard deviations do not describe their correlation.
+
+**How it fits:** Use [`laguerre_gauss_intensity`](#laguerre_gauss_intensity) for plain inputs. The Rust API documentation includes a measured-input example.
+
+**Inputs:** `p`, `l` as plain orders; measured `r`, `phi`, `z`, `waist_radius`, `wavelength`, `index`.
+
+**Result:** One uncertain intensity.
+
+**It fails when:** The plain call refuses an input or a varied output has no single finite slope. Constructing a measured input refuses a negative or nonfinite standard deviation.
+
+**Method:** Checked central differences give the partial derivatives. Independent contributions add in quadrature. An input within two standard deviations of its domain boundary can produce a `NearLimit` warning.
+
+**Availability:** Rust only. The C form and language bindings come with their own tasks.
+
+**Sources:** Same method and sources as `laguerre_gauss_intensity`.
+
+### elliptical_gauss_amplitude_u
+
+**In plain words:** Gives the elliptical Gaussian field and its standard deviation for independent measured inputs.
+
+**More detail:** The value has exactly the bits of the plain result. Each output has its own standard deviation and an optional warning. Separate real and imaginary standard deviations do not describe their correlation.
+
+**How it fits:** Use [`elliptical_gauss_amplitude`](#elliptical_gauss_amplitude) for plain inputs. The Rust API documentation includes a measured-input example.
+
+**Inputs:** Measured arrays `position = [x, y, z]`, `waists = [waist_x, waist_y]`, `waist_places = [z0_x, z0_y]`, then measured `wavelength` and `index`.
+
+**Result:** Two uncertain values `[re, im]`.
+
+**It fails when:** The plain call refuses an input or a varied output has no single finite slope. Constructing a measured input refuses a negative or nonfinite standard deviation.
+
+**Method:** Checked central differences give the partial derivatives. Independent contributions add in quadrature. An input within two standard deviations of its domain boundary can produce a `NearLimit` warning.
+
+**Availability:** Rust only. The C form and language bindings come with their own tasks.
+
+**Sources:** Same method and sources as `elliptical_gauss_amplitude`.

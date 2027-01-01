@@ -2067,7 +2067,7 @@ The following forms are absent because of the shared index or the present transp
 
 `determinantRatio`: ratio and integer: inputs are floating-point structures; no scalar exact-number input.
 
-`elliptical_gauss_amplitudeRatio`: ratio and integer: generated nine-argument wrapper needs a lint exception, but the lint baseline may only shrink; uncertain: to do.
+`elliptical_gauss_amplitudeRatio`: ratio and integer: generated nine-argument wrapper needs a lint exception, but the lint baseline may only shrink.
 
 `system_seidelRatio`: the present C list binding has no exact-number array representation.
 <!-- END NUMBER FORM EXCLUSIONS -->
