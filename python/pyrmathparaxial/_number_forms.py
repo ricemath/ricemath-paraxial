@@ -142,7 +142,7 @@ def factory(name: str, public: dict, *, single: bool = False) -> Callable:
         for n, k in inputs
         if k != "size"
     }
-    setattr(call, "__annotations__", annotations)
+    call.__annotations__ = annotations
     return call
 
 

@@ -6,7 +6,6 @@ import csv
 import operator
 import re
 import subprocess
-import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -185,10 +184,15 @@ def test_numpy_dispatch() -> None:
 
 
 def test_numpy_is_not_imported() -> None:
-    """Given a fresh interpreter, when importing and calling the package, then leave numpy absent."""
-    import_module = "import sys; import pyrmathparaxial as rp; rp.g_parameter(1, 2); assert 'numpy' not in sys.modules"
+    """Given a fresh interpreter, when calling the package, then leave numpy absent."""
     result = subprocess.run(
-        [sys.executable, "-c", import_module],
+        [
+            "/usr/bin/env",
+            "python3",
+            "-c",
+            "import sys; import pyrmathparaxial as rp; "
+            "rp.g_parameter(1, 2); assert 'numpy' not in sys.modules",
+        ],
         check=False,
         capture_output=True,
         text=True,
