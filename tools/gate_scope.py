@@ -77,8 +77,11 @@ def named(name: str) -> str | None:
 
 
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file, CORE_TAG for a file of
-    the Rust tests or the pages, and None for each other file (the whole gate)."""
+    """Return the language of a changed file.
+
+    A neutral file gives "", a file of the Rust tests or the pages gives CORE_TAG, and each
+    other file gives None (the whole gate).
+    """
     if name.startswith(NEUTRAL):
         return ""
     for lang, (_, folders, stems) in LANGUAGES.items():
@@ -96,8 +99,10 @@ def owner(name: str) -> str | None:
 
 
 def kept(changed: list[str]) -> tuple[set[str], bool] | None:
-    """Return the languages whose steps run and whether the Rust steps run, or None for the
-    whole gate."""
+    """Return the languages whose steps run and whether the Rust steps run.
+
+    None means the whole gate.
+    """
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
@@ -176,14 +181,18 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str], core: bool = False) -> tuple[str, list[str]]:
+def shorten(text: str, langs: set[str], *, core: bool = False) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and not core) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and not core)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -254,10 +263,10 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
-    core_short, core_out = shorten(text, set(), True)
+    core_short, core_out = shorten(text, set(), core=True)
     if not valid(core_short) or any(CORE.match(title) for title in core_out):
         errors.append("tests: a Rust step is left out or the shell cannot read the gate")
-    if not any(language(title) for title in shorten(text, set(), True)[1]):
+    if not any(language(title) for title in shorten(text, set(), core=True)[1]):
         errors.append("tests: no language step is left out")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
@@ -278,7 +287,7 @@ def main() -> int:
     scope = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
     if scope is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), *scope)
+    short, left_out = shorten(GATE.read_text(), scope[0], core=scope[1])
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
