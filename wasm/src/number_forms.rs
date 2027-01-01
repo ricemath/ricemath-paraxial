@@ -1,5 +1,6 @@
 // Exact-number transport for the generated wasm forms.
-use super::*;
+use super::{Reader, Fault, RefCell, MAX_VALUES, address, STATE, State, zero_detail,
+    PhantomData, RM_PARAXIAL_WASM_BAD_CALL};
 
 struct RatioReader<'a> {
     reader: Reader<'a, f64>,
@@ -16,8 +17,9 @@ impl RatioReader<'_> {
 
     fn ratio(&mut self, index: usize) -> Result<(i64, i64), Fault> {
         self.reader.next += 1;
-        self.ratios.get(index * 2..index * 2 + 2)
-            .map(|v| (v[0], v[1]))
+        self.ratios.get(index * 2)
+            .copied()
+            .zip(self.ratios.get(index * 2 + 1).copied())
             .ok_or(Fault::BadCall("missing ratio argument"))
     }
 }

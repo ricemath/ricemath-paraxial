@@ -6,3 +6,4 @@ Initial compile found inline-module path resolution; changed the new transport m
 Focused regression failed against the original wasm because the ratio exports were absent. Compilation fixes are applied; expanding generated examples and coverage next.
 Generated coverage now includes table examples and exact formula answers. Language coverage passes after removing obsolete wasm gaps; building wasm and running full workspace clippy plus focused replays.
 The unchanged plain-function replay passes: 7306 fixture rows and 6234 named-member rows have equal bits. Correcting coverage test sample filtering and a domain-invalid signed-limit example.
+All 59 number-form tests pass in 0.25 seconds; declaration parity and plain fixture replay pass. Splitting generated dispatch handlers to satisfy clippy without lint exceptions.

@@ -126,6 +126,7 @@ def generate() -> dict[Path, str]:
         re.findall(r"^  (\w+)\(\.\.\.args: Arg\[\]\): ([^;]+);", declarations, re.MULTILINE)
     )
     arms, metadata, types, exclusions = [], [], [], []
+    handlers = []
     for row, function, declaration in capi.entries():
         name = function.name
         if name not in indices:
@@ -161,14 +162,22 @@ def generate() -> dict[Path, str]:
             if result in FIELDS:
                 values = ", ".join(f"value.{f}" for f in FIELDS[result].split())
             end = f"out.extend([{values}]);"
-        arms.append(f"""        {indices[name]} => {{
+        unused = "_out" if row["ratio"] == "exact" else "out"
+        note = "text" if row["ratio"] == "exact" else "_text"
+        handlers.append(f"""fn call_{name}(r: &mut RatioReader<'_>, {unused}: &mut Vec<f64>,
+            {note}: &mut Vec<u8>) -> Result<(), Fault> {{
             r.check({at})?;
             let value = {call}.map_err(|e| Fault::Core(fault_of(&e, &[{names}])))?;
             {end}
+            Ok(())
         }}""")
+        arms.append(f"        {indices[name]} => call_{name}(r, out, text)?,")
     rust = (
         BANNER
-        + "use super::*;\n\npub(super) fn dispatch(\n"
+        + "use super::{RatioReader, Fault};\n"
+        + "use crate::imp::{beam, cardinal, cavity, gaussian, lens, matrix, modes, seidel, fault_of};\n"
+        + "\n".join(handlers)
+        + "\npub(super) fn dispatch(\n"
         + "function: u32, r: &mut RatioReader<'_>, out: &mut Vec<f64>, text: &mut Vec<u8>\n"
         + ") -> Result<(), Fault> {\n    match function {\n"
         + "\n".join(arms)
