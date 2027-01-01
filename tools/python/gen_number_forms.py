@@ -132,7 +132,7 @@ def generate() -> dict[Path, str]:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     signatures = table()
     header = (ROOT / "capi/include/ricemath_paraxial.h").read_text()
-    metadata, examples, excluded, overloads = {}, {}, [], []
+    metadata, examples, excluded = {}, {}, []
     for row in rows:
         name = row["function"]
         if name not in signatures:
@@ -145,24 +145,9 @@ def generate() -> dict[Path, str]:
             examples[name] = example(row["example"])
         if ratio == "-":
             excluded.append(
-                f"- `{name}`: ratio and integer forms have no scalar exact-number input "
-                "representation in the present binding."
+                f"- `{name}`: ratio and integer forms: the C ABI has no "
+                "ratio export for this signature."
             )
-        if ratio != "-":
-            params = ", ".join(
-                f"{n}: {'Number' if k == 'f' else 'int' if k in {'i', 'u'} else k}"
-                for n, k in inputs
-            )
-            result = (
-                "Fraction"
-                if ratio == "exact"
-                else "tuple[float, float]"
-                if len(outputs) == 2
-                else "float"
-                if outputs == ["f"]
-                else outputs[0]
-            )
-            overloads.append(f"def {name}({params}) -> {result}: ...")
     data = BANNER + '"""Number forms selected from the shared index."""\n\n'
     data += "FORMS = " + pprint.pformat(metadata, width=95, sort_dicts=False) + "\n"
     data += "EXAMPLES = " + pprint.pformat(examples, width=95, sort_dicts=False) + "\n"

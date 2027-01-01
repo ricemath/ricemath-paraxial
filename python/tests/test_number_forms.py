@@ -190,8 +190,10 @@ def test_numpy_is_not_imported() -> None:
             "/usr/bin/env",
             "python3",
             "-c",
-            "import sys; import pyrmathparaxial as rp; "
-            "rp.g_parameter(1, 2); assert 'numpy' not in sys.modules",
+            (
+                "import sys; import pyrmathparaxial as rp; "
+                "rp.g_parameter(1, 2); assert 'numpy' not in sys.modules"
+            ),
         ],
         check=False,
         capture_output=True,

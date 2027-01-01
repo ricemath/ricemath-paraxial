@@ -4,7 +4,7 @@
 import ctypes as ct
 import inspect
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 from functools import wraps
 from importlib import import_module
@@ -104,6 +104,15 @@ def convert_mixed(bound: inspect.BoundArguments, names: list, values: list) -> N
             bound.arguments[parameter] = checked_float(value)
 
 
+def argument_type(name: str, kind: str, public: dict) -> object:
+    """Preserve record and sequence annotations used by package integrations."""
+    if kind == "f":
+        return float
+    if kind in {"i", "u"}:
+        return int
+    return Sequence[public[kind]] if name == "elements" else public[kind]
+
+
 def factory(name: str, public: dict, *, single: bool = False) -> Callable:
     """Build one dispatch wrapper while retaining the existing signature and plain backend."""
     inputs, _, mode, has_f32 = FORMS[name]
@@ -137,11 +146,7 @@ def factory(name: str, public: dict, *, single: bool = False) -> Callable:
             convert_mixed(bound, real_names, values)
         return original(*bound.args, **bound.kwargs)
 
-    annotations = {
-        n: float if k == "f" else int if k in {"i", "u"} else public[k]
-        for n, k in inputs
-        if k != "size"
-    }
+    annotations = {n: argument_type(n, k, public) for n, k in inputs if k != "size"}
     call.__annotations__ = annotations
     return call
 

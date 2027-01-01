@@ -1796,22 +1796,22 @@ The generated list below states which functions have no ratio or integer form.
 - `rayleigh_range_batch`: no plain binding in the present Python package.
 - `divergence_half_angle_batch`: no plain binding in the present Python package.
 - `batch_kernel`: no plain binding in the present Python package.
-- `transform_q`: ratio and integer forms have no scalar exact-number input representation in the present binding.
-- `mode_overlap`: ratio and integer forms have no scalar exact-number input representation in the present binding.
-- `round_trip_stability`: ratio and integer forms have no scalar exact-number input representation in the present binding.
-- `round_trip_q`: ratio and integer forms have no scalar exact-number input representation in the present binding.
-- `round_trip_gouy`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `transform_q`: ratio and integer forms: the C ABI has no ratio export for this signature.
+- `mode_overlap`: ratio and integer forms: the C ABI has no ratio export for this signature.
+- `round_trip_stability`: ratio and integer forms: the C ABI has no ratio export for this signature.
+- `round_trip_q`: ratio and integer forms: the C ABI has no ratio export for this signature.
+- `round_trip_gouy`: ratio and integer forms: the C ABI has no ratio export for this signature.
 - `rayleigh_range_m2`: no plain binding in the present Python package.
 - `divergence_half_angle_m2`: no plain binding in the present Python package.
 - `gouy_phase_hermite_gauss`: no plain binding in the present Python package.
 - `gouy_phase_laguerre_gauss`: no plain binding in the present Python package.
 - `achromat_powers`: no plain binding in the present Python package.
-- `compose`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `compose`: ratio and integer forms: the C ABI has no ratio export for this signature.
 - `matrix_power`: no plain binding in the present Python package.
-- `system_matrix`: ratio and integer forms have no scalar exact-number input representation in the present binding.
-- `trace_ray`: ratio and integer forms have no scalar exact-number input representation in the present binding.
-- `determinant`: ratio and integer forms have no scalar exact-number input representation in the present binding.
-- `elliptical_gauss_amplitude`: ratio and integer forms have no scalar exact-number input representation in the present binding.
+- `system_matrix`: ratio and integer forms: the C ABI has no ratio export for this signature.
+- `trace_ray`: ratio and integer forms: the C ABI has no ratio export for this signature.
+- `determinant`: ratio and integer forms: the C ABI has no ratio export for this signature.
+- `elliptical_gauss_amplitude`: ratio and integer forms: the C ABI has no ratio export for this signature.
 - `system_seidel`: no plain binding in the present Python package.
 <!-- /number-form-exclusions -->
 
