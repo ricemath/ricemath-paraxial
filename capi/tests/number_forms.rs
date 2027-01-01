@@ -159,3 +159,66 @@ fn generated_forms_cover_index_or_document_exclusion() {
         );
     }
 }
+
+#[test]
+fn cobol_dispatch_defers_paired_forms_and_rejects_unknown_types() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap();
+    let scratch = root
+        .join("target")
+        .join(format!("cobol-number-forms-{}", std::process::id()));
+    for directory in [
+        "cobol/tools",
+        "cobol/copybooks",
+        "cobol/tests",
+        "capi/include",
+        "tests/fixtures",
+    ] {
+        std::fs::create_dir_all(scratch.join(directory)).unwrap();
+    }
+    for file in [
+        "cobol/tools/gen_dispatch.py",
+        "capi/include/ricemath_paraxial.h",
+        "tests/fixtures/values.tsv",
+    ] {
+        std::fs::copy(root.join(file), scratch.join(file)).unwrap();
+    }
+    let generate = || {
+        std::process::Command::new("python3")
+            .arg("-I")
+            .arg(scratch.join("cobol/tools/gen_dispatch.py"))
+            .output()
+            .unwrap()
+    };
+    // Given the C number forms, when dispatch is generated, then bound calls stay unchanged.
+    let output = generate();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(
+        std::fs::read(scratch.join("cobol/tests/replay_dispatch.cob")).unwrap(),
+        std::fs::read(root.join("cobol/tests/replay_dispatch.cob")).unwrap()
+    );
+    let header_path = scratch.join("capi/include/ricemath_paraxial.h");
+    let header = std::fs::read_to_string(&header_path).unwrap();
+    for (declaration, expected) in [
+        (
+            "int32_t rm_paraxial_probe_ratio(rm_ratio value);",
+            "rm_ratio value in probe_ratio",
+        ),
+        (
+            "int32_t rm_paraxial_probe(long double value);",
+            "long double value in probe",
+        ),
+    ] {
+        // Given an unpaired suffix or unknown type, when parsed, then generation still fails.
+        std::fs::write(&header_path, format!("{header}\n{declaration}\n")).unwrap();
+        let output = generate();
+        assert!(!output.status.success());
+        assert!(String::from_utf8_lossy(&output.stderr).contains(expected));
+    }
+    std::fs::remove_dir_all(scratch).unwrap();
+}
