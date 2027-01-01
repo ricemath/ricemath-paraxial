@@ -25,7 +25,9 @@ my $header  = text("$root/capi/include/ricemath_paraxial.h");
 my @header_names = $header =~ /int32_t\s+rm_paraxial_(\w+)\(/gxms;
 my @deferred = qw(achromat_powers matrix_power system_seidel);
 my %deferred = map { ($_ => 1, "${_}_f32" => 1) } @deferred;
-my @exports = grep { $_ ne 'error_kind' && !$deferred{$_} } @header_names;
+my %in_header = map { $_ => 1 } @header_names;
+# The forms of this language come with its own task: leave out _ratio and _i64 when the plain function is there.
+my @exports = grep { $_ ne 'error_kind' && !$deferred{$_} && !( /(.+)_(?:ratio|i64)\z/xms && $in_header{$1} ) } @header_names;
 is( [ sort @Math::RiceMath::Paraxial::EXPORT_OK ], [ sort @exports ], 'Bound C computations exclude three deferred exports' );
 my $source  = text("$root/wasm/src/lib.rs");
 my ($names) = $source =~ /FUNCTION_NAMES.*?=\s*\[(.*?)\];/xms;

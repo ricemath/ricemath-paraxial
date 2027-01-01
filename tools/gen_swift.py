@@ -135,11 +135,15 @@ def parse_header(path: Path, model: Model) -> None:
     for line in path.read_text(encoding="utf-8").split("\n"):
         clean = COMMENT.sub("", line).strip()
         match = STRUCT.fullmatch(clean)
+        if match and match.group(1) == "rm_ratio":
+            continue
         if match and match.group(1) not in model.structs:
             fields = re.findall(r"(\w+) (\w+(?:\[\d+\])?);", match.group(2))
             model.structs[match.group(1)] = fields
         fmatch = FUNC.match(clean)
         if fmatch:
+            if fmatch.group(2).endswith(("_ratio", "_i64")):
+                SKIPPED[fmatch.group(2)] = "the forms of this language come with its own task"
             doc = previous.removeprefix("/*").removesuffix("*/").strip()
             model.funcs.append(Func(fmatch.group(2), parse_params(fmatch.group(3)), doc))
         previous = line.strip() if line.strip().startswith("/*") else ""

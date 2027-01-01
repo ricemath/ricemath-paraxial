@@ -302,6 +302,8 @@ def has_wrapper(c_name: str, plain: list[Method], uncertain: list[Method]) -> bo
 
 def reason_of(c_name: str) -> str:
     """Give the reason that a C function has no Kotlin call."""
+    if c_name.endswith(("_ratio", "_i64")):
+        return "the forms of this language come with its own task"
     if c_name.endswith("_f32_propagate"):
         return "the correlation call takes double values; there is no single form"
     if c_name.startswith("rm_paraxial_error_kind"):

@@ -2774,3 +2774,56 @@ thin_lens error: 257 1 1 invalid_input focal_length
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-paraxial/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Number types
+
+The plain form uses `double`. The `_f32` form uses `float` for real inputs and
+outputs, including fields of structures. A result beyond the float range is an error.
+The `_ratio` form takes `rm_ratio { int64_t num; int64_t den; }` for each scalar real
+input. A zero denominator is an error. Negative denominators are accepted.
+For an exact formula, the output is a reduced `rm_ratio`; if either member does not
+fit `int64_t`, the function returns an error and leaves the output unchanged.
+Other formulas round each noninteger ratio once to `double` and return the existing
+output type. Integer values in those rounded formulas must fit `double` exactly.
+
+The `_i64` form takes `int64_t` for each scalar real input and returns the same type
+as `_ratio`. It is necessary because C silently converts an `int64_t` passed to a
+plain function to `double`, including values above 2^53. An `int32_t` widens to
+`int64_t` without loss. The value 9007199254740993 is preserved by exact forms and
+refused by rounded forms. Integer mode orders keep their existing types.
+Structure inputs keep the existing double fields; no exactness is claimed for them.
+All forms use the existing caller-owned detail and output-on-success rules.
+
+```c
+float single = 0.0f;
+rm_ratio exact = {0, 1};
+rm_ratio whole = {0, 1};
+int32_t a = rm_paraxial_g_parameter_f32(1.0f, 0.5f, &single, NULL);
+int32_t b = rm_paraxial_axial_colour_ratio(
+    (rm_ratio){100, 1}, (rm_ratio){50, 1}, &exact, NULL);
+int32_t c = rm_paraxial_axial_colour_i64(100, 50, &whole, NULL);
+printf("%d %.1f\n", a, (double)single);
+printf("%d %" PRId64 "/%" PRId64 "\n", b, exact.num, exact.den);
+printf("%d %" PRId64 "/%" PRId64 "\n", c, whole.num, whole.den);
+```
+
+Printed:
+
+```text
+0 0.5
+0 2/1
+0 2/1
+```
+
+C has no plain batch binding for `rayleigh_range_batch`,
+`divergence_half_angle_batch` or the internal `batch_kernel`.
+`system_seidel` has no ratio or integer form: its existing C array layout contains
+floating-point values and has no exact-number representation.
+`system_matrix` and structure-only inputs (`compose`, `trace_ray`, `determinant`,
+`matrix_power`, `transform_q`, `mode_overlap`, `round_trip_stability`, `round_trip_q`,
+`round_trip_gouy`) have only the forms permitted by the shared list.
+`elliptical_gauss_amplitude` has no ratio or integer form in that list.
+The complete generated exclusion list and reasons are in
+[the C coverage page](c-number-forms.md); the authoritative list is
+[the number-form index](number-forms.tsv). No function whose form is `-` in that
+index gets that C form.

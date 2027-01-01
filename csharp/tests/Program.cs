@@ -52,6 +52,12 @@ internal static class Program
 #endif
 
         Coverage();
+        if (args.Length == 1 && args[0] == "coverage")
+        {
+            Console.WriteLine($"coverage: {checks} checks, {failures} failures");
+            return failures == 0 ? 0 : 1;
+        }
+
         Replay("tests/fixtures/values.tsv", false);
         Replay("tests/fixtures/values_f32.tsv", true);
         ModesReplay();
@@ -77,6 +83,13 @@ internal static class Program
         {
             string c = m.Groups[1].Value;
             seen++;
+            // The forms of this language come with its own task, as the README records.
+            if (c.EndsWith("_ratio", StringComparison.Ordinal) || c.EndsWith("_i64", StringComparison.Ordinal))
+            {
+                Check(readme.Contains($"`{c}`"), $"{c} has no named reason in csharp/README.md");
+                continue;
+            }
+
             if (NotCallable.Contains(c))
             {
                 Check(readme.Contains($"`{c}`"), $"{c} has no named reason in csharp/README.md");

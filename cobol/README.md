@@ -37,6 +37,8 @@ The struct copybooks are `RMPRAYMATRIX`, `RMPRAY`, `RMPCOMPLEX`, `RMPWAIST`, `RM
 
 **Single precision:** GnuCOBOL passes a `COMP-1` item `BY VALUE` as a `double`, so a C function that takes a `float` by value gets a wrong number. The functions with the ending `_f32` and a `float` argument are not called from COBOL; use the `double` function. The `_f32` functions that take only structs and integers (for example `compose_f32`, `trace_ray_f32`, `determinant_f32`, `transform_q_f32` and `matrix_power_f32`) work, with `COMP-1` structs.
 
+The C functions ending in `_ratio` and `_i64` are excluded from the generated COBOL dispatch: the forms of this language come with its own task.
+
 ## Errors
 
 Every function returns a status. Pass a detail struct (`RMPDET`) to learn more; pass `BY VALUE` a zero `BINARY-DOUBLE UNSIGNED` item for no detail.
