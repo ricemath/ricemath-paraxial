@@ -8,3 +8,4 @@ Generated coverage now includes table examples and exact formula answers. Langua
 The unchanged plain-function replay passes: 7306 fixture rows and 6234 named-member rows have equal bits. Correcting coverage test sample filtering and a domain-invalid signed-limit example.
 All 59 number-form tests pass in 0.25 seconds; declaration parity and plain fixture replay pass. Splitting generated dispatch handlers to satisfy clippy without lint exceptions.
 Excel replay passes all six tests, including wrapper coverage. All number forms and existing measured/mode checks pass; the duplicate documentation section has been merged into its original position.
+Final lint cleanup removes the last long Python line; workspace clippy has passed with -D warnings. Whole-gate execution remains reserved for the factory under the session rule.

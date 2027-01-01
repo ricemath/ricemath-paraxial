@@ -175,7 +175,8 @@ def generate() -> dict[Path, str]:
     rust = (
         BANNER
         + "use super::{RatioReader, Fault};\n"
-        + "use crate::imp::{beam, cardinal, cavity, gaussian, lens, matrix, modes, seidel, fault_of};\n"
+        + "use crate::imp::{beam, cardinal, cavity, gaussian, lens, matrix, modes,\n"
+        + "seidel, fault_of};\n"
         + "\n".join(handlers)
         + "\npub(super) fn dispatch(\n"
         + "function: u32, r: &mut RatioReader<'_>, out: &mut Vec<f64>, text: &mut Vec<u8>\n"
