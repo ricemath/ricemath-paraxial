@@ -1,109 +1,116 @@
-# SVERIF report: check of the code against docs/sverif/dod.md (recheck 2)
+# SVERIF report: recheck after the last fixes
 
-Method: `tools/sverif/fresh_points.py` draws fresh inputs (not in `tests/fixtures/`), computes the
-oracle values with `tools/oracle/` (route O, mpmath, route X numpy) and writes
-`tests/sverif/generated/fresh_points.tsv` (f64 and f32). `tests/sverif.rs` replays them with the
-route tolerances of `tests/common/mod.rs`.
-Result of `cargo test --offline --locked -j 2 --test sverif`: 38 passed, 0 failed,
-0 ignored. Nine new tests cover the previously untested F3 statements below. Fresh overflow
-inputs for five functions were generated in both precisions (mpmath 1.4.1, numpy 2.5.5).
-Stub check: `grep -rnE 'todo!|unimplemented!|panic!' src/` finds no stub.
-Docs: `python3 -I tools/lint/check_fn_docs.py` prints `public function rustdoc sections: ok`.
+Recheck date: 2026-12-31. Reviewed base: `721715f45dd70fe017476e6fc35b799dcee54db4`.
+This report supersedes the earlier recheck narratives. The statement inventory is
+`docs/sverif/dod.md`; the per-spec tolerance and route audit is
+[repair-audit.md](repair-audit.md). Implementation code and reference fixtures are unchanged.
 
 ## Findings
 
-- F1 (was grade B, SKIPPED statements): closed in part. Closed with evidence:
-  (a) the nine extension specs now have fresh oracle rows and pass in f64 and f32
-  (`extension_points_cover_each_function_and_are_fresh`): D1.8-D1.16, D2.8-D2.16, D3.8-D3.16 are yes;
-  (d) the properties D4.1-D4.23 each have a passing test `d4_01` to `d4_23`: yes;
-  (b) the binding replay audit is written in the header of `tests/sverif.rs` (D5): the audit is
-  done, the gaps it names are open (F2).
-  Recheck 2 adds F3 tests; the remaining limitations are recorded below.
-- F2 (grade B, open): documentation defects found by the D6 read, product docs are outside the
-  files of the earlier rows: D6.1 (matrix_power and abbe_number units not stated), D6.2 (grin_medium
-  and matrix_power examples are prose, not compiled), D6.3 (caller-type versus f64 evaluation not
-  stated per item), D6.7 (PLAN.md and src/lib.rs say 25 functions, the specs hold 49).
-  Binding status checks added in this recheck: C replays all 40 base null-pointer cases per
-  precision (with and without detail, preserving outputs); C, Python, Perl and MATLAB decode
-  NULL_POINTER, PANIC and UNKNOWN_ERROR, both unpositioned and positioned. Python and Perl
-  exercise their exception constructors; MATLAB compiles a temporary harness around the production
-  MEX failure decoder. These are synthetic decoding checks, not generated oracle rows or native
-  panic injection. The existing C unit test `panic_detail` covers panic containment separately.
-  Remaining D5 gaps: wasm and XLL rare-status replay; cgo rare-status handling; named wasm member
-  parity; per-row Go reason/order checks. The cgo binding, Python, Perl, MATLAB and XLL do not
-  expose every extension function; these are pending surfaces, not defects. No ignored test exists.
-- F3 (grade B, closed for this row's statement coverage): D2.17, D3.17, D3.18,
-  D3.20 and D3.23-D3.26 now have named tests. D3.17 sweeps every floating field of
-  all 49 functions in both types: NaN, both infinities, both signed zeros, a negative
-  finite value, the smallest positive subnormal and the largest finite value. D3.18
-  probes every pair of invalid fields and later invalid arguments preceding overflow.
-  The packet's universal InvalidInput wording has one documented exception:
-  `stop_shift_seidel` nonfinite `sums` returns NoValue, as required by
-  `spec/system_seidel.yaml` and its rustdoc; the tests assert this outcome and its
-  precedence over invalid `e`. Changing it is outside this tests-only row.
-  Other previously skipped statements remain outside this row: D1.22, D1.23,
-  D2.18, D2.19, D7.2-D7.4 and D7.7.
+- F1 (grade B, partially closed): fresh extension coverage and all D4 properties
+  pass in the focused SVERIF target. D2.19's independent X audit recomputes
+  2,357 kept, 62 dropped and 484 unavailable decisions. Both X regression tests
+  pass. Remaining source limits D1.22/D2.18 are open: no authorized upstream
+  optics source copy is supplied, and PROVENANCE.md records rayoptics as not read.
+  Numpy comparisons cannot establish upstream API coverage. No unavailable
+  source was read, run or downloaded.
+- F2 (previously grade B, closed): the last open XLL documentation defect is closed by
+  `docs/excel-xll.md:67`, which explicitly maps NULL_POINTER, PANIC and
+  UNKNOWN_ERROR to `#VALUE!`. Runtime decoder recheck is recorded below.
+  Deferred binding extensions remain explicitly unavailable surfaces rather
+  than failed numerical functions. Earlier binding evidence in the table is
+  retained with the distinction between synthetic decoding and panic injection.
+- F3 (previously grade B, closed for its statement coverage): SVERIF tests
+  D2.17, D3.17/D3.18/D3.20 and D3.23-D3.26 pass, including both precisions.
+  Nonfinite `stop_shift_seidel` sums still return the spec-required NoValue;
+  the tests explicitly assert this exception and argument precedence.
+- F4 (grade B, open): PLAN.md adjustment 2 and its later list still call
+  implemented system/stop-shift and thin-lens Seidel relations, M2/mode phases,
+  chromatic relations, real tracing and round-trip analysis later work. The
+  extension crosswalk closes D1.23, but does not repair that stale plan text.
+  The task forbids code repairs and the standing rule protects the plan.
+- F5 (grade B, open limit; D7.3): the existing property bounds include 1e-13
+  and 1e-5 in `tests/beam.rs`, 4096 epsilon in `tests/grin_power.rs`, 128
+  epsilon in `tests/thin_lens_seidel.rs`, and 256 epsilon in the fresh helper.
+  Specs and headers support replay bounds, but no supplied derivation/history
+  proves every property bound was chosen before examining crate errors.
+  Passing tests cannot recreate that history. No bound was changed.
+- F6 (grade B, open source/provenance limit; D7.2 and part of D2.18):
+  `tools/oracle/gen_grin_power.py:14` imports `scipy.linalg.expm`; the joined
+  provenance register has no SciPy entry. The spec and generated header disclose
+  the dependency. No authorized SciPy source/licence evidence is supplied here;
+  the generator was inspected, not executed. Base-route X auditing imports only
+  the authorized mpmath/numpy route. No new source use is claimed.
+- F7 (grade B, open execution limit; D7.7): the current full gate is reserved
+  for merge tests by the run instructions. Earlier GATE GREEN statements refer
+  to earlier heads and do not certify this base or these documentation edits.
+  The inventory structure is checked separately; the full-gate result is pending.
 
-No finding of grade C, D or F. No code was found wrong. No ignored test exists, so
-`cargo test --offline --test sverif -- --ignored` runs zero tests.
+The lowest open grade is B (F1, F4, F5, F6 and F7); none is assigned a lower
+numerical grade solely for a pending binding surface. Grade A is not established.
 
-## Recheck 3
+## Commands rechecked
 
-No ignored test exists in `tests/sverif.rs`; `cargo test --offline --test sverif` gives 38 passed, 0 failed,
-0 ignored. The three fix rows merged; F2 documentation items D6.1-D6.3 and D6.7 stay closed. F2 stays open
-for the D5 gaps (D5.3, D5.4, D5.6, D5.8, D5.11). mpmath is not in the default interpreter; the `sverif`
-virtual environment interpreter with `-I` was used. D1.22, D1.23, D2.18, D2.19, D7.3, D7.4 and D7.7 were tried
-again and stay SKIPPED: no upstream source or XLL runtime is available to this check. No code was found wrong.
+- `nice -n 10 mw-test --full tests/sverif_audit.rs tests/sverif.rs`: exit 0;
+  SVERIF 40 passed, loader regression target 2 passed, zero failed or ignored.
+- `nice -n 10 python3 -I tools/sverif/audit_x.py`: exit 0;
+  `X omission audit: ok {'kept': 2357, 'dropped': 62, 'unavailable': 484}`.
+- `python3 -I -c 'import mpmath, numpy; print(mpmath.__version__, numpy.__version__)'`:
+  1.3.0 / 2.3.5. No fallback interpreter was needed. Existing fixture headers
+  retain their original versions; pinned-version regeneration is not claimed.
 
-## Fix R3-2: cgo and XLL rare statuses
+- `nice -n 10 mw-test --full tests/matrix.rs tests/gaussian.rs tests/beam.rs tests/cavity.rs tests/lens.rs tests/cardinal.rs tests/seidel.rs tests/mode_matching.rs tests/system_image.rs tests/round_trip.rs tests/m2_beam.rs tests/chromatic.rs tests/grin_power.rs tests/real_ray.rs tests/system_seidel.rs tests/thin_lens_seidel.rs tests/replay_guard.rs`:
+  exit 0; all 17 selected targets passed. The first attempt also named
+  `capi/tests/replay.rs`; mw-test selected it in the wrong default package and
+  failed before collection. The separate package command below supplies that proof.
+- `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-paraxial-capi --test replay`:
+  16 passed, zero failed/ignored, including both null-pointer sweeps and rare-status decoding.
+- `nice -n 10 cargo test --offline --locked -j 2 --no-default-features --test sverif`:
+  40 passed, zero failed/ignored. This rechecks no_std configuration on the host.
+- `nice -n 10 cargo test --offline --locked -j 2 --doc grin_medium`, then the
+  same command with `matrix_power` and `abbe_number`: each gives 3 passed,
+  zero failed/ignored, including the repaired scalar example and its measured forms.
+  The scalar Units/Precision sections were read against their implementations:
+  GRIN sin/cos evaluate through f64 libm and round; power/Abbe arithmetic uses the caller type.
+- In `go/`, `nice -n 10 go test -count=1 -run '^TestReplayErrorRowsReasonAndOrder$' ./...`:
+  exit 0; numerical reason/order target passed. The cgo package was not enabled
+  in this command; it is not evidence for its rare-status test.
+- `python3 -I tools/check_fixtures.py`: 5 manifest files match.
+- `python3 -I tools/check_specs.py`: 18 specs, 57 functions, 57 implemented,
+  all consistent. These counts exceed the original 16-spec numerical audit;
+  no coverage of newer APIs is inferred from the older SVERIF rows.
+- `python3 -I tools/lint/check_fn_docs.py`: `public function rustdoc sections: ok`.
+- DOD structure: a Python assertion on numbered table rows and line count gives
+  `DOD structure: 117 unique rows, 131 lines: ok`. This checks the document part
+  of D7.7 only. The full gate has not run in this recheck.
+- `cargo-public-api` is absent from PATH. `cargo-llvm-cov` is installed but
+  coverage execution is reserved for merge tests. Earlier SKIPPED tool claims
+  are not treated as passing results.
 
-- cgo: `TestRareStatusDecode` in `go/cgo/rare_status_test.go` reads the `RM_PARAXIAL_*` defines of
-  `capi/include/ricemath_paraxial.h` and decodes each rare code at positions 0, 1, 2 and 7. D5.8 is yes.
-- XLL: `capi/tests/xll_status.c` includes `excel-xll/src/xll.c` and checks its status decoder; `tools/gate.sh`
-  builds it with MinGW and runs it under wine. The rare statuses give #VALUE!. The XLL document names only
-  the #NUM! and #VALUE! causes for domain and argument errors, not the rare statuses; that text is outside
-  this tests-only row. D5.11 stays a remaining gap for the wasm items.
+The focused XLL decoder also passed: exit 0, `xll status decoder: OK`.
+It checks INVALID_INPUT/NO_VALUE as `#NUM!` and all three rare statuses as
+`#VALUE!`, each at positions 0, 1, 2 and 7, plus a successful numeric result.
+This independently confirms the repaired sentence in `docs/excel-xll.md:67`.
+Commands (Wine used a caller-supplied writable runtime, with debug output disabled):
 
-## Recheck 3 after the R3 fix rows
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release   -p ricemath-paraxial-capi --target x86_64-pc-windows-gnu
+nice -n 10 cargo rustc --offline --locked -j 2 --release   --target x86_64-pc-windows-gnu -p ricemath-paraxial-capi   --lib --crate-type staticlib -- --print native-static-libs
+nice -n 10 x86_64-w64-mingw32-gcc -std=c11 -O2   -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow   -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2   -Wundef -Wnull-dereference -Wdouble-promotion -Wvla   -Icapi/include -Iexcel-xll/src -static-libgcc capi/tests/xll_status.c   target/x86_64-pc-windows-gnu/release/libricemath_paraxial_capi.a   -lkernel32 -lntdll -luserenv -lws2_32 -ldbghelp -lsynchronization   -o target/sverif-recheck/xll_status.exe
+nice -n 10 wine target/sverif-recheck/xll_status.exe
+```
 
-Both R3 fix rows merged. `tests/sverif.rs` has no `#[ignore]`, so no test was turned on;
-`cargo test --offline --test sverif` gives 38 passed, 0 failed, 0 ignored.
-
-- F2, binding part: D5.3, D5.4, D5.6 and D5.8 are closed (yes, evidence in the table). D5.11: the wasm part is
-  closed. A wasm call has no pointer argument and a Rust panic aborts the wasm module, so NULL_POINTER and
-  PANIC cannot come back from a wasm call. `docs/wasm.md` lists the frozen status codes, and
-  `wasm/tests/replay.mjs` decodes their names. This is not a missing replay. One item stays open:
-  `docs/excel-xll.md` (lines 68-69) names only the domain and argument causes of `#NUM!` and `#VALUE!`,
-  not NULL_POINTER, PANIC and UNKNOWN_ERROR, which `capi/tests/xll_status.c` maps to `#VALUE!`.
-  F2 stays open, grade B (a documentation item).
-- F4 (new, grade B, open): D1.23 crosswalk. The nine extension specs cover each item of the PLAN.md
-  "Later, not in 0.1" list that is now present: real ray tracing (`real_ray`), Hermite-Gauss and
-  Laguerre-Gauss phases and M^2 beams (`m2_beam`), system Seidel sums and stop shift (`system_seidel`),
-  thin-lens Seidel forms (`thin_lens_seidel`), chromatic aberration (`chromatic`) and round-trip analysis
-  (`round_trip`). `grin_power`, `system_image` and `mode_matching` are the other extensions. The remaining
-  exclusions keep their PLAN reasons: lens design, optimization and glass catalog; astigmatic and
-  elliptical beams; ring cavities; glass dispersion (other crate); unit types; Python package; calculator
-  pages. Outdated text: PLAN.md adjustment 2 (lines 53-54) and the "Later, not in 0.1" list (lines 61-63)
-  still call these extensions later, but PLAN.md line 28 states 49 functions. No scoped function is missing.
-- D7.7: this row ran the gate with the run-local temporary and cache folders (exit 0, last line GATE GREEN). `docs/sverif/dod.md` has 117 rows D1-D7 with unique ids, under 400 lines (131). D7.7 is yes.
-- D2.19: tried again in part. `tests/sverif.rs` (`fresh` replay) always checks route O, also when the X
-  value is omitted (`-`). The coarse threshold of the X omissions in `tools/oracle/` was not audited,
-  so D2.19 stays SKIPPED.
-- D1.22 and D2.18 stay SKIPPED: PROVENANCE.md records that rayoptics was not read, and no authorized
-  upstream source is available. D7.3 and D7.4 stay SKIPPED: the full audit of the tolerances and labels of
-  the other test files was not done in this row. These two are follow-up work.
-
-No code was found wrong.
-
-## Tools that were missing or not run
-
-- `cargo public-api` and `cargo llvm-cov` (as a subcommand): SKIPPED, not run in this row.
-- mpmath: the generator and fixtures name 1.4.1. If `python3 -I -c 'import mpmath'` fails, use the
-  `sverif` virtual environment interpreter with `-I`. Recheck 2 regenerated the table with that interpreter.
-- The final XLL harness of the gate could not start in the earlier row (read-only runtime folder of
-  Wine). Recheck 2 did not repeat that check; recheck 3 ran the gate, and D7.7 is yes.
+The first manual link used the gate's fallback native libraries and failed on
+Windows synchronization symbols; its subsequent Wine invocation had no executable.
+The successful retry used the actual native-static-libs reported by cargo rustc.
+No link flags, checks or implementation files were changed in the repository.
 
 ## Table of statements
+
+Unless a command is explicitly listed above or in the final recheck evidence,
+unchanged yes rows retain earlier evidence; they do not claim a new full audit of
+APIs added since the 16-spec DOD. SKIPPED means the required evidence is unavailable,
+not a passing comparison. No Rust test is ignored.
 
 | id | result | evidence |
 |---|---|---|
@@ -114,12 +121,12 @@ No code was found wrong.
 | D1.19 | yes | `RayMatrix`, `Ray`, `Waist`, `Complex` built in `tests/sverif.rs` helpers |
 | D1.20 | yes | `Error::InvalidInput {name,..}` and `Error::NoValue` matched in `fresh` |
 | D1.21 | yes | stub grep finds nothing; every spec function name is a `pub fn` |
-| D1.22 | SKIPPED | upstream coverage accounting not read |
+| D1.22 | SKIPPED | rechecked PROVENANCE.md: rayoptics explicitly not read; no authorized upstream API copy supplied (F1 limit) |
 | D1.23 | yes | recheck 3 crosswalk: every present extension is identified, exclusions keep PLAN reasons; outdated PLAN.md "Later" text is F4 |
 | D2.1-D2.7 | yes | fresh points, f64 and f32 |
 | D2.8-D2.16 | yes | `extension_points_cover_each_function_and_are_fresh` passes |
 | D2.17 | yes | `d2_17_unequal_indices_independent_trace`: independent slope and complex division, determinant, positive-z and mirror sign, both types |
-| D2.18 | SKIPPED | no upstream source path given |
+| D2.18 | SKIPPED in part | base numpy route rechecked by audit_x.py; upstream/book comparisons unavailable, and GRIN SciPy source lacks provenance (F1/F6 limits) |
 | D2.19 | yes | `tools/sverif/audit_x.py` recomputes 2,903 base X decisions and probes threshold/error branches; fresh replay now enforces the coarse threshold and tests O with X absent; see repair-audit.md |
 | D3.1-D3.7 | yes | fresh points near the ends of the fixture inputs |
 | D3.8-D3.16 | yes | extension fresh points, same test as D2.8-D2.16 |
@@ -144,7 +151,7 @@ No code was found wrong.
 | D5.8 | yes | `go/cgo/rare_status_test.go` `TestRareStatusDecode`: NULL_POINTER, PANIC and UNKNOWN_ERROR, unpositioned and positioned, decode to the kind and name of the C header defines and to a non-core error |
 | D5.9 | yes | Python replays all available base functions; deferred exports are explicitly asserted |
 | D5.10 | yes | Python fixture errors plus `test_rare_status_codes_decode` preserve exception type, status, kind, position and detail |
-| D5.11 | yes | recheck 4: `docs/excel-xll.md` now names `#VALUE!` as the cell error of NULL_POINTER, PANIC and UNKNOWN_ERROR (checked by `capi/tests/xll_status.c`). Earlier: recheck 3: wasm part closed (no pointer argument; a panic aborts the module). Open: `docs/excel-xll.md` does not name the cell error of the rare statuses. Earlier evidence: | scoped binding replays pass; named wasm member parity and wasm BAD_CALL now replay (D5.3, D5.4); Perl/MATLAB decode all three rare statuses; `capi/tests/xll_status.c` (gate, under wine) maps INVALID_INPUT/NO_VALUE to #NUM! and NULL_POINTER, PANIC, UNKNOWN_ERROR to #VALUE!. Open: wasm NULL_POINTER and PANIC are checked as decoded names only (D5.4), and `docs/excel-xll.md` does not name the cell error of the rare statuses |
+| D5.11 | yes | XLL rare-status documentation at docs/excel-xll.md:67 matches the focused decoder: xll status decoder: OK (exit 0); earlier binding replay audit and pending surfaces remain scoped as above |
 | D5.12 | yes | audit explicitly records absent surfaces and extension functions as pending |
 | D6.1 | yes | matrix_power and abbe_number docs have a Units section |
 | D6.2 | yes | grin_medium and matrix_power examples are compiled doctests |
@@ -152,46 +159,14 @@ No code was found wrong.
 | D6.4 | yes | read of src/lib.rs, src/types.rs, README (units, conventions) |
 | D6.5 | yes | read of waist, cardinal, thin lens and cavity docs (sign conventions) |
 | D6.6 | yes | PROVENANCE.md and spec citations disclose unread sources |
-| D6.7 | yes | src/lib.rs and PLAN.md state 49 functions |
+| D6.7 | yes | DOD extension crosswalk reconciles the original 16-spec surface; PLAN later wording remains F4. Current check_specs counts 18 specs / 57 implemented functions; src/lib.rs no longer claims 25 or 49 functions |
 | D7.1 | yes | `tools/check_fixtures.py` passes for the manifest entries |
-| D7.2 | no | correction: gen_grin_power.py imports scipy.linalg.expm, disclosed by spec/header but missing from the provenance register; see repair-audit.md for the offline source limit |
-| D7.3 | no | replay bounds audited against specs/headers; F5 records missing pre-measurement property-bound derivations in repair-audit.md |
+| D7.2 | no | rechecked gen_grin_power.py:14 imports scipy.linalg.expm and PROVENANCE.md has no SciPy entry; generator not executed; F6 source/provenance limit |
+| D7.3 | no | rechecked historical property constants in beam/grin_power/thin_lens_seidel/sverif tests; no pre-measurement derivations supplied; F5 remains an explicit proof limit |
 | D7.4 | yes | spec-named O/X/P tests and labels reviewed in repair-audit.md; no ignored Rust tests; packaged-source skips name their absent tool/file |
 | D7.5 | yes | `fresh_points_are_not_fixture_rows` passes; header names script, date, mpmath |
-| D7.6 | yes | Cargo.toml holds only libm; src/lib.rs forbids unsafe; gate builds no_std targets |
-| D7.7 | yes | recheck 3 ran the gate with run-local temporary and cache folders: exit 0, last line GATE GREEN; dod.md has 117 unique rows, 131 lines |
+| D7.6 | yes | Cargo.toml declares libm plus owner-approved num_core (AGENTS.md exception); core forbids unsafe by default; focused no-default-features SVERIF run listed below |
+| D7.7 | SKIPPED in part | structure check passes: 117 unique D1-D7 rows, 131 lines; current full gate reserved for merge tests, no current GATE GREEN claim (F7) |
 
-SVERIF: B 2026-12-06 77c512059e1ac5f59c56c02b8459c57d6f58f4be (recheck 2)
 
-SVERIF: B 2026-12-07 4f1139b803b23535a4dd6eb3a641df2c4b11d9be
-
-## Open-finding repair evidence
-
-This section supersedes the older audit status, without assigning a new grade.
-`docs/sverif/repair-audit.md` records the X decisions, per-module tolerance and
-label review, and precise limits of the available evidence. F2's XLL document
-item remains repaired. F4's PLAN wording remains protected and unchanged.
-D1.22 and upstream D2.18 remain unavailable with reasons.
-
-D2.19 is repaired: the new coarse-X regression failed before the fresh replay
-check, then passed after it. Missing X still cannot skip O or mask NoValue.
-`cargo test --offline --locked -j 2 --test sverif` passed all 40 tests, zero
-ignored. `python3 -I tools/sverif/audit_x.py` reports 2,357 kept X values, 62
-dropped and 484 unavailable; threshold branches are checked too. No generated
-reference values or library numerical results changed.
-
-D7.4's review is complete for the 16 DOD specs and their tests. F5 names the
-remaining D7.3 proof limitation: property bounds lack pre-measurement derivations;
-passing these properties is not proof of that historical requirement. D7.2's
-incorrect dependency statement is corrected, with the unavailable SciPy
-provenance evidence recorded explicitly. No upstream comparison is claimed.
-
-The focused-test wrapper was tried but supplied pytest's `--collect-only` to
-cargo, which failed before collection. Direct focused cargo commands are used
-for this repair. The full gate is reserved for merge tests by the session rules;
-no current-head GATE GREEN claim is made here.
-
-Final focused verification: the 16 spec-module test targets, `replay_guard` and
-`sverif` all passed. The additional no-default-features `sverif` run passed
-40 tests with zero ignored. Focused Clippy, Python audit lint, fixture manifest,
-spec consistency and lint-baseline checks passed.
+SVERIF: B 2026-12-31 721715f45dd70fe017476e6fc35b799dcee54db4
