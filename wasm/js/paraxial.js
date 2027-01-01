@@ -1,3 +1,4 @@
+// @generated number-form regions by tools/gen_wasm_number_forms.py; wrapper maintained here.
 // JavaScript wrapper of the ricemath-paraxial WebAssembly module (Node 22 and browsers).
 // The wrapper computes nothing: every number comes from the module.
 
@@ -13,6 +14,8 @@
  *   rm_paraxial_wasm_status_name: (status: number) => number,
  *   rm_paraxial_wasm_args: (length: number) => number,
  *   rm_paraxial_wasm_call: (number: number) => number,
+ *   rm_paraxial_wasm_ratios: (length: number) => number,
+ *   rm_paraxial_wasm_call_ratio: (number: number) => number,
  *   rm_paraxial_wasm_call_f32: (number: number) => number,
  *   rm_paraxial_wasm_call_u: (number: number) => number,
  *   rm_paraxial_wasm_call_u_f32: (number: number) => number,
@@ -74,6 +77,390 @@ const SUMS = 'spherical,coma,astigmatism,petzval,distortion';
 
 // The one table: member, function name, argument names, result shape (S scalar, P pair).
 /** @type {Array<[string, string, string, ShapeKind]>} */
+// BEGIN GENERATED NUMBER FORMS
+/** @type {Array<[string, string, boolean, string, string]>} */
+const NUMBER_FORMS = [
+  [
+    "transformQ",
+    "transform_q",
+    true,
+    "-",
+    "ssssss"
+  ],
+  [
+    "waistAfterSystem",
+    "waist_after_system",
+    true,
+    "rounded",
+    "ssssssrrr"
+  ],
+  [
+    "modeOverlap",
+    "mode_overlap",
+    true,
+    "-",
+    "ssss"
+  ],
+  [
+    "modeMatchingDistances",
+    "mode_matching_distances",
+    true,
+    "rounded",
+    "rrrrr"
+  ],
+  [
+    "cardinalPoints",
+    "cardinal_points",
+    true,
+    "rounded",
+    "ssssrr"
+  ],
+  [
+    "systemImage",
+    "system_image",
+    true,
+    "rounded",
+    "ssssr"
+  ],
+  [
+    "matrixFromCardinal",
+    "matrix_from_cardinal",
+    true,
+    "rounded",
+    "rrrrr"
+  ],
+  [
+    "gParameter",
+    "g_parameter",
+    true,
+    "exact",
+    "rr"
+  ],
+  [
+    "cavityWaist",
+    "cavity_waist",
+    true,
+    "rounded",
+    "rrrr"
+  ],
+  [
+    "mirrorSpotRadii",
+    "mirror_spot_radii",
+    true,
+    "rounded",
+    "rrrr"
+  ],
+  [
+    "gouyPhaseOnePass",
+    "gouy_phase_one_pass",
+    true,
+    "rounded",
+    "rrr"
+  ],
+  [
+    "roundTripStability",
+    "round_trip_stability",
+    true,
+    "-",
+    "ssss"
+  ],
+  [
+    "roundTripQ",
+    "round_trip_q",
+    true,
+    "-",
+    "ssss"
+  ],
+  [
+    "roundTripGouy",
+    "round_trip_gouy",
+    true,
+    "-",
+    "ssss"
+  ],
+  [
+    "rayleighRange",
+    "rayleigh_range",
+    true,
+    "rounded",
+    "rrr"
+  ],
+  [
+    "beamRadius",
+    "beam_radius",
+    true,
+    "rounded",
+    "rrr"
+  ],
+  [
+    "wavefrontCurvature",
+    "wavefront_curvature",
+    true,
+    "exact",
+    "rr"
+  ],
+  [
+    "gouyPhase",
+    "gouy_phase",
+    true,
+    "rounded",
+    "rr"
+  ],
+  [
+    "divergenceHalfAngle",
+    "divergence_half_angle",
+    true,
+    "rounded",
+    "rrr"
+  ],
+  [
+    "waistFromBeam",
+    "waist_from_beam",
+    true,
+    "rounded",
+    "rrrr"
+  ],
+  [
+    "rayleighRangeM2",
+    "rayleigh_range_m2",
+    true,
+    "rounded",
+    "rrrr"
+  ],
+  [
+    "divergenceHalfAngleM2",
+    "divergence_half_angle_m2",
+    true,
+    "rounded",
+    "rrrr"
+  ],
+  [
+    "gouyPhaseHermiteGauss",
+    "gouy_phase_hermite_gauss",
+    true,
+    "rounded",
+    "rrww"
+  ],
+  [
+    "gouyPhaseLaguerreGauss",
+    "gouy_phase_laguerre_gauss",
+    true,
+    "rounded",
+    "rrww"
+  ],
+  [
+    "thickLensMatrix",
+    "thick_lens_matrix",
+    true,
+    "rounded",
+    "rrrrr"
+  ],
+  [
+    "thickLensFocalLength",
+    "thick_lens_focal_length",
+    true,
+    "exact",
+    "rrrrr"
+  ],
+  [
+    "thinLensImage",
+    "thin_lens_image",
+    true,
+    "rounded",
+    "rr"
+  ],
+  [
+    "abbeNumber",
+    "abbe_number",
+    true,
+    "exact",
+    "rrr"
+  ],
+  [
+    "partialDispersion",
+    "partial_dispersion",
+    true,
+    "exact",
+    "rrrr"
+  ],
+  [
+    "axialColour",
+    "axial_colour",
+    true,
+    "exact",
+    "rr"
+  ],
+  [
+    "achromatPowers",
+    "achromat_powers",
+    true,
+    "rounded",
+    "rrr"
+  ],
+  [
+    "secondarySpectrum",
+    "secondary_spectrum",
+    true,
+    "exact",
+    "rrrrr"
+  ],
+  [
+    "propagation",
+    "propagation",
+    true,
+    "rounded",
+    "r"
+  ],
+  [
+    "thinLens",
+    "thin_lens",
+    true,
+    "rounded",
+    "r"
+  ],
+  [
+    "curvedMirror",
+    "curved_mirror",
+    true,
+    "rounded",
+    "r"
+  ],
+  [
+    "curvedInterface",
+    "curved_interface",
+    true,
+    "rounded",
+    "rrr"
+  ],
+  [
+    "compose",
+    "compose",
+    true,
+    "-",
+    "ssssssss"
+  ],
+  [
+    "grinMedium",
+    "grin_medium",
+    true,
+    "rounded",
+    "rr"
+  ],
+  [
+    "matrixPower",
+    "matrix_power",
+    true,
+    "-",
+    "ssssw"
+  ],
+  [
+    "systemMatrix",
+    "system_matrix",
+    true,
+    "-",
+    "s"
+  ],
+  [
+    "traceRay",
+    "trace_ray",
+    true,
+    "-",
+    "ssssss"
+  ],
+  [
+    "realRefract",
+    "real_refract",
+    true,
+    "rounded",
+    "rrrss"
+  ],
+  [
+    "realTransfer",
+    "real_transfer",
+    true,
+    "rounded",
+    "rss"
+  ],
+  [
+    "determinant",
+    "determinant",
+    true,
+    "-",
+    "ssss"
+  ],
+  [
+    "hermiteGaussAmplitude",
+    "hermite_gauss_amplitude",
+    true,
+    "rounded",
+    "wwrrrrrr"
+  ],
+  [
+    "hermiteGaussIntensity",
+    "hermite_gauss_intensity",
+    true,
+    "rounded",
+    "wwrrrrrr"
+  ],
+  [
+    "laguerreGaussAmplitude",
+    "laguerre_gauss_amplitude",
+    true,
+    "rounded",
+    "wwrrrrrr"
+  ],
+  [
+    "laguerreGaussIntensity",
+    "laguerre_gauss_intensity",
+    true,
+    "rounded",
+    "wwrrrrrr"
+  ],
+  [
+    "ellipticalGaussAmplitude",
+    "elliptical_gauss_amplitude",
+    true,
+    "-",
+    "rrrrrrrrr"
+  ],
+  [
+    "surfaceSeidel",
+    "surface_seidel",
+    true,
+    "rounded",
+    "rrrssss"
+  ],
+  [
+    "systemSeidel",
+    "system_seidel",
+    true,
+    "-",
+    "sssssss"
+  ],
+  [
+    "stopShiftSeidel",
+    "stop_shift_seidel",
+    true,
+    "rounded",
+    "sssssr"
+  ],
+  [
+    "thinLensSeidel",
+    "thin_lens_seidel",
+    true,
+    "rounded",
+    "rrrrrr"
+  ],
+  [
+    "bestFormShape",
+    "best_form_shape",
+    true,
+    "exact",
+    "rr"
+  ]
+];
+// END GENERATED NUMBER FORMS
+
 const TABLE = [
   ['propagation', 'propagation', 'distance', 'M'],
   ['thinLens', 'thin_lens', 'focal_length', 'M'],
@@ -364,6 +751,58 @@ function makeApi(exports, numbers, callName, measuredName) {
     });
   }
 
+  /** @param {string} name @param {readonly unknown[]} args */
+  function callSingle(name, args) {
+    const values = flatten(args).map(Math.fround);
+    if (name === 'system_seidel') values.unshift(/** @type {unknown[]} */ (args[0]).length);
+    const id = numbers.get(name);
+    const at = exports.rm_paraxial_wasm_args(values.length);
+    new Float64Array(memory.buffer, at, values.length).set(values);
+    const status = exports.rm_paraxial_wasm_call_f32(id);
+    if (status !== 0) throw errorOf(status);
+    return Array.from(new Float64Array(memory.buffer, exports.rm_paraxial_wasm_result_ptr(), exports.rm_paraxial_wasm_result_len()), Math.fround);
+  }
+
+  /** @param {string} name @param {string} kind @param {string} layout @param {readonly unknown[]} args */
+  function callRatio(name, kind, layout, args) {
+    /** @type {unknown[]} */ const values = [];
+    /** @param {unknown} value */
+    const visit = (value) => {
+      if (typeof value === 'bigint' || typeof value === 'number' || (value !== null && typeof value === 'object' && 'num' in value)) values.push(value);
+      else if (value !== null && typeof value === 'object') Object.values(value).forEach(visit);
+      else throw fail(STATUS.INVALID_INPUT, '', 'expected bigint or ratio');
+    };
+    args.forEach(visit);
+    if (values.length !== layout.length) throw fail(STATUS.BAD_CALL, '', 'wrong argument count');
+    const nominal = new Float64Array(values.length);
+    const ratios = new BigInt64Array(values.length * 2);
+    for (let i = 0; i < values.length; i += 1) {
+      const value = values[i];
+      if (layout[i] !== 'r') {
+        if (typeof value !== 'number' || !Number.isFinite(value)) throw fail(STATUS.INVALID_INPUT, '', 'structure fields and order arguments must be finite numbers');
+        nominal[i] = value;
+        continue;
+      }
+      const pair = typeof value === 'bigint' ? { num: value, den: 1n } : /** @type {{num: bigint, den: bigint}} */ (value);
+      if (!pair || typeof pair.num !== 'bigint' || typeof pair.den !== 'bigint' || pair.den === 0n || [pair.num, pair.den].some((n) => n < -(1n << 63n) || n >= (1n << 63n))) throw fail(STATUS.INVALID_INPUT, '', 'ratio parts must be signed 64-bit integers and denominator nonzero');
+      if (kind !== 'exact' && pair.num % pair.den === 0n && BigInt(Number(pair.num / pair.den)) !== pair.num / pair.den) throw fail(STATUS.INVALID_INPUT, '', 'integer cannot be represented exactly as f64');
+      ratios.set([pair.num, pair.den], 2 * i);
+    }
+    const at = exports.rm_paraxial_wasm_args(values.length);
+    const rt = exports.rm_paraxial_wasm_ratios(ratios.length);
+    new Float64Array(memory.buffer, at, values.length).set(nominal);
+    new BigInt64Array(memory.buffer, rt, ratios.length).set(ratios);
+    const status = exports.rm_paraxial_wasm_call_ratio(numbers.get(name));
+    if (status !== 0) throw errorOf(status);
+    if (kind === 'exact') {
+      const text = new TextDecoder().decode(new Uint8Array(memory.buffer, exports.rm_paraxial_wasm_notes_ptr(), exports.rm_paraxial_wasm_notes_len()));
+      const [num, den] = text.split(';').map(BigInt);
+      return Object.freeze({ num, den });
+    }
+    const data = Array.from(new Float64Array(memory.buffer, exports.rm_paraxial_wasm_result_ptr(), exports.rm_paraxial_wasm_result_len()));
+    return shape(TABLE.find((row) => row[1] === name)[3], data);
+  }
+
   /** @type {{call: typeof call, callMeasured: typeof callMeasured, [member: string]: unknown}} */
   const api = /** @type {{call: typeof call, callMeasured: typeof callMeasured, [member: string]: unknown}} */ ({ call });
   // Not enumerable: the members that tools list with Object.keys stay the plain ones.
@@ -387,6 +826,14 @@ function makeApi(exports, numbers, callName, measuredName) {
       if (name === 'system_seidel') list = [/** @type {readonly unknown[]} */ (list[0]).length, ...list];
       return shape(kind, call(name, list));
     };
+  }
+  for (const [member, name, single, ratioKind, layout] of NUMBER_FORMS) {
+    const key = String(member);
+    if (single) api[`${key}F32`] = (...args) => shape(TABLE.find((row) => row[1] === name)[3], callSingle(String(name), args));
+    if (ratioKind !== '-') {
+      api[`${key}Ratio`] = (...args) => callRatio(String(name), String(ratioKind), String(layout), args);
+      api[`${key}I64`] = api[`${key}Ratio`];
+    }
   }
   return Object.freeze(api);
 }
