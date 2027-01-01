@@ -98,8 +98,9 @@ def example_args(name: str) -> list:
     for (_, kind), value in zip(FORMS[name][0], values, strict=True):
         if kind == "f":
             assert isinstance(value, (int, float, Fraction))
-            value = float(value)
-        arguments.append(value)
+            arguments.append(float(value))
+        else:
+            arguments.append(value)
     return arguments
 
 

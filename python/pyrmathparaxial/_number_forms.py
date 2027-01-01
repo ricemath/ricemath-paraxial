@@ -153,7 +153,7 @@ def factory(name: str, public: dict, *, single: bool = False) -> Callable:
         return original(*bound.args, **bound.kwargs)
 
     annotations = {n: argument_type(n, k, public) for n, k in inputs if k != "size"}
-    call.__annotations__.clear()
+    call.__annotations__ = {}
     call.__annotations__.update(annotations)
     return call
 
