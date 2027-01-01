@@ -1811,3 +1811,39 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - `elliptical_gauss_amplitude`: ratio and integer forms have no scalar exact-number input representation in the present binding.
 - `system_seidel`: no plain binding in the present Python package.
 <!-- /number-form-exclusions -->
+
+## Number types
+
+The same name selects a form from the types of its real arguments.
+Python floats keep the usual binary64 result. Integers and `fractions.Fraction`
+select the ratio form when all real arguments are exact. An exact result is a
+`Fraction`; a rounded result has the usual result type. With a float beside an
+integer or fraction, the call uses binary64 and checks every integer for exact
+conversion. An integer such as `2**53 + 1` raises `ValueError` when conversion
+would lose information. Ratios must fit signed 64-bit numerator and denominator.
+A zero denominator raises `ZeroDivisionError` when constructing the fraction.
+Booleans are refused.
+
+```python
+from fractions import Fraction
+import pyrmathparaxial as rp
+
+print(rp.g_parameter(1.0, 0.5))             # 0.5
+print(rp.g_parameter(1, 2))                 # -1 (a Fraction)
+print(rp.g_parameter(Fraction(1), Fraction(1, 2)))  # 1/2
+```
+
+If numpy is already imported, all `numpy.float32` real arguments select f32.
+The package never imports numpy. The existing `_f32` names remain available
+without numpy. They reject values above the f32 range.
+
+```python
+print(rp.g_parameter_f32(1.0, 0.5))  # 0.5
+# With numpy already imported as np:
+# print(rp.g_parameter(np.float32(1), np.float32(0.5)))  # 0.5
+```
+
+Structures and matrix sequences keep their existing floating point fields;
+the library does not create exact-number arrays. A function with scalar real
+arguments beside a structure can use ratios for those scalar arguments only.
+The generated list above states which functions have no ratio or integer form.
