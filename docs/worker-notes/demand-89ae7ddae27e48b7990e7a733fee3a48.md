@@ -2,3 +2,4 @@ Implement the exact-number scanner and its in-memory self-test before adding the
 Read the repository rules and inspect existing Python lint conventions.
 Select only passing hand-written Rust sources; leave library arithmetic unchanged.
 Run the focused self-test, scope check, lint, and gate-step checks; the factory runs the full gate.
+- 2027-01-01T05:30:21Z launcher: no commit for 64 s; 127 s elapsed. Files changed so far: docs/worker-notes/demand-89ae7ddae27e48b7990e7a733fee3a48.md, tools/check_exact_numbers.py.
