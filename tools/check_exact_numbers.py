@@ -87,11 +87,15 @@ def is_exact(literal: str) -> bool:
     return denominator & (denominator - 1) == 0
 
 
-def decimal_literals(code: str) -> list[str]:
+def decimal_literals(code: str) -> dict[int, list[str]]:
     """Return decimal tokens, excluding integers, tuple indices, ranges and methods."""
-    literals: list[str] = []
+    literals: dict[int, list[str]] = {}
     previous = ""
+    line = 1
+    position = 0
     for match in NUMBER.finditer(code):
+        line += code[position : match.start()].count("\n")
+        position = match.end()
         token = match.group()
         if (
             match.lastgroup == "number"
@@ -99,7 +103,7 @@ def decimal_literals(code: str) -> list[str]:
             and not re.search(r"[iu](?:8|16|32|64|128|size)$", token)
             and ("." in token or "e" in token.lower() or token.endswith(("f32", "f64")))
         ):
-            literals.append(token)
+            literals.setdefault(line, []).append(token)
         previous = token
     return literals
 
@@ -124,19 +128,21 @@ def line_marks(comment: str, active: set[str], where: str) -> tuple[bool, list[s
 def check_text(text: str, filename: str) -> list[str]:
     """Return diagnostics for unmarked inexact decimal literals before unit tests."""
     code, comments = mask_noncode(text)
+    literals = decimal_literals(code)
     active: set[str] = set()
     errors: list[str] = []
     for line, content in enumerate(code.splitlines(), 1):
         if content.strip() == "#[cfg(test)]":
             break
         where = f"{filename}:{line}"
+        previous_regions = active.copy()
         marked, mark_errors = line_marks(comments.get(line, ""), active, where)
         errors.extend(mark_errors)
-        if marked or active:
+        if marked or previous_regions & active:
             continue
         errors.extend(
             f"{where}: literal {literal} is not exact; use a fraction or mark"
-            for literal in decimal_literals(content)
+            for literal in literals.get(line, [])
             if not is_exact(literal)
         )
     return errors
@@ -154,6 +160,7 @@ def passing_cases() -> tuple[str, ...]:
         "7; 0xFF; 0b1; 0o7; 1_000",
         "3usize; 3isize; 3_u128; 3_i64; 0xff_u8; 0o7usize; 0b1isize",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
+        "pair.\n0.1",
         '"0.1"; // 0.1',
         "/* 0.1 /* 0.1 */ 0.1 */",
         'r#"0.3"#',
@@ -199,6 +206,9 @@ def failing_cases() -> tuple[str, ...]:
         "pair.0 + 0.1",
         "0.0..0.1",
         "0.0..=0.1",
+        "0.0..\n0.1",
+        "0.1; // cited-begin: source",
+        "// cited-begin: source\n0.1; // cited-end",
     )
 
 
