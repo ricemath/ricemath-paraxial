@@ -145,7 +145,13 @@ def propagation(distance: float) -> RayMatrix: ...  # pyright: ignore[reportOver
 @overload
 def propagation(distance: Scalar) -> MeasuredRayMatrix: ...
 
-propagation_f32 = propagation
+# number-form-f32 propagation
+@overload
+def propagation_f32(distance: Number) -> RayMatrix: ...
+@overload
+def propagation_f32(distance: Scalar) -> MeasuredRayMatrix: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -159,7 +165,13 @@ def thin_lens(focal_length: float) -> RayMatrix: ...  # pyright: ignore[reportOv
 @overload
 def thin_lens(focal_length: Scalar) -> MeasuredRayMatrix: ...
 
-thin_lens_f32 = thin_lens
+# number-form-f32 thin_lens
+@overload
+def thin_lens_f32(focal_length: Number) -> RayMatrix: ...
+@overload
+def thin_lens_f32(focal_length: Scalar) -> MeasuredRayMatrix: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -173,7 +185,13 @@ def curved_mirror(curvature: float) -> RayMatrix: ...  # pyright: ignore[reportO
 @overload
 def curved_mirror(curvature: Scalar) -> MeasuredRayMatrix: ...
 
-curved_mirror_f32 = curved_mirror
+# number-form-f32 curved_mirror
+@overload
+def curved_mirror_f32(curvature: Number) -> RayMatrix: ...
+@overload
+def curved_mirror_f32(curvature: Scalar) -> MeasuredRayMatrix: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -191,7 +209,17 @@ def curved_interface(
     curvature: Scalar, index_before: Scalar, index_after: Scalar
 ) -> MeasuredRayMatrix: ...
 
-curved_interface_f32 = curved_interface
+# number-form-f32 curved_interface
+@overload
+def curved_interface_f32(
+    curvature: Number, index_before: Number, index_after: Number
+) -> RayMatrix: ...
+@overload
+def curved_interface_f32(
+    curvature: Scalar, index_before: Scalar, index_after: Scalar
+) -> MeasuredRayMatrix: ...
+
+# /number-form-f32
 
 @overload
 def compose(second: RayMatrix, first: RayMatrix) -> RayMatrix: ...  # pyright: ignore[reportOverlappingOverload]
@@ -200,21 +228,41 @@ def compose(
     second: RayMatrix | Sequence[Scalar], first: RayMatrix | Sequence[Scalar]
 ) -> MeasuredRayMatrix: ...
 
-compose_f32 = compose
+# number-form-f32 compose
+@overload
+def compose_f32(second: RayMatrix, first: RayMatrix) -> RayMatrix: ...
+@overload
+def compose_f32(
+    second: RayMatrix | Sequence[Scalar], first: RayMatrix | Sequence[Scalar]
+) -> MeasuredRayMatrix: ...
+
+# /number-form-f32
 
 @overload
 def trace_ray(m: RayMatrix, ray: Ray) -> Ray: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def trace_ray(m: RayMatrix | Sequence[Scalar], ray: Ray | Sequence[Scalar]) -> MeasuredRay: ...
 
-trace_ray_f32 = trace_ray
+# number-form-f32 trace_ray
+@overload
+def trace_ray_f32(m: RayMatrix, ray: Ray) -> Ray: ...
+@overload
+def trace_ray_f32(m: RayMatrix | Sequence[Scalar], ray: Ray | Sequence[Scalar]) -> MeasuredRay: ...
+
+# /number-form-f32
 
 @overload
 def determinant(m: RayMatrix) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def determinant(m: RayMatrix | Sequence[Scalar]) -> Measured: ...
 
-determinant_f32 = determinant
+# number-form-f32 determinant
+@overload
+def determinant_f32(m: RayMatrix) -> float: ...
+@overload
+def determinant_f32(m: RayMatrix | Sequence[Scalar]) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -230,7 +278,13 @@ def rayleigh_range(waist_radius: float, wavelength: float, index: float) -> floa
 @overload
 def rayleigh_range(waist_radius: Scalar, wavelength: Scalar, index: Scalar) -> Measured: ...
 
-rayleigh_range_f32 = rayleigh_range
+# number-form-f32 rayleigh_range
+@overload
+def rayleigh_range_f32(waist_radius: Number, wavelength: Number, index: Number) -> float: ...
+@overload
+def rayleigh_range_f32(waist_radius: Scalar, wavelength: Scalar, index: Scalar) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -246,7 +300,13 @@ def beam_radius(waist_radius: float, rayleigh_range: float, z: float) -> float: 
 @overload
 def beam_radius(waist_radius: Scalar, rayleigh_range: Scalar, z: Scalar) -> Measured: ...
 
-beam_radius_f32 = beam_radius
+# number-form-f32 beam_radius
+@overload
+def beam_radius_f32(waist_radius: Number, rayleigh_range: Number, z: Number) -> float: ...
+@overload
+def beam_radius_f32(waist_radius: Scalar, rayleigh_range: Scalar, z: Scalar) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -260,7 +320,13 @@ def wavefront_curvature(rayleigh_range: float, z: float) -> float: ...  # pyrigh
 @overload
 def wavefront_curvature(rayleigh_range: Scalar, z: Scalar) -> Measured: ...
 
-wavefront_curvature_f32 = wavefront_curvature
+# number-form-f32 wavefront_curvature
+@overload
+def wavefront_curvature_f32(rayleigh_range: Number, z: Number) -> float: ...
+@overload
+def wavefront_curvature_f32(rayleigh_range: Scalar, z: Scalar) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -274,7 +340,13 @@ def gouy_phase(rayleigh_range: float, z: float) -> float: ...  # pyright: ignore
 @overload
 def gouy_phase(rayleigh_range: Scalar, z: Scalar) -> Measured: ...
 
-gouy_phase_f32 = gouy_phase
+# number-form-f32 gouy_phase
+@overload
+def gouy_phase_f32(rayleigh_range: Number, z: Number) -> float: ...
+@overload
+def gouy_phase_f32(rayleigh_range: Scalar, z: Scalar) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -290,7 +362,15 @@ def divergence_half_angle(waist_radius: float, wavelength: float, index: float) 
 @overload
 def divergence_half_angle(waist_radius: Scalar, wavelength: Scalar, index: Scalar) -> Measured: ...
 
-divergence_half_angle_f32 = divergence_half_angle
+# number-form-f32 divergence_half_angle
+@overload
+def divergence_half_angle_f32(waist_radius: Number, wavelength: Number, index: Number) -> float: ...
+@overload
+def divergence_half_angle_f32(
+    waist_radius: Scalar, wavelength: Scalar, index: Scalar
+) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -321,7 +401,23 @@ def waist_from_beam(
     index: Scalar,
 ) -> MeasuredWaist: ...
 
-waist_from_beam_f32 = waist_from_beam
+# number-form-f32 waist_from_beam
+@overload
+def waist_from_beam_f32(
+    beam_radius: Number,
+    curvature: Number,
+    wavelength: Number,
+    index: Number,
+) -> Waist: ...
+@overload
+def waist_from_beam_f32(
+    beam_radius: Scalar,
+    curvature: Scalar,
+    wavelength: Scalar,
+    index: Scalar,
+) -> MeasuredWaist: ...
+
+# /number-form-f32
 
 @overload
 def transform_q(m: RayMatrix, q: Complex) -> Complex: ...  # pyright: ignore[reportOverlappingOverload]
@@ -330,7 +426,15 @@ def transform_q(
     m: RayMatrix | Sequence[Scalar], q: Complex | Sequence[Scalar]
 ) -> MeasuredComplex: ...
 
-transform_q_f32 = transform_q
+# number-form-f32 transform_q
+@overload
+def transform_q_f32(m: RayMatrix, q: Complex) -> Complex: ...
+@overload
+def transform_q_f32(
+    m: RayMatrix | Sequence[Scalar], q: Complex | Sequence[Scalar]
+) -> MeasuredComplex: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -364,7 +468,25 @@ def waist_after_system(
     index_out: Scalar,
 ) -> MeasuredWaist: ...
 
-waist_after_system_f32 = waist_after_system
+# number-form-f32 waist_after_system
+@overload
+def waist_after_system_f32(
+    m: RayMatrix,
+    waist: Waist,
+    wavelength: Number,
+    index_in: Number,
+    index_out: Number,
+) -> Waist: ...
+@overload
+def waist_after_system_f32(
+    m: RayMatrix | Sequence[Scalar],
+    waist: Waist | Sequence[Scalar],
+    wavelength: Scalar,
+    index_in: Scalar,
+    index_out: Scalar,
+) -> MeasuredWaist: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -378,7 +500,13 @@ def g_parameter(length: float, curvature: float) -> float: ...  # pyright: ignor
 @overload
 def g_parameter(length: Scalar, curvature: Scalar) -> Measured: ...
 
-g_parameter_f32 = g_parameter
+# number-form-f32 g_parameter
+@overload
+def g_parameter_f32(length: Number, curvature: Number) -> float: ...
+@overload
+def g_parameter_f32(length: Scalar, curvature: Scalar) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -409,7 +537,23 @@ def cavity_waist(
     wavelength: Scalar,
 ) -> MeasuredWaist: ...
 
-cavity_waist_f32 = cavity_waist
+# number-form-f32 cavity_waist
+@overload
+def cavity_waist_f32(
+    length: Number,
+    curvature_1: Number,
+    curvature_2: Number,
+    wavelength: Number,
+) -> Waist: ...
+@overload
+def cavity_waist_f32(
+    length: Scalar,
+    curvature_1: Scalar,
+    curvature_2: Scalar,
+    wavelength: Scalar,
+) -> MeasuredWaist: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -425,7 +569,15 @@ def gouy_phase_one_pass(length: float, curvature_1: float, curvature_2: float) -
 @overload
 def gouy_phase_one_pass(length: Scalar, curvature_1: Scalar, curvature_2: Scalar) -> Measured: ...
 
-gouy_phase_one_pass_f32 = gouy_phase_one_pass
+# number-form-f32 gouy_phase_one_pass
+@overload
+def gouy_phase_one_pass_f32(length: Number, curvature_1: Number, curvature_2: Number) -> float: ...
+@overload
+def gouy_phase_one_pass_f32(
+    length: Scalar, curvature_1: Scalar, curvature_2: Scalar
+) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -463,7 +615,25 @@ def thick_lens_matrix(
     medium_index: Scalar,
 ) -> MeasuredRayMatrix: ...
 
-thick_lens_matrix_f32 = thick_lens_matrix
+# number-form-f32 thick_lens_matrix
+@overload
+def thick_lens_matrix_f32(
+    curvature_1: Number,
+    curvature_2: Number,
+    thickness: Number,
+    lens_index: Number,
+    medium_index: Number,
+) -> RayMatrix: ...
+@overload
+def thick_lens_matrix_f32(
+    curvature_1: Scalar,
+    curvature_2: Scalar,
+    thickness: Scalar,
+    lens_index: Scalar,
+    medium_index: Scalar,
+) -> MeasuredRayMatrix: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -501,7 +671,25 @@ def thick_lens_focal_length(
     medium_index: Scalar,
 ) -> Measured: ...
 
-thick_lens_focal_length_f32 = thick_lens_focal_length
+# number-form-f32 thick_lens_focal_length
+@overload
+def thick_lens_focal_length_f32(
+    curvature_1: Number,
+    curvature_2: Number,
+    thickness: Number,
+    lens_index: Number,
+    medium_index: Number,
+) -> float: ...
+@overload
+def thick_lens_focal_length_f32(
+    curvature_1: Scalar,
+    curvature_2: Scalar,
+    thickness: Scalar,
+    lens_index: Scalar,
+    medium_index: Scalar,
+) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -515,7 +703,13 @@ def thin_lens_image(focal_length: float, object_distance: float) -> Image: ...  
 @overload
 def thin_lens_image(focal_length: Scalar, object_distance: Scalar) -> MeasuredImage: ...
 
-thin_lens_image_f32 = thin_lens_image
+# number-form-f32 thin_lens_image
+@overload
+def thin_lens_image_f32(focal_length: Number, object_distance: Number) -> Image: ...
+@overload
+def thin_lens_image_f32(focal_length: Scalar, object_distance: Scalar) -> MeasuredImage: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -533,7 +727,15 @@ def cardinal_points(
     m: RayMatrix | Sequence[Scalar], index_in: Scalar, index_out: Scalar
 ) -> MeasuredCardinalPoints: ...
 
-cardinal_points_f32 = cardinal_points
+# number-form-f32 cardinal_points
+@overload
+def cardinal_points_f32(m: RayMatrix, index_in: Number, index_out: Number) -> CardinalPoints: ...
+@overload
+def cardinal_points_f32(
+    m: RayMatrix | Sequence[Scalar], index_in: Scalar, index_out: Scalar
+) -> MeasuredCardinalPoints: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -567,7 +769,25 @@ def surface_seidel(
     chief: Ray | Sequence[Scalar],
 ) -> MeasuredSeidelSums: ...
 
-surface_seidel_f32 = surface_seidel
+# number-form-f32 surface_seidel
+@overload
+def surface_seidel_f32(
+    curvature: Number,
+    index_before: Number,
+    index_after: Number,
+    marginal: Ray,
+    chief: Ray,
+) -> SeidelSums: ...
+@overload
+def surface_seidel_f32(
+    curvature: Scalar,
+    index_before: Scalar,
+    index_after: Scalar,
+    marginal: Ray | Sequence[Scalar],
+    chief: Ray | Sequence[Scalar],
+) -> MeasuredSeidelSums: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -581,7 +801,13 @@ def grin_medium(length: float, gradient: float) -> RayMatrix: ...  # pyright: ig
 @overload
 def grin_medium(length: Scalar, gradient: Scalar) -> MeasuredRayMatrix: ...
 
-grin_medium_f32 = grin_medium
+# number-form-f32 grin_medium
+@overload
+def grin_medium_f32(length: Number, gradient: Number) -> RayMatrix: ...
+@overload
+def grin_medium_f32(length: Scalar, gradient: Scalar) -> MeasuredRayMatrix: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -599,7 +825,17 @@ def real_refract(
     curvature: Scalar, index_before: Scalar, index_after: Scalar, ray: Ray | Sequence[Scalar]
 ) -> MeasuredRay: ...
 
-real_refract_f32 = real_refract
+# number-form-f32 real_refract
+@overload
+def real_refract_f32(
+    curvature: Number, index_before: Number, index_after: Number, ray: Ray
+) -> Ray: ...
+@overload
+def real_refract_f32(
+    curvature: Scalar, index_before: Scalar, index_after: Scalar, ray: Ray | Sequence[Scalar]
+) -> MeasuredRay: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -613,7 +849,13 @@ def real_transfer(distance: float, ray: Ray) -> Ray: ...  # pyright: ignore[repo
 @overload
 def real_transfer(distance: Scalar, ray: Ray | Sequence[Scalar]) -> MeasuredRay: ...
 
-real_transfer_f32 = real_transfer
+# number-form-f32 real_transfer
+@overload
+def real_transfer_f32(distance: Number, ray: Ray) -> Ray: ...
+@overload
+def real_transfer_f32(distance: Scalar, ray: Ray | Sequence[Scalar]) -> MeasuredRay: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -629,7 +871,13 @@ def abbe_number(index_d: float, index_f: float, index_c: float) -> float: ...  #
 @overload
 def abbe_number(index_d: Scalar, index_f: Scalar, index_c: Scalar) -> Measured: ...
 
-abbe_number_f32 = abbe_number
+# number-form-f32 abbe_number
+@overload
+def abbe_number_f32(index_d: Number, index_f: Number, index_c: Number) -> float: ...
+@overload
+def abbe_number_f32(index_d: Scalar, index_f: Scalar, index_c: Scalar) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -660,7 +908,23 @@ def partial_dispersion(
     index_c: Scalar,
 ) -> Measured: ...
 
-partial_dispersion_f32 = partial_dispersion
+# number-form-f32 partial_dispersion
+@overload
+def partial_dispersion_f32(
+    index_short: Number,
+    index_long: Number,
+    index_f: Number,
+    index_c: Number,
+) -> float: ...
+@overload
+def partial_dispersion_f32(
+    index_short: Scalar,
+    index_long: Scalar,
+    index_f: Scalar,
+    index_c: Scalar,
+) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -674,7 +938,13 @@ def axial_colour(focal_length: float, abbe: float) -> float: ...  # pyright: ign
 @overload
 def axial_colour(focal_length: Scalar, abbe: Scalar) -> Measured: ...
 
-axial_colour_f32 = axial_colour
+# number-form-f32 axial_colour
+@overload
+def axial_colour_f32(focal_length: Number, abbe: Number) -> float: ...
+@overload
+def axial_colour_f32(focal_length: Scalar, abbe: Scalar) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -708,7 +978,25 @@ def secondary_spectrum(
     abbe_2: Scalar,
 ) -> Measured: ...
 
-secondary_spectrum_f32 = secondary_spectrum
+# number-form-f32 secondary_spectrum
+@overload
+def secondary_spectrum_f32(
+    focal_length: Number,
+    partial_1: Number,
+    abbe_1: Number,
+    partial_2: Number,
+    abbe_2: Number,
+) -> float: ...
+@overload
+def secondary_spectrum_f32(
+    focal_length: Scalar,
+    partial_1: Scalar,
+    abbe_1: Scalar,
+    partial_2: Scalar,
+    abbe_2: Scalar,
+) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -722,7 +1010,13 @@ def stop_shift_seidel(sums: SeidelSums, e: float) -> SeidelSums: ...  # pyright:
 @overload
 def stop_shift_seidel(sums: SeidelSums | Sequence[Scalar], e: Scalar) -> MeasuredSeidelSums: ...
 
-stop_shift_seidel_f32 = stop_shift_seidel
+# number-form-f32 stop_shift_seidel
+@overload
+def stop_shift_seidel_f32(sums: SeidelSums, e: Number) -> SeidelSums: ...
+@overload
+def stop_shift_seidel_f32(sums: SeidelSums | Sequence[Scalar], e: Scalar) -> MeasuredSeidelSums: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -764,7 +1058,27 @@ def thin_lens_seidel(
     lagrange: Scalar,
 ) -> MeasuredSeidelSums: ...
 
-thin_lens_seidel_f32 = thin_lens_seidel
+# number-form-f32 thin_lens_seidel
+@overload
+def thin_lens_seidel_f32(
+    power: Number,
+    lens_index: Number,
+    shape: Number,
+    position: Number,
+    height: Number,
+    lagrange: Number,
+) -> SeidelSums: ...
+@overload
+def thin_lens_seidel_f32(
+    power: Scalar,
+    lens_index: Scalar,
+    shape: Scalar,
+    position: Scalar,
+    height: Scalar,
+    lagrange: Scalar,
+) -> MeasuredSeidelSums: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -778,14 +1092,28 @@ def best_form_shape(lens_index: float, position: float) -> float: ...  # pyright
 @overload
 def best_form_shape(lens_index: Scalar, position: Scalar) -> Measured: ...
 
-best_form_shape_f32 = best_form_shape
+# number-form-f32 best_form_shape
+@overload
+def best_form_shape_f32(lens_index: Number, position: Number) -> float: ...
+@overload
+def best_form_shape_f32(lens_index: Scalar, position: Scalar) -> Measured: ...
+
+# /number-form-f32
 
 @overload
 def mode_overlap(q1: Complex, q2: Complex) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def mode_overlap(q1: Complex | Sequence[Scalar], q2: Complex | Sequence[Scalar]) -> Measured: ...
 
-mode_overlap_f32 = mode_overlap
+# number-form-f32 mode_overlap
+@overload
+def mode_overlap_f32(q1: Complex, q2: Complex) -> float: ...
+@overload
+def mode_overlap_f32(
+    q1: Complex | Sequence[Scalar], q2: Complex | Sequence[Scalar]
+) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -799,7 +1127,13 @@ def system_image(m: RayMatrix, object_distance: float) -> Image: ...  # pyright:
 @overload
 def system_image(m: RayMatrix | Sequence[Scalar], object_distance: Scalar) -> MeasuredImage: ...
 
-system_image_f32 = system_image
+# number-form-f32 system_image
+@overload
+def system_image_f32(m: RayMatrix, object_distance: Number) -> Image: ...
+@overload
+def system_image_f32(m: RayMatrix | Sequence[Scalar], object_distance: Scalar) -> MeasuredImage: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -837,28 +1171,64 @@ def matrix_from_cardinal(
     index_out: Scalar,
 ) -> MeasuredRayMatrix: ...
 
-matrix_from_cardinal_f32 = matrix_from_cardinal
+# number-form-f32 matrix_from_cardinal
+@overload
+def matrix_from_cardinal_f32(
+    power: Number,
+    front_principal_point: Number,
+    back_principal_point: Number,
+    index_in: Number,
+    index_out: Number,
+) -> RayMatrix: ...
+@overload
+def matrix_from_cardinal_f32(
+    power: Scalar,
+    front_principal_point: Scalar,
+    back_principal_point: Scalar,
+    index_in: Scalar,
+    index_out: Scalar,
+) -> MeasuredRayMatrix: ...
+
+# /number-form-f32
 
 @overload
 def round_trip_stability(m: RayMatrix) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def round_trip_stability(m: RayMatrix | Sequence[Scalar]) -> Measured: ...
 
-round_trip_stability_f32 = round_trip_stability
+# number-form-f32 round_trip_stability
+@overload
+def round_trip_stability_f32(m: RayMatrix) -> float: ...
+@overload
+def round_trip_stability_f32(m: RayMatrix | Sequence[Scalar]) -> Measured: ...
+
+# /number-form-f32
 
 @overload
 def round_trip_q(m: RayMatrix) -> Complex: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def round_trip_q(m: RayMatrix | Sequence[Scalar]) -> MeasuredComplex: ...
 
-round_trip_q_f32 = round_trip_q
+# number-form-f32 round_trip_q
+@overload
+def round_trip_q_f32(m: RayMatrix) -> Complex: ...
+@overload
+def round_trip_q_f32(m: RayMatrix | Sequence[Scalar]) -> MeasuredComplex: ...
+
+# /number-form-f32
 
 @overload
 def round_trip_gouy(m: RayMatrix) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def round_trip_gouy(m: RayMatrix | Sequence[Scalar]) -> Measured: ...
 
-round_trip_gouy_f32 = round_trip_gouy
+# number-form-f32 round_trip_gouy
+@overload
+def round_trip_gouy_f32(m: RayMatrix) -> float: ...
+@overload
+def round_trip_gouy_f32(m: RayMatrix | Sequence[Scalar]) -> Measured: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -889,7 +1259,23 @@ def mirror_spot_radii(
     wavelength: Scalar,
 ) -> MeasuredTuple: ...
 
-mirror_spot_radii_f32 = mirror_spot_radii
+# number-form-f32 mirror_spot_radii
+@overload
+def mirror_spot_radii_f32(
+    length: Number,
+    curvature_1: Number,
+    curvature_2: Number,
+    wavelength: Number,
+) -> tuple[float, float]: ...
+@overload
+def mirror_spot_radii_f32(
+    length: Scalar,
+    curvature_1: Scalar,
+    curvature_2: Scalar,
+    wavelength: Scalar,
+) -> MeasuredTuple: ...
+
+# /number-form-f32
 
 # number-form-overload
 @overload
@@ -923,11 +1309,32 @@ def mode_matching_distances(
     index: Scalar,
 ) -> MeasuredTuple: ...
 
-mode_matching_distances_f32 = mode_matching_distances
+# number-form-f32 mode_matching_distances
+@overload
+def mode_matching_distances_f32(
+    waist_in: Number,
+    waist_out: Number,
+    focal_length: Number,
+    wavelength: Number,
+    index: Number,
+) -> tuple[float, float]: ...
+@overload
+def mode_matching_distances_f32(
+    waist_in: Scalar,
+    waist_out: Scalar,
+    focal_length: Scalar,
+    wavelength: Scalar,
+    index: Scalar,
+) -> MeasuredTuple: ...
+
+# /number-form-f32
 
 def system_matrix(elements: Sequence[RayMatrix]) -> RayMatrix: ...
 
-system_matrix_f32 = system_matrix
+# number-form-f32 system_matrix
+def system_matrix_f32(elements: Sequence[RayMatrix]) -> RayMatrix: ...
+
+# /number-form-f32
 
 # The five mode functions: lengths share units; the amplitude is a Complex (re, im).
 # number-form-overload
@@ -1089,8 +1496,69 @@ def elliptical_gauss_amplitude(
     index: float,
 ) -> Complex: ...
 
-hermite_gauss_amplitude_f32 = hermite_gauss_amplitude
-hermite_gauss_intensity_f32 = hermite_gauss_intensity
-laguerre_gauss_amplitude_f32 = laguerre_gauss_amplitude
-laguerre_gauss_intensity_f32 = laguerre_gauss_intensity
-elliptical_gauss_amplitude_f32 = elliptical_gauss_amplitude
+# number-form-f32 hermite_gauss_amplitude
+def hermite_gauss_amplitude_f32(
+    l: int,
+    m: int,
+    x: Number,
+    y: Number,
+    z: Number,
+    waist_radius: Number,
+    wavelength: Number,
+    index: Number,
+) -> Complex: ...
+
+# /number-form-f32
+# number-form-f32 hermite_gauss_intensity
+def hermite_gauss_intensity_f32(
+    l: int,
+    m: int,
+    x: Number,
+    y: Number,
+    z: Number,
+    waist_radius: Number,
+    wavelength: Number,
+    index: Number,
+) -> float: ...
+
+# /number-form-f32
+# number-form-f32 laguerre_gauss_amplitude
+def laguerre_gauss_amplitude_f32(
+    p: int,
+    l: int,
+    r: Number,
+    phi: Number,
+    z: Number,
+    waist_radius: Number,
+    wavelength: Number,
+    index: Number,
+) -> Complex: ...
+
+# /number-form-f32
+# number-form-f32 laguerre_gauss_intensity
+def laguerre_gauss_intensity_f32(
+    p: int,
+    l: int,
+    r: Number,
+    phi: Number,
+    z: Number,
+    waist_radius: Number,
+    wavelength: Number,
+    index: Number,
+) -> float: ...
+
+# /number-form-f32
+# number-form-f32 elliptical_gauss_amplitude
+def elliptical_gauss_amplitude_f32(
+    x: Number,
+    y: Number,
+    z: Number,
+    waist_x: Number,
+    waist_y: Number,
+    z0_x: Number,
+    z0_y: Number,
+    wavelength: Number,
+    index: Number,
+) -> Complex: ...
+
+# /number-form-f32

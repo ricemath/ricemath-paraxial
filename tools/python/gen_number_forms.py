@@ -91,6 +91,27 @@ def stub_text(metadata: dict) -> str:
     stub = re.sub(
         r"# number-form-overload\n.*?# /number-form-overload\n", "", stub, flags=re.DOTALL
     )
+    stub = re.sub(
+        r"# number-form-f32 (\w+)\n.*?# /number-form-f32\n",
+        lambda m: f"{m[1]}_f32 = {m[1]}\n",
+        stub,
+        flags=re.DOTALL,
+    )
+    originals = {}
+    for node in ast.parse(stub).body:
+        if isinstance(node, ast.FunctionDef):
+            originals.setdefault(node.name, []).append(ast.get_source_segment(stub, node))
+    for name, definitions in originals.items():
+        alias = f"{name}_f32 = {name}"
+        if alias not in stub:
+            continue
+        body = []
+        for definition in definitions:
+            renamed = definition.replace(f"def {name}(", f"def {name}_f32(", 1)
+            renamed = re.sub(r": float\b", ": Number", renamed)
+            body.append(("@overload\n" if len(definitions) > 1 else "") + renamed)
+        replacement = f"# number-form-f32 {name}\n" + "\n".join(body)
+        stub = stub.replace(alias, replacement + "\n# /number-form-f32")
     imports = "from fractions import Fraction\nfrom ._number_types import Number\n"
     if imports not in stub:
         stub = stub.replace(
