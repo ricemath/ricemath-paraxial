@@ -21,7 +21,7 @@ Ok(report)
 Python:
 
 ```python
-import ricemath_paraxial as rp
+import pyrmathparaxial as rp
 
 image = rp.thin_lens_image(0.1, 0.3)  # focal length m, object distance m
 report = f"image distance = {image.distance:.3f} m\nmagnification = {image.magnification:.3f}"
@@ -59,7 +59,7 @@ Ok(report)
 Python:
 
 ```python
-import ricemath_paraxial as rp
+import pyrmathparaxial as rp
 
 w0, wavelength, z = 0.0005, 532e-9, 1.0  # waist radius m, vacuum wavelength m, distance m
 zr = rp.rayleigh_range(w0, wavelength, 1.0)  # refractive index 1 (air)
@@ -98,7 +98,7 @@ Ok(report)
 Python:
 
 ```python
-import ricemath_paraxial as rp
+import pyrmathparaxial as rp
 
 length, curvature = 0.2, 0.5  # m, 1/m (radius 2 m)
 g1 = rp.g_parameter(length, curvature)
@@ -138,7 +138,7 @@ Ok(report)
 Python:
 
 ```python
-import ricemath_paraxial as rp
+import pyrmathparaxial as rp
 
 system = rp.system_matrix([rp.thin_lens(0.2), rp.propagation(0.1)])  # lens first, then air
 out = rp.trace_ray(system, rp.Ray(height=0.001, slope=0.0))  # height m, slope rad
