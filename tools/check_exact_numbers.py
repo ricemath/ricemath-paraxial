@@ -93,9 +93,12 @@ def decimal_literals(code: str) -> list[str]:
     previous = ""
     for match in NUMBER.finditer(code):
         token = match.group()
-        if match.lastgroup == "number" and previous != ".":
-            if "." in token or "e" in token.lower() or token.endswith(("f32", "f64")):
-                literals.append(token)
+        if (
+            match.lastgroup == "number"
+            and previous != "."
+            and ("." in token or "e" in token.lower() or token.endswith(("f32", "f64")))
+        ):
+            literals.append(token)
         previous = token
     return literals
 
@@ -161,8 +164,10 @@ def passing_cases() -> tuple[str, ...]:
         "/* // cited-begin: false */ 0.5",
         "1.; 1.evil(); 1..=2; 0x1e7_u64; value0_1; value1e7",
         "// exact-ok-begin: table generator\n0.3\n// exact-ok-end\n0.5",
-        "// cited-begin: source\n// exact-ok-begin: table\n0.3\n"
-        "// exact-ok-end\n0.2\n// cited-end",
+        (
+            "// cited-begin: source\n// exact-ok-begin: table\n0.3\n"
+            "// exact-ok-end\n0.2\n// cited-end"
+        ),
     )
 
 
@@ -201,7 +206,8 @@ def self_test() -> None:
             raise AssertionError((text, errors))
     for text in failing_cases():
         if not check_text(text, "case.rs"):
-            raise AssertionError(f"accepted inexact case: {text}")
+            message = f"accepted inexact case: {text}"
+            raise AssertionError(message)
     errors = check_text("fn f() {\n let x = 0.3333333333333333;\n}", "case.rs")
     expected = "case.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
     if errors != [expected]:
