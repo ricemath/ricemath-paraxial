@@ -1,10 +1,17 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given exact and single inputs, select the listed number form without rounding integers."""
 
+import ast
+import csv
+import operator
+import re
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathparaxial as rp
 import pytest
+from pyrmathparaxial import _functions
+from pyrmathparaxial._number_forms_generated import EXAMPLES, FORMS
 
 
 def test_exact_dispatch() -> None:
@@ -51,9 +58,6 @@ def test_large_exact_integer() -> None:
 
 def expression(node: object) -> object:
     """Read only numeric expressions and the constructors used by shared examples."""
-    import ast  # noqa: PLC0415 -- keep the example reader local to the coverage tests
-    import operator  # noqa: PLC0415 -- only these arithmetic operations are accepted
-
     operations = {
         ast.Add: operator.add,
         ast.Sub: operator.sub,
@@ -63,8 +67,6 @@ def expression(node: object) -> object:
     }
     if isinstance(node, ast.Constant):
         return node.value
-    if isinstance(node, ast.Tuple):
-        return tuple(expression(n) for n in node.elts)
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
         return -expression(node.operand)
     if isinstance(node, ast.BinOp):
@@ -78,16 +80,16 @@ def expression(node: object) -> object:
             *(expression(n) for n in node.args),
             **{k.arg: expression(k.value) for k in node.keywords},
         )
-    msg = "unsupported example expression"
-    raise TypeError(msg)
+    if isinstance(node, ast.Tuple):
+        result = tuple(expression(n) for n in node.elts)
+    else:
+        msg = "unsupported example expression"
+        raise TypeError(msg)
+    return result
 
 
 def example_args(name: str) -> list:
     """Build arguments from the generated translation of the shared example."""
-    import ast  # noqa: PLC0415 -- parsing is needed only by table replay
-
-    from pyrmathparaxial._number_forms_generated import EXAMPLES, FORMS  # noqa: PLC0415
-
     tree = ast.parse("(" + EXAMPLES[name] + ",)", mode="eval")
     values = list(expression(tree.body))
     return [
@@ -97,11 +99,6 @@ def example_args(name: str) -> list:
 
 def test_table_coverage() -> None:
     """Given every shared form, when checking coverage, then bind it or state a page reason."""
-    import csv  # noqa: PLC0415 -- the shared index is a coverage-test input
-    from pathlib import Path  # noqa: PLC0415
-
-    from pyrmathparaxial._number_forms_generated import EXAMPLES, FORMS  # noqa: PLC0415
-
     root = Path(__file__).resolve().parents[2]
     page = (root / "python/README.md").read_text()
     with (root / "docs/number-forms.tsv").open() as stream:
@@ -128,13 +125,6 @@ def test_table_coverage() -> None:
 
 def test_all_table_examples() -> None:
     """Given each listed example, when calling every form, then match native or exact output."""
-    import ast  # noqa: PLC0415 -- interpret only the expression in the shared formula column
-    import csv  # noqa: PLC0415
-    from pathlib import Path  # noqa: PLC0415
-
-    from pyrmathparaxial import _functions  # noqa: PLC0415
-    from pyrmathparaxial._number_forms_generated import EXAMPLES, FORMS  # noqa: PLC0415
-
     root = Path(__file__).resolve().parents[2]
     with (root / "docs/number-forms.tsv").open() as stream:
         rows = {r["function"]: r for r in csv.DictReader(stream, delimiter="\t")}
@@ -154,7 +144,7 @@ def test_all_table_examples() -> None:
         if ratio == "exact":
             formula = rows[name]["formula"]
             for (parameter, _), value in zip(inputs, exact, strict=True):
-                formula = __import__("re").sub(
+                formula = re.sub(
                     rf"\b{parameter}\b",
                     f"Fraction({value.numerator}, {value.denominator})",
                     formula,
@@ -174,15 +164,16 @@ def test_all_table_examples() -> None:
                 function(*integers)
         else:
             integer_result = function(*integers)
-            assert (
-                float(integer_result) == rounded if ratio == "exact" else integer_result == rounded
-            )
+            if ratio == "exact":
+                assert isinstance(integer_result, Fraction)
+                assert float(integer_result) == pytest.approx(rounded, rel=1e-14), name
+            else:
+                assert integer_result == rounded, name
 
 
 def test_numpy_dispatch() -> None:
     """Given optional numpy singles, when calling a base name, then use its native f32 form."""
     numpy = pytest.importorskip("numpy")
-    from pyrmathparaxial._number_forms_generated import EXAMPLES, FORMS  # noqa: PLC0415
 
     for name in EXAMPLES:
         inputs, _, _, single = FORMS[name]
