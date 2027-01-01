@@ -41,9 +41,8 @@ def layout_of(function: forms.Function) -> tuple[list[str], list[str], int]:
             kind = p.type.replace("<f64>", "")
             fields = FIELDS[kind].split()
             layout.extend("s" for _ in fields)
-            calls.append(
-                f"r.reader.{ {'RayMatrix': 'matrix', 'SeidelSums': 'sums'}.get(kind, kind.lower()) }()"
-            )
+            method = {"RayMatrix": "matrix", "SeidelSums": "sums"}.get(kind, kind.lower())
+            calls.append(f"r.reader.{method}()")
             at += len(fields)
         else:
             layout.append("s")
@@ -89,8 +88,10 @@ def example_cases() -> str:
                 values[p.name] = f"({value.numerator} / {value.denominator})"
         expected = "null"
         if row["ratio"] == "exact":
-            formula = re.sub(r"[a-zA-Z_]\w*", lambda m: values[m[0]], row["formula"])
+            formula = re.sub(r"[a-zA-Z_]\w*", lambda m, values=values: values[m[0]], row["formula"])
             value = forms.number(formula)
+            if value is None:
+                raise ValueError(formula)
             expected = f"{{ num: {value.numerator}n, den: {value.denominator}n }}"
         name = json.dumps(function.name)
         cases.append(f"[{name}, [{plain}], [{', '.join(ratios)}], {expected}]")
@@ -128,9 +129,8 @@ def generate() -> dict[Path, str]:
         types.append(
             f"  {member}I64(...args: RatioArg[]): {'Ratio' if row['ratio'] == 'exact' else result};"
         )
-        types.append(
-            f"  {member}Ratio(...args: RatioArg[]): {'Ratio' if row['ratio'] == 'exact' else result};"
-        )
+        ratio_result = "Ratio" if row["ratio"] == "exact" else result
+        types.append(f"  {member}Ratio(...args: RatioArg[]): {ratio_result};")
         names = ", ".join(f'"{p.name}"' for p in function.params)
         call = f"{row['module']}::{name}_ratio({', '.join(calls)})"
         if row["ratio"] == "exact":

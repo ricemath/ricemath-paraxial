@@ -3,3 +3,4 @@ I will implement missing generator, bindings, declarations, tests, and documenta
 I will run focused wasm and shared coverage/lint checks, without running the whole gate.
 Implemented generated metadata and Rust ratio dispatch; next compile and expand coverage from table examples.
 Initial compile found inline-module path resolution; changed the new transport module to the existing include pattern. Generated suffix declarations and integration lists are written.
+Focused regression failed against the original wasm because the ratio exports were absent. Compilation fixes are applied; expanding generated examples and coverage next.
