@@ -50,6 +50,53 @@ def layout_of(function: forms.Function) -> tuple[list[str], list[str], int]:
     return layout, calls, at
 
 
+def js_expression(text: str) -> str:
+    """Translate the shared Rust example expressions into calls of the existing JS API."""
+    text = text.replace("crate::", "").replace("_f64", "").replace(".unwrap()", "").replace("?", "")
+    text = text.replace("&[", "[").replace("::new", "")
+    text = re.sub(r"\bSeidelSums\s*\{", "{", text)
+    for kind, fields in FIELDS.items():
+        match = re.fullmatch(rf"{kind}\((.*)\)", text)
+        if match:
+            args = forms.split_top(match[1])
+            return (
+                "{"
+                + ", ".join(f"{f}: {v}" for f, v in zip(fields.split(), args, strict=True))
+                + "}"
+            )
+    return re.sub(
+        r"\b(propagation|thin_lens|curved_interface)\(",
+        lambda m: "m.f64." + re.sub(r"_([a-z])", lambda n: n[1].upper(), m[1]) + "(",
+        text,
+    )
+
+
+def example_cases() -> str:
+    """Generate examples and exact answers from the authoritative decimal expressions."""
+    cases = []
+    for row, function, declaration in capi.entries():
+        if not row["example"] or declaration is None:
+            continue
+        args = forms.split_top(row["example"])
+        plain = ", ".join(js_expression(a) for a in args)
+        ratios, values = [], {}
+        for p, arg in zip(function.params, args, strict=True):
+            value = forms.number(arg) if p.kind == "real" else None
+            if value is None:
+                ratios.append(js_expression(arg))
+            else:
+                ratios.append(f"{{ num: {value.numerator}n, den: {value.denominator}n }}")
+                values[p.name] = f"({value.numerator} / {value.denominator})"
+        expected = "null"
+        if row["ratio"] == "exact":
+            formula = re.sub(r"[a-zA-Z_]\w*", lambda m: values[m[0]], row["formula"])
+            value = forms.number(formula)
+            expected = f"{{ num: {value.numerator}n, den: {value.denominator}n }}"
+        name = json.dumps(function.name)
+        cases.append(f"[{name}, [{plain}], [{', '.join(ratios)}], {expected}]")
+    return BANNER + "export function examples(m) { return [\n" + ",\n".join(cases) + "\n]; }\n"
+
+
 def generate() -> dict[Path, str]:
     """Produce dispatch and embedded tables; retain the existing package file names."""
     source = (ROOT / "wasm/js/paraxial.js").read_text()
@@ -103,17 +150,15 @@ def generate() -> dict[Path, str]:
         }}""")
     rust = (
         BANNER
-        + "use super::*;\n\npub(super) fn dispatch(function: u32, r: &mut RatioReader<'_>, out: &mut Vec<f64>, text: &mut Vec<u8>) -> Result<(), Fault> {\n    match function {\n"
+        + "use super::*;\n\npub(super) fn dispatch(\n"
+        + "function: u32, r: &mut RatioReader<'_>, out: &mut Vec<f64>, text: &mut Vec<u8>\n"
+        + ") -> Result<(), Fault> {\n    match function {\n"
         + "\n".join(arms)
-        + '\n        _ => return Err(Fault::BadCall("no ratio form")),\n    }\n    if r.reader.bad { return Err(Fault::BadCall("invalid whole argument")); }\n    Ok(())\n}\n'
+        + '\n        _ => return Err(Fault::BadCall("no ratio form")),\n    }\n'
+        + '    if r.reader.bad { return Err(Fault::BadCall("invalid whole argument")); }\n'
+        + "    Ok(())\n}\n"
     )
-    rust = subprocess.run(
-        ["rustfmt", "--edition", "2024"],
-        input=rust,
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout
+    rust = capi.rustfmt(rust)
     metadata_text = (
         "/** @type {Array<[string, string, boolean, string, string]>} */\nconst NUMBER_FORMS = "
         + json.dumps(metadata, indent=2)
@@ -137,6 +182,7 @@ def generate() -> dict[Path, str]:
     )
     return {
         ROOT / "wasm/src/number_forms_generated.rs": rust,
+        ROOT / "wasm/tests/number-forms-generated.mjs": example_cases(),
         ROOT / "wasm/js/paraxial.js": source,
         ROOT / "wasm/js/paraxial.d.ts": declarations,
         ROOT / "wasm/js/README.md": readme,
