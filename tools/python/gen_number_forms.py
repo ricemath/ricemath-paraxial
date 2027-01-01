@@ -46,14 +46,15 @@ def formatted(text: str) -> str:
             "ruff",
             "check",
             "--config",
-            str(ROOT / "tools/lint/ruff.toml"),
+            "tools/lint/ruff.toml",
             "--select",
             "I",
             "--fix",
             "--stdin-filename",
-            "generated.pyi" if "@overload" in text else "generated.py",
+            "generated.pyi",
             "-",
         ],
+        cwd=ROOT,
         input=text,
         text=True,
         capture_output=True,
@@ -65,15 +66,64 @@ def formatted(text: str) -> str:
             "ruff",
             "format",
             "--config",
-            str(ROOT / "tools/lint/ruff.toml"),
+            "tools/lint/ruff.toml",
             "--stdin-filename",
-            "generated.pyi" if "@overload" in text else "generated.py",
+            "generated.pyi",
         ],
+        cwd=ROOT,
         input=text,
         text=True,
         capture_output=True,
         check=True,
     ).stdout
+
+
+def parameters(inputs: list, real: str) -> str:
+    """Render overload parameters from a native signature."""
+    return ", ".join(
+        f"{n}: {real if k == 'f' else 'int' if k in {'i', 'u'} else k}" for n, k in inputs
+    )
+
+
+def stub_text(metadata: dict) -> str:
+    """Add number overloads while retaining existing measured signatures."""
+    stub = (PACKAGE / "__init__.pyi").read_text()
+    stub = re.sub(
+        r"# number-form-overload\n.*?# /number-form-overload\n", "", stub, flags=re.DOTALL
+    )
+    imports = "from fractions import Fraction\nfrom ._number_types import Number\n"
+    if imports not in stub:
+        stub = stub.replace(
+            "from collections.abc import Sequence\n",
+            "from collections.abc import Sequence\n" + imports,
+        )
+    stub = re.sub(r'    """Any number.*?"""\n', "", stub)
+    for name, (inputs, outputs, mode, _) in metadata.items():
+        if mode == "-":
+            continue
+
+        result = (
+            "tuple[float, float]"
+            if len(outputs) == 2
+            else "float"
+            if outputs == ["f"]
+            else outputs[0]
+        )
+        exact_result = "Fraction" if mode == "exact" else result
+        block = "# number-form-overload\n@overload\n"
+        block += f"def {name}({parameters(inputs, 'int | Fraction')}) -> {exact_result}: ...\n"
+        mixed = result + " | Fraction" if mode == "exact" else result
+        block += f"@overload\ndef {name}({parameters(inputs, 'Number')}) -> {mixed}: ...\n"
+        block += "# /number-form-overload\n"
+        marker = f"@overload\ndef {name}("
+        if marker in stub:
+            stub = stub.replace(marker, block + marker, 1)
+        else:
+            marker = f"def {name}("
+            stub = stub.replace(marker, block + "@overload\n" + marker, 1)
+    if not stub.startswith(BANNER):
+        stub = BANNER + stub
+    return stub
 
 
 def generate() -> dict[Path, str]:
@@ -127,49 +177,7 @@ def generate() -> dict[Path, str]:
         + repr(tuple(n + "_i64" for n, v in metadata.items() if v[2] != "-"))
         + "\n"
     )
-    stub = (PACKAGE / "__init__.pyi").read_text()
-    stub = re.sub(
-        r"# number-form-overload\n.*?# /number-form-overload\n", "", stub, flags=re.DOTALL
-    )
-    imports = "from fractions import Fraction\nfrom ._number_types import Number\n"
-    if imports not in stub:
-        stub = stub.replace(
-            "from collections.abc import Sequence\n",
-            "from collections.abc import Sequence\n" + imports,
-        )
-    for name, (inputs, outputs, mode, _) in metadata.items():
-        if mode == "-":
-            continue
-
-        def parameters(real: str) -> str:
-            """Render one overload from the existing native signature."""
-            return ", ".join(
-                f"{n}: {real if k == 'f' else 'int' if k in {'i', 'u'} else k}" for n, k in inputs
-            )
-
-        result = (
-            "tuple[float, float]"
-            if len(outputs) == 2
-            else "float"
-            if outputs == ["f"]
-            else outputs[0]
-        )
-        exact_result = "Fraction" if mode == "exact" else result
-        block = "# number-form-overload\n@overload\n"
-        block += f"def {name}({parameters('int | Fraction')}) -> {exact_result}: ...\n"
-        block += (
-            "@overload\n"
-            + f"def {name}({parameters('Number')}) -> {result + ' | Fraction' if mode == 'exact' else result}: ...\n"
-        )
-        block += "# /number-form-overload\n"
-        marker = f"@overload\ndef {name}("
-        if marker in stub:
-            stub = stub.replace(marker, block + marker, 1)
-        else:
-            marker = f"def {name}("
-            stub = stub.replace(marker, block + "@overload\n" + marker, 1)
-    if not stub.startswith(BANNER):
-        stub = BANNER + stub
+    stub = stub_text(metadata)
     page = (ROOT / "python/README.md").read_text()
     start, end = "<!-- number-form-exclusions -->", "<!-- /number-form-exclusions -->"
     block = start + "\n" + "\n".join(excluded) + "\n" + end

@@ -69,8 +69,6 @@ class SeidelSums:
     distortion: float
 
 class Measured(Protocol):
-    """Any number with a nominal value and a standard deviation, supporting + - and * float."""
-
     nominal: float
     std_dev: float
 

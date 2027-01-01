@@ -40,7 +40,7 @@ def test_zero_denominator() -> None:
 
 def test_f32_overflow() -> None:
     """Given a finite value above the single range, when calling f32, then refuse it."""
-    with pytest.raises(ValueError, match="f32"):
+    with pytest.raises(rp.InvalidInputError):
         rp.propagation_f32(1e39)
 
 

@@ -94,12 +94,6 @@ def check_single(values: list) -> None:
     for value in values:
         if isinstance(value, (int, Fraction)):
             checked_float(value)
-        if (
-            isinstance(value, (int, float, Fraction))
-            and abs(value) > ct.c_float(3.4028234663852886e38).value
-        ):
-            msg = "value exceeds the f32 range"
-            raise ValueError(msg)
 
 
 def convert_mixed(bound: inspect.BoundArguments, names: list, values: list) -> None:

@@ -36,10 +36,12 @@ def test_examples_page_prints_the_documented_result() -> None:
                 not RUST_BLOCK.search(body),
                 f"example '{heading}' has a Rust block and no Python block",
             )
-            raise AssertionError(f"example '{heading}' has no Python block")
+            msg = f"example '{heading}' has no Python block"
+            raise AssertionError(msg)
         result = RESULT_BLOCK.search(body, python.end())
         if result is None:
-            raise AssertionError(f"example '{heading}' has no result block")
+            msg = f"example '{heading}' has no result block"
+            raise AssertionError(msg)
         code, expected = python.group(1), result.group(1)
         outcome = run_example(code)
         require(not outcome.stderr, f"example '{heading}' wrote to stderr: {outcome.stderr}")
