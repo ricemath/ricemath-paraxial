@@ -8,7 +8,7 @@ pub(super) fn dispatch(
     text: &mut Vec<u8>,
 ) -> Result<(), Fault> {
     match function {
-        17 => {
+        14 => {
             r.check(9)?;
             let value = beam::waist_after_system_ratio(
                 r.reader.matrix(),
@@ -25,7 +25,7 @@ pub(super) fn dispatch(
             })?;
             out.extend([value.radius, value.position]);
         }
-        29 => {
+        26 => {
             r.check(5)?;
             let value = beam::mode_matching_distances_ratio(
                 r.ratio(0)?,
@@ -48,7 +48,7 @@ pub(super) fn dispatch(
             })?;
             out.extend([value.0, value.1]);
         }
-        24 => {
+        21 => {
             r.check(6)?;
             let value =
                 cardinal::cardinal_points_ratio(r.reader.matrix(), r.ratio(4)?, r.ratio(5)?)
@@ -63,13 +63,13 @@ pub(super) fn dispatch(
                 value.back_nodal_point,
             ]);
         }
-        30 => {
+        27 => {
             r.check(5)?;
             let value = cardinal::system_image_ratio(r.reader.matrix(), r.ratio(4)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["m", "object_distance"])))?;
             out.extend([value.distance, value.magnification]);
         }
-        31 => {
+        28 => {
             r.check(5)?;
             let value = cardinal::matrix_from_cardinal_ratio(
                 r.ratio(0)?,
@@ -92,13 +92,13 @@ pub(super) fn dispatch(
             })?;
             out.extend([value.a, value.b, value.c, value.d]);
         }
-        18 => {
+        15 => {
             r.check(2)?;
             let value = cavity::g_parameter_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["length", "curvature"])))?;
             text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
-        19 => {
+        16 => {
             r.check(4)?;
             let value =
                 cavity::cavity_waist_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?, r.ratio(3)?)
@@ -110,7 +110,7 @@ pub(super) fn dispatch(
                     })?;
             out.extend([value.radius, value.position]);
         }
-        26 => {
+        23 => {
             r.check(4)?;
             let value =
                 cavity::mirror_spot_radii_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?, r.ratio(3)?)
@@ -122,7 +122,7 @@ pub(super) fn dispatch(
                     })?;
             out.extend([value.0, value.1]);
         }
-        20 => {
+        17 => {
             r.check(3)?;
             let value = cavity::gouy_phase_one_pass_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
                 .map_err(|e| {
@@ -130,31 +130,31 @@ pub(super) fn dispatch(
                 })?;
             out.extend([value]);
         }
-        10 => {
+        7 => {
             r.check(3)?;
             let value = gaussian::rayleigh_range_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["waist_radius", "wavelength", "index"])))?;
             out.extend([value]);
         }
-        11 => {
+        8 => {
             r.check(3)?;
             let value = gaussian::beam_radius_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["waist_radius", "rayleigh_range", "z"])))?;
             out.extend([value]);
         }
-        12 => {
+        9 => {
             r.check(2)?;
             let value = gaussian::wavefront_curvature_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["rayleigh_range", "z"])))?;
             text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
-        13 => {
+        10 => {
             r.check(2)?;
             let value = gaussian::gouy_phase_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["rayleigh_range", "z"])))?;
             out.extend([value]);
         }
-        14 => {
+        11 => {
             r.check(3)?;
             let value =
                 gaussian::divergence_half_angle_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
@@ -163,7 +163,7 @@ pub(super) fn dispatch(
                     })?;
             out.extend([value]);
         }
-        15 => {
+        12 => {
             r.check(4)?;
             let value =
                 gaussian::waist_from_beam_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?, r.ratio(3)?)
@@ -175,7 +175,7 @@ pub(super) fn dispatch(
                     })?;
             out.extend([value.radius, value.position]);
         }
-        35 => {
+        32 => {
             r.check(4)?;
             let value = gaussian::rayleigh_range_m2_ratio(
                 r.ratio(0)?,
@@ -188,7 +188,7 @@ pub(super) fn dispatch(
             })?;
             out.extend([value]);
         }
-        36 => {
+        33 => {
             r.check(4)?;
             let value = gaussian::divergence_half_angle_m2_ratio(
                 r.ratio(0)?,
@@ -201,7 +201,7 @@ pub(super) fn dispatch(
             })?;
             out.extend([value]);
         }
-        37 => {
+        34 => {
             r.check(4)?;
             let value = gaussian::gouy_phase_hermite_gauss_ratio(
                 r.ratio(0)?,
@@ -212,7 +212,7 @@ pub(super) fn dispatch(
             .map_err(|e| Fault::Core(fault_of(&e, &["rayleigh_range", "z", "m", "n"])))?;
             out.extend([value]);
         }
-        38 => {
+        35 => {
             r.check(4)?;
             let value = gaussian::gouy_phase_laguerre_gauss_ratio(
                 r.ratio(0)?,
@@ -223,7 +223,7 @@ pub(super) fn dispatch(
             .map_err(|e| Fault::Core(fault_of(&e, &["rayleigh_range", "z", "p", "l"])))?;
             out.extend([value]);
         }
-        21 => {
+        18 => {
             r.check(5)?;
             let value = lens::thick_lens_matrix_ratio(
                 r.ratio(0)?,
@@ -246,7 +246,7 @@ pub(super) fn dispatch(
             })?;
             out.extend([value.a, value.b, value.c, value.d]);
         }
-        22 => {
+        19 => {
             r.check(5)?;
             let value = lens::thick_lens_focal_length_ratio(
                 r.ratio(0)?,
@@ -269,19 +269,19 @@ pub(super) fn dispatch(
             })?;
             text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
-        23 => {
+        20 => {
             r.check(2)?;
             let value = lens::thin_lens_image_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["focal_length", "object_distance"])))?;
             out.extend([value.distance, value.magnification]);
         }
-        39 => {
+        36 => {
             r.check(3)?;
             let value = lens::abbe_number_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["index_d", "index_f", "index_c"])))?;
             text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
-        40 => {
+        37 => {
             r.check(4)?;
             let value =
                 lens::partial_dispersion_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?, r.ratio(3)?)
@@ -293,19 +293,19 @@ pub(super) fn dispatch(
                     })?;
             text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
-        41 => {
+        38 => {
             r.check(2)?;
             let value = lens::axial_colour_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["focal_length", "abbe"])))?;
             text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
-        42 => {
+        39 => {
             r.check(3)?;
             let value = lens::achromat_powers_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["power", "abbe_1", "abbe_2"])))?;
             out.extend([value.0, value.1]);
         }
-        43 => {
+        40 => {
             r.check(5)?;
             let value = lens::secondary_spectrum_ratio(
                 r.ratio(0)?,
@@ -322,25 +322,25 @@ pub(super) fn dispatch(
             })?;
             text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
-        3 => {
+        0 => {
             r.check(1)?;
             let value = matrix::propagation_ratio(r.ratio(0)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["distance"])))?;
             out.extend([value.a, value.b, value.c, value.d]);
         }
-        4 => {
+        1 => {
             r.check(1)?;
             let value = matrix::thin_lens_ratio(r.ratio(0)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["focal_length"])))?;
             out.extend([value.a, value.b, value.c, value.d]);
         }
-        5 => {
+        2 => {
             r.check(1)?;
             let value = matrix::curved_mirror_ratio(r.ratio(0)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["curvature"])))?;
             out.extend([value.a, value.b, value.c, value.d]);
         }
-        6 => {
+        3 => {
             r.check(3)?;
             let value = matrix::curved_interface_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
                 .map_err(|e| {
@@ -348,13 +348,13 @@ pub(super) fn dispatch(
                 })?;
             out.extend([value.a, value.b, value.c, value.d]);
         }
-        44 => {
+        41 => {
             r.check(2)?;
             let value = matrix::grin_medium_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["length", "gradient"])))?;
             out.extend([value.a, value.b, value.c, value.d]);
         }
-        46 => {
+        43 => {
             r.check(5)?;
             let value =
                 matrix::real_refract_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?, r.reader.ray())
@@ -366,13 +366,13 @@ pub(super) fn dispatch(
                 })?;
             out.extend([value.height, value.slope]);
         }
-        47 => {
+        44 => {
             r.check(3)?;
             let value = matrix::real_transfer_ratio(r.ratio(0)?, r.reader.ray())
                 .map_err(|e| Fault::Core(fault_of(&e, &["distance", "ray"])))?;
             out.extend([value.height, value.slope]);
         }
-        52 => {
+        49 => {
             r.check(8)?;
             let value = modes::hermite_gauss_amplitude_ratio(
                 r.reader.unsigned(),
@@ -401,7 +401,7 @@ pub(super) fn dispatch(
             })?;
             out.extend([value.0, value.1]);
         }
-        53 => {
+        50 => {
             r.check(8)?;
             let value = modes::hermite_gauss_intensity_ratio(
                 r.reader.unsigned(),
@@ -430,7 +430,7 @@ pub(super) fn dispatch(
             })?;
             out.extend([value]);
         }
-        54 => {
+        51 => {
             r.check(8)?;
             let value = modes::laguerre_gauss_amplitude_ratio(
                 r.reader.unsigned(),
@@ -459,7 +459,7 @@ pub(super) fn dispatch(
             })?;
             out.extend([value.0, value.1]);
         }
-        55 => {
+        52 => {
             r.check(8)?;
             let value = modes::laguerre_gauss_intensity_ratio(
                 r.reader.unsigned(),
@@ -488,7 +488,7 @@ pub(super) fn dispatch(
             })?;
             out.extend([value]);
         }
-        25 => {
+        22 => {
             r.check(7)?;
             let value = seidel::surface_seidel_ratio(
                 r.ratio(0)?,
@@ -517,7 +517,7 @@ pub(super) fn dispatch(
                 value.distortion,
             ]);
         }
-        49 => {
+        46 => {
             r.check(6)?;
             let value = seidel::stop_shift_seidel_ratio(r.reader.sums(), r.ratio(5)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["sums", "e"])))?;
@@ -529,7 +529,7 @@ pub(super) fn dispatch(
                 value.distortion,
             ]);
         }
-        50 => {
+        47 => {
             r.check(6)?;
             let value = seidel::thin_lens_seidel_ratio(
                 r.ratio(0)?,
@@ -560,7 +560,7 @@ pub(super) fn dispatch(
                 value.distortion,
             ]);
         }
-        51 => {
+        48 => {
             r.check(2)?;
             let value = seidel::best_form_shape_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["lens_index", "position"])))?;

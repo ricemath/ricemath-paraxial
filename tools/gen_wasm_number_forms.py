@@ -2,9 +2,9 @@
 
 import ast
 import json
-from fractions import Fraction
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -76,6 +76,8 @@ def exact_value(node: ast.expr) -> Fraction:
     """Evaluate only arithmetic nodes of a shared exact formula."""
     if isinstance(node, ast.Constant):
         return Fraction(str(node.value))
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        return -exact_value(node.operand)
     if isinstance(node, ast.BinOp):
         left, right = exact_value(node.left), exact_value(node.right)
         if isinstance(node.op, ast.Pow):
