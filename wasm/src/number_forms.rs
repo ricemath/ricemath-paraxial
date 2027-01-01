@@ -1,4 +1,4 @@
-//! Exact-number transport for the generated wasm forms.
+// Exact-number transport for the generated wasm forms.
 use super::*;
 
 struct RatioReader<'a> {

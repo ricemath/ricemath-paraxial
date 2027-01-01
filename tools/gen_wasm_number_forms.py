@@ -2,6 +2,7 @@
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -49,10 +50,11 @@ def generate() -> dict[Path, str]:
                 layout.append("w")
                 calls.append(f"r.reader.{'signed' if p.type.startswith('i') else 'unsigned'}()")
                 at += 1
-            elif p.type in FIELDS:
-                fields = FIELDS[p.type].split()
+            elif p.type.replace("<f64>", "") in FIELDS:
+                kind = p.type.replace("<f64>", "")
+                fields = FIELDS[kind].split()
                 layout.extend("s" for _ in fields)
-                calls.append(f"r.reader.{ {'RayMatrix': 'matrix', 'SeidelSums': 'sums'}.get(p.type, p.type.lower()) }()")
+                calls.append(f"r.reader.{ {'RayMatrix': 'matrix', 'SeidelSums': 'sums'}.get(kind, kind.lower()) }()")
                 at += len(fields)
             else:
                 layout.append("s")
@@ -65,11 +67,11 @@ def generate() -> dict[Path, str]:
         types.append(f"  {member}I64(...args: RatioArg[]): {'Ratio' if row['ratio'] == 'exact' else result};")
         types.append(f"  {member}Ratio(...args: RatioArg[]): {'Ratio' if row['ratio'] == 'exact' else result};")
         names = ", ".join(f'"{p.name}"' for p in function.params)
-        call = f"ricemath_paraxial::{row['module']}::{name}_ratio({', '.join(calls)})"
+        call = f"{row['module']}::{name}_ratio({', '.join(calls)})"
         if row["ratio"] == "exact":
             end = 'text.extend_from_slice(format!("{};{}", value.numerator(), value.denominator()).as_bytes());'
         else:
-            result = re.sub(r"^Result<(.*), Error>$", r"\1", function.result)
+            result = re.sub(r"^Result<(.*), Error>$", r"\1", function.result).replace("<f64>", "")
             values = "value" if result == "f64" else "value.0, value.1"
             if result in FIELDS:
                 values = ", ".join(f"value.{f}" for f in FIELDS[result].split())
@@ -80,7 +82,7 @@ def generate() -> dict[Path, str]:
             {end}
         }}''')
     rust = BANNER + "use super::*;\n\npub(super) fn dispatch(function: u32, r: &mut RatioReader<'_>, out: &mut Vec<f64>, text: &mut Vec<u8>) -> Result<(), Fault> {\n    match function {\n" + "\n".join(arms) + '\n        _ => return Err(Fault::BadCall("no ratio form")),\n    }\n    if r.reader.bad { return Err(Fault::BadCall("invalid whole argument")); }\n    Ok(())\n}\n'
-    rust = subprocess.run(["rustfmt", "--edition", "2024"], input=rust, text=True, capture_output=True, check=True).stdout
+    rust = subprocess.run([shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"], input=rust, text=True, capture_output=True, check=True).stdout
     metadata_text = "/** @type {Array<[string, string, boolean, string, string]>} */\nconst NUMBER_FORMS = " + json.dumps(metadata, indent=2) + ";"
     source = replace(source, "// BEGIN GENERATED NUMBER FORMS", "// END GENERATED NUMBER FORMS", metadata_text)
     declarations = replace(declarations, "  // BEGIN GENERATED NUMBER FORMS", "  // END GENERATED NUMBER FORMS", "\n".join(types))

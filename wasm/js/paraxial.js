@@ -85,21 +85,21 @@ const NUMBER_FORMS = [
     "transform_q",
     true,
     "-",
-    "ss"
+    "ssssss"
   ],
   [
     "waistAfterSystem",
     "waist_after_system",
     true,
     "rounded",
-    "ssrrr"
+    "ssssssrrr"
   ],
   [
     "modeOverlap",
     "mode_overlap",
     true,
     "-",
-    "ss"
+    "ssss"
   ],
   [
     "modeMatchingDistances",
@@ -113,14 +113,14 @@ const NUMBER_FORMS = [
     "cardinal_points",
     true,
     "rounded",
-    "srr"
+    "ssssrr"
   ],
   [
     "systemImage",
     "system_image",
     true,
     "rounded",
-    "sr"
+    "ssssr"
   ],
   [
     "matrixFromCardinal",
@@ -162,21 +162,21 @@ const NUMBER_FORMS = [
     "round_trip_stability",
     true,
     "-",
-    "s"
+    "ssss"
   ],
   [
     "roundTripQ",
     "round_trip_q",
     true,
     "-",
-    "s"
+    "ssss"
   ],
   [
     "roundTripGouy",
     "round_trip_gouy",
     true,
     "-",
-    "s"
+    "ssss"
   ],
   [
     "rayleighRange",
@@ -337,7 +337,7 @@ const NUMBER_FORMS = [
     "compose",
     true,
     "-",
-    "ss"
+    "ssssssss"
   ],
   [
     "grinMedium",
@@ -351,7 +351,7 @@ const NUMBER_FORMS = [
     "matrix_power",
     true,
     "-",
-    "sw"
+    "ssssw"
   ],
   [
     "systemMatrix",
@@ -365,28 +365,28 @@ const NUMBER_FORMS = [
     "trace_ray",
     true,
     "-",
-    "ss"
+    "ssssss"
   ],
   [
     "realRefract",
     "real_refract",
     true,
     "rounded",
-    "rrrs"
+    "rrrss"
   ],
   [
     "realTransfer",
     "real_transfer",
     true,
     "rounded",
-    "rs"
+    "rss"
   ],
   [
     "determinant",
     "determinant",
     true,
     "-",
-    "s"
+    "ssss"
   ],
   [
     "hermiteGaussAmplitude",
@@ -428,21 +428,21 @@ const NUMBER_FORMS = [
     "surface_seidel",
     true,
     "rounded",
-    "rrrss"
+    "rrrssss"
   ],
   [
     "systemSeidel",
     "system_seidel",
     true,
     "-",
-    "sssss"
+    "sssssss"
   ],
   [
     "stopShiftSeidel",
     "stop_shift_seidel",
     true,
     "rounded",
-    "sr"
+    "sssssr"
   ],
   [
     "thinLensSeidel",

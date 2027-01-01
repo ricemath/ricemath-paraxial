@@ -228,7 +228,7 @@ fn dispatch<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
 /// Measured-input calls (the file `measured.rs` is included as this module).
 mod measured { include!("measured.rs"); }
 
-mod number_forms;
+mod number_forms { include!("number_forms.rs"); }
 
 struct State { args: Vec<f64>, stds: Vec<f64>, notes: Vec<u8>, result: Vec<f64>, detail: RmParaxialErrorDetail }
 

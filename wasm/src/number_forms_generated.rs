@@ -9,11 +9,13 @@ pub(super) fn dispatch(
 ) -> Result<(), Fault> {
     match function {
         17 => {
-            r.check(3)?;
-            let value = ricemath_paraxial::beam::waist_after_system_ratio(
-                r.ratio(0)?,
-                r.ratio(1)?,
-                r.ratio(2)?,
+            r.check(9)?;
+            let value = beam::waist_after_system_ratio(
+                r.reader.matrix(),
+                r.reader.waist(),
+                r.ratio(6)?,
+                r.ratio(7)?,
+                r.ratio(8)?,
             )
             .map_err(|e| {
                 Fault::Core(fault_of(
@@ -21,11 +23,11 @@ pub(super) fn dispatch(
                     &["m", "waist", "wavelength", "index_in", "index_out"],
                 ))
             })?;
-            out.extend([value.0, value.1]);
+            out.extend([value.radius, value.position]);
         }
         29 => {
             r.check(5)?;
-            let value = ricemath_paraxial::beam::mode_matching_distances_ratio(
+            let value = beam::mode_matching_distances_ratio(
                 r.ratio(0)?,
                 r.ratio(1)?,
                 r.ratio(2)?,
@@ -47,21 +49,29 @@ pub(super) fn dispatch(
             out.extend([value.0, value.1]);
         }
         24 => {
-            r.check(2)?;
+            r.check(6)?;
             let value =
-                ricemath_paraxial::cardinal::cardinal_points_ratio(r.ratio(0)?, r.ratio(1)?)
+                cardinal::cardinal_points_ratio(r.reader.matrix(), r.ratio(4)?, r.ratio(5)?)
                     .map_err(|e| Fault::Core(fault_of(&e, &["m", "index_in", "index_out"])))?;
-            out.extend([value.0, value.1]);
+            out.extend([
+                value.power,
+                value.front_focal_point,
+                value.back_focal_point,
+                value.front_principal_point,
+                value.back_principal_point,
+                value.front_nodal_point,
+                value.back_nodal_point,
+            ]);
         }
         30 => {
-            r.check(1)?;
-            let value = ricemath_paraxial::cardinal::system_image_ratio(r.ratio(0)?)
+            r.check(5)?;
+            let value = cardinal::system_image_ratio(r.reader.matrix(), r.ratio(4)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["m", "object_distance"])))?;
-            out.extend([value.0, value.1]);
+            out.extend([value.distance, value.magnification]);
         }
         31 => {
             r.check(5)?;
-            let value = ricemath_paraxial::cardinal::matrix_from_cardinal_ratio(
+            let value = cardinal::matrix_from_cardinal_ratio(
                 r.ratio(0)?,
                 r.ratio(1)?,
                 r.ratio(2)?,
@@ -80,11 +90,11 @@ pub(super) fn dispatch(
                     ],
                 ))
             })?;
-            out.extend([value.0, value.1]);
+            out.extend([value.a, value.b, value.c, value.d]);
         }
         18 => {
             r.check(2)?;
-            let value = ricemath_paraxial::cavity::g_parameter_ratio(r.ratio(0)?, r.ratio(1)?)
+            let value = cavity::g_parameter_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["length", "curvature"])))?;
             text.extend_from_slice(
                 format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
@@ -92,110 +102,86 @@ pub(super) fn dispatch(
         }
         19 => {
             r.check(4)?;
-            let value = ricemath_paraxial::cavity::cavity_waist_ratio(
-                r.ratio(0)?,
-                r.ratio(1)?,
-                r.ratio(2)?,
-                r.ratio(3)?,
-            )
-            .map_err(|e| {
-                Fault::Core(fault_of(
-                    &e,
-                    &["length", "curvature_1", "curvature_2", "wavelength"],
-                ))
-            })?;
-            out.extend([value.0, value.1]);
+            let value =
+                cavity::cavity_waist_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?, r.ratio(3)?)
+                    .map_err(|e| {
+                        Fault::Core(fault_of(
+                            &e,
+                            &["length", "curvature_1", "curvature_2", "wavelength"],
+                        ))
+                    })?;
+            out.extend([value.radius, value.position]);
         }
         26 => {
             r.check(4)?;
-            let value = ricemath_paraxial::cavity::mirror_spot_radii_ratio(
-                r.ratio(0)?,
-                r.ratio(1)?,
-                r.ratio(2)?,
-                r.ratio(3)?,
-            )
-            .map_err(|e| {
-                Fault::Core(fault_of(
-                    &e,
-                    &["length", "curvature_1", "curvature_2", "wavelength"],
-                ))
-            })?;
+            let value =
+                cavity::mirror_spot_radii_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?, r.ratio(3)?)
+                    .map_err(|e| {
+                        Fault::Core(fault_of(
+                            &e,
+                            &["length", "curvature_1", "curvature_2", "wavelength"],
+                        ))
+                    })?;
             out.extend([value.0, value.1]);
         }
         20 => {
             r.check(3)?;
-            let value = ricemath_paraxial::cavity::gouy_phase_one_pass_ratio(
-                r.ratio(0)?,
-                r.ratio(1)?,
-                r.ratio(2)?,
-            )
-            .map_err(|e| Fault::Core(fault_of(&e, &["length", "curvature_1", "curvature_2"])))?;
+            let value = cavity::gouy_phase_one_pass_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
+                .map_err(|e| {
+                    Fault::Core(fault_of(&e, &["length", "curvature_1", "curvature_2"]))
+                })?;
             out.extend([value]);
         }
         10 => {
             r.check(3)?;
-            let value = ricemath_paraxial::gaussian::rayleigh_range_ratio(
-                r.ratio(0)?,
-                r.ratio(1)?,
-                r.ratio(2)?,
-            )
-            .map_err(|e| Fault::Core(fault_of(&e, &["waist_radius", "wavelength", "index"])))?;
+            let value = gaussian::rayleigh_range_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
+                .map_err(|e| Fault::Core(fault_of(&e, &["waist_radius", "wavelength", "index"])))?;
             out.extend([value]);
         }
         11 => {
             r.check(3)?;
-            let value = ricemath_paraxial::gaussian::beam_radius_ratio(
-                r.ratio(0)?,
-                r.ratio(1)?,
-                r.ratio(2)?,
-            )
-            .map_err(|e| Fault::Core(fault_of(&e, &["waist_radius", "rayleigh_range", "z"])))?;
+            let value = gaussian::beam_radius_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
+                .map_err(|e| Fault::Core(fault_of(&e, &["waist_radius", "rayleigh_range", "z"])))?;
             out.extend([value]);
         }
         12 => {
             r.check(2)?;
-            let value =
-                ricemath_paraxial::gaussian::wavefront_curvature_ratio(r.ratio(0)?, r.ratio(1)?)
-                    .map_err(|e| Fault::Core(fault_of(&e, &["rayleigh_range", "z"])))?;
+            let value = gaussian::wavefront_curvature_ratio(r.ratio(0)?, r.ratio(1)?)
+                .map_err(|e| Fault::Core(fault_of(&e, &["rayleigh_range", "z"])))?;
             text.extend_from_slice(
                 format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
             );
         }
         13 => {
             r.check(2)?;
-            let value = ricemath_paraxial::gaussian::gouy_phase_ratio(r.ratio(0)?, r.ratio(1)?)
+            let value = gaussian::gouy_phase_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["rayleigh_range", "z"])))?;
             out.extend([value]);
         }
         14 => {
             r.check(3)?;
-            let value = ricemath_paraxial::gaussian::divergence_half_angle_ratio(
-                r.ratio(0)?,
-                r.ratio(1)?,
-                r.ratio(2)?,
-            )
-            .map_err(|e| Fault::Core(fault_of(&e, &["waist_radius", "wavelength", "index"])))?;
+            let value =
+                gaussian::divergence_half_angle_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
+                    .map_err(|e| {
+                        Fault::Core(fault_of(&e, &["waist_radius", "wavelength", "index"]))
+                    })?;
             out.extend([value]);
         }
         15 => {
             r.check(4)?;
-            let value = ricemath_paraxial::gaussian::waist_from_beam_ratio(
-                r.ratio(0)?,
-                r.ratio(1)?,
-                r.ratio(2)?,
-                r.ratio(3)?,
-            )
-            .map_err(|e| {
-                Fault::Core(fault_of(
-                    &e,
-                    &["beam_radius", "curvature", "wavelength", "index"],
-                ))
-            })?;
-            out.extend([value.0, value.1]);
+            let value =
+                gaussian::waist_from_beam_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?, r.ratio(3)?)
+                    .map_err(|e| {
+                        Fault::Core(fault_of(
+                            &e,
+                            &["beam_radius", "curvature", "wavelength", "index"],
+                        ))
+                    })?;
+            out.extend([value.radius, value.position]);
         }
         35 => {
             r.check(4)?;
-            let value = ricemath_paraxial::gaussian::rayleigh_range_m2_ratio(
+            let value = gaussian::rayleigh_range_m2_ratio(
                 r.ratio(0)?,
                 r.ratio(1)?,
                 r.ratio(2)?,
@@ -208,7 +194,7 @@ pub(super) fn dispatch(
         }
         36 => {
             r.check(4)?;
-            let value = ricemath_paraxial::gaussian::divergence_half_angle_m2_ratio(
+            let value = gaussian::divergence_half_angle_m2_ratio(
                 r.ratio(0)?,
                 r.ratio(1)?,
                 r.ratio(2)?,
@@ -221,7 +207,7 @@ pub(super) fn dispatch(
         }
         37 => {
             r.check(4)?;
-            let value = ricemath_paraxial::gaussian::gouy_phase_hermite_gauss_ratio(
+            let value = gaussian::gouy_phase_hermite_gauss_ratio(
                 r.ratio(0)?,
                 r.ratio(1)?,
                 r.reader.unsigned(),
@@ -232,7 +218,7 @@ pub(super) fn dispatch(
         }
         38 => {
             r.check(4)?;
-            let value = ricemath_paraxial::gaussian::gouy_phase_laguerre_gauss_ratio(
+            let value = gaussian::gouy_phase_laguerre_gauss_ratio(
                 r.ratio(0)?,
                 r.ratio(1)?,
                 r.reader.unsigned(),
@@ -243,7 +229,7 @@ pub(super) fn dispatch(
         }
         21 => {
             r.check(5)?;
-            let value = ricemath_paraxial::lens::thick_lens_matrix_ratio(
+            let value = lens::thick_lens_matrix_ratio(
                 r.ratio(0)?,
                 r.ratio(1)?,
                 r.ratio(2)?,
@@ -262,11 +248,11 @@ pub(super) fn dispatch(
                     ],
                 ))
             })?;
-            out.extend([value.0, value.1]);
+            out.extend([value.a, value.b, value.c, value.d]);
         }
         22 => {
             r.check(5)?;
-            let value = ricemath_paraxial::lens::thick_lens_focal_length_ratio(
+            let value = lens::thick_lens_focal_length_ratio(
                 r.ratio(0)?,
                 r.ratio(1)?,
                 r.ratio(2)?,
@@ -291,40 +277,35 @@ pub(super) fn dispatch(
         }
         23 => {
             r.check(2)?;
-            let value = ricemath_paraxial::lens::thin_lens_image_ratio(r.ratio(0)?, r.ratio(1)?)
+            let value = lens::thin_lens_image_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["focal_length", "object_distance"])))?;
-            out.extend([value.0, value.1]);
+            out.extend([value.distance, value.magnification]);
         }
         39 => {
             r.check(3)?;
-            let value =
-                ricemath_paraxial::lens::abbe_number_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
-                    .map_err(|e| Fault::Core(fault_of(&e, &["index_d", "index_f", "index_c"])))?;
+            let value = lens::abbe_number_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
+                .map_err(|e| Fault::Core(fault_of(&e, &["index_d", "index_f", "index_c"])))?;
             text.extend_from_slice(
                 format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
             );
         }
         40 => {
             r.check(4)?;
-            let value = ricemath_paraxial::lens::partial_dispersion_ratio(
-                r.ratio(0)?,
-                r.ratio(1)?,
-                r.ratio(2)?,
-                r.ratio(3)?,
-            )
-            .map_err(|e| {
-                Fault::Core(fault_of(
-                    &e,
-                    &["index_short", "index_long", "index_f", "index_c"],
-                ))
-            })?;
+            let value =
+                lens::partial_dispersion_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?, r.ratio(3)?)
+                    .map_err(|e| {
+                        Fault::Core(fault_of(
+                            &e,
+                            &["index_short", "index_long", "index_f", "index_c"],
+                        ))
+                    })?;
             text.extend_from_slice(
                 format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
             );
         }
         41 => {
             r.check(2)?;
-            let value = ricemath_paraxial::lens::axial_colour_ratio(r.ratio(0)?, r.ratio(1)?)
+            let value = lens::axial_colour_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["focal_length", "abbe"])))?;
             text.extend_from_slice(
                 format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
@@ -332,17 +313,13 @@ pub(super) fn dispatch(
         }
         42 => {
             r.check(3)?;
-            let value = ricemath_paraxial::lens::achromat_powers_ratio(
-                r.ratio(0)?,
-                r.ratio(1)?,
-                r.ratio(2)?,
-            )
-            .map_err(|e| Fault::Core(fault_of(&e, &["power", "abbe_1", "abbe_2"])))?;
+            let value = lens::achromat_powers_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
+                .map_err(|e| Fault::Core(fault_of(&e, &["power", "abbe_1", "abbe_2"])))?;
             out.extend([value.0, value.1]);
         }
         43 => {
             r.check(5)?;
-            let value = ricemath_paraxial::lens::secondary_spectrum_ratio(
+            let value = lens::secondary_spectrum_ratio(
                 r.ratio(0)?,
                 r.ratio(1)?,
                 r.ratio(2)?,
@@ -361,64 +338,57 @@ pub(super) fn dispatch(
         }
         3 => {
             r.check(1)?;
-            let value = ricemath_paraxial::matrix::propagation_ratio(r.ratio(0)?)
+            let value = matrix::propagation_ratio(r.ratio(0)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["distance"])))?;
-            out.extend([value.0, value.1]);
+            out.extend([value.a, value.b, value.c, value.d]);
         }
         4 => {
             r.check(1)?;
-            let value = ricemath_paraxial::matrix::thin_lens_ratio(r.ratio(0)?)
+            let value = matrix::thin_lens_ratio(r.ratio(0)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["focal_length"])))?;
-            out.extend([value.0, value.1]);
+            out.extend([value.a, value.b, value.c, value.d]);
         }
         5 => {
             r.check(1)?;
-            let value = ricemath_paraxial::matrix::curved_mirror_ratio(r.ratio(0)?)
+            let value = matrix::curved_mirror_ratio(r.ratio(0)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["curvature"])))?;
-            out.extend([value.0, value.1]);
+            out.extend([value.a, value.b, value.c, value.d]);
         }
         6 => {
             r.check(3)?;
-            let value = ricemath_paraxial::matrix::curved_interface_ratio(
-                r.ratio(0)?,
-                r.ratio(1)?,
-                r.ratio(2)?,
-            )
-            .map_err(|e| {
-                Fault::Core(fault_of(&e, &["curvature", "index_before", "index_after"]))
-            })?;
-            out.extend([value.0, value.1]);
+            let value = matrix::curved_interface_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
+                .map_err(|e| {
+                    Fault::Core(fault_of(&e, &["curvature", "index_before", "index_after"]))
+                })?;
+            out.extend([value.a, value.b, value.c, value.d]);
         }
         44 => {
             r.check(2)?;
-            let value = ricemath_paraxial::matrix::grin_medium_ratio(r.ratio(0)?, r.ratio(1)?)
+            let value = matrix::grin_medium_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["length", "gradient"])))?;
-            out.extend([value.0, value.1]);
+            out.extend([value.a, value.b, value.c, value.d]);
         }
         46 => {
-            r.check(3)?;
-            let value = ricemath_paraxial::matrix::real_refract_ratio(
-                r.ratio(0)?,
-                r.ratio(1)?,
-                r.ratio(2)?,
-            )
-            .map_err(|e| {
-                Fault::Core(fault_of(
-                    &e,
-                    &["curvature", "index_before", "index_after", "ray"],
-                ))
-            })?;
-            out.extend([value.0, value.1]);
+            r.check(5)?;
+            let value =
+                matrix::real_refract_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?, r.reader.ray())
+                    .map_err(|e| {
+                    Fault::Core(fault_of(
+                        &e,
+                        &["curvature", "index_before", "index_after", "ray"],
+                    ))
+                })?;
+            out.extend([value.height, value.slope]);
         }
         47 => {
-            r.check(1)?;
-            let value = ricemath_paraxial::matrix::real_transfer_ratio(r.ratio(0)?)
+            r.check(3)?;
+            let value = matrix::real_transfer_ratio(r.ratio(0)?, r.reader.ray())
                 .map_err(|e| Fault::Core(fault_of(&e, &["distance", "ray"])))?;
-            out.extend([value.0, value.1]);
+            out.extend([value.height, value.slope]);
         }
         52 => {
             r.check(8)?;
-            let value = ricemath_paraxial::modes::hermite_gauss_amplitude_ratio(
+            let value = modes::hermite_gauss_amplitude_ratio(
                 r.reader.unsigned(),
                 r.reader.unsigned(),
                 r.ratio(2)?,
@@ -447,7 +417,7 @@ pub(super) fn dispatch(
         }
         53 => {
             r.check(8)?;
-            let value = ricemath_paraxial::modes::hermite_gauss_intensity_ratio(
+            let value = modes::hermite_gauss_intensity_ratio(
                 r.reader.unsigned(),
                 r.reader.unsigned(),
                 r.ratio(2)?,
@@ -476,7 +446,7 @@ pub(super) fn dispatch(
         }
         54 => {
             r.check(8)?;
-            let value = ricemath_paraxial::modes::laguerre_gauss_amplitude_ratio(
+            let value = modes::laguerre_gauss_amplitude_ratio(
                 r.reader.unsigned(),
                 r.reader.signed(),
                 r.ratio(2)?,
@@ -505,7 +475,7 @@ pub(super) fn dispatch(
         }
         55 => {
             r.check(8)?;
-            let value = ricemath_paraxial::modes::laguerre_gauss_intensity_ratio(
+            let value = modes::laguerre_gauss_intensity_ratio(
                 r.reader.unsigned(),
                 r.reader.signed(),
                 r.ratio(2)?,
@@ -533,11 +503,13 @@ pub(super) fn dispatch(
             out.extend([value]);
         }
         25 => {
-            r.check(3)?;
-            let value = ricemath_paraxial::seidel::surface_seidel_ratio(
+            r.check(7)?;
+            let value = seidel::surface_seidel_ratio(
                 r.ratio(0)?,
                 r.ratio(1)?,
                 r.ratio(2)?,
+                r.reader.ray(),
+                r.reader.ray(),
             )
             .map_err(|e| {
                 Fault::Core(fault_of(
@@ -551,17 +523,29 @@ pub(super) fn dispatch(
                     ],
                 ))
             })?;
-            out.extend([value.0, value.1]);
+            out.extend([
+                value.spherical,
+                value.coma,
+                value.astigmatism,
+                value.petzval,
+                value.distortion,
+            ]);
         }
         49 => {
-            r.check(1)?;
-            let value = ricemath_paraxial::seidel::stop_shift_seidel_ratio(r.ratio(0)?)
+            r.check(6)?;
+            let value = seidel::stop_shift_seidel_ratio(r.reader.sums(), r.ratio(5)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["sums", "e"])))?;
-            out.extend([value.0, value.1]);
+            out.extend([
+                value.spherical,
+                value.coma,
+                value.astigmatism,
+                value.petzval,
+                value.distortion,
+            ]);
         }
         50 => {
             r.check(6)?;
-            let value = ricemath_paraxial::seidel::thin_lens_seidel_ratio(
+            let value = seidel::thin_lens_seidel_ratio(
                 r.ratio(0)?,
                 r.ratio(1)?,
                 r.ratio(2)?,
@@ -582,11 +566,17 @@ pub(super) fn dispatch(
                     ],
                 ))
             })?;
-            out.extend([value.0, value.1]);
+            out.extend([
+                value.spherical,
+                value.coma,
+                value.astigmatism,
+                value.petzval,
+                value.distortion,
+            ]);
         }
         51 => {
             r.check(2)?;
-            let value = ricemath_paraxial::seidel::best_form_shape_ratio(r.ratio(0)?, r.ratio(1)?)
+            let value = seidel::best_form_shape_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["lens_index", "position"])))?;
             text.extend_from_slice(
                 format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
