@@ -32,7 +32,10 @@ def test_examples_page_prints_the_documented_result() -> None:
     for heading, body in examples:
         python = PYTHON_BLOCK.search(body)
         if python is None:
-            require(not RUST_BLOCK.search(body), f"example '{heading}' has a Rust block and no Python block")
+            require(
+                not RUST_BLOCK.search(body),
+                f"example '{heading}' has a Rust block and no Python block",
+            )
             raise AssertionError(f"example '{heading}' has no Python block")
         result = RESULT_BLOCK.search(body, python.end())
         if result is None:

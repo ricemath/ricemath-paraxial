@@ -1828,8 +1828,8 @@ Booleans are refused.
 from fractions import Fraction
 import pyrmathparaxial as rp
 
-print(rp.g_parameter(1.0, 0.5))             # 0.5
-print(rp.g_parameter(1, 2))                 # -1 (a Fraction)
+print(rp.g_parameter(1.0, 0.5))  # 0.5
+print(rp.g_parameter(1, 2))  # -1 (a Fraction)
 print(rp.g_parameter(Fraction(1), Fraction(1, 2)))  # 1/2
 ```
 

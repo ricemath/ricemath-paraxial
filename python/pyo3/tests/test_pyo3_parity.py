@@ -197,9 +197,17 @@ def test_pyo3_module_is_used_when_present() -> None:
     try:
         package = reload_package(NATIVE)
         for name in _functions.FUNCTIONS:
-            require(getattr(package, name) is getattr(NATIVE, name), name)
+            require(
+                getattr(getattr(package, name), "__wrapped__", getattr(package, name))
+                is getattr(NATIVE, name),
+                name,
+            )
         for name in (*_native.PUBLIC_TYPES, *_errors.EXCEPTIONS):
-            require(getattr(package, name) is getattr(NATIVE, name), name)
+            require(
+                getattr(getattr(package, name), "__wrapped__", getattr(package, name))
+                is getattr(NATIVE, name),
+                name,
+            )
         require(package.__version__ == _native.LIB.rm_paraxial_version().decode())
         require(sorted(package.__all__) == sorted(reload_package(None).__all__))
     finally:
@@ -212,7 +220,10 @@ def test_ctypes_fallback_when_pyo3_is_absent() -> None:
     try:
         package = reload_package(None)
         for name, function in _functions.FUNCTIONS.items():
-            require(getattr(package, name) is function, name)
+            require(
+                getattr(getattr(package, name), "__wrapped__", getattr(package, name)) is function,
+                name,
+            )
         require(package.InvalidInputError is _errors.InvalidInputError)
     finally:
         sys.modules[NAME] = NATIVE

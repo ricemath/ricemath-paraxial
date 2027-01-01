@@ -40,14 +40,34 @@ def example(text: str) -> str:
 
 def formatted(text: str) -> str:
     """Keep generated Python in the same format as the rest of the package."""
+    text = subprocess.run(
+        [
+            "/usr/bin/env",
+            "ruff",
+            "check",
+            "--config",
+            str(ROOT / "tools/lint/ruff.toml"),
+            "--select",
+            "I",
+            "--fix",
+            "--stdin-filename",
+            "generated.pyi" if "@overload" in text else "generated.py",
+            "-",
+        ],
+        input=text,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
     return subprocess.run(
         [
+            "/usr/bin/env",
             "ruff",
             "format",
             "--config",
             str(ROOT / "tools/lint/ruff.toml"),
             "--stdin-filename",
-            "generated.pyi" if "class Float32" in text else "generated.py",
+            "generated.pyi" if "@overload" in text else "generated.py",
         ],
         input=text,
         text=True,
@@ -107,10 +127,49 @@ def generate() -> dict[Path, str]:
         + repr(tuple(n + "_i64" for n, v in metadata.items() if v[2] != "-"))
         + "\n"
     )
-    stub = BANNER
-    stub += "from fractions import Fraction\nfrom typing import Protocol, TypeAlias\n\nfrom . import CardinalPoints, Complex, Image, Ray, RayMatrix, SeidelSums, Waist\n\n"
-    stub += "class Float32(Protocol):\n    @property\n    def dtype(self) -> object: ...\n    def __float__(self) -> float: ...\n\nNumber: TypeAlias = float | int | Fraction | Float32\n\n"
-    stub += "\n".join(overloads) + "\n"
+    stub = (PACKAGE / "__init__.pyi").read_text()
+    stub = re.sub(
+        r"# number-form-overload\n.*?# /number-form-overload\n", "", stub, flags=re.DOTALL
+    )
+    imports = "from fractions import Fraction\nfrom ._number_types import Number\n"
+    if imports not in stub:
+        stub = stub.replace(
+            "from collections.abc import Sequence\n",
+            "from collections.abc import Sequence\n" + imports,
+        )
+    for name, (inputs, outputs, mode, _) in metadata.items():
+        if mode == "-":
+            continue
+
+        def parameters(real: str) -> str:
+            """Render one overload from the existing native signature."""
+            return ", ".join(
+                f"{n}: {real if k == 'f' else 'int' if k in {'i', 'u'} else k}" for n, k in inputs
+            )
+
+        result = (
+            "tuple[float, float]"
+            if len(outputs) == 2
+            else "float"
+            if outputs == ["f"]
+            else outputs[0]
+        )
+        exact_result = "Fraction" if mode == "exact" else result
+        block = "# number-form-overload\n@overload\n"
+        block += f"def {name}({parameters('int | Fraction')}) -> {exact_result}: ...\n"
+        block += (
+            "@overload\n"
+            + f"def {name}({parameters('Number')}) -> {result + ' | Fraction' if mode == 'exact' else result}: ...\n"
+        )
+        block += "# /number-form-overload\n"
+        marker = f"@overload\ndef {name}("
+        if marker in stub:
+            stub = stub.replace(marker, block + marker, 1)
+        else:
+            marker = f"def {name}("
+            stub = stub.replace(marker, block + "@overload\n" + marker, 1)
+    if not stub.startswith(BANNER):
+        stub = BANNER + stub
     page = (ROOT / "python/README.md").read_text()
     start, end = "<!-- number-form-exclusions -->", "<!-- /number-form-exclusions -->"
     block = start + "\n" + "\n".join(excluded) + "\n" + end
@@ -120,7 +179,7 @@ def generate() -> dict[Path, str]:
         page += "\n" + block + "\n"
     return {
         PACKAGE / "_number_forms_generated.py": formatted(data),
-        PACKAGE / "_number_forms_generated.pyi": formatted(stub),
+        PACKAGE / "__init__.pyi": formatted(stub),
         ROOT / "python/README.md": page,
     }
 
