@@ -80,18 +80,14 @@ def expression(node: object) -> object:
             *(expression(n) for n in node.args),
             **{k.arg: expression(k.value) for k in node.keywords},
         )
-    if isinstance(node, ast.Tuple):
-        result = tuple(expression(n) for n in node.elts)
-    else:
-        msg = "unsupported example expression"
-        raise TypeError(msg)
-    return result
+    msg = "unsupported example expression"
+    raise TypeError(msg)
 
 
 def example_args(name: str) -> list:
     """Build arguments from the generated translation of the shared example."""
     tree = ast.parse("(" + EXAMPLES[name] + ",)", mode="eval")
-    values = list(expression(tree.body))
+    values = [expression(n) for n in tree.body.elts]
     return [
         float(v) if kind == "f" else v for (_, kind), v in zip(FORMS[name][0], values, strict=True)
     ]
@@ -107,7 +103,7 @@ def test_table_coverage() -> None:
     for row in rows:
         name = row["function"]
         if name not in FORMS:
-            assert f"`{name}`:" in page
+            assert f"`{name}`: no plain binding" in page
             continue
         inputs, _, ratio, single = FORMS[name]
         assert hasattr(rp, name)

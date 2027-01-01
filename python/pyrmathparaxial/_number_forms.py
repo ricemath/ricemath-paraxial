@@ -7,6 +7,7 @@ import sys
 from collections.abc import Callable
 from fractions import Fraction
 from functools import wraps
+from importlib import import_module
 
 from ._number_forms_generated import FORMS
 
@@ -32,7 +33,7 @@ def checked_float(value: int | Fraction) -> float:
 
 def ratio_call(name: str, arguments: dict, public: dict) -> object:
     """Call the generated C ratio export with checked native storage."""
-    from . import _native  # noqa: PLC0415 -- load the C bridge only for ratio calls
+    _native = import_module("._native", __package__)
 
     inputs, output_kinds, mode, _ = FORMS[name]
     converted, ctypes = [], []
