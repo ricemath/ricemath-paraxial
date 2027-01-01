@@ -81,7 +81,7 @@ def ratio_call(name: str, arguments: dict, public: dict) -> object:
         raise error(status, detail)
     results = [
         Fraction(value.num, value.den)
-        if mode == "exact"
+        if isinstance(value, Ratio)
         else value.value
         if kind == "f"
         else public[kind](*(getattr(value, f) for f in _native.FIELDS[kind].split()))
@@ -133,7 +133,13 @@ def factory(name: str, public: dict, *, single: bool = False) -> Callable:
             raise TypeError(msg)
         numpy = sys.modules.get("numpy")
         float32 = getattr(numpy, "float32", ())
-        if not single and values and all(isinstance(v, float32) for v in values) and has_f32:
+        if (
+            not single
+            and values
+            and all(isinstance(v, float32) for v in values)
+            and has_f32
+            and f32 is not None
+        ):
             return f32(*bound.args, **bound.kwargs)
         if single:
             check_single(values)
@@ -147,7 +153,8 @@ def factory(name: str, public: dict, *, single: bool = False) -> Callable:
         return original(*bound.args, **bound.kwargs)
 
     annotations = {n: argument_type(n, k, public) for n, k in inputs if k != "size"}
-    call.__annotations__ = annotations
+    call.__annotations__.clear()
+    call.__annotations__.update(annotations)
     return call
 
 

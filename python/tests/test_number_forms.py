@@ -69,7 +69,7 @@ def expression(node: object) -> object:
     if isinstance(node, ast.Constant):
         return node.value
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
-        return -expression(node.operand)
+        return operator.neg(expression(node.operand))
     if isinstance(node, ast.BinOp):
         return operations[type(node.op)](expression(node.left), expression(node.right))
     if isinstance(node, ast.Name):
@@ -77,7 +77,9 @@ def expression(node: object) -> object:
     if isinstance(node, ast.Attribute):
         return getattr(expression(node.value), node.attr)
     if isinstance(node, ast.Call):
-        return expression(node.func)(
+        function = expression(node.func)
+        assert callable(function)
+        return function(
             *(expression(n) for n in node.args),
             **{k.arg: expression(k.value) for k in node.keywords},
         )
@@ -88,10 +90,15 @@ def expression(node: object) -> object:
 def example_args(name: str) -> list:
     """Build arguments from the generated translation of the shared example."""
     tree = ast.parse("(" + EXAMPLES[name] + ",)", mode="eval")
+    assert isinstance(tree.body, ast.Tuple)
     values = [expression(n) for n in tree.body.elts]
-    return [
-        float(v) if kind == "f" else v for (_, kind), v in zip(FORMS[name][0], values, strict=True)
-    ]
+    arguments = []
+    for (_, kind), value in zip(FORMS[name][0], values, strict=True):
+        if kind == "f":
+            assert isinstance(value, (int, float, Fraction))
+            value = float(value)
+        arguments.append(value)
+    return arguments
 
 
 def test_table_coverage() -> None:
