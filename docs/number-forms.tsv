@@ -41,7 +41,7 @@ matrix	curved_interface	yes	native	yes	rounded	yes		0.02_f64, 1.0, 1.5	all forms
 matrix	compose	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
 matrix	grin_medium	yes	native	yes	rounded	yes		2.0_f64, 0.0	all forms available
 matrix	matrix_power	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
-matrix	system_matrix	yes	native	-	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input; uncertain: to do
+matrix	system_matrix	yes	native	-	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input; uncertain: list input, use Monte Carlo of the caller
 matrix	trace_ray	yes	native	yes	-	-			ratio and integer: inputs are floating-point structures; no scalar exact-number input
 matrix	real_refract	yes	native	yes	rounded	yes		0.0_f64, 1.0, 1.5, Ray::new(0.0, 1.0)	all forms available
 matrix	real_transfer	yes	native	yes	rounded	yes		2.0_f64, Ray::new(1.0, 0.5)	all forms available
@@ -52,7 +52,7 @@ modes	laguerre_gauss_amplitude	yes	native	yes	rounded	yes		0, 0, 0.0_f64, 0.0, 0
 modes	laguerre_gauss_intensity	yes	native	yes	rounded	yes		0, 0, 0.0_f64, 0.0, 0.0, 1e-3, 1e-6, 1.0	
 modes	elliptical_gauss_amplitude	yes	native	yes	-	-		0.0_f64, 0.0, 0.0, 1e-3, 2e-3, 0.0, 0.0, 1e-6, 1.0	ratio and integer: generated nine-argument wrapper needs a lint exception, but the lint baseline may only shrink
 seidel	surface_seidel	yes	native	yes	rounded	yes		0.02_f64, 1.0, 1.5, Ray::new(10.0, 0.0), Ray::new(0.0, 0.1)	all forms available
-seidel	system_seidel	yes	native	-	rounded	yes		&[0.02, -0.02], &[1.0, 1.5, 1.0], &[0.1], Ray::new(0.01, 0.0), Ray::new(0.0, 0.01)	uncertain: to do
+seidel	system_seidel	yes	native	-	rounded	yes		&[0.02, -0.02], &[1.0, 1.5, 1.0], &[0.1], Ray::new(0.01, 0.0), Ray::new(0.0, 0.01)	uncertain: list input, use Monte Carlo of the caller
 seidel	stop_shift_seidel	yes	native	yes	rounded	yes		SeidelSums { spherical: 1.0_f64, coma: 0.0, astigmatism: 0.0, petzval: 0.0, distortion: 0.0 }, 0.5	all forms available
 seidel	thin_lens_seidel	yes	native	yes	rounded	yes		1.0_f64, 1.5, 0.0, 0.0, 1.0, 1.0	all forms available
 seidel	best_form_shape	yes	native	yes	exact	yes	(0 - (lens_index - 1)) * (lens_index + 1) / (lens_index + 2) * position * 2	1.5_f64, 1.0	all forms available
