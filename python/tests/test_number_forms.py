@@ -5,6 +5,8 @@ import ast
 import csv
 import operator
 import re
+import subprocess
+import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -180,3 +182,21 @@ def test_numpy_dispatch() -> None:
             numpy.float32(v) if k == "f" else v for (_, k), v in zip(inputs, args, strict=True)
         ]
         assert getattr(rp, name)(*converted) == getattr(rp, name + "_f32")(*converted)
+
+
+def test_numpy_is_not_imported() -> None:
+    """Given a fresh interpreter, when importing and calling the package, then leave numpy absent."""
+    import_module = "import sys; import pyrmathparaxial as rp; rp.g_parameter(1, 2); assert 'numpy' not in sys.modules"
+    result = subprocess.run(
+        [sys.executable, "-c", import_module],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_fraction_integer_precision() -> None:
+    """Given a ratio with an unrepresentable integer numerator, when rounded, then refuse it."""
+    with pytest.raises((ValueError, rp.InvalidInputError)):
+        rp.propagation(Fraction(2**53 + 1, 1))

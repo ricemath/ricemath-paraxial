@@ -244,3 +244,22 @@ def test_stubs_match_the_module() -> None:
             params = list(inspect.signature(value).parameters)
             require(stubs.get(name) == params, f"stub {name}: {stubs.get(name)} != {params}")
     require(set(_native.PUBLIC_TYPES) <= classes)
+
+
+def test_public_number_forms_on_pyo3() -> None:
+    """Given the compiled backend, when using exact inputs, then select the C ratio form."""
+    try:
+        package = reload_package(NATIVE)
+        result = package.g_parameter(1, 2)
+        require(type(result).__name__ == "Fraction")
+        require(result.numerator == -1 and result.denominator == 1)
+        require(package.g_parameter(2**53 + 1, 1).numerator == -(2**53))
+        with pytest.raises(ValueError, match="exact"):
+            package.propagation(2**53 + 1)
+        with pytest.raises(package.InvalidInputError):
+            package.thin_lens(0)
+        with pytest.raises(TypeError):
+            package.propagation(distance=True)
+    finally:
+        reload_package(None)
+        sys.modules[NAME] = NATIVE
