@@ -1,5 +1,8 @@
 //! Given measured inputs, the `_u` forms of `modes` return the plain value and the first-order spread.
 
+#[cfg(test)]
+mod common;
+
 use ricemath_paraxial::modes::{
     elliptical_gauss_amplitude, elliptical_gauss_amplitude_u, hermite_gauss_amplitude,
     hermite_gauss_amplitude_u, hermite_gauss_intensity, hermite_gauss_intensity_u,
@@ -160,4 +163,17 @@ fn the_f32_form_keeps_the_plain_value() {
     let p = hermite_gauss_intensity(0, 0, 0.0_f32, 0.0, 0.0, 1e-3, 1e-6, 1.0).unwrap();
     assert_eq!(i.value.to_bits(), p.to_bits());
     assert!(i.std_dev > 0.0);
+}
+
+/// Given the lowest Laguerre mode on axis, when its waist is measured, then the spread is analytic.
+#[test]
+fn the_laguerre_amplitude_has_the_analytic_spread_in_the_waist() {
+    let (w, s) = (1e-3, 1e-5);
+    let a = laguerre_gauss_amplitude_u(
+        0, 0, E(0.0), E(0.0), E(0.0), m(w, s), E(1e-6), E(1.0),
+    )
+    .unwrap();
+    // re = sqrt(2 / pi) / w on axis: d re / dw = -re / w.
+    close(a[0].std_dev, a[0].value * s / w);
+    assert_eq!(a[1].std_dev.to_bits(), 0.0_f64.to_bits());
 }
