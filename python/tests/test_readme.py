@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 DESCRIPTION_LIMIT = 120
 EXAMPLE_PAIR = re.compile(
-    r"^( *)```python\n(.*?)^\1```\n\n\1```text\n(.*?)^\1```\n",
+    r"^( *)```python\n((?:(?!^\1```)[\s\S])*)^\1```\n\n\1```text\n(.*?)^\1```\n",
     re.DOTALL | re.MULTILINE,
 )
 FUNCTIONS = {n.removesuffix("_f32") for n in rp.__all__ if n[0].islower()}
