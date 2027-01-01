@@ -812,7 +812,7 @@ Lengths share one unit. Angles are in radians. Curvature is 1 divided by the rad
 
 **In plain words:** The uncertain form of [`round_trip_stability`](#round_trip_stability); it gives the round-trip stability parameter and its standard deviation and the full gradient. Use it when the inputs are measured.
 
-Not in this language: 
+Not in this language: hermite_gauss_amplitude_u, hermite_gauss_intensity_u, laguerre_gauss_amplitude_u, laguerre_gauss_intensity_u, elliptical_gauss_amplitude_u
 
 <!-- function sections end -->
 

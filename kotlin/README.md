@@ -236,6 +236,11 @@ The call `Paraxial.rayleighRange(waistRadius, wavelength, index)` is an example 
 | `laguerre_gauss_amplitude` | `Paraxial.laguerreGaussAmplitude(p, l, r, phi, z, waistRadius, wavelength, index)` (`Float` and `Measured` forms too) | `p`: ring number, 0 to 10000. `l`: twist number, whole, size at most 10000. `r`: radius, 0 or more. `phi`: angle in radians, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite. | Two numbers: the real and the imaginary part, in 1 per length unit. |
 | `laguerre_gauss_intensity` | `Paraxial.laguerreGaussIntensity(p, l, r, phi, z, waistRadius, wavelength, index)` (`Float` and `Measured` forms too) | `p`: ring number, 0 to 10000. `l`: twist number, whole, size at most 10000. `r`: radius, 0 or more. `phi`: angle in radians, finite. `waist_radius`, `wavelength`, `index`: the waist radius, the vacuum wavelength (one length unit) and the index; each finite and above 0. `z`: distance from the waist, finite. | The intensity, in 1 per square length unit. |
 | `elliptical_gauss_amplitude` | `Paraxial.ellipticalGaussAmplitude(x, y, z, waistX, waistY, z0X, z0Y, wavelength, index)` (`Float` and `Measured` forms too) | `x`, `y`: transverse offsets, finite. `z`: distance on the beam axis, finite. `waist_x`, `waist_y`: waist radii, above 0. `z0_x`, `z0_y`: focus positions, finite. `wavelength`, `index`: above 0 and finite. | Two numbers: the real and the imaginary part, in 1 per length unit. |
+| `hermite_gauss_amplitude_u` | `Paraxial.hermiteGaussAmplitude(l, m, x, y, z, waistRadius, wavelength, index)` (`Float` and `Measured` forms too) | `l`, `m` as plain orders; measured `x`, `y`, `z`, `waist_radius`, `wavelength`, `index`. | Two uncertain values `[re, im]`. |
+| `hermite_gauss_intensity_u` | `Paraxial.hermiteGaussIntensity(l, m, x, y, z, waistRadius, wavelength, index)` (`Float` and `Measured` forms too) | `l`, `m` as plain orders; measured `x`, `y`, `z`, `waist_radius`, `wavelength`, `index`. | One uncertain intensity. |
+| `laguerre_gauss_amplitude_u` | `Paraxial.laguerreGaussAmplitude(p, l, r, phi, z, waistRadius, wavelength, index)` (`Float` and `Measured` forms too) | `p`, `l` as plain orders; measured `r`, `phi`, `z`, `waist_radius`, `wavelength`, `index`. | Two uncertain values `[re, im]`. |
+| `laguerre_gauss_intensity_u` | `Paraxial.laguerreGaussIntensity(p, l, r, phi, z, waistRadius, wavelength, index)` (`Float` and `Measured` forms too) | `p`, `l` as plain orders; measured `r`, `phi`, `z`, `waist_radius`, `wavelength`, `index`. | One uncertain intensity. |
+| `elliptical_gauss_amplitude_u` | `Paraxial.ellipticalGaussAmplitude(x, y, z, waistX, waistY, z0X, z0Y, wavelength, index)` (`Float` and `Measured` forms too) | Measured arrays `position = [x, y, z]`, `waists = [waist_x, waist_y]`, `waist_places = [z0_x, z0_y]`, then measured `wavelength` and `index`. | Two uncertain values `[re, im]`. |
 | `transform_q_propagate` | `ParaxialUncertain.transformQPropagate(values, stdDevs, correlation)` | `m, q: each of the 4 elements and the real and imaginary part of q`, each real input with a standard deviation in the unit of the input. | The value with its standard deviation and an optional warning and the gradient. |
 | `mode_overlap_propagate` | `ParaxialUncertain.modeOverlapPropagate(values, stdDevs, correlation)` | `q1, q2: the real and imaginary part of each`, each real input with a standard deviation in the unit of the input. | The value with its standard deviation and an optional warning and the gradient. |
 | `round_trip_q_propagate` | `ParaxialUncertain.roundTripQPropagate(values, stdDevs, correlation)` | `m: each of the 4 elements`, each real input with a standard deviation in the unit of the input. | The value with its standard deviation and an optional warning and the gradient. |
@@ -770,6 +775,36 @@ The call `Paraxial.rayleighRange(waistRadius, wavelength, index)` is an example 
 ### elliptical_gauss_amplitude
 
 **In plain words:** Tells you the complex light field of a beam that is wider in one direction than the other, with its own waist and focus on each axis.
+
+**Kotlin call:** `Paraxial.ellipticalGaussAmplitude(x, y, z, waistX, waistY, z0X, z0Y, wavelength, index)`
+
+### hermite_gauss_amplitude_u
+
+**In plain words:** Gives the Hermite-Gauss field and its standard deviation for independent measured inputs.
+
+**Kotlin call:** `Paraxial.hermiteGaussAmplitude(l, m, x, y, z, waistRadius, wavelength, index)`
+
+### hermite_gauss_intensity_u
+
+**In plain words:** Gives the Hermite-Gauss intensity and its standard deviation for independent measured inputs.
+
+**Kotlin call:** `Paraxial.hermiteGaussIntensity(l, m, x, y, z, waistRadius, wavelength, index)`
+
+### laguerre_gauss_amplitude_u
+
+**In plain words:** Gives the Laguerre-Gauss field and its standard deviation for independent measured inputs.
+
+**Kotlin call:** `Paraxial.laguerreGaussAmplitude(p, l, r, phi, z, waistRadius, wavelength, index)`
+
+### laguerre_gauss_intensity_u
+
+**In plain words:** Gives the Laguerre-Gauss intensity and its standard deviation for independent measured inputs.
+
+**Kotlin call:** `Paraxial.laguerreGaussIntensity(p, l, r, phi, z, waistRadius, wavelength, index)`
+
+### elliptical_gauss_amplitude_u
+
+**In plain words:** Gives the elliptical Gaussian field and its standard deviation for independent measured inputs.
 
 **Kotlin call:** `Paraxial.ellipticalGaussAmplitude(x, y, z, waistX, waistY, z0X, z0Y, wavelength, index)`
 
