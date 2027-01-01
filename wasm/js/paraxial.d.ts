@@ -1,4 +1,7 @@
-// Hand-written declarations of paraxial.js.
+// @generated number-form regions by tools/gen_wasm_number_forms.py; base declarations maintained here.
+
+export interface Ratio { readonly num: bigint; readonly den: bigint }
+export type RatioArg = bigint | Ratio | number | readonly RatioArg[] | Readonly<Record<string, number>>;
 
 /** A number, a list of numbers, or a result object; the wrapper flattens it into the argument list. */
 export type Arg = number | readonly number[] | Readonly<Record<string, number>>;
@@ -73,6 +76,104 @@ export interface MeasuredCalculation {
 }
 
 export interface Functions {
+  // BEGIN GENERATED NUMBER FORMS
+  transformQF32(...args: Arg[]): Complex;
+  waistAfterSystemF32(...args: Arg[]): Waist;
+  waistAfterSystemRatio(...args: RatioArg[]): Waist;
+  modeOverlapF32(...args: Arg[]): number;
+  modeMatchingDistancesF32(...args: Arg[]): Pair;
+  modeMatchingDistancesRatio(...args: RatioArg[]): Pair;
+  cardinalPointsF32(...args: Arg[]): CardinalPoints;
+  cardinalPointsRatio(...args: RatioArg[]): CardinalPoints;
+  systemImageF32(...args: Arg[]): Image;
+  systemImageRatio(...args: RatioArg[]): Image;
+  matrixFromCardinalF32(...args: Arg[]): Matrix;
+  matrixFromCardinalRatio(...args: RatioArg[]): Matrix;
+  gParameterF32(...args: Arg[]): number;
+  gParameterRatio(...args: RatioArg[]): Ratio;
+  cavityWaistF32(...args: Arg[]): Waist;
+  cavityWaistRatio(...args: RatioArg[]): Waist;
+  mirrorSpotRadiiF32(...args: Arg[]): Pair;
+  mirrorSpotRadiiRatio(...args: RatioArg[]): Pair;
+  gouyPhaseOnePassF32(...args: Arg[]): number;
+  gouyPhaseOnePassRatio(...args: RatioArg[]): number;
+  roundTripStabilityF32(...args: Arg[]): number;
+  roundTripQF32(...args: Arg[]): Complex;
+  roundTripGouyF32(...args: Arg[]): number;
+  rayleighRangeF32(...args: Arg[]): number;
+  rayleighRangeRatio(...args: RatioArg[]): number;
+  beamRadiusF32(...args: Arg[]): number;
+  beamRadiusRatio(...args: RatioArg[]): number;
+  wavefrontCurvatureF32(...args: Arg[]): number;
+  wavefrontCurvatureRatio(...args: RatioArg[]): Ratio;
+  gouyPhaseF32(...args: Arg[]): number;
+  gouyPhaseRatio(...args: RatioArg[]): number;
+  divergenceHalfAngleF32(...args: Arg[]): number;
+  divergenceHalfAngleRatio(...args: RatioArg[]): number;
+  waistFromBeamF32(...args: Arg[]): Waist;
+  waistFromBeamRatio(...args: RatioArg[]): Waist;
+  rayleighRangeM2F32(...args: Arg[]): number;
+  rayleighRangeM2Ratio(...args: RatioArg[]): number;
+  divergenceHalfAngleM2F32(...args: Arg[]): number;
+  divergenceHalfAngleM2Ratio(...args: RatioArg[]): number;
+  gouyPhaseHermiteGaussF32(...args: Arg[]): number;
+  gouyPhaseHermiteGaussRatio(...args: RatioArg[]): number;
+  gouyPhaseLaguerreGaussF32(...args: Arg[]): number;
+  gouyPhaseLaguerreGaussRatio(...args: RatioArg[]): number;
+  thickLensMatrixF32(...args: Arg[]): Matrix;
+  thickLensMatrixRatio(...args: RatioArg[]): Matrix;
+  thickLensFocalLengthF32(...args: Arg[]): number;
+  thickLensFocalLengthRatio(...args: RatioArg[]): Ratio;
+  thinLensImageF32(...args: Arg[]): Image;
+  thinLensImageRatio(...args: RatioArg[]): Image;
+  abbeNumberF32(...args: Arg[]): number;
+  abbeNumberRatio(...args: RatioArg[]): Ratio;
+  partialDispersionF32(...args: Arg[]): number;
+  partialDispersionRatio(...args: RatioArg[]): Ratio;
+  axialColourF32(...args: Arg[]): number;
+  axialColourRatio(...args: RatioArg[]): Ratio;
+  achromatPowersF32(...args: Arg[]): Pair;
+  achromatPowersRatio(...args: RatioArg[]): Pair;
+  secondarySpectrumF32(...args: Arg[]): number;
+  secondarySpectrumRatio(...args: RatioArg[]): Ratio;
+  propagationF32(...args: Arg[]): Matrix;
+  propagationRatio(...args: RatioArg[]): Matrix;
+  thinLensF32(...args: Arg[]): Matrix;
+  thinLensRatio(...args: RatioArg[]): Matrix;
+  curvedMirrorF32(...args: Arg[]): Matrix;
+  curvedMirrorRatio(...args: RatioArg[]): Matrix;
+  curvedInterfaceF32(...args: Arg[]): Matrix;
+  curvedInterfaceRatio(...args: RatioArg[]): Matrix;
+  composeF32(...args: Arg[]): Matrix;
+  grinMediumF32(...args: Arg[]): Matrix;
+  grinMediumRatio(...args: RatioArg[]): Matrix;
+  matrixPowerF32(...args: Arg[]): Matrix;
+  systemMatrixF32(...args: Arg[]): Matrix;
+  traceRayF32(...args: Arg[]): Ray;
+  realRefractF32(...args: Arg[]): Ray;
+  realRefractRatio(...args: RatioArg[]): Ray;
+  realTransferF32(...args: Arg[]): Ray;
+  realTransferRatio(...args: RatioArg[]): Ray;
+  determinantF32(...args: Arg[]): number;
+  hermiteGaussAmplitudeF32(...args: Arg[]): Complex;
+  hermiteGaussAmplitudeRatio(...args: RatioArg[]): Complex;
+  hermiteGaussIntensityF32(...args: Arg[]): number;
+  hermiteGaussIntensityRatio(...args: RatioArg[]): number;
+  laguerreGaussAmplitudeF32(...args: Arg[]): Complex;
+  laguerreGaussAmplitudeRatio(...args: RatioArg[]): Complex;
+  laguerreGaussIntensityF32(...args: Arg[]): number;
+  laguerreGaussIntensityRatio(...args: RatioArg[]): number;
+  ellipticalGaussAmplitudeF32(...args: Arg[]): Complex;
+  surfaceSeidelF32(...args: Arg[]): SeidelSums;
+  surfaceSeidelRatio(...args: RatioArg[]): SeidelSums;
+  systemSeidelF32(...args: Arg[]): SeidelSums;
+  stopShiftSeidelF32(...args: Arg[]): SeidelSums;
+  stopShiftSeidelRatio(...args: RatioArg[]): SeidelSums;
+  thinLensSeidelF32(...args: Arg[]): SeidelSums;
+  thinLensSeidelRatio(...args: RatioArg[]): SeidelSums;
+  bestFormShapeF32(...args: Arg[]): number;
+  bestFormShapeRatio(...args: RatioArg[]): Ratio;
+  // END GENERATED NUMBER FORMS
   call(name: string, args: readonly Arg[]): number[];
   /** The shared calculation for independent inputs: nominal values and standard deviations in argument order. */
   callMeasured(name: string, values: readonly number[], stdDevs: readonly number[]): MeasuredCalculation;

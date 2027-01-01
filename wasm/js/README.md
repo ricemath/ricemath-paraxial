@@ -82,6 +82,56 @@ const m = await load(bytes);
 // Or: const m = await load(await WebAssembly.compileStreaming(fetch(wasmUrl)));
 ```
 
+## Number types
+
+Plain functions take JavaScript numbers. For example, `m.f64.gParameter(1, 0.5)` returns `0.5`.
+The `F32` ending rounds every input with `Math.fround`, computes in single precision, and returns single precision numbers (including fields of results).
+For example, `m.f64.gParameterF32(1, 0.5)` returns `0.5`. The existing `m.f32` functions also remain available.
+Values outside single precision cause an error when they overflow the input or result.
+
+The `Ratio` ending accepts a `bigint` or `{ num, den }` with bigint parts for each real scalar input, mixed in one call.
+Both parts must fit signed 64-bit integers, and the denominator must be nonzero.
+For example, `m.f64.gParameterRatio(1n, { num: 1n, den: 2n })` returns `{ num: 1n, den: 2n }`.
+An exact form returns a reduced ratio; other forms return the plain result shape with numbers.
+For example, `m.f64.propagationRatio({ num: 1n, den: 4n })` returns `{ a: 1, b: 0.25, c: 0, d: 1 }`.
+A rounded form rejects an integer that cannot be held exactly as a JavaScript number, such as `9007199254740993n`.
+Structure fields and integer order arguments keep their existing number types.
+Suffix forms are available on both `m.f64` and `m.f32`; `Ratio` always uses the shared exact or f64 ratio method.
+
+The following forms are absent because of the shared index or the present transport:
+
+<!-- BEGIN NUMBER FORM EXCLUSIONS -->
+`rayleigh_range_batch`: the present wasm binding has no plain entry.
+
+`divergence_half_angle_batch`: the present wasm binding has no plain entry.
+
+`batch_kernel`: the present wasm binding has no plain entry.
+
+`transform_qRatio`: ratio and integer: inputs are floating-point structures; no scalar exact-number input.
+
+`mode_overlapRatio`: ratio and integer: inputs are floating-point structures; no scalar exact-number input.
+
+`round_trip_stabilityRatio`: ratio and integer: inputs are floating-point structures; no scalar exact-number input.
+
+`round_trip_qRatio`: ratio and integer: inputs are floating-point structures; no scalar exact-number input.
+
+`round_trip_gouyRatio`: ratio and integer: inputs are floating-point structures; no scalar exact-number input.
+
+`composeRatio`: ratio and integer: inputs are floating-point structures; no scalar exact-number input.
+
+`matrix_powerRatio`: ratio and integer: inputs are floating-point structures; no scalar exact-number input.
+
+`system_matrixRatio`: the present C list binding has no exact-number array representation.
+
+`trace_rayRatio`: ratio and integer: inputs are floating-point structures; no scalar exact-number input.
+
+`determinantRatio`: ratio and integer: inputs are floating-point structures; no scalar exact-number input.
+
+`elliptical_gauss_amplitudeRatio`: ratio and integer: generated nine-argument wrapper needs a lint exception, but the lint baseline may only shrink; uncertain: to do.
+
+`system_seidelRatio`: the present C list binding has no exact-number array representation.
+<!-- END NUMBER FORM EXCLUSIONS -->
+
 ## Functions
 
 Use the `f64` or `f32` member of the loaded module `m`. Each has one camelCase member for each function.

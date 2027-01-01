@@ -47,12 +47,12 @@ def generate() -> dict[Path, str]:
                 at += 1
             elif p.kind == "whole":
                 layout.append("w")
-                calls.append(f"r.{'signed' if p.type.startswith('i') else 'unsigned'}()")
+                calls.append(f"r.reader.{'signed' if p.type.startswith('i') else 'unsigned'}()")
                 at += 1
             elif p.type in FIELDS:
                 fields = FIELDS[p.type].split()
                 layout.extend("s" for _ in fields)
-                calls.append(f"r.{ {'RayMatrix': 'matrix', 'SeidelSums': 'sums'}.get(p.type, p.type.lower()) }()")
+                calls.append(f"r.reader.{ {'RayMatrix': 'matrix', 'SeidelSums': 'sums'}.get(p.type, p.type.lower()) }()")
                 at += len(fields)
             else:
                 layout.append("s")
@@ -78,7 +78,7 @@ def generate() -> dict[Path, str]:
             let value = {call}.map_err(|e| Fault::Core(fault_of(&e, &[{names}])))?;
             {end}
         }}''')
-    rust = BANNER + "use super::*;\n\nfn dispatch(function: u32, r: &mut RatioReader<'_>, out: &mut Vec<f64>, text: &mut Vec<u8>) -> Result<(), Fault> {\n    match function {\n" + "\n".join(arms) + '\n        _ => return Err(Fault::BadCall("no ratio form")),\n    }\n    if r.reader.bad { return Err(Fault::BadCall("invalid whole argument")); }\n    Ok(())\n}\n'
+    rust = BANNER + "use super::*;\n\npub(super) fn dispatch(function: u32, r: &mut RatioReader<'_>, out: &mut Vec<f64>, text: &mut Vec<u8>) -> Result<(), Fault> {\n    match function {\n" + "\n".join(arms) + '\n        _ => return Err(Fault::BadCall("no ratio form")),\n    }\n    if r.reader.bad { return Err(Fault::BadCall("invalid whole argument")); }\n    Ok(())\n}\n'
     rust = subprocess.run(["rustfmt", "--edition", "2024"], input=rust, text=True, capture_output=True, check=True).stdout
     metadata_text = "const NUMBER_FORMS = " + json.dumps(metadata, indent=2) + ";"
     source = replace(source, "// BEGIN GENERATED NUMBER FORMS", "// END GENERATED NUMBER FORMS", metadata_text)
