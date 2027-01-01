@@ -129,7 +129,10 @@ def factory(name: str, public: dict, *, single: bool = False) -> Callable:
         if single:
             check_single(values)
         elif values and any(isinstance(v, (int, Fraction)) for v in values):
-            if all(isinstance(v, (int, Fraction)) for v in values) and mode != "-":
+            if all(isinstance(v, (int, Fraction)) for v in values):
+                if mode == "-":
+                    msg = "this function has no ratio form"
+                    raise TypeError(msg)
                 return ratio_call(name, bound.arguments, public)
             convert_mixed(bound, real_names, values)
         return original(*bound.args, **bound.kwargs)
