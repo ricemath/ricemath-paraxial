@@ -19,7 +19,7 @@ test('Given invalid ratio inputs, when called, then the wrapper rejects loss and
   }
   assert.throws(() => m.f64.propagationRatio({ num: 9007199254740993n, den: 1n }), ParaxialError);
   assert.deepEqual(m.f64.gParameterRatio(1n, { num: 1n, den: -2n }), { num: 3n, den: 2n });
-  assert.deepEqual(m.f64.gParameterRatio(-(1n << 63n), 0n), { num: 1n, den: 1n });
+  assert.deepEqual(m.f64.gParameterRatio(1n, -(1n << 63n)), { num: (1n << 63n) + 1n, den: 1n });
   assert.deepEqual(m.f64.gParameterRatio((1n << 63n) - 1n, 0n), { num: 1n, den: 1n });
   assert.deepEqual(m.f64.propagationRatio(9007199254740994n), m.f64.propagation(9007199254740994));
   assert.deepEqual(m.f64.propagationRatio({ num: 9007199254740993n, den: 2n }), m.f64.propagation(4503599627370496));
@@ -43,7 +43,7 @@ function decode(hex) {
 }
 for (const line of nativeText.split('\n')) {
   const [tag, type, id, , args, , status] = line.split('\t');
-  if (tag !== 'R' || type !== 'f64' || status !== '0') continue;
+  if (tag !== 'R' || type !== 'f64' || status !== '0' || args === '-') continue;
   const name = m.functionNames[Number(id)];
   if (!sample.has(name)) sample.set(name, args.split(';').map(decode));
 }
