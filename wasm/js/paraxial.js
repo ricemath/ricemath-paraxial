@@ -78,6 +78,7 @@ const SUMS = 'spherical,coma,astigmatism,petzval,distortion';
 // The one table: member, function name, argument names, result shape (S scalar, P pair).
 /** @type {Array<[string, string, string, ShapeKind]>} */
 // BEGIN GENERATED NUMBER FORMS
+/** @type {Array<[string, string, boolean, string, string]>} */
 const NUMBER_FORMS = [
   [
     "transformQ",
@@ -829,7 +830,10 @@ function makeApi(exports, numbers, callName, measuredName) {
   for (const [member, name, single, ratioKind, layout] of NUMBER_FORMS) {
     const key = String(member);
     if (single) api[`${key}F32`] = (...args) => shape(TABLE.find((row) => row[1] === name)[3], callSingle(String(name), args));
-    if (ratioKind !== '-') api[`${key}Ratio`] = (...args) => callRatio(String(name), String(ratioKind), String(layout), args);
+    if (ratioKind !== '-') {
+      api[`${key}Ratio`] = (...args) => callRatio(String(name), String(ratioKind), String(layout), args);
+      api[`${key}I64`] = api[`${key}Ratio`];
+    }
   }
   return Object.freeze(api);
 }

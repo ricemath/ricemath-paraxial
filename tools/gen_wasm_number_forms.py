@@ -62,6 +62,7 @@ def generate() -> dict[Path, str]:
             types.append(f"  {member}F32(...args: Arg[]): {result};")
         if not supported:
             continue
+        types.append(f"  {member}I64(...args: RatioArg[]): {'Ratio' if row['ratio'] == 'exact' else result};")
         types.append(f"  {member}Ratio(...args: RatioArg[]): {'Ratio' if row['ratio'] == 'exact' else result};")
         names = ", ".join(f'"{p.name}"' for p in function.params)
         call = f"ricemath_paraxial::{row['module']}::{name}_ratio({', '.join(calls)})"
@@ -80,7 +81,7 @@ def generate() -> dict[Path, str]:
         }}''')
     rust = BANNER + "use super::*;\n\npub(super) fn dispatch(function: u32, r: &mut RatioReader<'_>, out: &mut Vec<f64>, text: &mut Vec<u8>) -> Result<(), Fault> {\n    match function {\n" + "\n".join(arms) + '\n        _ => return Err(Fault::BadCall("no ratio form")),\n    }\n    if r.reader.bad { return Err(Fault::BadCall("invalid whole argument")); }\n    Ok(())\n}\n'
     rust = subprocess.run(["rustfmt", "--edition", "2024"], input=rust, text=True, capture_output=True, check=True).stdout
-    metadata_text = "const NUMBER_FORMS = " + json.dumps(metadata, indent=2) + ";"
+    metadata_text = "/** @type {Array<[string, string, boolean, string, string]>} */\nconst NUMBER_FORMS = " + json.dumps(metadata, indent=2) + ";"
     source = replace(source, "// BEGIN GENERATED NUMBER FORMS", "// END GENERATED NUMBER FORMS", metadata_text)
     declarations = replace(declarations, "  // BEGIN GENERATED NUMBER FORMS", "  // END GENERATED NUMBER FORMS", "\n".join(types))
     readme = (ROOT / "wasm/js/README.md").read_text()

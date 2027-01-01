@@ -26,6 +26,8 @@ const declarations = readFileSync(new URL("../src/functions.ts", import.meta.url
 function checkBindings(available: Record<string, Binding>): void {
   for (const member of Object.keys(native.f64)) {
     if (member === "call") continue;
+    // Worksheet cells carry numbers, not bigint ratios; suffix forms have no custom function.
+    if (/(F32|Ratio|I64)$/.test(member)) continue;
     const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
     assert.equal(typeof available[name], "function", `missing custom function for ${member}`);
     assert.equal(
