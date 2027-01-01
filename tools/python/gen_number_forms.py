@@ -40,27 +40,42 @@ def example(text: str) -> str:
 
 def formatted(text: str) -> str:
     """Keep generated Python in the same format as the rest of the package."""
-    for command in (
-        ["check", "--select", "I", "--fix", "-"],
-        ["format"],
-    ):
-        text = subprocess.run(
-            [
-                "/usr/bin/env",
-                "ruff",
-                *command,
-                "--config",
-                "tools/lint/ruff.toml",
-                "--stdin-filename",
-                "generated.pyi",
-            ],
-            cwd=ROOT,
-            input=text,
-            text=True,
-            capture_output=True,
-            check=True,
-        ).stdout
-    return text
+    text = subprocess.run(
+        [
+            "/usr/bin/env",
+            "ruff",
+            "check",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--select",
+            "I",
+            "--fix",
+            "--stdin-filename",
+            "generated.pyi",
+            "-",
+        ],
+        cwd=ROOT,
+        input=text,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
+    return subprocess.run(
+        [
+            "/usr/bin/env",
+            "ruff",
+            "format",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--stdin-filename",
+            "generated.pyi",
+        ],
+        cwd=ROOT,
+        input=text,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
 
 
 def parameters(inputs: list, real: str) -> str:
