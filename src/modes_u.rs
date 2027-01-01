@@ -69,6 +69,7 @@ const EG: [&str; 9] = [
 ];
 
 /// Finds the field of a Hermite-Gauss mode with measured inputs.
+/// Use it when the real inputs have independent measurement uncertainties.
 ///
 /// Same real inputs, in the same order, as [`hermite_gauss_amplitude`]; the orders `l` and `m`
 /// stay plain. The result is `[re, im]`, each with its standard deviation. The value is the plain
@@ -131,6 +132,7 @@ pub fn hermite_gauss_amplitude_u<T: Float>(
 }
 
 /// Finds the intensity of a Hermite-Gauss mode with measured inputs.
+/// Use it when the real inputs have independent measurement uncertainties.
 ///
 /// Same real inputs, in the same order, as [`hermite_gauss_intensity`]; the orders `l` and `m`
 /// stay plain. The value is the plain result.
@@ -190,6 +192,7 @@ pub fn hermite_gauss_intensity_u<T: Float>(
 }
 
 /// Finds the field of a Laguerre-Gauss mode with measured inputs.
+/// Use it when the real inputs have independent measurement uncertainties.
 ///
 /// Same real inputs, in the same order, as [`laguerre_gauss_amplitude`]; the orders `p` and `l`
 /// stay plain. The result is `[re, im]`, each with its standard deviation. The value is the plain
@@ -250,6 +253,7 @@ pub fn laguerre_gauss_amplitude_u<T: Float>(
 }
 
 /// Finds the intensity of a Laguerre-Gauss mode with measured inputs.
+/// Use it when the real inputs have independent measurement uncertainties.
 ///
 /// Same real inputs, in the same order, as [`laguerre_gauss_intensity`]; the orders `p` and `l`
 /// stay plain. The value is the plain result.
@@ -309,6 +313,7 @@ pub fn laguerre_gauss_intensity_u<T: Float>(
 }
 
 /// Finds the field of an elliptical Gaussian beam with measured inputs.
+/// Use it when the real inputs have independent measurement uncertainties.
 ///
 /// The nine real inputs of [`elliptical_gauss_amplitude`] come in groups, in the same order:
 /// `position` is `[x, y, z]`, `waists` is `[waist_x, waist_y]`, `waist_places` is `[z0_x, z0_y]`.
