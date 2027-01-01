@@ -1,6 +1,8 @@
 """Generate wasm number-form dispatch, names, and declarations from the shared index."""
 
+import ast
 import json
+from fractions import Fraction
 import re
 import sys
 from pathlib import Path
@@ -70,6 +72,18 @@ def js_expression(text: str) -> str:
     )
 
 
+def exact_value(node: ast.expr) -> Fraction:
+    """Evaluate only arithmetic nodes of a shared exact formula."""
+    if isinstance(node, ast.Constant):
+        return Fraction(str(node.value))
+    if isinstance(node, ast.BinOp):
+        left, right = exact_value(node.left), exact_value(node.right)
+        if isinstance(node.op, ast.Pow):
+            return left ** int(right)
+        return forms.EXACT[type(node.op)](left, right)
+    raise ValueError(ast.dump(node))
+
+
 def example_cases() -> str:
     """Generate examples and exact answers from the authoritative decimal expressions."""
     cases = []
@@ -89,7 +103,7 @@ def example_cases() -> str:
         expected = "null"
         if row["ratio"] == "exact":
             formula = re.sub(r"[a-zA-Z_]\w*", lambda m, values=values: values[m[0]], row["formula"])
-            value = forms.number(formula)
+            value = exact_value(ast.parse(formula, mode="eval").body)
             if value is None:
                 raise ValueError(formula)
             expected = f"{{ num: {value.numerator}n, den: {value.denominator}n }}"
@@ -101,7 +115,9 @@ def example_cases() -> str:
 def generate() -> dict[Path, str]:
     """Produce dispatch and embedded tables; retain the existing package file names."""
     source = (ROOT / "wasm/js/paraxial.js").read_text()
-    table = re.findall(r"\['(\w+)', '(\w+)',", source)
+    table = re.findall(
+        r"\['(\w+)', '(\w+)',", source.split("const TABLE = [", 1)[1].split("];", 1)[0]
+    )
     indices = {name: i for i, (_, name) in enumerate(table)}
     declarations = (ROOT / "wasm/js/paraxial.d.ts").read_text()
     result_types = dict(
