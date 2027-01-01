@@ -5,3 +5,4 @@ Run the focused self-test, scope check, lint, and gate-step checks; the factory 
 - 2027-01-01T05:30:21Z launcher: no commit for 64 s; 127 s elapsed. Files changed so far: docs/worker-notes/demand-89ae7ddae27e48b7990e7a733fee3a48.md, tools/check_exact_numbers.py.
 The initial rounded-third test failed before implementation; implemented lexical masking, rational checks and the required in-memory cases, then started focused verification.
 Focused self-tests pass and initial lint findings were corrected. The scan matches the expected 28 passing files and four refused literals across matrix, matrix_u and uncertain; added the scope, gate fragment, documentation and two rule lines.
+The standalone gate fragment prints its exact step and both success messages. Command-line regressions verify rounded-third rejection with file/line/literal, fraction acceptance, and missing-file rejection in 0.638 seconds using in-memory file reads; no Rust source was edited.

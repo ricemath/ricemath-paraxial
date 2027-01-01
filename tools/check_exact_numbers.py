@@ -64,10 +64,10 @@ def mask_noncode(text: str) -> tuple[str, dict[int, str]]:
     position = 0
     line = 1
     while match := LEXEME.search(text, position):
-        line += text[position:match.start()].count("\n")
-        pieces.append(text[position:match.start()])
+        line += text[position : match.start()].count("\n")
+        pieces.append(text[position : match.start()])
         end = literal_end(text, match)
-        content = text[match.start():end]
+        content = text[match.start() : end]
         if match.lastgroup == "line":
             comments[line] = content[2:].strip()
         if match.lastgroup == "identifier":
