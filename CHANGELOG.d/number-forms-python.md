@@ -1,0 +1,1 @@
+- Python selects generated number forms from real argument types: exact integers and fractions, optional numpy float32 scalars, and unchanged plain float results; rejects booleans and lossy integer conversions.
