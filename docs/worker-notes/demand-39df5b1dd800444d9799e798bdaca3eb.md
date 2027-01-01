@@ -5,3 +5,4 @@ Implemented generated metadata and Rust ratio dispatch; next compile and expand 
 Initial compile found inline-module path resolution; changed the new transport module to the existing include pattern. Generated suffix declarations and integration lists are written.
 Focused regression failed against the original wasm because the ratio exports were absent. Compilation fixes are applied; expanding generated examples and coverage next.
 Generated coverage now includes table examples and exact formula answers. Language coverage passes after removing obsolete wasm gaps; building wasm and running full workspace clippy plus focused replays.
+The unchanged plain-function replay passes: 7306 fixture rows and 6234 named-member rows have equal bits. Correcting coverage test sample filtering and a domain-invalid signed-limit example.
