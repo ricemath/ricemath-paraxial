@@ -85,12 +85,8 @@ def parameters(inputs: list, real: str) -> str:
     )
 
 
-def stub_text(metadata: dict) -> str:
-    """Add number overloads while retaining existing measured signatures."""
-    stub = (PACKAGE / "__init__.pyi").read_text()
-    stub = re.sub(
-        r"# number-form-overload\n.*?# /number-form-overload\n", "", stub, flags=re.DOTALL
-    )
+def f32_stubs(stub: str) -> str:
+    """Keep the existing single precision names with floating point result hints."""
     stub = re.sub(
         r"# number-form-f32 (\w+)\n.*?# /number-form-f32\n",
         lambda m: f"{m[1]}_f32 = {m[1]}\n",
@@ -112,6 +108,16 @@ def stub_text(metadata: dict) -> str:
             body.append(("@overload\n" if len(definitions) > 1 else "") + renamed)
         replacement = f"# number-form-f32 {name}\n" + "\n".join(body)
         stub = stub.replace(alias, replacement + "\n# /number-form-f32")
+    return stub
+
+
+def stub_text(metadata: dict) -> str:
+    """Add number overloads while retaining existing measured signatures."""
+    stub = (PACKAGE / "__init__.pyi").read_text()
+    stub = re.sub(
+        r"# number-form-overload\n.*?# /number-form-overload\n", "", stub, flags=re.DOTALL
+    )
+    stub = f32_stubs(stub)
     imports = "from fractions import Fraction\nfrom ._number_types import Number\n"
     if imports not in stub:
         stub = stub.replace(
