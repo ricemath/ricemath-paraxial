@@ -96,9 +96,7 @@ pub(super) fn dispatch(
             r.check(2)?;
             let value = cavity::g_parameter_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["length", "curvature"])))?;
-            text.extend_from_slice(
-                format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
-            );
+            text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
         19 => {
             r.check(4)?;
@@ -148,9 +146,7 @@ pub(super) fn dispatch(
             r.check(2)?;
             let value = gaussian::wavefront_curvature_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["rayleigh_range", "z"])))?;
-            text.extend_from_slice(
-                format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
-            );
+            text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
         13 => {
             r.check(2)?;
@@ -271,9 +267,7 @@ pub(super) fn dispatch(
                     ],
                 ))
             })?;
-            text.extend_from_slice(
-                format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
-            );
+            text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
         23 => {
             r.check(2)?;
@@ -285,9 +279,7 @@ pub(super) fn dispatch(
             r.check(3)?;
             let value = lens::abbe_number_ratio(r.ratio(0)?, r.ratio(1)?, r.ratio(2)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["index_d", "index_f", "index_c"])))?;
-            text.extend_from_slice(
-                format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
-            );
+            text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
         40 => {
             r.check(4)?;
@@ -299,17 +291,13 @@ pub(super) fn dispatch(
                             &["index_short", "index_long", "index_f", "index_c"],
                         ))
                     })?;
-            text.extend_from_slice(
-                format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
-            );
+            text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
         41 => {
             r.check(2)?;
             let value = lens::axial_colour_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["focal_length", "abbe"])))?;
-            text.extend_from_slice(
-                format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
-            );
+            text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
         42 => {
             r.check(3)?;
@@ -332,9 +320,7 @@ pub(super) fn dispatch(
                     &["focal_length", "partial_1", "abbe_1", "partial_2", "abbe_2"],
                 ))
             })?;
-            text.extend_from_slice(
-                format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
-            );
+            text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
         3 => {
             r.check(1)?;
@@ -578,9 +564,7 @@ pub(super) fn dispatch(
             r.check(2)?;
             let value = seidel::best_form_shape_ratio(r.ratio(0)?, r.ratio(1)?)
                 .map_err(|e| Fault::Core(fault_of(&e, &["lens_index", "position"])))?;
-            text.extend_from_slice(
-                format!("{};{}", value.numerator(), value.denominator()).as_bytes(),
-            );
+            text.extend_from_slice(format!("{};{}", value.numer(), value.denom()).as_bytes());
         }
         _ => return Err(Fault::BadCall("no ratio form")),
     }
