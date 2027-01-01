@@ -51,7 +51,7 @@ hermite_gauss_amplitude	yes	yes	yes	all listed forms available
 hermite_gauss_intensity	yes	yes	yes	all listed forms available
 laguerre_gauss_amplitude	yes	yes	yes	all listed forms available
 laguerre_gauss_intensity	yes	yes	yes	all listed forms available
-elliptical_gauss_amplitude	yes	-	-	ratio and integer: generated nine-argument wrapper needs a lint exception, but the lint baseline may only shrink; uncertain: to do
+elliptical_gauss_amplitude	yes	-	-	ratio and integer: generated nine-argument wrapper needs a lint exception, but the lint baseline may only shrink
 surface_seidel	yes	yes	yes	all listed forms available
 system_seidel	yes	-	-	the present C list binding has no exact-number array representation
 stop_shift_seidel	yes	yes	yes	all listed forms available

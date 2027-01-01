@@ -16,5 +16,5 @@ Excluded forms and their reasons:
 - `system_matrix`: the present C list binding has no exact-number array representation.
 - `trace_ray`: ratio and integer: inputs are floating-point structures; no scalar exact-number input.
 - `determinant`: ratio and integer: inputs are floating-point structures; no scalar exact-number input.
-- `elliptical_gauss_amplitude`: ratio and integer: generated nine-argument wrapper needs a lint exception, but the lint baseline may only shrink; uncertain: to do.
+- `elliptical_gauss_amplitude`: ratio and integer: generated nine-argument wrapper needs a lint exception, but the lint baseline may only shrink.
 - `system_seidel`: the present C list binding has no exact-number array representation.
