@@ -77,8 +77,13 @@ for n, v in consts:
 
 # ---- prototypes ----
 FUNCS = []
+DECLARED_NAMES = set(re.findall(r"^int32_t rm_paraxial_(\w+)\(", HEADER, re.MULTILINE))
 for m in re.finditer(r"^int32_t rm_paraxial_(\w+)\((.*)\);$", HEADER, re.MULTILINE):
     name, params = m.group(1), [p.strip() for p in m.group(2).split(",")]
+    # The forms of this language come with its own task.
+    if any(name.endswith(suffix) and name.removesuffix(suffix) in DECLARED_NAMES
+           for suffix in ("_ratio", "_i64")):
+        continue
     FUNCS.append((name, params))
 
 
