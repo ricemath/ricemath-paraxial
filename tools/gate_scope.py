@@ -90,7 +90,7 @@ def owner(name: str) -> str | None:
                 return lang
     if name.startswith(NAMED):
         return named(name)
-    if name.startswith("tests/") or name in PAGES or name.startswith("docs/"):
+    if name.startswith(("tests/", "docs/")) or name in PAGES:
         return CORE_TAG
     return None
 
