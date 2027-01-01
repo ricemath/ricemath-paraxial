@@ -3188,7 +3188,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Availability:** Rust only. The C form and language bindings come with their own tasks.
 
-**Sources:** Same method and sources as `hermite_gauss_amplitude`; first-order propagation with checked numerical slopes.
+**Sources:** Same method and sources as `hermite_gauss_amplitude`.
 
 ### hermite_gauss_intensity_u
 
@@ -3208,7 +3208,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Availability:** Rust only. The C form and language bindings come with their own tasks.
 
-**Sources:** Same method and sources as `hermite_gauss_intensity`; first-order propagation with checked numerical slopes.
+**Sources:** Same method and sources as `hermite_gauss_intensity`.
 
 ### laguerre_gauss_amplitude_u
 
@@ -3228,7 +3228,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Availability:** Rust only. The C form and language bindings come with their own tasks.
 
-**Sources:** Same method and sources as `laguerre_gauss_amplitude`; first-order propagation with checked numerical slopes.
+**Sources:** Same method and sources as `laguerre_gauss_amplitude`.
 
 ### laguerre_gauss_intensity_u
 
@@ -3248,7 +3248,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Availability:** Rust only. The C form and language bindings come with their own tasks.
 
-**Sources:** Same method and sources as `laguerre_gauss_intensity`; first-order propagation with checked numerical slopes.
+**Sources:** Same method and sources as `laguerre_gauss_intensity`.
 
 ### elliptical_gauss_amplitude_u
 
@@ -3268,4 +3268,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Availability:** Rust only. The C form and language bindings come with their own tasks.
 
-**Sources:** Same method and sources as `elliptical_gauss_amplitude`; first-order propagation with checked numerical slopes.
+**Sources:** Same method and sources as `elliptical_gauss_amplitude`.

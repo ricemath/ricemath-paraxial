@@ -169,10 +169,8 @@ fn the_f32_form_keeps_the_plain_value() {
 #[test]
 fn the_laguerre_amplitude_has_the_analytic_spread_in_the_waist() {
     let (w, s) = (1e-3, 1e-5);
-    let a = laguerre_gauss_amplitude_u(
-        0, 0, E(0.0), E(0.0), E(0.0), m(w, s), E(1e-6), E(1.0),
-    )
-    .unwrap();
+    let a =
+        laguerre_gauss_amplitude_u(0, 0, E(0.0), E(0.0), E(0.0), m(w, s), E(1e-6), E(1.0)).unwrap();
     // re = sqrt(2 / pi) / w on axis: d re / dw = -re / w.
     close(a[0].std_dev, a[0].value * s / w);
     assert_eq!(a[1].std_dev.to_bits(), 0.0_f64.to_bits());
