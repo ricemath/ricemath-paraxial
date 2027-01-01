@@ -9,7 +9,10 @@ use std::path::Path;
 fn assert_resolved(text: &str, module: &str, name: &str) {
     let mut rows = text.lines();
     let header: Vec<_> = rows.next().unwrap().split('\t').collect();
-    let reason_column = header.iter().position(|column| *column == "reason").unwrap();
+    let reason_column = header
+        .iter()
+        .position(|column| *column == "reason")
+        .unwrap();
     let row = rows
         .find(|line| line.split('\t').next() == Some(name))
         .unwrap_or_else(|| panic!("{module}::{name}: missing number-form row"));
@@ -39,7 +42,11 @@ fn system_functions_have_resolved_uncertainty_marks() {
 #[test]
 #[should_panic(expected = "matrix::system_matrix: missing number-form row")]
 fn an_absent_row_is_rejected() {
-    assert_resolved("function\treason\nother\tall forms available\n", "matrix", "system_matrix");
+    assert_resolved(
+        "function\treason\nother\tall forms available\n",
+        "matrix",
+        "system_matrix",
+    );
 }
 
 /// Given an unresolved reason, when checked, then the check names the open function.

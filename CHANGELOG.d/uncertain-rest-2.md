@@ -1,0 +1,1 @@
+- Explain uncertainty support for `matrix::system_matrix` and `seidel::system_seidel`: their arbitrary-length lists require Monte Carlo of the caller; add a regression test for the resolved number-form marks.
