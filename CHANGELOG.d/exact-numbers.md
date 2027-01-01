@@ -1,0 +1,2 @@
+- Add an exact-number gate check with Rust lexical handling, rational decimal validation, citation and limit/table marks, and in-memory self-tests.
+- Scope the check to 28 passing hand-written Rust source files; document four deferred literals in three files without changing library arithmetic.

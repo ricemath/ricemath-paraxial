@@ -20,7 +20,7 @@ const list = (text) => text === '-' ? [] : text.split(';');
 // D5.3: each named member gives the bits of the generic call (the route tolerance is zero).
 const memberOf = new Map();
 for (const member of Object.keys(m.f64)) {
-  if (member !== 'call') memberOf.set(member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`), member);
+  if (member !== 'call' && !/(F32|Ratio|I64)$/.test(member)) memberOf.set(member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`), member);
 }
 assert.deepEqual([...memberOf.keys()].sort(), [...m.functionNames].sort(), 'one named member per function');
 const memberRows = new Map();

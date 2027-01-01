@@ -1,0 +1,1 @@
+- Generate JavaScript F32, Ratio and integer forms from the shared number-form index, preserving bigint inputs and exact ratio results.
