@@ -88,7 +88,7 @@ def test_missing_library() -> None:
     missing = str(ROOT / "target/nonexistent-python-library")
     result = subprocess.run(  # The child only imports the local package.
         [sys.executable, "-c", "import pyrmathparaxial"],
-        env={**os.environ, "RICEMATH_PARAXIAL_LIB": missing},
+        env=os.environ | {"RICEMATH_PARAXIAL_LIB": missing},
         capture_output=True,
         text=True,
         check=False,

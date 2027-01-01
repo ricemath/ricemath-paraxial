@@ -40,42 +40,27 @@ def example(text: str) -> str:
 
 def formatted(text: str) -> str:
     """Keep generated Python in the same format as the rest of the package."""
-    text = subprocess.run(
-        [
-            "/usr/bin/env",
-            "ruff",
-            "check",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--select",
-            "I",
-            "--fix",
-            "--stdin-filename",
-            "generated.pyi",
-            "-",
-        ],
-        cwd=ROOT,
-        input=text,
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout
-    return subprocess.run(
-        [
-            "/usr/bin/env",
-            "ruff",
-            "format",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--stdin-filename",
-            "generated.pyi",
-        ],
-        cwd=ROOT,
-        input=text,
-        text=True,
-        capture_output=True,
-        check=True,
-    ).stdout
+    for command in (
+        ["check", "--select", "I", "--fix", "-"],
+        ["format"],
+    ):
+        text = subprocess.run(
+            [
+                "/usr/bin/env",
+                "ruff",
+                *command,
+                "--config",
+                "tools/lint/ruff.toml",
+                "--stdin-filename",
+                "generated.pyi",
+            ],
+            cwd=ROOT,
+            input=text,
+            text=True,
+            capture_output=True,
+            check=True,
+        ).stdout
+    return text
 
 
 def parameters(inputs: list, real: str) -> str:
@@ -179,16 +164,9 @@ def generate() -> dict[Path, str]:
     data += "FORMS = " + pprint.pformat(metadata, width=95, sort_dicts=False) + "\n"
     data += "EXAMPLES = " + pprint.pformat(examples, width=95, sort_dicts=False) + "\n"
     # Explicit native symbols also let the language coverage checker verify every binding.
-    data += (
-        "RATIO_SYMBOLS = "
-        + repr(tuple(n + "_ratio" for n, v in metadata.items() if v[2] != "-"))
-        + "\n"
-    )
-    data += (
-        "INTEGER_SYMBOLS = "
-        + repr(tuple(n + "_i64" for n, v in metadata.items() if v[2] != "-"))
-        + "\n"
-    )
+    for label, suffix in (("RATIO", "_ratio"), ("INTEGER", "_i64")):
+        symbols = tuple(n + suffix for n, v in metadata.items() if v[2] != "-")
+        data += f"{label}_SYMBOLS = {symbols!r}\n"
     stub = stub_text(metadata)
     page = (ROOT / "python/README.md").read_text()
     start, end = "<!-- number-form-exclusions -->", "<!-- /number-form-exclusions -->"
