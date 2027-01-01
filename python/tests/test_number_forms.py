@@ -69,7 +69,9 @@ def expression(node: object) -> object:
     if isinstance(node, ast.Constant):
         return node.value
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
-        return operator.neg(expression(node.operand))
+        operand = expression(node.operand)
+        assert isinstance(operand, (int, float, Fraction))
+        return -operand
     if isinstance(node, ast.BinOp):
         return operations[type(node.op)](expression(node.left), expression(node.right))
     if isinstance(node, ast.Name):
@@ -81,7 +83,7 @@ def expression(node: object) -> object:
         assert callable(function)
         return function(
             *(expression(n) for n in node.args),
-            **{k.arg: expression(k.value) for k in node.keywords},
+            **{k.arg: expression(k.value) for k in node.keywords if k.arg is not None},
         )
     msg = "unsupported example expression"
     raise TypeError(msg)
