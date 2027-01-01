@@ -60,8 +60,28 @@ SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
+CORE_TAG = "#core"
+# Pages and text files that no language step reads; the checks that read them stay in the gate.
+PAGES = ("AGENTS.md", "README.md", "docs/")
+# Folders of tools whose files belong to a language when a word of the file name is its stem.
+NAMED = ("tools/gate.d/", "tools/language_gaps", "tools/lint/")
+ALIASES = {"ruff": "python", "pyright": "python", "eslint": "excel", "golangci": "go"}
+
+
+def named(name: str) -> str | None:
+    """Return the language that a word of the file name of a gate part or a lint file names."""
+    words = re.split(r"[-_.]+", name.rsplit("/", 1)[-1].lower())
+    found = {lang for lang, (_, _, stems) in LANGUAGES.items() for w in words if w in stems}
+    found |= {ALIASES[w] for w in words if w in ALIASES}
+    return found.pop() if len(found) == 1 else None
+
+
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file and None for each other file."""
+    """Return the language of a changed file.
+
+    A neutral file gives "", a file of the Rust tests or the pages gives CORE_TAG, and each
+    other file gives None (the whole gate).
+    """
     if name.startswith(NEUTRAL):
         return ""
     for lang, (_, folders, stems) in LANGUAGES.items():
@@ -71,19 +91,27 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(NAMED):
+        return named(name)
+    if name.startswith(("tests/", "docs/")) or name in PAGES:
+        return CORE_TAG
     return None
 
 
-def kept(changed: list[str]) -> set[str] | None:
-    """Return the languages whose steps run, or None for the whole gate."""
+def kept(changed: list[str]) -> tuple[set[str], bool] | None:
+    """Return the languages whose steps run and whether the Rust steps run.
+
+    None means the whole gate.
+    """
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
-    langs = {str(x) for x in owners if x}
+    langs = {str(x) for x in owners if x and x != CORE_TAG}
+    core = CORE_TAG in owners
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
-    return langs
+    return langs, core
 
 
 def language(title: str) -> str | None:
@@ -153,14 +181,18 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
+def shorten(text: str, langs: set[str], *, core: bool = False) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and not core)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -204,16 +236,38 @@ def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
     errors = [
-        f"{files}: wrong languages"
+        f"{files}: wrong scope {kept(files)}"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
             (["CHANGELOG.md"], None),
             ([], None),
-            (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
-            (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["perl/a.pm", "CHANGELOG.md"], ({"perl"}, False)),
+            (["perl/a.pm", "r/b.R"], ({"perl", "r"}, False)),
+            (["php/a.php"], ({"php"}, False)),
+            (["kotlin/a.kt"], ({"kotlin", "java"}, False)),
+            (["tests/a.rs"], (set(), True)),
+            (["tests/a.rs", "perl/a.pm"], ({"perl"}, True)),
+            (["tests/a.rs", "src/lib.rs"], None),
+            (["capi/src/lib.rs"], None),
+            (["tools/gate.d/70-php.sh"], ({"php"}, False)),
+            (["tools/gate.d/64-language-gate-tools.sh"], None),
+            (["tools/language_gaps_go.txt"], ({"go"}, False)),
+            (["tools/language_gaps.txt"], None),
+            (["tools/lint/perl-rules.toml"], ({"perl"}, False)),
+            (["tools/lint/clippy.toml"], None),
+            (["AGENTS.md"], (set(), True)),
+            (["README.md", "docs/pages/functions.md"], (set(), True)),
+            (["docs/perl.md"], ({"perl"}, False)),
+            (["unknown/file.txt"], None),
+            (["perl/a.pm", "unknown/file.txt"], None),
         )
         if kept(files) != want
     ]
+    core_short, core_out = shorten(text, set(), core=True)
+    if not valid(core_short) or any(CORE.match(title) for title in core_out):
+        errors.append("tests: a Rust step is left out or the shell cannot read the gate")
+    if not any(language(title) for title in shorten(text, set(), core=True)[1]):
+        errors.append("tests: no language step is left out")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
@@ -230,10 +284,10 @@ def main() -> int:
     """Write the shorter gate."""
     if sys.argv[1:] == ["--self-test"]:
         return self_test()
-    langs = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
-    if langs is None or len(sys.argv) != 2:
+    scope = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
+    if scope is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), langs)
+    short, left_out = shorten(GATE.read_text(), scope[0], core=scope[1])
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
